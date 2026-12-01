@@ -64,6 +64,7 @@ const timeVal = (box) => (t) => {
 };
 const distVal = (t) => { const m = /^(\d+(?:[.,]\d+)?)(?:\s*[\u2013-]\s*(\d+(?:[.,]\d+)?))?\s*(m|meter|meters|metre|metres)\b/i.exec(t); return m ? [Math.max(planVal(m[1]), m[2] != null ? planVal(m[2]) : -Infinity), m[0].length, true] : null; };
 const RESTS = /^[^\d,;()]*\b(?:rest|off|pause|break|rec|recover\w*|walk|jog|easy|between|ri)\b/i, RESTS_ANY = /\b(?:rest|off|pause|break|rec|recover\w*|walk|jog|easy|between|ri)\b/i;   // the words that make a time a rest
+const LIST_NOTE = /^\s*(?:\((?![^)]*\b(?:rest|off|pause|break|rec|recover\w*|between|ri)\b)[^()]*\)|[x\u00d7]\s*\d+\s*(?:sets?|rounds?|times)?|[,;\u2013-]\s*\d+\s*(?:sets?|rounds?|times)\b[^\d]*|(?:rest|off|pause|break|rec|recover\w*|between|ri)\s*:?\s*\d[\s\S]*)\s*$/i;   // v330: what may follow a list of three or more (moreOf): a note in brackets that is no rest, a count of sets or rounds, or a rest with its own number
 const PLAN_END = /^(?:\s*(?:\/|each|per)\s*(?:side|leg|arm)\b)?\s*(?:$|[,;(])/i;   // the plan's own number ends here: nothing more, or a note after a comma or a bracket
 const moreOf = (rest, hi, val, pair) => {
   let top = planVal(hi), t = rest;
@@ -80,6 +81,7 @@ const moreOf = (rest, hi, val, pair) => {
   for (;;) { const c = /^(\s*(?:\/|each|per)\s*(?:side|leg|arm)\b)?\s*[,\/]\s*/i.exec(u), it = c && val(u.slice(c[0].length)); if (!it) break; if (c[1]) sided = true; list = Math.max(list, it[0]); u = u.slice(c[0].length + it[1]); k++; }
   if (/^\s*(?:\/|each|per)\s*(?:side|leg|arm)\b/i.test(u)) sided = true;
   u = u.replace(/[,;(]\s*(?:rest|off|pause|break|rec|recover\w*|between|ri)\b[\s\S]*$/i, "");   // a rest noted after the list ("30 sec, 45 sec, rest 1:00")
+  if (k > 1) u = u.replace(LIST_NOTE, "");                           // v330 (the review of 1 Dec 2026): after three or more, a note with its own number is no part of the plan: "(3 rounds)", "x 2", ", 3 rounds", "rest 2 min" (a rest word right after the list, with no number of its own, still makes its last time the rest: "20 sec, 20 sec, 60 sec rest")
   if ((k > 1 || (k === 1 && (pair || sided))) && !/\d/.test(u) && !RESTS_ANY.test(u)) top = list;           // a list of holds, one for each set: three or more, or two that cannot be work and rest (distances, or holds written "/ side"; two bare times are as often work and rest: "15 sec, 45 sec"), and nothing after them but words that are no rest ("/ side", "each", "hold")
   top = Math.round(top * 1e6) / 1e6;
   return top === planVal(hi) ? hi : top;
@@ -115,9 +117,9 @@ const TIME_NOTE = /\d+(?:[.,]\d+)?(?:\s*[\u2013-]\s*\d+(?:[.,]\d+)?)?\s*(?:s|sec
 // plan itself, not a note beside reps, so v327 gives back the number every release before v323 offered: a range ("30 to 45 sec", 30-45") or a list of three or more with
 // one unit at its end ("30, 45, 60 sec"), after a lead of sets or not ("3 x 30 to 45 sec") and whatever is written after it ("30 to 45 sec hold"), unless that is a rest
 // ("10, 10, 30 sec rest": two sets of ten and a rest); and sets written as a range ("3-5 x 30 sec" → 30), where the count of sets is the smaller number: "8-10 x 3" is
-// eight to ten reps, three times.
+// eight to ten reps, three times. v330 (the review of 1 Dec 2026): a rest word with a number of its own after the time is a note, not that time ("30 to 45 sec (rest 60 sec)" → 45).
 const SETS_RANGE = /^\s*\d+\s*[\u2013-]\s*\d+\s*[x\u00d7]\s*(?=\d)/i;
-const TIME_HEAD = /^\s*(?:\d+\s*[x\u00d7]\s*)?(\d+(?:[.,]\d+)?\s*(?:to|[\u2013-])\s*\d+(?:[.,]\d+)?|\d+(?:\.\d+)?(?:\s*[,\/]\s*\d+(?:\.\d+)?){2,})\s*(?:(?:s|sec|secs|second|seconds|min|mins|minute|minutes)\b|"|\u2033|'')(?!\s*\(?\s*(?:rest|off|pause|break|rec|recover\w*|between|ri)\b)/i;
+const TIME_HEAD = /^\s*(?:\d+\s*[x\u00d7]\s*)?(\d+(?:[.,]\d+)?\s*(?:to|[\u2013-])\s*\d+(?:[.,]\d+)?|\d+(?:\.\d+)?(?:\s*[,\/]\s*\d+(?:\.\d+)?){2,})\s*(?:(?:s|sec|secs|second|seconds|min|mins|minute|minutes)\b|"|\u2033|'')(?!\s*\(?\s*(?:rest|off|pause|break|rec|recover\w*|between|ri)\b(?!\s*:?\s*\d))/i;
 export const planNumber = (reps) => {
   const s = String(reps || ""), own = timedRead(s) || distRead(s);
   if (own && own.hi != null) { const n = parseFloat(String(own.hi).replace(",", ".")); return Number.isInteger(n) ? String(n) : ""; }

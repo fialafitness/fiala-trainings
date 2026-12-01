@@ -363,3 +363,9 @@ test("v313: the card's sets button moves the superset's own number (the exercise
     loggedSets({ sets: 4, setsDone: 0, weights: ["", " "], repsDone: [null, "8"] }),
   ], [0, 2, 4, 3, 2], "nothing; two done; a weight planned on set 4; finished before the set counter (all its own); reps on set 2");
 });
+test("(v330, the review of 1 Dec 2026) a list of three or more, or a range, then a note with a number of its own (rounds, sets, a rest's time) offers its highest, as the same plan with the note in words does ('(three rounds)' offered 60 and '(3 rounds)' 30); a rest word with no number of its own still makes the list's last time the rest", () => {
+  const n = (t) => planNumber(t);
+  assert.deepStrictEqual(["30 sec, 45 sec, 60 sec (3 rounds)", "30 sec, 45 sec, 60 sec (three rounds)", "30 sec, 45 sec, 60 sec x 2", "30 sec, 45 sec, 60 sec, 3 rounds", "30 sec, 45 sec, 60 sec - 3 rounds", "30s/45s/60s rest 2 min", "30 sec, 45 sec, 60 sec rest 90 sec", "30, 45, 60 sec rest 90 sec", "20 m, 30 m, 40 m (2 sets each)", "30 sec, 45 sec, 60 sec (tempo 3010)"].map(n), ["60", "60", "60", "60", "60", "60", "60", "60", "40", "60"]);
+  assert.deepStrictEqual(["30 to 45 sec (rest 60 sec)", "30 to 45 sec rest 60", "30 to 45 sec, rest 60 sec"].map(n), ["45", "45", "45"], "a range the box takes for reps: its top, never the rest's");
+  assert.deepStrictEqual(["20 sec, 20 sec, 60 sec rest", "10, 10, 30 sec rest", "10, 10, 30 sec (rest)", "15 sec, 45 sec", "15 sec, 45 sec (3 rounds)", "45 sec, 15 sec rest"].map(n), ["20", "10", "10", "15", "15", "45"], "a rest with no number of its own, and two times side by side, as before");
+});

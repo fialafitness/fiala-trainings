@@ -4,11 +4,14 @@
 //   node queue-hold-probe.mjs B <state> <mode>   the next launch; mode: ok | error (the open fails) | late (the open answers after 2.5 s)
 //   node queue-hold-probe.mjs O <state> <mode>   a launch in that mode, then the Sign out button's own function
 //   node queue-hold-probe.mjs L <state>          a launch with nobody signed in, the database opening as usual
+//   node queue-hold-probe.mjs W <state> <mode>   v330: a launch in that mode, then another account's work becomes the device's (the account switch), one change with no signal
+//   (W goes in as enterCloudNow does once the role is known, its queue owner set and the queue written: the sign-in form's handler and enterCloud are not
+//   reachable from here, env.js drops listeners; Sign out is the app's own)
 // Everything from boot on is the app's own: main.js boot, its entry, its sync, its Sign out. Made-up people only.
 import fs from "node:fs";
 const [STAGE = "A", STATE = "", ARG = ""] = process.argv.slice(2);
 const prev = STAGE === "A" ? { ls: {}, idb: {}, n: Number(ARG) || 350 } : JSON.parse(fs.readFileSync(STATE, "utf8"));
-const N = prev.n, MODE = STAGE === "B" || STAGE === "O" ? ARG || "error" : "ok";
+const N = prev.n, MODE = "BOW".includes(STAGE) ? ARG || "error" : "ok";
 const store = new Map(Object.entries(prev.idb));                       // the browser's database: one store, answers on the next tick
 const request = () => ({ onsuccess: null, onerror: null, result: undefined, error: null });
 const db = { createObjectStore() {}, close() {}, transaction() {
@@ -50,7 +53,7 @@ const status = () => { fns.setStatus(); return String(document.getElementById("s
 const inDb = () => ids.filter((id) => (((store.get(COPY) || {}).trainings || {})[id] || {}).title === WORD).length;
 const onServer = () => ids.filter((id) => sb.tables.ft_trainings.get(id).data.title === WORD).length;
 const device = () => { const q = queue() || {}, c = store.get(COPY) || {}; return { queueSlim: q.slim === true, waitingInQueue: (q.dirty || []).length, changedInDatabaseCopy: inDb(), clientsInDatabaseCopy: Object.keys(c.clients || {}).length, workoutsInDatabaseCopy: Object.keys(c.trainings || {}).length, copyInLocalStorage: localStorage.getItem(COPY) != null }; };
-const out = { stage: STAGE, mode: MODE };
+const out = { stage: STAGE, mode: MODE }, LATER = "Typed later in that launch";
 await fns.boot(); await calm(STAGE === "A" ? 20000 : 60000);
 if (STAGE === "A") {
   if (N > 100) { offline = true; navigator.onLine = false;             // the signal goes; one change in every workout (an exercise renamed everywhere, a restore)
@@ -61,9 +64,17 @@ if (STAGE === "A") {
   out.before = { signedIn: app.get().signedIn, clientsInMemory: maps.clients.size };
   out.asked = await signOutAnswering(); await wait(300);
   out.after = { signedIn: app.get().signedIn, clientsInMemory: maps.clients.size, ...device() };
+} else if (STAGE === "W") {
+  const who = "coach2@x.com";
+  app.set({ signedIn: true, sessionEmail: who, pendingOwner: who, clientMode: false, backend: fns.cloudBackend, sb }); fns.persistPending();   // the role known: the queue is this account's (enterCloudNow)
+  await fns.syncDownNow().catch(() => {}); await calm(8000);
+  offline = true; navigator.onLine = false;
+  maps.trainings.get(ids[0]).title = LATER; fns.scheduleSave("trainings", ids[0]); await wait(2500); await calm(8000);
+  const q = queue() || {}, c = (() => { try { return JSON.parse(localStorage.getItem(COPY)); } catch (_) { return null; } })() || {};
+  out.after = { owner: q.owner, waiting: (q.dirty || []).includes("trainings/" + ids[0]), withItsRecord: (q.recs || []).some((e) => e[0] === "trainings/" + ids[0] && e[1] && e[1].title === LATER), inCopy: ((c.trainings || {})[ids[0]] || {}).title === LATER, queueFull: app.get().queueFull, saysNotSaved: /Not saved on this device/.test(status()) };
 } else {
   out.after = { signedIn: app.get().signedIn, waitingInMemory: maps.dirty.size, changedOnScreen: ids.filter((id) => (maps.trainings.get(id) || {}).title === WORD).length, clientsInMemory: maps.clients.size, workoutsInMemory: maps.trainings.size,
-    ...device(), queueFull: app.get().queueFull, saysNotSaved: /Not saved on this device/.test(status()), changedOnServer: onServer() };
+    ...device(), queueFull: app.get().queueFull, saysNotSaved: /Not saved on this device/.test(status()), changedOnServer: onServer(), laterOnServer: sb.tables.ft_trainings.get(ids[0]).data.title === LATER };
 }
 if (STATE) fs.writeFileSync(STATE, JSON.stringify({ n: N, ls: Object.fromEntries(localStorage.map), idb: Object.fromEntries(store) }));
 console.log(JSON.stringify(out));

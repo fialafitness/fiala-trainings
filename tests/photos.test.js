@@ -165,3 +165,22 @@ test("a photo another account queued on this phone is not sent as this one", asy
   app.set({ sb, sessionEmail: "b@x.com" }); await settle();
   assert.strictEqual(fns.photoQueue().size, 0, "dropped"); assert.deepStrictEqual(files(sb), [], "nothing uploaded");
 });
+// v330 (the review of 1 Dec 2026): Delete client on the coach's other device empties her photo folder; a new photo of hers uploaded here after that landed in the folder
+// emptied, and nothing ever removed it (an older gap, the same at v325). Now the device that finds her gone, by a sync or by its own save, empties her folder too.
+test("(v330, the review of 1 Dec 2026) Jane deleted on the coach's other device after this device's new photo of her went up (that device emptied her folder before the upload landed): the next sync here finds her gone and empties her folder, so no photo of hers stays in Storage (it stayed for good)", async () => {
+  const sb = makeSupabase(); await coachOn(sb); sb.seed("ft_clients", "c1", { id: "c1", name: "Jane Doe", unit: "lb", photo: "old1" }); sb.storage.files.set("photos/c1/old1.jpg", jpeg(9));
+  await fns.syncDownNow(); await settle(); stopSave("c1");
+  await fns.setPhoto("c1", jpeg(4)); await settle(); stopSave("c1");
+  const v = maps.clients.get("c1").photo; assert.deepStrictEqual(files(sb), ["photos/c1/" + v + ".jpg"], "the new photo is up, its record saved");
+  sb.tables.ft_clients.delete("c1");                                  // the other device's Delete client: its emptying of the folder had come before this upload, so only the record goes now
+  await tick(5); await fns.syncDownNow(); await settle(); await settle(); stopSave("c1");
+  assert.deepStrictEqual([maps.clients.has("c1"), files(sb), photoWork()], [false, [], false], "she is gone here, and so is every file of hers");
+});
+test("(v330) the same with her record's save still on its way here: the save finds her gone, and her folder is emptied", async () => {
+  const sb = makeSupabase(); await coachOn(sb); sb.seed("ft_clients", "c1", { id: "c1", name: "Jane Doe", unit: "lb", photo: "old1" }); sb.storage.files.set("photos/c1/old1.jpg", jpeg(9));
+  await fns.syncDownNow(); await settle(); stopSave("c1");
+  sb.delayMs = 60; await fns.setPhoto("c1", jpeg(6)); await tick(20);   // the new file is up, the record's save is out
+  sb.tables.ft_clients.delete("c1"); sb.storage.files.delete("photos/c1/old1.jpg");   // the other device's Delete client lands meanwhile (its emptying of the folder came before this upload)
+  await settle(); await tick(250); sb.delayMs = 0; await settle(); await settle(); stopSave("c1");
+  assert.deepStrictEqual([maps.clients.has("c1"), files(sb), photoWork()], [false, [], false]);
+});

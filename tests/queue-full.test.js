@@ -45,9 +45,14 @@ test("(v327, the review of 26 Nov 2026) a device-copy write that gets no answer:
 // A launch whose database does not open (queue-hold-probe.mjs: each launch its own process, the device's state in a file between them).
 const hold = (...args) => JSON.parse(execFileSync(process.execPath, [path.join(here, "queue-hold-probe.mjs"), ...args], { encoding: "utf8", timeout: 240000 }).trim().split("\n").pop());
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "fiala-hold-")), at = (n) => path.join(tmp, n);
-const hA = hold("A", at("b.json"), "350"); fs.copyFileSync(at("b.json"), at("c.json"));
+const hA = hold("A", at("b.json"), "350"); for (const f of ["c.json", "w.json"]) fs.copyFileSync(at("b.json"), at(f));   // v330: w for the launch after an account switch, below
 const hErr = hold("B", at("b.json"), "error"), hNext = hold("B", at("b.json"), "ok"), hLate = hold("B", at("c.json"), "late");
 const sA = hold("A", at("s.json"), "3"), sOut = hold("O", at("s.json"), "error"), sNext = hold("L", at("s.json"));
+// v330 (the review of 1 Dec 2026): the mark against a database copy stamped later than it (the device's clock set back between the two launches)
+const kA = hold("A", at("k.json"), "3"), kOut = hold("O", at("k.json"), "error");
+{ const st = JSON.parse(fs.readFileSync(at("k.json"), "utf8")); st.idb["fiala.trainings.v1"].savedAt = Date.now() + 864e6; fs.writeFileSync(at("k.json"), JSON.stringify(st)); }
+const kNext = hold("L", at("k.json"));
+const wIn = hold("W", at("w.json"), "error");   // v330: a held launch, then another account's work is the device's
 const holdNo = (...args) => JSON.parse(execFileSync(process.execPath, [path.join(here, "queue-hold-probe.mjs"), ...args], { encoding: "utf8", timeout: 240000, env: { ...process.env, ANSWER: "no" } }).trim().split("\n").pop());   // v329: Cancel on "Sign out anyway?"
 const nA = hold("A", at("n.json"), "350"), nOut = holdNo("O", at("n.json"), "error"), nNext = hold("B", at("n.json"), "ok");
 fs.rmSync(tmp, { recursive: true, force: true });
@@ -70,4 +75,11 @@ test("(v327, the review of 26 Nov 2026, an older gap) signed out in a launch who
   assert.deepStrictEqual(pick(sA.closed, ["clientsInDatabaseCopy", "workoutsInDatabaseCopy"]), { clientsInDatabaseCopy: 1, workoutsInDatabaseCopy: 3 });
   assert.deepStrictEqual(pick(sOut.after, ["signedIn", "clientsInMemory", "clientsInDatabaseCopy", "copyInLocalStorage"]), { signedIn: false, clientsInMemory: 0, clientsInDatabaseCopy: 1, copyInLocalStorage: true }, "signed out: the database could not be reached, so a mark is left");
   assert.deepStrictEqual(pick(sNext.after, ["clientsInMemory", "workoutsInMemory", "clientsInDatabaseCopy", "workoutsInDatabaseCopy", "copyInLocalStorage"]), { clientsInMemory: 0, workoutsInMemory: 0, clientsInDatabaseCopy: 0, workoutsInDatabaseCopy: 0, copyInLocalStorage: false }, "the next launch");
+});
+test("(v330, the review of 1 Dec 2026) signed out in a launch whose database did not open, with the database's copy stamped later than the mark (the device's clock set back between the two launches): the next launch still passes that copy over and empties it (the mark's own word decides, not the times)", () => {
+  assert.deepStrictEqual(pick(kOut.after, ["signedIn", "clientsInMemory", "clientsInDatabaseCopy", "copyInLocalStorage"]), { signedIn: false, clientsInMemory: 0, clientsInDatabaseCopy: 1, copyInLocalStorage: true });
+  assert.deepStrictEqual(pick(kNext.after, ["clientsInMemory", "workoutsInMemory", "clientsInDatabaseCopy", "workoutsInDatabaseCopy"]), { clientsInMemory: 0, workoutsInMemory: 0, clientsInDatabaseCopy: 0, workoutsInDatabaseCopy: 0 });
+});
+test("(v330, the review of 1 Dec 2026) a launch that holds a short queue, then another account's work becomes the device's (the account switch drops the last account's work): its changes are kept on the device, never held for the queue given up (they were in memory only, the bar saying free up space)", () => {
+  assert.deepStrictEqual(wIn.after, { owner: "coach2@x.com", waiting: true, withItsRecord: true, inCopy: true, queueFull: false, saysNotSaved: false });
 });
