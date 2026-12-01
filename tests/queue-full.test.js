@@ -48,6 +48,8 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "fiala-hold-")), at = (n) => p
 const hA = hold("A", at("b.json"), "350"); fs.copyFileSync(at("b.json"), at("c.json"));
 const hErr = hold("B", at("b.json"), "error"), hNext = hold("B", at("b.json"), "ok"), hLate = hold("B", at("c.json"), "late");
 const sA = hold("A", at("s.json"), "3"), sOut = hold("O", at("s.json"), "error"), sNext = hold("L", at("s.json"));
+const holdNo = (...args) => JSON.parse(execFileSync(process.execPath, [path.join(here, "queue-hold-probe.mjs"), ...args], { encoding: "utf8", timeout: 240000, env: { ...process.env, ANSWER: "no" } }).trim().split("\n").pop());   // v329: Cancel on "Sign out anyway?"
+const nA = hold("A", at("n.json"), "350"), nOut = holdNo("O", at("n.json"), "error"), nNext = hold("B", at("n.json"), "ok");
 fs.rmSync(tmp, { recursive: true, force: true });
 const pick = (o, ks) => Object.fromEntries(ks.map((k) => [k, o[k]]));
 test("(v327, the review of 26 Nov 2026, found twice) a launch whose database does not open leaves a short queue alone: nothing is restored, nothing is written over it or over the database's copy, and the bar says the device is not saving; the next launch finds all 350 changes waiting and sends them (every key was dropped for want of its record, an empty queue was stored over the short one, and the bar said Saved)", () => {
@@ -55,6 +57,11 @@ test("(v327, the review of 26 Nov 2026, found twice) a launch whose database doe
   assert.deepStrictEqual(pick(hErr.after, ["signedIn", "waitingInMemory", "queueSlim", "waitingInQueue", "changedInDatabaseCopy", "copyInLocalStorage", "queueFull", "saysNotSaved", "changedOnServer"]),
     { signedIn: true, waitingInMemory: 0, queueSlim: true, waitingInQueue: 350, changedInDatabaseCopy: 350, copyInLocalStorage: false, queueFull: true, saysNotSaved: true, changedOnServer: 0 }, "the launch with no database");
   assert.deepStrictEqual(pick(hNext.after, ["changedOnServer", "waitingInQueue", "queueFull", "saysNotSaved"]), { changedOnServer: 350, waitingInQueue: 0, queueFull: false, saysNotSaved: false }, "the launch after it");
+});
+test("(v329, round 29, the owner's pick B of 1 Dec 2026) Sign out in a launch that holds a short queue it could not read asks first, \"Sign out anyway?\": Cancel keeps the 350 changes, still signed in, and the next launch that reads them sends them all; with nothing held, Sign out asks nothing", () => {
+  assert.deepStrictEqual([nOut.asked, nOut.after.signedIn, nOut.after.waitingInQueue, nOut.after.queueSlim], ["Sign out anyway?", true, 350, true], "Cancel");
+  assert.deepStrictEqual(pick(nNext.after, ["changedOnServer", "waitingInQueue", "saysNotSaved"]), { changedOnServer: 350, waitingInQueue: 0, saysNotSaved: false }, "the next launch");
+  assert.strictEqual(sOut.asked, "", "no short queue held: no question");
 });
 test("(v327) with a short queue on the device the database's open is given longer than the usual 2 seconds: one that answers after 2.5 is waited for, and everything waiting goes", () => {
   assert.deepStrictEqual(pick(hLate.after, ["changedOnServer", "waitingInQueue", "queueFull"]), { changedOnServer: 350, waitingInQueue: 0, queueFull: false });

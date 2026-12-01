@@ -35,7 +35,7 @@ function makeSupabase() {
       return { data: q.wantSelect ? hit.map((r) => ({ updated_at: r.updated_at })) : null, error: null };
     }
     if (q.op === "upsert") { const p = clone(q.payload); const k = keyOf(p); const r = tables[q.table].get(k) || { id: k }; Object.assign(r, p); r.updated_at = nextStamp(); tables[q.table].set(k, r); return { data: q.wantSelect ? [{ updated_at: r.updated_at }] : null, error: null }; }
-    if (q.op === "delete") { for (const r of rows.filter(match)) tables[q.table].delete(r.id); return { data: null, error: null }; }
+    if (q.op === "delete") { const hit = rows.filter(match); for (const r of hit) tables[q.table].delete(r.id); return { data: q.wantSelect ? hit.map((r) => ({ id: r.id })) : null, error: null }; }   // v329: .select() after a delete answers the rows it removed, as PostgREST does (the guarded delete of a workout reads it)
     return { data: null, error: { message: "unsupported " + q.op } };
   }
   const sb = {

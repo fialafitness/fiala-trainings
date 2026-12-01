@@ -204,7 +204,7 @@ test("a known limit, pinned (the seventeenth check round): window A's Delete lan
   const before = deletes(sb);
   localStorage.setItem("fiala.pending.v1", JSON.stringify({ ...aQueue, tab: "window-B" })); localStorage.setItem("fiala.pending.tab", "window-B");
   fns.persistPending(); await settle();
-  assert.deepStrictEqual([deletes(sb) - before, sb.tables.ft_trainings.has(WK)], [1, false], "known limit (CLAUDE.md): an old Delete a frozen window still holds undoes a restore made elsewhere since");
+  assert.deepStrictEqual([deletes(sb) - before > 0, sb.tables.ft_trainings.has(WK)], [true, false], "known limit (CLAUDE.md): an old Delete a frozen window still holds undoes a restore made elsewhere since");   // v329: the guarded delete of a workout takes two requests when the copy changed (refused on the old stamp, then sent on the new one: the restore holds nothing the client did)
   stopTimers(); app.reset(); localStorage.clear();
 });
 

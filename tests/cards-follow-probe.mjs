@@ -1610,6 +1610,28 @@ out.r24 = {};
         rid: "bk", to: "1", open: async (o, W) => { await addNote("bk"); o.typed = await typeNote(W, "bk", "Seat one notch higher"); }, reply: "no",
         other: (sb, W) => onSrv(sb, W, (d) => { d.rows.find((x) => x.id === "bk").label = "Wa"; d.rows.find((x) => x.id === "cr").label = "Wb"; }),   // (the iPad's picker W on Calf raise, its page's tidy: Wa Bike, Wb Calf raise)
       });
+      // r29 (the merge lens, M29-4): "Ask first"'s Cancel after a merge under his typed number, with a pick earlier in the same save (Plank into Calf raise's card, no signal: v328 marks every exercise); the iPad's Delete of Leg press lands; Cancel puts Leg curl back and the numbers close up (1, 3, 4 stayed)
+      out.r29 = {};
+      const FIVEN = () => [R("sq", "1", "Back squat", { ...DONE, ...NOTE }), R("lp", "2", "Leg press"), R("lc", "3", "Leg curl", CALF), R("cr", "4", "Calf raise"), R("pk", "5", "Plank")];
+      const ipDelLp = (sb, W) => onSrv(sb, W, (d) => { d.rows = d.rows.filter((x) => x.id !== "lp"); setLabels(d, [["lc", "2"], ["cr", "3"], ["pk", "4"]]); });   // the iPad's Delete of Leg press (this release)
+      for (const pick of [false, true]) for (const reply of ["no", "yes"]) out.r29[(pick ? "marks " : "plain ") + reply] = await typedCase(FIVEN(), {
+        to: "1", open: editOn("lc", ", stretch first"), other: ipDelLp, reply,
+        before: async (o, sb, W) => { sb.setFail({ times: 1e6, message: "Failed to fetch" }); o.offline = true; if (pick) { o.pick = await pickNumber("pk", 4); leave(); await settle(); } o.marks = [...(maps.trainerState.get(W) || [])].filter((f) => typeof f === "string" && f.startsWith("hand:")).length; },
+      });
+      // r29 (the merge verifier, M29-5): Cancel puts a warm-up back as the first of the warm-ups it was alone in before the typing (Add note on Bike, W, his words; 1 typed; the iPad makes Calf raise a warm-up too, Wa Bike, Wb Calf raise, merged under his caret); and a number's sibling: the iPad joins Plank into Leg curl's card (2a Leg curl, 2b Plank) while 1 is typed in Leg curl's box: Cancel keeps the iPad's superset and Leg curl first in it
+      out.r29v = {};
+      for (const reply of ["no", "yes"]) out.r29v["warm-up " + reply] = await typedCase([R("bk", "W", "Bike"), R("sq", "1", "Back squat", { ...DONE, ...NOTE }), R("lc", "2", "Leg curl"), R("cr", "3", "Calf raise")], {
+        rid: "bk", to: "1", open: async (o, W) => { await addNote("bk"); o.typed = await typeNote(W, "bk", "Seat one notch higher"); }, reply,
+        other: (sb, W) => onSrv(sb, W, (d) => { d.rows.find((x) => x.id === "bk").label = "Wa"; d.rows.find((x) => x.id === "cr").label = "Wb"; }),
+      });
+      out.r29v["warm-up, two came"] = await typedCase([R("bk", "W", "Bike"), R("sq", "1", "Back squat", { ...DONE, ...NOTE }), R("lc", "2", "Leg curl"), R("cr", "3", "Calf raise")], {
+        rid: "bk", to: "1", open: async (o, W) => { await addNote("bk"); o.typed = await typeNote(W, "bk", "Seat one notch higher"); }, reply: "no",
+        other: (sb, W) => onSrv(sb, W, (d) => { d.rows.find((x) => x.id === "bk").label = "Wa"; d.rows.find((x) => x.id === "lc").label = "Wb"; d.rows.find((x) => x.id === "cr").label = "Wc"; }),
+      });
+      out.r29v["join into his card"] = await typedCase([R("sq", "1", "Back squat", { ...DONE, ...NOTE }), R("lc", "2", "Leg curl", CALF), R("cr", "3", "Calf raise"), R("pk", "4", "Plank")], {
+        to: "1", open: editOn("lc", ", stretch first"), reply: "no",
+        other: (sb, W) => onSrv(sb, W, (d) => setLabels(d, [["lc", "2a"], ["pk", "2b"], ["cr", "3"]])),
+      });
     }
   }
 

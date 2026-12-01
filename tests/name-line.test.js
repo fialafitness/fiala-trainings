@@ -357,6 +357,7 @@ test("a restore clears the coach's marks on the copy it replaces: after an edit,
       { const t = maps.trainings.get(T1); t.rows[0].weights = ["100"]; if (!maps.trainerTouched.has(T1)) maps.trainerTouched.set(T1, new Set()); maps.trainerTouched.get(T1).add("r1"); fns.touchState(T1, "date"); fns.scheduleSave("trainings", T1, 0); await settle(); }   // the coach types a weight (the row and the day marked)
       fns.deleteRec("trainings", T1); await settle();   // Delete
       back(); back = lose(sb, ["update", "upsert"]);                       // the restore's own answer lost both ways
+      assert.ok(await fns.restoreReady(copy(backup)), "v329: Restore first sends the workout's waiting Delete (it goes only as this device last read it, and the Mac's own set whose answer was lost is no news)");
       fns.applyRestore(fns.planRestore(copy(backup))); await settle();
     } finally { back(); }
     { const r = sb.tables.ft_trainings.get(T1); for (const x of r.data.rows) { x.weights = ["135", "135", "135"]; x.repsDone = ["10", "10", "9"]; x.setsDone = 3; x.done = true; x.logSeq = (parseInt(x.logSeq, 10) || 0) + 1; } r.data.date = "2026-11-25"; r.updated_at = "2099-01-01T00:00:00Z"; }   // the client trains on both and moves it a day

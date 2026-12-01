@@ -47,6 +47,6 @@ test("R28-DAT-6 after a revive: her set on Leg press, his Delete of Leg press wi
 test("R28-DAT-6's Cancel moves only a number: Bike, the warm-up, with his Add note box, 1 typed in its number box (Back squat's card, her note), the iPad made Calf raise a warm-up too and it merged under his caret: Cancel keeps Bike a warm-up, never a numbered card of its own", () => {
   const o = r28()["dat6 warm-up no"]; ran(o);
   assert.strictEqual(o.asked && o.asked.title, "Discard what you wrote?", "(the setup) the question came");
-  assert.strictEqual(o.numberBox, "W", "Bike's number box");
+  assert.strictEqual(o.numberBox, "Wa", "Bike's number box (r29, M29-5: put back first among the warm-ups, as it was alone before the typing; a plain W sorted last)");
   assert.ok(o.serverAfter.some((x) => /^W[a-z]? Bike/.test(x)) && !o.serverAfter.some((x) => /^\d+[a-z]? Bike/.test(x)), "Bike stays a warm-up: " + o.serverAfter.join(", "));
 });

@@ -42,6 +42,8 @@ globalThis.supabase = { createClient: () => sb };                      // the li
 const { load } = await import("./load.js");
 const app = await load(); const { fns, maps } = app;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const H = {}; for (const id of ["askYes", "askNo"]) { const b = document.getElementById(id); b.addEventListener = (t, fn) => { (H[id] ||= []).push(fn); }; b.removeEventListener = (t, fn) => { H[id] = (H[id] || []).filter((f) => f !== fn); }; }   // v329: the sheet's two buttons keep their listeners here
+const signOutAnswering = async () => { const p = fns.signOut(); await wait(450); const asked = document.getElementById("askSheet").hidden === false ? document.getElementById("askTitle").textContent : ""; if (asked) for (const fn of [...(H[process.env.ANSWER === "no" ? "askNo" : "askYes"] || [])]) fn({}); await p; return asked; };   // v329 (round 29, the owner's pick B): a launch holding a short queue asks "Sign out anyway?" first; ANSWER=no is Cancel
 const calm = async (max) => { const until = Date.now() + max; let still = 0; while (Date.now() < until && still < 40) { await wait(25); still = app.get().inflight > 0 || app.get().syncing ? 0 : still + 1; } };
 const queue = () => { try { return JSON.parse(localStorage.getItem(QUEUE)); } catch (_) { return null; } };
 const status = () => { fns.setStatus(); return String(document.getElementById("status").textContent || ""); };
@@ -57,7 +59,7 @@ if (STAGE === "A") {
   out.closed = { ...device(), workouts: maps.trainings.size, queueFull: app.get().queueFull, changedOnServer: onServer() };
 } else if (STAGE === "O") {
   out.before = { signedIn: app.get().signedIn, clientsInMemory: maps.clients.size };
-  await fns.signOut(); await wait(300);
+  out.asked = await signOutAnswering(); await wait(300);
   out.after = { signedIn: app.get().signedIn, clientsInMemory: maps.clients.size, ...device() };
 } else {
   out.after = { signedIn: app.get().signedIn, waitingInMemory: maps.dirty.size, changedOnScreen: ids.filter((id) => (maps.trainings.get(id) || {}).title === WORD).length, clientsInMemory: maps.clients.size, workoutsInMemory: maps.trainings.size,

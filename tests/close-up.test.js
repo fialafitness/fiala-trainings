@@ -107,7 +107,7 @@ test("the marks a save's merge reads: in a client workout each number he picks i
     pick("pk", 0); assert.deepStrictEqual(st().filter((f) => f.startsWith("hand:pk")), ["hand:pk=0"], "a 0 typed: before them all");
     pick("lu", "W"); assert.deepStrictEqual(st().filter((f) => f.startsWith("hand:lu")), ["hand:lu="], "a warm-up: no number");
     const n = { id: "nw", label: "9", name: "Step-up" }; t.rows.push(n); fns.markAdded(t, n); assert.deepStrictEqual(st().filter((f) => f.startsWith("hand:nw")), ["hand:nw=5"], "+ Add exercise: one past the last (Back squat's 4)");
-    const g = t.rows.find((x) => x.id === "lp"); t.rows = t.rows.filter((x) => x !== g); fns.renumber(t, g); assert.deepStrictEqual(st().filter((f) => !f.startsWith("hand:lp")), ["hand:bs=2", "hand:lu=", "hand:nw=3", "hand:pk=1"], "Delete: each on its number as it closed up (W Lunge, 1 Plank, 2 Back squat, 3 Step-up)");
+    const g = t.rows.find((x) => x.id === "lp"); t.rows = t.rows.filter((x) => x !== g); fns.renumber(t, g); assert.deepStrictEqual(st().filter((f) => !f.startsWith("hand:lp")), ["hand:bs=4", "hand:lu=", "hand:nw=5", "hand:pk=0"], "Delete: the marks stay as they were (r29, M29-2: marked with the numbers as they closed up, the numbers a pick earlier in the save had closed read as his own on the merge)");
   } finally { maps.trainings.delete(W); maps.trainerState.delete(W); done(); }
   try {
     const tp = { ...legs(FOUR()), id: "tpl-x", clientId: TEMPLATES_ID }; maps.trainings.set(tp.id, tp); maps.trainerState.delete(tp.id);

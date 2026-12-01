@@ -1,11 +1,11 @@
 // Saving and syncing: the device copy, the debounced save queue, the cloud backend (coach), the client backend (RPCs),
 // the paged read of the server and the merge back into the local maps. Screens are reached only through `ui`.
 import { lsGet, lsSet, norm, clamp, today, uid, laToday } from "./util.js";
-import { isTemplateClient, planActive, repairTimed, timedPlan, cmpLabel, groupKey, tidyLabels, stampUnit, profileGet, profilePut, setsOf, loggedSets, zoneOf, hereZone, zoneState, applyChoice, healthEditable, birthdayOpen, heldLive } from "./model.js";
+import { isTemplateClient, isEmptyWorkout, planActive, repairTimed, timedPlan, cmpLabel, groupKey, tidyLabels, stampUnit, profileGet, profilePut, setsOf, loggedSets, zoneOf, hereZone, zoneState, applyChoice, healthEditable, birthdayOpen, heldLive } from "./model.js";
 import { mergeNotes } from "./notes.js";
 import { winLost } from "./win.js";   // v316 (one window at a time): a page whose Fiala went to another window writes, sends and reads nothing more
 import { ALIASES } from "./catalog.js";
-import { S, ui, clients, trainings, dirty, deleting, deletedHere, heldBack, timers, chains, pendingWeightRows, pendingDoneRows, pendingEarlyRows, pendingFinish, pendingSkip, trainerState, pendingMove, pendingMiss, pendingSwap, pendingOrder, seenAt, trainerTouched, trainerNamed, trainerNoted, planTouched, confirmedAt, deletedNotes, deletedPackages, folderTouched, deletedFolders, fromFile, pendingNoteRows, pendingProfile, pendingChoices, heldAgree, settledAnswers, profileTouched, profileUnder, carriedFrom, withdrawnAt, typedHere, deliv } from "./state.js";
+import { S, ui, clients, trainings, dirty, deleting, deletedHere, delHow, heldBack, timers, chains, pendingWeightRows, pendingDoneRows, pendingEarlyRows, pendingFinish, pendingSkip, trainerState, pendingMove, pendingMiss, pendingSwap, pendingOrder, seenAt, trainerTouched, trainerNamed, trainerNoted, planTouched, confirmedAt, deletedNotes, deletedPackages, folderTouched, deletedFolders, fromFile, pendingNoteRows, pendingProfile, pendingChoices, heldAgree, settledAnswers, profileTouched, profileUnder, carriedFrom, withdrawnAt, typedHere, deliv } from "./state.js";
 
 // ---------- persistence ----------
 const isNetwork = (error) => /load failed|failed to fetch|network|fetch/i.test((error && error.message) || "");
@@ -119,6 +119,7 @@ function adoptQueue(p) {                                           // another pa
   for (const [list, map] of [[p.notesGone, deletedNotes], [p.packagesGone, deletedPackages], [p.foldersGone, deletedFolders], [p.foldersTouched, folderTouched]]) for (const [n, c] of list || []) if (cid(c)) map.set(n, c);
   for (const [k, stamp] of p.stamps || []) if (took.has(k)) { if (stamp) seenAt.set(k, stamp); else seenAt.delete(k); }   // its record goes with the copy that page read it against
   for (const [k, doc] of p.docs || []) if (took.has(k) && doc) seenDoc.set(k, doc);
+  for (const e of p.goneHow || []) if (Array.isArray(e) && took.has(e[0]) && deleting.has(e[0])) delHow.set(e[0], { how: e[1] === "asked" ? "asked" : "", mine: typeof e[2] === "string" ? e[2] : null });   // v329: how its Deletes were asked travels with them
   for (const k of took) if (!timers.has(k)) { const kind = k.slice(0, k.indexOf("/")), id = k.slice(k.indexOf("/") + 1); timers.set(k, setTimeout(() => flushOne(kind, id), 400)); }   // sent from here too: twice is harmless, every write is whole
   setTimeout(() => { if (ui.render) ui.render(); }, 0);
   return true;
@@ -126,6 +127,7 @@ function adoptQueue(p) {                                           // another pa
 // what still has to reach the server is written to the device too, so closing the app with no signal loses nothing
 let slimDue = false, slimMore = false, copySafe = false, slimOn = false, slimHold = false, slimTimer = 0;   // v324: the queue did not fit and waits for the device copy's write; something changed while that write was out; that write has just landed; the queue on the device is the short one (persistPending, below)
 const queueKept = (ok) => { const was = S.queueFull; S.queueFull = !ok; if (was !== S.queueFull && ui.setStatus) ui.setStatus(); };   // the bar says when the device keeps no queue at all
+const queueHeld = () => slimHold;                                   // v329 (round 29, the owner's pick B of 1 Dec 2026): this launch holds a short queue it could not read (main.js asks before a Sign out drops it)
 const queueFresh = () => { slimDue = false; slimMore = false; copySafe = false; slimOn = false; slimHold = false; clearTimeout(slimTimer); slimTimer = 0; syncFp = null; fullAsked = 1; fullDone = 0; fullPerf = 0; fullAt = 0; };   // the tests' reset: a launch starts so
 const slimAsk = () => { slimDue = true; clearTimeout(slimTimer); slimTimer = setTimeout(() => { if (slimDue) queueKept(false); }, S.slimWait || 5000); if (slimTimer && slimTimer.unref) slimTimer.unref(); localBackend.flushDb(); };   // v327 (the review of 26 Nov 2026): the device copy's write is asked for, and a database that gives it no answer in 5 seconds makes the bar say the device is not saving (it said Saved while nothing more was kept); the short queue stays due, so a late answer still writes it and takes the words away
 const slimAfter = (ok) => { if (!slimDue) return; slimDue = false; clearTimeout(slimTimer); const more = slimMore; slimMore = false; if (winLost()) return; if (!ok) { queueKept(false); return; } copySafe = true; try { persistPending(); } finally { copySafe = false; } if (more && idbDb && slimOn) slimAsk(); };   // the device copy's write has answered: the queue as it is now, without what the copy holds; a copy that could not be written leaves the queue as it was (a waiting key beside an older record could send that record over a newer one)
@@ -139,7 +141,7 @@ function persistPending() {
     touched: [...trainerTouched].map(([id, r]) => [id, [...r]]), named: [...trainerNamed].map(([id, r]) => [id, [...r]]), noted: [...trainerNoted].map(([id, r]) => [id, [...r]]), state: [...trainerState].map(([id, f]) => [id, [...f]]),
     plans: [...planTouched], profTouched: [...profileTouched].filter(([, f]) => f.size).map(([id, f]) => [id, [...f]]), notesGone: [...deletedNotes], packagesGone: [...deletedPackages], foldersGone: [...deletedFolders], foldersTouched: [...folderTouched], fromFile: [...fromFile],   // the coach's intent about a client record: a plan changed, a note or package removed, a backup restored
     stamps: [...dirty.keys()].map((k) => [k, seenAt.get(k) || null]), docs: [...dirty.keys()].filter((k) => seenDoc.has(k)).map((k) => [k, seenDoc.get(k)]),   // the stamp and the copy it describes: a save sent after a relaunch still merges against what this device last read
-    recs: [...new Set([...dirty.keys(), ...(S.clientMode ? [...pendingProfile].filter(([, f]) => f.size).map(([id]) => key("clients", id)) : [])])].map((k) => [k, recOf(k)]).filter(([, d]) => d), gone: [...dirty.keys()].filter((k) => recMap(k) && !recOf(k) && deleting.has(k)),   // (15 Nov 2026, the audit's #1) each record still to send as it is now, and each one deleted here: a device copy that stopped saving (a full device) can never send an older copy over the server's, nor make a record it lost look deleted
+    recs: [...new Set([...dirty.keys(), ...(S.clientMode ? [...pendingProfile].filter(([, f]) => f.size).map(([id]) => key("clients", id)) : [])])].map((k) => [k, recOf(k)]).filter(([, d]) => d), gone: [...dirty.keys()].filter((k) => recMap(k) && !recOf(k) && deleting.has(k)), goneHow: [...delHow].filter(([k]) => deleting.has(k)).map(([k, d]) => [k, d.how, d.how === "asked" ? d.mine : null]),   // (15 Nov 2026, the audit's #1) each record still to send as it is now, and each one deleted here: a device copy that stopped saving (a full device) can never send an older copy over the server's, nor make a record it lost look deleted
     owner: S.pendingOwner || S.sessionEmail || "", tab: TAB };
   // v324 (the outside audit of 20 Nov 2026, its #5): the queue may not fit the browser's small store (about 2.6 million characters: hundreds of records waiting at once, after a
   // big restore, an exercise renamed everywhere or a long stretch with no signal). Its write failed with no word, the device copy (the database) held the edits, and after a
@@ -197,6 +199,7 @@ function restorePending() {
   for (const [pk, cid] of p.packagesGone || []) deletedPackages.set(pk, cid);
   for (const [n, cid] of p.foldersGone || []) deletedFolders.set(n, cid);
   for (const [n, cid] of p.foldersTouched || []) folderTouched.set(n, cid);
+  for (const e of p.goneHow || []) if (Array.isArray(e) && deleting.has(e[0])) delHow.set(e[0], { how: e[1] === "asked" ? "asked" : "", mine: typeof e[2] === "string" ? e[2] : null });   // v329: a Delete waiting from before the relaunch is still his own (kept and told), measured against what this device held at it
   for (const e of p.fromFile || []) { if (Array.isArray(e)) fromFile.set(e[0], Number(e[1]) || 0); else if (typeof e === "string") fromFile.set(e, 0); }   // older devices wrote the key alone
   for (const [k, v] of [...fromFile]) { if (!dirty.has(k)) fromFile.delete(k); else if (v > dirty.get(k)) fromFile.set(k, dirty.get(k)); }   // a relaunch numbers a pending edit 1 again: the marker follows it, so the save that carries the file's copy clears it; a marker with no edit behind it would hand a later edit the restore's rights — dropped
   S.pendingOwner = p.owner || "";
@@ -213,7 +216,33 @@ function scheduleSave(kind, id, delay = 500) {
 
 const dropIntent = (id) => { planTouched.delete(id); profileTouched.delete(id); for (const [n, cid] of [...deletedNotes]) if (cid === id) deletedNotes.delete(n); for (const [pk, cid] of [...deletedPackages]) if (cid === id) deletedPackages.delete(pk); for (const [n, cid] of [...deletedFolders]) if (cid === id) deletedFolders.delete(n); for (const [n, cid] of [...folderTouched]) if (cid === id) folderTouched.delete(n); };   // the save that carried them is on the server: the markers have done their work
 const dropMarks = (kind, id) => { if (kind === "trainings") { trainerState.delete(id); trainerTouched.delete(id); trainerNamed.delete(id); trainerNoted.delete(id); } if (kind === "clients") dropIntent(id); };   // the coach's marks on a record (a workout's state, rows, names and notes; a client's plan, profile and deletion intents): gone once a save carried them, or once a restore replaced the copy they were made on (v315)
-const deleteRec = (kind, id) => { (kind === "clients" ? clients : trainings).delete(id); deleting.add(key(kind, id)); scheduleSave(kind, id, 0); };   // v316 (the check rounds): a Delete (a person's, or an empty workout tidied away): the only way a record is ever sent as a deletion
+const deleteRec = (kind, id, how = "") => { const m = kind === "clients" ? clients : trainings, was = m.get(id); m.delete(id); deleting.add(key(kind, id)); if (kind === "trainings") { let mine = null; try { mine = was ? JSON.stringify(was) : null; } catch (_) {} delHow.set(key(kind, id), { how: how === "asked" ? "asked" : "", mine }); } scheduleSave(kind, id, 0); };   // v316 (the check rounds): a Delete (a person's, or an empty workout tidied away): the only way a record is ever sent as a deletion
+const herNews = (srv, ...known) => {                               // v329 (R28-DAT-3, the owner's pick A of 26 Nov 2026): what the client did on a workout that none of the copies this device knows shows (the copy it last read, the copy it held at the Delete; none: anything at all): a set logged, an exercise finished, the workout finished or skipped. null: nothing, and a Delete of it goes ahead
+  if (!srv || typeof srv !== "object") return null;
+  const ks = known.filter((x) => x && typeof x === "object"), rowsOf = (x) => (Array.isArray(x && x.rows) ? x.rows.filter((r) => r && typeof r === "object") : []), was = (id) => ks.map((x) => rowsOf(x).find((r) => r.id === id)).filter(Boolean);
+  const more = rowsOf(srv).some((r) => { const bs = was(r.id); return loggedSets(r) > Math.max(0, ...bs.map(loggedSets)) || (!!r.done && !bs.some((br) => br.done)); });   // as "keep her set" (R27-MRG-7) reads an exercise
+  const finished = !!srv.completedAt && !ks.some((x) => x.completedAt), skipped = !finished && !!srv.skippedAt && srv.missed !== true && !ks.some((x) => x.skippedAt && x.missed !== true);   // round 29 (F2): the week's filing (missed: true) is nothing she did; her own skip of a workout that had filed itself is news
+  if (!more && !finished && !skipped) return null;
+  return { finished, skipped, sets: rowsOf(srv).reduce((n, r) => n + loggedSets(r), 0), reason: String(srv.skipReason || "").trim() };
+};
+function keepBack(id, version, kept) {                           // v329: the server kept a workout this device deleted (she logged on it since): it is here again as the server holds it; he is told if the Delete was his own ("asked"), a tidying says nothing
+  const k = key("trainings", id), how = (delHow.get(k) || {}).how || "";
+  deleting.delete(k); deletedHere.delete(k); delHow.delete(k);
+  if (dirty.get(k) === version) { dirty.delete(k); dropMarks("trainings", id); }
+  if (!trainings.has(id)) trainings.set(id, kept.doc);             // (a copy put back here meanwhile, a Restore's, stays: its own save merges against this read)
+  seenAt.set(k, kept.stamp); seenDoc.set(k, JSON.stringify(kept.doc)); heldBack.delete(id); confirmedAt.set(k, Date.now()); localBackend.save();
+  if (ui.keptWorkout) ui.keptWorkout(id, kept, how); else if (ui.render) ui.render();
+}
+async function keepCheck(id) {                                     // v329: his Delete workout with a signal, before it is sent: the server's copy, when it holds work of hers this device has not shown him ({ news..., doc, stamp }); null: nothing new, or no answer (the Delete then goes to the queue, whose send checks again; main.js's keptOnTap also measures what a sync brought in after his tap)
+  const k = key("trainings", id), t = trainings.get(id);
+  if (!t || S.clientMode || !S.sb || S.backend === localBackend || isTemplateClient(t.clientId) || winLost()) return null;
+  const copy = (s) => { try { return typeof s === "string" ? JSON.parse(s) : null; } catch (_) { return null; } }, known = [copy(seenDoc.get(k)), t];   // the copy last read and the copy on his screen, taken before the wait
+  try {
+    const r = await withTimeout(S.sb.from(TABLE.trainings).select("data,updated_at").eq("id", id).maybeSingle(), Math.min(saveDeadline(), 5000));
+    if (!r || r.error || !r.data || !r.data.data) return null;
+    const news = herNews(r.data.data, ...known); return news ? { ...news, doc: r.data.data, stamp: r.data.updated_at } : null;   // the copy last read, and the copy on his screen (his own sets too)
+  } catch (_) { return null; }
+}
 function seedBases() {                                            // v316 (the twenty-second check round): at a launch, after the queue and a template's draft: a record not waiting to send is, as the device copy holds it, the copy this device last read, with the stamp it was read under; its first save before the first sync (or with no signal) merges the server's copy against it, never writing the whole record over it (an exercise deleted on the iPad came back, her Start this exercise was undone, a workout deleted elsewhere was written again)
   let coach = true; try { const known = lsGet("fiala.trainings.role"); coach = !known || known.role === "trainer"; } catch (_) {}
   if (coach) for (const [m, kind] of [[clients, "clients"], [trainings, "trainings"]]) for (const [id, r] of m) {
@@ -247,8 +276,8 @@ function flushOne(kind, id) {
     for (;;) {
       if (!S.backend || S.sessionEmail !== as || winLost()) return;   // signed out, or another account signed in, while this save was out or waiting to try again: never sent through the next session (it stays queued for its own account)
       try {
-        if (data) await S.backend.set(kind, id, data, version); else if (deleting.has(k)) await S.backend.del(kind, id); else { if (dirty.get(k) === version) { dirty.delete(k); dropMarks(kind, id); } return; }   // v316 (the check rounds): only a record deleted here on purpose (deleteRec) is sent as a deletion; a save for any other record not in the map (a wipe under an open page, a deletion elsewhere) sends nothing, as a relaunch already did (restorePending)
-        S.failed = false; if (!data) { deleting.delete(k); deletedHere.set(k, was); }   // the stamp of the copy it deleted (cloudBackend.del drops seenAt): the same deletion re-listed by another page carries it
+        let kept = null; if (data) await S.backend.set(kind, id, data, version); else if (deleting.has(k)) kept = await S.backend.del(kind, id); else { if (dirty.get(k) === version) { dirty.delete(k); dropMarks(kind, id); } return; }   // v316 (the check rounds): only a record deleted here on purpose (deleteRec) is sent as a deletion; a save for any other record not in the map (a wipe under an open page, a deletion elsewhere) sends nothing, as a relaunch already did (restorePending)
+        S.failed = false; if (!data && kept && kept.kept) { keepBack(id, version, kept.kept); return; } if (!data) { deleting.delete(k); deletedHere.set(k, was); delHow.delete(k); }   // the stamp of the copy it deleted (cloudBackend.del drops seenAt): the same deletion re-listed by another page carries it
         if (fromFile.has(k) && version >= fromFile.get(k)) fromFile.delete(k);   // the write that carried the backup's copy landed: every later save merges as usual, even one queued meanwhile
         if (kind === "trainings" && handSent.has(id)) {           // v328: the marks it carried go; a pick made while it was out is numbered again against the copy that landed (its marks read the numbers before it)
           const st = trainerState.get(id); if (st) for (const f of handSent.get(id)) st.delete(f); handSent.delete(id);
@@ -304,7 +333,8 @@ function idbOpen() {                                               // the databa
     } catch (_) { clearTimeout(late); end(null); }
   });
 }
-const idbTx = (mode, fn) => new Promise((ok) => { try { const tx = idbDb.transaction(IDB_STORE, mode), r = fn(tx.objectStore(IDB_STORE)); if (mode === "readonly") { r.onsuccess = () => ok(r.result); r.onerror = () => ok(undefined); } else { tx.oncomplete = () => ok(true); tx.onerror = () => ok(false); tx.onabort = () => ok(false); } } catch (_) { ok(mode === "readonly" ? undefined : false); } });
+const READ_FAIL = Symbol("read failed");   // round 29: a read of the device copy that errored, told apart from "no copy"
+const idbTx = (mode, fn) => new Promise((ok) => { try { const tx = idbDb.transaction(IDB_STORE, mode), r = fn(tx.objectStore(IDB_STORE)); if (mode === "readonly") { r.onsuccess = () => ok(r.result); r.onerror = () => ok(READ_FAIL); } else { tx.oncomplete = () => ok(true); tx.onerror = () => ok(false); tx.onabort = () => ok(false); } } catch (_) { ok(mode === "readonly" ? READ_FAIL : false); } });
 const copyOf = () => { const ts = Object.fromEntries(trainings), d = S.templateDraft; if (d && d.dirty && d.snapshot && ts[d.id]) ts[d.id] = JSON.parse(d.snapshot); return { clients: Object.fromEntries(clients), trainings: ts, seen: { ...Object.fromEntries(copySeen), ...Object.fromEntries(seenAt) }, ...(slimDue || slimOn ? { bases: Object.fromEntries([...dirty.keys()].filter((k) => seenDoc.has(k)).map((k) => [k, seenDoc.get(k)])) } : {}), savedAt: Date.now() }; };   // the device copy holds the template as saved, never the draft; v316 (the twenty-second check round): and the server's stamp of each record as last read (seen), for its first save after a relaunch
 const takeCopy = (d) => { if (!d || typeof d !== "object" || !d.clients || !d.trainings || typeof d.clients !== "object" || typeof d.trainings !== "object") return false; for (const c of Object.values(d.clients)) if (c && c.id) clients.set(c.id, c); for (const t of Object.values(d.trainings)) if (t && t.id) { repairTimed(t); trainings.set(t.id, t); } copySeen.clear(); if (d.seen && typeof d.seen === "object" && !Array.isArray(d.seen)) for (const [k, v] of Object.entries(d.seen)) if (typeof v === "string" && v && recMap(k)) copySeen.set(k, v); copyBases.clear(); if (d.bases && typeof d.bases === "object" && !Array.isArray(d.bases)) for (const [k, v] of Object.entries(d.bases)) if (typeof v === "string" && v && recMap(k)) copyBases.set(k, v); return true; };   // a copy of the wrong shape (damaged) is passed over: the app starts empty and the queue and the server fill it, never a blank app at every launch (the audit's #20)
 const localBackend = {
@@ -312,6 +342,7 @@ const localBackend = {
   async loadDb() {                                                  // (v306) then the copy in the browser's database: newer than any in localStorage, it replaces what load() put in; one found only in localStorage moves over, and leaves localStorage its room
     if (!(await idbOpen())) return false;
     const got = await idbTx("readonly", (st) => st.get(COPY)), ls = lsGet(COPY);
+    if (got === READ_FAIL) { let slim = false; try { const q = lsGet("fiala.pending.v1"); slim = !!(q && q.slim === true); } catch (_) {} if (slim) { idbDb = null; return false; } }   // round 29: the copy could not be read and a short queue's records are in it: this launch is one with no database (restorePending holds the short queue), never one that takes "no copy" and writes the server's over it
     if (got && typeof got === "object" && !(ls && ls.wiped === true) && (!ls || (Number(got.savedAt) || 0) >= (Number(ls && ls.savedAt) || 0))) { clients.clear(); trainings.clear(); takeCopy(got); }   // v327: never the database's copy over a sign-out's mark (wipe, below)
     if (ls && (await idbTx("readwrite", (st) => st.put(copyOf(), COPY)))) { try { localStorage.removeItem(COPY); } catch (_) {} }
     return true;
@@ -323,7 +354,7 @@ const localBackend = {
     const ok = lsSet(COPY, copyOf()); S.deviceFull = !ok;
   },
   flushDb() { clearTimeout(idbTimer); idbTimer = 0; if (!idbDb || winLost()) return Promise.resolve(false); const due = slimDue; return idbTx("readwrite", (st) => st.put(copyOf(), COPY)).then((ok) => { const was = S.deviceFull; S.deviceFull = !ok; if (was !== S.deviceFull && ui.setStatus) ui.setStatus(); if (due) slimAfter(ok); return ok; }); },   // v327 (the review of 26 Nov 2026): the short queue is written on the answer of a write begun while it was due (`due`: that write's copy carries the copies last read, copyOf), never on the answer of an earlier one still out (the short queue then sat beside a device copy with no copies read and without the newest change)
-  async wipe() { clearTimeout(idbTimer); idbTimer = 0; syncFp = null; fullAsked++; if (winLost()) return; if (idbDb) { try { localStorage.removeItem(COPY); } catch (_) {} await idbTx("readwrite", (st) => st.delete(COPY)); } else lsSet(COPY, { clients: {}, trainings: {}, savedAt: Date.now(), wiped: true }); },   /* v327 (the review of 26 Nov 2026, an older gap): signed out in a launch whose database did not open, the account's copy stayed in the database and the next launch read it back behind the sign-in page; the mark makes that launch pass the database's copy over and write the empty one over it (loadDb) */   // a sign-out: nothing of the account stays on the device
+  async wipe() { clearTimeout(idbTimer); idbTimer = 0; syncFp = null; fullAsked++; if (winLost()) return; slimHold = false; if (idbDb) { try { localStorage.removeItem(COPY); } catch (_) {} await idbTx("readwrite", (st) => st.delete(COPY)); } else lsSet(COPY, { clients: {}, trainings: {}, savedAt: Date.now(), wiped: true }); },   /* v327 (the review of 26 Nov 2026, an older gap): signed out in a launch whose database did not open, the account's copy stayed in the database and the next launch read it back behind the sign-in page; the mark makes that launch pass the database's copy over and write the empty one over it (loadDb) */   // a sign-out: nothing of the account stays on the device
   async set() { this.save(); },
   async del() { this.save(); },
 };
@@ -334,8 +365,8 @@ const localBackend = {
 const settleNum = (label) => { const m = /^\s*(\d+)/.exec(String(label == null ? "" : label)); return m ? parseInt(m[1], 10) : null; };
 // v328 (the owner's ask, 30 Nov 2026: the numbers close up after a join or a move, main.js closeNumbers). Every number the coach picks or types in a
 // client workout is marked with the number the release before would have given it ("hand:<id>=<n>", "hand:<id>=" for a warm-up or a word: main.js
-// closeNumbers; at the first mark of a save every exercise is marked with its number then, the two numberings being one until then; + Add exercise
-// marks a new one past the last; a Delete marks each with its number after it, as that release's Delete closed them up too). `headOf` reads that
+// closeNumbers; at the first mark of a save every exercise is marked with its number as this device last read it, v329 firstMarks; + Add exercise
+// marks a new one past the last; v329: a Delete leaves the marks as they are, `closed` closing up the place it held). `headOf` reads that
 // numbering back: a mark (the ones a landed save carried are gone, handSent), else its number read.
 const handMarks = (st) => { const m = new Map(); for (const f of st || []) if (typeof f === "string" && f.startsWith("hand:")) { const s = f.slice(5), e = s.lastIndexOf("="); if (e > 0) { const v = s.slice(e + 1); m.set(s.slice(0, e), /^\d+$/.test(v) ? parseInt(v, 10) : null); } } return m; };
 const headOf = (rows, baseRows, st) => {
@@ -392,7 +423,7 @@ const coachWithdraw = async (cid, kind) => { if (!S.sb || S.clientMode) return {
 
 const cloudBackend = {
   async set(kind, id, data, version) {
-    const k = key(kind, id);
+    const k = key(kind, id), sentBefore = lastSent.get(k);   // round 29: the copy an earlier write of this record sent with no answer back (null once one landed)
     const row = { id, data };
     if (kind === "trainings") row.client_id = data.clientId;
     let base = seenDoc.get(k) ? JSON.parse(seenDoc.get(k)) : null; const map = kind === "clients" ? clients : trainings;
@@ -565,6 +596,7 @@ const cloudBackend = {
         else noCopy();
       }
       let res; if (winLost()) throw new Error("Failed to fetch: Fiala is in another window");   // v316 (the twenty-sixth check round, R26-WAP-1): a slow save's merge, written after the move, put the older set back
+      lastSent.set(k, JSON.stringify(data));                       // round 29: the copy this write sends (its answer may be lost while the server applies it)
       if (seen) res = await withTimeout(S.sb.from(TABLE[kind]).update(row).eq("id", id).eq("updated_at", seen).select("updated_at"), saveDeadline());
       else res = await withTimeout(S.sb.from(TABLE[kind]).upsert(row).select("updated_at"), saveDeadline());
       if (res.error) {
@@ -579,7 +611,7 @@ const cloudBackend = {
         if (/^22/.test(String(res.error.code || ""))) seenAt.delete(k);   // a bad stamp must not poison every retry
         throw res.error;
       }
-      if (res.data && res.data.length) { seenAt.set(k, res.data[0].updated_at); seenDoc.set(k, JSON.stringify(data)); localBackend.save(); return; }
+      if (res.data && res.data.length) { lastSent.delete(k); seenAt.set(k, res.data[0].updated_at); seenDoc.set(k, JSON.stringify(data)); localBackend.save(); return; }
       // someone else (a client logging weights) saved first: take their weights, keep everything else, retry
       const fresh = await withTimeout(S.sb.from(TABLE[kind]).select("data,updated_at").eq("id", id).maybeSingle(), saveDeadline());
       if (fresh.error) throw fresh.error;
@@ -588,6 +620,7 @@ const cloudBackend = {
         noCopy(); seenAt.delete(k); continue;
       }
       seenAt.set(k, fresh.data.updated_at);
+      { const mine = sentBefore; if (mine && !verbatim() && sameRec(fresh.data.data, JSON.parse(mine))) { seenDoc.set(k, mine); base = JSON.parse(mine); continue; } }   // round 29: the server holds exactly what this device sent last, whose answer was lost: its own write, not another device's change: it is the copy read now, and the copy here goes over it as it is (merged against the copy before it, the exercise deleted since came back and a field put back took the earlier value again)
       if (verbatim()) { if (kind === "trainings") liftSeq(fresh.data.data); takeZone(fresh.data.data); keepGone(fresh.data.data); continue; }
       const was = liveKeys(); takeFields(fresh.data.data); draftFollows(); const against = base; base = JSON.parse(JSON.stringify(fresh.data.data)); seenDoc.set(k, JSON.stringify(fresh.data.data));   // the next conflict measures against this copy
       if (kind === "trainings" && !isTemplateClient(data.clientId)) { mergeServerRows(fresh.data.data, against); takeState(fresh.data.data); }
@@ -597,12 +630,33 @@ const cloudBackend = {
   },
   async del(kind, id) {
     if (winLost()) throw new Error("Failed to fetch: Fiala is in another window");
+    const k = key(kind, id); let base = null, mine = null; try { base = seenDoc.has(k) ? JSON.parse(seenDoc.get(k)) : null; } catch (_) { base = null; } try { const d = delHow.get(k); mine = d && d.mine ? JSON.parse(d.mine) : null; } catch (_) { mine = null; }
+    if (kind === "trainings" && !(base && isTemplateClient(base.clientId)) && !(mine && isTemplateClient(mine.clientId))) {   // v329 (R28-DAT-3, the owner's pick A of 26 Nov 2026): a client's workout goes only as this device last read it (its stamp, as a save is guarded); changed since, the server's copy is read: work of hers this device never saw (a set logged, an exercise or the workout finished, the workout skipped) keeps it (flushOne puts it back and he is told); anything else (his other device's edits) is deleted as it is now; a workout whose client is deleted here (Delete client) is never kept. A template goes as before
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const seen = seenAt.get(k);
+        if (seen) {
+          const res = await withTimeout(S.sb.from(TABLE[kind]).delete().eq("id", id).eq("updated_at", seen).select("id"), saveDeadline());
+          if (res.error) { if (/^22/.test(String(res.error.code || ""))) seenAt.delete(k); throw res.error; }   // a bad stamp must not poison every retry
+          if (res.data && res.data.length) { seenAt.delete(k); seenDoc.delete(k); localBackend.save(); return null; }
+        }
+        if (winLost()) throw new Error("Failed to fetch: Fiala is in another window");
+        const fresh = await withTimeout(S.sb.from(TABLE[kind]).select("data,updated_at").eq("id", id).maybeSingle(), saveDeadline());
+        if (fresh.error) throw fresh.error;
+        if (!fresh.data) { seenAt.delete(k); seenDoc.delete(k); localBackend.save(); return null; }   // gone already (deleted elsewhere, or this Delete landed and its answer was lost)
+        const doc = fresh.data.data, cid = doc && doc.clientId, news = cid && clients.has(cid) && !deleting.has(key("clients", cid)) && !isTemplateClient(cid) ? herNews(doc, base, mine) : null;   // her client deleted here (or gone): nothing to keep it for
+        if (news) return { kept: { ...news, doc, stamp: fresh.data.updated_at } };
+        if (cid && clients.has(cid) && !deleting.has(key("clients", cid)) && !isTemplateClient(cid) && (delHow.get(k) || {}).how !== "asked" && (mine || base) && isEmptyWorkout(mine || base) && !isEmptyWorkout(doc)) return { kept: { finished: false, skipped: false, sets: 0, reason: "", doc, stamp: fresh.data.updated_at } };   // round 29 (F3): a tidying of a workout empty as this device held it that the other device filled since (exercises, a name): kept, without a word
+        seenAt.set(k, fresh.data.updated_at); base = doc; seenDoc.set(k, JSON.stringify(doc));   // nothing of hers since: deleted as the server holds it now
+      }
+      throw new Error("save conflict");
+    }
     const { error } = await withTimeout(S.sb.from(TABLE[kind]).delete().eq("id", id), saveDeadline());
     if (error) throw error;
     seenAt.delete(key(kind, id)); seenDoc.delete(key(kind, id)); localBackend.save();   // gone: no stamp to mistake a later restore for a deletion elsewhere
   },
 };
 
+const lastSent = new Map();                                         // round 29: "kind/id" -> the copy the coach's last write of it sent, until an answer says it landed
 const moveOut = new Map();                                          // per workout: the client's move request still out (one the phone gave up on after its deadline can still land)
 const clientBackend = {
   // Every queue is an outbox: an item stays in it until the server holds what the record says NOW. Nothing is cleared before the answer
@@ -926,4 +980,4 @@ async function fetchAll(table) {                                 // every row, p
   }
 }
 
-export { headFrame, sameRec, onStorage, forgetDraft, seedBases, gaveUpAt, deleteRec, shownAgain, ownTyped, adoptQueue, dropMarks, coachSetPaper, coachWithdraw, seenDoc, moveOut, takenFrom, isNetwork, isOffline, reasonOf, key, markDirty, persistPending, restorePending, queueFresh, scheduleSave, flushAll, flushOne, localBackend, touchState, TABLE, cloudBackend, clientBackend, syncDown, mergeDown, syncDownNow, scheduleSync, withTimeout, fetchAll };
+export { headFrame, sameRec, onStorage, forgetDraft, seedBases, gaveUpAt, deleteRec, keepCheck, herNews, queueHeld, shownAgain, ownTyped, adoptQueue, dropMarks, coachSetPaper, coachWithdraw, seenDoc, moveOut, takenFrom, isNetwork, isOffline, reasonOf, key, markDirty, persistPending, restorePending, queueFresh, scheduleSave, flushAll, flushOne, localBackend, touchState, TABLE, cloudBackend, clientBackend, syncDown, mergeDown, syncDownNow, scheduleSync, withTimeout, fetchAll };

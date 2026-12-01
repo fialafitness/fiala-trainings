@@ -270,7 +270,7 @@ export function flushPhotos() {           // one pass at a time; a pick made dur
 async function mark(cid, v) {             // the record learns the new version (or that there is none)
   const c = clients.get(cid);
   if (!S.clientMode) {                    // the coach writes the record himself: a save like any other edit (queued, merged, retried)
-    if (!c) return "gone";
+    if (!c) return S.syncedOnce ? "gone" : false;   // round 29: before the session's first full read a record missing here is unknown, not deleted (a launch that read no device copy): the photo waits for the pass after the sync
     if (v) c.photo = v; else delete c.photo; if (!profileTouched.has(cid)) profileTouched.set(cid, new Set()); profileTouched.get(cid).add("photo");   // v316 (the check rounds): the coach's own change, so a restore's write waiting meanwhile keeps it (main.js's keepGone)
     localBackend.save(); scheduleSave("clients", cid);                // the device copy knows the new photo before the old file is removed
     return true;
@@ -302,7 +302,7 @@ async function sendAll() {
   if (trash.length) {                                                   // files no record points at any more
     const whose = (p) => p.slice(0, p.indexOf("/")), named = (p) => { const c = clients.get(whose(p)); return !!(c && c.photo && pathOf(c.id, c.photo) === p); };
     if (trash.some(named)) { trash = trash.filter((p) => !named(p)); saveQueue(); }   // v326: never a file a record names (the coach's new photo did not stand: a merge kept the one before)
-    const batch = trash.filter((p) => S.clientMode || !dirty.has("clients/" + whose(p)));   // v326 (the outside audit of 20 Nov 2026, its #7): the coach's save of that client is still on its way: the server's record may still name this file, so it waits for a later pass (one follows every sync)
+    const batch = trash.filter((p) => S.clientMode || (!dirty.has("clients/" + whose(p)) && (S.syncedOnce || clients.has(whose(p)))));   // round 29: and, before the first full read, never a file of a client this device holds no record of (a launch that read no device copy: the server's record may still name it)   // v326 (the outside audit of 20 Nov 2026, its #7): the coach's save of that client is still on its way: the server's record may still name this file, so it waits for a later pass (one follows every sync)
     if (batch.length) {
       let r; try { r = await withTimeout(store.remove(batch), 15000); } catch (err) { r = { error: err }; }
       if (lost()) return false;
