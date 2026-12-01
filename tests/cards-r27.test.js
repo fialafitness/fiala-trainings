@@ -169,8 +169,8 @@ test("the coach's own number change with his edit of Mia's note on Leg curl open
   for (const [name, card, cards, want] of [
     ["split", "3", ["Back squat", "Leg press", "Leg curl [box: " + edited + "]", "Calf raise"], ["1 Back squat", "2 Leg press", "3 Leg curl [coach: " + edited + "]", "4 Calf raise"]],
     ["typed", "3", ["Back squat", "Leg press", "Leg curl [box: " + edited + "]", "Calf raise"], ["1 Back squat", "2 Leg press", "3 Leg curl [coach: " + edited + "]", "4 Calf raise"]],
-    ["typed then picked", "5", ["Back squat", "Leg press", "Calf raise", "Leg curl [box: " + edited + "]"], ["1 Back squat", "2 Leg press", "4 Calf raise", "5 Leg curl [coach: " + edited + "]"]],
-    ["typed then picked, no blur", "5", ["Back squat", "Leg press", "Calf raise", "Leg curl [box: " + edited + "]"], ["1 Back squat", "2 Leg press", "4 Calf raise", "5 Leg curl [coach: " + edited + "]"]],
+    ["typed then picked", "4", ["Back squat", "Leg press", "Calf raise", "Leg curl [box: " + edited + "]"], ["1 Back squat", "2 Leg press", "3 Calf raise", "4 Leg curl [coach: " + edited + "]"]],   // v328: 5 picked, the numbers close up (Calf raise 3, Leg curl 4)
+    ["typed then picked, no blur", "4", ["Back squat", "Leg press", "Calf raise", "Leg curl [box: " + edited + "]"], ["1 Back squat", "2 Leg press", "3 Calf raise", "4 Leg curl [coach: " + edited + "]"]],
     ["other", "2", ["Back squat", "Leg curl [box: " + edited + "]", "Leg press", "Calf raise"], ["1 Back squat", "2 Leg curl [coach: " + edited + "]", "3 Leg press", "4 Calf raise"]],
   ]) {
     const o = own[name], at = "(" + name + ") ";
@@ -211,12 +211,12 @@ test("v321, the twenty-seventh check round (tests lens, R26-CRD-3) a card note s
   assert.deepStrictEqual(o.boxA, [], "(the setup: the box folded away)");
   assert.deepStrictEqual([o.kept, o.boxB], [null, []], "a saved note kept as words typed, its box opened again: " + JSON.stringify(o));
 });
-test("v321, the twenty-seventh check round (tests lens, R26-CRD-7) his edit of Mia's note on Leg curl (2b) open; 3 typed in Leg curl's number box, then 4 (Calf raise's card) tapped in the picker, then a tap elsewhere: the box goes with Leg curl to card 4, and Save note writes his words on Leg curl, asking nothing", () => {
+test("v321, the twenty-seventh check round (tests lens, R26-CRD-7) his edit of Mia's note on Leg curl (2b) open; 3 typed in Leg curl's number box, then 4 (Calf raise's card) tapped in the picker, then a tap elsewhere: the box goes with Leg curl to Calf raise's card (3 since v328: the numbers close up), and Save note writes his words on Leg curl, asking nothing", () => {
   const o = r27().tw.typedPickedLeft; assert.ok(o && !o.error, o && o.error);
   assert.deepStrictEqual([o.typedNo, o.picked], ["3", true], "(the setup: typed, then picked)");
   const words = "Knee ok today, sore after set 3";
   assert.deepStrictEqual(o.box, ["Calf raise+Leg curl: " + words], "the box did not follow Leg curl: " + JSON.stringify(o));
-  assert.deepStrictEqual([o.asked, o.here], [[], ["1 Back squat", "2 Leg press", "4a Calf raise", "4b Leg curl [coach: " + words + "]"]], JSON.stringify(o));
+  assert.deepStrictEqual([o.asked, o.here], [[], ["1 Back squat", "2 Leg press", "3a Calf raise", "3b Leg curl [coach: " + words + "]"]], JSON.stringify(o));
 });
 
 test("v321, the twenty-seventh check round (tests lens, R26-CRD-3) at Use here a box's words are kept under its card alone: her note came in on Leg curl under his finger while he typed on in his Add note box on the superset (his typing went on under \"gone:\"), and nothing is kept under the old key beside the card's", () => {
@@ -300,7 +300,7 @@ test("v321, the twenty-seventh check round (cards lens, R27-CRD-3, the owner's p
   const r = r27().v, Q = { open: true, title: "Discard what you wrote?", text: "Leg press’s card already has Mia’s note, and a card shows one note.", yes: "Discard", red: true };
   const n = r["ask her set no"], y = r["ask her set yes"]; ran(n, "(her set, Cancel) "); ran(y, "(her set, Discard) ");
   assert.deepStrictEqual([n.asked, n.lcBox, n.box, n.after], [Q, "3", ["Leg curl: Calves tight, stretch first"], ["1 Back squat", "2 Leg press [client: Knee ok today]", "3 Leg curl [coach: Calves tight, stretch first]", "4 Calf raise"]], "(her set, Cancel) " + JSON.stringify(n));
-  assert.deepStrictEqual([y.asked, y.lcBox, y.box, y.here], [Q, "2b", [], ["1 Back squat", "2a Leg press [client: Knee ok today]", "2b Leg curl [client: Calves tight]", "4 Calf raise"]], "(her set, Discard) " + JSON.stringify(y));
+  assert.deepStrictEqual([y.asked, y.lcBox, y.box, y.here], [Q, "2b", [], ["1 Back squat", "2a Leg press [client: Knee ok today]", "2b Leg curl [client: Calves tight]", "3 Calf raise"]], "(her set, Discard, the numbers closed up since v328) " + JSON.stringify(y));
   const s = r["ask beside her start no"]; ran(s, "(her start) ");
   assert.deepStrictEqual([s.asked, s.box, s.save, s.after], [{ open: false }, ["Calf raise+Leg curl: Calves tight, stretch first"], [], ["1 Back squat", "2a Calf raise", "2b Leg curl [coach: Calves tight, stretch first]", "3 Leg press [client: Knee ok today]"]], "(her start) the box went to Leg press's card, and Save note wrote his Leg curl words over her Leg press note: " + JSON.stringify(s));
 });

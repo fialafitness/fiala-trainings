@@ -153,7 +153,7 @@ const idSets = () => maps.trainings.get("t1").rows.map((r) => r.id + ":" + r.set
 const blurTo = async (id, from, to) => { const lab = rowEl(id).querySelector(".label"); lab.value = from; fire(lab, "focus"); lab.value = to; fire(lab, "input"); fire(lab, "blur", { relatedTarget: null }); await advance(50); return idSets(); };
 const addEx = async () => { const ids = new Set(maps.trainings.get("t1").rows.map((r) => r.id)); fire(byId.get("addExBtn"), "click", { detail: 1 }); await advance(50); const n = maps.trainings.get("t1").rows.find((r) => !ids.has(r.id)); return n ? n.id : null; };
 { seed({ rows: [R("s", "1", "Back squat", { sets: 4 }), R("b", "2", "Bench press", { sets: 4 }), R("r", "3", "Seated cable row"), R("p", "4", "Plank")] });   // a reorder through a shared number: the row joins the bench (4), then the bench leaves; each keeps what it has
-  out.swap = [await pickTo("r", "2"), await pickTo("b", "3"), idSets(), maps.dirty.has("trainings/t1")];
+  out.swap = [await pickTo("r", "2"), await pickTo("b", "4"), idSets(), maps.dirty.has("trainings/t1"), maps.trainings.get("t1").rows.map((x) => x.label + ":" + x.id)];   // v328: the row's join closed the numbers up (Plank is 3), so the bench leaves to the last place, 4
 }
 { seed({ rows: [R("a", "1a", "Curl"), R("b", "1b", "Press")] });   // the owner's case built anew: the real + Add exercise (4 sets) picked into a superset of 3
   const n = await addEx(); const was = maps.trainings.get("t1").rows.find((r) => r.id === n).sets; await pickTo(n, "1"); const x = maps.trainings.get("t1").rows.find((r) => r.id === n);

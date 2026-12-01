@@ -70,7 +70,7 @@ const answer = (id) => { for (const fn of [...(H[id] || [])]) fn({}); };
 const mac = {
   del: (rid) => () => { const t = maps.trainings.get(W), r = mrow(rid); t.rows = t.rows.filter((x) => x.id !== r.id); fns.renumber(t, r); if (CLAIM) fns.touchState(W, CLAIM); fns.scheduleSave("trainings", W); macPage(); },   // the card's "…" > Delete exercise (deleteRow)
   trash: (rid) => async () => { askButtons(); app.set({ view: { name: "training", id: W }, renderedTraining: null }); fns.startOrder(W); const p = fns.roDelete(W, rid); await tick(400); answer("askYes"); const ok = await p; try { fns.doneOrder(); } catch (_) {} app.set({ view: { name: "clients" }, renderedTraining: null }); if (!ok) throw new Error("(the setup) Reorder's trash deleted nothing"); },
-  pick: (rid, num) => () => { const t = maps.trainings.get(W); mrow(rid).label = String(num); tidyLabels(t.rows, rid); fns.scheduleSave("trainings", W); macPage(); },   // the number picker (lastEditedId: the page's tidy places it)
+  pick: (rid, num) => () => { const t = maps.trainings.get(W), prev = mrow(rid).label; mrow(rid).label = String(num); fns.closeNumbers(t, mrow(rid), prev); tidyLabels(t.rows, rid); fns.scheduleSave("trainings", W); macPage(); },   // the number picker (v328: the numbers closed up, closeNumbers; lastEditedId: the page's tidy places it)
   word: (rid, w) => () => { const t = maps.trainings.get(W); mrow(rid).label = w; tidyLabels(t.rows, rid); fns.scheduleSave("trainings", W); macPage(); },   // words typed in the number box, then left
   row: (rid, to) => () => { app.set({ view: { name: "training", id: W }, renderedTraining: null }); fns.startOrder(W); const ok = fns.roRows(maps.trainings.get(W), rid, to); try { fns.doneOrder(); } catch (_) {} app.set({ view: { name: "clients" }, renderedTraining: null }); if (!ok) throw new Error("(the setup) the Mac's Reorder changed nothing"); },
   rest: (rid, v) => () => { mrow(rid).rest = v; fns.scheduleSave("trainings", W); },   // the rest box
@@ -148,17 +148,17 @@ test("still no change for an exercise only renumbered here (R26-MRG-1 kept): Cal
 });
 
 // ---------- R27-MRG-4: the Mac's number picker crossing the iPad's + Add exercise ----------
-test("a card the iPad added on the number the Mac, not synced since, just gave one of its own with the number picker goes after it: Hip thrust added (5), Back squat moved to 5: 5 Back squat, 6 Hip thrust; Hip thrust added (4), Lunge split onto 4: 4 Lunge, 5 Hip thrust; twelve cards, Extra added (13), Move 3 moved to 13: 13 Move 3, 14 Extra (r27, R27-MRG-4: a superset nobody made)", async () => {
-  holds(await crossed(FOUR(), ip.add("n1", "Hip thrust"), mac.pick("r1", 5)), ["2 Leg curl", "3 Calf raise", "4 Plank", "5 Back squat", "6 Hip thrust"], "a superset nobody made");
+test("a card the iPad added on the number the Mac, not synced since, just gave one of its own with the number picker goes after it: Hip thrust added (5), Back squat moved to 5: 4 Back squat, 5 Hip thrust; Hip thrust added (4), Lunge split onto 4: 4 Lunge, 5 Hip thrust; twelve cards, Extra added (13), Move 3 moved to 13: 12 Move 3, 13 Extra (r27, R27-MRG-4: a superset nobody made; v328: the Mac's numbers close up after its move, so Back squat is 4 and Move 3 is 12)", async () => {
+  holds(await crossed(FOUR(), ip.add("n1", "Hip thrust"), mac.pick("r1", 5)), ["1 Leg curl", "2 Calf raise", "3 Plank", "4 Back squat", "5 Hip thrust"], "a superset nobody made, or the iPad's new card before the Mac's moved one");
   holds(await crossed(SUP(), ip.add("n1", "Hip thrust"), mac.pick("r3", 4)), ["1 Back squat", "2 Leg curl", "3 Calf raise", "4 Lunge", "5 Hip thrust"], "a superset nobody made");
   const out = await crossed(TWELVE(), ip.add("n1", "Extra"), mac.pick("m3", 13));
-  for (const log of Object.values(out)) for (const k of ["server", "mac", "after"]) { assert.ok(log[k].includes("13 Move 3") && log[k].includes("14 Extra"), "a superset nobody made: " + JSON.stringify(log[k])); }
+  for (const log of Object.values(out)) for (const k of ["server", "mac", "after"]) { assert.ok(log[k].includes("12 Move 3") && log[k].includes("13 Extra") && !log[k].some((c) => c.includes(" + ")), "a superset nobody made: " + JSON.stringify(log[k])); }
 });
 
 // ---------- R27-MRG-5: the Mac's join crossing the iPad's Delete exercise ----------
-test("an exercise the Mac, not synced since, put into a card follows that card when the iPad deleted an earlier one: Back squat deleted, Plank into Leg curl's card: 1a Leg curl + 1b Plank, 2 Calf raise; Calf raise into Leg curl's card: 1a Leg curl + 1b Calf raise, 3 Plank; twelve cards, Move 1 deleted, Move 12 into Move 10's card: 9a Move 10 + 9b Move 12, 10 Move 11 (r27, R27-MRG-5: Plank + Calf raise, a superset nobody made; the join lost)", async () => {
+test("an exercise the Mac, not synced since, put into a card follows that card when the iPad deleted an earlier one: Back squat deleted, Plank into Leg curl's card: 1a Leg curl + 1b Plank, 2 Calf raise; Calf raise into Leg curl's card: 1a Leg curl + 1b Calf raise, 2 Plank (v328: the numbers close up); twelve cards, Move 1 deleted, Move 12 into Move 10's card: 9a Move 10 + 9b Move 12, 10 Move 11 (r27, R27-MRG-5: Plank + Calf raise, a superset nobody made; the join lost)", async () => {
   holds(await crossed(FOUR(), ip.del("r1"), mac.pick("r4", 2)), ["1a Leg curl + 1b Plank", "2 Calf raise"], "a superset nobody made");
-  holds(await crossed(FOUR(), ip.del("r1"), mac.pick("r3", 2)), ["1a Leg curl + 1b Calf raise", "3 Plank"], "the Mac's join was lost");
+  holds(await crossed(FOUR(), ip.del("r1"), mac.pick("r3", 2)), ["1a Leg curl + 1b Calf raise", "2 Plank"], "the Mac's join was lost, or a number left out");
   const out = await crossed(TWELVE(), ip.del("m1"), mac.pick("m12", 10));
   for (const log of Object.values(out)) for (const k of ["server", "mac", "after"]) assert.ok(log[k].includes("9a Move 10 + 9b Move 12") && log[k].includes("10 Move 11"), "a superset nobody made: " + JSON.stringify(log[k]));
 });

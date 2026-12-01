@@ -54,7 +54,9 @@ const LINES = [
   'r.name = e.target.value.replace(/\\n/g, " "); markNamed();',            // the name box
   "const markNamed = () => { if (S.clientMode) return; if (!trainerNamed.has(t.id)) trainerNamed.set(t.id, new Set()); trainerNamed.get(t.id).add(r.id); };",
   "r.label = n; lastEditedId = r.id;",                                   // the number picker's click: the number, ...
-  "numpick.hidden = true; takeCardSets(cur); save(); S.renderedTraining = null; render();",   // ... saved, the page drawn again (tidied)
+  "numpick.hidden = true; takeCardSets(cur); closeUp(cur); save(); S.renderedTraining = null; render();",   // ... the numbers closed up (v328: closeNumbers), saved, the page drawn again (tidied)
+  "takeCardSets(labelAtFocus); closeUp(labelAtFocus); S.renderedTraining = null; render();",   // a number typed, as he leaves the box: the numbers closed up (v328)
+  "const closeUp = (prev) => { closeNumbers(t, r, prev); save(); };",
   'q(".label").addEventListener("input", (e) => { if (!typedNums.has(tk)) typedNums.set(tk, r.label); r.label = e.target.value; lastEditedId = r.id; save(); });',   // a number typed in its box (typedNums: the card state follows his own number, R26-CRD-7, and a merge under the caret reads it, R27-CRD-3; nothing of the merge)
   'bind(".reps", "reps");',                                              // the reps box
   "const mark = () => { if (!trainings.has(t.id)) return; const track = S.clientMode ? pendingWeightRows : trainerTouched; if (!track.has(t.id)) track.set(t.id, new Set()); track.get(t.id).add(r.id); save(); };",   // a weight typed: the coach's log on that exercise
@@ -77,8 +79,8 @@ const herSets = (sb, rid, sets) => onIpad(sb, (d) => { const r = d.rows.find((x)
 const macRow = (rid) => maps.trainings.get(W1).rows.find((x) => x.id === rid);
 const macDeletes = (rid) => { const t = maps.trainings.get(W1), r = macRow(rid); t.rows = t.rows.filter((x) => x.id !== r.id); fns.renumber(t, r); if (CLAIMS) fns.touchState(W1, "orderDel"); fns.scheduleSave("trainings", W1); macPage(); };   // DELETE_LINE
 const macNew = (name) => { onWorkout(() => fns.addExercise()); const t = maps.trainings.get(W1), r = t.rows[t.rows.length - 1]; r.name = name; if (!maps.trainerNamed.has(W1)) maps.trainerNamed.set(W1, new Set()); maps.trainerNamed.get(W1).add(r.id); fns.scheduleSave("trainings", W1); return r.id; };   // + Add exercise (main.js addExercise), then its name typed
-const macJoins = (rid, num) => { macRow(rid).label = String(num); fns.scheduleSave("trainings", W1); macPage(); };   // the number picker: that number, saved, the page drawn again (tidied)
-const macTypes = (labels) => { for (const [rid, label] of Object.entries(labels)) macRow(rid).label = label; fns.scheduleSave("trainings", W1); macPage(); };   // numbers typed in their boxes, then the page drawn
+const macJoins = (rid, num) => { const r = macRow(rid), prev = r.label; r.label = String(num); fns.closeNumbers(maps.trainings.get(W1), r, prev); fns.scheduleSave("trainings", W1); macPage(); };   // the number picker: that number, the numbers closed up (v328), saved, the page drawn again (tidied)
+const macTypes = (labels) => { for (const [rid, label] of Object.entries(labels)) { const r = macRow(rid), prev = r.label; r.label = label; fns.closeNumbers(maps.trainings.get(W1), r, prev); } fns.scheduleSave("trainings", W1); macPage(); };   // numbers typed in their boxes, each closed up as he leaves it (v328), then the page drawn
 const macReps = (rid, reps) => { macRow(rid).reps = reps; fns.scheduleSave("trainings", W1); };   // the reps box
 const macWeight = (rid, w) => { const r = macRow(rid); r.weights = [w]; if (!r.unit) r.unit = "lb"; if (!maps.trainerTouched.has(W1)) maps.trainerTouched.set(W1, new Set()); maps.trainerTouched.get(W1).add(rid); fns.scheduleSave("trainings", W1); };   // set 1's weight box (mark)
 const H = {}, askButtons = () => { for (const id of ["askYes", "askNo"]) { H[id] = []; const b = el("button"); b.addEventListener = (t, fn) => { (H[id] ||= []).push(fn); }; b.removeEventListener = (t, fn) => { H[id] = (H[id] || []).filter((f) => f !== fn); }; byId.set(id, b); } };   // the question's buttons, put in place at each use (another file's tests put their own)
@@ -167,9 +169,9 @@ test("no number left out after Reorder's trash beside her begun card: Ava finish
   holds(out, ["1 Back squat", "2 Plank"], "a number was left out, or her begun card moved");
 });
 
-test("a number left out on purpose stays: the Mac typed 4 for Calf raise (1, 2, 4) while the iPad saved a change to Back squat; the iPad typed 5 for Calf raise (1, 2, 4, 5) and the Mac deleted Plank (4): 1 Back squat, 2 Leg curl, 5 Calf raise (only copies that both had every number from 1 on close up)", async () => {
+test("a number typed past the end closes up on the Mac (v328, the owner's ask, 30 Nov 2026: the numbers always run on; before, a number left out on purpose stayed): the Mac typed 4 for Calf raise while the iPad saved a change to Back squat: 1 Back squat, 2 Leg curl, 3 Calf raise; a gap the iPad left on an older release still stays: the iPad typed 5 for Calf raise (1, 2, 4, 5) and the Mac deleted Plank (4): 1 Back squat, 2 Leg curl, 5 Calf raise (only copies that both had every number from 1 on close up in the merge)", async () => {
   const a = await crossed([ex("r1", "1", "Back squat"), ex("r2", "2", "Leg curl"), ex("r3", "3", "Calf raise")], (sb) => onIpad(sb, (d) => { d.rows.find((x) => x.id === "r1").reps = "5"; }), () => macTypes({ r3: "4" }));
-  holds(a, ["1 Back squat", "2 Leg curl", "4 Calf raise"], "the Mac's own number was closed up");
+  holds(a, ["1 Back squat", "2 Leg curl", "3 Calf raise"], "the Mac's typed 4 was not closed up");
   holds(await crossed([ex("r1", "1", "Back squat"), ex("r2", "2", "Leg curl"), ex("r3", "3", "Calf raise"), ex("r4", "4", "Plank")], (sb) => onIpad(sb, (d) => { d.rows.find((x) => x.id === "r3").label = "5"; }), () => macDeletes("r4")), ["1 Back squat", "2 Leg curl", "5 Calf raise"], "the iPad's own number was closed up");
 });
 
@@ -256,11 +258,11 @@ test("a read of a note drops the read marks that went stale, even when the note 
 });
 
 // ---------- v321, the twenty-seventh check round (tests lens): follow's other side and two-number case (R26-MRG-4), the closing-up's sorts (R26-MRG-5) ----------
-test("v321 (the twenty-seventh check round, tests lens): an exercise only the iPad has follows its card through the Mac's renumbering: the iPad added Step-up and joined it into Lunge's card (2a Lunge, 2b Step-up); the Mac, not synced since, gave Lunge the last number with the number picker: Step-up goes with Lunge, online and with no signal (follow's server side, R26-MRG-4)", async () => {
+test("v321 (the twenty-seventh check round, tests lens): an exercise only the iPad has follows its card through the Mac's renumbering: the iPad added Step-up and joined it into Lunge's card (2a Lunge, 2b Step-up); the Mac, not synced since, gave Lunge the last number with the number picker (4, closed up to 3 since v328): Step-up goes with Lunge, online and with no signal (follow's server side, R26-MRG-4)", async () => {
   const out = await crossed([ex("r1", "1", "Back squat"), ex("r2", "2", "Lunge"), ex("r3", "3", "Calf raise")], (sb) => iPadAdds(sb, "r4", "Step-up", 2), () => macJoins("r2", 4));
   setup(out, "iPad", ["1 Back squat", "2a Lunge + 2b Step-up", "3 Calf raise"], "the iPad's join");
-  setup(out, "macAlone", ["1 Back squat", "3 Calf raise", "4 Lunge"], "the Mac's number pick");
-  holds(out, ["1 Back squat", "3 Calf raise", "4a Lunge + 4b Step-up"], "Step-up stays on Lunge's card (not 2b beside Calf raise, a superset nobody made)");
+  setup(out, "macAlone", ["1 Back squat", "2 Calf raise", "3 Lunge"], "the Mac's number pick");
+  holds(out, ["1 Back squat", "2 Calf raise", "3a Lunge + 3b Step-up"], "Step-up stays on Lunge's card (not 2b beside Calf raise, a superset nobody made)");
 });
 
 test("v321 (the twenty-seventh check round, tests lens): no exercise 1 left out when her Start this exercise left the server's exercises out of their order: the iPad deleted Back squat, then Ava started Plank first (her rule changes only the numbers, the list keeps its order), and the Mac, not synced since, deleted Leg curl: 1 Calf raise, 2 Plank (R26-MRG-5's closing-up reads the server's numbers sorted)", async () => {

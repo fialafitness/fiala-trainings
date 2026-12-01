@@ -386,10 +386,10 @@ test("no change for a superset the iPad only shortened, the Mac open all along a
 const ADD_LINES = [                                                       // main.js's lines this section copies: + Add exercise on the iPad (nextLabel, newRow), the name typed, the number picker
   "function nextLabel(t) { let max = 0; for (const r of t.rows) { const n = labelKey(r.label)[0]; if (Number.isFinite(n)) max = Math.max(max, n); } return String(max + 1); }",
   'function newRow(label) { return { id: uid(), label, name: "", sets: 4, reps: "", tempo: "", rest: "", weights: [], repsDone: [], setsDone: 0, note: "" }; }',
-  'const r = newRow(nextLabel(t)); t.rows.push(r); scheduleSave("trainings", t.id);',
+  'const r = newRow(nextLabel(t)); t.rows.push(r); markAdded(t, r); scheduleSave("trainings", t.id);',   // v328: marked once a save has marks (markAdded)
   'q(".name").addEventListener("input", (e) => { r.name = e.target.value.replace(/\\n/g, " "); markNamed();',
   "const markNamed = () => { if (S.clientMode) return; if (!trainerNamed.has(t.id)) trainerNamed.set(t.id, new Set()); trainerNamed.get(t.id).add(r.id); };",
-  'r.label = n; lastEditedId = r.id; ownNumber(from); q(".label").value = n; numpick.hidden = true; takeCardSets(cur); save(); S.renderedTraining = null; render();',   // (v321, R26-CRD-7: the picker also moves the card state with the number, ownNumber; card state is no part of what this file reads)
+  'r.label = n; lastEditedId = r.id; ownNumber(from); q(".label").value = n; numpick.hidden = true; takeCardSets(cur); closeUp(cur); save(); S.renderedTraining = null; render();',   // v328: the numbers closed up (closeNumbers)   // (v321, R26-CRD-7: the picker also moves the card state with the number, ownNumber; card state is no part of what this file reads)
 ];
 const addHeld = () => { for (const line of ADD_LINES) assert.ok(src.includes(line), "(the setup: main.js's + Add exercise, name box or number picker no longer reads as this file copies it): " + line); };
 const iPadAdds = (sb, id, name, join) => onIpad(sb, "ft_trainings", W1, (d) => {   // the iPad: + Add exercise (newRow(nextLabel(t))), its name typed, and with join its number picked (its page tidies the numbers), its save landed
@@ -400,7 +400,7 @@ const iPadAdds = (sb, id, name, join) => onIpad(sb, "ft_trainings", W1, (d) => {
 const onWorkout = (fn) => { app.set({ view: { name: "training", id: W1 }, renderedTraining: null }); try { fn(); } catch (_) {} app.set({ view: { name: "clients" }, renderedTraining: null }); };   // on the Mac's page of the workout (what comes before the cards' draw runs; the draw itself is caught)
 const macPage = () => onWorkout(() => fns.render());                    // the Mac's page drawn: its numbers tidied and saved (renderTraining: normalizeLabels, tidySave)
 const macNew = (name) => { onWorkout(() => fns.addExercise()); const t = maps.trainings.get(W1), r = t.rows[t.rows.length - 1]; r.name = name; if (!maps.trainerNamed.has(W1)) maps.trainerNamed.set(W1, new Set()); maps.trainerNamed.get(W1).add(r.id); fns.scheduleSave("trainings", W1); return r.id; };   // the Mac: + Add exercise (main.js addExercise: numbered next, saved), then its name typed (the name box: r.name, markNamed, save)
-const macJoins = (rid, num) => { macRow(rid).label = String(num); fns.scheduleSave("trainings", W1); macPage(); };   // the card's number picker: that number, saved, the page drawn again (3 and 3 tidied into 3a and 3b, and saved)
+const macJoins = (rid, num) => { const r = macRow(rid), prev = r.label; r.label = String(num); fns.closeNumbers(maps.trainings.get(W1), r, prev); fns.scheduleSave("trainings", W1); macPage(); };   // the card's number picker: that number, saved, the page drawn again (3 and 3 tidied into 3a and 3b, and saved)
 const two = () => [lift("r1", "1", "Back squat"), lift("r2", "2", "Leg curl")];
 const signalBack = async (sb, route) => { sb.setFail(null); app.set({ offline: false }); if (route.endsWith("a sync first")) await sync(); else { fns.flushOne("trainings", W1); await settle(); } };   // the signal back on the Mac, then a sync first or its waiting save first
 

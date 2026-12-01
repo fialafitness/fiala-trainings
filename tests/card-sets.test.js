@@ -38,7 +38,7 @@ test("an exercise put into a superset takes its sets (the owner's words, typed: 
   assert.deepStrictEqual(r.typedOn, ["a:3", "b:3", "n:4"]);
   assert.deepStrictEqual(r.joinedLogged, [["a:3", "b:3", "n:4"], ["a:3:0:open:/", "b:3:0:open:/", "n:4:4:done:30/10"]], "its 4 logged sets stay");
   assert.deepStrictEqual(r.leftKeeps, ["a:5", "b:5", "n:4"]);
-  assert.deepStrictEqual(r.swap, ["2", "3", ["b:4", "p:3", "r:4", "s:4"], true], "a reorder through a shared number: the row took the bench's 4 and kept it");
+  assert.deepStrictEqual(r.swap, ["2", "4", ["b:4", "p:3", "r:4", "s:4"], true, ["1:s", "2:r", "3:p", "4:b"]], "a reorder through a shared number: the row took the bench's 4 and kept it; v328: the numbers closed up after each pick (1, 2a 2b, 3, then 1, 2, 3, 4)");
 });
 
 test("the card's sets button on a superset where one exercise has fewer: the superset's own number moves and the one with fewer keeps them, unless the superset goes below them", () => {

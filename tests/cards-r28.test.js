@@ -35,7 +35,7 @@ test("R28-DAT-6: the iPad's Delete of Back squat merged under his caret (2 typed
   assert.strictEqual(no.numberBox, "2", "Leg curl's number box");
   for (const at of ["after", "serverAfter"]) assert.deepStrictEqual(no[at], ["1 Leg press [client: Knee ok today]", "2 Leg curl [coach: Calves tight, stretch first]", "3 Calf raise"], "Cancel " + at + ": his box stayed with Leg curl and Save note wrote there");
   const yes = r28()["dat6 yes"]; ran(yes, "Discard: ");
-  assert.deepStrictEqual(yes.serverAfter, ["1a Leg press [client: Knee ok today]", "1b Leg curl [client: Calves tight]", "3 Calf raise"], "Discard joins, his words gone");
+  assert.deepStrictEqual(yes.serverAfter, ["1a Leg press [client: Knee ok today]", "1b Leg curl [client: Calves tight]", "2 Calf raise"], "Discard joins, his words gone, and the numbers close up (v328, the owner's ask: it was 1a, 1b, 3)");
 });
 test("R28-DAT-6 after a revive: her set on Leg press, his Delete of Leg press with no signal, 1 typed in Leg curl's number box (Back squat's card, her note), the signal back brings Leg press back on 2 under his caret: Cancel leaves Leg curl on a card of its own, never 2b beside Leg press", () => {
   const no = r28()["dat6 revive no"]; ran(no);

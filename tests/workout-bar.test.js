@@ -111,7 +111,7 @@ test("the + puts its new exercise under the header at once, before asking for th
     assert.strictEqual(de.scrollTop, 888, "then the glide");
   } finally { byId.set("rows", rows); globalThis.matchMedia = mm; de.scrollTop = was.st; de.scrollHeight = was.sh; de.clientHeight = was.ch; }
   assert.ok(src.includes('$("addExBtn").addEventListener("click", addExercise);') && src.includes('followRow(r.id, "name", false, !deskOn);'), "the + asks for exactly that, on the new exercise's name, on a phone; a computer (no keyboard to come) glides there");
-  assert.ok(src.includes("const r = newRow(nextLabel(t)); t.rows.push(r); scheduleSave(\"trainings\", t.id);"), "the new exercise: the next number, at the end, saved");
+  assert.ok(src.includes("const r = newRow(nextLabel(t)); t.rows.push(r); markAdded(t, r); scheduleSave(\"trainings\", t.id);"), "the new exercise: the next number, at the end, saved");
 });
 
 test("the page: + Add exercise in ink beside From template outlined; the + at the foot is the client page's round +, with its name; Coach | Client has left the bar at the foot (v317)", () => {
