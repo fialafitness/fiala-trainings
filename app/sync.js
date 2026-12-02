@@ -843,9 +843,32 @@ const clientBackend = {
 let syncFp = null, fullAsked = 1, fullDone = 0, fullPerf = 0, fullAt = 0;
 const FULL_EVERY = 15 * 60 * 1000;
 const stampKey = (v) => { const m = /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d:\d\d)(?:\.(\d+))?/.exec(String(v || "")); return m ? m[1] + "T" + m[2] + "." + ((m[3] || "") + "000000").slice(0, 6) : ""; };   // a stamp as text that sorts by time (the server drops a fraction's last zeros)
-const fpOf = (rows) => { let max = "", top = ""; for (const r of rows) { const k = stampKey(r.updated_at); if (k > top) { top = k; max = String(r.updated_at); } } return { n: rows.length, max }; };
+const newest = (rows, max) => { let top = stampKey(max); for (const r of rows) { const k = stampKey(r.updated_at); if (k > top) { top = k; max = String(r.updated_at); } } return max || ""; };
+const fpOf = (rows) => ({ n: rows.length, max: newest(rows, ""), ids: new Set(rows.map((r) => r.id)) });   // v331: and the ids read, so a later count can tell a deletion
 const stampOf = async (table) => { const res = await withTimeout(S.sb.from(table).select("updated_at", { count: "exact" }).order("updated_at", { ascending: false }).limit(1), 8000); if (!res || res.error || typeof res.count !== "number" || !Array.isArray(res.data)) return null; return { n: res.count, max: res.data.length ? String(res.data[0].updated_at || "") : "" }; };
-const unchanged = async (fp) => { try { const [a, b] = await Promise.all([stampOf("ft_clients"), stampOf("ft_trainings")]); return !!(a && b && a.n === fp.c.n && a.max === fp.c.max && b.n === fp.t.n && b.max === fp.t.max); } catch (_) { return false; } };   // no answer, or a server that cannot count: a full read, as before
+const askStamps = async () => { try { const [c, t] = await Promise.all([stampOf("ft_clients"), stampOf("ft_trainings")]); return c && t ? { c, t } : null; } catch (_) { return null; } };   // no answer, or a server that cannot count (null): a full read, as before
+const sameStamp = (a, f) => a.n === f.n && a.max === f.max;
+const untaken = (kind, rows) => rows.some((r) => r.updated_at && seenAt.get(key(kind, r.id)) !== r.updated_at);   // v327: a record whose stamp here is not the one just read was passed over (being edited, waiting to send, written here meanwhile): the next tick reads everything again
+// v331 (the owner's Supabase egress, 28 Nov 2026: v327's answer that differed still read every client and workout, about 300 KB, after any save on any device, his own included).
+// When a table's answer differs, the tick reads which of its rows were written since the newest stamp it holds (ids and stamps only, newest()), then only the records whose stamp
+// here is not the server's: never one this device just saved (its save took the server's stamp) nor its own new record. The merge infers nothing deleted (complete false). The
+// server's count is then held against the ids known here (the last full read's, plus each one read since): fewer rows there is a deletion on some device, more is a write whose
+// stamp is older than the newest (it began first and ended last): either way, and with nothing newer to read though the newest stamp moved, the tick reads everything, as before.
+// A count taken before a deletion lands is held against it at the next tick (the ids known here stay one more than the server's rows). The 15 minutes still run from the last
+// full read only. null: read everything.
+const NEWS_PAGE = 1000, NEWS_IDS = 50;                                // more than a page written since: read everything; named records 50 to a request (a short address)
+const newsOf = async (table, kind, f, a) => {
+  if (sameStamp(a, f)) return { rows: [], fp: f };
+  if (!f.max || !(f.ids instanceof Set)) return null;
+  const head = await withTimeout(S.sb.from(table).select("id,updated_at").gt("updated_at", f.max).order("updated_at").limit(NEWS_PAGE), 8000);
+  if (!head || head.error || !Array.isArray(head.data) || !head.data.length || head.data.length >= NEWS_PAGE) return null;
+  const ids = new Set(f.ids); for (const r of head.data) ids.add(r.id);
+  if (ids.size !== a.n) return null;
+  const need = head.data.filter((r) => seenAt.get(key(kind, r.id)) !== r.updated_at).map((r) => r.id), rows = [];
+  for (let i = 0; i < need.length; i += NEWS_IDS) { const res = await withTimeout(S.sb.from(table).select("id,data,updated_at").in("id", need.slice(i, i + NEWS_IDS)), 12000); if (!res || res.error || !Array.isArray(res.data)) return null; rows.push(...res.data); }
+  const got = new Set(rows.map((r) => r.id)); if (need.some((id) => !got.has(id))) return null;   // gone between the two reads
+  return { rows, fp: { n: a.n, max: newest(head.data, f.max), ids } };   // the newest stamp of the first read only: a row written after it, and before the records were read, is read at the next tick
+};
 const dropStaleMarks = () => {                                      // the coach's marks on a record that no longer waits to send
   for (const id of [...trainerTouched.keys()]) if (!dirty.has(key("trainings", id))) trainerTouched.delete(id);
   for (const id of [...trainerNamed.keys()]) if (!dirty.has(key("trainings", id))) trainerNamed.delete(id);
@@ -881,9 +904,17 @@ async function syncDownNow(routine, counted) {
   const startedAt = Date.now(), startedPerf = performance.now(), as = S.sessionEmail, left = () => !S.signedIn || S.sessionEmail !== as;   // v316 (the check rounds): a sign-out (or another account) while this read was out: its answer lands nowhere
   const sess = await withTimeout(S.sb.auth.getSession(), 8000).catch(() => null); if (left()) return false;   // no usable token (refresh failed, cooldown, or a refresh that never answers): don't sync as a stranger
   if (!(sess && sess.data && sess.data.session)) { S.offline = true; ui.setStatus(); return false; }
-  let mark = fullAsked, same = false;                               // v327: a routine tick on the coach's device, nothing asked for since the last full read, which left nothing untaken and is under 15 minutes old: the two small questions
-  if (routine === true && !S.clientMode && syncFp && syncFp.owner === as && fullDone === fullAsked && performance.now() - fullPerf < FULL_EVERY && Date.now() - fullAt >= 0 && Date.now() - fullAt < FULL_EVERY) { same = await unchanged(syncFp); if (left()) return false; if (fullAsked !== mark) { same = false; mark = fullAsked; } }   // a sync asked for by name while the questions were out (a restore, a sign-in, a rule's answer: it is handed this tick): the tick reads everything, as that sync would have, and the read begins after the request, so it settles it
-  if (!same) {                                                      // everything, as every sync did (the lines below keep their indent, so this function's history still reads line by line)
+  let mark = fullAsked, same = false, news = null;                  // v327: a routine tick on the coach's device, nothing asked for since the last full read, which left nothing untaken and is under 15 minutes old: the two small questions
+  if (routine === true && !S.clientMode && syncFp && syncFp.owner === as && fullDone === fullAsked && performance.now() - fullPerf < FULL_EVERY && Date.now() - fullAt >= 0 && Date.now() - fullAt < FULL_EVERY) {
+    const fp0 = syncFp, ans = await askStamps(); if (left()) return false;
+    same = !!ans && sameStamp(ans.c, fp0.c) && sameStamp(ans.t, fp0.t);
+    if (ans && !same) { try { const nc = await newsOf("ft_clients", "clients", fp0.c, ans.c), nt = nc && await newsOf("ft_trainings", "trainings", fp0.t, ans.t); news = nc && nt ? { c: nc, t: nt } : null; } catch (_) { news = null; } if (left()) return false; }   // v331: an answer differs: what changed, or null (read everything)
+    if (fullAsked !== mark) { same = false; news = null; mark = fullAsked; }   // a sync asked for by name while the questions (v331: or the read of what changed) were out (a restore, a sign-in, a rule's answer: it is handed this tick): the tick reads everything, as that sync would have, and the read begins after the request, so it settles it
+  }
+  if (news) {                                                       // v331: only what changed elsewhere; nothing is inferred deleted, and the 15 minutes are not moved
+    dropStaleMarks(); mergeDown(clients, "clients", news.c.rows, false, startedAt); mergeDown(trainings, "trainings", news.t.rows, false, startedAt);
+    syncFp = !untaken("clients", news.c.rows) && !untaken("trainings", news.t.rows) ? { owner: as, c: news.c.fp, t: news.t.fp } : null;   // a record passed over: the next tick reads everything, as after a full read
+  } else if (!same) {                                                      // everything, as every sync did (the lines below keep their indent, so this function's history still reads line by line)
   const listsIn = (await Promise.all([ui.loadCustomVideos(), ui.loadHidden(), ui.loadCustomNames(), ui.loadCustomSubs()].map((p) => withTimeout(p.catch(() => {}), S.catalogWait || 8000)))).every((x) => x === true); if (left()) return false;   // each catalog gets a deadline: one that never answers cannot hold the workouts back (its data still lands when it does)   // the exercise list and page paint from loaded names, videos and subtitles
   let c, t;
   if (S.clientMode) {
@@ -939,12 +970,11 @@ async function syncDownNow(routine, counted) {
       }
     }
   }
-  { const untaken = (kind, rows) => rows.some((r) => r.updated_at && seenAt.get(key(kind, r.id)) !== r.updated_at);   // v327: a record whose stamp here is not the one just read was passed over (being edited, waiting to send, written here meanwhile): the next tick reads everything again
-    syncFp = !S.clientMode && listsIn && c.complete !== false && t.complete !== false && !untaken("clients", c.data) && !untaken("trainings", t.data) ? { owner: as, c: fpOf(c.data), t: fpOf(t.data) } : null;   /* listsIn: an exercise list that failed or ran out of time is read again at the next tick, as it always was (its loader answers true only once its rows are in) */
+  { syncFp = !S.clientMode && listsIn && c.complete !== false && t.complete !== false && !untaken("clients", c.data) && !untaken("trainings", t.data) ? { owner: as, c: fpOf(c.data), t: fpOf(t.data) } : null;   /* listsIn: an exercise list that failed or ran out of time is read again at the next tick, as it always was (its loader answers true only once its rows are in) */
     if (syncFp) { fullDone = mark; fullPerf = startedPerf; fullAt = startedAt; } }   // v327 (the review of 26 Nov 2026): both clocks, as syncedNow in main.js: the steady one stands still while the device sleeps (a page woken hours later believed minutes had passed and asked the small questions for hours more), the wall clock can be set by hand
   } else dropStaleMarks();
   lsSet("fiala.trainings.migrated", true); S.syncedOnce = true; S.syncedOn = today(); S.syncedAt = startedAt; S.syncedPerf = startedPerf;   // v316 (the seventeenth check round): as old as its read (an answer read before the Mac slept, landing as it woke three hours later, made a three-hour-old copy fresh)
-  if (!same) localBackend.save();                                   // v327: nothing was taken in: nothing to write
+  if (!same && !(news && !news.c.rows.length && !news.t.rows.length)) localBackend.save();   // v327: nothing was taken in: nothing to write
   if (S.clientMode) {
     S.myClientId = clients.size ? [...clients.keys()][0] : null;
     if (!S.myClientId) { ui.showWaiting(); return; }

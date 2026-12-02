@@ -8,6 +8,7 @@ import { makeSupabase } from "./fake-supabase.js";
 import { load } from "./load.js";
 import { byId, el } from "./env.js";
 import { ui } from "../app/state.js";
+import { today } from "../app/util.js";
 const app = await load();
 const { fns, maps } = app;
 const settle = async () => { const until = Date.now() + 15000; do await tick(5); while ((app.get().inflight > 0 || maps.timers.size) && Date.now() < until); };
@@ -93,7 +94,7 @@ test("F3: an empty workout the coach made on his iPad hours ago; he fills it the
 });
 
 test("F6: the preview's Delete workout; he closes the preview while the server is read: the Delete he confirmed is dropped with no word (the page's and the row's Delete go on)", async () => {
-  const sb = makeSupabase(); await coachOn(sb); const undo = spy(); const q = buttons();
+  const sb = makeSupabase(); await coachOn(sb, legs({ date: today() })); const undo = spy(); const q = buttons();   // v331: a workout still to do, dated today on this device's clock (25 Nov went to History from 3 Dec, a week past its day, and the preview offers no Delete there)
   try {
     app.set({ view: { name: "client", id: C }, tab: "workouts", renderedTraining: null }); fns.render();
     assert.strictEqual(fns.openPreview(W), true);

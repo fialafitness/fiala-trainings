@@ -1,7 +1,7 @@
 // An in-memory stand-in for the parts of supabase-js the app uses: from().select/update/upsert/delete chains, rpc(), auth.getSession().
 function makeSupabase() {
   const tables = { ft_clients: new Map(), ft_trainings: new Map(), ft_exercises: new Map(), ft_exercise_videos: new Map(), ft_exercise_hidden: new Map(), ft_exercise_subtitles: new Map() };   // the exercise tables key rows by name_key
-  let stamp = 0; const nextStamp = () => "2026-10-13T00:00:" + String(++stamp).padStart(2, "0") + "Z";
+  let stamp = 0; const nextStamp = () => { ++stamp; if (stamp < 100) return "2026-10-13T00:00:" + String(stamp).padStart(2, "0") + "Z"; const two = (n) => String(n).padStart(2, "0"); return "2026-10-13T" + two(Math.floor(stamp / 3600)) + ":" + two(Math.floor(stamp / 60) % 60) + ":" + two(stamp % 60) + "Z"; };   // v331: from the 100th write on a real time (00:01:40 on), which sorts after 00:00:99 as text and as time ("00:00:100" sorted before "00:00:99", so a server of 200 workouts named the wrong one newest)
   const log = []; const rpcs = {}; let fail = null;                      // fail: { table?, op?, times } to make calls error
   const clone = (x) => JSON.parse(JSON.stringify(x));
   const seed = (table, id, data, extra) => { tables[table].set(id, { id, data: clone(data), updated_at: nextStamp(), ...(extra || {}) }); return tables[table].get(id).updated_at; };
@@ -18,7 +18,7 @@ function makeSupabase() {
     return b;
   }
   function run(q) {
-    log.push({ table: q.table, op: q.op, filters: q.filters.slice(), payload: q.payload && clone(q.payload) });
+    log.push({ table: q.table, op: q.op, filters: q.filters.slice(), payload: q.payload && clone(q.payload), cols: q.cols });
     if (fail && (!fail.table || fail.table === q.table) && (!fail.op || fail.op === q.op) && fail.times > 0) { fail.times--; return { data: null, error: { message: fail.message || "boom", code: fail.code || "XX000" } }; }
     const rows = [...tables[q.table].values()];
     const match = (r) => q.filters.every(([f, col, v]) => f === "eq" ? String(r[col]) === String(v) : f === "gt" ? String(r[col]) > String(v) : f === "in" ? v.map(String).includes(String(r[col])) : true);
@@ -28,6 +28,7 @@ function makeSupabase() {
       if (q.range) out = out.slice(q.range[0], q.range[1] + 1); if (q.limit != null) out = out.slice(0, q.limit);
       const pgKeys = (v) => (Array.isArray(v) ? v.map(pgKeys) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort((a, b) => { const A = Buffer.from(a), B = Buffer.from(b); return A.length - B.length || Buffer.compare(A, B); }).map((k) => [k, pgKeys(v[k])])) : v);   // v316 (the twenty-second check round): a record's data comes back as Postgres's jsonb keeps it, an object's keys shortest first, then byte by byte (jsonb_util.c), never in the order they were written: a field the device wrote itself read as changed by the device (a template moved on the iPad went back to its old folder)
       out = clone(out).map((r) => (r && r.data && typeof r.data === "object" ? { ...r, data: pgKeys(r.data) } : r)); if (sb.counts && q.count && !q.single) return { data: q.cols && !/\bdata\b|\*/.test(q.cols) ? out.map((r) => Object.fromEntries(String(q.cols).split(",").map((k) => [k.trim(), r[k.trim()]]))) : out, error: null, count: total };   // v327: the rows asked for (their named columns only) and how many match in all, as Prefer: count=exact answers
+      if (q.cols && !/\bdata\b|\*/.test(q.cols)) out = out.map((r) => Object.fromEntries(String(q.cols).split(",").map((k) => [k.trim(), r[k.trim()]])));   // v331: a list of columns without the record's data ("id,updated_at", "name_key,video_id") answers those columns only, as PostgREST does (it answered whole rows, so a read of stamps alone measured as a read of everything)
       return q.single ? { data: out[0] || null, error: null } : { data: out, error: null };
     }
     if (q.op === "update") {

@@ -3,6 +3,8 @@
 // (the minute's timer, the window's focus, the page back on screen) now first asks each table how many rows it holds and when the newest one changed, and reads
 // everything only when an answer differs, when the last full read left a record untaken, when any code asked for a sync, or 15 minutes after the last full read.
 // The stand-in server answers the count only when told to (sb.counts): every older test reads everything, as before.
+// v331: when an answer differs, the tick reads which rows changed since (their ids and stamps only), then only the records whose stamp here is not the server's
+// (never one this device just saved), and reads everything only when the rows the server holds are not the ids known here plus the new ones (a deletion).
 import { test, assert, tick } from "./assert.js";
 import { makeSupabase } from "./fake-supabase.js";
 import { load } from "./load.js";
@@ -13,19 +15,22 @@ const quiet = () => { for (const tm of maps.timers.values()) clearTimeout(tm); m
 const settle = async () => { const until = Date.now() + 15000; do await tick(5); while ((app.get().inflight > 0 || maps.timers.size) && Date.now() < until); };
 const W = (id, title) => ({ id, clientId: "c1", title: title || "Legs", date: "2026-11-27", createdAt: "2026-11-10T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "sq", label: "1", name: "Back squat", sets: 4, reps: "8", note: "x".repeat(300), weights: [], repsDone: [], setsDone: 0, done: false, alts: [] }] });
 const CATS = ["ft_exercises", "ft_exercise_videos", "ft_exercise_hidden", "ft_exercise_subtitles"], BIG = ["ft_clients", "ft_trainings"];
-const start = async (opts = {}) => {                                   // the coach's device, everything read once
+const start = async (opts = {}) => {                                   // the coach's device, everything read once (opts.n workouts, 30 unless said)
   quiet(); app.reset(); const sb = makeSupabase(); sb.counts = opts.counts !== false;
   app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: "coach@x.com", view: { name: "clients" } });
   sb.seed("ft_clients", "c1", { id: "c1", name: "Jane Testperson", unit: "lb", email: "jane@x.com" });
-  for (let i = 0; i < 30; i++) sb.seed("ft_trainings", "w" + i, W("w" + i), { client_id: "c1" });
+  for (let i = 0; i < (opts.n || 30); i++) sb.seed("ft_trainings", "w" + i, W("w" + i), { client_id: "c1" });
   assert.strictEqual(await fns.syncDownNow(), true); await settle();
   return sb;
 };
+const elsewhere = async (sb, table, id, data) => { sb.tables[table].get(id).data = data; await sb.from(table).update({}).eq("id", id); };   // a write on another device: the server stamps the row
 const one = async (sb, routine) => {                                    // one sync, and what it asked the server
   const at = sb.log.length, sent = sb.bytes, synced = app.get().syncedAt; await tick(3);
   const ok = routine ? await fns.syncDownNow(true) : await fns.syncDownNow(); await settle();
   const reads = sb.log.slice(at).filter((l) => l.op === "select").map((l) => l.table);
-  return { ok, big: reads.filter((x) => BIG.includes(x)).length, lists: reads.filter((x) => CATS.includes(x)).length, chars: sb.bytes - sent, fresher: app.get().syncedAt > synced };
+  const recs = sb.log.slice(at).filter((l) => l.op === "select" && BIG.includes(l.table) && /\bdata\b/.test(l.cols || ""));   // v331: the reads that brought records: whole tables (whole), or named records (picked)
+  return { ok, big: reads.filter((x) => BIG.includes(x)).length, lists: reads.filter((x) => CATS.includes(x)).length, chars: sb.bytes - sent, fresher: app.get().syncedAt > synced,
+    whole: recs.filter((l) => !l.filters.some((f) => f[0] === "in")).length, picked: recs.flatMap((l) => (l.filters.find((f) => f[0] === "in") || [0, 0, []])[2]) };
 };
 
 test("(v327) a routine tick with nothing changed on the server asks two small questions and downloads nothing: no workouts, no clients, none of the four exercise lists; it still counts as a sync (the copy is as fresh as the answer)", async () => {
@@ -37,11 +42,12 @@ test("(v327) a routine tick with nothing changed on the server asks two small qu
   assert.strictEqual(maps.trainings.size, 30, "nothing here changed");
   quiet();
 });
-test("(v327) a change made on another device since the last full read: the tick's answer differs (the newest stamp moved), so it reads everything and takes the change; the tick after is small again", async () => {
+test("(v327, v331) a change made on another device since the last read: the tick's answer differs (the newest stamp moved), so it reads which rows changed (ids and stamps), then that one workout and no other, and takes the change; the tick after is small again (v327 read all thirty and the four lists)", async () => {
   const sb = await start();
-  sb.tables.ft_trainings.get("w7").data = W("w7", "Renamed on the iPad"); await sb.from("ft_trainings").update({}).eq("id", "w7");   // a write: the server stamps the row
-  const r = await one(sb, true);
-  assert.deepStrictEqual([r.ok, r.big > 2, r.lists], [true, true, 4], "the two questions, then both tables and the four lists");
+  await elsewhere(sb, "ft_trainings", "w7", W("w7", "Renamed on the iPad"));
+  const r = await one(sb, true), row = JSON.stringify(sb.tables.ft_trainings.get("w7")).length;
+  assert.deepStrictEqual([r.ok, r.big, r.lists, r.whole, r.picked], [true, 4, 0, 0, ["w7"]], "the two questions, the stamps of what changed, then w7 alone; none of the four lists");
+  assert.ok(r.chars < row + 300, "one workout is " + row + " characters, the tick sent " + r.chars);
   assert.strictEqual(maps.trainings.get("w7").title, "Renamed on the iPad");
   const next = await one(sb, true); assert.deepStrictEqual([next.big, next.lists], [2, 0], "nothing changed since: small again");
   quiet();
@@ -98,11 +104,15 @@ test("(v327) a full read that had to pass a record over (it waits to send here w
   const small = await one(sb, true); assert.deepStrictEqual([small.big, small.lists], [2, 0], "nothing is left untaken: the ticks are small");
   quiet();
 });
-test("(v327) the coach's own save moves the newest stamp, so the tick after it reads everything once, and the one after that is small", async () => {
+test("(v327, v331) the coach's own save moves the newest stamp; the tick after it reads which rows changed, finds only his own (its stamp here is the server's) and downloads no record; so does his own new workout (v327 read everything once after each)", async () => {
   const sb = await start();
   maps.trainings.get("w1").title = "Renamed here"; fns.scheduleSave("trainings", "w1", 0); await settle();
   assert.strictEqual(sb.tables.ft_trainings.get("w1").data.title, "Renamed here", "saved");
-  const r = await one(sb, true); assert.ok(r.big > 2 && r.lists === 4, "a full read after the save");
+  const r = await one(sb, true); assert.deepStrictEqual([r.big, r.lists, r.whole, r.picked], [3, 0, 0, []], "the two questions and one read of stamps: no record");
+  assert.ok(r.chars < 300, "the tick sent " + r.chars + " characters");
+  maps.trainings.set("w50", W("w50", "New here")); fns.scheduleSave("trainings", "w50", 0); await settle();
+  assert.strictEqual(sb.tables.ft_trainings.get("w50").data.title, "New here", "his new workout is on the server");
+  const made = await one(sb, true); assert.deepStrictEqual([made.big, made.lists, made.whole, made.picked], [3, 0, 0, []], "his new workout: one more row, and its id is known here: no record");
   const next = await one(sb, true); assert.deepStrictEqual([next.big, next.lists], [2, 0]);
   quiet();
 });
@@ -150,4 +160,103 @@ test("(v327) a sign-out's wipe forgets the measure: the first tick of the next s
   await fns.localBackend.wipe(); 
   const r = await one(sb, true); assert.deepStrictEqual([r.big, r.lists], [2, 4], "a full read, no questions");
   quiet(); app.reset();
+});
+
+test("(v331) a client's record changed on another device: the tick reads that one record, and no workout", async () => {
+  const sb = await start();
+  await elsewhere(sb, "ft_clients", "c1", { ...sb.tables.ft_clients.get("c1").data, phone: "555-0100" });
+  const r = await one(sb, true);
+  assert.deepStrictEqual([r.big, r.lists, r.whole, r.picked, maps.clients.get("c1").phone], [4, 0, 0, ["c1"], "555-0100"], "the two questions, the clients' stamps, then c1");
+  const next = await one(sb, true); assert.deepStrictEqual([next.big, next.lists], [2, 0]);
+  quiet();
+});
+test("(v331) a workout deleted on another device: the server holds fewer rows than the ids known here, so the tick reads everything and the deletion is taken; one deleted between the questions and the read of what changed is found by the next tick", async () => {
+  const sb = await start();
+  sb.tables.ft_trainings.delete("w3");
+  const gone = await one(sb, true); assert.deepStrictEqual([gone.whole, gone.lists, maps.trainings.has("w3")], [2, 4, false], "everything is read: w3 is gone here too");
+  await elsewhere(sb, "ft_trainings", "w7", W("w7", "Renamed on the iPad"));
+  const from = sb.from; let once = true;
+  sb.from = (t) => { const b = from(t), gt = b.gt; b.gt = (col, v) => { if (col === "updated_at" && once) { once = false; sb.tables.ft_trainings.delete("w9"); } return gt(col, v); }; return b; };   // w9 goes on another device just after the questions were answered
+  try {
+    const raced = await one(sb, true);
+    assert.deepStrictEqual([raced.whole, raced.picked, maps.trainings.get("w7").title, maps.trainings.has("w9")], [0, ["w7"], "Renamed on the iPad", true], "this tick's count was taken before w9 went: it reads w7 alone");
+    const next = await one(sb, true);
+    assert.deepStrictEqual([next.whole, next.lists, maps.trainings.has("w9")], [2, 4, false], "the next tick's count is one short: everything is read, and w9 is gone here too");
+  } finally { sb.from = from; }
+  const small = await one(sb, true); assert.deepStrictEqual([small.big, small.lists], [2, 0]);
+  quiet();
+});
+test("(v331) a workout deleted and another added on other devices in the same minute: the count is the same, but the ids known here and the new one are one more than the server holds, so the tick reads everything", async () => {
+  const sb = await start();
+  sb.tables.ft_trainings.delete("w5"); sb.seed("ft_trainings", "w98", W("w98", "Added on the iPad"), { client_id: "c1" });
+  const r = await one(sb, true);
+  assert.deepStrictEqual([r.whole, r.lists, maps.trainings.has("w5"), (maps.trainings.get("w98") || {}).title], [2, 4, false, "Added on the iPad"], "everything is read: the deletion and the new workout are both taken");
+  const next = await one(sb, true); assert.deepStrictEqual([next.big, next.lists], [2, 0]);
+  quiet();
+});
+test("(v331) a row the read of what changed had to pass over (another device changed it while this device's own change of it waits to send) is no measure: the next tick reads everything with no questions, as after a full read", async () => {
+  const sb = await start();
+  await elsewhere(sb, "ft_trainings", "w2", W("w2", "Changed on the iPad"));
+  sb.setFail({ table: "ft_trainings", op: "update", times: 99, message: "Failed to fetch" });      // this device's own save of it meets no signal
+  maps.trainings.get("w2").title = "Typed here, not sent"; fns.markDirty("trainings", "w2");
+  const r = await one(sb, true); quiet();
+  assert.deepStrictEqual([r.whole, r.picked, maps.trainings.get("w2").title, maps.dirty.has("trainings/w2")], [0, ["w2"], "Typed here, not sent", true], "w2 was read and passed over: the copy here waits to send");
+  const t1 = await one(sb, true); quiet(); assert.deepStrictEqual([t1.big, t1.lists, t1.whole], [2, 4, 2], "the tick after it reads everything, with no questions first");
+  sb.setFail(null); maps.dirty.delete("trainings/w2"); quiet();
+  const taken = await one(sb, true); assert.deepStrictEqual([taken.big, taken.whole, maps.trainings.get("w2").title], [2, 2, "Changed on the iPad"], "given up here: the next tick reads everything and takes the server's copy");
+  const small = await one(sb, true); assert.deepStrictEqual([small.big, small.lists], [2, 0]);
+  quiet();
+});
+test("(v331) rows written on other devices while the tick reads the changed records are taken by the next tick: the newest stamp it keeps is the one from its list of what changed, never a newer one met while reading the records", async () => {
+  const sb = await start();
+  await elsewhere(sb, "ft_trainings", "w7", W("w7", "Renamed on the iPad"));
+  const from = sb.from; let once = true;
+  sb.from = (t) => { const b = from(t), inn = b.in; b.in = (col, vs) => { if (once) { once = false; sb.seed("ft_trainings", "w8", W("w8", "Late on the iPad"), { client_id: "c1" }); sb.seed("ft_trainings", "w7", W("w7", "Renamed again"), { client_id: "c1" }); } return inn(col, vs); }; return b; };   // after the list of what changed: w8 changes, then w7 again (the newest stamp)
+  try {
+    const raced = await one(sb, true); assert.deepStrictEqual([raced.picked, maps.trainings.get("w7").title, maps.trainings.get("w8").title], [["w7"], "Renamed again", "Legs"], "w7 as it is now; w8 was not on the list");
+  } finally { sb.from = from; }
+  const next = await one(sb, true); assert.deepStrictEqual([next.whole, next.picked, maps.trainings.get("w8").title], [0, ["w8"], "Late on the iPad"], "the next tick reads w8 (w7's stamp here is the server's)");
+  const small = await one(sb, true); assert.deepStrictEqual([small.big, small.lists], [2, 0]);
+  quiet();
+});
+test("(v331) the newest workout deleted on another device while one written earlier lands late (its stamp older than the newest kept here): the count is the same and nothing is newer to read, so the tick reads everything", async () => {
+  const sb = await start();
+  sb.tables.ft_trainings.delete("w29");                                // the newest row goes
+  sb.seed("ft_trainings", "w97", W("w97", "Landed late"), { client_id: "c1" }); sb.tables.ft_trainings.get("w97").updated_at = sb.tables.ft_trainings.get("w20").updated_at;   // a write begun long before, ended now
+  const r = await one(sb, true);
+  assert.deepStrictEqual([r.whole, r.lists, maps.trainings.has("w29"), (maps.trainings.get("w97") || {}).title], [2, 4, false, "Landed late"], "everything is read: both are taken");
+  const next = await one(sb, true); assert.deepStrictEqual([next.big, next.lists], [2, 0]);
+  quiet();
+});
+test("(v331) a read of what changed does not move the fifteen minutes: the first tick past them reads everything, though one at ten minutes read only a changed row", async () => {
+  const sb = await start(); const real = performance.now.bind(performance); let ahead = 0;
+  try {
+    performance.now = () => real() + ahead;
+    ahead = 10 * 60 * 1000; await elsewhere(sb, "ft_trainings", "w7", W("w7", "Renamed on the iPad"));
+    const d = await one(sb, true); assert.deepStrictEqual([d.whole, d.picked], [0, ["w7"]], "at ten minutes: w7 alone");
+    ahead = 15 * 60 * 1000 + 1000; const full = await one(sb, true); assert.deepStrictEqual([full.big, full.lists, full.whole], [2, 4, 2], "past fifteen minutes from the last full read: everything, with no questions first");
+  } finally { performance.now = real; quiet(); }
+});
+test("(v331) a sync asked for by name while the tick's read of what changed is still out is not answered by it: the tick goes on to read everything, and that read settles the request", async () => {
+  const sb = await start();
+  await elsewhere(sb, "ft_trainings", "w7", W("w7", "Renamed on the iPad"));
+  const at = sb.log.length; sb.delayMs = 100;                         // the server takes 100 ms over each answer
+  const routine = syncDown(true); await tick(150);                   // the questions are answered (100 ms); the read of what changed is out
+  const asked = syncDown();                                           // the app asks for a sync meanwhile, and is handed the tick
+  assert.strictEqual(await asked, true); assert.strictEqual(await routine, true); sb.delayMs = 0; await settle();
+  const log = sb.log.slice(at).filter((l) => l.op === "select");
+  assert.strictEqual(log.filter((l) => BIG.includes(l.table) && /\bdata\b/.test(l.cols || "") && !l.filters.some((f) => f[0] === "in")).length, 2, "both tables were read whole after the read of what changed");
+  assert.strictEqual(log.filter((l) => CATS.includes(l.table)).length, 4, "and the four lists");
+  const next = await one(sb, true); assert.deepStrictEqual([next.big, next.lists], [2, 0], "the request is settled: the next tick is small");
+  quiet();
+});
+test("(v331) with 200 made-up workouts, a minute in which one changed on another device downloads under 5% of a full read", async () => {
+  const sb = await start({ n: 200 });
+  const full = await one(sb, false);
+  await elsewhere(sb, "ft_trainings", "w150", W("w150", "Renamed on the iPad"));
+  const r = await one(sb, true);
+  assert.deepStrictEqual([r.whole, r.lists, r.picked, maps.trainings.get("w150").title], [0, 0, ["w150"], "Renamed on the iPad"]);
+  assert.ok(r.chars < full.chars * 0.05, "a full read sent " + full.chars + " characters, the changed minute " + r.chars);
+  console.log("  measured: a full read " + full.chars + " characters, the changed minute " + r.chars + " (" + (100 * r.chars / full.chars).toFixed(2) + "%)");
+  quiet();
 });
