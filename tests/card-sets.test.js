@@ -26,7 +26,7 @@ test("a program's exercise with fewer sets on purpose (a tri-set of 4, 4 and 3) 
 });
 
 test("Done only for an exercise done with its own sets: one finished early (fewer done) says \"3 sets only\"; a finished workout says Done in the coach's own look (the client's look holds its unfinished card as one still to come, where the line hides); a card of 5 with an exercise of 3 says Done on sets 4 and 5; nothing threw", () => {
-  assert.deepStrictEqual(r.early, only3);
+  assert.deepStrictEqual(r.early, { boxes: false, short: "Finished early · 1 of 3 sets · Discomfort" }, "v334 (the check round's F3, the approved picture's line): finished early, it says so past its own sets too, where it said \"3 sets only\"");
   assert.deepStrictEqual(r.finished, { coach: [done, done], client: { block: ["ahead", "block"], locked: true } });
   assert.deepStrictEqual(r.fiveCard, { at4: done, at5: done, cur: "Set 5 of 5" });
   assert.deepStrictEqual(r.rejected, []);

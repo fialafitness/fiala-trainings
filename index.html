@@ -647,6 +647,30 @@
   .sheet.ask .reasons button { appearance: none; cursor: pointer; min-height: 44px; padding: 0 12px; border-radius: var(--r-field); border: 1.5px solid var(--card-border); background: var(--field); color: var(--text-primary); font-size: 0.9375rem; transition: opacity 300ms ease; }
   .sheet.ask .reasons button.on { background: var(--brand-fill); border-color: var(--brand-fill); color: #fff; font-weight: 600; }   /* the chosen one, like the current set */
   .sheet.ask .btn { width: 100%; margin-top: 18px; }
+  /* v334 (the owner's ask and picks, 2 Dec 2026, after the pictures): Finish early on a card of several picks the exercises to stop, with Apple's selection circles (Mail, Photos);
+     Skip <superset> is its second button. Nothing ticked, Skip is the purple one and Finish selected Apple's grey; a tick swaps their colours, both one size, in place. */
+  .sheet.ask .es-pick { margin: 16px 0 0; }
+  .sheet.ask .es-pick[hidden] { display: none; }
+  .es-pick-head { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 6px; font-size: 0.9375rem; color: var(--text-secondary); }
+  .es-pick-head .es-all { appearance: none; border: 0; background: none; padding: 0; min-height: 44px; margin: -10px 0; font: inherit; color: var(--brand-text); cursor: pointer; }
+  .sheet.ask .es-list { margin: 0; max-width: none; background: var(--sheet-list); border-color: transparent; }
+  .es-list li > button { min-height: 52px; padding: 8px 20px 8px 16px; justify-content: flex-start; gap: 12px; }
+  .es-circ { flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--text-tertiary) 55%, transparent); display: grid; place-items: center; color: #ffffff; }
+  .es-circ svg { width: 14px; height: 14px; visibility: hidden; }
+  .es-list button[aria-checked="true"] .es-circ { background: var(--brand-fill); border-color: var(--brand-fill); }
+  .es-list button[aria-checked="true"] .es-circ svg { visibility: visible; }
+  .es-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .es-name b { display: inline-block; min-width: 20px; font-weight: 600; color: var(--text-tertiary); }
+  .es-name b:empty { display: none; }
+  .es-of { flex: none; font-size: 0.9375rem; color: var(--text-tertiary); }
+  .es-list li > button:focus-visible { outline-offset: -2px; }   /* the keyboard's ring inside the row (the list clips what is outside it) */
+  .es-pick-head .es-all:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 8px; }
+  #earlySheet .btn.tint { width: 100%; min-height: 50px; padding: 12px 32px; font-size: 1.0625rem; font-weight: 400; letter-spacing: 0.01em; }
+  #earlySheet #esSkipAll { margin-top: 10px; }
+  #earlySheet #esSkipAll[hidden] { display: none; }
+  #earlySheet .btn[aria-disabled="true"] { cursor: default; }
+  #earlySheet .btn[aria-disabled="true"]:hover, #earlySheet .btn[aria-disabled="true"]:active { opacity: 1; }
+  .group.multi .row.out-early > :not(.setlog-short) { opacity: 0.5; }   /* v334: finished early on its own while the card runs: greyed, its line says what it did and why */
   .sheet.ask .btn.quiet { margin-top: 4px; }
   .card-sum div + div { margin-top: 2px; }
 
@@ -2371,6 +2395,10 @@
     <h3 id="esTitle">Finish this exercise?</h3>
     <p class="lead" id="esLead"></p>
     <p class="fine" id="esFine"></p>
+    <div class="es-pick" id="esPick" hidden>
+      <div class="es-pick-head"><span>Exercises</span><button type="button" class="es-all" id="esAll">Select All</button></div>
+      <ul class="list settings-list es-list" id="esList" aria-label="Exercises"></ul>
+    </div>
     <hr>
     <p class="cap">Reason (optional)</p>
     <div class="reasons" id="esReasons" role="group" aria-label="Reason">
@@ -2380,6 +2408,7 @@
       <button type="button" data-reason="Other" aria-pressed="false">Other</button>
     </div>
     <button class="btn" id="esGo" type="button">Finish &amp; move on</button>
+    <button class="btn" id="esSkipAll" type="button" hidden>Skip superset</button>
     <button class="btn quiet" id="esKeep" type="button">Cancel</button>
   </div>
 </div>
@@ -2395,7 +2424,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=333").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=334").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

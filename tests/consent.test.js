@@ -498,7 +498,7 @@ test("the twelfth check round: a page whose device still stores work is never wi
   const src = fs.readFileSync(new URL("../app/main.js", import.meta.url), "utf8");
   const login = src.slice(src.indexOf("function showLogin(msg) {"), src.indexOf("function showLogin(msg) {") + 300);
   assert.ok(login.includes("if (es) closeFinishEarly();"), "the sign-in page takes Finish this exercise? / Skip this exercise? down (the check round: left over the sign-in after a session ended elsewhere, its button queued the workout as deleted)");
-  const go = src.slice(src.indexOf("function finishEarlyNow() {"), src.indexOf("function finishEarlyNow() {") + 400);
+  const go = src.slice(src.indexOf("function finishEarlyNow("), src.indexOf("function finishEarlyNow(") + 900);   // (v334: it takes "whole", the card's Skip)
   assert.ok(/closeFinishEarly\(\);\s*\n\s*if \(trainings\.get\(t\.id\) !== t\) \{ S\.renderedTraining = null; render\(\); return; \}/.test(go), "its answer reads the workout again: gone (a wipe, a deletion elsewhere) or replaced meanwhile, nothing is written, and the page is drawn again from the copy there now (the thirteenth round: the cards kept the old copy)");
   const rr = src.slice(src.indexOf("const ruleRefused = (c, res, what, sender) => {"), src.indexOf("const ruleBusy = new Set();"));
   assert.ok(src.includes('late && !srv && !known ? { error: { ...res.error, message: on ? "agreed in the app, unknown" : "not on paper, unknown" } } : res'), "the paper switch refused as late, with neither the sync nor the row read: the words name no cause");
