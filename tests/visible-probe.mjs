@@ -129,14 +129,17 @@ const out = {};
 
 // ---------- "Mark set N as not done" (the audit's #12) ----------
 { seed({ a: logged3 });   // sets 1 to 3 done; set 2 looked at: its button names set 2, the question every set that changes
-  fire(chip(1), "click"); const u = undoBtn(); out.button = { text: u && u.textContent, hidden: !!(u && u.hidden) };
+  fire(chip(1), "click"); const u = undoBtn(); out.button = { text: u && u.textContent, label: u && u.attrs["aria-label"], hidden: !!(u && u.hidden) };
+  { const p = u && u.parent, back = p && p.nodes.find((n) => classesOf(n).has("complete")); out.pair = { pair: !!p && classesOf(p).has("set-pair"), order: p ? p.nodes.map((n) => classesOf(n).has("undo-set") ? "undo" : classesOf(n).has("complete") ? "back" : "?") : null, back: back ? { text: back.textContent, quiet: classesOf(back).has("quiet-back"), hidden: !!back.hidden } : null }; }   // v332 (his pick A): Mark not done and Back to set N side by side
   fire(u, "click"); await flush(); out.asked = asked(); out.askedRow = rowNow(); out.askedSaved = maps.dirty.has("trainings/t1");
   fire(no, "click"); await flush(); out.cancelled = { open: !askSheet.hidden, row: rowNow(), saved: maps.dirty.has("trainings/t1") };
   fire(undoBtn(), "click"); await flush(); fire(yes, "click"); await flush(); out.doubleTap = { open: !askSheet.hidden, row: rowNow() };   // the second tap of a double tap lands on the red button and does nothing
   await advance(400); fire(yes, "click"); await flush();
   out.marked = { open: !askSheet.hidden, row: rowNow(), saved: maps.dirty.has("trainings/t1"), touched: !!(maps.trainerTouched.get("t1") && maps.trainerTouched.get("t1").has("a")), cur: (findAll(findAll(blockOf(), ".tracker")[0], ".cur")[0] || {}).textContent };
 }
-{ seed({ a: logged3 }); fire(chip(2), "click"); fire(undoBtn(), "click"); await flush(); out.one = asked(); }   // the last set done: one set named
+{ seed({ a: logged3 }); fire(chip(2), "click"); fire(undoBtn(), "click"); await flush(); out.one = asked(); }
+{ seed({ a: logged3 }); fire(chip(4), "click"); const b = findAll(blockOf(), ".complete")[0], u = undoBtn(); out.ahead = { back: b && b.textContent, quiet: !!b && classesOf(b).has("quiet-back"), inPair: !!b && !!b.parent && classesOf(b.parent).has("set-pair"), undoHidden: !!(u && u.hidden), pairs: findAll(blockOf(), ".set-pair").length }; }   // a set ahead: Back to set 4 stays the quiet words, no pair
+{ seed({ a: { setsDone: 5, done: true, weights: ["135", "135", "135", "135", "135"], repsDone: ["5", "5", "5", "5", "5"] } }); fire(chip(4), "click"); const u = undoBtn(), p = u && u.parent, b = p && p.nodes.find((n) => classesOf(n).has("complete")); out.allDone = { pair: !!p && classesOf(p).has("set-pair"), text: u && u.textContent, label: u && u.attrs["aria-label"], undoHidden: !!(u && u.hidden), backHidden: !!(b && b.hidden) }; }   // every set done: Mark not done alone in the pair (Back to set N hidden)   // the last set done: one set named
 { seed({ a: { setsDone: 4, weights: ["135", "135", "135", "135"], repsDone: ["5", "5", "5", "5"] } }); fire(chip(1), "click"); fire(undoBtn(), "click"); await flush(); out.three = asked(); }   // sets 2 to 4
 { seed({ a: { setsDone: 3, weights: ["135", "135", "135"] } }); fire(chip(1), "click"); fire(undoBtn(), "click"); await flush(); out.noReps = asked(); }   // nothing in the reps: nothing to say about them
 { seed({ a: logged3, b: { setsDone: 2, weights: ["60", "60"], repsDone: ["10", "10"] } });   // a superset: the sets done in either exercise from set 2 on

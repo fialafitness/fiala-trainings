@@ -1343,6 +1343,11 @@
   .resume { display: none; appearance: none; border: 0; background: transparent; cursor: pointer; color: var(--brand-text); font-size: 0.9375rem; min-height: 40px; padding: 0 8px; }
   .block.done.open .resume:not([hidden]) { display: inline-block; }     /* the undo for "Finish early": only on an opened, finished-early card */
   .undo-set[hidden] { display: none; }
+  .card-foot .set-pair { display: flex; gap: 8px; }   /* looking back at a set done: Mark not done | Back to set N, two equal buttons in Complete set's place, 8 apart as Fitness pairs two buttons in a card (his pick A, 2 Dec 2026) */
+  .card-foot .set-pair > * { flex: 1 1 0; min-width: 0; }
+  .card-foot .set-pair .complete { width: auto; padding-left: 12px; padding-right: 12px; white-space: nowrap; }
+  .card-foot .set-pair .undo-set { min-height: 44px; padding: 12px; font-size: 1.0625rem; font-weight: 400; letter-spacing: 0.01em; justify-content: center; white-space: nowrap; }   /* as tall as Back to set N beside it, in its words' size */
+  #rows.locked .card-foot .set-pair, .block.peek .card-foot .set-pair, .block.done:not(.open) .card-foot .set-pair, .block.done.open.summary .card-foot .set-pair { display: none; }   /* where both of its buttons are hidden: no empty row */
   .complete.quiet-back { width: auto; background: transparent; color: var(--brand-text); border: 0; min-height: 40px; padding: 10px 24px; font-size: 0.9375rem; }
   .complete[hidden] { display: none; }
   .weights { margin-top: 16px; }
@@ -2376,7 +2381,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=331").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=332").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

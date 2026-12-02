@@ -21,9 +21,15 @@ const settle = async () => { const until = Date.now() + 15000; do await tick(5);
 
 // ---------- #12: "Mark set N as not done" ----------
 test("(#12) with sets 1 to 3 done, set 2's button asks first and names both sets that change: \"Mark sets 2 and 3 as not done?\", their reps cleared, a red Mark not done; nothing changes while it asks", () => {
-  assert.deepStrictEqual(r.button, { text: "Mark set 2 as not done", hidden: false });
+  assert.deepStrictEqual(r.button, { text: "Mark not done", label: "Mark set 2 as not done", hidden: false });
   assert.deepStrictEqual(r.asked, { open: true, title: "Mark sets 2 and 3 as not done?", text: "Their reps are cleared.", yes: "Mark not done", red: true });
   assert.deepStrictEqual(r.askedRow, { setsDone: 3, done: false, reps: ["5", "6", "7"], weights: ["135", "135", "135", "", ""] }); assert.strictEqual(r.askedSaved, false);
+});
+
+test("(v332, his pick A) looking back at a set done, Mark not done and Back to set N sit side by side in one row (Mark not done first); a set ahead keeps Back to set N as the quiet words with no row; every set done: Mark not done alone in the row, VoiceOver still hears the set", () => {
+  assert.deepStrictEqual(r.pair, { pair: true, order: ["undo", "back"], back: { text: "Back to set 4", quiet: false, hidden: false } });
+  assert.deepStrictEqual(r.ahead, { back: "Back to set 4", quiet: true, inPair: false, undoHidden: true, pairs: 0 });
+  assert.deepStrictEqual(r.allDone, { pair: true, text: "Mark not done", label: "Mark set 5 as not done", undoHidden: false, backHidden: true });
 });
 
 test("(#12) Cancel changes nothing; a double tap's second tap on the red button does nothing; Mark not done un-does sets 2 and 3, clears their reps, keeps the weights, saves, and the card is on set 2", () => {

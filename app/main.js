@@ -4641,9 +4641,11 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
         const complete = document.createElement("label"); complete.htmlFor = "hapticSwitch"; complete.className = "btn complete"; complete.setAttribute("role", "button"); complete.tabIndex = 0;   // a label for the hidden switch: the tap itself gives the haptic on iPhone
         complete.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); complete.click(); } });
         complete.textContent = current ? (sel + 1 === total ? "Complete last set \u2192" : "Complete set \u2192") : "Back to set " + (Math.min(doneSets, total - 1) + 1);
-        if (!current) { complete.classList.add("quiet-back"); if (doneSets >= total) complete.hidden = true; }
-        const undo = document.createElement("button"); undo.type = "button"; undo.className = "finish-early undo-set"; undo.textContent = "Mark set " + (sel + 1) + " as not done";
+        if (!current) { if (!(sel < doneSets)) complete.classList.add("quiet-back"); if (doneSets >= total) complete.hidden = true; }   // a set ahead: Back to set N stays the quiet words; a set done: a button beside Mark not done (below)
+        const undo = document.createElement("button"); undo.type = "button"; undo.className = "finish-early undo-set"; undo.textContent = "Mark not done"; undo.setAttribute("aria-label", "Mark set " + (sel + 1) + " as not done");   // VoiceOver still hears which set
         undo.hidden = !(sel < doneSets);
+        const pair = undo.hidden ? null : document.createElement("div");   // v332 (his pick A, 2 Dec 2026, after pictures; "is not apple like UI ... two buttons next to each other"): looking back at a set done, Mark not done and Back to set N sit side by side, equal, in Complete set's place, as Apple's Fitness pairs two buttons in a workout card (measured on the iOS 27.2 simulator: 8 apart); with every set done, Mark not done alone, full width
+        if (pair) { pair.className = "set-pair"; pair.append(undo, complete); }
         undo.addEventListener("click", async (e) => {         // this set and anything after it go back to not done; v307 (the audit's #12, his pick, 15 Nov 2026: "Ask first, naming sets"): it asks first and names every set that changes, as Drop sets does (with sets 1 to 3 done, "Mark set 2 as not done" un-did 2 and 3 and cleared their reps without a word)
           const keys = byKeys(e), upto = Math.max(sel + 1, ...g.rows.filter((r) => sel < setsOf(r)).map((r) => Math.min(doneCount(r), setsOf(r)))), n = upto - sel;   // the sets done from this one on, in any exercise of the card
           const which = n === 1 ? "set " + (sel + 1) : n === 2 ? "sets " + (sel + 1) + " and " + upto : "sets " + (sel + 1) + " to " + upto, reps = g.rows.some((r) => sel < setsOf(r) && (r.repsDone || []).slice(sel).some((v) => String(v || "").trim()));
@@ -4740,10 +4742,10 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
         openFull = document.createElement("button"); openFull.type = "button"; openFull.className = "resume resume-full"; openFull.hidden = true; openFull.textContent = "Resume this " + groupWord(g);   // from the summary to the working card
         openFull.addEventListener("click", () => { if (resume && !resume.hidden) { resume.click(); return; } fullBlocks.add(selKey()); S.renderedTraining = null; render(); });   // rebuilt from the data: the summary and the working card never hold two different numbers   // finished early: resume for real; otherwise just the working card
         const actsRow = document.createElement("div"); actsRow.className = "foot-row"; actsRow.append(early, addNote);
-        const moreRow = document.createElement("div"); moreRow.className = "foot-row center"; moreRow.append(undo, resume, openFull);
+        const moreRow = document.createElement("div"); moreRow.className = "foot-row center"; if (!pair) moreRow.append(undo); moreRow.append(resume, openFull);
         sumRow = document.createElement("div"); sumRow.className = "foot-row sum-row"; sumRow.hidden = true;   // the opened finished card: note disc · Resume · (the chevron disc in the corner) on one line
         placeFootRows = (summary) => { if (summary) { sumRow.append(openFull, addNote); sumRow.hidden = false; } else { actsRow.append(addNote); moreRow.append(openFull); sumRow.hidden = true; } };
-        foot.append(shown, complete, moreRow, actsRow, noteBox, sumRow);     // undo / resume first, then Finish early + Add note (his order)
+        foot.append(shown, pair || complete, moreRow, actsRow, noteBox, sumRow);     // undo / resume first, then Finish early + Add note (his order)
       }
       const btn = document.createElement("button"); btn.type = "button"; btn.className = "done-btn";
       const fold = document.createElement("button"); fold.type = "button"; fold.className = "fold-btn";
