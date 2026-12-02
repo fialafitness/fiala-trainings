@@ -71,7 +71,7 @@ test("a day's list (the workout page's Also today): Add a workout and another wo
   assert.deepStrictEqual({ view: r.row.view, steps: r.row.steps, pics: pic(r.row) }, { view: "training/twin", steps: ["push"], pics: [CLEAN("vTraining")] });
 });
 
-test("the Templates pages: a preview's Edit, the + menu's New template (made only then), a preview's Use for client and a folder's Use for a client (a client, a day), each page drawn alone before it is left", () => {
+test("the Templates pages: a preview's Edit and the + menu's New template (made only then), each page drawn alone before it is left; a preview's Use for client and a folder's Use for a client (a client, a day) stay on the page, with the note (v333)", () => {
   assert.deepStrictEqual(r.editAtOnce, { view: "client/00000000-0000-4000-8000-0000000000f1", shown: ["vClient"], pushed: 0, preview: false });
   assert.deepStrictEqual({ view: r.edit.view, steps: r.edit.steps, pics: pic(r.edit) }, { view: "training/t1", steps: ["push"], pics: [CLEAN("vClient")] });
   assert.deepStrictEqual(r.newMenu, ["whenBg"]);
@@ -79,17 +79,15 @@ test("the Templates pages: a preview's Edit, the + menu's New template (made onl
   assert.ok(r.newTpl.view.startsWith("training/") && r.newTpl.made === 1, JSON.stringify(r.newTpl));
   assert.deepStrictEqual([r.newTpl.steps, pic(r.newTpl)], [["push"], [CLEAN("vClient")]]);
   assert.deepStrictEqual([r.useDays, r.useAtOnce], [["datePick"], { view: "client/00000000-0000-4000-8000-0000000000f1", shown: ["vClient"], pushed: 0 }]);
-  assert.ok(r.use.view.startsWith("training/") && r.use.made, JSON.stringify(r.use));
-  assert.deepStrictEqual([r.use.steps, pic(r.use)], [["push"], [CLEAN("vClient")]]);
+  assert.deepStrictEqual({ view: r.use.view, made: r.use.made, note: r.use.note, steps: r.use.steps, pics: pic(r.use) }, { view: "client/00000000-0000-4000-8000-0000000000f1", made: true, note: "Open", steps: [], pics: [] }, "the workout made; the page stays, with Open (it opened the workout until v333)");
   assert.deepStrictEqual(r.weekAtOnce, { view: "client/00000000-0000-4000-8000-0000000000f1", shown: ["vClient"], pushed: 0 });
-  assert.deepStrictEqual({ view: r.week.view, made: r.week.made, steps: r.week.steps, pics: pic(r.week) }, { view: "client/c1", made: 2, steps: ["push"], pics: [CLEAN("vClient")] }, "the week goes in at once; the client's page waits");
+  assert.deepStrictEqual({ view: r.week.view, made: r.week.made, note: r.week.note, steps: r.week.steps, pics: pic(r.week) }, { view: "client/00000000-0000-4000-8000-0000000000f1", made: 2, note: "Show", steps: [], pics: [] }, "the week goes in; the page stays, with Show (the client's page until v333)");
 });
 
-test("a template's own page: Use for a client's list and the days go, and the new workout opens once the page is drawn without them", () => {
+test("a template's own page: Use for a client's list and the days go, the workout is made and the page stays, with the note (v333: the new workout opened once the page was drawn without them)", () => {
   assert.strictEqual(r.usePickOpen, true);
   assert.deepStrictEqual(r.pageUseAtOnce, { view: "training/t1", shown: ["vTraining"], pushed: 0, list: false });
-  assert.ok(fresh(r.pageUse, "t1") && r.pageUse.made, JSON.stringify(r.pageUse));
-  assert.deepStrictEqual([r.pageUse.steps, pic(r.pageUse)], [["push"], [CLEAN("vTraining")]]);
+  assert.deepStrictEqual({ view: r.pageUse.view, made: r.pageUse.made, note: r.pageUse.note, steps: r.pageUse.steps, pics: pic(r.pageUse) }, { view: "training/t1", made: true, note: "Open", steps: [], pics: [] });
 });
 
 test("a template's unsaved changes held a page opened from it: Save, or Discard after its question, opens it once the template is drawn without the bar and the question; a held Back goes at once", () => {
@@ -103,8 +101,8 @@ test("a template's unsaved changes held a page opened from it: Save, or Discard 
   assert.deepStrictEqual(r.draftBack, { view: "client/00000000-0000-4000-8000-0000000000f1", shown: ["vClient"] });
 });
 
-test("not a phone's browser tab, a template with unsaved changes: Use for a client's move is held and its list stays open, as before", () => {
-  assert.deepStrictEqual(r.heldList, { listOpen: true, held: true, view: "training/t1", shown: ["vTraining"] });
+test("not a phone's browser tab, a template with unsaved changes: Use for a client makes the workout from the template as shown and the page stays, its list closed, nothing held (v333: the move was held and the list stayed open)", () => {
+  assert.deepStrictEqual(r.heldList, { listOpen: false, held: false, view: "training/t1", shown: ["vTraining"], made: true });
 });
 
 test("not a phone's browser tab (a computer here; the home-screen app keeps no steps): nothing waits, as before", () => {

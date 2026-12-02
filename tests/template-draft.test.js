@@ -1169,7 +1169,7 @@ test("Use on a template's page, Alex picked, a finger (or the mouse) pressed on 
   const dir = path.dirname(fileURLToPath(import.meta.url));
   const out = execFileSync(process.execPath, ["--input-type=module", "-e", "(" + useHeldProbe.toString() + ")(" + JSON.stringify(dir) + ");"], { encoding: "utf8", timeout: 90000 });
   const r = JSON.parse(out.trim().split("\n").pop());
-  assert.deepStrictEqual(r["a finger, nothing deleted"], { opened: "Add to Alex Sample", during: { view: ["training", null], picker: true }, after: { view: ["training", null], picker: false, on: "Alex's Upper A" }, made: ["Upper A"], server: ["Upper A"] }, "with nothing deleted, the press on today makes Upper A for Alex, opens it and saves it (so the harness can make one)");
+  assert.deepStrictEqual(r["a finger, nothing deleted"], { opened: "Add to Alex Sample", during: { view: ["training", null], picker: true }, after: { view: ["training", null], picker: false, on: "Upper A" }, made: ["Upper A"], server: ["Upper A"] }, "with nothing deleted, the press on today makes Upper A for Alex and saves it, the template's page staying (v333: it opened her workout until then; so the harness can make one)");
   for (const how of ["a finger", "the mouse"]) assert.deepStrictEqual(r[how], { opened: "Add to Alex Sample", during: { view: ["client", "f1"], picker: true }, after: { view: ["client", "f1"], picker: false, on: null }, made: [], server: [] }, how + ": the sync during the press takes the page to Strength (the days wait for the lift); the lift makes nothing for Alex from the deleted template, and the page stays on Strength");
 });
 // R25-DRF-4: a swipe back under way on the template's page when a sync found it deleted: draftGone took the page to its folder (Back's own step),

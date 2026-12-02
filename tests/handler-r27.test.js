@@ -1,6 +1,7 @@
 // v321: the twenty-sixth check round's handler findings (R26-HND-1, -2, -3) and the round-25 rule no test held (R26-TW-9's a_adoptForget).
-// - R26-HND-1: a template with unsaved changes, Use for a client, a client, a day: the workout is made at once and its page waits for Save
-//   template or Discard; a second pick meanwhile (the same client or another) makes nothing, and Save opens the one workout.
+// - R26-HND-1: a template with unsaved changes, Use for a client, a client, a day: the workout is made at once; since v333 the template's page
+//   stays (the owner's pick of 2 Dec 2026), so each pick makes its own workout; the note's Open waits for Save template or Discard, a pick
+//   meanwhile makes nothing (the bar hops), and Save opens the workout the note was for.
 // - R26-HND-2 and R26-HND-3: run in handler-r27-probe.mjs's own process (cards-follow-probe.mjs's stand-ins, main.js's own boot for the restore).
 // - a_adoptForget: a workout this page had (card 2 open, Set 3 picked, a note half typed), deleted on another device and dropped here by the sync,
 //   comes back from another page's queue (a page that knows no lock: a v315 tab on release day) with none of the old copy's card state.
@@ -47,13 +48,19 @@ async function useTwiceProbe(dir) {                                     // run i
     const log = { bar: !bar.hidden };
     byId.get("useBtn").fire("click", { detail: 1 });                                                 // Use for a client: the clients
     log.rowFound = openFor(NINA); log.first = await pickDay(2);                                      // Nina, a day
-    log.afterFirst = { view: app.get().view.name, held: !!app.get().pendingGo, listOpen: !pick.hidden, made: [...maps.trainings.values()].filter((t) => t.fromTemplate === TP).length };
+    const count = () => [...maps.trainings.values()].filter((t) => t.fromTemplate === TP).length, note = () => (fns.addedState() || {}).go || null;
+    log.afterFirst = { view: app.get().view.name, held: !!app.get().pendingGo, listOpen: !pick.hidden, made: count(), note: note() };
     if (kase !== "no unsaved changes") {
       bar.classList.remove("nudge");
       if (pick.hidden) byId.get("useBtn").fire("click", { detail: 1 });
-      log.rowFound2 = openFor(kase === "a second client" ? OMAR : NINA); log.second = await pickDay(3);   // taking it that nothing happened: again
-      log.afterSecond = { held: !!app.get().pendingGo, hopped: bar.classList.contains("nudge"), daysUp: !!fns.datePicker(), made: [...maps.trainings.values()].filter((t) => t.fromTemplate === TP).length };
-      byId.get("draftSave").fire("click", { detail: 1 }); await settle();                           // Save template: the move waiting goes
+      log.rowFound2 = openFor(kase === "a second client" ? OMAR : NINA); log.second = await pickDay(3);   // the page stayed: a second pick, a second workout (v333)
+      log.afterSecond = { view: app.get().view.name, held: !!app.get().pendingGo, made: count(), note: note() };
+      fns.addedGo();                                                                                   // the note's Open, while the changes are unsaved: it waits for Save template
+      log.openHeld = { held: !!app.get().pendingGo, view: app.get().view.name };
+      bar.classList.remove("nudge"); if (pick.hidden) byId.get("useBtn").fire("click", { detail: 1 });
+      log.rowFound3 = openFor(NINA); log.third = await pickDay(4);                                     // a pick while Open waits: nothing more (R26-HND-1)
+      log.afterThird = { held: !!app.get().pendingGo, hopped: bar.classList.contains("nudge"), daysUp: !!fns.datePicker(), made: count() };
+      byId.get("draftSave").fire("click", { detail: 1 }); await settle();                           // Save template: Open's move goes
     }
     const v = app.get().view, made = [...maps.trainings.values()].filter((t) => t.fromTemplate === TP);
     log.made = made.map((t) => [maps.clients.get(t.clientId).name, t.title]).sort(); log.onServer = [...sb.tables.ft_trainings.values()].filter((r) => r.data.fromTemplate === TP).length;
@@ -62,15 +69,17 @@ async function useTwiceProbe(dir) {                                     // run i
   }
   console.log(JSON.stringify(out)); process.exit(0);
 }
-test("R26-HND-1: a template with unsaved changes, Use for a client picked again (the same client, or another) while the first pick's workout waits for Save template: nothing more is made, the bar hops, and Save opens the one workout", () => {
+test("R26-HND-1 since v333: a template with unsaved changes, Use for a client: each pick makes its workout and the page stays; the note's Open waits for Save template, a pick meanwhile makes nothing (the bar hops), and Save opens the workout the note was for", () => {
   const out = execFileSync(process.execPath, ["--input-type=module", "-e", "(" + useTwiceProbe.toString() + ")(" + JSON.stringify(dir) + ");"], { encoding: "utf8", timeout: 90000 });
   const r = JSON.parse(out.trim().split("\n").pop());
-  assert.deepStrictEqual([r["no unsaved changes"].made, r["no unsaved changes"].onServer, r["no unsaved changes"].opened], [[["Nina Park", "Upper A"]], 1, "Nina Park"], "(control) no unsaved changes: Use makes one workout and opens it: " + JSON.stringify(r["no unsaved changes"]));
+  const c = r["no unsaved changes"];
+  assert.deepStrictEqual([c.made, c.onServer, c.opened, c.afterFirst], [[["Nina Park", "Upper A"]], 1, "the template", { view: "training", held: false, listOpen: false, made: 1, note: "Open" }], "(control) no unsaved changes: Use makes one workout and the template's page stays, with Open: " + JSON.stringify(c));
   for (const kase of ["one client twice", "a second client"]) {
-    const o = r[kase];
-    assert.deepStrictEqual([o.bar, o.rowFound, o.first, o.afterFirst], [true, true, "3", { view: "training", held: true, listOpen: true, made: 1 }], "(the setup) the bar up, the first pick made one workout and its page waits: " + JSON.stringify(o));
-    assert.deepStrictEqual([o.rowFound2, o.second, o.afterSecond], [true, "4", { held: true, hopped: true, daysUp: false, made: 1 }], kase + ": the second pick made a second workout (or the bar did not hop): " + JSON.stringify(o));
-    assert.deepStrictEqual([o.made, o.onServer, o.opened], [[["Nina Park", "Upper A heavy"]], 1, "Nina Park"], kase + ": one workout, on the server once, and Save template opens it: " + JSON.stringify(o));
+    const o = r[kase], second = kase === "a second client" ? "Omar Reyes" : "Nina Park";
+    assert.deepStrictEqual([o.bar, o.rowFound, o.first, o.afterFirst], [true, true, "3", { view: "training", held: false, listOpen: false, made: 1, note: "Open" }], "(the setup) the bar up, the first pick made one workout and the page stays: " + JSON.stringify(o));
+    assert.deepStrictEqual([o.rowFound2, o.second, o.afterSecond, o.openHeld], [true, "4", { view: "training", held: false, made: 2, note: "Open" }, { held: true, view: "training" }], kase + ": the second pick makes its own workout; Open waits for Save template: " + JSON.stringify(o));
+    assert.deepStrictEqual([o.rowFound3, o.third, o.afterThird], [true, "5", { held: true, hopped: true, daysUp: false, made: 2 }], kase + ": a pick while Open waits made a workout (or the bar did not hop): " + JSON.stringify(o));
+    assert.deepStrictEqual([o.made, o.onServer, o.opened], [[["Nina Park", "Upper A heavy"], [second, "Upper A heavy"]].sort(), 2, second], kase + ": two workouts, each on the server once, and Save template opens the one the note was for: " + JSON.stringify(o));
   }
 });
 

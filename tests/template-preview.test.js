@@ -39,11 +39,12 @@ test("Edit: the template's own page in the coach's view, as a tap on its row ope
   assert.deepStrictEqual(r.editKey, { view: { name: "training", id: "t1" } });
 });
 
-test("Use for client (his pick, 13 Nov): which client (his list's order, the last one used first next time), the day in that client's calendar, then the new workout opens in the coach's view; nothing added when he went Back, the template or the client went meanwhile, or he has no clients", () => {
+test("Use for client (his pick, 13 Nov): which client (his list's order, the last one used first next time), the day in that client's calendar, then the page stays with the note, whose Open opens the new workout in the coach's view (v333: it opened at once); nothing added when he went Back, the template or the client went meanwhile, or he has no clients", () => {
   assert.deepStrictEqual(r.use.sheet, { up: true, title: "Add Workout 1 to", rows: [["c1", "", ""], ["c2", "", ""]], preview: false }, "the clients, the preview gone");
   assert.deepStrictEqual(r.use.days, { title: "Add Workout 1 to Bob", ok: true }, "Bob's days");
   assert.deepStrictEqual(r.use.bob, [["2026-12-07", "Legs", "t1", ""]], "on the day picked, by the template's name");
-  assert.deepStrictEqual([r.use.view, r.use.opened, r.use.coach], ["training", ["c2", "Legs", "t1"], false], "and it opens, the coach's view (still being made)");
+  assert.deepStrictEqual([r.use.view, r.use.note, r.use.made], [["client", "B"], ["Added to Bob", "Open"], ["c2", "Legs", "t1"]], "the page stays, with the note (it opened the workout until v333)");
+  assert.deepStrictEqual(r.use.open, { view: "training", same: true, coach: true }, "Open: the new workout, the coach's view (still being made), whatever Settings say");
   assert.deepStrictEqual(r.use.again, [["c2", "", ""], ["c1", "", ""]], "Bob first the next time");
   assert.deepStrictEqual([r.useLeft, r.useGone, r.useGoneDays], [{ days: false, jane: 0 }, { days: false }, { ok: false, jane: 0 }]);
   assert.deepStrictEqual(r.noClients, { title: "Add Workout 1 to", rows: [["empty", "Add a client first."]], days: false });
@@ -54,9 +55,9 @@ test("choosing a template for a client (From template on their empty workout): t
   assert.deepStrictEqual(r.pickRow, { pick: true, kids: ["BUTTON.:", "BUTTON.tpl-use:Use"], swipe: false }, "the card and its Use, two buttons; no swipe while choosing");
   assert.deepStrictEqual(r.pickPreview, seen("t2", "Workout 2", "Phase 1 \u00b7 Week 1", { go: "Use", edit: false, prev: true, next: true }));
   const days = { title: "Add Workout 2 to Jane", selected: "2026-11-27", moving: "w0" };
-  assert.deepStrictEqual(r.pickUse, { preview: false, days, w0: w("", "2026-11-27", null), after: { w0: w("Workout 2", "2026-11-27", "t2"), view: { name: "training", id: "w0" }, others: 1, choosing: null, coach: false } }, "the preview's Use: Jane's days on the workout's own day, nothing filled yet; then Workout 2 into it there, opened as the coach, nothing else added");
-  assert.deepStrictEqual(r.rowUse, { preview: false, days, after: { w0: w("Workout 2", "2026-12-02", "t2"), view: { name: "training", id: "w0" }, others: 1, claimed: true, depth: 1 } }, "the row's Use: the same days, no preview; another day picked moves it there (claimed: a move on another device meanwhile does not pull it off), on its own step above the client's");
-  assert.deepStrictEqual(r.beside, { days: { title: "Add Workout 2 to Jane", selected: r.today, moving: null }, after: { w0: w("", "2026-11-27", null, true), opened: ["2026-12-08", "Workout 2", "t2"], all: 2, depth: 1 } }, "skipped by the client meanwhile: nothing outlined, the days from today; it stays as it is and the template goes in beside it, on the day picked, and opens on the workout's step, so Back goes to the client (Use all's rule; the v288 review)");
+  assert.deepStrictEqual(r.pickUse, { preview: false, days, w0: w("", "2026-11-27", null), after: { w0: w("Workout 2", "2026-11-27", "t2"), view: ["client", "B"], others: 1, choosing: null, note: "w0" }, open: { view: { name: "training", id: "w0" }, coach: true } }, "the preview's Use: Jane's days on the workout's own day, nothing filled yet; then Workout 2 into it there, nothing else added, the week's page staying with the note (v333), whose Open opens it as the coach");
+  assert.deepStrictEqual(r.rowUse, { preview: false, days, after: { w0: w("Workout 2", "2026-12-02", "t2"), view: ["client", "B"], others: 1, claimed: true, note: "Open" } }, "the row's Use: the same days, no preview; another day picked moves it there (claimed: a move on another device meanwhile does not pull it off); the page stays (v333)");
+  assert.deepStrictEqual(r.beside, { days: { title: "Add Workout 2 to Jane", selected: r.today, moving: null }, after: { w0: w("", "2026-11-27", null, true), made: ["2026-12-08", "Workout 2", "t2"], all: 2, view: ["client", "B"], note: "Open" } }, "skipped by the client meanwhile: nothing outlined, the days from today; it stays as it is and the template goes in beside it, on the day picked; the page stays, the note's Open for the new one (v333)");
   assert.deepStrictEqual(r.besideFull, { days: { title: "Add Workout 2 to Jane", selected: r.today, moving: null } }, "given exercises on another device meanwhile: not filled over");
   assert.deepStrictEqual(r.useGoneTpl, { ok: false, w0: w("", "2026-11-27", null) }, "the template deleted while the days are up: they close, nothing filled");
 });

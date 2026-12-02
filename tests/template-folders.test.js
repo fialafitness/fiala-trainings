@@ -618,14 +618,13 @@ const W0 = (extra = {}) => ({ id: "w0", clientId: "c1", date: "2026-11-27", crea
 const theirs = (cid, but) => [...maps.trainings.values()].filter((t) => t.clientId === cid && t.id !== but).sort((x, y) => x.date.localeCompare(y.date)).map((t) => [t.date, t.title, t.fromTemplate, t.rows.map((r) => r.name).join()]);
 const pickDays = (day) => { const dp = fns.datePicker(), pick = dp.onPick; fns.closeDatePicker(); pick(day); };   // a day tapped: the days close, then the pick (as the picker's own click)
 
-test("Use all, choosing a template for a client's empty workout: the slide's workouts in their order, Workout 1 into that workout, the rest a day each after it, from the day picked; then their page, where Back goes as before", async () => {
+test("Use all, choosing a template for a client's empty workout: the slide's workouts in their order, Workout 1 into that workout, the rest a day each after it, from the day picked; then the week's page stays, no longer choosing, with the note (v333: their page until then)", async () => {
   setup(FOLDERS, TPLS, { name: "client", id: "c1" }); await tick();
   maps.trainings.get("t2").rows[0].name = "Deadlift"; maps.trainings.get("t4").rows[0].name = "Bench press";   // each template its own exercise
-  const d0 = fns.navState().depth;
   maps.trainings.set("w0", W0({ inPerson: true }));                     // In person, set on it
   fns.go({ name: "training", id: "w0" }); await tick();
   fns.fromTemplate(maps.trainings.get("w0")); await tick();             // From template on it
-  assert.deepStrictEqual([fns.choosing().pickFor, fns.choosing().fillFor, fns.choosing().pickHome, app.get().view], ["c1", "w0", d0, { name: "client", id: TPL, program: null, phase: null, stage: null }], "choosing for it, the client's own step noted");
+  assert.deepStrictEqual([fns.choosing().pickFor, fns.choosing().fillFor, app.get().view], ["c1", "w0", { name: "client", id: TPL, program: null, phase: null, stage: null }], "choosing for it");
   fns.go(fns.tplPage("B")); await tick();
   const kids = drawing((got) => { fns.render(); return got(); });
   assert.deepStrictEqual(read(kids), ["tabs [Week 1] Week 2", "bar 3 workouts · Use all", "tpl t1", "tpl t2", "tpl t4"], "how many, and Use all, above the slide's list (Workout 1, 2, 3: the one in the folder itself counts with the first slide)");
@@ -648,37 +647,22 @@ test("Use all, choosing a template for a client's empty workout: the slide's wor
   assert.ok(made.length === 3 && made.every((t) => maps.dirty.has("trainings/" + t.id) && maps.timers.has("trainings/" + t.id)), "it and the two new ones, each queued for its save");
   const row = w0.rows[0], tr = maps.trainings.get("t1").rows[0];
   assert.ok(row !== tr && row.id !== tr.id && row.weights !== tr.weights, "the exercises copied, not shared with the template");
-  assert.deepStrictEqual([app.get().view, app.get().tab], [{ name: "client", id: "c1" }, "workouts"], "then their page, on Workouts, where the calendar shows them");
+  assert.deepStrictEqual(app.get().view, fns.tplPage("B"), "the week's page stays (their page until v333)");
   assert.deepStrictEqual(fns.choosing().pickFor, null, "no longer choosing");
   assert.strictEqual(fns.choosing().fillFor, null);
-  await tick();
-  assert.strictEqual(fns.navState().depth, d0, "their page on its own step: Back from it goes where it went before, not through the templates");
-  assert.strictEqual(fns.choosing().pickHome, null);
+  assert.deepStrictEqual([fns.addedState().who, fns.addedState().go, fns.addedState().date], ["Added to Jane", "Show", "2026-11-30"], "the note: Show opens her page on that week");
   quiet();
 });
 
-test("From template on a workout opened from History: Use all lands on the client's own step, under History's", async () => {
+test("From template on a workout opened from History (skipped): Use all puts the week beside it and the week's page stays, as from her page (v333: it landed on her page's own step, under History's)", async () => {
   setup(FOLDERS, TPLS, { name: "client", id: "c1" });
   maps.trainings.set("w0", W0({ skippedAt: "2026-11-27T10:00:00.000Z" }));
-  app.set({ view: { name: "training", id: "w0", from: "history" } }); await tick(); const d = fns.navState().depth;
+  app.set({ view: { name: "training", id: "w0", from: "history" } }); await tick();
   fns.fromTemplate(maps.trainings.get("w0")); await tick();
-  assert.strictEqual(fns.choosing().pickHome, d - 2, "the workout's step, History's, then the client's");
   fns.go(fns.tplPage("B")); await tick();
   drawing((got) => { fns.render(); return got(); }).find((e) => e.className === "listbar").kids[1].on.click[0]();
   pickDays("2026-11-30"); await tick();
-  assert.deepStrictEqual([app.get().view, fns.navState().depth, theirs("c1", "w0").length, maps.trainings.get("w0").skippedAt], [{ name: "client", id: "c1" }, Math.max(1, d - 2), 3, "2026-11-27T10:00:00.000Z"], "their page on that step; the week beside the skipped one, which stays as it was");
-  setup(FOLDERS, TPLS, { name: "client", id: "c1" }); maps.trainings.set("w0", W0());
-  app.set({ view: { name: "training", id: "w0" } }); const e = fns.navState().depth;
-  fns.fromTemplate(maps.trainings.get("w0"));
-  assert.strictEqual(fns.choosing().pickHome, e - 1, "opened from their page: the step under it");
-  setup(FOLDERS, TPLS, { name: "client", id: "c1" }); maps.trainings.set("w0", W0({ skippedAt: "2026-11-27T10:00:00.000Z" }));
-  fns.go({ name: "clients" }); await tick(); fns.go({ name: "training", id: "w0", from: "history" }); await tick();
-  fns.fromTemplate(maps.trainings.get("w0")); await tick();
-  assert.deepStrictEqual([fns.navState().depth, fns.choosing().pickHome], [2, -1], "a fresh tab opened on the workout from History: too short a history to hold History's step");
-  fns.go(fns.tplPage("B")); await tick();
-  drawing((got) => { fns.render(); return got(); }).find((e) => e.className === "listbar").kids[1].on.click[0]();
-  pickDays("2026-12-07"); await tick();
-  assert.deepStrictEqual([app.get().view, fns.navState().depth], [{ name: "client", id: "c1" }, 1], "their page on the first step, never before it");
+  assert.deepStrictEqual([app.get().view, theirs("c1", "w0").length, maps.trainings.get("w0").skippedAt, fns.addedState().go], [fns.tplPage("B"), 3, "2026-11-27T10:00:00.000Z", "Show"], "the week beside the skipped one, which stays as it was; the page stays");
   quiet();
 });
 
@@ -739,7 +723,7 @@ test("Use all into an empty workout across the clock change, one finished or fil
   quiet();
 });
 
-test("Use for a client, first in a folder's \"…\" when its page shows two templates or more: which client (the last one used first), the first day, then the week and their page; nothing from a page left meanwhile", async () => {
+test("Use for a client, first in a folder's \"…\" when its page shows two templates or more: which client (the last one used first), the first day, then the week, the page staying with the note (v333); nothing from a page left meanwhile", async () => {
   setup(FOLDERS, TPLS, { name: "client", id: TPL, folder: "B" });
   maps.clients.set("c2", { id: "c2", name: "Bob", unit: "lb", sort: 9 }); maps.clients.get("c1").sort = 1;   // his Clients list: Jane, then Bob
   assert.deepStrictEqual(menu(), ["Use for a client", "Rename slide", "Rename folder", "Move folder", "red Delete slide", "red Delete folder"]);
@@ -764,7 +748,7 @@ test("Use for a client, first in a folder's \"…\" when its page shows two temp
     assert.deepStrictEqual([fns.datePicker().title, fns.datePicker().selected, fns.datePicker().moving], ["Add Week 1 to Bob", fns.today(), null], "the first day, in Bob's calendar");
     pickDays("2026-11-30");
     assert.deepStrictEqual(theirs("c2"), [["2026-11-30", "Workout 1", "t1", "Back squat"], ["2026-12-01", "Workout 2", "t2", "Back squat"], ["2026-12-02", "Workout 3", "t4", "Back squat"]], "Week 1, a day each from the one picked");
-    assert.deepStrictEqual([app.get().view, app.get().tab], [{ name: "client", id: "c2" }, "workouts"], "then Bob's page, on Workouts");
+    assert.deepStrictEqual([app.get().view, app.get().tab, fns.addedState().who, fns.addedState().go], [{ name: "client", id: TPL, folder: "B" }, "notes", "Added to Bob", "Show"], "the folder's page stays, with the note (Bob's page, on Workouts, until v333)");
     app.set({ view: { name: "client", id: TPL, folder: "B" } }); fns.render();
     p = drawing(() => fns.tplMoreItems()[0].onPick());
     assert.deepStrictEqual(people(), [["c2", "Bob", "last used"], ["c1", "Jane", ""]], "the last one used first, then his list's order");
@@ -808,27 +792,28 @@ test("Use for a client, first in a folder's \"…\" when its page shows two temp
   quiet();
 });
 
-test("Use on one template while choosing for an empty workout asks the day first (his pick, 13 Nov: \"if I click use it will take me to pick a date and then opens up in my coaches view\"): the client's days open on the workout's own, its chip outlined; it takes the template there, or on another day picked, and lands back on its page's own step (From template keeps its steps)", async () => {
+test("Use on one template while choosing for an empty workout asks the day first (his pick, 13 Nov: \"if I click use it will take me to pick a date and then opens up in my coaches view\"): the client's days open on the workout's own, its chip outlined; it takes the template there, or on another day picked, and the week's page stays, with the note's Open (v333: it opened the workout on its own step until then)", async () => {
   const choose = async () => {
     setup(FOLDERS, TPLS, { name: "client", id: "c1" }); await tick();
     maps.trainings.set("w0", W0());
-    fns.go({ name: "training", id: "w0" }); await tick(); const dw = fns.navState().depth;
+    fns.go({ name: "training", id: "w0" }); await tick();
     fns.fromTemplate(maps.trainings.get("w0")); await tick();
     fns.go(fns.tplPage("B")); await tick(); maps.trainings.get("t2").rows = [];   // (the stand-in page cannot draw a workout's exercises)
     const list = drawing((got) => { fns.render(); return got(); }).find((e) => e.className === "list");
     list.kids.find((li) => li.dataset.tid === "t2").kids[1].on.click[0](); await tick();   // its Use (the card opens the preview since v288)
-    return dw;
   };
-  let dw = await choose();
+  await choose();
   const dp = fns.datePicker();
   assert.deepStrictEqual([dp && dp.title, dp && dp.selected, dp && dp.moving, maps.trainings.get("w0").rows.length], ["Add Workout 2 to Jane", "2026-11-27", "w0", 0], "the days first: Jane's, on the workout's own day, it outlined; nothing filled yet");
-  fns.setOpenAs("client");                                                 // (his Settings: workouts open as the client; v284)
-  try { pickDays("2026-11-27"); await tick(); } finally { fns.setOpenAs("coach"); localStorage.removeItem("fiala.openAs"); }
-  assert.strictEqual(fns.previewOn(), false, "filled from a template, it is still being made: as the coach, whatever Settings say");
+  pickDays("2026-11-27"); await tick();
   let w0 = maps.trainings.get("w0");
-  assert.deepStrictEqual([app.get().view, w0.title, w0.date, w0.fromTemplate, fns.navState().depth, fns.choosing().fillFor, theirs("c1", "w0").length], [{ name: "training", id: "w0" }, "Workout 2", "2026-11-27", "t2", dw, null, 0], "Workout 2 into it, on its own day, nothing else added; back on its own step");
-  dw = await choose(); pickDays("2026-12-02"); await tick(); w0 = maps.trainings.get("w0");
-  assert.deepStrictEqual([app.get().view, w0.title, w0.date, w0.fromTemplate, fns.navState().depth, theirs("c1", "w0").length], [{ name: "training", id: "w0" }, "Workout 2", "2026-12-02", "t2", dw, 0], "another day picked: it moves there with the template");
+  assert.deepStrictEqual([app.get().view, w0.title, w0.date, w0.fromTemplate, fns.choosing().fillFor, theirs("c1", "w0").length, fns.addedState().id, fns.addedState().go], [fns.tplPage("B"), "Workout 2", "2026-11-27", "t2", null, 0, "w0", "Open"], "Workout 2 into it, on its own day, nothing else added; the week's page stays, with Open (it opened the workout until v333)");
+  w0.rows = [];                                                            // (the stand-in page cannot draw a workout's exercises)
+  fns.setOpenAs("client");                                                 // (his Settings: workouts open as the client; v284)
+  try { fns.addedGo(); await tick(); } finally { fns.setOpenAs("coach"); localStorage.removeItem("fiala.openAs"); }
+  assert.deepStrictEqual([app.get().view, fns.previewOn()], [{ name: "training", id: "w0" }, false], "Open: the workout, still being made: as the coach, whatever Settings say");
+  await choose(); pickDays("2026-12-02"); await tick(); w0 = maps.trainings.get("w0");
+  assert.deepStrictEqual([app.get().view, w0.title, w0.date, w0.fromTemplate, theirs("c1", "w0").length], [fns.tplPage("B"), "Workout 2", "2026-12-02", "t2", 0], "another day picked: it moves there with the template");
   quiet();
 });
 

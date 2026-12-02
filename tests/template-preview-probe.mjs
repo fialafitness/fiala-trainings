@@ -88,14 +88,16 @@ out.near = { t1: (seed(B1), fns.previewNear("t1")), t3onB1: (seed(B1), fns.previ
 { seed(B1); rowOf("t1").children[0].fire("click", { detail: 1 }); await advance(100); byId.get("pvEdit").fire("click", { detail: 1 }); const early = { id: (fns.previewState() || {}).id || null, view: app.get().view.name };
   await advance(300); byId.get("pvEdit").fire("click", { detail: 1 }); out.edit = { early, view: app.get().view, open: !!fns.previewState(), sheet: !byId.get("pvSheet").hidden }; }
 { seed(B1); rowOf("t1").children[0].fire("click", { detail: 1 }); byId.get("pvEdit").fire("click", { detail: 0 }); out.editKey = { view: app.get().view }; }   // a keyboard's Enter: at once
-// ---------- Use for client: which client (the last one used first), the day in their calendar, then the new workout, in the coach's view ----------
+// ---------- Use for client: which client (the last one used first), the day in their calendar, then the page stays with the note; its Open: the new workout, in the coach's view (v333: it opened at once until then) ----------
 { await openRow(B1, "t1"); await tap("pvGo");
   const sheet = { up: !byId.get("pickSheet").hidden, title: byId.get("pickTitle").textContent, rows: sheetRows(), preview: !!fns.previewState() };
   await advance(400); pickRow("c2"); await flush();
   const dp = fns.datePicker(); const days = dp && { title: dp.title, ok: dp.ok ? dp.ok() : null };
   if (dp) { const pick = dp.onPick; fns.closeDatePicker(); pick("2026-12-07"); } await flush();
-  const v = app.get().view, made_ = v.name === "training" ? maps.trainings.get(v.id) : null;
-  out.use = { sheet, days, bob: theirs("c2"), view: v.name, opened: made_ ? [made_.clientId, made_.title, made_.fromTemplate] : null, preview: app.get().previewClient ?? null, coach: fns.previewOn() };
+  const v = app.get().view, a = fns.addedState(), made_ = a && a.id ? maps.trainings.get(a.id) : null;
+  out.use = { sheet, days, bob: theirs("c2"), view: [v.name, v.folder || null], note: a ? [a.who, a.go] : null, made: made_ ? [made_.clientId, made_.title, made_.fromTemplate] : null };
+  fns.setOpenAs("client"); try { fns.addedGo(); await flush(); } finally { fns.setOpenAs("coach"); localStorage.removeItem("fiala.openAs"); }
+  out.use.open = { view: app.get().view.name, same: !!made_ && app.get().view.id === made_.id, coach: !fns.previewOn() };
   seed(B1); rowOf("t2").children[0].fire("click", { detail: 1 }); await advance(400); await tap("pvGo"); out.use.again = sheetRows(); }
 { await openRow(B1, "t1"); await tap("pvGo"); await advance(400); app.set({ view: { name: "client", id: "c1" } }); pickRow("c1"); await flush(); out.useLeft = { days: !!fns.datePicker(), jane: theirs("c1").length }; }   // Back while the clients were up: nothing
 { await openRow(B1, "t1"); await tap("pvGo"); await advance(400); maps.trainings.delete("t1"); pickRow("c1"); await flush(); out.useGone = { days: !!fns.datePicker() }; }   // the template deleted on another device meanwhile
@@ -113,11 +115,13 @@ const w0Now = () => { const w = maps.trainings.get("w0"); return w && { title: w
 { await choosing(); const li = rowOf("t2"); out.pickRow = { pick: li.classList.contains("pick-row"), kids: li.children.map((k) => k.tagName + "." + k.className + ":" + (k.textContent || "")), swipe: typeof li._ctx === "function" };
   li.children[0].fire("click", { detail: 1 }); await advance(400); out.pickPreview = look();
   await tap("pvGo"); out.pickUse = { preview: !!fns.previewState(), days: days(), w0: w0Now() };
-  await pickDay("2026-11-27"); out.pickUse.after = { w0: w0Now(), view: app.get().view, others: theirs("c1").length, choosing: fns.choosing().pickFor, coach: fns.previewOn() }; }
-{ await choosing(); rowOf("t2").children[1].fire("click", { detail: 1 }); out.rowUse = { preview: !!fns.previewState(), days: days() }; await pickDay("2026-12-02"); out.rowUse.after = { w0: w0Now(), view: app.get().view, others: theirs("c1").length, claimed: [...(maps.trainerState.get("w0") || [])].includes("date"), depth: fns.navState().depth - clientDepth }; }
+  await pickDay("2026-11-27"); out.pickUse.after = { w0: w0Now(), view: [app.get().view.name, app.get().view.folder || null], others: theirs("c1").length, choosing: fns.choosing().pickFor, note: (fns.addedState() || {}).id || null };
+  fns.setOpenAs("client"); try { fns.addedGo(); await flush(); } finally { fns.setOpenAs("coach"); localStorage.removeItem("fiala.openAs"); }
+  out.pickUse.open = { view: app.get().view, coach: !fns.previewOn() }; }
+{ await choosing(); rowOf("t2").children[1].fire("click", { detail: 1 }); out.rowUse = { preview: !!fns.previewState(), days: days() }; await pickDay("2026-12-02"); out.rowUse.after = { w0: w0Now(), view: [app.get().view.name, app.get().view.folder || null], others: theirs("c1").length, claimed: [...(maps.trainerState.get("w0") || [])].includes("date"), note: (fns.addedState() || {}).go || null }; }
 { await choosing(); rowOf("t2").children[0].fire("click", { detail: 1 }); await advance(400); maps.trainings.get("w0").skippedAt = "2026-11-12T10:00:00.000Z";   // the client skipped it meanwhile, on their phone
-  await tap("pvGo"); out.beside = { days: days() }; await pickDay("2026-12-08"); const v = app.get().view, made_ = v.name === "training" ? maps.trainings.get(v.id) : null;
-  out.beside.after = { w0: w0Now(), opened: made_ && made_.id !== "w0" ? [made_.date, made_.title, made_.fromTemplate] : null, all: theirs("c1").length, depth: fns.navState().depth - clientDepth }; }
+  await tap("pvGo"); out.beside = { days: days() }; await pickDay("2026-12-08"); const v = app.get().view, a = fns.addedState(), made_ = a && a.id ? maps.trainings.get(a.id) : null;
+  out.beside.after = { w0: w0Now(), made: made_ && made_.id !== "w0" ? [made_.date, made_.title, made_.fromTemplate] : null, all: theirs("c1").length, view: [v.name, v.folder || null], note: a ? a.go : null }; }
 { await choosing(); maps.trainings.get("w0").rows = [{ id: "x", label: "1", name: "Plank", sets: 3, reps: "30 sec", rest: "", tempo: "", note: "", alts: [] }]; rowOf("t2").children[1].fire("click", { detail: 1 }); out.besideFull = { days: days() }; }   // given exercises on another device meanwhile: nothing outlined
 { await choosing(); rowOf("t2").children[1].fire("click", { detail: 1 }); const dp = fns.datePicker(); maps.trainings.delete("t2"); out.useGoneTpl = { ok: dp.ok() }; await pickDay("2026-11-27"); out.useGoneTpl.w0 = w0Now(); }
 // ---------- a touch and hold's lifted card, tapped: what a tap on the card does ----------

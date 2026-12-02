@@ -175,17 +175,17 @@ begin(); byId.get("pvEdit").fire("click", { detail: 1 }); out.editAtOnce = { ...
 seed(); app.set({ view: TPLS }); fns.render(); await drawnNow();
 { const n0 = [...maps.trainings.values()].filter((t) => t.clientId === TPL).length, it = (byId.get("tAdd").fire("click", { detail: 1 }), null); await drawnNow(); out.newMenu = drawn.over; begin(); menuRow("New template").fire("click", { detail: 1 }); out.newAtOnce = { ...tapped(), made: [...maps.trainings.values()].filter((t) => t.clientId === TPL).length - n0 }; await advance(60); out.newTpl = { ...look(), ...since(), made: [...maps.trainings.values()].filter((t) => t.clientId === TPL).length - n0 }; }
 
-// a template's preview: Use for client, a client, a day, then the new workout
+// a template's preview: Use for client, a client, a day: the workout made, the page stays with the note (v333: the new workout opened until then)
 seed(); app.set({ view: TPLS }); fns.render(); await drawnNow(); fns.openPreview("t1"); await drawnNow();
-{ byId.get("pvGo").fire("click", { detail: 1 }); await pickRow("c1"); const key = fns.localIso(at(2)); begin(); out.useDays = screen().over; await pickDay(key); out.useAtOnce = tapped(); await advance(60); const t = maps.trainings.get(app.get().view.id) || {}; out.use = { ...look(), ...since(), made: t.clientId === "c1" && t.fromTemplate === "t1" && t.date === key }; }
+{ byId.get("pvGo").fire("click", { detail: 1 }); await pickRow("c1"); const key = fns.localIso(at(2)); begin(); out.useDays = screen().over; await pickDay(key); out.useAtOnce = tapped(); await advance(60); out.use = { ...look(), ...since(), made: [...maps.trainings.values()].some((t) => t.clientId === "c1" && t.fromTemplate === "t1" && t.date === key), note: (fns.addedState() || {}).go || null }; }
 
-// a folder's Use for a client: a client, a day, then the client's page with the week in it
+// a folder's Use for a client: a client, a day: the week goes in, the page stays with the note (v333: the client's page until then)
 seed(); app.set({ view: FOLDER }); fns.render(); await drawnNow();
-{ const go = fns.useWeekFor("F"); await pickRow("c1"); await go; const key = fns.localIso(at(3)); begin(); await pickDay(key); out.weekAtOnce = tapped(); await advance(60); out.week = { ...look(), ...since(), made: [...maps.trainings.values()].filter((t) => t.clientId === "c1" && t.fromTemplate).length }; }
+{ const go = fns.useWeekFor("F"); await pickRow("c1"); await go; const key = fns.localIso(at(3)); begin(); await pickDay(key); out.weekAtOnce = tapped(); await advance(60); out.week = { ...look(), ...since(), made: [...maps.trainings.values()].filter((t) => t.clientId === "c1" && t.fromTemplate).length, note: (fns.addedState() || {}).go || null }; }
 
-// a template's own page: Use for a client (its list under the button), a client, a day: the page drawn without the list and the days, then the new workout
+// a template's own page: Use for a client (its list under the button), a client, a day: the list and the days go, the page stays with the note (v333: the new workout opened until then)
 seed(); app.set({ view: { name: "training", id: "t1" } }); fns.render(); await drawnNow();
-{ byId.get("useBtn").fire("click"); await advance(50); const li = (byId.get("usePick").children || [])[0], b = li && (li.children || [])[0]; out.usePickOpen = !byId.get("usePick").hidden && !!b; if (b) b.fire("click"); const key = fns.localIso(at(4)); begin(); await pickDay(key); out.pageUseAtOnce = { ...tapped(), list: !byId.get("usePick").hidden }; await advance(60); const t = maps.trainings.get(app.get().view.id) || {}; out.pageUse = { ...look(), ...since(), made: t.clientId === "c1" && t.date === key }; }
+{ byId.get("useBtn").fire("click"); await advance(50); const li = (byId.get("usePick").children || [])[0], b = li && (li.children || [])[0]; out.usePickOpen = !byId.get("usePick").hidden && !!b; if (b) b.fire("click"); const key = fns.localIso(at(4)); begin(); await pickDay(key); out.pageUseAtOnce = { ...tapped(), list: !byId.get("usePick").hidden }; await advance(60); out.pageUse = { ...look(), ...since(), made: [...maps.trainings.values()].some((t) => t.clientId === "c1" && t.date === key), note: (fns.addedState() || {}).go || null }; }
 
 // a template with unsaved changes held a page opened from it (Use for a client's workout); Save: the page drawn without the bar, then that page
 seed(); app.set({ view: { name: "training", id: "t1" } }); fns.render(); await drawnNow();
@@ -197,9 +197,9 @@ seed(); app.set({ view: { name: "training", id: "t1" } }); fns.render(); await d
 seed(); app.set({ view: { name: "training", id: "t1" } }); fns.render(); await drawnNow();
 { const dr = app.get().templateDraft; if (dr) dr.dirty = true; out.drafted = (out.drafted || 0) + (dr ? 1 : 0); app.set({ pendingGo: { next: TPLS, back: true } }); fns.render(); await drawnNow(); byId.get("draftSave").fire("click"); out.draftBack = look(); await advance(60); }
 
-// not a phone's tab, a template with unsaved changes: Use for a client, a client, a day: the move is held and the list stays open, as before
+// not a phone's tab, a template with unsaved changes: Use for a client, a client, a day: the workout made from the template as shown, the page stays, its list closed, nothing held (v333: the move was held and the list stayed open)
 seed(); app.set({ view: { name: "training", id: "t1" } }); fns.render(); await drawnNow(); coarse = false;
-{ const dr = app.get().templateDraft; if (dr) dr.dirty = true; byId.get("useBtn").fire("click"); await advance(50); const li = (byId.get("usePick").children || [])[0], b = li && (li.children || [])[0]; if (b) b.fire("click"); await pickDay(fns.localIso(at(5))); out.heldList = { listOpen: !byId.get("usePick").hidden, held: !!app.get().pendingGo, ...look() }; }
+{ const dr = app.get().templateDraft; if (dr) dr.dirty = true; byId.get("useBtn").fire("click"); await advance(50); const li = (byId.get("usePick").children || [])[0], b = li && (li.children || [])[0]; if (b) b.fire("click"); await pickDay(fns.localIso(at(5))); out.heldList = { listOpen: !byId.get("usePick").hidden, held: !!app.get().pendingGo, ...look(), made: [...maps.trainings.values()].some((t) => t.clientId === "c1" && t.date === fns.localIso(at(5))) }; }
 coarse = true;
 
 // not a phone's tab (a computer, or the tests' usual page): nothing waits, as before
