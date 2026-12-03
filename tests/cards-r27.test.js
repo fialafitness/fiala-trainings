@@ -45,7 +45,7 @@ const ran = (o, at = "") => assert.ok(o && !o.error, at + "the case did not run:
 const says = (c) => (c ? [c.button, c.note, c.composer] : null);       // what a card shows of its note: the button's words, the note unfolded (or null), the box with its words (or null)
 const edited = "Knee ok today, sore after set 3";                       // Mia's note on Leg curl, "Knee ok today", with the coach's words added in its box
 const DELETED_Q = { open: true, title: "Save a note deleted meanwhile?", text: "This note was deleted after you opened it.", yes: "Save", red: false };
-const DEL_Q = { open: true, title: "Delete this note?", text: "It goes from this exercise and from the notes list.", yes: "Delete", red: true };
+const DEL_Q = { open: true, title: "Delete this note?", text: "It goes from this exercise and from Coaching.", yes: "Delete", red: true };
 const ss = (n2a, n2b) => ["1 Back squat", "2a Leg press" + (n2a ? " [" + n2a + "]" : ""), "2b Leg curl" + (n2b ? " [" + n2b + "]" : ""), "3 Calf raise"];   // Legs with the superset 2a Leg press, 2b Leg curl, and the notes on them
 const nothing = { open: [], drafts: {}, bases: {} };                     // nothing of a note box left on the page
 

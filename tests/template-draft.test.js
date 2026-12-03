@@ -1104,7 +1104,7 @@ test("a template looked at earlier (its clean draft kept) or taken back at a lau
       else app.set({ view: { name: "training", id: TP }, renderedTraining: TP });
       log.draft = !!app.get().templateDraft;
       app.set({ view: to, renderedTraining: null });                         // he is elsewhere (go() never clears a clean draft; one taken back at a launch stays while the app opens on the Clients list)
-      if (where.endsWith("question up")) { yes = yesArmed(); answer = "still up"; fns.askFirst({ title: "Delete this note?", text: "It goes from this exercise and from the notes list.", yes: "Delete" }).then((v) => { answer = v; }); }
+      if (where.endsWith("question up")) { yes = yesArmed(); answer = "still up"; fns.askFirst({ title: "Delete this note?", text: "It goes from this exercise and from Coaching.", yes: "Delete" }).then((v) => { answer = v; }); }
       sb.tables.ft_trainings.delete(TP); await sync();                      // the iPad: Delete template
       log.after = { view: viewNow(), draft: !!app.get().templateDraft, kept: keptFor(TP), asking: !!app.get().asking, answer };
     } finally { if (yes) await yes(); done(); }

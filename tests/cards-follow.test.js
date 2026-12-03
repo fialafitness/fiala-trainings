@@ -839,7 +839,7 @@ test("Delete on Mia's note after newer words came in under the coach's finger (h
     else assert.deepStrictEqual([says(o.mid.card), o.after.here, o.after.server], [["Hide note", HERS2_W, null], withNote("client", HERS2_W), withNote("client", HERS2_W)], at + "Cancel left her old words on the card, or did not keep her newer ones: " + JSON.stringify([o.mid, o.after]));
   }
   const p = d.plain; ran(p, "(the card as it is) ");
-  assert.deepStrictEqual([says(p.card), p.asked, p.after.server], [["Hide note", HERS2_W, null], { open: true, title: "Delete this note?", text: "It goes from this exercise and from the notes list.", yes: "Delete", red: true }, none], "(the card as it is) Delete no longer asks as it did, or did not take the note: " + JSON.stringify(p));
+  assert.deepStrictEqual([says(p.card), p.asked, p.after.server], [["Hide note", HERS2_W, null], { open: true, title: "Delete this note?", text: "It goes from this exercise and from Coaching.", yes: "Delete", red: true }, none], "(the card as it is) Delete no longer asks as it did, or did not take the note: " + JSON.stringify(p));
 });
 
 test("the question keeps the lines of the note it quotes, and a long link in it wraps inside the sheet: Mia's note written meanwhile on three lines comes into \"Replace the note written meanwhile?\" with its line breaks, and index.html's #askText keeps them (white-space: pre-line) and breaks a long word anywhere (the twenty-fifth check round, R25-TW-6: her lines ran together, and at 402 a pasted link ran past the sheet's edge)", () => {
@@ -885,7 +885,7 @@ test("two note boxes open and the second card deleted: Edit on Mia's note on Leg
 // newer words, never shown to him, here and on the server. Now the answer asks again, quoting them; a note she deleted under the question is drawn gone.
 const r26 = () => { const r = probe(); found(r); baseFound(r.r24); return r.r26; };
 const HERS3_W = "Stopped: sharp pain in left knee";                    // her newest words, written while his question is up
-const DEL_Q = { open: true, title: "Delete this note?", text: "It goes from this exercise and from the notes list.", yes: "Delete", red: true };   // the question as it first comes up, the note as he saw it
+const DEL_Q = { open: true, title: "Delete this note?", text: "It goes from this exercise and from Coaching.", yes: "Delete", red: true };   // the question as it first comes up, the note as he saw it
 const DEL_AGAIN = { open: true, title: "Delete the note written meanwhile?", text: "Mia’s note: “" + HERS3_W + "”", yes: "Delete", red: true };   // asked again, with her newer words and a red Delete
 const hersNow = withNote("client", HERS3_W);                             // Legs with her newest words on Leg press
 

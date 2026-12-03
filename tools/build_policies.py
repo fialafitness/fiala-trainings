@@ -117,18 +117,19 @@ FOOT = """
 """
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--date", required=True, help="the effective date, YYYY-MM-DD"); a = ap.parse_args()
-    d = datetime.date.fromisoformat(a.date); when = d.strftime("%B ") + str(d.day) + d.strftime(", %Y")
+    ap = argparse.ArgumentParser(); ap.add_argument("--date", required=True, help="the effective date, YYYY-MM-DD"); ap.add_argument("--updated", help="the last-updated date, YYYY-MM-DD (v335: a later change keeps the effective date, which the texts quote as the day consent began; default: the effective date)"); a = ap.parse_args()
+    fmt = lambda d: d.strftime("%B ") + str(d.day) + d.strftime(", %Y")
+    d = datetime.date.fromisoformat(a.date); when = fmt(d); upd = fmt(datetime.date.fromisoformat(a.updated)) if a.updated else when
     for src, dst in PAGES:
         md = open(os.path.join(ROOT, src), encoding="utf-8").read()
         if "[Contact email]" in md: sys.exit(src + ": [Contact email] is not filled")
-        md = md.replace("[Effective date]", when)
+        md = md.replace("[Effective date]", when).replace("[Updated date]", upd)
         left = re.findall(r"\[[A-Z][^\]]*\]", md)
         if left: sys.exit(src + ": blanks left: " + ", ".join(sorted(set(left))))
         title, body = convert(md)
         body = re.sub(r"<p><strong>(Effective [^<]*)</strong></p>", r'<p class="eff">\1</p>', body, count=1)
         open(os.path.join(ROOT, dst), "w", encoding="utf-8").write(HEAD.replace("__TITLE__", html.escape(title)) + body + FOOT)
-        print(dst, "written:", title, "·", when)
+        print(dst, "written:", title, "·", when, "· updated", upd)
 
 if __name__ == "__main__":
     main()

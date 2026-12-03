@@ -160,7 +160,7 @@ test("the page's own red Delete workout stays, and asks the same question", () =
   assert.ok(src.includes('$("delTraining").addEventListener("click", () => { askDelete(S.view.id); });'), "one question for both");
 });
 
-test("the client page's tabs: filled, as Apple's tab bars show a symbol that has a filled form (a dumbbell, bars, a page)", () => {
+test("the client page's tabs: filled, as Apple's tab bars show a symbol that has a filled form (a dumbbell, bars, and since v335 two speech bubbles for Coaching)", () => {
   const svgs = Object.fromEntries(["workouts", "profile", "notes"].map((k) => [k, (html.match(new RegExp('data-tab="' + k + '"[^>]*>(<svg[\\s\\S]*?</svg>)')) || [])[1] || ""]));
   for (const [k, s] of Object.entries(svgs)) {
     assert.match(s, /^<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"( fill-rule="evenodd")?>/, k + ": filled");
@@ -169,7 +169,7 @@ test("the client page's tabs: filled, as Apple's tab bars show a symbol that has
   assert.strictEqual((svgs.workouts.match(/<path /g) || []).length, 1, "the dumbbell: one shape of five parts");
   assert.strictEqual((svgs.workouts.match(/Z/g) || []).length, 5, "two plates each side and the bar");
   assert.strictEqual((svgs.profile.match(/Z/g) || []).length, 3, "three bars");
-  assert.match(svgs.notes, /fill-rule="evenodd"/, "the page with its corner and lines cut out");
+  assert.strictEqual((svgs.notes.match(/z/gi) || []).length, 2, "v335, Coaching: two filled speech bubbles, one behind the other");
   assert.ok(html.includes("#tabbar button svg { width: 22px; height: 22px; overflow: visible; }"), "the dumbbell and the bars a little wider than the box, as Apple draws them");
 });
 

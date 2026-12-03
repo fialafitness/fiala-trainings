@@ -671,6 +671,76 @@
   #earlySheet .btn[aria-disabled="true"] { cursor: default; }
   #earlySheet .btn[aria-disabled="true"]:hover, #earlySheet .btn[aria-disabled="true"]:active { opacity: 1; }
   .group.multi .row.out-early > :not(.setlog-short) { opacity: 0.5; }   /* v334: finished early on its own while the card runs: greyed, its line says what it did and why */
+  /* v335 (the owner's picks, 2 Dec 2026, after the pictures): Coaching, the Notes tab renamed. A switch at its top, "With <first> | Only you" (his pick A, as Calendar's
+     Event | Reminder). His later picks (the pictures Goals-shared-Coaching-tidy, Coaching-filter, Filter-right-of-message): Goals shared with the client, at the top of
+     the client's side; his own side his notes alone; a filter in the bar for the client's side; the notes as Apple's Notes lists. Fitness's goal sheet for workouts a week. */
+  .coach-seg { display: flex; height: 36px; box-sizing: border-box; border-radius: 18px; background: var(--range-track); padding: 2px; margin: 4px 0 16px; }
+  .coach-seg button { flex: 1 1 0; min-width: 0; appearance: none; border: 0; background: none; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; font: inherit; font-size: 0.9375rem; font-weight: 500; letter-spacing: -0.005em; color: var(--text-primary); cursor: pointer; }
+  .coach-seg button.on { background: var(--range-on); box-shadow: 0 1px 4px rgba(0,0,0,0.12); font-weight: 600; }
+  .coach-seg button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .coach-seg svg { width: 15px; height: 15px; flex: none; }
+  .coach-seg .seg-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+  .coach-seg .seg-dot[hidden] { display: none; }
+  .coach-seg button:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+  .coach-empty { margin: 4px 4px 0; font-size: 0.9375rem; line-height: 1.4; color: var(--text-secondary); }
+  .coach-empty[hidden] { display: none; }
+  /* The lists as Apple's Notes (measured on iOS 27.2): bold section titles above each card (Goals with its Edit, Today, Previous 7 Days, Previous 30 Days, the months),
+     a row per note: its title, then the day or time and the first words in grey; a note with nobody's words after its title says "No additional text", as Notes does. */
+  .co-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 22px 4px 8px; font-size: 1.25rem; line-height: 1.5rem; font-weight: 700; letter-spacing: -0.015em; text-transform: none; color: var(--text-primary); }   /* Notes' own titles, as in the pictures: bold, not the app's small capitals */
+  #noteList > .co-head:first-child { margin-top: 2px; }
+  .co-head button { appearance: none; border: 0; background: none; padding: 0; min-height: 44px; margin: -10px 0; font: inherit; font-size: 1.0625rem; font-weight: 400; letter-spacing: -0.01em; color: var(--brand-text); cursor: pointer; }
+  .co-goals li > button { min-height: 48px; }
+  .co-goals .co-goal { white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; }
+  .co-goals .val { color: var(--text-secondary); }
+  .co-notes li > button.co-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 11px 16px 11px 20px; text-align: left; }
+  .co-row .co-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .co-row .co-t { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .co-row .co-l { font-size: 0.9375rem; color: var(--text-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.005em; }
+  .co-row .co-l b { font-weight: 400; color: var(--text-secondary); margin-right: 8px; }
+  .co-row .co-by { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8125rem; color: var(--text-tertiary); }
+  .co-row .co-by svg { width: 13px; height: 13px; flex: none; }
+  .co-row.unseen .co-l::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 7px 1px 0; border-radius: 50%; background: var(--brand); vertical-align: 1px; }   /* new from the client: a dot, as Notes marks a shared note's news */
+  .coach-count { margin: 2px 4px 10px; font-size: 0.9375rem; font-weight: 600; color: var(--text-secondary); }
+  .coach-count[hidden] { display: none; }
+  /* The filter in the bar, right of the message button (his pick, 2 Dec 2026): Photos' own (measured on iOS 27.2: three shrinking lines; with a filter on, the
+     button fills with the accent and shows the kind's own glyph). Only on With <first>; the message button moves left to make room. */
+  #coachFilter .filter-on { display: none; }
+  #coachFilter.on > svg { display: none; }
+  #coachFilter.on .filter-on { display: grid; place-items: center; width: 78%; height: 78%; border-radius: 50%; background: var(--brand-fill); color: #ffffff; }
+  #coachFilter.on .filter-on svg { width: 19px; height: 19px; }
+  #whenPop.menu .mtitle { margin: 2px 8px 4px 40px; font-size: 0.9375rem; color: var(--text-tertiary); }   /* Photos' "Filter:" over its rows */
+  /* A note of his own, on a page of its own, as Apple's Notes: the date small and grey at the top, then the words, no box; saved as he writes, and leaving it keeps
+     it (an empty note goes, as Notes drops one). Done (Apple's ✓) in the bar while he types. */
+  #vNote .note-date { margin: 0 0 12px; text-align: center; font-size: 0.8125rem; color: var(--text-tertiary); }
+  #cNotes { display: block; width: 100%; box-sizing: border-box; min-height: 50vh; margin: 0; padding: 0 2px; border: 0; border-radius: 0; background: none; resize: none; font: inherit; font-size: 1.0625rem; line-height: 1.45; letter-spacing: -0.01em; color: var(--text-primary); }
+  #cNotes:focus { outline: none; box-shadow: none; }
+  #vNote .note-del { margin-top: 16px; }
+  /* v335 (the owner's picks, 2 Dec 2026, after the pictures: "settings organized as Apple ones .. personal details -> that opens name email etc"): the client's card as
+     Fitness's Account (measured on iOS 27.2): the photo, the name, the sign-in email under it in grey, plain rows in cards that open their own pages, Delete Client a red row of its own. */
+  #vClientCard .card-email { margin: -2px 0 0; text-align: center; font-size: 0.9375rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+  #vClientCard .card-email[hidden] { display: none; }
+  #vPersonal .settings-list, #vUnits .settings-list, #vPlanAccess .settings-list, #vPrivacy .settings-list, #vGoals .settings-list, #vNote .settings-list { margin-bottom: 20px; max-width: 480px; }
+  .card-del { margin-top: 28px; max-width: 480px; border-top: 1px solid var(--card-border); padding-top: 20px; }
+  .card-del .settings-list button.danger-row { justify-content: center; }
+  .card-del .confirm { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: -8px 4px 0; }
+  .card-del .confirm[hidden] { display: none; }
+  .list-head { margin: 0 4px 8px 21px; font-size: 0.9375rem; font-weight: 400; line-height: 1.25rem; letter-spacing: 0; text-transform: none; color: var(--text-secondary); }
+  .goals-box { display: block; padding: 12px 20px 14px; cursor: text; }
+  .goals-box textarea { display: block; width: 100%; box-sizing: border-box; min-height: 72px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; resize: none; font: inherit; font-size: 1.0625rem; line-height: 1.45; letter-spacing: -0.01em; color: var(--text-primary); }
+  .goals-box textarea:focus { outline: none; box-shadow: none; }
+  .goal-sheet { display: flex; flex-direction: column; min-height: min(640px, calc(100dvh - 60px)); padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px)); }
+  .goal-sheet h3 { margin: 18px 0 0; font-size: 1.375rem; line-height: 1.75rem; font-weight: 700; letter-spacing: -0.015em; color: var(--text-primary); }
+  .goal-intro { margin: 4px 0 0; font-size: 1.0625rem; line-height: 1.35; color: var(--text-secondary); }
+  .goal-mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 220px; }
+  .goal-row { display: flex; align-items: center; justify-content: center; gap: 34px; }
+  .goal-step { appearance: none; border: 0; padding: 0; width: 50px; height: 50px; border-radius: 50%; background: var(--brand-fill); color: #ffffff; display: grid; place-items: center; cursor: pointer; }
+  .goal-step svg { width: 22px; height: 22px; }
+  .goal-step:disabled { opacity: 0.35; cursor: default; }
+  .goal-step:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+  .goal-num { min-width: 120px; text-align: center; font-size: 5.5rem; font-weight: 600; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+  .goal-unit { font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.015em; text-transform: uppercase; color: var(--text-primary); }   /* the app's capitals (Inter 600, Apple's spacing for 15 px) */
+  .goal-sheet .btn { width: 100%; }
+  .goal-sheet .btn.quiet { margin-top: 4px; }
   .sheet.ask .btn.quiet { margin-top: 4px; }
   .card-sum div + div { margin-top: 2px; }
 
@@ -1566,6 +1636,7 @@
   .hdr-disc[hidden] { display: none; }
   .bar-msg { background: var(--disc-fill); color: var(--disc-ink); text-decoration: none; }   /* the Messages disc in the bar, beside the person's photo or the workout's "…" (his pick, 10 Nov: A, separate circles 12 apart, as Apple's Fitness keeps its two; measured 44 and 12) */
   #barMsg:not([hidden]) ~ .hdr-disc { margin-left: 0; }   /* the bar's own 12 between the two circles */
+  #coachFilter:not([hidden]) ~ .hdr-disc { margin-left: 0; }   /* v335: the filter beside the photo, the same 12 (a client with no phone number has no message circle; the check round) */
   #tAdd:not([hidden]) { width: 51.5px; border-radius: 22px 0 0 22px; }   /* the Templates pages' + and … share one capsule, as Apple groups neighbouring symbol buttons with More outermost (his ask, 12 Nov: "split it in 2 buttons" ... "can share the same bubble just like Apple does it"; measured on the iOS 27.2 simulator: a two-symbol capsule about 103 wide, 44 tall) */
   #tAdd:not([hidden]) + #tMore { width: 51.5px; margin-left: -12px; border-radius: 0 22px 22px 0; }   /* its other half: the bar's own 12 taken back, no line between */
   .back, .bar-msg, .bar-more, .pv-x, .pv-pager, .pv-edit { box-shadow: var(--disc-edge); }   /* Apple's glass edge on every floating bar button (his pick A, 13 Nov); the page's own buttons stay plain, as Apple's do (Fitness, Reminders: measured flat) */
@@ -1962,7 +2033,7 @@
     <button class="back" id="back" hidden><svg viewBox="0 0 10.7 17.9" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 1.2 1.2 8.95 9.5 16.7"/></svg><span id="backLabel"></span></button>
     <div class="brand" id="brand"><img class="logo-light" src="brand/mark-black.svg" alt="Fiala Fitness"><img class="logo-dark" src="brand/mark-white.svg" alt="Fiala Fitness"></div>
     <div class="view-seg" id="viewSeg" role="radiogroup" aria-label="See it as" data-on="coach" hidden><button type="button" role="radio" data-view="coach" class="on" aria-checked="true">Coach</button><button type="button" role="radio" data-view="client" aria-checked="false">Client</button></div>
-    <div id="status" role="status" aria-live="polite"></div><a class="disc hdr-disc bar-msg" id="barMsg" href="#" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.58 2 11c0 2.37 1.28 4.5 3.32 5.97-.1 1.44-.62 2.8-1.52 3.93-.13.17-.01.42.2.4 2.06-.2 3.94-1.05 5.4-2.33.84.18 1.71.28 2.6.28 5.52 0 10-3.58 10-8S17.52 3 12 3z"/></svg><span class="vh" id="barMsgText">Message</span></a><button class="disc hdr-disc bar-more" id="tAdd" type="button" aria-label="Add" aria-haspopup="menu" hidden><svg viewBox="0 0 22 22" aria-hidden="true" fill="currentColor"><path d="M11 3.75a1 1 0 0 1 1 1V10h5.25a1 1 0 0 1 0 2H12v5.25a1 1 0 0 1-2 0V12H4.75a1 1 0 0 1 0-2H10V4.75a1 1 0 0 1 1-1Z"/></svg></button><button class="disc hdr-disc bar-more" id="tMore" type="button" aria-label="More" aria-haspopup="menu" hidden><svg viewBox="0 0 22 22" aria-hidden="true" fill="currentColor"><circle cx="3.13" cy="11" r="1.97"/><circle cx="11" cy="11" r="1.97"/><circle cx="18.87" cy="11" r="1.97"/></svg></button><button class="disc hdr-disc" id="meDisc" type="button" aria-label="Settings" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c1-3.8 4-5.6 7.5-5.6s6.5 1.8 7.5 5.6"/></svg><span class="avatar" aria-hidden="true"></span></button><button class="nav-action" id="navDone" type="button" hidden>Done</button>
+    <div id="status" role="status" aria-live="polite"></div><a class="disc hdr-disc bar-msg" id="barMsg" href="#" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.58 2 11c0 2.37 1.28 4.5 3.32 5.97-.1 1.44-.62 2.8-1.52 3.93-.13.17-.01.42.2.4 2.06-.2 3.94-1.05 5.4-2.33.84.18 1.71.28 2.6.28 5.52 0 10-3.58 10-8S17.52 3 12 3z"/></svg><span class="vh" id="barMsgText">Message</span></a><button class="disc hdr-disc bar-more" id="coachFilter" type="button" aria-label="Filter" aria-haspopup="menu" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4.5 7h15M7.5 12h9M10.5 17h3"/></svg><span class="filter-on" aria-hidden="true"></span></button><button class="disc hdr-disc bar-more" id="noteSave" type="button" aria-label="Done" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.8l4.4 4.4L19 7.6"/></svg></button><button class="disc hdr-disc bar-more" id="tAdd" type="button" aria-label="Add" aria-haspopup="menu" hidden><svg viewBox="0 0 22 22" aria-hidden="true" fill="currentColor"><path d="M11 3.75a1 1 0 0 1 1 1V10h5.25a1 1 0 0 1 0 2H12v5.25a1 1 0 0 1-2 0V12H4.75a1 1 0 0 1 0-2H10V4.75a1 1 0 0 1 1-1Z"/></svg></button><button class="disc hdr-disc bar-more" id="tMore" type="button" aria-label="More" aria-haspopup="menu" hidden><svg viewBox="0 0 22 22" aria-hidden="true" fill="currentColor"><circle cx="3.13" cy="11" r="1.97"/><circle cx="11" cy="11" r="1.97"/><circle cx="18.87" cy="11" r="1.97"/></svg></button><button class="disc hdr-disc" id="meDisc" type="button" aria-label="Settings" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c1-3.8 4-5.6 7.5-5.6s6.5 1.8 7.5 5.6"/></svg><span class="avatar" aria-hidden="true"></span></button><button class="nav-action" id="navDone" type="button" hidden>Done</button>
   </div>
 </header>
 <div id="topEdge" aria-hidden="true"></div>
@@ -2054,6 +2125,7 @@
     <ul class="list settings-list client-only">
       <li><button type="button" id="meHealth"><span>Health details</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li>
       <li><button type="button" id="meSafety"><span>Health &amp; safety</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li>
+      <li><button type="button" id="meGoals"><span>Goals</span><span class="sub"><span class="val" id="meGoalsVal"></span><span class="chev">&rsaquo;</span></span></button></li>
     </ul>
     <ul class="list settings-list trainer-only">
       <li><button type="button" id="setNumber"><span>My number</span><span class="sub"><span class="val" id="setNumberVal"></span><span class="chev">&rsaquo;</span></span></button></li>
@@ -2084,38 +2156,69 @@
   <section id="vClientCard" hidden>
     <div class="photo-hero" id="cardHero"><button class="avatar-btn" id="cardPhotoBtn" type="button" aria-hidden="true" tabindex="-1"><span class="avatar xl" aria-hidden="true"></span></button><button class="hero-edit" id="cardPhotoEdit" type="button">Add photo</button></div>
     <h1 class="pagetitle" id="cardName"></h1>
+    <p class="card-email" id="cardEmailLine" hidden></p>
     <div class="card-lists" id="detailsBody">
       <ul class="list settings-list">
-        <li><label class="srow"><span>Name</span><input class="row-field" id="cNameField" placeholder="Name" autocomplete="off" autocapitalize="words"></label></li>
-        <li><label class="srow"><span>Sign-in email</span><input class="row-field" id="cEmail" type="email" placeholder="Add" autocomplete="off" inputmode="email" autocapitalize="none"></label></li>
-        <li><label class="srow"><span>Phone</span><input class="row-field" id="cPhone" type="tel" placeholder="Add" autocomplete="off" inputmode="tel"></label></li>
+        <li><button type="button" id="cardPersonal"><span>Personal Details</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li>
+        <li><button type="button" id="cardHealth"><span>Health Details</span><span class="sub"><span class="val" id="cardHealthVal"></span><span class="chev">&rsaquo;</span></span></button></li>
+        <li><button type="button" id="cardSafety"><span>Health &amp; Safety</span><span class="sub"><span class="val" id="cardSafetyVal"></span><span class="chev">&rsaquo;</span></span></button></li>
+      </ul>
+      <p class="list-foot" id="cardHealthLine" hidden></p>
+      <ul class="list settings-list">
+        <li><button type="button" id="cardGoals"><span>Goals</span><span class="sub"><span class="val" id="cardGoalsVal"></span><span class="chev">&rsaquo;</span></span></button></li>
+        <li><button type="button" id="cardUnits"><span>Units of Measure</span><span class="sub"><span class="val" id="cardUnitsVal"></span><span class="chev">&rsaquo;</span></span></button></li>
       </ul>
       <ul class="list settings-list">
-        <li><button type="button" id="cardHealth"><span>Health details</span><span class="sub"><span class="val" id="cardHealthVal"></span><span class="chev">&rsaquo;</span></span></button></li>
-        <li><button type="button" id="cardSafety"><span>Health &amp; safety</span><span class="sub"><span class="val" id="cardSafetyVal"></span><span class="chev">&rsaquo;</span></span></button></li>
-        <li id="cardPaperRow"><div class="srow sw-row"><span id="cardPaperLabel">Signed a paper form</span><button type="button" class="ios-switch" id="cardPaper" role="switch" aria-labelledby="cardPaperLabel" aria-describedby="cardHealthNote" aria-checked="false"></button></div></li>
-        <li><div class="srow sw-row"><span id="cardMinorLabel">Under 18</span><button type="button" class="ios-switch" id="cardMinor" role="switch" aria-labelledby="cardMinorLabel" aria-checked="false"></button></div></li>
-        <li id="cardHealthDelRow" hidden><button type="button" class="danger-row" id="cardHealthDel"><span>Delete health details</span></button></li>
-      </ul>
-      <p class="list-foot" id="cardHealthNote"></p>
-      <ul class="list settings-list" id="cardZoneList" hidden>
-        <li><div class="srow"><span>Time zone</span><span class="sub"><span class="val" id="cardZoneVal"></span></span></div></li>
-        <li><button type="button" class="danger-row" id="cardZoneStop"><span>Stop sharing time zone</span></button></li>
-      </ul>
-      <ul class="list settings-list">
-        <li><div class="srow wrap"><span>Weights in</span><div class="seg" id="unitSeg" role="radiogroup" aria-label="Weights in"><button type="button" role="radio" data-unit="lb" class="on">lb</button><button type="button" role="radio" data-unit="kg">kg</button></div></div></li>
-        <li><div class="srow wrap"><span>Messages via</span><div class="seg" id="chatSeg" role="radiogroup" aria-label="Messaging app"><button type="button" role="radio" data-chat="sms" class="on">Messages</button><button type="button" role="radio" data-chat="whatsapp">WhatsApp</button></div></div></li>
-        <li><div class="srow wrap"><span>Access</span><div class="seg" id="accessSeg" role="radiogroup" aria-label="Access"><button type="button" role="radio" data-access="active" class="on">Active</button><button type="button" role="radio" data-access="paused">Paused</button></div></div></li>
-      </ul>
-      <ul class="list settings-list">
-        <li><label class="srow"><span>Plan</span><span class="pop-sel"><select id="planSel"><option value="">None</option></select><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></span></label></li>
-        <li id="planUntilRow" hidden><div class="srow wrap"><span>Active until</span><div class="until-row"><input id="planUntil" type="date"><button class="btn tint" id="planMonth" type="button">+4 weeks</button></div></div></li>
+        <li><button type="button" id="cardPlanAccess"><span>Plan &amp; Access</span><span class="sub"><span class="val" id="cardPlanVal"></span><span class="chev">&rsaquo;</span></span></button></li>
+        <li><button type="button" id="cardPrivacy"><span>Privacy</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li>
       </ul>
     </div>
-    <div class="foot" id="delWrap">
-      <button class="btn tint danger" id="delClient">Delete client</button>
+    <div class="card-del" id="delWrap">
+      <ul class="list settings-list"><li><button type="button" class="danger-row" id="delClient"><span>Delete Client</span></button></li></ul>
       <span class="confirm" id="delClientConfirm" hidden>Deletes all their trainings too. <button class="btn tint danger" id="delClientYes">Delete</button> <button class="btn tint" id="delClientNo">Keep</button></span>
     </div>
+  </section>
+  <section id="vPersonal" hidden>
+    <h1 class="pagetitle">Personal Details</h1>
+    <ul class="list settings-list">
+      <li><label class="srow"><span>Name</span><input class="row-field" id="cNameField" placeholder="Name" autocomplete="off" autocapitalize="words"></label></li>
+      <li><label class="srow"><span>Sign-in email</span><input class="row-field" id="cEmail" type="email" placeholder="Add" autocomplete="off" inputmode="email" autocapitalize="none"></label></li>
+      <li><label class="srow"><span>Phone</span><input class="row-field" id="cPhone" type="tel" placeholder="Add" autocomplete="off" inputmode="tel"></label></li>
+    </ul>
+    <ul class="list settings-list">
+      <li><div class="srow wrap"><span>Messages via</span><div class="seg" id="chatSeg" role="radiogroup" aria-label="Messaging app"><button type="button" role="radio" data-chat="sms" class="on">Messages</button><button type="button" role="radio" data-chat="whatsapp">WhatsApp</button></div></div></li>
+    </ul>
+  </section>
+  <section id="vUnits" hidden>
+    <h1 class="pagetitle">Units of Measure</h1>
+    <ul class="list settings-list">
+      <li><div class="srow wrap"><span>Weights in</span><div class="seg" id="unitSeg" role="radiogroup" aria-label="Weights in"><button type="button" role="radio" data-unit="lb" class="on">lb</button><button type="button" role="radio" data-unit="kg">kg</button></div></div></li>
+    </ul>
+  </section>
+  <section id="vPlanAccess" hidden>
+    <h1 class="pagetitle">Plan &amp; Access</h1>
+    <ul class="list settings-list">
+      <li><label class="srow"><span>Plan</span><span class="pop-sel"><select id="planSel"><option value="">None</option></select><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></span></label></li>
+      <li id="planUntilRow" hidden><div class="srow wrap"><span>Active until</span><div class="until-row"><input id="planUntil" type="date"><button class="btn tint" id="planMonth" type="button">+4 weeks</button></div></div></li>
+    </ul>
+    <ul class="list settings-list">
+      <li><div class="srow wrap"><span>Access</span><div class="seg" id="accessSeg" role="radiogroup" aria-label="Access"><button type="button" role="radio" data-access="active" class="on">Active</button><button type="button" role="radio" data-access="paused">Paused</button></div></div></li>
+    </ul>
+    <p class="list-foot" id="accessFoot"></p>
+  </section>
+  <section id="vPrivacy" hidden>
+    <h1 class="pagetitle">Privacy</h1>
+    <p class="page-intro" id="privacyIntro"></p>
+    <ul class="list settings-list">
+      <li id="cardPaperRow"><div class="srow sw-row"><span id="cardPaperLabel">Signed a paper form</span><button type="button" class="ios-switch" id="cardPaper" role="switch" aria-labelledby="cardPaperLabel" aria-describedby="cardHealthNote" aria-checked="false"></button></div></li>
+      <li><div class="srow sw-row"><span id="cardMinorLabel">Under 18</span><button type="button" class="ios-switch" id="cardMinor" role="switch" aria-labelledby="cardMinorLabel" aria-checked="false"></button></div></li>
+    </ul>
+    <p class="list-foot" id="cardHealthNote"></p>
+    <ul class="list settings-list" id="cardZoneList" hidden>
+      <li><div class="srow"><span>Time zone</span><span class="sub"><span class="val" id="cardZoneVal"></span></span></div></li>
+      <li><button type="button" class="danger-row" id="cardZoneStop"><span>Stop sharing time zone</span></button></li>
+    </ul>
+    <ul class="list settings-list" id="cardHealthDelRow" hidden><li><button type="button" class="danger-row" id="cardHealthDel"><span>Delete health details</span></button></li></ul>
   </section>
   <section id="vHealth" hidden>
     <h1>Health details</h1>
@@ -2155,6 +2258,20 @@
     <div class="ov-pick pg-find"><svg class="ov-mag" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M10.5 2.5a8 8 0 0 1 6.4 12.8l4.4 4.4a1.3 1.3 0 0 1-1.85 1.85l-4.4-4.4A8 8 0 1 1 10.5 2.5zm0 2.6a5.4 5.4 0 1 0 0 10.8 5.4 5.4 0 0 0 0-10.8z"/></svg><input id="bestsFind" placeholder="Look up an exercise" autocomplete="off" autocapitalize="sentences" aria-label="Look up an exercise"><button class="ov-clear" id="bestsClear" type="button" aria-label="Clear" hidden>&times;</button></div>
     <ul class="list" id="bestsList"></ul>
     <div class="empty" id="bestsEmpty" hidden></div>
+  </section>
+  <section id="vGoals" hidden>
+    <h1 class="pagetitle">Goals</h1>
+    <p class="page-intro" id="goalsIntro"></p>
+    <ul class="list settings-list">
+      <li><button type="button" id="goalsWeek" aria-haspopup="dialog"><span>Workouts a Week</span><span class="sub"><span class="val" id="goalsWeekVal"></span><span class="chev">&rsaquo;</span></span></button></li>
+    </ul>
+    <h2 class="list-head" id="goalsTextHead">Other goals</h2>
+    <ul class="list settings-list"><li><label class="goals-box"><textarea id="goalsText" rows="3" maxlength="500" placeholder="Add goals in your own words" aria-labelledby="goalsTextHead" autocomplete="off" autocapitalize="sentences"></textarea></label></li></ul>
+  </section>
+  <section id="vNote" hidden>
+    <p class="note-date" id="noteDate"></p>
+    <textarea id="cNotes" placeholder="Injuries, preferences, anything to remember" aria-label="Note" autocapitalize="sentences"></textarea>
+    <ul class="list settings-list note-del" id="noteDelRow" hidden><li><button type="button" class="danger-row" id="noteDel"><span>Delete Note</span></button></li></ul>
   </section>
   <section id="vLift" hidden>
     <h1 class="pagetitle" id="liftName"></h1>
@@ -2308,10 +2425,11 @@
     <ul data-tab="workouts" class="list" id="histCard" hidden><li><button type="button" id="histBtn"><span style="min-width:0"><span class="pri">History</span><span class="sec" id="histSub"></span></span><span class="chev">&rsaquo;</span></button></li></ul>
     <div data-tab="workouts" class="empty" id="trainingEmpty" hidden>No workouts yet.</div>
     <div data-tab="profile" class="foot-pills reports trainer-only" id="reportWrap"><span class="rep-cap">Report PDF</span><button class="pill" type="button" id="reportBtn" aria-haspopup="dialog">Monthly report</button></div>
-    <div data-tab="notes" class="trainer-only" id="notesWrap">
-      <textarea id="cNotes" placeholder="Injuries, preferences, anything to remember"></textarea>
-      <div class="note-actions" id="noteActions" hidden><button class="btn sm" id="noteSave" type="button">Save note</button><button class="btn quiet" id="noteDiscard" type="button">Discard</button></div>
+    <div data-tab="notes" class="trainer-only" id="notesWrap" data-side="with">
+      <div class="coach-seg" id="coachSeg" role="radiogroup" aria-label="Show"><button type="button" role="radio" data-side="with" id="coachWith" class="on" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 11.2a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8zm7.6.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 13c-4 0-7 2-7 4.5 0 .9.7 1.5 1.5 1.5h11c.8 0 1.5-.6 1.5-1.5C16 15 13 13 9 13zm7.6.3c-.6 0-1.2.1-1.8.2 1.3 1 2.2 2.4 2.2 4 0 .5-.1 1-.4 1.5h4.3c.8 0 1.4-.6 1.4-1.3 0-2.4-2.5-4.4-5.7-4.4z"/></svg><span id="coachWithText">With client</span><i class="seg-dot" id="coachWithDot" hidden></i></button><button type="button" role="radio" data-side="own" id="coachOwn" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5a4.5 4.5 0 0 1 4.5 4.5v2.5h.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h.5V7A4.5 4.5 0 0 1 12 2.5zm0 2A2.5 2.5 0 0 0 9.5 7v2.5h5V7A2.5 2.5 0 0 0 12 4.5z"/></svg><span>Only you</span></button></div>
+      <p class="coach-count" id="coachCount" hidden></p>
       <div id="noteList"></div>
+      <p class="coach-empty" id="coachEmpty" hidden></p>
     </div>
   </section>
 
@@ -2357,7 +2475,7 @@
 <nav id="tabbar" aria-label="Sections" hidden>
   <button type="button" data-tab="workouts" class="on"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M-0.35 8.29C-0.35 7.49 0.25 6.88 1.04 6.88C1.83 6.88 2.43 7.49 2.43 8.29V15.7C2.43 16.5 1.83 17.11 1.04 17.11C0.25 17.11 -0.35 16.5 -0.35 15.7ZM3.48 6.89C3.48 5.59 4.36 4.72 5.68 4.72C7 4.72 7.88 5.59 7.88 6.89V17.11C7.88 18.41 7 19.28 5.68 19.28C4.36 19.28 3.48 18.41 3.48 17.11ZM9.02 10.1H15.08V13.9H9.02ZM16.22 6.89C16.22 5.59 17.1 4.72 18.42 4.72C19.74 4.72 20.62 5.59 20.62 6.89V17.11C20.62 18.41 19.74 19.28 18.42 19.28C17.1 19.28 16.22 18.41 16.22 17.11ZM21.57 8.29C21.57 7.49 22.17 6.88 22.96 6.88C23.75 6.88 24.35 7.49 24.35 8.29V15.7C24.35 16.5 23.75 17.11 22.96 17.11C22.17 17.11 21.57 16.5 21.57 15.7Z"/></svg><span>Workouts</span></button>
   <button type="button" data-tab="profile"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M1.79 8.54H4.65Q6.7 8.54 6.7 10.5V19.22Q6.7 21.18 4.65 21.18H1.79Q-0.26 21.18 -0.26 19.22V10.5Q-0.26 8.54 1.79 8.54ZM10.56 5.69H13.44Q15.49 5.69 15.49 7.65V19.22Q15.49 21.18 13.44 21.18H10.56Q8.51 21.18 8.51 19.22V7.65Q8.51 5.69 10.56 5.69ZM19.35 2.82H22.21Q24.26 2.82 24.26 4.78V19.22Q24.26 21.18 22.21 21.18H19.35Q17.3 21.18 17.3 19.22V4.78Q17.3 2.82 19.35 2.82Z"/></svg><span>Progress</span></button>
-  <button type="button" data-tab="notes" class="trainer-only"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" fill-rule="evenodd"><path d="M6.87 1.48H11.3V8.67C11.3 9.94 11.9 10.54 13.16 10.54H20.21V19.44C20.21 21.5 19.19 22.52 17.13 22.52H6.87C4.81 22.52 3.79 21.5 3.79 19.44V4.56C3.79 2.5 4.81 1.48 6.87 1.48ZM12.63 1.58A2.45 2.45 0 0 1 13.71 2.22L19.47 8.11A2.6 2.6 0 0 1 20.11 9.2H13.19C12.81 9.2 12.63 9.02 12.63 8.64ZM8.16 13.52H15.87A0.64 0.64 0 0 1 15.87 14.8H8.16A0.64 0.64 0 0 1 8.16 13.52ZM8.16 17.24H15.87A0.64 0.64 0 0 1 15.87 18.52H8.16A0.64 0.64 0 0 1 8.16 17.24Z"/></svg><span>Notes</span><i class="tab-badge" id="notesBadge" hidden></i></button>
+  <button type="button" data-tab="notes" class="trainer-only"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4.5 3.5h9.8a2.6 2.6 0 0 1 2.6 2.6v5.6a2.6 2.6 0 0 1-2.6 2.6H9.2l-3.3 2.6c-.5.4-1.2 0-1.2-.6v-2.1a2.5 2.5 0 0 1-2.4-2.5V6.1a2.6 2.6 0 0 1 2.2-2.6zm14 4.6h.9a2.4 2.4 0 0 1 2.4 2.4v5a2.4 2.4 0 0 1-2.2 2.4v1.8c0 .6-.7.9-1.1.5l-2.8-2.3h-4.1a2.4 2.4 0 0 1-2.2-1.4h4.2a4.9 4.9 0 0 0 4.9-4.9z"/></svg><span>Coaching</span><i class="tab-badge" id="notesBadge" hidden></i></button>
 </nav>
 <button class="dock-add trainer-only" id="addBtn" type="button" aria-label="New workout" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5.25v13.5M5.25 12h13.5"/></svg></button>
 <button class="dock-add trainer-only" id="addExBtn" type="button" aria-label="Add exercise" title="Add exercise" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5.25v13.5M5.25 12h13.5"/></svg></button>
@@ -2388,6 +2506,16 @@
     </div>
     <button class="btn" id="skGo" type="button">Skip workout</button>
     <button class="btn quiet" id="skKeep" type="button">Cancel</button>
+  </div>
+</div>
+<div class="sheet-bg" id="goalSheet" hidden>
+  <div class="sheet goal-sheet" role="dialog" aria-modal="true" aria-labelledby="goalTitle" aria-describedby="goalIntro">
+    <button class="pv-x" id="goalX" type="button" aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button>
+    <h3 id="goalTitle">Workouts a Week</h3>
+    <p class="goal-intro" id="goalIntro"></p>
+    <div class="goal-mid"><div class="goal-row"><button type="button" class="goal-step" id="goalMinus" aria-label="One fewer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5.5 12h13"/></svg></button><span class="goal-num" id="goalNum" aria-live="polite">3</span><button type="button" class="goal-step" id="goalPlus" aria-label="One more"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg></button></div><div class="goal-unit" id="goalUnit">Workouts a week</div></div>
+    <button class="btn" id="goalSet" type="button">Set Goal</button>
+    <button class="btn quiet" id="goalOff" type="button" hidden>Remove Goal</button>
   </div>
 </div>
 <div class="sheet-bg" id="earlySheet" hidden>
@@ -2424,7 +2552,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=334").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=335").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
