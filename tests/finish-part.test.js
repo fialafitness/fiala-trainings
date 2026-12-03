@@ -91,3 +91,39 @@ test("the second check round: a finished card's added exercise starts at set 1 (
   assert.deepStrictEqual(r.r2tick, ["g1:false", "g2:true", "g3:false", "g4:false"], "a tick 150 ms after the grey button counts");
   assert.deepStrictEqual(r.r2sum, { rows: ["sq:4:done:4", "g1:2:done:Short on time:2", "g2:2:done:Discomfort:2", "g3:2:done:Discomfort:2", "g4:2:done:Short on time:2"], sum: "Finished early · 2 of 3 sets1 set not completed · Short on time, Discomfort" }, "Discomfort is never hidden behind a later Short on time (the stand-in joins the two lines)");
 });
+
+// v336 (the owner's pick, 3 Dec 2026, after the picture Finish-early-leftovers): the three leftovers of v334
+test("Resume at the end of a stopped exercise's line while the card runs: it joins again at the card's set, its reason gone, sent as a set log (the client's rule)", () => {
+  assert.deepStrictEqual(r.resumeShown, [null, "Resume Walking lunge", "Resume Step-up", null], "only on the two stopped, each named for VoiceOver");
+  assert.deepStrictEqual(r.resumed, { rows: ["sq:4:done:4", "g1:2:open:2", "g2:2:open:2", "g3:2:done:Discomfort:2", "g4:2:open:2"], cur: "Set 3 of 3", g2: { boxes: true, short: null, grey: false }, queued: ["g2"], early: true });
+  assert.deepStrictEqual(r.resumedComplete, ["sq:4:done:4", "g1:3:done:3", "g2:3:done:3", "g3:2:done:Discomfort:2", "g4:3:done:3"], "Complete set logs set 3 for it too");
+});
+
+test("the set counter counts only the exercises still going: Set 3 of 3 with one of 4 stopped at 2; back to 4 on its Resume; the card is done after set 3", () => {
+  assert.deepStrictEqual(r.counter, { cur: "Set 3 of 3", chips: 3 });
+  assert.deepStrictEqual(r.counterResumed, { cur: "Set 3 of 4", chips: 4 });
+  assert.deepStrictEqual(r.counterDone, { rows: ["a:3:done:3", "b:2:done:Discomfort:2"], done: true });
+});
+
+test("the folded card when some exercises stopped and the others did all their sets: which stopped, how far, why; all stopped together or none: as before", () => {
+  assert.deepStrictEqual(r.sum.mixed, ["Finished · 2 exercises stopped early", "Walking lunge, Step-up · 2 of 3 sets · Discomfort"]);
+  assert.deepStrictEqual(r.sum.differ, ["Finished · 2 exercises stopped early", "Walking lunge 2 of 3, Step-up 1 of 3 · Discomfort, Fatigue"]);
+  assert.deepStrictEqual(r.sum.none, ["Finished · 1 exercise stopped early", "Walking lunge · 0 of 3 sets · Discomfort"], "one stopped before its first set, the other done: not Skipped");
+  assert.deepStrictEqual([r.sum.allStopped, r.sum.allFull, r.sum.skipped], [["Finished early · 2 of 3 sets", "1 set not completed · Short on time"], ["Finished · 3 of 3 sets"], ["Skipped · Injury"]]);
+});
+
+test("the check round (v336): Resume joins at the card's set though the exercise stopped earlier (the card never goes back); no Resume when it has no set left there; the coach's sets menu counts the card's most as shown", () => {
+  assert.deepStrictEqual([r.joinBefore, r.joinAfter], ["Set 3 of 3", { cur: "Set 3 of 3", rows: ["sq:4:done:0", "g1:2:open:2", "g2:2:open:1", "g3:2:open:2"] }], "Walking lunge's missed set 2 counts as passed, as an exercise added mid-way joins");
+  assert.deepStrictEqual(r.noSetLeft, { cur: "Set 3 of 4", resume: false }, "2 sets, stopped after 1, the card already on set 3: no set left for it to join, so no Resume");
+  assert.deepStrictEqual(r.setMenu, ["sq:4", "a:5", "b:4"], "5 sets: the exercise still going moves to 5, the stopped one keeps its own 4");
+});
+
+test("the check round (v336, round 2): a weight typed on a set the exercise never did is no lift after Resume; the coach's sets menu asks before a stopped exercise's logged sets go", () => {
+  assert.deepStrictEqual(r.typedCleared, { weights: ["30", "", ""], setsDone: 2 }, "set 2's 45 goes (no reps); the drawing keeps an empty slot for set 3");
+  assert.deepStrictEqual(r.dropAsked, { up: true, title: "Drop sets 5 and 6?" });
+});
+
+test("the markup: Resume in the stopped line, the app's purple, hidden on a finished workout", () => {
+  assert.ok(fs.readFileSync(path.join(here, "..", "app", "main.js"), "utf8").includes('<div class="setlog-short" hidden><span class="short-text"></span><button type="button" class="short-resume" hidden>Resume</button></div>'));
+  assert.ok(html.includes(".setlog-short .short-resume[hidden], #rows.locked .setlog-short .short-resume, .block.peek .setlog-short .short-resume { display: none; }"), "and not on a card still to come opened for a look");
+});

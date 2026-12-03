@@ -2619,6 +2619,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   // the remaining 2"): an exercise of a card can be finished early on its own while the others go on. Such an exercise sits out the card's later sets.
   const earlyOut = (r) => !!r && r.done === true && Math.min(doneCount(r), setsOf(r)) < setsOf(r);   // finished early: done with fewer sets than its own
   const inSet = (r, i) => i < setsOf(r) && !(earlyOut(r) && i >= Math.min(doneCount(r), setsOf(r)));   // it takes part in the card's set i: within its own sets, and not past where it was finished early
+  const cardTotal = (g) => { const on = g.rows.some((r) => !r.done) ? g.rows.filter((r) => !earlyOut(r)) : []; return Math.max(...(on.length ? on : g.rows).map(setsOf)); };   // v336 (the owner's pick, 3 Dec 2026, after the picture Finish-early-leftovers): while the card runs, its sets are those of the exercises still going ("Set 3 of 3", not "of 4" for one stopped at 2 of 4)
   const roundsDone = (g, total) => {                               // the card's sets done: a shorter exercise done with its own does not hold the others back, and while the card runs neither does one finished early
     const on = g.rows.some((r) => !r.done) ? g.rows.filter((r) => !earlyOut(r)) : g.rows;
     return Math.min(...(on.length ? on : g.rows).map((r) => { const n = Math.min(doneCount(r), setsOf(r)); return n >= setsOf(r) ? total : n; }));
@@ -2785,7 +2786,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const groupCaption = (g) => ({ main: g.key === "w" ? "Warmup" : ("Exercise " + (/^\d+$/.test(String(g.key)) ? String(g.key) : "")).trim(), kind: g.rows.length < 2 ? "" : g.rows.length === 2 ? "Superset" : g.rows.length === 3 ? "Tri-set" : "Giant set" });   // a card's caption, the client's workout page's and the preview's: "Exercise 1", "Exercise 2" · "Superset", "Warmup" · "Superset"
   const groupWord = (g) => g.key === "w" ? "warmup" : g.rows.length === 2 ? "superset" : g.rows.length === 3 ? "tri-set" : g.rows.length > 3 ? "giant set" : "exercise";
   function openFinishEarly(t, g, selKey, skip) {   // skip: an exercise still to come, nothing logged — the same sheet, worded as a skip
-    const total = Math.max(...g.rows.map(setsOf));
+    const total = cardTotal(g);
     const did = roundsDone(g, total);   // a shorter row that is finished does not hold the others back (nor, v334, one finished early while the card runs)
     const left = total - did, word = (n) => n + (n === 1 ? " set" : " sets");
     const pickable = skip ? [] : g.rows.filter((r) => !r.done);   // v334: on a card of several still running, the exercises to stop can be picked one by one
@@ -4743,7 +4744,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
         block.appendChild(cap);
       }
       const card = document.createElement("div"); card.className = "group" + (g.rows.length > 1 ? " multi" : "");   // a superset: each exercise on its own inset panel inside the one card
-      const total = Math.max(...g.rows.map(setsOf));
+      const total = cardTotal(g);
       if (!asClient && g.rows.length > 1) { const started = g.rows.filter((r) => doneCount(r) > 0), on = started.filter((r) => !earlyOut(r)), base = on.length ? on : started; if (started.length && started.length < g.rows.length && !base.every((r) => doneCount(r) >= setsOf(r))) { const lead = Math.min(...base.map((r) => doneCount(r))); for (const r of g.rows) if (doneCount(r) === 0 && !(r.repsDone || []).some((v) => String(v || "").trim()) && !(r.weights || []).some((v) => String(v || "").trim())) { r.setsDone = Math.max(0, Math.min(lead, setsOf(r) - 1)); scheduleSave("trainings", t.id); } } }   // an exercise added to a card mid-way joins at the card's set, not at set 1
       const doneSets = roundsDone(g, total);   // doneCount: a row finished before the counter existed counts as all done; a shorter row that is finished does not hold the others back, nor (v334) one finished early while the card runs
       const keyNow = () => { const rows = t.rows || [], x = g.rows.find((r) => rows.includes(r)); return x ? String(groupKey(x.label, rows.indexOf(x))) : "gone:" + g.rows[0].id; }, selKey = () => t.id + "/" + keyNow();   // v316 (the twenty-third check round): the card's number as the workout holds it at the tap, not as it was drawn (a save's merge can renumber the cards under the finger: a set tapped and a half-written note landed on another exercise)
@@ -4782,15 +4783,16 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
             const back = () => { if (!keys) return; const b = $("rows").contains(block) ? block : [...$("rows").children].find((x) => x.dataset && x.dataset.key === keyNow()), folded = !!b && b.classList.contains("done") && !b.classList.contains("open"), c = b && b.querySelector(folded ? ".card-chev" : ".tr-count"); if (c) c.focus({ preventScroll: true }); };   // a pick from the keyboard: its place back on the count (drawn anew), as the menus give it back to their button; a card the pick finished folds and hides its count, so on its chevron (a review's catch)
             n = clamp(n, 1, 20); if (n === total) return;
             const gone = (r) => [r.weights, r.repsDone].some((a) => (a || []).slice(n).some((v) => String(v || "").trim())) || (parseInt(r.setsDone, 10) || 0) > n;   // anything logged on a set that goes: a pick from the list can drop several at once
-            if (n < total && g.rows.some(gone)) {
-              const one = total - n === 1, which = one ? "set " + total : total - n === 2 ? "sets " + (n + 1) + " and " + total : "sets " + (n + 1) + " to " + total;   // every set that would go, named
+            const top = Math.max(...g.rows.map(setsOf));   // (v336, check round 2: the question counts a stopped exercise's own sets too, as before v336: its logged set went unasked)
+            if (n < top && g.rows.some(gone)) {
+              const one = top - n === 1, which = one ? "set " + top : top - n === 2 ? "sets " + (n + 1) + " and " + top : "sets " + (n + 1) + " to " + top;   // every set that would go, named
               if (!(await askFirst({ title: "Drop " + which + "?", text: one ? "What was logged on it goes with it." : "What was logged on them goes with them.", yes: "Drop" }))) { back(); return; }
             }
             const T = trainings.get(t.id); if (!T) return;   // a sync can replace the record while the question is up: the change goes into the one there now
             const rows = T === t ? g.rows : g.rows.map((r) => (T.rows || []).find((x) => x.id === r.id)).filter(Boolean);
-            const most = rows.length ? Math.max(...rows.map(setsOf)) : n;   // v313 (the owner's rule, 17 Nov 2026): the superset's own number moves, the exercises at the card's most; one given fewer in its "…" keeps them, unless the superset goes below them (cardSetsTo)
+            const most = rows.length ? cardTotal({ rows }) : n;   // (v336, check round 1: as the card counts it, the exercises still going; a stopped one is not the card's most)   // v313 (the owner's rule, 17 Nov 2026): the superset's own number moves, the exercises at the card's most; one given fewer in its "…" keeps them, unless the superset goes below them (cardSetsTo)
             for (const r of rows) {
-              const to = cardSetsTo(setsOf(r), most, n);
+              const to = earlyOut(r) && rows.some((x) => !x.done) ? Math.min(setsOf(r), n) : cardSetsTo(setsOf(r), most, n);   // (v336, check round 1: one stopped while the card runs keeps its own sets, unless the card goes below them)
               if (setsTo(T, r, to) && !isTpl) { if (!trainerTouched.has(t.id)) trainerTouched.set(t.id, new Set()); trainerTouched.get(t.id).add(r.id); }   // a set added to a finished exercise reopens it; "finished early" stays finished (setsTo)
             }
             setSel.delete(selKey()); scheduleSave("trainings", t.id); S.renderedTraining = null; render(); back();
@@ -5886,6 +5888,19 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   let previewClient = (() => { try { return sessionStorage.getItem(PREVIEW_KEY) === "1"; } catch (_) { return false; } })();   // trainer: showing the workout as the client sees it (display only; saving stays the trainer's). A refresh keeps the view; a fresh open starts as the coach
   const rememberPreview = () => { try { sessionStorage.setItem(PREVIEW_KEY, previewClient ? "1" : "0"); } catch (_) {} };   // "0" too: his own Coach tap survives a reload, and only a new session has none
   const firstPreview = (stored, pg) => (stored === "1" || stored === "0" ? stored === "1" : pg.name === "training" && trainings.has(pg.id) && !isTemplateClient(trainings.get(pg.id).clientId) && openAs() === "client");   // the view a workout page opened anew comes up in: this tab's own on a reload, else (a new session: iOS closed the home-screen app, a new tab) the one set in Settings (the v284 review)
+  const cardAt = (rows, r) => { const on = rows.filter((x) => x && x !== r && !x.done); return on.length ? Math.min(...on.map((x) => Math.min(doneCount(x), setsOf(x)))) : null; };   // v336 (check round 1): the set the card is on, by its other exercises still going
+  function resumeOne(t, r, b, ids) {                                  // v336 (the owner's pick, 3 Dec 2026, after the picture Finish-early-leftovers): one exercise stopped early while its card runs joins again at the set the card is on; what was logged stays, its reason goes, nothing asks (nothing is lost)
+    const mates = (T) => ids.map((id) => ((T && T.rows) || []).find((x) => x && x.id === id)).filter(Boolean), at = cardAt(mates(t), r);
+    b.hidden = true; if (at == null || setsOf(r) <= at) return;                       // the card is past its last set: nothing left for it to join, so no Resume
+    b.hidden = false; b.setAttribute("aria-label", "Resume " + (String(r.name || "").trim() || "this exercise"));
+    b.addEventListener("click", (e) => {
+      const T = trainings.get(t.id), R = T && (T.rows || []).find((x) => x && x.id === r.id), now = R ? cardAt(mates(T), R) : null;   // read again: a sync may have replaced the workout since the card was drawn
+      if (R && earlyOut(R) && now != null && setsOf(R) > now) { for (let i = doneCount(R); i < now; i++) if (Array.isArray(R.weights) && R.weights[i] != null && !String((R.repsDone || [])[i] ?? "").trim()) R.weights[i] = "";   // (check round 2: a weight typed on a set it never did, with no reps, is no lift)
+        setSel.delete(T.id + "/" + String(groupKey(R.label, (T.rows || []).indexOf(R)))); R.setsDone = Math.max(doneCount(R), now); R.done = false; markEarly(T, R, ""); const track = S.clientMode ? pendingWeightRows : trainerTouched; if (!track.has(T.id)) track.set(T.id, new Set()); track.get(T.id).add(R.id); scheduleSave("trainings", T.id); }   // (check round 1: the sets it missed while stopped count as passed, as an exercise added mid-way joins; else the card went back to its set)
+      S.renderedTraining = null; render();
+      if ((keysLast || byKeys(e)) && R) setTimeout(() => { const row = $("rows").querySelector('.row[data-id="' + R.id + '"]'), f = row && (row.querySelector(".setlog:not([hidden]) input") || row.querySelector("input")); if (f && f.focus) f.focus({ preventScroll: true }); }, 0);   // the keyboard's or VoiceOver's place: on the exercise back in play
+    });
+  }
   function rowEl(t, r, group) {
     const el = document.createElement("div"); el.className = "row"; el.dataset.id = r.id;
     el.innerHTML = `
@@ -5906,7 +5921,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       <div class="tempo-wrap"><input class="tempo tab" inputmode="decimal" placeholder="Normal" autocapitalize="characters"><div class="tempo-tiles" hidden></div></div>
       <div class="cnote" hidden><button class="cnote-btn" type="button" aria-expanded="false"><span class="cnote-lab">Instructions</span><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></button><div class="cnote-text" hidden></div></div>
       <div class="weights"><div class="cap"><span class="wunit">Weights &middot; lb</span><span class="last"></span></div><div class="boxes"></div></div>
-      <div class="setlog"><div class="pair"><div class="chip stack"><span class="lab">Weight</span><span class="valrow"><span class="val"></span><input class="w tab" inputmode="decimal" autocapitalize="none" aria-label="Weight"><span class="suffix unit">lb</span></span></div><div class="chip stack"><span class="lab">Reps</span><span class="valrow"><span class="val"></span><input class="rp tab" inputmode="numeric" autocapitalize="none" aria-label="Reps"><span class="suffix">reps</span></span></div></div></div><div class="setlog-short" hidden><span class="short-text"></span></div>
+      <div class="setlog"><div class="pair"><div class="chip stack"><span class="lab">Weight</span><span class="valrow"><span class="val"></span><input class="w tab" inputmode="decimal" autocapitalize="none" aria-label="Weight"><span class="suffix unit">lb</span></span></div><div class="chip stack"><span class="lab">Reps</span><span class="valrow"><span class="val"></span><input class="rp tab" inputmode="numeric" autocapitalize="none" aria-label="Reps"><span class="suffix">reps</span></span></div></div></div><div class="setlog-short" hidden><span class="short-text"></span><button type="button" class="short-resume" hidden>Resume</button></div>
       <div class="lifts" hidden><button type="button" class="lift last"><span class="vh">Last time </span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.6V12l3.1 2.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b></b></button><button type="button" class="lift best"><span class="vh">Personal best </span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 17.2 2.5 7.4l4.8 3.3L12 4.6l4.7 6.1 4.8-3.3-1.7 9.8z" fill="currentColor"/><path d="M4.6 18.8h14.8v1.9H4.6z" fill="currentColor"/></svg><b></b></button></div>
 `;
     const q = (s) => el.querySelector(s);
@@ -6219,7 +6234,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       q(".setlog").hidden = true;
       const n = setsOf(r), fin = r.done === true && Math.min(doneCount(r), n) >= n, st = q(".short-text");   // v312: it says so rather than look broken; v313 (the owner's pick B, 17 Nov 2026): done with its own sets it says Done with a green tick, else how many it has (finished early: fewer done)
       short.hidden = false; st.classList.toggle("short-done", fin);
-      if (outEarly) { const d = Math.min(doneCount(r), n); st.textContent = "Finished early \u00b7 " + d + " of " + n + (n === 1 ? " set" : " sets") + (r.earlyReason ? " \u00b7 " + r.earlyReason : ""); }   // v334 (the approved picture): what it did, and why
+      if (outEarly) { const d = Math.min(doneCount(r), n); st.textContent = "Finished early \u00b7 " + d + " of " + n + (n === 1 ? " set" : " sets") + (r.earlyReason ? " \u00b7 " + r.earlyReason : ""); resumeOne(t, r, q(".short-resume"), group.rows.map((x) => x.id)); }   // v334 (the approved picture): what it did, and why; v336: and Resume at its end
       else if (fin) st.innerHTML = SHORT_DONE; else st.textContent = n + (n === 1 ? " set only" : " sets only");
     }
     else if (group && group.sel != null) {      // one set at a time: the boxes show the set the tracker points at
@@ -6515,7 +6530,13 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const early = g.rows.some((r) => r.done && Math.min(doneCount(r), setsOf(r)) < setsOf(r));   // doneCount: a row finished before the counter existed is simply finished
     const sets = (n) => n + " of " + total + (total === 1 ? " set" : " sets"), why = [...new Set(g.rows.map((r) => r.earlyReason).filter(Boolean))].join(", ");   // v334: exercises finished early one by one can carry different reasons; each is named (a Discomfort was hidden behind a later Short on time)
     if (!early) return { early: false, skipped: false, lines: ["Finished \u00b7 " + sets(total)] };
-    if (did === 0) return { early: true, skipped: true, lines: ["Skipped" + (why ? " \u00b7 " + why : "")] };   // nothing logged: skipped, not "finished early · 0 of 4"
+    if (did === 0 && !g.rows.some((r) => Math.min(doneCount(r), setsOf(r)) >= setsOf(r))) return { early: true, skipped: true, lines: ["Skipped" + (why ? " \u00b7 " + why : "")] };   // nothing logged: skipped, not "finished early · 0 of 4"
+    { const stopped = g.rows.filter((r) => r.done && Math.min(doneCount(r), setsOf(r)) < setsOf(r)), full = g.rows.filter((r) => Math.min(doneCount(r), setsOf(r)) >= setsOf(r));   // v336 (the owner's pick, 3 Dec 2026, after the picture Finish-early-leftovers): some stopped early, the others did all their sets: say which stopped, how far they got and why ("Finished early · 2 of 3 sets" read as if all had stopped)
+      if (stopped.length && full.length) {
+        const nm = (r) => String(r.name || "").trim() || "Exercise", of = (r) => Math.min(doneCount(r), setsOf(r)) + " of " + setsOf(r), same = stopped.every((r) => of(r) === of(stopped[0])), whyS = [...new Set(stopped.map((r) => r.earlyReason).filter(Boolean))].join(", ");
+        const what = same ? stopped.map(nm).join(", ") + " \u00b7 " + of(stopped[0]) + (setsOf(stopped[0]) === 1 ? " set" : " sets") : stopped.map((r) => nm(r) + " " + of(r)).join(", ");
+        return { early: true, skipped: false, lines: ["Finished \u00b7 " + stopped.length + (stopped.length === 1 ? " exercise" : " exercises") + " stopped early", what + (whyS ? " \u00b7 " + whyS : "")] };
+      } }
     const left = total - did;
     return { early: true, skipped: false, lines: ["Finished early \u00b7 " + sets(did), left + (left === 1 ? " set" : " sets") + " not completed" + (why ? " \u00b7 " + why : "")] };
   }

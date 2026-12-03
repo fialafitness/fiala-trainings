@@ -145,7 +145,7 @@ test("the rule: the client's own record only, 1 to 7 and 500 characters (the app
   assert.ok(access.includes("'data', data - 'notes'"), "the server sends a client their record without his notes; the goals ride with it");
 });
 
-test("the markup: Coaching in the tab bar, the switch, the filter right of the message button, the card's rows and pages, Goals, the note page; release 335", () => {
+test("the markup: Coaching in the tab bar, the switch, the filter right of the message button, the card's rows and pages, Goals, the note page; release 336", () => {
   assert.ok(html.includes("<span>Coaching</span><i class=\"tab-badge\" id=\"notesBadge\" hidden></i>"));
   assert.ok(html.includes('<div class="coach-seg" id="coachSeg" role="radiogroup" aria-label="Show">'));
   assert.ok(/id="barMsgText">Message<\/span><\/a><button class="disc hdr-disc bar-more" id="coachFilter"/.test(html), "the filter right after the message button");
@@ -154,5 +154,5 @@ test("the markup: Coaching in the tab bar, the switch, the filter right of the m
   for (const row of ["Personal Details", "Health Details", "Health &amp; Safety", "Goals", "Units of Measure", "Plan &amp; Access", "Privacy"]) assert.ok(html.includes("<span>" + row + "</span>"), row);
   assert.ok(html.includes('<button type="button" class="danger-row" id="delClient"><span>Delete Client</span></button>'));
   assert.ok(html.includes('<li><button type="button" id="meGoals"><span>Goals</span>'), "the client's Settings");
-  assert.ok(html.includes('import("./app/main.js?v=335")'));
+  assert.ok(html.includes('import("./app/main.js?v=336")'));
 });

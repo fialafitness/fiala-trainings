@@ -174,4 +174,37 @@ const reason = async (why) => tap(byId.get("esReasons").children.find((b) => b.d
 { seed({ client: true }); await tap(early()); await tick("g2"); await tick("g3"); await reason("Discomfort"); await tap(byId.get("esGo"));
   await tap(early()); await reason("Short on time"); await tap(byId.get("esSkipAll"));
   const sum = findAll(blockOf("2"), ".card-sum")[0]; out.r2sum = { rows: state(), sum: sum ? sum.textContent : null }; }
+// v336 (the owner's pick, 3 Dec 2026, after the picture Finish-early-leftovers): Resume on one stopped exercise, the set counter, the folded card's words
+{ seed({ client: true }); await tap(early()); await tick("g2"); await tick("g3"); await reason("Discomfort"); await tap(byId.get("esGo"));
+  const rb = (id) => { const e = rowEl(id); return e ? e.querySelector(".short-resume") : null; };
+  out.resumeShown = ["g1", "g2", "g3", "g4"].map((id) => { const b = rb(id); return b && !b.hidden ? b.attrs["aria-label"] : null; });
+  maps.pendingWeightRows.clear(); await tap(rb("g2"));
+  out.resumed = { rows: state(), cur: cur(), g2: look("g2"), queued: [...(maps.pendingWeightRows.get(TID) || [])], early: [...(maps.pendingEarlyRows.get(TID) || [])].includes("g2") };
+  await tap(findAll(blockOf("2"), ".complete")[0]); out.resumedComplete = state(); }
+{ const sup = () => [R("a", "2a", "Romanian deadlift", two("95")), R("b", "2b", "Walking lunge", { sets: 4, ...two("30"), done: true, earlyReason: "Discomfort" })];
+  seed({ client: true, rows: sup() }); const chips = () => (findAll(blockOf("2"), ".tr-chips")[0] || { children: [] }).children.length;
+  out.counter = { cur: cur(), chips: chips() };
+  await tap(rowEl("b").querySelector(".short-resume")); out.counterResumed = { cur: cur(), chips: chips() };
+  seed({ client: true, rows: sup() }); await tap(findAll(blockOf("2"), ".complete")[0]); out.counterDone = { rows: state(), done: classesOf(blockOf("2")).has("done") }; }
+{ const one = (w) => ({ weights: [w], repsDone: ["10"], setsDone: 1 });   // check round 1: stopped after set 1 while the others did set 2: Resume joins at set 3, the card never goes back
+  seed({ client: true, rows: [R("sq", "1", "Back squat", { sets: 4, setsDone: 4, done: true }), R("g1", "2a", "Romanian deadlift", two("95")), R("g2", "2b", "Walking lunge", { ...one("30"), done: true, earlyReason: "Discomfort" }), R("g3", "2c", "Step-up", two("25"))] });
+  out.joinBefore = cur(); await tap(rowEl("g2").querySelector(".short-resume")); out.joinAfter = { cur: cur(), rows: state() };
+  seed({ client: true, rows: [R("sq", "1", "Back squat", { sets: 4, setsDone: 4, done: true }), R("g1", "2a", "Romanian deadlift", { sets: 4, ...two("95") }), R("g2", "2b", "Walking lunge", { sets: 2, ...one("30"), done: true, earlyReason: "Discomfort" })] });
+  const b = rowEl("g2").querySelector(".short-resume"); out.noSetLeft = { cur: cur(), resume: !!b && !b.hidden };
+  seed({ rows: [R("sq", "1", "Back squat", { sets: 4, setsDone: 4, done: true }), R("a", "2a", "Romanian deadlift", two("95")), R("b", "2b", "Walking lunge", { sets: 4, ...two("30"), done: true, earlyReason: "Discomfort" })] });   // the coach's own view: the sets menu counts the card's most as it shows it
+  await tap(findAll(blockOf("2"), ".tr-count")[0]); const pick = findAll(byId.get("whenPop"), ".wopt").find((x) => x.textContent === "5 sets"); await tap(pick);
+  out.setMenu = maps.trainings.get(TID).rows.map((r) => r.id + ":" + r.sets);
+  seed({ client: true, rows: [R("sq", "1", "Back squat", { sets: 4, setsDone: 4, done: true }), R("g1", "2a", "Romanian deadlift", two("95")), R("g2", "2b", "Walking lunge", { weights: ["30", "45"], repsDone: ["12"], setsDone: 1, done: true, earlyReason: "Discomfort" }), R("g3", "2c", "Step-up", two("25"))] });   // check round 2: 45 typed on set 2, no reps, then stopped
+  await tap(rowEl("g2").querySelector(".short-resume")); const g2 = maps.trainings.get(TID).rows.find((r) => r.id === "g2"); out.typedCleared = { weights: g2.weights, setsDone: g2.setsDone };
+  seed({ rows: [R("sq", "2a", "Back squat", { sets: 6, weights: ["135", "135", "135", "135", "135"], repsDone: ["8", "8", "8", "8", "8"], setsDone: 5, done: true, earlyReason: "Fatigue" }), R("lu", "2b", "Walking lunge", { sets: 3, weights: ["30", "30", "30"], repsDone: ["12", "12", "12"], setsDone: 3, done: true }), R("st", "2c", "Step-up", { sets: 3 })] });   // check round 2: the coach's sets menu asks before a stopped exercise's logged sets go
+  await tap(findAll(blockOf("2"), ".tr-count")[0]); await tap(findAll(byId.get("whenPop"), ".wopt").find((x) => x.textContent === "4 sets"));
+  out.dropAsked = { up: !byId.get("askSheet").hidden, title: byId.get("askTitle").textContent }; }
+{ const g = (rows) => fns.groupSummary({ rows }).lines;
+  const F = (id, name, sets, d, extra = {}) => R(id, "2" + id, name, { sets, setsDone: d, done: true, ...extra });
+  out.sum = { mixed: g([F("a", "Romanian deadlift", 3, 3), F("b", "Walking lunge", 3, 2, { earlyReason: "Discomfort" }), F("c", "Step-up", 3, 2, { earlyReason: "Discomfort" }), F("d", "Plank", 3, 3)]),
+    differ: g([F("a", "Romanian deadlift", 3, 3), F("b", "Walking lunge", 3, 2, { earlyReason: "Discomfort" }), F("c", "Step-up", 3, 1, { earlyReason: "Fatigue" })]),
+    none: g([F("a", "Romanian deadlift", 3, 3), F("b", "Walking lunge", 3, 0, { earlyReason: "Discomfort" })]),
+    allStopped: g([F("a", "Romanian deadlift", 3, 2, { earlyReason: "Short on time" }), F("b", "Walking lunge", 3, 2, { earlyReason: "Short on time" })]),
+    allFull: g([F("a", "Romanian deadlift", 3, 3), F("b", "Walking lunge", 3, 3)]),
+    skipped: g([F("a", "Romanian deadlift", 3, 0, { earlyReason: "Injury" }), F("b", "Walking lunge", 3, 0, { earlyReason: "Injury" })]) }; }
 console.log(JSON.stringify(out));
