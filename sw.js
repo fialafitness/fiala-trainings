@@ -9,7 +9,7 @@
 // are never cached.
 const META = "fiala-meta", ASSETS = "fiala-assets", REL = "fiala-rel-";
 const PAGE = "./index.html";
-const BUNDLE = [PAGE, "./app/main.js", "./app/catalog.js", "./app/util.js", "./app/model.js", "./app/notes.js", "./app/pdf.js", "./app/report.js", "./app/state.js", "./app/sync.js", "./app/photos.js", "./app/win.js"];
+const BUNDLE = [PAGE, "./app/main.js", "./app/catalog.js", "./app/util.js", "./app/model.js", "./app/notes.js", "./app/pdf.js", "./app/report.js", "./app/state.js", "./app/sync.js", "./app/photos.js", "./app/win.js", "./app/videos.js"];
 const EXTRAS = ["./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./favicon.ico", "./fonts/Inter-Regular.ttf", "./fonts/Inter-Bold.ttf", "./privacy.html", "./health-privacy.html"];
 const POLICIES = new Set(["./privacy.html", "./health-privacy.html"].map((rel) => new URL(rel, self.location.href).href));   // v316: the two privacy policies open with no signal too (the policy says "at any time"; the home-screen app has no Back to leave an error page)
 // keep LIB identical to the <script src> in index.html

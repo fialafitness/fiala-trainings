@@ -56,13 +56,19 @@ test("no disc where there is no one to text: a template, the library, the Client
   quiet();
 });
 
-test("a settings page over her page takes the disc away, a sync's redraw does not bring it back over it, and Back brings it again", () => {
+test("v337 (his ask, 3 Dec 2026: \"I just always want the message button to be there\"): a page of hers over her page keeps the disc, a sync's redraw too, and Back; the swipe's bar agrees", () => {
   try {
-    for (const [name, opts, open] of [["his History of her", {}, fns.openHistoryPage], ["her card", {}, fns.showClientCard], ["her own History", { client: true }, fns.openHistoryPage], ["her own Settings", { client: true }, fns.showSettings]]) {
-      page({ name: "client", id: "c1" }, opts); open(); assert.strictEqual(disc(), null, name + " over her page");
-      fns.render(); assert.strictEqual(disc(), null, name + ", after a sync's redraw");
-      fns.leaveSettings(); fns.render(); assert.notStrictEqual(disc(), null, "Back from " + name + ": the disc again");
+    const sub = (p) => () => fns.showSub(p, false), card = (p) => () => { fns.showClientCard(); fns.showSub(p, "card"); };
+    for (const [name, opts, open, key] of [["his History of her", {}, fns.openHistoryPage, "history"], ["her card", {}, fns.showClientCard, "card"], ["her card's Personal details", {}, card("personal"), "personal"], ["her Goals", {}, sub("goals"), "goals"],
+      ["Coaching's Notes", {}, sub("cnotes"), "cnotes"], ["Coaching's Videos", {}, sub("cvideos"), "cvideos"], ["Progress's Workouts", {}, () => fns.showWorkouts(), "workouts"], ["Progress's Bests", {}, () => fns.showBests(), "bests"],
+      ["her own History", { client: true }, fns.openHistoryPage, "history"], ["her own Settings", { client: true }, fns.showSettings, "settings"]]) {
+      page({ name: "client", id: "c1" }, opts); open(); assert.notStrictEqual(disc(), null, name + " over her page");
+      fns.render(); assert.notStrictEqual(disc(), null, name + ", after a sync's redraw");
+      assert.strictEqual(fns.barFor("client/c1|" + key).barMsg, true, name + ": the swipe's bar shows it too");
+      fns.leaveSettings(); fns.render(); assert.notStrictEqual(disc(), null, "Back from " + name + ": the disc still");
     }
+    page({ name: "clients" }); fns.showSettings(); assert.strictEqual(disc(), null, "his own Settings (his whole account's): no one to text");
+    for (const k of ["catalog", "data", "packages", "exercises", "exercise", "number", "password"]) assert.strictEqual(fns.barFor("client/c1|" + k).barMsg, false, k + " is his whole account's page (or her sign-in's): no disc");
   } finally { fns.leaveSettings(); quiet(); }   // (the settings page's state lives in main.js: a reset does not clear it)
 });
 
@@ -90,7 +96,7 @@ test("the swipe back around the Messages circle: in the same place on both bars 
 });
 
 test("the page: the disc in the bar before the … and the photo, the bar's 12 between them; the discs beside the titles are gone", () => {
-  assert.match(html, /<div id="status"[^>]*><\/div><a class="disc hdr-disc bar-msg" id="barMsg" href="#" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6\.48 3 2 6\.58[^"]*"\/><\/svg><span class="vh" id="barMsgText">Message<\/span><\/a><button class="disc hdr-disc bar-more" id="coachFilter" type="button" aria-label="Filter" aria-haspopup="menu" hidden>.*?<\/button><button class="disc hdr-disc bar-more" id="noteSave" type="button" aria-label="Done" hidden>.*?<\/button><button class="disc hdr-disc bar-more" id="tAdd" type="button" aria-label="Add" aria-haspopup="menu" hidden><svg viewBox="0 0 22 22" aria-hidden="true" fill="currentColor"><path d="[^"]+"\/><\/svg><\/button><button class="disc hdr-disc bar-more" id="tMore"/, "first of the bar's discs: the … or the photo stays at the far edge (the Templates pages' + beside the …, since 12 Nov)");
+  assert.match(html, /<div id="status"[^>]*><\/div><a class="disc hdr-disc bar-msg" id="barMsg" href="#" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6\.48 3 2 6\.58[^"]*"\/><\/svg><span class="vh" id="barMsgText">Message<\/span><\/a><button class="disc sel-btn" id="selBtn" type="button" hidden>.*?<\/button><button class="disc hdr-disc bar-more" id="noteSave" type="button" aria-label="Done" hidden>.*?<\/button><button class="disc hdr-disc bar-more" id="tAdd" type="button" aria-label="Add" aria-haspopup="menu" hidden><svg viewBox="0 0 22 22" aria-hidden="true" fill="currentColor"><path d="[^"]+"\/><\/svg><\/button><button class="disc hdr-disc bar-more" id="tMore"/, "first of the bar's discs: the … or the photo stays at the far edge (the Templates pages' + beside the …, since 12 Nov)");
   assert.ok(html.includes("#barMsg:not([hidden]) ~ .hdr-disc { margin-left: 0; }"), "the bar's own 12 between the two circles (Apple's, measured on Fitness)");
   assert.ok(html.includes(".bar-msg { background: var(--disc-fill); color: var(--disc-ink); text-decoration: none; }"), "the bar's grey circle, as the …");
   assert.ok(!/id="(msgBtn|trainerBtn|trainerBtn2)"|msg-disc/.test(html), "no Messages disc beside a title any more");

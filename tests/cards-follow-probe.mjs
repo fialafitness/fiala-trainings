@@ -133,6 +133,7 @@ for (const id of ["askTitle", "askText", "askYes", "askNo", "askInput"]) recorde
 askSheet.appendChild(askBox); askBox.append(byId.get("askTitle"), byId.get("askText"), byId.get("askInput"), byId.get("askYes"), byId.get("askNo")); askSheet.firstElementChild = askBox;
 document.body.children = [main, header, whenBg, altSheet, askSheet];
 recorder("earlySheet", { hidden: true }); for (const id of ["esGo", "esKeep"]) recorder(id);   // the Finish early sheet and its two buttons (Finish & move on, Cancel), heard by main.js as it loads
+recorder("postSheet", { hidden: true }); for (const id of ["psX", "psOk", "psBody", "psTitle", "psTools", "psLibBtn", "psCamBtn", "psLib", "psCam"]) recorder(id);   // v337: her Note or video sheet, as the markup holds it (hidden), heard by main.js as it loads
 for (const id of ["loginForm", "loginEmail", "loginPassword", "loginMsg", "loginBtn", "vLogin"]) recorder(id);   // the sign-in form, heard by main.js as it loads (the twenty-fourth check round: another account signing in on the page)
 const SPY = { on: null, sets: new Set(), maps: new Set(), bases: new Set() };   // the store a handler writes the card's key into, watched for the length of one handler
 { const add0 = Set.prototype.add, set0 = Map.prototype.set;
@@ -227,20 +228,18 @@ const SHAPES = {
     here: [R("sq", "1", "Back squat", DONE), R("lp", "2a", "Leg press"), R("lc", "2b", "Leg curl")],
     other: [R("sq", "1", "Back squat", DONE), R("lp", "2a", "Leg press"), R("lc", "2b", "Leg curl", NOTE)],
     act: async (W) => { await addNote("lp"); await typeNote(W, "lp", "Leg press: felt easy today"); leave(); },
-    phoneOther: [R("sq", "1", "Back squat", DONE), R("lp", "2a", "Leg press"), R("lc", "2b", "Leg curl", COACH)],   // on her phone: the coach's note arrives
-    phoneAct: async (W) => { await addNote("lp"); await typeNote(W, "lp", "Felt easy today"); leave(); },
   },
 };
-async function noteCase(shape, path) {                                 // path: "restore" (the coach's Mac: the file has the other copy), "mac" or "phone" (a sync brings the other copy)
-  const sh = SHAPES[shape], sb = makeSupabase(), W = wid(), o = {}, other = path === "phone" && sh.phoneOther ? sh.phoneOther : sh.other;
+async function noteCase(shape, path) {                                 // path: "restore" (the coach's Mac: the file has the other copy) or "mac" (a sync brings the other copy); since v337 her phone has no card note box (her sheet: out.phoneSheet)
+  const sh = SHAPES[shape], sb = makeSupabase(), W = wid(), o = {}, other = sh.other;
   try {
     sb.seed("ft_clients", C, MIA); seed(sb, W, path === "restore" ? other : sh.here);
-    if (path === "phone") phoneOn(sb); else coachOn(sb);
+    coachOn(sb);
     await sync();
     let backup = null;
     if (path === "restore") { backup = clone(fns.backupData()); serverRows(sb, W, sh.here); await sync(); }   // the change since the backup (made on the iPad), synced here
     await openW(W); o.before = look(W);
-    await (path === "phone" && sh.phoneAct ? sh.phoneAct : sh.act)(W);
+    await sh.act(W);
     o.typed = { page: look(W), state: state(W) };
     if (path === "restore") { fns.applyRestore(fns.planRestore(backup)); fns.render(); await settle(); }   // Restore, tapped: the file's copy, and the page drawn again
     else { serverRows(sb, W, other); await sync(); }                    // the other copy reaches this page by a sync
@@ -251,7 +250,24 @@ async function noteCase(shape, path) {                                 // path: 
   return o;
 }
 out.notes = {};
-for (const [shape, paths] of [["triset", ["restore", "mac", "phone"]], ["merge", ["restore", "mac"]], ["swap", ["restore", "mac"]], ["arrive", ["mac", "phone"]]]) for (const p of paths) out.notes[shape + " " + p] = await noteCase(shape, p);   // (a note never arrives by a restore: it keeps each exercise's note as it is here)
+for (const [shape, paths] of [["triset", ["restore", "mac"]], ["merge", ["restore", "mac"]], ["swap", ["restore", "mac"]], ["arrive", ["mac"]]]) for (const p of paths) out.notes[shape + " " + p] = await noteCase(shape, p);   // (a note never arrives by a restore: it keeps each exercise's note as it is here)
+
+// ---------- v337 (form videos): on her phone the card's link opens her sheet, "Note to your coach"; the card's note box is the coach's alone ----------
+// (the phone runs of the cases above and below, her own card note box, ended with it: her notes are posts now, tests/videos.test.js)
+out.phoneSheet = {};
+for (const [name, lc] of [["no note", {}], ["her note", NOTE], ["coach note", COACH]]) out.phoneSheet[name] = await (async () => {
+  const o = {};
+  try {
+    const sb = makeSupabase(), W = wid(); sb.seed("ft_clients", C, MIA); seed(sb, W, [R("sq", "1", "Back squat", DONE), R("lp", "2a", "Leg press"), R("lc", "2b", "Leg curl", lc)]); phoneOn(sb); await sync(); await openW(W);
+    const sheet = byId.get("postSheet"), box = () => blocks().filter((b) => { const nb = part(b, ".exnote"); return nb && !nb.hidden; }).length;
+    o.before = { sheet: !sheet.hidden, boxes: box(), state: state(W) };
+    await tap(part(blockOf("lp"), ".add-note"));                          // the card's link, as she taps it
+    o.tapped = { sheet: !sheet.hidden, boxes: box(), state: state(W) };
+    await tap(byId.get("psX")); o.closed = { sheet: !sheet.hidden, boxes: box(), state: state(W) };
+    o.sent = sb.log.filter((x) => x.rpc === "client_row_note" || (x.rpc && x.rpc.startsWith("client_row_post"))).length;
+  } catch (e) { o.error = String((e && e.stack) || e); }
+  return o;
+})();
 
 // ---------- live: the coach's own save merges her Start this exercise or the iPad's renumbering (R23-MRG-3, R23-DRF-2) ----------
 const LEGS = [R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press"), R("lc", "3", "Leg curl")];
@@ -743,14 +759,6 @@ out.r24 = {};
       o.asked = await saveAs("lp", reply); o.mid = { card: cardWith(W, "lp"), here: here(W), notes: notesOf(W) };
       o.after = await later(sb, W, "lp");
     });
-    out.r24.ask["phone " + reply] = await run(async (o) => {             // Mia's phone: Add note and her words, a tap elsewhere; the coach's note reaches the server; her sync draws the card; Save note
-      const sb = makeSupabase(), W = wid(); sb.seed("ft_clients", C, MIA); seed(sb, W, LP()); phoneOn(sb); await sync(); await openW(W);
-      await addNote("lp"); o.typed = await typeNote(W, "lp", "Left knee hurts"); leave();
-      putNote(sb, W, "lp", HIS); await sync();
-      o.drawn = { card: cardWith(W, "lp"), here: here(W), notes: notesOf(W) };
-      o.asked = await saveAs("lp", reply); o.mid = { card: cardWith(W, "lp"), here: here(W), notes: notesOf(W) };
-      o.after = await later(sb, W, "lp"); o.sent = sentNotes(sb);
-    });
   }
   out.r24.ask["edit finger"] = await run(async (o) => {                  // her note on Leg press: a weight typed into it, See note, Edit, his words added, his finger in the box; she changes her note; his weight's save merges it under his finger; Save note, Cancel
     const { sb, W } = await live(LPN());
@@ -768,15 +776,6 @@ out.r24 = {};
     o.drawn = { card: cardWith(W, "lp"), here: here(W) };
     o.asked = await saveAs("lp", "replace"); o.after = await later(sb, W, "lp");
     fns.setPreview(false);
-  });
-  out.r24.ask["phone edit"] = await run(async (o) => {                   // Mia's phone: her own note on Leg press unfolded, Edit, her words added, a tap elsewhere; the coach changes the note on his Mac; her sync draws the card; Save note, Cancel
-    const MINE = { clientNote: "Left knee hurts", clientNoteBy: "client", clientNoteAt: "2026-11-24T14:00:00.000Z" };
-    const sb = makeSupabase(), W = wid(); sb.seed("ft_clients", C, MIA); seed(sb, W, [R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press", MINE), R("lc", "3", "Leg curl")]); phoneOn(sb); await sync(); await openW(W);
-    await seeNote(W, "lp"); await editNote("lp"); o.typed = await typeNote(W, "lp", " on the way down"); leave();
-    putNote(sb, W, "lp", HIS); await sync();
-    o.drawn = { card: cardWith(W, "lp"), here: here(W) };
-    o.asked = await saveAs("lp", "cancel"); o.mid = { card: cardWith(W, "lp"), here: here(W) };
-    o.after = await later(sb, W, "lp"); o.sent = sentNotes(sb);
   });
   out.r24.quiet = {};
   out.r24.quiet["nothing add"] = await run(async (o) => {                // Add note and his words, a tap elsewhere, a sync that brings nothing new; Save note
@@ -896,15 +895,6 @@ out.r24 = {};
     o.landed = { card: cardWith(W, "lp"), here: here(W), server: server(sb, W), finger: inBox() };
     o.asked = await saveSays("lp", ["no"]); o.mid = { card: cardWith(W, "lp"), here: here(W), server: server(sb, W) };
     o.after = await later(sb, W, "lp");
-  });
-  out.r25.deleted.phone = await run(async (o) => {   // Mia's phone: her own note on Leg press unfolded, Edit, her words added, a tap elsewhere; the coach deletes it on his Mac; her sync draws the card; Save note, Cancel
-    const MINE = { clientNote: "Left knee hurts", clientNoteBy: "client", clientNoteAt: "2026-11-24T14:00:00.000Z" };
-    const sb = makeSupabase(), W = wid(); sb.seed("ft_clients", C, MIA); seed(sb, W, [R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press", MINE), R("lc", "3", "Leg curl")]); phoneOn(sb); await sync(); await openW(W);
-    await seeNote(W, "lp"); await editNote("lp"); o.typed = await typeNote(W, "lp", " on the way down"); leave();
-    dropNote(sb, W, "lp"); await sync();
-    o.drawn = { card: cardWith(W, "lp"), here: here(W) };
-    o.asked = await saveSays("lp", ["no"]);
-    o.after = await later(sb, W, "lp"); o.sent = sentNotes(sb);
   });
   for (const reply of ["cancel", "save"]) out.r25.deleted["superset " + reply] = await run(async (o) => {   // her note on Leg curl, the second of the superset 2a Leg press, 2b Leg curl (the card's note): a weight typed into Leg curl, See note, Edit, his words added, his finger in the box; she deletes her note; his weight's save merges that under his finger (the card still shows her note, and the card's note state goes, as Leg curl no longer takes the card's note); Save note, answered; a tap elsewhere and a sync
     const { sb, W } = await live(SS);
@@ -1126,7 +1116,7 @@ out.r24 = {};
 
     // ---------- R26-CRD-1: the person's own Delete above the box, on a superset's second exercise ----------
     out.r27.f1 = {};
-    for (const view of ["coach", "client view", "phone"]) for (const then of ["save", "discard", "type-save"]) out.r27.f1[view + " " + then] = await run(async (o) => {   // See note, Edit, words added, a tap elsewhere; Delete on the note above the box, answered; then Save note (Save), Discard (Discard), or words typed on, the cards drawn again and Save note; then the cards drawn again
+    for (const view of ["coach", "client view"]) for (const then of ["save", "discard", "type-save"]) out.r27.f1[view + " " + then] = await run(async (o) => {   // See note, Edit, words added, a tap elsewhere; Delete on the note above the box, answered; then Save note (Save), Discard (Discard), or words typed on, the cards drawn again and Save note; then the cards drawn again
       const { sb, W } = await start(view, view === "phone" ? MINE2B() : SS);
       await seeNote(W, "lc"); await editNote("lc"); o.typed = await typeNote(W, "lc", ", sore after set 3"); leave();
       o.del = await delSays("lc", "yes"); o.afterDel = { card: cardWith(W, "lc"), here: here(W) };

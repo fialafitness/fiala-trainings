@@ -229,21 +229,21 @@ let probed = null;
 const probe = () => { if (!probed) { try { probed = { r: JSON.parse(execFileSync(process.execPath, [probeAt], { encoding: "utf8", timeout: 120000 }).trim().split("\n").pop()) }; } catch (e) { probed = { e }; } } if (probed.e) throw probed.e; return probed.r; };
 const sane = (r) => { assert.deepStrictEqual([r.found, r.rejected, r.thrown], [{ drafts: true }, [], []], "the probe could not find the Map the typing writes a card note into, or a step of it threw: " + JSON.stringify([r.found, r.rejected, r.thrown])); };
 const HIS_WORDS = "Coach only: she skips sets when tired, push harder", HER_WORDS = "I felt dizzy since my new heart medication";   // a card note half typed by each (as the probe types them)
-const noteSetup = (o, first, words) => assert.deepStrictEqual([o.launched, o.opened, o.typed, o.waiting, o.ended], [true, { as: first, view: "Legs", drawn: "Legs", login: false }, { boxes: ["Back squat: " + words], drafts: ["1: " + words] }, true, { as: "signed out", view: "Legs", drawn: "Legs", login: true }], "(the setup: Jane's Legs open, a note half typed in Back squat's box, another change waiting, the sign-in page up over the workout): " + JSON.stringify(o));
+const noteSetup = (o, first, words) => assert.deepStrictEqual([o.launched, o.opened, o.typed, o.waiting, o.ended], [true, { as: first, view: "Legs", drawn: "Legs", login: false }, (first === "Jane" ? { boxes: [], drafts: [], sheet: ["sq: " + words] } : { boxes: ["Back squat: " + words], drafts: ["1: " + words], sheet: [] }), true, { as: "signed out", view: "Legs", drawn: "Legs", login: true }], "(the setup: Jane's Legs open, a note half typed in Back squat's box, another change waiting, the sign-in page up over the workout): " + JSON.stringify(o));
 
 test("the coach half types a card note on Jane's Legs on the gym iPad (\"" + HIS_WORDS + "\"), his change of her phone number waits, and his session ends elsewhere; Jane signs in on that page and lands on her Legs: no note box holds his words, the page keeps none of them, and nothing of his reaches the server as her note (the twenty-fourth check round: his words were in her own box, and her Save note stored them as hers)", () => {
   const r = probe(); sane(r); const o = r.notes["coach first"];
   assert.ok(o && !o.error, "the case did not run: " + (o && o.error));
   noteSetup(o, "the coach", HIS_WORDS);
-  assert.deepStrictEqual(o.landed, { as: "Jane", view: "Legs", drawn: "Legs", login: false, boxes: [], drafts: [] }, "Jane's page shows or keeps the coach's half-typed note: " + JSON.stringify(o.landed));
+  assert.deepStrictEqual(o.landed, { as: "Jane", view: "Legs", drawn: "Legs", login: false, boxes: [], drafts: [], sheet: [], sheetUp: false }, "Jane's page shows or keeps the coach's half-typed note: " + JSON.stringify(o.landed));
   assert.strictEqual(o.server, null, "the coach's half-typed words reached the server as Jane's note: " + o.server);
 });
 
-test("Jane half types a card note on her Legs on the gym iPad (\"" + HER_WORDS + "\"), her switch to kg waits for the signal, and her session ends elsewhere; the coach signs in on that page and lands on her Legs: no note box holds her words, the page keeps none of them, and nothing of hers reaches the server as his Coach note (the twenty-fourth check round: her words were in his box, and his Save note stored them as a Coach note)", () => {
+test("Jane half types a note to her coach on her Legs on the gym iPad (\"" + HER_WORDS + "\"; since v337 in her Note or video sheet, kept when it closes, before in the card's note box), her switch to kg waits for the signal, and her session ends elsewhere; the coach signs in on that page and lands on her Legs: no note box or sheet holds her words, the page keeps none of them, and nothing of hers reaches the server as his Coach note (the twenty-fourth check round: her words were in his box, and his Save note stored them as a Coach note)", () => {
   const r = probe(); sane(r); const o = r.notes["Jane first"];
   assert.ok(o && !o.error, "the case did not run: " + (o && o.error));
   noteSetup(o, "Jane", HER_WORDS);
-  assert.deepStrictEqual(o.landed, { as: "the coach", view: "Legs", drawn: "Legs", login: false, boxes: [], drafts: [] }, "the coach's page shows or keeps Jane's half-typed note: " + JSON.stringify(o.landed));
+  assert.deepStrictEqual(o.landed, { as: "the coach", view: "Legs", drawn: "Legs", login: false, boxes: [], drafts: [], sheet: [], sheetUp: false }, "the coach's page shows or keeps Jane's half-typed note: " + JSON.stringify(o.landed));
   assert.strictEqual(o.server, null, "Jane's half-typed words reached the server as the coach's note: " + o.server);
 });
 
@@ -251,7 +251,7 @@ test("the coach half types a card note on Jane's Legs, his change waits, his ses
   const r = probe(); sane(r); const o = r.notes["coach again"];
   assert.ok(o && !o.error, "the case did not run: " + (o && o.error));
   noteSetup(o, "the coach", HIS_WORDS);
-  assert.deepStrictEqual(o.landed, { as: "the coach", view: "Legs", drawn: "Legs", login: false, boxes: ["Back squat: " + HIS_WORDS], drafts: ["1: " + HIS_WORDS] }, "the coach's own half-typed note was lost when he signed in again: " + JSON.stringify(o.landed));
+  assert.deepStrictEqual(o.landed, { as: "the coach", view: "Legs", drawn: "Legs", login: false, boxes: ["Back squat: " + HIS_WORDS], drafts: ["1: " + HIS_WORDS], sheet: [], sheetUp: false }, "the coach's own half-typed note was lost when he signed in again: " + JSON.stringify(o.landed));
   assert.strictEqual(o.server, HIS_WORDS + " (coach)", "his Save note did not save his own words as his Coach note: " + o.server);
 });
 
@@ -412,9 +412,9 @@ test("the sign-in library could not load (no signal as the app opened after an u
   assert.deepStrictEqual(o.signedOut, { signedIn: false, login: true, held: 0 }, "after Jane's Sign out her page still keeps her cards' state (the set she picked): " + JSON.stringify(o.signedOut));
 });
 
-test("on her Push Jane picks set 2 of her Bench press and opens her note on it, goes back to her page and taps Sign out in Settings: her page keeps none of her cards' state; the coach signing in on that iPad finds her Push as any new page shows it, set 1 the current one and her note folded (the twenty-sixth check round, R26-PRV-2: a client's Sign out kept her cards' state and anything half typed on them in the page; only the account switch emptied them)", () => {
+test("on her Push Jane picks set 2 of her Bench press and opens her note on it (since v337 her Note or video sheet, closed again; before, the note unfolded on the card), goes back to her page and taps Sign out in Settings: her page keeps none of her cards' state; the coach signing in on that iPad finds her Push as any new page shows it, set 1 the current one and her note folded (the twenty-sixth check round, R26-PRV-2: a client's Sign out kept her cards' state and anything half typed on them in the page; only the account switch emptied them)", () => {
   const o = ofR26("clientCards");
-  assert.deepStrictEqual([o.launched, o.signedIn, o.before, o.picked, o.settings], [true, true, { note: { button: "See note", open: false }, sets: ["Set 1 of 3", "2", "3"] }, { note: { button: "Hide note", open: true }, sets: ["1", "Set 2 of 3", "3"], held: 1 }, true], "(the setup: her Push drawn, set 2 picked and her note opened, then Settings): " + JSON.stringify(o));
+  assert.deepStrictEqual([o.launched, o.signedIn, o.before, o.picked, o.settings], [true, true, { note: { button: "See note", open: false }, sets: ["Set 1 of 3", "2", "3"] }, { note: { button: "See note", open: false }, sets: ["1", "Set 2 of 3", "3"], held: 1, sheet: true }, true], "(the setup: her Push drawn, set 2 picked and her sheet opened on it and closed, then Settings): " + JSON.stringify(o));
   assert.deepStrictEqual(o.signedOut, { ...EMPTY_FORM, held: 0 }, "after Jane's Sign out her page still keeps her cards' state (the set she picked), or the sign-in page holds her sign-in: " + JSON.stringify(o.signedOut));
   assert.deepStrictEqual([o.coachIn, o.coach], [true, { as: COACH, client: false, note: { button: "See note", open: false }, sets: ["Set 1 of 3", "2", "3"] }], "the coach's page shows Jane's Push with her picked set or her note left open: " + JSON.stringify(o.coach));
 });

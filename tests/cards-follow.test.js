@@ -26,7 +26,7 @@
 // page takes none of the last account's card state.
 // Then the owner's pick "Ask first" (25 Nov 2026): Save note asks "Replace the note written meanwhile?" before it replaces a note the other side
 // wrote on that exercise since the box was opened (her note by his own save's merge under his finger, by a sync, her change to the note he is
-// editing, his Client view, the coach's note on her phone); Cancel keeps that note, unfolded, and the box; Replace saves; no question when
+// editing, his Client view; the coach's note on her phone until v337, when her card note box gave way to Note or video); Cancel keeps that note, unfolded, and the box; Replace saves; no question when
 // nothing changed meanwhile or the texts agree; a regrouped superset keeps the note its box was opened on with the note's exercise.
 // The twenty-fifth check round (the probe's out.r25): Save note asks "Save a note deleted meanwhile?" before it brings back a note the other side
 // deleted while the box was open; a note that comes on the superset's other exercise under the coach's finger is the card's note, and Save note
@@ -265,19 +265,18 @@ const cardOf = (page, names) => page.find((c) => c.names === names) || {};   // 
 const boxes = (page) => page.filter((c) => c.composer != null).map((c) => c.names + ": " + c.composer);   // every note box open on the page, with its words
 const drawn = (page) => page.map((c) => c.names + (c.set ? " " + c.set : ""));   // the cards in their order, each with the set it is on
 
-test("a half-written edit of Mia's note on a tri-set (2a Leg press, 2b Leg curl holding her note, 2c Calf raise), her note unfolded, stays with Leg curl when the other copy takes Leg press out on its own as 3, by a restore and by a sync on the coach's Mac and by a sync on Mia's phone: Leg curl's card keeps her note unfolded and the box with the words, Leg press's card has neither, and Save note writes the note on Leg curl (the twenty-third check round: the box went to Leg press's card, which had no note, and Save note wrote it there)", () => {
+test("a half-written edit of Mia's note on a tri-set (2a Leg press, 2b Leg curl holding her note, 2c Calf raise), her note unfolded, stays with Leg curl when the other copy takes Leg press out on its own as 3, by a restore and by a sync on the coach's Mac: Leg curl's card keeps her note unfolded and the box with the words, Leg press's card has neither, and Save note writes the note on Leg curl (the twenty-third check round: the box went to Leg press's card, which had no note, and Save note wrote it there)", () => {
   const r = probe(); found(r);
   const typed = "Knee ok today, sore after set 3";
-  for (const p of ["restore", "mac", "phone"]) {
+  for (const p of ["restore", "mac"]) {                                 // (and her phone until v337: her card note box ended with "Note or video")
     const o = r.notes["triset " + p], at = "(" + p + ") ";
     assert.ok(o && !o.error, at + "the case did not run: " + (o && o.error));
     assert.deepStrictEqual(o.typed.state, { open: [], sel: {}, notesOpen: ["2"], drafts: { 2: typed } }, at + "(setup) her note unfolded on the tri-set's card, and words added to it in its box: " + JSON.stringify(o.typed));
     const lc = cardOf(o.after.page, "Leg curl+Calf raise"), lp = cardOf(o.after.page, "Leg press");
     assert.deepStrictEqual([lc.key, lc.note, lc.composer, lp.key, lp.note, lp.composer], ["2", "Knee ok today", typed, "3", null, null], at + "after the new numbers Leg curl's card lost her note unfolded or the box with the words, or Leg press's card took them: " + JSON.stringify(o.after.page));
     assert.deepStrictEqual(o.after.state, { open: [], sel: {}, notesOpen: ["2"], drafts: { 2: typed } }, at + "the page keeps the note's state under another card than Leg curl's: " + JSON.stringify(o.after.state));
-    const want = ["1 Back squat", "2a Leg curl [" + (p === "phone" ? "client" : "coach") + ": " + typed + "]", "2b Calf raise", "3 Leg press"];
+    const want = ["1 Back squat", "2a Leg curl [coach: " + typed + "]", "2b Calf raise", "3 Leg press"];
     assert.deepStrictEqual([(o.saved || {}).here, (o.saved || {}).server], [want, want], at + "Save note did not write the note on Leg curl, here and on the server, or wrote it on Leg press: " + JSON.stringify(o.saved));
-    if (p === "phone") assert.deepStrictEqual(o.saved.sent, ["lc: " + typed], "her phone sent the note for another exercise than Leg curl: " + JSON.stringify(o.saved.sent));
   }
 });
 
@@ -304,9 +303,9 @@ test("an exercise moved between supersets (2a Bench press, 2b Row, 3a Fly, 3b Cu
   }
 });
 
-test("a note arriving by a sync on the superset's other exercise (Mia's on Leg curl, at the coach's Mac; the coach's, on Mia's phone) makes the superset's note that one: the new note half written for Leg press, its first, goes, and the note that came stays as it was (the twenty-third check round: the box stayed, and Save note wrote its words over the note that came)", () => {
+test("a note arriving by a sync on the superset's other exercise (Mia's on Leg curl, at the coach's Mac) makes the superset's note that one: the new note half written for Leg press, its first, goes, and the note that came stays as it was (the twenty-third check round: the box stayed, and Save note wrote its words over the note that came)", () => {
   const r = probe(); found(r);
-  for (const [p, by, note, typed] of [["mac", "client", "Knee ok today", "Leg press: felt easy today"], ["phone", "coach", "Keep the knee soft", "Felt easy today"]]) {
+  for (const [p, by, note, typed] of [["mac", "client", "Knee ok today", "Leg press: felt easy today"]]) {
     const o = r.notes["arrive " + p], at = "(" + p + ") ";
     assert.ok(o && !o.error, at + "the case did not run: " + (o && o.error));
     assert.deepStrictEqual(o.typed.state.drafts, { 2: typed }, at + "(setup) a new note half written on the superset: " + JSON.stringify(o.typed));
@@ -653,21 +652,16 @@ test("in the coach's Client view too, Save note asks before it replaces Mia's no
   assert.deepStrictEqual([o.after.here, o.after.server, o.after.notes], [withNote("coach", HIS_W), withNote("coach", HIS_W), kept], "Replace in his Client view did not write his note on Leg press, here and on the server: " + JSON.stringify(o.after));
 });
 
-test("on Mia's phone, Save note asks before it replaces the coach's note that her sync drew while her box was open (Add note and her words; or Edit on her own note \"Left knee hurts\" and her words added, the coach changing the note meanwhile): the question shows \"Coach note\" and his words; Cancel keeps his note, here and on the server, unfolded, with her box and her words, and sends nothing; Replace sends her words as her note (the twenty-fourth check round, the owner's pick \"Ask first\": her Save replaced his note with no question)", () => {
-  const a = r24().ask;
-  for (const reply of ["cancel", "replace"]) {
-    const o = a["phone " + reply], at = reply === "cancel" ? "(Cancel) " : "(Replace) ";
+test("on Mia's phone (v337, form videos) the card's link opens her sheet, Note to your coach, whatever note the card holds (none, her own, the coach's), and never the card's note box: nothing unfolds or opens on the card, the page keeps no note state, and nothing is sent; her own card note box (and the phone runs of round 23 to 27's card note cases) ended with it", () => {
+  const ph = probe().phoneSheet;
+  for (const name of ["no note", "her note", "coach note"]) {
+    const o = ph[name], at = "(" + name + ") ";
     ran(o, at);
-    assert.deepStrictEqual([o.typed, says(o.drawn.card), o.drawn.here], ["Left knee hurts", ["See note", null, "Left knee hurts"], withNote("coach", HIS_NOTE)], at + "(setup) her words typed, and her sync drew the coach's note beside her box: " + JSON.stringify([o.typed, o.drawn]));
-    assert.deepStrictEqual(o.asked, question("Coach note", HIS_NOTE), at + "Save note on her phone did not ask before it replaced the coach's note, or the question does not show his words: " + JSON.stringify(o.asked));
-    if (reply === "cancel") assert.deepStrictEqual([says(o.after.card), o.after.here, o.after.server, o.sent], [["Hide note", HIS_NOTE, "Left knee hurts"], withNote("coach", HIS_NOTE), withNote("coach", HIS_NOTE), []], at + "Cancel did not keep the coach's note, here and on the server, unfolded, with her box and her words, or her phone sent her note: " + JSON.stringify([o.after, o.sent]));
-    else assert.deepStrictEqual([says(o.mid.card), o.sent, o.after.here, o.after.server], [["See note", null, null], ["lp: Left knee hurts"], withNote("client", "Left knee hurts"), withNote("client", "Left knee hurts")], at + "Replace did not send her words as her note on Leg press: " + JSON.stringify([o.mid, o.sent, o.after]));
+    const calm = { open: [], sel: {}, notesOpen: [], drafts: {} };
+    assert.deepStrictEqual(o.before, { sheet: false, boxes: 0, state: calm }, at + "(setup) her Legs drawn, no sheet, no box: " + JSON.stringify(o.before));
+    assert.deepStrictEqual(o.tapped, { sheet: true, boxes: 0, state: calm }, at + "the card's link did not open her sheet, or opened the card's note box or unfolded a note: " + JSON.stringify(o.tapped));
+    assert.deepStrictEqual([o.closed, o.sent], [{ sheet: false, boxes: 0, state: calm }, 0], at + "the sheet's close did not close it, or something was sent: " + JSON.stringify([o.closed, o.sent]));
   }
-  const e = a["phone edit"], at = "(Edit on her own note) ";
-  ran(e, at);
-  assert.deepStrictEqual([e.typed, says(e.drawn.card), e.drawn.here], [HERS_W, ["Hide note", HIS_NOTE, HERS_W], withNote("coach", HIS_NOTE)], at + "(setup) her words added to her own note, and her sync drew the coach's change beside her box: " + JSON.stringify([e.typed, e.drawn]));
-  assert.deepStrictEqual(e.asked, question("Coach note", HIS_NOTE), at + "Save note on her phone did not ask before it replaced the coach's change to the note she was editing: " + JSON.stringify(e.asked));
-  assert.deepStrictEqual([says(e.after.card), e.after.server, e.sent], [["Hide note", HIS_NOTE, HERS_W], withNote("coach", HIS_NOTE), []], at + "Cancel did not keep the coach's note unfolded, with her box and her words, or her phone sent her note: " + JSON.stringify([e.after, e.sent]));
 });
 
 test("Save note asks nothing when the note did not change since the box was opened, or now holds the very words in the box: Add note and a sync that brought nothing new; Edit on Mia's note and a sync that brought her set on Leg curl; her note with the very words he typed (Add note), or changed to the very words of his edit; her note changed and then changed back; each Save writes his words and leaves nothing of the box kept (while the same Add note with her note arriving meanwhile asks)", () => {
@@ -722,7 +716,7 @@ test("another account signing in on this page takes none of the last account's c
   assert.deepStrictEqual([o.out.signedIn, o.out.kept, o.out.state], [false, true, his], "(setup) his session ended elsewhere, and the page kept his work and his card state: " + JSON.stringify(o.out));
   assert.deepStrictEqual([o.in.signedIn, o.in.clientMode, o.in.view, o.look], [true, true, "training", "client"], "(setup) Mia signed in on that page and is on Legs, in her own look: " + JSON.stringify([o.in, o.look]));
   assert.deepStrictEqual(o.in.state, { open: [], sel: {}, notesOpen: [], drafts: {} }, "Mia's page keeps the coach's card state (a card he opened, a note he unfolded, a set he picked, his half-written card note): " + JSON.stringify(o.in.state));
-  assert.deepStrictEqual(o.page.map((c) => [c.names, c.set, c.open, c.button, c.composer]), [["Back squat", "Set 3 of 3", false, "See note", null], ["Leg press", "Set 1 of 3", false, "Add note", null], ["Leg curl", "Set 1 of 3", false, "Add note", null]], "Mia's Legs shows something of the coach's: Back squat opened, her note unfolded, Leg curl on his Set 2, or his words in Leg press's box: " + JSON.stringify(o.page));
+  assert.deepStrictEqual(o.page.map((c) => [c.names, c.set, c.open, c.button, c.composer]), [["Back squat", "Set 3 of 3", false, "See note", null], ["Leg press", "Set 1 of 3", false, "Note or video", null], ["Leg curl", "Set 1 of 3", false, "Note or video", null]]   /* (v337: on her phone a card with no note says Note or video) */, "Mia's Legs shows something of the coach's: Back squat opened, her note unfolded, Leg curl on his Set 2, or his words in Leg press's box: " + JSON.stringify(o.page));
   assert.deepStrictEqual([o.saved.card, o.saved.sent], [null, []], "the coach's half-written card note waited in a box on Mia's page, and her Save note sent it as her note: " + JSON.stringify(o.saved));
 });
 
@@ -767,15 +761,12 @@ test("Save note on an edit of Mia's note that she deleted meanwhile asks \"Save 
   }
 });
 
-test("Save note asks \"Save a note deleted meanwhile?\" too when her Delete came in with the coach's own save under his finger (a weight typed into Leg press, then See note, Edit and his words, the card still showing her note): Cancel draws the card without the note at once, his box and words kept, and the note stays deleted; on Mia's phone, when the coach deleted her note, her Save note asks the same and her Cancel sends nothing; his own Delete on the note above his box is no \"meanwhile\": Save note then asks nothing and writes his words (the twenty-fifth check round, R25-CRD-1)", () => {
-  const d = r25().deleted, f = d.finger, p = d.phone, w = d.own, hers = "Left knee hurts on the way down";
+test("Save note asks \"Save a note deleted meanwhile?\" too when her Delete came in with the coach's own save under his finger (a weight typed into Leg press, then See note, Edit and his words, the card still showing her note): Cancel draws the card without the note at once, his box and words kept, and the note stays deleted; his own Delete on the note above his box is no \"meanwhile\": Save note then asks nothing and writes his words (the twenty-fifth check round, R25-CRD-1)", () => {
+  const d = r25().deleted, f = d.finger, w = d.own;   // (her phone's run, the coach's Delete reaching her box, ended in v337 with her card note box)
   ran(f, "(under his finger) ");
   assert.deepStrictEqual([f.w, f.typed, f.landed.finger, says(f.landed.card), f.landed.here, f.landed.server], ["100", edited, true, ["Hide note", "Knee ok today", edited], none, none], "(under his finger) (setup) his weight and his words typed, and her Delete merged in by his save, the card still showing her note: " + JSON.stringify([f.w, f.typed, f.landed]));
   assert.deepStrictEqual(f.asked, [DELETED_Q], "(under his finger) Save note did not ask before it brought back the note she deleted: " + JSON.stringify(f.asked));
   assert.deepStrictEqual([says(f.mid.card), f.mid.here, f.mid.server, says(f.after.card), f.after.server], [["Add note", null, edited], none, none, ["Add note", null, edited], none], "(under his finger) after Cancel the card still shows the note she deleted, or his box went, or the note came back: " + JSON.stringify([f.mid, f.after]));
-  ran(p, "(her phone) ");
-  assert.deepStrictEqual([p.typed, says(p.drawn.card), p.drawn.here], [hers, ["Add note", null, hers], none], "(her phone) (setup) her words added to her own note, and the coach's Delete drawn by her sync, her box still open: " + JSON.stringify([p.typed, p.drawn]));
-  assert.deepStrictEqual([p.asked, p.sent, says(p.after.card), p.after.server], [[DELETED_Q], [], ["Add note", null, hers], none], "(her phone) Save note did not ask before it brought back the note the coach deleted, or her Cancel sent it, or her box went: " + JSON.stringify([p.asked, p.sent, p.after]));
   ran(w, "(his own Delete) ");
   assert.deepStrictEqual([w.typed, w.del && w.del.title, says(w.mid.card), w.mid.here], [edited, "Delete this note?", ["Add note", null, edited], none], "(his own Delete) (setup) his words added, then his Delete on her note answered, his box still open: " + JSON.stringify([w.typed, w.del, w.mid]));
   assert.deepStrictEqual([w.asked, w.after.here, w.after.server], [[], withNote("coach", edited), withNote("coach", edited)], "(his own Delete) Save note asked about the note he deleted himself, or did not write his words as his note: " + JSON.stringify([w.asked, w.after]));

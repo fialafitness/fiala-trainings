@@ -1,6 +1,6 @@
 # Consumer Health Data Privacy Policy
 
-**Effective [Effective date]**
+**Effective [Effective date] · Last updated [Updated date]**
 
 This policy is for clients of Fiala Fitness who live in Washington or Nevada, or whose health data we collect while they're in either state. It explains how we handle your consumer health data, as Washington's My Health My Data Act and Nevada's consumer health data law define it.
 
@@ -16,7 +16,7 @@ This covers what you enter in the app and what you tell your coach. We use them 
 
 **2. Reasons you pick in a workout.** "Sick" or "Injury" when you skip a workout, and "Fatigue" or "Discomfort" when you skip an exercise or finish it early. Giving a reason is optional. We use them to adjust your training. Your Progress page's Attendance card lists the reasons you gave for skipping workouts (you and your coach see it). Your coach's Progress page points out an exercise you cut short for discomfort on two or more days within four weeks, and a monthly report your coach sends you can list the reasons you gave for cutting an exercise short.
 
-**3. Notes that mention your health,** such as a note on an exercise written by you or your coach ("knee sore on the last set"), and your coach's private notes about you. We use them to plan and adjust your training, and a monthly report your coach sends you can show your exercise notes.
+**3. Notes and videos that mention or show your health,** such as a note on an exercise written by you or your coach ("knee sore on the last set"), a video of your form you send your coach (deleted 7 days after you send it), and your coach's private notes about you. We use them to plan and adjust your training, and a monthly report your coach sends you can show your exercise notes.
 
 **4. What we work out from the above:** your age and whether you're under 18, from your date of birth (if your health details are deleted while you're under 18, we keep only the year you turn 18), and the discomfort note on your coach's Progress page.
 

@@ -4,7 +4,7 @@
 // her delete and her new note. A pain report could go unseen. A note read is now marked with its time ("row/<workout>/<row>@<clientNoteAt>", main.js
 // noteMark): an edited or new note on that exercise is news again, and a read keeps only the marks of notes as they are now. A mark made before
 // (the exercise alone) still counts its note as read, and becomes that note's own mark at his next read. He reads a note as main.js does: a tap on
-// it (openClientNote: markNoteSeen), or her Notes tab shown (renderClient: markNotesSeen); her phone writes on the stand-in server as her note rule
+// it (openClientNote: markNoteSeen), or Clear All in her Coaching tab (v337's Unread: clearUnread; before v337 her Notes tab shown read them all); her phone writes on the stand-in server as her note rule
 // does (client_row_note: the words, by client, the time). The read marks merged between his devices are in merge-fields.test.js. Made-up people only.
 import fs from "node:fs";
 import { test, assert, tick } from "./assert.js";
@@ -31,8 +31,8 @@ const mark = (rid, at) => noteId(rid) + "@" + at;                         // mai
 const LINES = ['const noteId = (t, r) => "row/" + t.id + "/" + r.id;', 'const noteMark = (t, r) => noteId(t, r) + "@" + String(r.clientNoteAt || "");'];
 const held = () => { for (const line of LINES) assert.ok(src.includes(line), "(the setup: main.js's noteId or noteMark no longer reads as this file copies them): " + line); };
 const READ = {                                                            // how the coach reads her notes, as main.js does it
-  "taps it in her Notes tab": () => fns.markNoteSeen(maps.clients.get(C), noteId("r1")),   // openClientNote's first step (the workout it opens cannot be drawn on this stand-in page)
-  "opens her Notes tab": () => { app.set({ view: { name: "client", id: C }, tab: "notes" }); fns.render(); app.set({ tab: "workouts" }); fns.render(); app.set({ view: { name: "clients" } }); },   // shown: what was unread counts as read (markNotesSeen); then the Workouts tab and the Clients list
+  "taps it in her Unread list": () => fns.markNoteSeen(maps.clients.get(C), noteId("r1")),   // openClientNote's first step (the workout it opens cannot be drawn on this stand-in page)
+  "taps Clear All in her Coaching tab": () => { app.set({ view: { name: "client", id: C }, tab: "notes" }); fns.render(); fns.clearUnread(maps.clients.get(C)); app.set({ tab: "workouts" }); fns.render(); app.set({ view: { name: "clients" } }); },   // v337: Clear All reads what Unread holds (clearUnread; the tab shown alone reads nothing now); then the Workouts tab and the Clients list
 };
 const shows = () => {                                                     // what the Mac shows of her notes: the count on her page's Notes tab, and the notes listed as new (her words)
   app.set({ view: { name: "client", id: C }, tab: "workouts" }); fns.render(); app.set({ view: { name: "clients" } });
@@ -46,9 +46,9 @@ const HER = {                                                             // wha
   "she taps Edit on her note and saves new words": async (sb) => { herNote(sb, "r1", "Left knee hurts on the way down", T2); await sync(); },
   "she deletes her note and writes a new one there": async (sb) => { herNote(sb, "r1", null); herNote(sb, "r1", "Left knee hurts on the way down", T2); await sync(); },
   "she deletes her note, his Mac syncs, and she writes a new one there": async (sb) => { herNote(sb, "r1", null); await sync(); herNote(sb, "r1", "Left knee hurts on the way down", T2); await sync(); },
-  "she deletes her note, he opens her Notes tab (nothing new there), and she writes a new one there": async (sb) => { herNote(sb, "r1", null); await sync(); READ["opens her Notes tab"](); await settle(); herNote(sb, "r1", "Left knee hurts on the way down", T2); await sync(); },
+  "she deletes her note, he taps Clear All in her Coaching tab (nothing new there), and she writes a new one there": async (sb) => { herNote(sb, "r1", null); await sync(); READ["taps Clear All in her Coaching tab"](); await settle(); herNote(sb, "r1", "Left knee hurts on the way down", T2); await sync(); },
 };
-for (const [her, act] of Object.entries(HER)) for (const way of Object.keys(READ)) test("a note the coach read, rewritten, is news again on his Mac (one device, no merge): Jane wrote Knee felt tight on Leg press and he " + way + "; then " + her + ": her new words are listed as new and her Notes tab counts 1, and once he reads them nothing is new and her record keeps one mark, of the note as it is now (the twenty-fifth check round, R25-MRG-5: the mark named the exercise alone, so her new words were never news, and the coach could miss a pain report)", async () => {
+for (const [her, act] of Object.entries(HER)) for (const way of Object.keys(READ)) test("a note the coach read, rewritten, is news again on his Mac (one device, no merge): Jane wrote Knee felt tight on Leg press and he " + way + "; then " + her + ": her new words are listed as new and her Coaching tab counts 1, and once he reads them nothing is new and her record keeps one mark, of the note as it is now (the twenty-fifth check round, R25-MRG-5: the mark named the exercise alone, so her new words were never news, and the coach could miss a pain report)", async () => {
   held();
   const sb = makeSupabase(); coach(sb); const log = {};
   sb.seed("ft_clients", C, JANE()); sb.seed("ft_trainings", W1, legs(), { client_id: C });
@@ -64,15 +64,15 @@ for (const [her, act] of Object.entries(HER)) for (const way of Object.keys(READ
   assert.deepStrictEqual([log.read.seen, log.again.seen], [[mark("r1", T1)], [mark("r1", T2)]], "her record does not keep one mark, of her note as it is now: " + JSON.stringify(log));
 });
 
-test("no change for a note the coach read and Jane left alone: his Mac syncs, she writes her first note on Leg curl, and only that one is new (her Notes tab counts 1); the Leg press note stays read, before and after he reads the new one (the twenty-fifth check round, R25-MRG-5: a note read stays read, by its own mark)", async () => {
+test("no change for a note the coach read and Jane left alone: his Mac syncs, she writes her first note on Leg curl, and only that one is new (her Coaching tab counts 1); the Leg press note stays read, before and after he reads the new one (the twenty-fifth check round, R25-MRG-5: a note read stays read, by its own mark)", async () => {
   held();
   const sb = makeSupabase(); coach(sb); const log = {};
   sb.seed("ft_clients", C, JANE()); sb.seed("ft_trainings", W1, legs(), { client_id: C });
   try {
-    await sync(); READ["taps it in her Notes tab"](); await settle();     // he read her note on Leg press
+    await sync(); READ["taps it in her Unread list"](); await settle();     // he read her note on Leg press
     await sync(); log.synced = shows();
     herNote(sb, "r2", "Hamstring cramp", T3); await sync(); log.after = shows();   // her first note on Leg curl
-    READ["opens her Notes tab"](); await settle(); log.again = { ...shows(), seen: seenOf(sb) };
+    READ["taps Clear All in her Coaching tab"](); await settle(); log.again = { ...shows(), seen: seenOf(sb) };
   } finally { done(); }
   assert.deepStrictEqual(log, { synced: NONE, after: { count: "1", notes: ["Hamstring cramp"] }, again: { ...NONE, seen: [mark("r1", T1), mark("r2", T3)] } }, "a note he read came back as new, or her new note on Leg curl was not news: " + JSON.stringify(log));
 });

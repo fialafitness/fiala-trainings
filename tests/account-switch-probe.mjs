@@ -110,6 +110,7 @@ for (const id of ["askTitle", "askText", "askYes", "askNo", "askInput"]) recorde
 askSheet.appendChild(askBox); askBox.append(byId.get("askTitle"), byId.get("askText"), byId.get("askInput"), byId.get("askYes"), byId.get("askNo")); askSheet.firstElementChild = askBox;
 document.body.children = [main, header, whenBg, altSheet, askSheet];
 recorder("earlySheet", { hidden: true }); for (const id of ["esGo", "esKeep"]) recorder(id);   // the Finish early sheet and its two buttons (Finish & move on, Cancel), heard by main.js as it loads
+recorder("postSheet", { hidden: true }); for (const id of ["psX", "psOk", "psBody", "psTitle", "psTools", "psLibBtn", "psCamBtn", "psLib", "psCam"]) recorder(id);   // v337: her Note or video sheet, as the markup holds it (hidden), heard by main.js as it loads
 const SPY = { on: null, sets: new Set(), maps: new Set() };            // the store a handler writes the card's key into, watched for the length of one handler
 { const add0 = Set.prototype.add, set0 = Map.prototype.set;
   Set.prototype.add = function (k) { if (SPY.on && SPY.on.kind === "set" && k === SPY.on.key) SPY.sets.add(this); return add0.call(this, k); };
@@ -196,6 +197,13 @@ const typeNote = async (W, rid, text) => {                              // typed
   if (!DRF && SPY.maps.size === 1) DRF = [...SPY.maps][0];
   await advance(20); return ta.value;
 };
+const sheetWords = () => [...fns.keptMaps().postDrafts].map(([k, v]) => k.split("/").pop() + ": " + v.text);   // v337: what her Note or video sheet keeps half typed, by exercise
+const typeSheet = async (rid, text) => {                                // v337: on her phone the card's link opens her sheet; the words typed in its box, then its close (the draft kept, as Messages keeps one)
+  await tap(part(blockOf(rid), ".add-note")); const sh = byId.get("postSheet"); if (sh.hidden !== false) return "no sheet";
+  const ta = part(byId.get("psBody"), "textarea"); if (!ta) return "no box";
+  ta.focus(); ta.value = String(ta.value || "") + text; fire(ta, "input"); await advance(20); const v = ta.value;
+  await tap(byId.get("psX")); return v;
+};
 const saveNote = async () => { const nb = blocks().map((b) => part(b, ".exnote")).find((x) => x && !x.hidden); return tap(nb && part(nb, "button", "Save note")); };   // Save note under the box that is open
 const tpl = () => { const d = app.get().templateDraft, s = (() => { try { const x = JSON.parse(localStorage.getItem("fiala.trainings.draft") || "null"); return x && x.doc ? x.doc.title : null; } catch (_) { return "unreadable"; } })(), copy = localStorage.getItem("fiala.trainings.v1") || ""; return { draft: d ? (d.dirty ? "unsaved" : "clean") : null, stored: s, bar: !draftBar.hidden, marked: document.body.classList.contains("draft"), copyTyped: copy.includes(TYPED) }; };
 const out = { notes: {}, template: {} };
@@ -207,8 +215,8 @@ for (const order of ["coach first", "Jane first", "coach again"]) out.notes[orde
   o.launched = await launch(sb, first);                                  // signed in on the gym iPad, the first sync in
   await openW(JW);                                                        // Jane's Legs
   o.opened = whereNow();
-  await addNote("sq"); o.typedInto = await typeNote(JW, "sq", first === COACH ? HIS : HERS); leave();
-  o.typed = { boxes: boxes(), drafts: drafts(JW) };
+  if (first === COACH) { await addNote("sq"); o.typedInto = await typeNote(JW, "sq", HIS); leave(); } else o.typedInto = await typeSheet("sq", HERS);   // (v337: Jane types in her Note or video sheet; her phone has no card note box)
+  o.typed = { boxes: boxes(), drafts: drafts(JW), sheet: sheetWords() };
   sb.signal(false);                                                       // the gym's Wi-Fi drops; another change of theirs waits for it
   if (first === COACH) { maps.clients.get(JC).phone = "3105550199"; fns.scheduleSave("clients", JC, 0); } else fns.setProfile(JC, "unit", "kg");
   await settle();
@@ -217,7 +225,7 @@ for (const order of ["coach first", "Jane first", "coach again"]) out.notes[orde
   o.ended = whereNow();
   sb.signal(true); app.set({ offline: false });
   o.signedIn = await signIn(next);                                        // the next person signs in on that page
-  o.landed = { ...whereNow(), boxes: boxes(), drafts: drafts(JW) };
+  o.landed = { ...whereNow(), boxes: boxes(), drafts: drafts(JW), sheet: sheetWords(), sheetUp: byId.get("postSheet").hidden === false };
   if (o.landed.boxes.length) { await saveNote(); await settle(); }        // Save note under what was found typed there
   o.server = serverNote(sb);
 });
@@ -581,8 +589,9 @@ out.r26.clientCards = await r25(async (o) => {
   o.launched = await launch(sb, null); o.signedIn = await signIn(JANE);
   await openW(JP); o.before = { note: noteOf("bp"), sets: setsOf("bp") };   // her Push
   await tap((part(blockOf("bp"), ".tr-chips") || { children: [] }).children[1]);   // set 2 picked on the card's sets
-  await tap(part(blockOf("bp"), ".add-note"));                             // See note: her note opens on the card
-  o.picked = { note: noteOf("bp"), sets: setsOf("bp"), held: cardsHeld(JP) };
+  await tap(part(blockOf("bp"), ".add-note"));                             // See note: her Note or video sheet opens (v337; her note opened on the card before)
+  o.picked = { note: noteOf("bp"), sets: setsOf("bp"), held: cardsHeld(JP), sheet: byId.get("postSheet").hidden === false };
+  await tap(byId.get("psX"));                                             // and closes
   fns.go({ name: "client", id: JC }); await advance(50);                  // Back to her page
   fire(byId.get("meDisc"), "click"); await advance(50);                   // her person disc: Settings
   o.settings = !byId.get("vSettings").hidden;

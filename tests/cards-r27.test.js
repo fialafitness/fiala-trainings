@@ -51,12 +51,12 @@ const nothing = { open: [], drafts: {}, bases: {} };                     // noth
 
 test("the coach's own Delete on Mia's note on a superset's second exercise (2b Leg curl), with his edit of it open in its box below (See note, Edit, his words, a tap elsewhere), answered Delete: Save note writes his words as his note and no box comes back at the next drawing of the cards; Discard (answered Discard) leaves nothing to come back; words typed on after the Delete stay in the box across the next drawing and Save note asks nothing (his own Delete is no \"meanwhile\"); the same in his Client view, and on Mia's phone with her own note (the twenty-sixth check round, R26-CRD-1: the box came back with the words just saved or discarded, and words typed after the Delete gave way to older ones, then \"Save a note deleted meanwhile?\")", () => {
   const f = r27().f1;
-  for (const view of ["coach", "client view", "phone"]) {
-    const mine = view === "phone" ? "Left knee hurts, sore after set 3" : edited, by = view === "phone" ? "client" : "coach";
+  for (const view of ["coach", "client view"]) {                         // (her phone ran here too until v337: her card note box ended with "Note or video", cards-follow.test.js)
+    const mine = edited, by = "coach";
     for (const then of ["save", "discard", "type-save"]) {
       const o = f[view + " " + then], at = "(" + view + ", " + then + ") ";
       ran(o, at);
-      assert.deepStrictEqual([o.typed, o.del, says(o.afterDel.card), o.afterDel.here], [mine, view === "phone" ? { ...DEL_Q, text: "" } : DEL_Q, ["Add note", null, mine], ss(null, null)], at + "(setup) the words added to the note in its box, then the Delete on the note above it asked as \"Delete this note?\" and answered, the box still open: " + JSON.stringify([o.typed, o.del, o.afterDel]));
+      assert.deepStrictEqual([o.typed, o.del, says(o.afterDel.card), o.afterDel.here], [mine, DEL_Q, ["Add note", null, mine], ss(null, null)], at + "(setup) the words added to the note in its box, then the Delete on the note above it asked as \"Delete this note?\" and answered, the box still open: " + JSON.stringify([o.typed, o.del, o.afterDel]));
       if (then === "discard") {
         assert.deepStrictEqual([o.asked.map((q) => q.title), o.afterAct, o.afterRedraw, o.notes, o.here, o.server], [["Discard what you wrote?"], [], [], nothing, ss(null, null), ss(null, null)], at + "Discard asked something else, or the discarded words came back in a box at the next drawing, or the note came back: " + JSON.stringify(o));
         continue;
@@ -65,7 +65,6 @@ test("the coach's own Delete on Mia's note on a superset's second exercise (2b L
       const saved = then === "save" ? ss(null, by + ": " + mine) : ss(by + ": " + mine + " and more", null);   // (drawn again, the card has no note: its box writes on its first exercise, as Add note does)
       assert.deepStrictEqual([o.asked, o.afterAct, o.afterRedraw, o.notes], [[], [], [], nothing], at + "Save note asked about the note deleted by the person's own Delete, or a box came back at the next drawing: " + JSON.stringify([o.asked, o.afterAct, o.afterRedraw, o.notes]));
       assert.deepStrictEqual([o.here, o.server], [saved, saved], at + "Save note did not write the words once, as the person's own note, here and on the server: " + JSON.stringify([o.here, o.server]));
-      if (view === "phone") assert.deepStrictEqual(o.sent, then === "save" ? ["lc: " + mine] : ["lc: null", "lp: " + mine + " and more"], at + "her phone did not send her Delete and her note as it shows them: " + JSON.stringify(o.sent));
     }
   }
 });

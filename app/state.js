@@ -14,7 +14,7 @@ export const initial = () => ({
   syncedOn: "",                          // the day of its latest one: the week's filing of missed workouts waits for one from today
   syncedAt: 0,                           // v316 (the check rounds): when this page's latest full sync began (its read: an answer that lands late is as old as its read): the tidying of empty workouts trusts only a copy that fresh
   syncedPerf: 0,                         // v316 (the eighteenth check round): the same moment on the page's steady clock (performance.now), which a clock set by hand never moves
-  logSetMissing: false, earlyMissing: false, moveMissing: false, missMissing: false, noteMissing: false, orderMissing: false, zoneMissing: false, zoneSetMissing: false, consentMissing: false, photoMissing: false, profileMissing: false, goalMissing: false,
+  logSetMissing: false, earlyMissing: false, moveMissing: false, missMissing: false, noteMissing: false, orderMissing: false, zoneMissing: false, zoneSetMissing: false, consentMissing: false, photoMissing: false, profileMissing: false, goalMissing: false, postMissing: false, videoMissing: false,
   catalogWait: 0,                     // tests shorten the catalogs' deadline (0 = the usual 8 s)
   saveWait: 0,                        // tests shorten a save's deadline (0 = the usual 15 s)   // server rules not installed yet (supabase/*.sql)
   syncing: null,                         // the sync in flight, if any
@@ -28,7 +28,7 @@ export const initial = () => ({
 });
 export const S = initial();
 export const ui = {};                       // the screen functions the sync layer may call ($, setStatus, render, showProblem, …), filled in by main.js
-export function resetState() { Object.assign(S, initial()); for (const m of [clients, trainings, dirty, deleting, deletedHere, delHow, heldBack, timers, chains, pendingWeightRows, pendingDoneRows, pendingEarlyRows, pendingFinish, pendingSkip, trainerState, pendingMove, pendingMiss, pendingSwap, pendingOrder, pendingNoteRows, pendingProfile, pendingChoices, heldAgree, settledAnswers, profileTouched, profileUnder, carriedFrom, withdrawnAt, typedHere, deliv, seenAt, trainerTouched, trainerNamed, trainerNoted, confirmedAt, planTouched, deletedNotes, deletedPackages, folderTouched, deletedFolders, fromFile]) m.clear(); }
+export function resetState() { Object.assign(S, initial()); for (const m of [clients, trainings, dirty, deleting, deletedHere, delHow, heldBack, timers, chains, pendingWeightRows, pendingDoneRows, pendingEarlyRows, pendingFinish, pendingSkip, trainerState, pendingMove, pendingMiss, pendingSwap, pendingOrder, pendingNoteRows, pendingPostRows, pendingProfile, pendingChoices, heldAgree, settledAnswers, profileTouched, profileUnder, carriedFrom, withdrawnAt, typedHere, deliv, seenAt, trainerTouched, trainerNamed, trainerNoted, confirmedAt, planTouched, deletedNotes, deletedPackages, folderTouched, deletedFolders, fromFile]) m.clear(); }
 
 export const clients = new Map();            // id -> { id, name, notes, createdAt, … }
 export const trainings = new Map();          // id -> { id, clientId, title, date, createdAt, rows: [...] }
@@ -56,6 +56,7 @@ export const pendingMiss = new Set();        // client mode: filed as missed (or
 export const pendingSwap = new Map();        // client mode: trainingId -> Map(rowId -> alternative tapped) to send
 export const pendingOrder = new Set();       // client mode: trainings whose exercise order the client changed ("Start this exercise") to send
 export const pendingNoteRows = new Map();   // client mode: trainingId -> Set(rowId) with a note to send
+export const pendingPostRows = new Map();   // client mode: trainingId -> Set(rowId) with a note or form video to send or delete (v337: the row's own posts marked q, its postsDel)
 export const profileTouched = new Map();    // coach: clientId -> Set(key) of the client's profile fields (v299: Health details, Health & safety, the units) this device changed and not yet saved: a save with no copy read to merge against keeps the server's for the rest
 export const pendingProfile = new Map();    // client mode: clientId -> Set(key) of the client's own profile fields to send through client_set_profile (v299: Health details, Health & safety, the units)
 export const pendingChoices = new Map();    // client mode: clientId -> Map(kind -> { answer, parent, at, by, before }) of the client's own answers (before: a withdrawal given offline ahead of this answer, sent first) to send through client_set_choice (v316: Share time zone with coach; Store health details)
