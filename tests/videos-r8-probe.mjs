@@ -124,6 +124,7 @@ test("S1b R7-1 at a Sign out when the server already holds that no-words video W
   fns.scheduleSave("trainings", W, 500);
   await fns.signOut(); await settle();
   const out = { signedIn: app.get().signedIn, empty: empty(sb, pid), server: srv(sb, "sq").map((p) => [p.id === pid, !!p.video]), files: files(sb).length };
+  sb.tables.ft_trainings.get(W).data.rows.find((x) => x.id === "sq").played = { [pid]: srv(sb, "sq").find((p) => p.id === pid).at };   // (v338: the coach played it as it was stamped: its 7 days run from then)
   await asCoach(sb); const s = srv(sb, "sq").find((p) => p.id === pid), m = s ? await mediaOf(C, s) : null;
   shift = 1 * DAY; await sweepVideos(true); const d1 = files(sb).length;
   shift = 3 * DAY + H; await sweepVideos(true); const d3 = files(sb).length; shift = 0;
@@ -188,6 +189,7 @@ test("S5 R7-2 a post stored WITH its video whose words waited 3 days after its u
   await until(() => (mine("sq").find((p) => p.id === a) || {}).q === "send", "A up"); await settle();
   backAt(a, "sq", 3 * DAY);                                              // went up 3 days ago, its words waited
   sb.rpcs.client_row_post = rule; await flushW();
+  sb.tables.ft_trainings.get(W).data.rows.find((x) => x.id === "sq").played = { [a]: srv(sb, "sq").find((p) => p.id === a).at }; await fns.syncDownNow(); await settle();   // (v338: the coach played it as it was stamped)
   const sA = srv(sb, "sq").find((p) => p.id === a), hA = mine("sq").find((p) => p.id === a);
   const st = [!!(sA && sA.video), !!(hA && hA.video && !hA.q)];
   shift = 4 * DAY + H; await sweepVideos(true); const hers4 = files(sb).length; shift = 0;   // 7 d 1 h after the upload, 4 d 1 h after its stamp

@@ -12,7 +12,8 @@
 --     the server stamps when, so it can't be dated back; sending the same post again changes nothing;
 --   * client_row_post_del: a client deletes one of her own; it can't come back (a late copy of the same post is refused).
 -- The posts ride on the exercise row (rows[].posts); the coach's app only reads them.
--- The apps remove a video's files 7 days after it was sent (the client's app and the coach's app, whichever is opened first).
+-- The apps remove a video's files 7 days after it was first played by the person it was sent to, or 30 days after it was sent if nobody
+-- played it (v338: client-video-played.sql; the client's app and the coach's app, whichever is opened first).
 -- ============================================================
 
 -- the folder: private, videos and their pictures only
@@ -20,11 +21,11 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('videos', 'videos', false, 52428800, array['video/mp4', 'video/webm', 'image/jpeg'])
 on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
--- room in a client's folder: up to 60 files (a video and its picture make two; the apps remove each after 7 days)
+-- room in a client's folder: up to 240 files (a video and its picture make two; v338: 240, as videos can stay 30 days unplayed)
 create or replace function video_room(p_name text)
 returns boolean language sql stable security definer set search_path = public as $$
   select (select count(*) from storage.objects o
-          where o.bucket_id = 'videos' and split_part(o.name, '/', 1) = split_part(p_name, '/', 1)) < 60
+          where o.bucket_id = 'videos' and split_part(o.name, '/', 1) = split_part(p_name, '/', 1)) < 240
      and not exists (select 1 from ft_clients c where c.id::text = split_part(p_name, '/', 1) and coalesce(c.data ->> 'paused', '') = 'true');   -- a paused client sends nothing new
 $$;
 revoke execute on function video_room(text) from public, anon;

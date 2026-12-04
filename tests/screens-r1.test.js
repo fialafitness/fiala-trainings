@@ -20,10 +20,10 @@ test("S2: Select keeps the app's steps in the browser's history (Back ends Selec
   assert.ok(src.includes("if (!canBack() && !pickOn() && nav.depth > 0) { const n = nav.depth; nav.depth = 0; histQuiet(n); }"));
 });
 
-test("S3: a post's page shows her video full width, and the after-7-days box the same size", () => {
+test("S3: a post's page shows her video (v339: as a picture in its conversation), and the after-7-days box the same size", () => {
   assert.ok(html.includes("\n  .vthumb.wide { width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 22px; }"));
   assert.ok(html.includes("\n  .vgone.wide { height: auto; aspect-ratio: 16 / 10; border-radius: 22px; background: var(--card); }"));
-  assert.ok(src.includes('media.appendChild(vThumb(t.clientId, p, "wide"))') && src.includes('<div class="vgone wide">'), "(the post's page asks for the wide look)");
+  assert.ok(src.includes('const v = vThumb(vf, vp, "conv " + side)') && src.includes('g.className = "vgone conv " + side'), "(v339: the post's page became its exercise's conversation, the video a picture in it, as Messages)");
 });
 
 test("S1: Select's count never runs under the trash: a spacer that gives way first, the count cut short with an ellipsis", () => {
@@ -41,7 +41,7 @@ test("S4: the green check's ink is the done ink (dark on dark mode's pale green)
 
 test("S6 and S8: VoiceOver's name for her own old note, and the place kept in her sheet after a Delete or the too-long message", () => {
   assert.ok(src.includes('coachNote ? "See your coach’s note" : ownNote ? "See your note" : "Note or video for your coach"'));
-  assert.strictEqual(src.split("psRefocus();").length - 1, 4, "both Deletes, the too-long message and the can't-use one");   // v337 check round 2 (R2S-1)
+  assert.strictEqual(src.split("psRefocus();").length - 1, 7, "both Deletes, the too-long message and the can't-use one, and his Delete in his sheet (v338 round 2, ALL-8)");   // v337 check round 2 (R2S-1)
   assert.ok(src.includes('if (ps && !sh.hidden && !sh.contains(document.activeElement)) $("psX").focus({ preventScroll: true });'));
 });
 

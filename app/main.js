@@ -8,7 +8,7 @@ import { keepCheck, herNews, queueHeld, headFrame, sameRec, onStorage, forgetDra
 import { parseTtf, pdfDoc } from "./pdf.js";
 import { initials, paintAvatar, photoFor, setPhoto, loadPhoto, squarePhoto, cropPhoto, crop, flushPhotos, resetPhotos, dropPhotoCopies, forgetPhoto, loadPhotoQueue, photoQueue, photoWork } from "./photos.js";
 import { reportRange, buildReport } from "./report.js";
-import { videoWork, flushTrash as flushVideoTrash, tooOld, oldGone, videoInit, addPost, deletePost, postSent, postRefused, progressOf, probeVideo, mediaOf, videoBlob, flushVideos, sweepVideos, purgeVideos, forgetVideos, dropLocal, dropPostFiles, expired, keptUntil, extOf, fmtSecs, MAX_SECS, MAX_POSTS, MAX_TEXT } from "./videos.js";   // v337: form videos (step A)
+import { videoWork, flushTrash as flushVideoTrash, tooOld, oldGone, videoInit, addPost, deletePost, postSent, postRefused, progressOf, probeVideo, mediaOf, videoBlob, flushVideos, sweepVideos, purgeVideos, forgetVideos, dropLocal, dropPostFiles, addCoachVideo, dropCoachVideo, coachVideosOn, ownFolder, markPlayed, playedAt, expired, keptUntil, extOf, fmtSecs, MAX_SECS, MAX_POSTS, MAX_TEXT } from "./videos.js";   // v337: form videos (step A)
 import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a time (the owner's pick A, 19 Nov 2026)
 
   // ---------- helpers ----------
@@ -237,7 +237,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     $("tabbar").hidden = true; $("addBtn").hidden = true; document.body.classList.remove("tabs", "tplus"); $("dock").classList.remove("tp");
     $("viewSeg").hidden = true; $("addExBtn").hidden = true; document.body.classList.remove("wsdock"); $("dock").classList.remove("ws");   // the workout page's bar too: Coach | Client and its +
     for (const id of ["vLogin", "vSignup", "vPassword", "vExercises", "vExercise", "vPackages", "vSettings", "vClientCard", "vHealth", "vSafety", "vHistory", "vWorkouts", "vBests", "vLift", "vPersonal", "vUnits", "vPlanAccess", "vPrivacy", "vGoals", "vCoachNotes", "vCoachVideos", "vNote", "vPost", "vKept", "vCatalog", "vData", "vNumber", "vRecovery", "vWaiting", "vCelebrate", "vClients", "vClient", "vTraining"]) $(id).hidden = true;
-    $("navDone").hidden = true; $("selBtn").hidden = true; $("selFoot").hidden = true; document.body.classList.remove("picking");   // v337 step 2: Select's bar button and foot (the Notes and Videos pages paint them again)
+    $("navDone").hidden = true; $("selBtn").hidden = true; $("selFoot").hidden = true; document.body.classList.remove("picking"); $("barThread").hidden = true; $("postCompose").hidden = true;   // v337 step 2: Select's bar button and foot (the Notes and Videos pages paint them again)
   }
   const clearSignIn = () => { for (const id of ["loginEmail", "loginPassword", "suName", "suEmail", "suPhone", "suPassword", "suPassword2"]) { const el = $(id); if (el) el.value = ""; } };   // v316 (the twenty-sixth check round, R26-PRV-1): every sign-out and the wipe empty the sign-in and Create account boxes (one tap on Sign in opened the last person's account; the policy: "Signing out removes your … sign-in and email address from that phone")
   function showLogin(msg) {
@@ -493,13 +493,13 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       const sync = () => { if (inp) bYes.disabled = !named(); }; sync();
       const vv = typeof visualViewport !== "undefined" ? visualViewport : null, lift = () => { if (!vv || !sheet) return; const kb = Math.max(0, (window.innerHeight || 0) - vv.height - vv.offsetTop); box.style.bottom = kb > 80 ? kb + "px" : ""; };   // the phone's keyboard lifts the sheet, so the parent's name and the answers stay in sight (askFirst's own lift, measured on the simulator)
       if (vv && inp) { vv.addEventListener("resize", lift); vv.addEventListener("scroll", lift); }
-      const done = (ans, e) => { if (e) askEat(e); clearTimeout(settle); paOpen = null; S.asking = !!pv; document.removeEventListener("keydown", onKey); if (vv && inp) { vv.removeEventListener("resize", lift); vv.removeEventListener("scroll", lift); } for (const el of behind) el.inert = false; bg.remove(); if (keysLast && back && back.isConnected && typeof back.focus === "function") back.focus({ preventScroll: true }); resolve(ans); };
+      const done = (ans, e) => { if (e) askEat(e); clearTimeout(settle); paOpen = null; pullCloses.delete(bg); S.asking = !!pv; document.removeEventListener("keydown", onKey); if (vv && inp) { vv.removeEventListener("resize", lift); vv.removeEventListener("scroll", lift); } for (const el of behind) el.inert = false; bg.remove(); if (keysLast && back && back.isConnected && typeof back.focus === "function") back.focus({ preventScroll: true }); resolve(ans); };
       const onKey = (e) => { if (e.key === "Escape") { e.preventDefault(); done(null); } else if (e.key === "Enter" && inp && e.target === inp) { e.preventDefault(); inp.blur(); } };   // Return or the keyboard's done key only puts the keyboard away: Agree is its own button (the check round: done recorded Agree unseen)
       bNo.addEventListener("click", (e) => { if (armed) done(false, e); });
       bYes.addEventListener("click", (e) => { if (armed && !bYes.disabled) done(w.one ? true : inp ? named() : true, e); });
       if (inp) inp.addEventListener("input", sync);
       if (bX) bX.addEventListener("click", (e) => { if (armed) done(null, e); });
-      if (sheet) { let downOn = false; bg.addEventListener("pointerdown", (e) => { downOn = e.target === bg; }); bg.addEventListener("click", (e) => { if (armed && downOn && e.target === bg) done(null, e); downOn = false; }); }   // the dim over the sheet closes it unanswered ("later": the parent may not be there), as the app's other sheets, only for a press begun on it
+      if (sheet) { let downOn = false; bg.addEventListener("pointerdown", (e) => { downOn = e.target === bg; }); bg.addEventListener("click", (e) => { if (armed && downOn && e.target === bg) done(null, e); downOn = false; }); pullCloses.set(bg, () => done(null)); }   // the dim over the sheet closes it unanswered ("later": the parent may not be there), as the app's other sheets, only for a press begun on it
       document.addEventListener("keydown", onKey); paOpen = (ans) => done(ans); S.asking = true;
       document.body.appendChild(bg);
       if (sheet) { box.tabIndex = -1; (keysLast ? bX || bNo : box).focus({ preventScroll: true, focusVisible: keysLast }); } else (w.one ? bYes : bNo).focus({ preventScroll: true, focusVisible: keysLast });   // a sheet is read first: VoiceOver starts at its title, and a phone's keyboard comes up only when the parent taps the name field
@@ -599,7 +599,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const CARD_PAGES = new Set(["personal", "units", "plan", "privacy"]);   // v335: only the coach's, only from the client's card
   const cardOpen = () => settingsOpen === "card" || CARD_PAGES.has(settingsOpen);   // the card or one of its pages is up: what the card's own rules repaint
   function showSub(page, from = fromSettings) {                      // Health details or Health & safety: the client's from the client's Settings, the coach's from the card or from the note on the client's workout; false when there is nobody to show (the record gone) or it is not this role's way in
-    if (!SUB_PAGE[page] || !healthId() || (from === "card" && S.clientMode) || (from === "settings" && !S.clientMode) || (CARD_PAGES.has(page) && from !== "card") || (page === "note" && (S.clientMode || (from && from !== "cnotes"))) || (page === "post" && (S.clientMode || (from && from !== "cnotes" && from !== "cvideos") || !postNow())) || (page === "kept" && (S.clientMode || from !== "cnotes" || !keptNow())) || ((page === "cnotes" || page === "cvideos") && (S.clientMode || from)) || (page === "goals" && !from && S.clientMode)) return false;
+    if (!SUB_PAGE[page] || !healthId() || (from === "card" && S.clientMode) || (from === "settings" && !S.clientMode) || (CARD_PAGES.has(page) && from !== "card") || (page === "note" && (S.clientMode || (from && from !== "cnotes"))) || (page === "post" && ((from && from !== "cnotes" && from !== "cvideos") || !postNow())) || (page === "kept" && (S.clientMode || from !== "cnotes" || !keptNow())) || ((page === "cnotes" || page === "cvideos") && from)) return false;
     closeWheel(false); safetySig = ""; picking = null;               // v337 step 2: a page opened anew starts with Select off
     fromSettings = from; settingsOpen = page; hideAllViews(); paintBarMsg(); $(SUB_PAGE[page]).hidden = false; $("back").hidden = false; $("backLabel").textContent = parentLabel(); $("brand").hidden = true; $("status").textContent = "";
     paintSub(page); if (page === "note") $("noteSave").hidden = false;
@@ -795,7 +795,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const done = (back = true) => {
       clearTimeout(settle); askOpen = null; sheetKeep = null; S.asking = !!pv; if (document.activeElement === f) f.blur(); bg.hidden = true; ok.disabled = false; sh.style.paddingBottom = ""; f.style.maxHeight = "";
       for (const el of behind) el.inert = false;
-      ok.removeEventListener("click", onOk); no.removeEventListener("click", onNo); bg.removeEventListener("click", onBg); bg.removeEventListener("pointerdown", onDown); document.removeEventListener("keydown", onKey); f.removeEventListener("input", onInput);
+      ok.removeEventListener("click", onOk); no.removeEventListener("click", onNo); pullCloses.delete(bg); bg.removeEventListener("click", onBg); bg.removeEventListener("pointerdown", onDown); document.removeEventListener("keydown", onKey); f.removeEventListener("input", onInput);
       if (vv) { vv.removeEventListener("resize", lift); vv.removeEventListener("scroll", lift); }
       if (back) refocus();
     };
@@ -804,7 +804,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const onNo = (e) => { askEat(e); done(); }, onBg = (e) => { if (armed && downOnBg && e.target === bg) { askEat(e); done(); } };   // a double press's second must not land on the row under the buttons
     const onKey = (e) => { if (e.key === "Escape") { e.preventDefault(); done(); } else if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); onOk(); } };
     askOpen = done; S.asking = true;
-    ok.addEventListener("click", onOk); no.addEventListener("click", onNo); bg.addEventListener("click", onBg); bg.addEventListener("pointerdown", onDown); document.addEventListener("keydown", onKey); f.addEventListener("input", onInput);
+    ok.addEventListener("click", onOk); no.addEventListener("click", onNo); bg.addEventListener("click", onBg); pullCloses.set(bg, () => { if (typed() !== String(o.value || "").trim()) return; done(); }); bg.addEventListener("pointerdown", onDown); document.addEventListener("keydown", onKey); f.addEventListener("input", onInput);
     if (vv) { vv.addEventListener("resize", lift); vv.addEventListener("scroll", lift); }
     for (const el of behind) el.inert = true;
     bg.hidden = false; f.focus({ preventScroll: true }); const n = f.value.length; try { f.setSelectionRange(n, n); } catch (_) {}   // in the tap that asked for it, so the phone gives the keyboard
@@ -1223,7 +1223,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     S.offlineEntry = null;
     if (quiet && S.clientMode !== (trainer !== true)) { quiet = false; settingsOpen = false; }   // painted as the other role: start the pages over
     if (S.pendingOwner && S.pendingOwner !== S.sessionEmail) {       // the queue belongs to whoever signed in last; another account starts clean
-      resetPhotos(); forgetVideos(); dropDrafts(); closePosts(); postCur = null;                                                 // the photos queued and kept by the last account go too
+      resetPhotos(); forgetVideos(); dropDrafts(); closePosts(); postCur = null; herForget();                                                 // the photos queued and kept by the last account go too
       { const d = S.templateDraft; if (d && d.dirty && d.snapshot && trainings.has(d.id)) trainings.set(d.id, JSON.parse(d.snapshot)); S.templateDraft = null; S.pendingGo = null; lsSet("fiala.trainings.draft", null); }   // v316 (the twenty-fourth check round): the last account's unsaved template draft (kept through its session's end) never reaches another account: its template as saved
       noteDraft.clear(); for (const st of [openBlocks, fullBlocks, peekBlocks, openExNotes]) st.clear(); setSel.clear(); cardNoteDraft.clear(); cardNoteBase.clear(); keptText.clear(); try { localStorage.removeItem(KEPT); } catch (_) {}   // and what it left half typed in a note box, and its card state (its page stays under the sign-in: the next account's Save sent its words as its own)
       dirty.clear(); deleting.clear(); deletedHere.clear(); seenAt.clear(); seenDoc.clear(); delHow.clear(); pendingProfile.clear(); pendingChoices.clear(); askedZone = askedHealth = false; askedHeld = ""; heldAgree.clear(); settledAnswers.clear(); profileUnder.clear(); carriedFrom.clear(); withdrawnAt.clear(); typedHere.clear(); deliv.clear(); clearTimeout(askTimer); profileTouched.clear(); pendingWeightRows.clear(); pendingDoneRows.clear(); pendingEarlyRows.clear(); pendingFinish.clear(); pendingSkip.clear(); pendingMove.clear(); pendingMiss.clear(); pendingSwap.clear(); pendingOrder.clear(); pendingNoteRows.clear(); pendingPostRows.clear(); trainerTouched.clear(); trainerNamed.clear(); trainerNoted.clear(); planTouched.clear(); deletedNotes.clear(); deletedPackages.clear(); folderTouched.clear(); deletedFolders.clear(); fromFile.clear(); madeHere.clear(); try { localStorage.removeItem(MADE); } catch {}
@@ -1433,7 +1433,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       clients.clear(); trainings.clear(); localBackend.wipe();   // nothing of the account stays on the device, in localStorage or in the browser's database
       if (!winLost()) try { localStorage.removeItem("fiala.trainings.role"); localStorage.removeItem("fiala.pending.v1"); localStorage.removeItem("fiala.pending.answers.v1"); localStorage.removeItem(MADE); localStorage.removeItem(KEPT); } catch {} madeHere.clear(); keptText.clear(); noteDraft.clear(); cardNoteDraft.clear(); cardNoteBase.clear(); for (const st of [openBlocks, fullBlocks, peekBlocks, openExNotes]) st.clear(); setSel.clear();
       S.offline = false; S.offlineEntry = null; S.pendingOwner = "";
-      resetPhotos(); forgetVideos(); dropDrafts(); closePosts(); postCur = null;                                                 // no one else's photos stay on this phone
+      resetPhotos(); forgetVideos(); dropDrafts(); closePosts(); postCur = null; herForget();                                                 // no one else's photos stay on this phone
       S.view = { name: "clients" }; showLogin(""); clearSignIn();
     };
     const who = S.sessionEmail;
@@ -1450,7 +1450,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     timers.clear(); chains.clear(); dirty.clear(); deleting.clear(); deletedHere.clear(); seenAt.clear(); seenDoc.clear(); delHow.clear(); pendingProfile.clear(); pendingChoices.clear(); askedZone = askedHealth = false; askedHeld = ""; heldAgree.clear(); settledAnswers.clear(); profileUnder.clear(); carriedFrom.clear(); withdrawnAt.clear(); typedHere.clear(); deliv.clear(); clearTimeout(askTimer); profileTouched.clear(); trainerTouched.clear(); trainerNamed.clear(); trainerNoted.clear(); planTouched.clear(); deletedNotes.clear(); deletedPackages.clear(); folderTouched.clear(); deletedFolders.clear(); fromFile.clear(); pendingWeightRows.clear(); pendingDoneRows.clear(); pendingEarlyRows.clear(); pendingFinish.clear(); pendingSkip.clear(); pendingMove.clear(); pendingMiss.clear(); pendingSwap.clear(); pendingOrder.clear(); pendingNoteRows.clear(); pendingPostRows.clear(); S.failed = false;
     clients.clear(); trainings.clear(); localBackend.wipe();
     if (!winLost()) try { if (!S.clientMode) localStorage.removeItem("fiala.trainings.migrated"); localStorage.removeItem("fiala.pending.v1"); localStorage.removeItem("fiala.pending.answers.v1"); localStorage.removeItem(MADE); localStorage.removeItem(KEPT); } catch {} madeHere.clear(); keptText.clear(); noteDraft.clear(); cardNoteDraft.clear(); cardNoteBase.clear(); for (const st of [openBlocks, fullBlocks, peekBlocks, openExNotes]) st.clear(); setSel.clear();
-    S.pendingOwner = ""; resetPhotos(); forgetVideos(); dropDrafts(); closePosts(); postCur = null; S.view = { name: "clients" }; S.templateDraft = null; S.pendingGo = null; lsSet("fiala.trainings.draft", null); clearSignIn();   // v316 (the twenty-fourth check round): the draft goes with the wipe (a session ended elsewhere no longer drops it: a device that keeps the work keeps it)
+    S.pendingOwner = ""; resetPhotos(); forgetVideos(); dropDrafts(); closePosts(); postCur = null; herForget(); S.view = { name: "clients" }; S.templateDraft = null; S.pendingGo = null; lsSet("fiala.trainings.draft", null); clearSignIn();   // v316 (the twenty-fourth check round): the draft goes with the wipe (a session ended elsewhere no longer drops it: a device that keeps the work keeps it)
   };
 
   $("retryBtn").addEventListener("click", async () => {
@@ -1474,7 +1474,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       if (!winLost()) try { localStorage.removeItem("fiala.trainings.migrated"); localStorage.removeItem("fiala.trainings.role"); localStorage.removeItem("fiala.pending.v1"); localStorage.removeItem("fiala.pending.answers.v1"); localStorage.removeItem(MADE); localStorage.removeItem(KEPT); } catch {} keptText.clear(); noteDraft.clear(); cardNoteDraft.clear(); cardNoteBase.clear(); for (const st of [openBlocks, fullBlocks, peekBlocks, openExNotes]) st.clear(); setSel.clear(); madeHere.clear();
       S.templateDraft = null; S.pendingGo = null; lsSet("fiala.trainings.draft", null); paintDraftBar();
       S.offline = false; S.offlineEntry = null; S.pendingOwner = "";
-      resetPhotos(); forgetVideos(); dropDrafts(); closePosts(); postCur = null;                                                 // no one else's photos stay on this phone
+      resetPhotos(); forgetVideos(); dropDrafts(); closePosts(); postCur = null; herForget();                                                 // no one else's photos stay on this phone
       S.view = { name: "clients" }; showLogin(""); clearSignIn();
     };
     const who = S.sessionEmail;
@@ -1763,7 +1763,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   let swipeOn = (() => { try { return (typeof matchMedia === "function" && matchMedia("(display-mode: standalone)").matches) || (typeof navigator !== "undefined" && navigator.standalone === true); } catch (_) { return false; } })();
   const deskOn = (() => { try { return typeof matchMedia === "function" && matchMedia("(hover: hover) and (pointer: fine)").matches; } catch (_) { return false; } })();   // a computer (mouse or trackpad): two fingers swipe the page back there too, in a browser tab as in the Dock's web app (the web app's own swipe has no page behind it, and Chrome's is off under overscroll-behavior-x: none)
   const SWIPE_EDGE = 24, SWIPE_GO = 8, NO_SWIPE = "#calView, #week, #weekView, #dpGrid, .tr-chips, .kb-chips, .grip, .sugg, input, textarea, select, [contenteditable], li.swipe-row.swiped, .hd-col, .view-seg";   // things that drag sideways or scroll themselves keep the touch (Apple's rule for its swipe from anywhere)
-  const GLASS_RES = 0.416, GLASS_DAMP = 0.75, GLASS = ["back", "meDisc", "navDone", "tMore", "tAdd", "barMsg", "selBtn", "noteSave", "viewSeg"];   // the bar's buttons, and their change on release (v317: the coach's Coach | Client too, in the bar since his pick of 25 Nov 2026)
+  const GLASS_RES = 0.416, GLASS_DAMP = 0.75, GLASS = ["back", "meDisc", "navDone", "tMore", "tAdd", "barMsg", "selBtn", "noteSave", "viewSeg", "barThread"];   // the bar's buttons, and their change on release (v317: the coach's Coach | Client too, in the bar since his pick of 25 Nov 2026)
   const easeMemo = new Map();
   const springEase = (v0, response, damping) => {                   // a spring (from rest at 0 to 1, starting at speed v0 in "whole distances per second") as a CSS easing and its length,
     const key = v0.toFixed(2) + "|" + response + "|" + damping; if (easeMemo.has(key)) return easeMemo.get(key);   // ending where it first arrives: past that it only overshoots (0.6% at rest, 1.2% at the fastest start allowed, 2.8% for the buttons) and comes back, which a page underneath shows as a bounce past its place
@@ -1835,7 +1835,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const [vk, sub] = String(key).split("|"), [name, id, prog] = vk.split("/"), home = !sub && (name === "clients" || (S.clientMode && name === "client"));
     const tplMore = !sub && name === "client" && isTemplateClient(id) && !prog && !S.clientMode && !pickFor;   // the Templates page and his folders: his "…" (keep in step with tplPageOn)
     const ord = !sub && name === "training" && exOrdering === id && !S.clientMode && roOpen(trainings.get(id));   // v314: Reorder's bar, Done alone at the right
-    return { back: !home, brand: home, meDisc: !sub && name === "client" && !isTemplateClient(id), navDone: sub === "exercise" || ord, tMore: (!sub && name === "training" && moreOn(trainings.get(id)) && !ord) || tplMore, tAdd: tplMore, barMsg: (name === "client" || name === "training") && !!msgTarget(name, id) && !ord && (!sub || MSG_PAGES.has(sub)), noteSave: sub === "note", selBtn: !S.clientMode && (sub === "cnotes" || sub === "cvideos"), viewSeg: !sub && name === "training" && !S.clientMode && !!trainings.get(id) && !isTemplateClient(trainings.get(id).clientId) && !ord, id };
+    return { back: !home, brand: home, meDisc: !sub && name === "client" && !isTemplateClient(id), navDone: sub === "exercise" || ord, tMore: (!sub && name === "training" && moreOn(trainings.get(id)) && !ord) || tplMore, tAdd: tplMore, barMsg: (name === "client" || name === "training") && !!msgTarget(name, id) && !ord && (!sub || MSG_PAGES.has(sub)), noteSave: sub === "note", barThread: sub === "post", selBtn: !S.clientMode && (sub === "cnotes" || sub === "cvideos"), viewSeg: !sub && name === "training" && !S.clientMode && !!trainings.get(id) && !isTemplateClient(trainings.get(id).clientId) && !ord, id };
   }
   function barCopy(key) {                                           // the bar as the screen Back goes to will show it, when there is no copy of that screen
     const live = document.querySelector("header .bar"); if (!live) return null;
@@ -2054,7 +2054,9 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const rsSample = (g, ts, x) => { const last = g.pts[g.pts.length - 1]; if (!last || ts - last[0] >= 8) { g.pts.push([ts, x]); while (g.pts.length > 2 && ts - g.pts[0][0] > 100) g.pts.shift(); } else last[1] = x; };
   const rsSpeed = (g, at) => { const a = g.pts[0], b = g.pts[g.pts.length - 1]; if (!a || !b || b[0] <= a[0] || (at != null && at - b[0] > 60)) return 0; return (b[1] - a[1]) / (b[0] - a[0]); };   // px per ms to the left over the last 100 ms; a finger that rested before it lifted has none
   const lpSettling = () => { const b = $("ctxLift"); return !!(b && !b.hidden && b.classList.contains("lp-back")); };   // a held item's copy settling back into its place (0.26 s): the row under it is not rebuilt meanwhile, or the copy would slide back over a row that is no longer there
-  const rowHolds = () => lpSettling() || !!(lpHoldAt && performance.now() - lpHoldAt < 10000) || !!(rsT && (rsT.held || performance.now() - rsT.at < 10000)) || !!(rs && rs.busy) || !!(wg && wg.r && !wg.done) || pvHolds() || cdHolds() || roHolds();   // a finger still down from a touch and hold, a finger or the mouse on a row (a press that never came up holds nothing after 10 s), a row settling, two fingers moving one, a finger on the workout preview or its spring: a sync's redraw waits (renderUnlessSwiping), never the item under them rebuilt (its release would then reach no listener, and iOS would click what lies under it)
+  let shPull = null, shAnim = null, shFingers = 0;                   // every other sheet's slide down (v338, below): the pull under the fingers, its spring, the fingers down
+  const shHolds = () => !!shAnim || !!(shPull && shPull.on && performance.now() - shPull.at < 10000);   // a sheet pulled or springing: a sync's redraw waits (a touch that never came up holds nothing after 10 s)
+  const rowHolds = () => lpSettling() || !!(lpHoldAt && performance.now() - lpHoldAt < 10000) || !!(rsT && (rsT.held || performance.now() - rsT.at < 10000)) || !!(rs && rs.busy) || !!(wg && wg.r && !wg.done) || pvHolds() || cdHolds() || roHolds() || shHolds();   // a finger still down from a touch and hold, a finger or the mouse on a row (a press that never came up holds nothing after 10 s), a row settling, two fingers moving one, a finger on the workout preview or its spring: a sync's redraw waits (renderUnlessSwiping), never the item under them rebuilt (its release would then reach no listener, and iOS would click what lies under it)
   const rsFlush = () => { if (renderAfterSwipe && !(sw && (sw.on || sw.busy)) && !rowHolds()) { renderAfterSwipe = false; render(); } };
   const rsDrop = () => { rsT = null; rsFlush(); };                   // the finger or mouse is off the rows: what a sync brought meanwhile is drawn
   const rsFree = () => !!rs && !(rsT && rsT.held) && !(wg && wg.r === rs && !wg.done);   // the row out is in no finger's, mouse's or two fingers' hands (it may still be settling)
@@ -2661,15 +2663,19 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     for (const tr of clientTrainings(c.id)) for (const r of tr.rows || []) {
       const workout = { id: tr.id, title: String(tr.title || ""), date: effDate(tr) || String(tr.date || "") };
       if (r.clientNote) onCards.push({ id: "row/" + tr.id + "/" + r.id, at: r.clientNoteAt || (tr.date ? tr.date + "T12:00:00" : null), text: r.clientNote, by: r.clientNoteBy || "client", exercise: String(r.name || ""), workout, row: r, training: tr });
-      for (const p of postsOf(r)) if (!p.q) onCards.push({ id: postKey(tr, r, p), at: p.at, text: String(p.text || ""), by: "client", exercise: String(r.name || ""), workout, row: r, training: tr, post: p });   // v337: her notes and videos on the exercise
+      for (const p of postsOf(r)) if (!p.q) onCards.push({ id: postKey(tr, r, p), at: p.at, text: String(p.text || ""), by: "client", exercise: String(r.name || ""), workout, row: r, training: tr, post: p });
+      for (const a of answersOf(r)) onCards.push({ id: ansKey(tr, r, a), at: a.at, text: String(a.text || ""), by: "coach", exercise: String(r.name || ""), workout, row: r, training: tr, answer: a });   // v339: his answers, each in its conversation   // v337: her notes and videos on the exercise
     }
     return onCards;
   }
-  const isVidNote = (n) => !!(n.post && n.post.video);
-  const cardKeys = (t) => new Set((t && Array.isArray(t.rows) ? t.rows : []).flatMap((r) => (!r ? [] : [...(typeof r.clientNote === "string" && r.clientNote.trim() ? ["row/" + t.id + "/" + r.id + "\n" + r.clientNote] : []), ...postsOf(r).filter((p) => !p.q).map((p) => postKey(t, r, p) + "\n" + String(p.text || ""))])));   /* v337 check round 2 (R2D-5): the notes a workout’s cards hold, id and words */
+  const isVidNote = (n) => !!((n.post && n.post.video) || (n.answer && n.answer.video) || (n.video && !n.row && !n.kept));   // v338: hers, his answers with a video, his private videos
+  const vidOf = (n) => n.post || n.answer || n;                     // the post, answer or private note holding the video
+  const exHere = (n) => !!(n.ex && n.workout && trainings.has(n.workout.id) && (trainings.get(n.workout.id).rows || []).some((r) => r && String(r.id) === n.ex.id));   /* rev3 R3-7: his Only you note opens its conversation only while its exercise is still in the workout (else its own page) */
+  const vFolder = (c, n) => (!n.row && !n.post && !n.answer ? ownFolder(c.id) : c.id);   // his private videos sit under "coach/<client id>/"
+  const cardKeys = (t) => new Set((t && Array.isArray(t.rows) ? t.rows : []).flatMap((r) => (!r ? [] : [...(typeof r.clientNote === "string" && r.clientNote.trim() ? ["row/" + t.id + "/" + r.id + "\n" + r.clientNote] : []), ...postsOf(r).filter((p) => !p.q).map((p) => postKey(t, r, p) + "\n" + String(p.text || "")), ...answersOf(r).map((a) => ansKey(t, r, a) + "\n" + String(a.text || ""))])));   /* v337 check round 2 (R2D-5): the notes a workout’s cards hold, id and words */
   const keptShown = (c) => keptOf(c && c.notes).filter((k) => !trainings.has(k.workout.id) || !cardKeys(trainings.get(k.workout.id)).has(k.id + "\n" + k.text)).map((k) => ({ ...k, kept: true }));   // v337 step 2: the notes of a workout he deleted (hidden while the workout is here: her work kept it, or a restore brought it back)
   function coachEntries(c, kind) {                                   // what the Notes page ("with" her side, "own" his) or the Videos page ("videos") lists, newest first
-    const list = kind === "own" ? noteEntries(c).map((n) => ({ ...n, by: "coach" })) : [...cardNotesOf(c).filter((n) => isVidNote(n) === (kind === "videos")), ...(kind === "with" ? keptShown(c) : [])];
+    const list = kind === "own" || kind === "ownvideos" ? noteEntries(c).filter((n) => !!n.video === (kind === "ownvideos")).map((n) => ({ ...n, by: "coach", exercise: n.ex ? n.ex.name : "" })) : [...cardNotesOf(c).filter((n) => isVidNote(n) === (kind === "videos")), ...(kind === "with" ? keptShown(c) : [])];   // (v338: "ownvideos", his private videos, Only you on the Videos page)
     return list.sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
   }
   // v337 step 2 (the owner's picks of 3 Dec 2026, after the picture Delete-notes-Select.png): Select, as Photos: Select in the bar, a circle in front of each note,
@@ -2697,9 +2703,10 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const touched = new Set(), mineGone = new Set(), keptGone = new Set();
     for (const n of list) {
       if (n.kept) { keptGone.add(n.id); continue; }
-      if (!n.row) { mineGone.add(n.id); continue; }
+      if (!n.row) { mineGone.add(n.id); if (n.video) dropPostFiles(ownFolder(c.id), n); continue; }
       const lt = trainings.get(n.training.id), lr = lt && (lt.rows || []).find((x) => x && x.id === n.row.id); if (!lr) continue;
       if (n.post) { const pid = String(n.post.id); if (!postsOf(lr).some((p) => p.id === pid)) continue; lr.posts = postsOf(lr).filter((p) => p.id !== pid); if (!lr.posts.length) delete lr.posts; lr.postsGone = [...(Array.isArray(lr.postsGone) ? lr.postsGone : []).map(String).filter((x) => x !== pid), pid].slice(-100); dropPostFiles(c.id, n.post); touched.add(lt.id); keptGone.add(n.id); continue; }   // hers: gone for both (the server refuses it again: postsGone)
+      if (n.answer) { const aid = String(n.answer.id); if (!answersOf(lr).some((a) => a.id === aid)) continue; if (n.answer.video) dropPostFiles(c.id, n.answer); lr.answers = answersOf(lr).filter((a) => a.id !== aid); if (!lr.answers.length) delete lr.answers; touched.add(lt.id); keptGone.add(n.id); continue; }   // v339: his answer, gone from the conversation (and from her phone at the next sync)
       if (lr.clientNote !== n.text) continue;                          // changed meanwhile: not the note he picked
       delete lr.clientNote; delete lr.clientNoteBy; delete lr.clientNoteAt; if (!trainerNoted.has(lt.id)) trainerNoted.set(lt.id, new Set()); trainerNoted.get(lt.id).add(lr.id); touched.add(lt.id); if (keptOf(c.notes).some((k) => k.id === n.id && k.text === n.text)) keptGone.add(n.id);
     }
@@ -2709,8 +2716,8 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   }
   async function deletePicked() {                                    // the trash at the foot: Photos' question over it, then everything ticked goes
     const c = clients.get(healthId()); if (!c || !pickOn() || !picking.ids.size) return;
-    const kind = settingsOpen === "cvideos" ? "videos" : coachSide === "own" ? "own" : "with", list = coachEntries(c, kind).filter((n) => picking.ids.has(pickKey(n))); if (!list.length) return;
-    const k = list.length, noun = kind === "videos" ? (k === 1 ? "video" : "videos") : k === 1 ? "note" : "notes", Noun = noun[0].toUpperCase() + noun.slice(1), shared = kind !== "own" && list.some((n) => !n.kept);
+    const kind = settingsOpen === "cvideos" ? (videoSide === "own" ? "ownvideos" : "videos") : coachSide === "own" ? "own" : "with", list = coachEntries(c, kind).filter((n) => picking.ids.has(pickKey(n))); if (!list.length) return;
+    const k = list.length, noun = kind === "videos" || kind === "ownvideos" ? (k === 1 ? "video" : "videos") : k === 1 ? "note" : "notes", Noun = noun[0].toUpperCase() + noun.slice(1), shared = kind !== "own" && kind !== "ownvideos" && list.some((n) => !n.kept);
     const text = (k === 1 ? "This " + noun : "These " + noun) + " will be deleted" + (shared ? " for you and " + firstOfName(c) : "") + ". " + (k === 1 ? "It" : "They") + " can\u2019t be brought back.";
     if (!(await askFirst({ title: "Delete " + (k === 1 ? "this " + noun : k + " " + noun) + "?", text, yes: "Delete " + (k === 1 ? Noun : k + " " + Noun), pop: true }))) return;
     const cc = clients.get(c.id); if (!cc) return; dropEntries(cc, list); if (picking && picking.cid === c.id) picking = null; render();   // done: Select ends, as Photos'
@@ -2719,23 +2726,23 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   $("selTrash").addEventListener("click", () => { if (pickOn() && picking.ids.size) deletePicked(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && pickOn() && !S.asking && $("askSheet").hidden) { picking = null; paintSub(settingsOpen); } });   // Escape ends Select, as the × does
   function drawCoachList(c, kind) {                                   // v337: the Notes page ("with" her side, "own" his) or the Videos page ("videos"); what is unread has a dot until it is opened
-    const wrap = $(kind === "videos" ? "videoList" : "noteList"), empty = $(kind === "videos" ? "videoEmpty" : "coachEmpty"); wrap.replaceChildren(); if (S.clientMode) return;
-    const unseen = new Set(clientNews(c).notes.map((x) => x.id)), page = kind === "videos" ? "cvideos" : "cnotes";
+    const vk = kind === "videos" || kind === "ownvideos", wrap = $(vk ? "videoList" : "noteList"), empty = $(vk ? "videoEmpty" : "coachEmpty"); wrap.replaceChildren(); if (S.clientMode && (kind === "own" || kind === "ownvideos")) return;
+    const unseen = new Set(S.clientMode ? herUnread(c).map((x) => (x.k === "note" ? noteId(x.t, x.r) : x.id)) : clientNews(c).notes.map((x) => x.id)), page = vk ? "cvideos" : "cnotes";   // (v339: in her app, his answers and notes she has not opened)
     // v335 (the owner's picks, 2 Dec 2026, after the pictures): Apple's Notes lists. v337 (his pick A of 3 Dec 2026): Goals, Notes or Videos, as the buttons
     // at the top say. Notes, With <first>: the notes on the exercise cards, the client's and his, and her notes sent with no video; Only you: his notes alone, as
     // Notes' rows. Videos: what she sent with a video. Both of hers as bars, each its own card, a video's picture on the left.
     const own = kind === "own", first = firstOfName(c);
-    const isVid = (n) => !!(n.post && n.post.video);
-    const entries = coachEntries(c, kind), pick = pickOn() && (kind === "videos") === (settingsOpen === "cvideos");
+    const isVid = isVidNote;
+    const entries = coachEntries(c, kind), pick = pickOn() && vk === (settingsOpen === "cvideos");
     if (pick) for (const id of [...picking.ids]) if (!entries.some((n) => pickKey(n) === id)) picking.ids.delete(id);   // gone meanwhile (a sync): no longer ticked
     const pickRow = (b, n) => {                                                 // Select on: a circle in front, and a tap ticks it (nothing opens, nothing swipes)
       const cc = document.createElement("span"); cc.className = "sel-c"; cc.setAttribute("aria-hidden", "true"); cc.innerHTML = SEL_TICK; b.prepend(cc); b.classList.add("sel-row"); b.dataset.pick = pickKey(n);
       b.addEventListener("click", () => { if (!pickOn()) return; if (picking.ids.has(pickKey(n))) picking.ids.delete(pickKey(n)); else picking.ids.add(pickKey(n)); paintPick(); });
     };
-    empty.hidden = !!entries.length; empty.textContent = own ? "Notes only you see. Tap + to write one." : kind === "videos" ? "Videos " + first + " sends from a workout show here. Each video is kept for 7 days; the words stay." : "Notes written on an exercise, by " + first + " or by you, show here.";
+    empty.hidden = !!entries.length; empty.textContent = kind === "ownvideos" ? "Videos only you see. Add one from an exercise\u2019s Add note, with Only you on. Each is kept for 7 days." : S.clientMode ? (kind === "videos" ? "Videos you and Michal send from a workout show here. Each is deleted 7 days after it\u2019s played." : "Notes on your exercises, yours and Michal\u2019s, show here.") : own ? "Notes only you see. Tap + to write one." : kind === "videos" ? "Videos " + first + " sends from a workout, and yours with " + first + ", show here. Each video is deleted 7 days after it\u2019s played; the words stay." : "Notes written on an exercise, by " + first + " or by you, show here.";
     const delCardNote = async (n) => { const vid = isVid(n); if (!(await askFirst({ title: vid ? "Delete this video?" : "Delete this note?", text: (n.row && n.by !== "coach" ? first + " sees it gone too. " : "") + "It can't be brought back.", yes: "Delete" }))) return; const cc = clients.get(c.id); if (!cc) return; dropEntries(cc, [n]); render(); };   // asks first: no Recently Deleted to bring one back; v337 step 2: hers too (gone for both), and a note kept from a deleted workout
     const openCardNote = (n) => {                                               // a note on a card: its workout, on that card with the note unfolded; Back comes back to this page
-      const t = trainings.get(n.workout.id); if (!t) return; if (unseen.has(n.id)) markNoteSeen(c, n.id);
+      const t = trainings.get(n.workout.id); if (!t) return; if (S.clientMode) { if (n.row) { herSaw([noteMark(t, n.row)]); herCard(t, n.row); } return; } if (unseen.has(n.id)) markNoteSeen(c, n.id);
       const rows = [...(t.rows || [])].sort((x, y) => cmpLabel(x.label, y.label)), r = rows.find((x) => x && x.id === n.row.id), i = rows.indexOf(r);
       if (i >= 0) { const k = t.id + "/" + groupKey(r.label, i); openBlocks.add(k); openExNotes.add(k); }
       openCoachWorkout(t.id); if (r) followRow(r.id, null, true);
@@ -2752,15 +2759,15 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const split = (text) => { const s0 = String(text || "").trim(), nl = s0.indexOf("\n"); if (nl > 0) return [s0.slice(0, nl).trim(), s0.slice(nl + 1).trim()]; const m = /^(.{1,60}?[.!?])\s+(\S[\s\S]*)$/.exec(s0); return m ? [m[1].replace(/\.$/, ""), m[2]] : [s0, ""]; };   // a note's title: its first line, or its first short sentence
     const rowEl = (n, g) => {
       const li = document.createElement("li"), b = document.createElement("button"); b.type = "button"; b.className = "co-row"; b.classList.toggle("unseen", unseen.has(n.id));
-      const [title, rest] = n.row ? [[n.exercise, n.workout.title || "Workout"].filter(Boolean).join(" \u00b7 "), String(n.text || "").trim() || (isVid(n) ? (expired(n.post) ? "Video deleted after 7 days" : "Video") : "")] : split(n.text);
+      const [title, rest] = n.ex && !n.row ? [[n.ex.name, n.workout ? n.workout.title || "Workout" : ""].filter(Boolean).join(" \u00b7 "), String(n.text || "").trim()] : n.row ? [[n.exercise, n.workout.title || "Workout"].filter(Boolean).join(" \u00b7 "), String(n.text || "").trim() || (isVid(n) ? (expired(vidOf(n)) ? goneWords(vidOf(n)) : "Video") : "")] : split(n.text);
       const txt = document.createElement("span"); txt.className = "co-txt";
       const tt = document.createElement("span"); tt.className = "co-t"; tt.textContent = title || "New Note";
       const l = document.createElement("span"); l.className = "co-l"; const w = whenOf(n, g); if (w) { const wb = document.createElement("b"); wb.textContent = w; l.appendChild(wb); } l.appendChild(document.createTextNode(rest.replace(/\s+/g, " ") || "No additional text"));
       txt.append(tt, l);
-      if (n.row) { const by = document.createElement("span"); by.className = "co-by"; by.innerHTML = PERSON; by.appendChild(document.createTextNode(n.by === "coach" ? "You" : first)); txt.appendChild(by); }   // whose words: the client's or his own
-      b.appendChild(txt); if (isVid(n) && !expired(n.post)) b.appendChild(vThumb(c.id, n.post, "", null, true)); b.setAttribute("aria-label", [isVid(n) ? "Video" : "", title, w, rest, n.row ? "by " + (n.by === "coach" ? "you" : first) : ""].filter(Boolean).join(", "));
+      if (n.row) { const by = document.createElement("span"); by.className = "co-by"; by.innerHTML = PERSON; by.appendChild(document.createTextNode(n.by === "coach" ? (S.clientMode ? "Michal" : "You") : S.clientMode ? "You" : first)); txt.appendChild(by); }   // whose words: the client's or his own
+      b.appendChild(txt); if (isVid(n) && !expired(vidOf(n))) b.appendChild(vThumb(vFolder(c, n), vidOf(n), "", null, true)); b.setAttribute("aria-label", [isVid(n) ? "Video" : "", title, w, rest, n.row ? "by " + (n.by === "coach" ? "you" : first) : ""].filter(Boolean).join(", "));
       if (pick) { pickRow(b, n); li.appendChild(b); return li; }
-      const open = n.post ? (e) => openPost(n.training.id, n.row.id, n.post.id, e, page) : n.row ? () => openCardNote(n) : (e) => openMyNote(n.id, e, "cnotes");   // a card's note opens its workout; v337: her note or video its own page; his own note its page
+      const open = n.post || n.answer ? (e) => openPost(n.training.id, n.row.id, n.post ? n.post.id : null, e, page) : n.row ? () => openCardNote(n) : exHere(n) ? (e) => openPost(n.workout.id, n.ex.id, null, e, page) : (e) => openMyNote(n.id, e, "cnotes");   // (v339: his note on an exercise opens its conversation)   // a card's note opens its workout; v337: her note or video its own page; his own note its page
       b.addEventListener("click", open); li.appendChild(b);
       const del = () => delCardNote(n);
       tplSwipe(li, { del, ok: () => clients.has(c.id), open });             // swiped left: Delete; a touch and hold or a right-click: the same, in a menu
@@ -2769,22 +2776,22 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const groups = new Map(); for (const n of entries) { const [k, title] = groupOf(n); if (!groups.has(k)) groups.set(k, { title, items: [] }); groups.get(k).items.push(n); }
     const barEl = (n, g) => {                                                    // v337: one of hers (or his note on a card) as a bar, his picture of it: the video's picture, the exercise and when, the words under it
       const ul = document.createElement("ul"), li = document.createElement("li"), b = document.createElement("button"); ul.className = "list co-bar"; b.type = "button";
-      const vid = isVid(n), gone = vid && expired(n.post), words = String(n.text || "").trim(), w = whenOf(n, g);
+      const vid = isVid(n), gone = vid && expired(vidOf(n)), words = String(n.text || "").trim(), w = whenOf(n, g);
       b.className = "co-row cbar" + (vid ? "" : " nopic"); b.classList.toggle("unseen", unseen.has(n.id));
-      if (vid) { if (gone) { const x = document.createElement("span"); x.className = "vgone cbar"; x.innerHTML = V_ICONS.clock; b.appendChild(x); } else b.appendChild(vThumb(c.id, n.post, "cbar", null, true)); }
+      if (vid) { if (gone) { const x = document.createElement("span"); x.className = "vgone cbar"; x.innerHTML = V_ICONS.clock; b.appendChild(x); } else b.appendChild(vThumb(vFolder(c, n), vidOf(n), "cbar", null, true)); }
       const txt = document.createElement("span"); txt.className = "co-txt";
       const top = document.createElement("span"); top.className = "co-top"; const tt = document.createElement("span"); tt.className = "co-t"; tt.textContent = n.exercise || "Exercise"; top.appendChild(tt);
       if (w) { const wb = document.createElement("span"); wb.className = "co-w"; wb.textContent = w; top.appendChild(wb); }
       txt.appendChild(top);
-      const line = words || (gone ? "Video deleted after 7 days" : ""); if (line) { const l = document.createElement("span"); l.className = "co-l"; l.textContent = line; txt.appendChild(l); }
-      if ((n.row || n.kept) && n.by === "coach") { const by = document.createElement("span"); by.className = "co-by"; by.innerHTML = PERSON; by.appendChild(document.createTextNode("You")); txt.appendChild(by); }   // his own note on the card; the rest are hers
+      const line = words || (gone ? goneWords(vidOf(n)) : ""); if (line) { const l = document.createElement("span"); l.className = "co-l"; l.textContent = line; txt.appendChild(l); }
+      if ((n.row || n.kept) && n.by === "coach") { const by = document.createElement("span"); by.className = "co-by"; by.innerHTML = PERSON; by.appendChild(document.createTextNode(S.clientMode ? "Michal" : "You")); txt.appendChild(by); }   // his own note on the card or his answer (in her app: Michal's); the rest are hers
       if (n.kept) { const kg = document.createElement("span"); kg.className = "co-by co-gone"; kg.innerHTML = KEPT_ICON; kg.appendChild(document.createTextNode("Workout deleted")); txt.appendChild(kg); }   // v337 step 2: a note kept from a workout he deleted
       b.appendChild(txt); b.insertAdjacentHTML("beforeend", '<span class="chev" aria-hidden="true">&rsaquo;</span>');
-      b.setAttribute("aria-label", [vid ? (gone ? "Video deleted after 7 days" : "Video") : "", n.exercise, n.workout.title || "Workout", w, words, n.by === "coach" ? "by you" : "by " + first, n.kept ? "workout deleted" : ""].filter(Boolean).join(", "));
+      b.setAttribute("aria-label", [vid ? (gone ? goneWords(vidOf(n)) : "Video") : "", n.exercise, (n.workout && n.workout.title) || "Workout", w, words, n.by === "coach" ? (S.clientMode ? "by Michal" : "by you") : S.clientMode ? "by you" : "by " + first, n.kept ? "workout deleted" : ""].filter(Boolean).join(", "));
       if (pick) { pickRow(b, n); li.appendChild(b); ul.appendChild(li); return ul; }
-      const open = n.kept ? (e) => openKept(n.id, e) : n.post ? (e) => openPost(n.training.id, n.row.id, n.post.id, e, page) : () => openCardNote(n);   // hers: its own page; a note on a card: its workout; a kept one: its own page
+      const open = n.kept ? (e) => openKept(n.id, e) : !n.row ? (exHere(n) ? (e) => openPost(n.workout.id, n.ex.id, null, e, page) : (e) => openMyNote(n.id, e, "cnotes")) : n.post || n.answer || S.clientMode || n.by === "coach" ? (e) => openPost(n.training.id, n.row.id, n.post ? n.post.id : null, e, page) : () => openCardNote(n);   // (v338: his private video: its conversation)   // hers: its own page; a note on a card: its workout; a kept one: its own page
       b.addEventListener("click", open); li.appendChild(b); ul.appendChild(li);
-      tplSwipe(li, { del: () => delCardNote(n), ok: () => clients.has(c.id), open });   // swiped left: Delete (v337 step 2: hers too, gone for both)
+      if (!S.clientMode) tplSwipe(li, { del: () => delCardNote(n), ok: () => clients.has(c.id), open });   // (in her app she deletes what she sent in its sheet, as before)   // swiped left: Delete (v337 step 2: hers too, gone for both)
       return ul;
     };
     for (const [k, g] of groups) { const h = document.createElement("h2"); h.className = "co-head"; h.textContent = g.title; if (pick) { const selB = document.createElement("button"); selB.type = "button"; selB.className = "sel-head"; selB.textContent = "Select"; selB._ids = g.items.map(pickKey); selB.addEventListener("click", () => { if (!pickOn()) return; const all = selB._ids.every((id) => picking.ids.has(id)); for (const id of selB._ids) { if (all) picking.ids.delete(id); else picking.ids.add(id); } paintPick(); }); h.appendChild(selB); } if (!own) { const d = document.createElement("div"); d.className = "co-bars"; for (const n of g.items) d.appendChild(barEl(n, k)); wrap.append(h, d); continue; } const ul = document.createElement("ul"); ul.className = "list co-notes"; for (const n of g.items) ul.appendChild(rowEl(n, k)); wrap.append(h, ul); }
@@ -2801,6 +2808,36 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   // missed. A tap opens one and it is read; Clear All (Reminders' Update, in Apple's see-through grey) reads them all and deletes nothing. A workout he opens
   // anywhere is read too. Unread replaces the Workouts tab's New list; anything unread puts the dot by the client on the Clients list.
   let coachSide = "with", coachFor = null;                           // the Notes page's side ("with" | "own"), for which client (each client's opens on their side)
+  // v339 (step B, his "Build it" of 4 Dec 2026): her Coaching tab, as his: what she has not read yet is his answers and his notes on her exercises (from the release
+  // on), kept on this phone (this browser's own list, gone at a sign-out; a client's own read marks would need a rule of the server's: on another device of hers
+  // they show unread again)
+  const HER_SEEN = "fiala.seen.coach.v1", HER_FROM = "2026-12-04";
+  let herSeenSet = null;
+  const herSeen = () => herSeenSet || (herSeenSet = new Set((Array.isArray(lsGet(HER_SEEN)) ? lsGet(HER_SEEN) : []).filter((x) => typeof x === "string")));
+  const herSaw = (ids) => { const s0 = herSeen(); let ch = false; for (const id of ids) if (!s0.has(id)) { s0.add(id); ch = true; } if (ch) lsSet(HER_SEEN, [...s0].slice(-500)); return ch; };
+  const herForget = () => { herSeenSet = null; try { localStorage.removeItem(HER_SEEN); } catch (_) {} };
+  function herUnread(c) {                                               // his answers and his notes on her exercise cards she has not opened, newest first
+    const out = []; if (!c || !S.clientMode) return out; const seen = herSeen(), fresh = (at) => !!at && localIso(new Date(at)) >= HER_FROM;
+    for (const t of clientTrainings(c.id)) for (const r of t.rows || []) {
+      if (!r) continue;
+      if (r.clientNote && r.clientNoteBy === "coach" && fresh(r.clientNoteAt) && !seen.has(noteMark(t, r))) out.push({ k: "note", id: noteMark(t, r), t, r, text: String(r.clientNote), at: String(r.clientNoteAt || "") });
+      for (const a of answersOf(r)) { const id = ansKey(t, r, a); if (fresh(a.at) && !seen.has(id)) out.push({ k: "answer", id, t, r, text: String(a.text || "") || "Video", at: String(a.at || "") }); }
+    }
+    return out.sort((x, y) => String(y.at).localeCompare(String(x.at)));
+  }
+  const CHAT_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 3.5h9.8a2.6 2.6 0 0 1 2.6 2.6v5.6a2.6 2.6 0 0 1-2.6 2.6H9.2l-3.3 2.6c-.5.4-1.2 0-1.2-.6v-2.1a2.5 2.5 0 0 1-2.4-2.5V6.1a2.6 2.6 0 0 1 2.6-2.6z"/></svg>';
+  function herUnreadEl(c, it) {                                       // one row of her Unread: his answer or note, the exercise and when, "Michal:" and his words
+    const ul = document.createElement("ul"), li = document.createElement("li"), b = document.createElement("button"); ul.className = "list co-bar"; b.type = "button"; b.className = "co-row cbar ur unseen";
+    const ic = document.createElement("span"); ic.className = "ur-ic note"; ic.setAttribute("aria-hidden", "true"); ic.innerHTML = "<i>" + CHAT_ICON + "</i>"; b.appendChild(ic);
+    const title = String(it.r.name || "").trim() || "Exercise", w = whenWord(Date.parse(it.at) || 0), words = "Michal: " + String(it.text).trim();
+    const txt = document.createElement("span"); txt.className = "co-txt"; const top = document.createElement("span"); top.className = "co-top"; const tt = document.createElement("span"); tt.className = "co-t"; tt.textContent = title; top.appendChild(tt);
+    if (w) { const wb = document.createElement("span"); wb.className = "co-w"; wb.textContent = w; top.appendChild(wb); }
+    const l = document.createElement("span"); l.className = "co-l"; l.textContent = words; txt.append(top, l); b.appendChild(txt); b.insertAdjacentHTML("beforeend", '<span class="chev" aria-hidden="true">&rsaquo;</span>');
+    b.setAttribute("aria-label", ["Unread", it.k === "answer" ? "Answer" : "Note", title, w, words].filter(Boolean).join(", "));
+    b.addEventListener("click", (e) => openPost(it.t.id, it.r.id, null, e));   // his answer: its conversation; his note on her card: the workout on that card, the note unfolded
+    li.appendChild(b); ul.appendChild(li); return ul;
+  }
+  function herCard(t, r) { const rows = [...(t.rows || [])].sort((x, y) => cmpLabel(x.label, y.label)), i = rows.indexOf(r); if (i >= 0) { const k = t.id + "/" + groupKey(r.label, i); openBlocks.add(k); openExNotes.add(k); } go({ name: "training", id: t.id }); followRow(r.id, null, true); }
   const UNREAD_FROM = "2026-12-01";                                  // skipped and missed workouts count as new from the release on (older ones never flood Unread)
   const goalWeekOf = (c) => { const n = parseInt(c && c.goalWeek, 10); return Number.isFinite(n) && n >= 1 && n <= 7 ? n : 0; };
   const firstOfName = (c) => String((c && c.name) || "").trim().split(/\s+/)[0] || "Client";
@@ -2821,7 +2858,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (vid) { if (gone) { const x = document.createElement("span"); x.className = "vgone cbar"; x.innerHTML = V_ICONS.clock; b.appendChild(x); } else b.appendChild(vThumb(c.id, p, "cbar", null, true)); }
     else { const ic = document.createElement("span"); ic.className = "ur-ic " + it.k; ic.setAttribute("aria-hidden", "true"); ic.innerHTML = "<i>" + UR_ICONS[it.k] + "</i>"; b.appendChild(ic); }
     const title = it.x ? String(it.x.r.name || "").trim() || "Exercise" : String(t.title || "").trim() || "Workout";
-    const rows = (t.rows || []).filter(Boolean), words = it.x ? String((p ? p.text : it.x.r.clientNote) || "").trim() || (vid ? (gone ? "Video deleted after 7 days" : "Video") : "")
+    const rows = (t.rows || []).filter(Boolean), words = it.x ? String((p ? p.text : it.x.r.clientNote) || "").trim() || (vid ? (gone ? goneWords(p) : "Video") : "")
       : it.k === "done" ? "Finished · " + rows.filter((r) => r.done).length + " of " + rows.length + (rows.length === 1 ? " exercise" : " exercises") : it.k === "skip" ? "Skipped" + (String(t.skipReason || "").trim() ? " · " + String(t.skipReason).trim() : "") : "Missed · planned for " + whenDay(day, true);
     const w = whenWord(it.k === "miss" ? Date.parse(day + "T12:00:00") : it.at);
     const txt = document.createElement("span"); txt.className = "co-txt";
@@ -2829,7 +2866,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (w) { const wb = document.createElement("span"); wb.className = "co-w"; wb.textContent = w; top.appendChild(wb); }
     txt.appendChild(top); if (words) { const l = document.createElement("span"); l.className = "co-l"; l.textContent = words; txt.appendChild(l); }
     b.appendChild(txt); b.insertAdjacentHTML("beforeend", '<span class="chev" aria-hidden="true">&rsaquo;</span>');
-    b.setAttribute("aria-label", ["Unread", vid ? (gone ? "Video deleted after 7 days" : "Video") : it.k === "note" ? "Note" : "", title, w, words].filter(Boolean).join(", "));
+    b.setAttribute("aria-label", ["Unread", vid ? (gone ? goneWords(p) : "Video") : it.k === "note" ? "Note" : "", title, w, words].filter(Boolean).join(", "));
     b.addEventListener("click", (e) => {                             // it opens, and is read: her note on its card, her note or video on its page, a workout on its page (go() reads it)
       if (it.x && !p) { openClientNote(c, it.x); return; }
       if (it.x) { openPost(it.x.t.id, it.x.r.id, p.id, e); return; }
@@ -2838,8 +2875,14 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     li.appendChild(b); ul.appendChild(li); return ul;
   }
   function renderCoaching(c, news = clientNews(c)) {                 // Coaching: the three tiles, then Unread
-    if (S.clientMode) return;
-    const items = unreadOf(news), first = firstOfName(c), cards = cardNotesOf(c), vids = cards.filter(isVidNote).length, notes = cards.length - vids + noteEntries(c).length + keptShown(c).length;   // (v337 step 2: and the notes kept from deleted workouts)
+    if (S.clientMode) {                                              // v339: hers, as his: the same tiles, and her Unread holds his answers and notes
+      const items = herUnread(c), cards = cardNotesOf(c), vids = cards.filter(isVidNote).length;   // (v338: his videos to her too)
+      for (const [id, n, word] of [["tileNotes", cards.length - vids, "Notes"], ["tileVideos", vids, "Videos"]]) { $(id + "N").textContent = n ? String(n) : ""; $(id).setAttribute("aria-label", word + (n ? ", " + n : "")); }
+      $("tileGoalsN").textContent = ""; $("tileGoals").setAttribute("aria-label", "Goals");
+      $("unreadClear").hidden = !items.length; $("unreadEmpty").hidden = !!items.length; $("unreadEmpty").textContent = "Nothing unread. Michal\u2019s answers and notes show here.";
+      $("unreadList").replaceChildren(...items.map((it) => herUnreadEl(c, it))); return;
+    }
+    const items = unreadOf(news), first = firstOfName(c), cards = cardNotesOf(c), ownV = noteEntries(c).filter((n) => n.video).length, cardV = cards.filter(isVidNote).length, vids = cardV + ownV, notes = cards.length - cardV + noteEntries(c).length - ownV + keptShown(c).length;   // (v338: his private videos count on Videos)   // (v337 step 2: and the notes kept from deleted workouts)
     for (const [id, n, word] of [["tileNotes", notes, "Notes"], ["tileVideos", vids, "Videos"]]) { $(id + "N").textContent = n ? String(n) : ""; $(id).setAttribute("aria-label", word + (n ? ", " + n : "")); }
     $("tileGoalsN").textContent = ""; $("tileGoals").setAttribute("aria-label", "Goals");
     $("unreadClear").hidden = !items.length; $("unreadEmpty").hidden = !!items.length;
@@ -2847,7 +2890,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     $("unreadList").replaceChildren(...items.map((it) => unreadEl(c, it)));
   }
   function clearUnread(c) {                                          // Clear All: everything in Unread read at once, nothing opened and nothing deleted (Notification Center's Clear)
-    if (!c || S.clientMode || isTemplateClient(c.id)) return; const n = clientNews(c);
+    if (!c || isTemplateClient(c.id)) return; if (S.clientMode) { herSaw(herUnread(c).map((x) => x.id)); return; } const n = clientNews(c);
     if (n.notes.length) markNotesSeen(c, n.notes.map((x) => x.id)); if (n.workouts.length) markWorkoutsSeen(c); if (n.others.length) markOthersSeen(c, n.others.map((o) => o.mark));
   }
   $("unreadClear").addEventListener("click", () => { clearUnread(clients.get(S.view.id)); render(); });
@@ -2856,7 +2899,8 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   $("tileNotes").addEventListener("click", (e) => openCoachPage("cnotes", e));
   $("tileVideos").addEventListener("click", (e) => openCoachPage("cvideos", e));
   function paintCoachNotes() {                                       // the Notes page: the switch, then her side's notes or his own; on his own side the round + writes a new one
-    const c = clients.get(healthId()); if (!c || S.clientMode) return;
+    const c = clients.get(healthId()); if (!c) return;
+    if (S.clientMode) { drawCoachList(c, "with"); $("addBtn").hidden = true; return; }   // v339: hers, no switch (his own notes never show)
     if (coachFor !== c.id) { coachFor = c.id; coachSide = "with"; }
     const own = coachSide === "own", first = firstOfName(c);
     $("coachWithText").textContent = "With " + first;
@@ -2866,7 +2910,16 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     $("addBtn").hidden = !own || pickOn(); $("addBtn").setAttribute("aria-label", "New note"); document.body.classList.toggle("tplus", own); $("dock").classList.toggle("tp", own);   // the glass + alone at the bar's trailing edge, as on the Templates pages
     paintPick();                                                     // v337 step 2: Select's look
   }
-  function paintCoachVideos() { const c = clients.get(healthId()); if (!c || S.clientMode) return; drawCoachList(c, "videos"); paintPick(); }
+  let videoSide = "with", videoFor = null;                          // v338 (his ask of 4 Dec 2026: "same toggle for video on my coaching"): the Videos page's side, as the Notes page's
+  function paintCoachVideos() {
+    const c = clients.get(healthId()); if (!c) return;
+    if (S.clientMode) { $("videoSeg").hidden = true; drawCoachList(c, "videos"); paintPick(); return; }
+    if (videoFor !== c.id) { videoFor = c.id; videoSide = "with"; }
+    const own = videoSide === "own"; $("videoSeg").hidden = false; $("vidWithText").textContent = "With " + firstOfName(c);
+    for (const [id, on] of [["vidWith", !own], ["vidOwn", own]]) { $(id).classList.toggle("on", on); $(id).setAttribute("aria-checked", String(on)); }
+    drawCoachList(c, own ? "ownvideos" : "videos"); paintPick();
+  }
+  $("videoSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || !b.dataset.side || b.dataset.side === videoSide || S.clientMode) return; videoSide = b.dataset.side; if (picking) picking.ids.clear(); if (settingsOpen === "cvideos") paintCoachVideos(); });
   $("coachSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || !b.dataset.side || b.dataset.side === coachSide) return; coachSide = b.dataset.side; if (picking) picking.ids.clear(); if (settingsOpen === "cnotes") paintCoachNotes(); });   // (Select stays on, on the other side, nothing ticked)
   // Goals (v335, the owner's picks of 2 Dec 2026: "just goals .. workouts per week and ... other goals in words", "the clients should see the goals as well ...
   // and should be able to change the goals"): one page, from the client's card, from Coaching and from the client's own Settings. Both fields are the client's
@@ -2900,7 +2953,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   function keepNote() {                                              // Done, Back, or the page left: a new note's words become a note; a note emptied goes
     const c = clients.get(S.view.id); if (!c || S.clientMode) return;
     if (!noteCur) { if (settingsOpen === "note" && !noteNew) return; const text = String(noteDraft.get(c.id) || $("cNotes").value || "").trim(); if (!text) return; noteDraft.delete(c.id); const id = uid(); writeNotes(c, [...noteEntries(c), { id, at: now(), text }]); noteCur = id; return; }
-    const list = noteEntries(c), n = list.find((x) => x.id === noteCur); if (n && !n.text.trim()) { deletedNotes.set(n.id, c.id); writeNotes(c, list.filter((x) => x.id !== n.id)); noteCur = null; noteNew = true; }   // (the page is a new note's now: words typed next are kept as one, check round 4)
+    const list = noteEntries(c), n = list.find((x) => x.id === noteCur); if (n && !n.text.trim() && !n.video) { deletedNotes.set(n.id, c.id); writeNotes(c, list.filter((x) => x.id !== n.id)); noteCur = null; noteNew = true; }   // (the page is a new note's now: words typed next are kept as one, check round 4)
   }
   function leaveNote() { keepNote(); noteCur = null; noteNew = false; if (document.activeElement === $("cNotes")) $("cNotes").blur(); $("cNotes").value = ""; }   // (the box is the new note's again: a client page drawn later fills it from noteDraft)
   // Workouts a week: Fitness's goal sheet (measured on the simulator: its ✕, a bold title over a grey line, the big number between round − and +, the unit in capitals, one button at the foot)
@@ -2949,29 +3002,32 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const postKey = (t, r, p) => "post/" + t.id + "/" + r.id + "/" + p.id;   // a post as the coach's read marks hold it (seenNotes, beside the card notes' "row/…@…")
   const clockOf = (d) => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   const sentDay = (d) => { const k = localIso(d), t0 = today(); if (k === t0) return "today"; if (k === daysLater(t0, -1)) return "yesterday"; return d.toLocaleDateString(undefined, { month: "short", day: "numeric", ...(d.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) }) + ","; };
-  const sentWords = (p) => { const d = new Date(p.at); if (isNaN(d)) return ""; return "Sent " + sentDay(d) + " " + clockOf(d) + (p.video && !expired(p) ? " · kept until " + keptUntil(p).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : ""); };
+  const goneWords = (p) => (playedAt(p) || keptUntil(p).getTime() - Date.parse(p.at) <= 7 * 864e5 ? "Video deleted after 7 days" : "Video deleted after 30 days");   /* v338: 7 days from its first play, 30 from sending if nobody played it (rev6 R6-2: one sent before the release, 7 days from sending) */
+  const sentWords = (p) => { const d = new Date(p.at); if (isNaN(d)) return ""; return "Sent " + sentDay(d) + " " + clockOf(d) + (p.video && !expired(p) ? (playedAt(p) || keptUntil(p).getTime() - Date.now() <= 7 * 864e5 ? " · kept until " + keptUntil(p).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : " · deleted 7 days after it\u2019s played") : ""); };
   const byWords = (c, p) => { const d = new Date(p.at); if (isNaN(d)) return firstOfName(c); return firstOfName(c) + " · " + (localIso(d) === today() ? "" : d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + ", ") + clockOf(d); };
   const LOST_WORDS = { prep: "Not sent: the app closed before the video was ready. Delete it, then add the video again.", big: "Not sent: this video is too large. Film a shorter one.", refused: "Not sent: the server didn’t take this video. Delete it, then try again." };
+  let playMark = null;                                               /* rev5 R5-5: the video tapped; marked played once the player really plays it (a tap with no signal plays nothing) */
   function vThumb(cid, p, size, onTap, inert) {                      // a video's picture with its play glyph and length; a tap plays it full screen (or onTap); inert: drawn inside a row's own button
     const b = document.createElement(inert ? "span" : "button"); if (!inert) { b.type = "button"; b.setAttribute("aria-label", "Play video, " + fmtSecs(p.video.secs)); }
     b.className = "vthumb" + (size ? " " + size : "");
     const img = document.createElement("img"); img.alt = ""; img.hidden = true; b.appendChild(img);
     b.insertAdjacentHTML("beforeend", V_ICONS.play + '<span class="vlen">' + fmtSecs(p.video.secs) + "</span>");
     mediaOf(cid, p).then((m) => { if (m.poster) { img.src = m.poster; img.hidden = false; } if (m.src) b.dataset.src = m.src; }, () => {});
-    if (!inert) b.addEventListener("click", (e) => { e.stopPropagation(); if (onTap) onTap(e); else playVideo(b.dataset.src); });
+    if (!inert) b.addEventListener("click", (e) => { e.stopPropagation(); if (onTap) onTap(e); else { if (b.dataset.src) playMark = { p, src: b.dataset.src }; playVideo(b.dataset.src); } });   // (v338: its first play starts its 7 days)
     return b;
   }
   const appleTouch = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
   function playVideo(src) {                                          // full screen, with the system's own player (its speed control among its buttons), as Photos plays a video
     const v = $("vPlayer"); if (!src || !v) return;
-    if (v.getAttribute("src") !== src) v.src = src;
+    if (v.getAttribute("src") !== src || v.error) v.src = src;        /* rev6 R6-1: the same video again after it could not load (no signal): loaded afresh, or the tap plays nothing until the address changes (50 minutes) */
     if (!appleTouch()) { try { const f = v.requestFullscreen ? v.requestFullscreen() : v.webkitRequestFullscreen ? v.webkitRequestFullscreen() : null; if (f && f.catch) f.catch(() => {}); } catch (_) {} }
     const pl = v.play(); if (pl && pl.catch) pl.catch(() => {});
     if (appleTouch() && v.webkitEnterFullscreen) { const go2 = () => { try { if (!v.webkitDisplayingFullscreen) v.webkitEnterFullscreen(); } catch (_) {} }; if (v.readyState >= 1) go2(); else v.addEventListener("loadedmetadata", go2, { once: true }); }
   }
+  { const v = $("vPlayer"); v.addEventListener("playing", () => { if (playMark && v.getAttribute("src") === playMark.src) { markPlayed(playMark.p); playMark = null; } }); }   /* rev5 R5-5: the first play starts its 7 days when the video plays, not at the tap */
   { const v = $("vPlayer"); const off = () => { try { v.pause(); } catch (_) {} }; v.addEventListener("webkitendfullscreen", off); document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) off(); }); document.addEventListener("webkitfullscreenchange", () => { if (!document.webkitFullscreenElement) off(); }); }
   function paintPostLink(btn, g) {                                   // the client's card foot: "Note or video", or what she sent (a green check), a ring while it goes, a red dot when one couldn't go
-    const rows = (g.rows || []).filter(Boolean), posts = rows.flatMap((r) => postsOf(r)), coachNote = rows.some((r) => r.clientNote && r.clientNoteBy === "coach"), ownNote = rows.some((r) => r.clientNote && r.clientNoteBy !== "coach");
+    const rows = (g.rows || []).filter(Boolean), posts = rows.flatMap((r) => postsOf(r)), coachNote = rows.some((r) => (r.clientNote && r.clientNoteBy === "coach") || answersOf(r).length), ownNote = rows.some((r) => r.clientNote && r.clientNoteBy !== "coach");
     const going = posts.filter((p) => p.q && p.q !== "lost"), lost = posts.some((p) => p.q === "lost"), vid = posts.some((p) => p.video && !expired(p)), dot = coachNote ? '<i class="badge"></i>' : "";
     let ico, word;
     if (going.length) { const f = Math.min(...going.map((p) => { const v = progressOf(p.id); return v != null ? v : p.q === "send" ? 0.99 : 0.02; })); const gv = going.some((p) => p.video); ico = '<span class="ico vbadge">' + (gv ? V_ICONS.vcam : V_ICONS.note) + '<i class="go">' + ringSvg(f) + "</i>" + dot + "</span>"; word = gv ? "Video" : "Note"; btn.dataset.posts = going.map((p) => p.id).join(" "); }
@@ -2981,16 +3037,19 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     btn.setAttribute("aria-label", going.length ? "Sending to your coach" : lost ? "Not sent. Open to see why" : posts.length ? (vid ? "Video sent to your coach" : "Note sent to your coach") + (coachNote ? ", and a note from your coach" : "") : coachNote ? "See your coach’s note" : ownNote ? "See your note" : "Note or video for your coach");
   }
   let ps = null; const postDrafts = new Map();                       // the sheet up; the words and video picked on an exercise, kept when the sheet closes unsent (as Messages keeps a draft) until sent or signed out
-  const draftKey = () => (ps ? ps.tid + "/" + ps.rid : "");
+  const draftKey = () => (ps ? ps.tid + "/" + ps.rid + (ps.own && !S.clientMode ? "/own" : "") : "");   /* v338 (his pick of 4 Dec 2026, "everything I type on only me stays with only me"): each side of his switch keeps its own draft */
+  const ownSideFor = (tid, rid) => { const k = tid + "/" + rid; return !S.clientMode && !postDrafts.has(k) && postDrafts.has(k + "/own"); };   /* the sheet opens on Only you only when the words or video waiting there are the only ones */
+  const sideFor = (tid, rid, cur) => { const k = tid + "/" + rid, w = postDrafts.has(k), o = postDrafts.has(k + "/own"); return !S.clientMode && (w === o ? !!cur : o); };   /* rev5 R5-2: another exercise of the sheet (the picker, or the one on screen gone) keeps the side he is on, unless that exercise's words or video wait on one side only */
   const draftOf = () => postDrafts.get(draftKey()) || { text: "", file: null, meta: null, url: "" };
-  const keepDraft = () => { if (!ps || !ps.ta) return; const d = draftOf(), text = ps.ta.value; if (text.trim() || d.file) postDrafts.set(draftKey(), { ...d, text }); else postDrafts.delete(draftKey()); };
-  const dropDrafts = () => { for (const d of postDrafts.values()) if (d.url) try { URL.revokeObjectURL(d.url); } catch (_) {} postDrafts.clear(); };
-  function openPosts(t, g, e) {
-    if (!S.clientMode || !t || !g) return; const rows = (g.rows || []).filter((r) => r && r.id != null); if (!rows.length) return;
+  const keepDraft = () => { if (!ps || !ps.ta) return; const d = draftOf(), text = ps.ta.value; if (text.trim() || d.file) postDrafts.set(draftKey(), { ...d, text, own: !!ps.own }); else postDrafts.delete(draftKey()); };
+  const dropDrafts = () => { if (ps) ps.ta = null; for (const d of postDrafts.values()) if (d.url) try { URL.revokeObjectURL(d.url); } catch (_) {} postDrafts.clear(); pcDrafts.clear(); pcFor = ""; $("pcText").value = ""; };
+  let cardComposer = false;                                          // v339: tests only: the coach's card note button opens the card's own note box, as before v339 (the old card notes' rules keep their tests)
+  function openPosts(t, g, e) {                                      // v339 (his ask, 4 Dec 2026: "from my coaches view I want to be able to add note the same way as client"): the coach's card opens the same sheet, "Note to <first>": his notes go into the exercise's conversation
+    if (!t || !g) return; const rows = (g.rows || []).filter((r) => r && r.id != null); if (!rows.length) return;
     if (askOpen) askOpen(false); if (paOpen) paOpen(null); askEat(e);
     const pick = rows.find((r) => postsOf(r).length || r.clientNote) || rows.find((r) => !r.done) || rows[0];
     ps = { tid: t.id, rids: rows.map((r) => r.id), rid: pick.id, at: performance.now(), from: document.activeElement, behind: [...document.body.children].filter((el) => el !== $("postSheet") && el !== $("vPlayer") && !el.inert && !(el.hidden && el.classList.contains("sheet-bg"))), ta: null, busy: false };
-    for (const el of ps.behind) el.inert = true; S.asking = true;
+    for (const el of ps.behind) el.inert = true; S.asking = true; if (!S.clientMode) ps.own = ownSideFor(ps.tid, ps.rid);
     paintPosts(); $("postSheet").hidden = false; $("psBody").scrollTop = 0;
     setTimeout(() => { if (ps) $("psX").focus({ preventScroll: true, focusVisible: keysLast }); }, 0);
   }
@@ -3007,8 +3066,9 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (!ps) return; const t = trainings.get(ps.tid), rows = t && Array.isArray(t.rows) ? ps.rids.map((id) => t.rows.find((r) => r && r.id === id)).filter(Boolean) : [];
     if (!rows.length) { closePosts(); return; }                     // the exercise left the workout meanwhile (the coach deleted it)
     if (ps.ta) keepDraft();
-    if (!rows.some((r) => r.id === ps.rid)) ps.rid = rows[0].id;
+    if (!rows.some((r) => r.id === ps.rid)) { ps.rid = rows[0].id; if (!S.clientMode) ps.own = sideFor(ps.tid, ps.rid, ps.own); }   /* rev4 R4-1: the exercise on screen left the workout: the next one opens on its own draft's side */
     const r = rows.find((x) => x.id === ps.rid), body = $("psBody"), had = !!ps.ta && document.activeElement === ps.ta, y = body.scrollTop;
+    { const first0 = firstOfName(clients.get(t.clientId)); $("psTitle").textContent = S.clientMode ? "Note to your coach" : ps.own ? "Private note" : "Note to " + first0; $("psSeg").hidden = S.clientMode; $("psWithText").textContent = "With " + first0; for (const [id, on] of [["psWith", !ps.own], ["psOwn", !!ps.own]]) { $(id).classList.toggle("on", on); $(id).setAttribute("aria-checked", String(on)); } }   // v339 (his pick): his sheet, With <first> (into the conversation) or Only you (his private notes)
     body.replaceChildren(); ps.ta = null;
     const card = (cls) => { const d = document.createElement("div"); d.className = "ps-card" + (cls ? " " + cls : ""); return d; };
     const div = (cls, text) => { const d = document.createElement("div"); d.className = cls; d.textContent = text; return d; };
@@ -3016,33 +3076,45 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (rows.length > 1) {                                           // a superset: which exercise, in Apple's pop-up button
       const w = document.createElement("label"); w.className = "ps-pick"; const sel = document.createElement("select"); sel.className = "ps-name"; sel.setAttribute("aria-label", "Exercise");
       for (const x of rows) { const o = document.createElement("option"); o.value = String(x.id); o.textContent = String(x.name || "Exercise"); if (x.id === ps.rid) o.selected = true; sel.appendChild(o); }
-      sel.addEventListener("change", () => { keepDraft(); const nx = rows.find((x) => String(x.id) === sel.value); if (nx && ps) { ps.rid = nx.id; ps.ta = null; paintPosts(); } });
+      sel.addEventListener("change", () => { keepDraft(); const nx = rows.find((x) => String(x.id) === sel.value); if (nx && ps) { ps.rid = nx.id; ps.ta = null; if (!S.clientMode) ps.own = sideFor(ps.tid, ps.rid, ps.own); paintPosts(); } });
       w.appendChild(sel); w.insertAdjacentHTML("beforeend", V_ICONS.popchev); head.appendChild(w);
     } else head.appendChild(div("ps-name", String(r.name || "Exercise")));
     let items = 0;
-    if (r.clientNote && r.clientNoteBy === "coach") { head.append(div("ps-cap", "Coach note"), div("ps-said", String(r.clientNote))); items++; }   // his note on the exercise (his answers come in step B)
-    else if (r.clientNote) {                                         // her note from before v337 (one note on an exercise): hers, with Delete
+    const coachSide = !S.clientMode, ownSide = coachSide && !!ps.own, delAns = (a, b0) => { const d = document.createElement("button"); d.type = "button"; d.className = "ps-del"; d.textContent = "Delete"; d.addEventListener("click", async (e) => { askEat(e); const ok = await askFirst({ title: a && a.video ? "Delete this video?" : "Delete this note?", text: "It\u2019s deleted for you and " + firstOfName(clients.get(t.clientId)) + "." }); if (ps) S.asking = true; if (!ok || !ps) return; const lt = trainings.get(t.id), lr = lt && (lt.rows || []).find((x) => x && x.id === r.id); if (!lr) return; if (a) { if (!answersOf(lr).some((x) => x.id === a.id)) { paintPosts(); return; } lr.answers = answersOf(lr).filter((x) => x.id !== a.id); if (!lr.answers.length) delete lr.answers; if (a.video) dropPostFiles(t.clientId, a); } else { delete lr.clientNote; delete lr.clientNoteBy; delete lr.clientNoteAt; if (!trainerNoted.has(t.id)) trainerNoted.set(t.id, new Set()); trainerNoted.get(t.id).add(lr.id); } scheduleSave("trainings", t.id); paintPosts(); repaintPosts(t.id); psRefocus(); }); b0.appendChild(d); };   // his own, gone for both (as on the Notes page)
+    if (ownSide) for (const n of privOf(clients.get(t.clientId), t, r)) { const box = div("ps-post", ""); if (n.video) box.appendChild(vidEl(ownFolder(t.clientId), n)); if (n.text) { const sd = div("ps-said", n.text); if (n.video) sd.style.marginTop = "10px"; box.appendChild(sd); } if (n.at) box.appendChild(div("ps-meta", sentWords(n).replace(/^Sent /, "Written "))); const d = document.createElement("button"); d.type = "button"; d.className = "ps-del"; d.textContent = "Delete"; d.addEventListener("click", async (e) => { askEat(e); const ok = await askFirst({ title: n.video ? "Delete this video?" : "Delete this note?", text: "It can\u2019t be brought back." }); if (ps) S.asking = true; if (!ok || !ps) return; const cc = clients.get(t.clientId); if (!cc) return; deletedNotes.set(n.id, cc.id); if (n.video) dropPostFiles(ownFolder(cc.id), n); cc.notes = packNotes(noteEntries(cc).filter((x) => x.id !== n.id), keptOf(cc.notes)); scheduleSave("clients", cc.id); paintPosts(); repaintPosts(t.id); psRefocus(); }); box.appendChild(d); head.appendChild(box); items++; }   // his notes only he sees, with Delete (as on the Notes page)
+    if (r.clientNote && r.clientNoteBy === "coach" && !ownSide) { if (coachSide) { const box = div("ps-post", ""); box.appendChild(div("ps-said", String(r.clientNote))); if (r.clientNoteAt) box.appendChild(div("ps-meta", sentWords({ at: r.clientNoteAt }))); delAns(null, box); head.appendChild(box); } else head.append(div("ps-cap", "Coach note"), div("ps-said", String(r.clientNote))); items++; }   // his note on the card (before v339)
+    for (const a of coachSide && !ownSide ? answersOf(r) : []) { if (coachSide) { const box = div("ps-post", ""); if (a.video) box.appendChild(vidEl(t.clientId, a)); if (a.text) { const sd = div("ps-said", a.text); if (a.video) sd.style.marginTop = "10px"; box.appendChild(sd); } box.appendChild(div("ps-meta", sentWords(a))); delAns(a, box); head.appendChild(box); } else { head.append(div("ps-cap", "Michal \u00b7 " + sentWords({ at: a.at }).replace(/^Sent /, "")), div("ps-said", a.text)); herSaw([ansKey(t, r, a)]); } items++; }   // v339: his notes in the conversation (in her sheet: read, so no longer in her Unread)
+    if (coachSide) for (const x of coachVideosOn(t.id, r.id).filter((y) => !!y.own === ownSide)) {   // v338: his video still on its way (made smaller, going up), or one that can't go
+      const box = div("ps-post", ""); if (x.q !== "lost") { const th = vThumb(ownSide ? ownFolder(t.clientId) : t.clientId, x, "big"); th.classList.add("sending"); box.appendChild(th); }
+      if (x.text) { const sd = div("ps-said", x.text); if (x.q !== "lost") sd.style.marginTop = "10px"; box.appendChild(sd); }
+      const m = document.createElement("div"); m.className = "ps-meta" + (x.q === "lost" ? " bad" : ""); m.textContent = x.q === "lost" ? LOST_WORDS[x.why] || LOST_WORDS.prep : x.q === "prep" ? "Getting the video ready\u2026" : "Sending\u2026"; box.appendChild(m);
+      const d = document.createElement("button"); d.type = "button"; d.className = "ps-del"; d.textContent = "Delete";
+      d.addEventListener("click", async (e) => { askEat(e); const ok = await askFirst({ title: "Delete this video?", text: "" }); if (ps) S.asking = true; if (!ok || !ps) return; dropCoachVideo(x.id); paintPosts(); repaintPosts(t.id); if (settingsOpen === "post") paintPost(); psRefocus(); });
+      box.appendChild(d); head.appendChild(box); items++;
+    }
+    if (!coachSide && r.clientNote && r.clientNoteBy !== "coach") {                                         // her note from before v337 (one note on an exercise): hers, with Delete
       const box = div("ps-post", ""); box.appendChild(div("ps-said", String(r.clientNote))); if (r.clientNoteAt) box.appendChild(div("ps-meta", sentWords({ at: r.clientNoteAt })));
       const d = document.createElement("button"); d.type = "button"; d.className = "ps-del"; d.textContent = "Delete";
       d.addEventListener("click", async (e) => { askEat(e); const ok = await askFirst({ title: "Delete this note?", text: "It’s deleted for you and your coach." }); if (ps) S.asking = true; if (!ok || !ps) return; const lt = trainings.get(t.id), lr = lt && (lt.rows || []).find((x) => x && x.id === r.id); if (!lr) return; delete lr.clientNote; delete lr.clientNoteBy; delete lr.clientNoteAt; if (!pendingNoteRows.has(lt.id)) pendingNoteRows.set(lt.id, new Set()); pendingNoteRows.get(lt.id).add(lr.id); scheduleSave("trainings", lt.id); paintPosts(); repaintPosts(lt.id); psRefocus(); });
       box.appendChild(d); head.appendChild(box); items++;
     }
-    for (const p of postsOf(r)) { head.appendChild(postItem(t, r, p)); items++; }
-    const full = postsOf(r).length >= MAX_POSTS, comp = items ? card("ps-more") : head; if (items) body.appendChild(comp);
+    if (!coachSide) for (const x of [...postsOf(r).map((p) => ({ p, at: String(p.at || "") })), ...answersOf(r).map((a) => ({ a, at: String(a.at || "") }))].sort((u, v) => u.at.localeCompare(v.at))) { if (x.p) head.appendChild(postItem(t, r, x.p)); else { head.append(div("ps-cap", "Michal \u00b7 " + sentWords({ at: x.a.at }).replace(/^Sent /, "")), ...(x.a.video ? [vidEl(t.clientId, x.a)] : []), ...(x.a.text ? [div("ps-said", x.a.text)] : [])); herSaw([ansKey(t, r, x.a)]); } items++; }   // (his sheet lists his own; hers are on the card and in the conversation)
+    const full = !coachSide && postsOf(r).length >= MAX_POSTS, comp = items ? card("ps-more") : head; if (items) body.appendChild(comp);
     if (full) comp.appendChild(div("ps-meta", "This exercise holds " + MAX_POSTS + " notes and videos, the most it can. Delete one to add another."));
     else {
-      const ta = document.createElement("textarea"); ta.className = "ps-text"; ta.maxLength = MAX_TEXT; ta.rows = items ? 1 : 3; ta.placeholder = items ? "Add another note or video" : "Add a note, or a video of your form"; ta.setAttribute("aria-label", "Note to your coach"); ta.setAttribute("autocapitalize", "sentences");
+      const ta = document.createElement("textarea"); ta.className = "ps-text"; ta.maxLength = MAX_TEXT; ta.rows = items ? 1 : 3; ta.placeholder = ownSide ? (items ? "Add another note or video" : "Add a note or video only you see") : coachSide ? (items ? "Add another note or video" : "Add a note or video for " + firstOfName(clients.get(t.clientId))) : items ? "Add another note or video" : "Add a note, or a video of your form"; ta.setAttribute("aria-label", ownSide ? "Private note" : coachSide ? "Note to " + firstOfName(clients.get(t.clientId)) : "Note to your coach"); ta.setAttribute("autocapitalize", "sentences");
       ta.value = draftOf().text || ""; ta.addEventListener("input", () => { growText(ta); keepDraft(); paintOk(); });
       comp.appendChild(ta); ps.ta = ta; requestAnimationFrame(() => growText(ta));
       const d = draftOf(); if (d.file && d.meta) comp.appendChild(pickedThumb(d));
     }
-    const foot = document.createElement("p"); foot.className = "ps-foot"; foot.textContent = "Videos up to 2 minutes. Your coach sees them for 7 days."; body.appendChild(foot);
-    $("psTools").hidden = full; $("psLibBtn").disabled = $("psCamBtn").disabled = full || ps.busy;
+    const foot = document.createElement("p"); foot.className = "ps-foot"; foot.textContent = ownSide ? "Only you see it. " + firstOfName(clients.get(t.clientId)) + " never does. Videos up to 2 minutes, kept for 7 days." : coachSide ? firstOfName(clients.get(t.clientId)) + " sees your notes and videos in the Coaching tab. Videos up to 2 minutes, deleted 7 days after " + firstOfName(clients.get(t.clientId)) + " plays them." : "Videos up to 2 minutes, deleted 7 days after your coach plays them."; body.appendChild(foot);
+    $("psTools").hidden = full; $("psLibBtn").disabled = $("psCamBtn").disabled = full || ps.busy;   // (v338: his videos too)
     paintOk(); body.scrollTop = y; if (had && ps.ta) ps.ta.focus({ preventScroll: true });
   }
+  const vidEl = (folder, v) => { if (expired(v)) { const g = document.createElement("div"); g.className = "vgone"; g.innerHTML = V_ICONS.clock + goneWords(v); return g; } return vThumb(folder, v, "big"); };   // v338: his videos in the sheets (and his in hers)
   function postItem(t, r, p) {                                       // one of hers: the video, her words, when it was sent and until when it is kept; Delete
     const box = document.createElement("div"); box.className = "ps-post";
-    if (p.video) { if (expired(p)) box.insertAdjacentHTML("beforeend", '<div class="vgone">' + V_ICONS.clock + "Video deleted after 7 days</div>"); else { const th = vThumb(t.clientId, p, "big"); if (p.q && p.q !== "lost") th.classList.add("sending"); box.appendChild(th); } }
+    if (p.video) { if (expired(p)) box.insertAdjacentHTML("beforeend", '<div class="vgone">' + V_ICONS.clock + goneWords(p) + "</div>"); else { const th = vThumb(t.clientId, p, "big"); if (p.q && p.q !== "lost") th.classList.add("sending"); box.appendChild(th); } }
     if (p.text) { const tx = document.createElement("div"); tx.className = "ps-said"; tx.textContent = p.text; if (p.video) tx.style.marginTop = "10px"; box.appendChild(tx); }
     const m = document.createElement("div"); m.className = "ps-meta" + (p.q === "lost" ? " bad" : ""); m.textContent = p.q === "lost" ? LOST_WORDS[p.why] || LOST_WORDS.prep : p.q === "prep" ? "Getting the video ready…" : p.q ? "Sending…" : sentWords(p); box.appendChild(m);
     const d = document.createElement("button"); d.type = "button"; d.className = "ps-del"; d.textContent = "Delete";
@@ -3078,6 +3150,9 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   function sendPost(e) {                                             // ✓: the post goes on the exercise at once; a video is made smaller in this tap's own time (it needs the tap), then sent
     if (!ps || $("psOk").disabled || (performance.now() - ps.at < 350 && !(e && e.detail === 0))) return; askEat(e);
     const d = draftOf(), text = ps.ta ? ps.ta.value.trim() : ""; if (!text && !d.file) return;
+    if (!S.clientMode && d.file) { const tid = ps.tid, id = addCoachVideo(tid, ps.rid, { text, file: d.file, meta: d.meta, own: !!ps.own }); if (!id) return; if (d.url) try { URL.revokeObjectURL(d.url); } catch (_) {} postDrafts.delete(draftKey()); if (ps.ta) ps.ta.value = ""; closePosts(); repaintPosts(tid); if (settingsOpen === "post") paintPost(); return; }   // v338: his video, With <first> or Only you
+    if (!S.clientMode && ps.own) { const tid = ps.tid, lt = trainings.get(tid), lr = lt && (lt.rows || []).find((x) => x && x.id === ps.rid), c = lt && clients.get(lt.clientId); if (!lr || !c || !text) return; c.notes = packNotes([...noteEntries(c), { id: uid(), at: new Date().toISOString(), text: text.slice(0, 2000), workout: { id: String(lt.id), title: String(lt.title || ""), date: effDate(lt) || String(lt.date || "") }, ex: { id: String(lr.id), name: String(lr.name || "") } }], keptOf(c.notes)); scheduleSave("clients", c.id); postDrafts.delete(draftKey()); if (ps.ta) ps.ta.value = ""; closePosts(); repaintPosts(tid); return; }   // v339 (his pick): Only you: with his private notes (the client record's, which the server never sends her), on this exercise
+    if (!S.clientMode) { const tid = ps.tid, lt = trainings.get(tid), lr = lt && (lt.rows || []).find((x) => x && x.id === ps.rid); if (!lr || !text) return; lr.answers = [...answersOf(lr), { id: uid(), text: text.slice(0, 500), at: new Date().toISOString() }]; scheduleSave("trainings", tid); postDrafts.delete(draftKey()); if (ps.ta) ps.ta.value = ""; closePosts(); repaintPosts(tid); return; }   // v339: his note, at once, sent with his next save (the merge keeps both of his devices')
     const tid = ps.tid, pid = addPost(tid, ps.rid, { text, file: d.file, meta: d.meta }); if (!pid) return;
     if (d.url) try { URL.revokeObjectURL(d.url); } catch (_) {}
     postDrafts.delete(draftKey()); if (ps.ta) ps.ta.value = "";
@@ -3089,6 +3164,8 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     S.renderedTraining = null; renderUnlessSwiping();
   }
   $("psX").addEventListener("click", (e) => { askEat(e); closePosts(); });
+  const psSwitch = (own) => { if (!ps || S.clientMode || own === !!ps.own) return; keepDraft(); ps.own = own; ps.ta = null; paintPosts(); };   /* v338: the draft on screen stays with its side, the other side's comes up */
+  $("psSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || !b.dataset.side) return; psSwitch(b.dataset.side === "own"); });   // v339: With <first> | Only you (v338, his pick: each side keeps its own words and video)
   $("psOk").addEventListener("click", (e) => sendPost(e));
   $("postSheet").addEventListener("click", (e) => { if (e.target === $("postSheet") && ps && performance.now() - ps.at >= 350) { askEat(e); closePosts(); } });
   $("psLibBtn").addEventListener("click", () => { if (ps && !ps.busy) $("psLib").click(); });
@@ -3096,25 +3173,98 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   for (const id of ["psLib", "psCam"]) $(id).addEventListener("change", (e) => { const f = e.target.files && e.target.files[0]; try { e.target.value = ""; } catch (_) {} pickedVideo(f); });
   document.addEventListener("keydown", (e) => { if (ps && e.key === "Escape" && !paOpen && $("askSheet").hidden) closePosts(); });
   // the coach: a post on its own page (from the card or Coaching), the client's video full width, its days left, Save video
-  let postCur = null;                                                // { tid, rid, pid }: the post on its page
-  const postNow = () => { const t = postCur && trainings.get(postCur.tid), r = t && (t.rows || []).find((x) => x && x.id === postCur.rid), p = r && postsOf(r).find((x) => x.id === postCur.pid); return p && !p.q ? { t, r, p } : null; };
+  let postCur = null;                                                // { tid, rid, pid }: the exercise whose conversation is on its page (pid: the post it was opened from, or none)
+  const answersOf = (r) => (r && Array.isArray(r.answers) ? r.answers.filter((a) => a && typeof a === "object" && typeof a.id === "string" && (typeof a.text === "string" || (!!a.video && typeof a.video === "object"))) : []);   // v339: his answers on an exercise (rows[].answers), his alone
+  const ansKey = (t, r, a) => "ans/" + t.id + "/" + r.id + "/" + a.id;   // an answer as the Notes page and a kept note name it
+  const privOf = (c, t, r) => (c && t && r ? noteEntries(c).filter((n) => n.ex && n.ex.id === String(r.id) && n.workout && n.workout.id === String(t.id)) : []);   // v339: his notes only he sees on this exercise (the client record's private notes, never sent to her phone)
+  function threadOf(r, t) {                                          // v339 (step B, his "Build it" of 4 Dec 2026, after the picture Her-Coaching-tab.png): an exercise's conversation, as Messages, oldest first: the note on its card, her notes and videos, his answers (t: its workout, for his private notes)
+    const out = []; if (!r) return out;
+    if (!S.clientMode && t) for (const n of privOf(clients.get(t.clientId), t, r)) out.push({ k: "own", by: "coach", own: true, n, text: n.text, at: String(n.at || "") });   // (his pick: With <first> | Only you in his sheet)
+    if (typeof r.clientNote === "string" && r.clientNote.trim()) out.push({ k: "note", by: r.clientNoteBy === "coach" ? "coach" : "client", text: r.clientNote, at: String(r.clientNoteAt || "") });
+    for (const p of postsOf(r)) if (!p.q || (S.clientMode && p.q !== "lost")) out.push({ k: "post", by: "client", p, text: String(p.text || ""), at: String(p.at || "") });   // (in her app, one still going shows, marked Sending)
+    for (const a of answersOf(r)) out.push({ k: "answer", by: "coach", a, text: String(a.text || ""), at: String(a.at || "") });
+    if (!S.clientMode && t) for (const x of coachVideosOn(t.id, r.id)) out.push({ k: "mine", by: "coach", own: !!x.own, m: x, text: String(x.text || ""), at: String(x.at || "") });   // v338: a video of his still on its way (made smaller, going up)
+    return out.sort((x, y) => (x.at && y.at ? x.at.localeCompare(y.at) : x.at ? 1 : y.at ? -1 : 0));
+  }
+  const postNow = () => { const t = postCur && trainings.get(postCur.tid), r = t && (t.rows || []).find((x) => x && x.id === postCur.rid); if (!r || !threadOf(r, t).length) return null; const p = postCur.pid ? postsOf(r).find((x) => x.id === postCur.pid && !x.q) || null : null; return { t, r, p }; };
   function openPost(tid, rid, pid, e, from) {
-    postCur = { tid, rid, pid }; const y = window.scrollY; if (!showSub("post", from || false)) { postCur = null; return; } if (from) subY = y; else backScroll = y; if (e) askEat(e); window.scrollTo(0, 0);
-    const n = postNow(), c = n && clients.get(n.t.clientId); if (c) markNotesSeen(c, [postKey(n.t, n.r, n.p)]);
+    postCur = { tid, rid, pid: pid || null }; const y = window.scrollY; if (!showSub("post", from || false)) { postCur = null; return; } if (from) subY = y; else backScroll = y; if (e) askEat(e);
+    threadSeen(); window.scrollTo(0, document.documentElement.scrollHeight);   // Messages opens a conversation at its newest
   }
+  function threadSeen() {                                            // the conversation on screen: what it holds counts as read (his: her notes and videos on that exercise; hers: his answers and note)
+    const n = postNow(); if (!n) return; const c = clients.get(n.t.clientId); if (!c) return;
+    if (S.clientMode) { const ids = answersOf(n.r).map((a) => ansKey(n.t, n.r, a)); if (n.r.clientNote && n.r.clientNoteBy === "coach") ids.push(noteMark(n.t, n.r)); herSaw(ids); return; }
+    const ids = postsOf(n.r).filter((p) => !p.q).map((p) => postKey(n.t, n.r, p)); if (n.r.clientNote && n.r.clientNoteBy !== "coach") ids.push(noteId(n.t, n.r));
+    if (ids.length && clientNews(c).notes.some((x) => ids.includes(x.id))) markNotesSeen(c, ids);
+  }
+  const timeWords = (at) => { const d = new Date(at); if (isNaN(d)) return ""; const day = localIso(d), td = today(), base = new Date(td + "T12:00:00"), ago = (k) => localIso(new Date(base.getTime() - k * 864e5)), tm = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); return "<b>" + (day >= td ? "Today" : day === ago(1) ? "Yesterday" : day >= ago(6) ? d.toLocaleDateString(undefined, { weekday: "long" }) : d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })) + "</b> " + tm; };   // Messages' line over a stretch: the day in bold, then the time
+  const LOCK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5a4.5 4.5 0 0 1 4.5 4.5v2.5h.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h.5V7A4.5 4.5 0 0 1 12 2.5zm0 2A2.5 2.5 0 0 0 9.5 7v2.5h5V7A2.5 2.5 0 0 0 12 4.5z"/></svg>';
+  const SAVE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="M8 7.3l4-3.8 4 3.8"/><path d="M8.5 10H7a2 2 0 0 0-2 2v6.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V12a2 2 0 0 0-2-2h-1.5"/></svg>';
+  const pcDrafts = new Map();                                        // the answer box's words, per conversation, kept when he leaves it unsent (as Messages keeps a draft)
+  let pcFor = "";
   function paintPost() {
-    const n = postNow(); if (!n) { $("vPost").dataset.sig = ""; setTimeout(() => { if (settingsOpen === "post" && !postNow()) goBackNow(); }, 0); return; }   // deleted meanwhile (her Delete): off its page
-    const { t, r, p } = n, c = clients.get(t.clientId), gone = expired(p), sig = [p.id, gone, p.text || "", p.at, r.name, t.title, effDate(t) || t.date].join("|");
-    if ($("vPost").dataset.sig === sig) return; $("vPost").dataset.sig = sig;
-    $("postName").textContent = String(r.name || "Exercise");
-    $("postSub").textContent = [String(t.title || "").trim() || "Workout", fmtDayLong(effDate(t) || String(t.date || ""))].filter(Boolean).join(" · ");
-    const media = $("postMedia"); media.replaceChildren();
-    if (p.video) { if (gone) media.innerHTML = '<div class="vgone wide">' + V_ICONS.clock + "Video deleted after 7 days</div>"; else media.appendChild(vThumb(t.clientId, p, "wide")); }
-    $("postKeep").hidden = !p.video || gone;
-    if (p.video && !gone) { const days = Math.max(1, Math.ceil((keptUntil(p).getTime() - Date.now()) / 864e5)); $("postLeft").textContent = "Deletes in " + days + (days === 1 ? " day" : " days"); }
-    $("postText").textContent = p.text || ""; $("postText").hidden = !p.text;
-    $("postBy").textContent = byWords(c, p);
+    const n = postNow(); if (!n) { $("vPost").dataset.sig = ""; $("barThread").hidden = true; $("postCompose").hidden = true; setTimeout(() => { if (settingsOpen === "post" && !postNow()) goBackNow(); }, 0); return; }   // emptied meanwhile (her Delete, his on another device): off its page
+    const { t, r } = n, c = clients.get(t.clientId), items = threadOf(r, t), me = S.clientMode ? "client" : "coach", key = t.id + "/" + r.id;
+    $("btName").textContent = String(r.name || "Exercise"); $("btSub").textContent = [String(t.title || "").trim() || "Workout", fmtDayLong(effDate(t) || String(t.date || ""))].filter(Boolean).join(" · "); $("barThread").hidden = false;
+    $("barThread").setAttribute("aria-label", "Open " + String(r.name || "the exercise") + " in its workout");
+    const ta = $("pcText"); $("postCompose").hidden = false;
+    if (pcFor !== key) { if (pcFor) { const v = ta.value; if (v.trim()) pcDrafts.set(pcFor, v); else pcDrafts.delete(pcFor); } pcFor = key; ta.value = pcDrafts.get(key) || ""; pcGrow(); }
+    ta.placeholder = S.clientMode ? "Note to your coach" : "Answer " + firstOfName(c); ta.setAttribute("aria-label", ta.placeholder); ta.readOnly = S.clientMode; $("pcLib").hidden = $("pcCam").hidden = !S.clientMode; $("pcSend").hidden = S.clientMode; $("pcSend").disabled = !ta.value.trim();
+    const box = $("postThread"), sig = JSON.stringify([key, S.clientMode, items.map((i) => [i.k, i.by, i.at, i.text, i.p || i.a || i.n || i.m ? ((v) => [v.id, v.q || "", v.why || "", !!v.video, expired(v), !!playedAt(v), v.video && !expired(v) ? Math.ceil((keptUntil(v).getTime() - Date.now()) / 864e5) : 0])(i.p || i.a || i.n || i.m) : 0, i.a ? i.a.id : 0])]);
+    if (box.dataset.sig === sig) return; const grew = box.dataset.for === key; box.dataset.sig = sig; box.dataset.for = key; box.replaceChildren();
+    let last = 0;
+    for (const it of items) {
+      const at = Date.parse(it.at) || 0, side = it.by === me ? "me" : "them";
+      if (at && (!last || at - last > 3600000 || localIso(new Date(at)) !== localIso(new Date(last)))) { const tl = document.createElement("span"); tl.className = "th-time"; tl.innerHTML = timeWords(it.at); box.appendChild(tl); }   // the day and time over each stretch (Messages: after an hour's gap)
+      if (at) last = at;
+      const vp = it.p || it.a || it.n || it.m, vf = it.n || (it.m && it.m.own) ? ownFolder(t.clientId) : t.clientId;   // v338: whose video, and in which folder
+      if (vp && vp.video && !(it.m && it.m.q === "lost")) {
+        if (expired(vp)) { const g = document.createElement("div"); g.className = "vgone conv " + side; g.innerHTML = V_ICONS.clock + goneWords(vp); box.appendChild(g); }
+        else {
+          const v = vThumb(vf, vp, "conv " + side); if (it.m) v.classList.add("sending"); if (vp.video.w > 0 && vp.video.h > 0) v.style.aspectRatio = vp.video.w + " / " + vp.video.h; box.appendChild(v);
+          const cap = document.createElement("div"); cap.className = "th-cap " + side;
+          if (it.m) cap.hidden = true;                                 // (on its way: the line under it says so)
+          else { const days = Math.max(1, Math.ceil((keptUntil(vp).getTime() - Date.now()) / 864e5)), wait = S.clientMode ? (it.p ? "Deletes 7 days after your coach plays it" : "Deletes 7 days after you play it") : it.p ? "Deletes 7 days after you play it" : "Deletes 7 days after " + firstOfName(c) + " plays it"; cap.innerHTML = "<span>" + V_ICONS.clock + (playedAt(vp) || days <= 7 ? "Deletes in " + days + (days === 1 ? " day" : " days") : wait) + "</span>" + (S.clientMode ? "" : '<button type="button" class="th-save">' + SAVE_ICON + "<span>Save video</span></button>"); const sb2 = cap.querySelector(".th-save"); if (sb2) sb2.addEventListener("click", (e) => savePostVideo(e, vp, sb2, vf)); }   // (his to her: in her app, how long it stays)
+          if (!cap.hidden) box.appendChild(cap);
+        }
+      }
+      if (it.text.trim()) { const b = document.createElement("div"); b.className = "th-b " + side + (it.own ? " own" : ""); const who = document.createElement("span"); who.className = "vh"; who.textContent = (it.by === "coach" ? (S.clientMode ? "Michal" : "You") : S.clientMode ? "You" : firstOfName(c)) + ": "; b.append(who, it.text); box.appendChild(b); }
+      if (it.own) { const oc = document.createElement("div"); oc.className = "th-cap me"; oc.innerHTML = "<span>" + LOCK_ICON + "Only you</span>"; box.appendChild(oc); }
+      if ((it.p && it.p.q) || it.m) { const sg = document.createElement("div"); sg.className = "th-cap " + side + (it.m && it.m.q === "lost" ? " bad" : ""); sg.textContent = it.m ? (it.m.q === "lost" ? LOST_WORDS[it.m.why] || LOST_WORDS.prep : it.m.q === "prep" ? "Getting the video ready…" : "Sending…") : "Sending…"; if (it.m && it.m.q === "lost") { const del = document.createElement("button"); del.type = "button"; del.className = "th-save"; del.textContent = "Delete"; const mid = it.m.id; del.addEventListener("click", async (e) => { askEat(e); if (!(await askFirst({ title: "Delete this video?", text: "" }))) return; dropCoachVideo(mid); paintPost(); setTimeout(() => { const a = document.activeElement; if (settingsOpen === "post" && (!a || a === document.body || !a.isConnected || !a.getClientRects().length)) $("back").focus({ preventScroll: true }); }, 0); }); sg.append(" ", del); } box.appendChild(sg); }
+    }
+    if (grew) window.scrollTo(0, document.documentElement.scrollHeight);   // a new answer or note: the conversation follows it, as Messages
+    if (settingsOpen === "post") threadSeen();                       // what came in while it is on screen is read
   }
+  function coachVideoUp(x) {                                         // v338: his video's files are up: it goes on the record, as an answer (With <first>) or one of his private notes (Only you), written now
+    const t = trainings.get(x.tid), r = t && (t.rows || []).find((y) => y && y.id === x.rid), c = t && clients.get(t.clientId); if (!t || !r || !c || String(t.clientId) !== x.cid) return false;
+    const at = new Date().toISOString(), video = { secs: Number(x.video.secs) || 0, w: Number(x.video.w) || 0, h: Number(x.video.h) || 0, type: x.video.type === "webm" ? "webm" : "mp4" };
+    if (x.own) { c.notes = packNotes([...noteEntries(c), { id: x.id, at, text: String(x.text || ""), video, workout: { id: String(t.id), title: String(t.title || ""), date: effDate(t) || String(t.date || "") }, ex: { id: String(r.id), name: String(r.name || "") } }], keptOf(c.notes)); scheduleSave("clients", c.id); }
+    else { r.answers = [...answersOf(r), { id: x.id, at, ...(x.text ? { text: String(x.text) } : {}), video }]; scheduleSave("trainings", t.id); }
+    if (settingsOpen === "cnotes" || settingsOpen === "cvideos" || settingsOpen === "post") render();
+    return true;
+  }
+  function openHerSheet(e, tool) {                                   // v339: in her app the box at the foot is her note sheet's (words, a video from the library or the camera, made smaller and sent as before), opened on this exercise
+    const n = postNow(); if (!n || !S.clientMode) return; if (e && e.cancelable) e.preventDefault(); $("pcText").blur(); openPosts(n.t, { rows: [n.r] }, e);
+    if (tool && ps) { const b = $(tool === "cam" ? "psCamBtn" : "psLibBtn"); if (b) b.click(); }
+  }
+  $("pcText").addEventListener("click", (e) => { if (S.clientMode) openHerSheet(e); });
+  $("pcText").addEventListener("focus", () => { if (S.clientMode) $("pcText").blur(); });
+  $("pcLib").addEventListener("click", (e) => openHerSheet(e, "lib"));
+  $("pcCam").addEventListener("click", (e) => openHerSheet(e, "cam"));
+  const pcGrow = () => { const ta = $("pcText"); ta.style.height = "auto"; ta.style.height = Math.max(24, ta.scrollHeight || 0) + "px"; };
+  function sendAnswer() {                                            // his answer: on the exercise, at once, sent with his next save (the merge keeps both of his devices' answers)
+    const n = postNow(), ta = $("pcText"); if (!n || S.clientMode) return; const text = String(ta.value || "").trim().slice(0, 500); if (!text) return;
+    const lr = (trainings.get(n.t.id).rows || []).find((x) => x && x.id === n.r.id); if (!lr) return;
+    lr.answers = [...answersOf(lr), { id: uid(), text, at: new Date().toISOString() }]; scheduleSave("trainings", n.t.id);
+    ta.value = ""; pcDrafts.delete(pcFor); pcGrow(); $("pcSend").disabled = true; paintPost(); window.scrollTo(0, document.documentElement.scrollHeight);
+  }
+  $("pcText").addEventListener("input", () => { pcGrow(); $("pcSend").disabled = !$("pcText").value.trim(); });
+  $("pcText").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.altKey && !e.isComposing && !appleTouch()) { e.preventDefault(); sendAnswer(); } });   // on a Mac, Return sends, as Messages there (Shift or Option + Return: a new line); on an iPhone, Return is a new line and the arrow sends
+  $("pcSend").addEventListener("click", (e) => { e.preventDefault(); sendAnswer(); $("pcText").focus({ preventScroll: true }); });
+  $("pcSend").addEventListener("pointerdown", (e) => e.preventDefault());   // the arrow keeps the keyboard up, as Messages
+  $("pcText").addEventListener("touchend", (e) => { const ta = $("pcText"); if (S.clientMode || document.activeElement === ta || !e.cancelable) return; e.preventDefault(); ta.focus({ preventScroll: true }); try { const n = ta.value.length; ta.setSelectionRange(n, n); } catch (_) {} }, { passive: false });   // a tap on the box: the keyboard comes up under it and the page stays where it is (iOS would slide the whole page up to show a box at the foot; the app's one-scroll rule), the box then lifted onto the keyboard
+  { const vv = typeof visualViewport !== "undefined" ? visualViewport : null, lift = () => { const el = $("postCompose"); if (!vv || el.hidden) return; const up = (window.innerHeight || 0) - vv.height > 80; el.style.paddingBottom = up ? "8px" : ""; el.style.top = up ? Math.round(vv.offsetTop + vv.height - el.offsetHeight) + "px" : ""; el.style.bottom = up ? "auto" : ""; }; if (vv) { vv.addEventListener("resize", lift); vv.addEventListener("scroll", lift); } window.addEventListener("scroll", lift, { passive: true }); $("pcText").addEventListener("focus", () => { for (const ms of [0, 120, 360]) setTimeout(lift, ms); }); $("pcText").addEventListener("input", lift); }   // the phone's keyboard lifts the box onto itself, placed as the keyboard bar is (placeKb: from the visual viewport's top and height)
+  $("barThread").addEventListener("click", (e) => { const n = postNow(); if (!n) return; askEat(e); const t = n.t, rows = [...(t.rows || [])].sort((x, y) => cmpLabel(x.label, y.label)), i = rows.indexOf(n.r); if (i >= 0) { const k = t.id + "/" + groupKey(n.r.label, i); openBlocks.add(k); } if (S.view.name === "training" && S.view.id === t.id) goBackNow(); else { settingsOpen = false; fromSettings = false; hideAllViews(); go({ name: "training", id: t.id }); } followRow(n.r.id, null, true); });   // the exercise in the bar: its workout, on that card
   // v337 step 2 (his pick "Notes stay forever"): a note kept from a workout he deleted, on its own page: the exercise, the workout's day, the note and who wrote it,
   // why it is here, and Delete Note (asked first). Only the coach's (the kept notes are inside c.notes, which the server never sends a client).
   let keptCur = null, keptLeave = false;                             // the kept note on the page (its id); keptLeave: its way off the page is under way (deleted)
@@ -3122,7 +3272,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const keptNow = () => { const c = clients.get(healthId()); return (c && keptCur && keptShown(c).find((k) => k.id === keptCur)) || null; };
   ui.keepNotes = (t, known) => {                                     // sync.js's deleteRec, at his own Delete of a workout: the notes on its cards, his and hers, and her words sent with a note or video, stay on the client's Notes page; known (v337 check round 1, CD-1: cloudBackend.del, the server's copy changed since): the copies his Delete was made on, and only what the server's copy holds beyond them is added
     if (!t || S.clientMode || !t.clientId || isTemplateClient(t.clientId)) return; const c = clients.get(t.clientId); if (!c) return;
-    const notesOf = (x) => { const workout = { id: String(x.id), title: String(x.title || ""), date: effDate(x) || String(x.date || "") }, out = []; for (const r of Array.isArray(x.rows) ? x.rows : []) { if (!r) continue; if (typeof r.clientNote === "string" && r.clientNote.trim()) out.push({ id: "row/" + x.id + "/" + r.id, at: r.clientNoteAt || (x.date ? x.date + "T12:00:00" : null), text: r.clientNote, by: r.clientNoteBy === "coach" ? "coach" : "client", exercise: String(r.name || ""), workout }); for (const p of postsOf(r)) if (!p.q && String(p.text || "").trim()) out.push({ id: postKey(x, r, p), at: p.at || null, text: String(p.text), by: "client", exercise: String(r.name || ""), workout }); } return out; };   // (her words stay; a video goes with its 7 days, as always)
+    const notesOf = (x) => { const workout = { id: String(x.id), title: String(x.title || ""), date: effDate(x) || String(x.date || "") }, out = []; for (const r of Array.isArray(x.rows) ? x.rows : []) { if (!r) continue; if (typeof r.clientNote === "string" && r.clientNote.trim()) out.push({ id: "row/" + x.id + "/" + r.id, at: r.clientNoteAt || (x.date ? x.date + "T12:00:00" : null), text: r.clientNote, by: r.clientNoteBy === "coach" ? "coach" : "client", exercise: String(r.name || ""), workout }); for (const a of answersOf(r)) if (String(a.text || "").trim()) out.push({ id: ansKey(x, r, a), at: a.at || null, text: String(a.text), by: "coach", exercise: String(r.name || ""), workout }); for (const p of postsOf(r)) if (!p.q && String(p.text || "").trim()) out.push({ id: postKey(x, r, p), at: p.at || null, text: String(p.text), by: "client", exercise: String(r.name || ""), workout }); } return out; };   // (her words stay; a video goes with its 7 days, as always)
     let add = notesOf(t), gone = new Set(); if (known) { const had = new Set(known.filter((x) => x && typeof x === "object").flatMap(notesOf).map((x) => x.id + "\n" + x.text)), now = new Set(add.map((x) => x.id)); add = add.filter((x) => !had.has(x.id + "\n" + x.text)); gone = new Set((known[0] && typeof known[0] === "object" ? notesOf(known[0]) : []).map((x) => x.id).filter((id) => !now.has(id))); }   // v337 check round 1 (CD-4): and a note the copy last read had that the server's copy no longer has (she deleted it, "deleted for you and your coach", or his other device did) is not kept
     const ids = new Set(add.map((x) => x.id)), wid = String(t.id), goneHere = new Set((Array.isArray(t.rows) ? t.rows : []).flatMap((r) => (r && Array.isArray(r.postsGone) ? r.postsGone.map((g) => "post/" + wid + "/" + r.id + "/" + g) : []))), stale = keptOf(c.notes).filter((x) => x.workout.id === wid && !ids.has(x.id) && (known ? gone.has(x.id) : goneHere.has(x.id))), out = new Set(stale.map((x) => x.id));   // v337 check round 1 (CD-2): at his tap the workout's kept notes become exactly those on its cards now: one kept at an earlier Delete that her work or a restore undid, and deleted since (hers: "deleted for you and your coach"; his, in the card's note box), never comes back; v337 check round 2 (R2D-4): at his tap, one not on its cards goes only when the copy shows it deleted for both (its id in its row’s postsGone): a Restore of an older backup brought the workout back without her newer words, and his next Delete lost them (a workout his Delete did not take drops its kept copies at once: ui.keptBack)
     if (!add.length && !stale.length) return; for (const id of ids) deletedNotes.delete(id); for (const id of out) deletedNotes.set(id, c.id);
@@ -3144,10 +3294,10 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     $("keptWhy").textContent = "Its workout, " + (k.workout.title.trim() || "Workout") + ", was deleted. The note stays here until you delete it.";
   }
   $("keptDel").addEventListener("click", async () => { if (!keptNow()) return; if (!(await askFirst({ title: "Delete this note?", text: "It can\u2019t be brought back.", yes: "Delete" }))) return; const c = clients.get(healthId()), k = keptNow(); if (!c || !k) return; dropEntries(c, [k]); render(); });   // render() takes the page off (paintKept)
-  async function savePostVideo(e) {                                      // Save video: a copy in Photos or Files (the share sheet), or the Downloads folder on a Mac
-    const n = postNow(); if (!n || !n.p.video || expired(n.p)) return; askEat(e);
-    const btn = $("postSave"), word = $("postSaveWord"); if (btn.disabled) return; btn.disabled = true; word.textContent = "Getting video…";
-    const blob = await videoBlob(n.t.clientId, n.p); btn.disabled = false; word.textContent = "Save video";
+  async function savePostVideo(e, p, btn, folder) {                              // Save video: a copy in Photos or Files (the share sheet), or the Downloads folder on a Mac (v339: from the video's own line in the conversation)
+    const n0 = postNow(); if (!n0 || !p || !p.video || expired(p)) return; const n = { ...n0, p }; askEat(e);
+    const word = btn.querySelector("span"); if (btn.disabled) return; btn.disabled = true; word.textContent = "Getting video…";
+    const blob = await videoBlob(folder || n.t.clientId, n.p); btn.disabled = false; word.textContent = "Save video";   // (v338: his private one from his own folder)
     if (!blob) { sayOk("Couldn’t get the video", navigator.onLine ? "The server didn’t answer. Try again later." : "Try again when you’re online."); return; }
     const ext = extOf(n.p), name = (String(n.r.name || "Video") + " " + String(effDate(n.t) || n.t.date || "")).replace(/[^\w .-]+/g, "").trim() + "." + ext, file = new File([blob], name, { type: "video/" + ext });
     const download = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.hidden = true; document.body.appendChild(a); a.click(); setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch (_) {} a.remove(); }, 60000); };
@@ -3155,7 +3305,6 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const share = () => navigator.share({ files: [file] }).catch((err) => { if (err && err.name === "NotAllowedError") return "again"; return null; });
     if ((await share()) === "again" && (await askChoice({ title: "Video ready", texts: ["Save it to Photos or Files."], yes: "Save Video", no: "Cancel" }))) share();   // the download took the tap's time: one more tap shares it
   }
-  $("postSave").addEventListener("click", (e) => savePostVideo(e));
   function postStrip(t, g) {                                         // the coach's card: her notes and videos on it, newest last, each opening its page
     const items = []; for (const r of g.rows || []) for (const p of postsOf(r)) if (!p.q) items.push({ r, p });
     if (!items.length) return null; items.sort((a, b) => String(a.p.at).localeCompare(String(b.p.at)));
@@ -3163,7 +3312,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     for (const { r, p } of items) {
       const li = document.createElement("li"), b = document.createElement("button"); b.type = "button";
       if (p.video && !expired(p)) b.appendChild(vThumb(t.clientId, p, "", null, true)); else b.insertAdjacentHTML("beforeend", '<span class="pico">' + (p.video ? V_ICONS.clock : V_ICONS.note) + "</span>");
-      const tx = document.createElement("span"); tx.className = "pt"; const w = document.createElement("b"); w.textContent = p.text || (p.video ? (expired(p) ? "Video deleted after 7 days" : "Video") : ""); const i = document.createElement("i"); i.textContent = ((g.rows || []).length > 1 ? String(r.name || "") + " · " : "") + byWords(c, p); tx.append(w, i);
+      const tx = document.createElement("span"); tx.className = "pt"; const w = document.createElement("b"); w.textContent = p.text || (p.video ? (expired(p) ? goneWords(p) : "Video") : ""); const i = document.createElement("i"); i.textContent = ((g.rows || []).length > 1 ? String(r.name || "") + " · " : "") + byWords(c, p); tx.append(w, i);
       b.appendChild(tx); b.insertAdjacentHTML("beforeend", '<span class="chev" aria-hidden="true">&rsaquo;</span>');
       b.setAttribute("aria-label", [p.video ? (expired(p) ? "Video deleted" : "Video") : "Note", p.text || "", byWords(c, p)].filter(Boolean).join(", "));
       b.addEventListener("click", (e) => openPost(t.id, r.id, p.id, e)); li.appendChild(b); ul.appendChild(li);
@@ -3241,10 +3390,10 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       const settle = setTimeout(() => { armed = true; y.disabled = !!input && !named(); }, 350);   // a name to type: its button waits for one
       const vv = window.visualViewport, sh = bg.firstElementChild, lift = () => { const kb = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0; sh.style.paddingBottom = kb ? kb + 16 + "px" : ""; };   // the phone's keyboard up: what the sheet holds sits above it, and the sheet itself runs on down behind it, as an iPhone sheet does (measured on the simulator, iOS 27: the keyboard's bar of arrows floats over the page, which showed round it while the sheet stopped at the keys)
       const onInput = () => { if (armed) y.disabled = !named(); };
-      const done = (v) => { clearTimeout(settle); askOpen = null; sheetKeep = null; S.asking = !!pv; bg.hidden = true; y.disabled = false; bg.classList.remove("pop"); n.hidden = false; bg.firstElementChild.removeAttribute("tabindex"); for (const el of behind) el.inert = false; y.removeEventListener("click", onYes); n.removeEventListener("click", onNo); bg.removeEventListener("click", onBg); document.removeEventListener("keydown", onKey); f.removeEventListener("input", onInput); if (vv) { vv.removeEventListener("resize", lift); vv.removeEventListener("scroll", lift); } sh.style.paddingBottom = ""; if (input && document.activeElement === f) f.blur(); if (keysLast && from && from !== document.body && from.isConnected && typeof from.getClientRects === "function" && from.getClientRects().length && (!document.activeElement || document.activeElement === document.body || document.activeElement === n || document.activeElement === y)) from.focus({ preventScroll: true }); resolve(input ? (v && named()) || false : v); };
+      const done = (v) => { clearTimeout(settle); askOpen = null; sheetKeep = null; S.asking = !!pv; bg.hidden = true; y.disabled = false; bg.classList.remove("pop"); n.hidden = false; bg.firstElementChild.removeAttribute("tabindex"); for (const el of behind) el.inert = false; y.removeEventListener("click", onYes); n.removeEventListener("click", onNo); pullCloses.delete(bg); bg.removeEventListener("click", onBg); document.removeEventListener("keydown", onKey); f.removeEventListener("input", onInput); if (vv) { vv.removeEventListener("resize", lift); vv.removeEventListener("scroll", lift); } sh.style.paddingBottom = ""; if (input && document.activeElement === f) f.blur(); if (keysLast && from && from !== document.body && from.isConnected && typeof from.getClientRects === "function" && from.getClientRects().length && (!document.activeElement || document.activeElement === document.body || document.activeElement === n || document.activeElement === y)) from.focus({ preventScroll: true }); resolve(input ? (v && named()) || false : v); };
       const onYes = (e) => { if (armed && (!input || named())) { askEat(e); done(true); } }, onNo = (e) => { askEat(e); done(false); }, onBg = (e) => { if (armed && e.target === bg) { askEat(e); done(false); } }, onKey = (e) => { if (e.key === "Escape") done(false); else if (input && e.key === "Enter" && e.target === f) { e.preventDefault(); onYes(); } };
       askOpen = done; S.asking = true;
-      y.addEventListener("click", onYes); n.addEventListener("click", onNo); bg.addEventListener("click", onBg); document.addEventListener("keydown", onKey);
+      y.addEventListener("click", onYes); n.addEventListener("click", onNo); bg.addEventListener("click", onBg); pullCloses.set(bg, () => done(false)); document.addEventListener("keydown", onKey);
       if (input) { f.addEventListener("input", onInput); if (vv) { vv.addEventListener("resize", lift); vv.addEventListener("scroll", lift); } }
       for (const el of behind) el.inert = true;                                              // the page behind is out of reach until the question is answered
       bg.hidden = false; if (pop) bg.firstElementChild.focus({ preventScroll: true }); else if (input) f.focus({ preventScroll: true }); else n.focus({ preventScroll: true, focusVisible: keysLast });   // (the name field takes the focus in the tap that opened the sheet, so the phone gives the keyboard; pop: the question itself, never its red button, so Return deletes nothing)
@@ -3260,11 +3409,11 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       ul.replaceChildren(...rows);
       let armed = false;                                                                      // the second tap of a double tap must not pick a row
       const settle = setTimeout(() => { armed = true; }, 350);
-      const done = (v) => { clearTimeout(settle); askOpen = null; S.asking = !!pv; bg.hidden = true; for (const el of behind) el.inert = false; n.removeEventListener("click", onNo); ub.removeEventListener("click", onUp); bg.removeEventListener("click", onBg); ul.removeEventListener("click", onRow); document.removeEventListener("keydown", onKey); resolve(v); };
+      const done = (v) => { clearTimeout(settle); askOpen = null; S.asking = !!pv; bg.hidden = true; for (const el of behind) el.inert = false; n.removeEventListener("click", onNo); ub.removeEventListener("click", onUp); pullCloses.delete(bg); bg.removeEventListener("click", onBg); ul.removeEventListener("click", onRow); document.removeEventListener("keydown", onKey); resolve(v); };
       const onNo = () => done(null), onUp = () => { if (armed) done(".."); }, onBg = (e) => { if (armed && e.target === bg) done(null); }, onKey = (e) => { if (e.key === "Escape") done(null); };
       const onRow = (e) => { const b = e.target.closest("button[data-id]"); if (b && armed) done(b.dataset.id); };
       askOpen = done; S.asking = true;
-      n.addEventListener("click", onNo); ub.addEventListener("click", onUp); bg.addEventListener("click", onBg); ul.addEventListener("click", onRow); document.addEventListener("keydown", onKey);
+      n.addEventListener("click", onNo); ub.addEventListener("click", onUp); bg.addEventListener("click", onBg); pullCloses.set(bg, () => done(null)); ul.addEventListener("click", onRow); document.addEventListener("keydown", onKey);
       for (const el of behind) el.inert = true;
       bg.hidden = false; ul.scrollTop = 0; n.focus({ preventScroll: true });
     });
@@ -3338,7 +3487,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const done = () => {
       clearTimeout(settle); askOpen = null; S.asking = !!pv; bg.hidden = true; sh.style.paddingBottom = ""; ul.style.maxHeight = ""; ul.replaceChildren();
       for (const el of behind) el.inert = false;
-      ok.removeEventListener("click", onOk); bg.removeEventListener("click", onBg); sh.removeEventListener("click", onSheet); document.removeEventListener("keydown", onKey);
+      ok.removeEventListener("click", onOk); pullCloses.delete(bg); bg.removeEventListener("click", onBg); sh.removeEventListener("click", onSheet); document.removeEventListener("keydown", onKey);
       if (vv) { vv.removeEventListener("resize", lift); vv.removeEventListener("scroll", lift); }
       if (changed) { const now = $("rows").querySelector('.row[data-id="' + CSS.escape(rid) + '"]'), p = now && now.querySelector(".alt-pop"), w = now && now.querySelector(".top .exwrap"); if (p && w) { const has = list().length > 0; p.hidden = !has; w.classList.toggle("has-pop", has); regrowNames(); const T = trainings.get(tid); if (T && S.renderedTraining === tid) paintedSig = paintSigOf(T); } else { S.renderedTraining = null; render(); } }   // its chevrons there or gone and its name box measured again (their room changes its lines), the page not drawn again (an open video plays on), now or at the next sync (the picture the cards stand for is this one)
       if (keys) { const now = $("rows").querySelector('.row[data-id="' + CSS.escape(rid) + '"]'), b = now && (now.querySelector(".alt-pop:not([hidden])") || now.querySelector(".more-btn")); if (b) b.focus({ preventScroll: true }); }   // a keyboard's place: back on the exercise it left
@@ -3348,7 +3497,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const onSheet = (e) => { if (!bg.hidden && delFor && !e.target.closest(".alt-del, .alt-minus")) { delFor = null; markDel(); } };   // a tap anywhere else takes the Delete back, as Apple's edit mode does
     const onKey = (e) => { if (e.key !== "Escape") return; if (delFor) { const d = document.activeElement, li = d && d.classList && d.classList.contains("alt-del") ? d.closest("li") : null; delFor = null; markDel(); if (li) { const m = li.querySelector(".alt-minus"); if (m) m.focus({ preventScroll: true }); } } else done(); };   // Escape on a Delete: back on its minus
     askOpen = done; S.asking = true;
-    ok.addEventListener("click", onOk); bg.addEventListener("click", onBg); sh.addEventListener("click", onSheet); document.addEventListener("keydown", onKey);
+    ok.addEventListener("click", onOk); bg.addEventListener("click", onBg); pullCloses.set(bg, () => { const fl = ul.querySelector(".alt-field"); if (adding && fl && String(fl.value || "").trim()) return; done(); }); sh.addEventListener("click", onSheet); document.addEventListener("keydown", onKey);
     if (vv) { vv.addEventListener("resize", lift); vv.addEventListener("scroll", lift); }
     for (const el of behind) el.inert = true;                                              // the page behind is out of reach while it is up
     paint(); bg.hidden = false; if (keys) (ul.querySelector("button") || ok).focus({ preventScroll: true }); else sh.focus({ preventScroll: true });   // from the keyboard or VoiceOver: on its first button; from a tap, on the sheet itself (a button focused after a tap wore the keyboard's ring)
@@ -3374,7 +3523,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const done = () => {
       clearTimeout(settle); askOpen = null; sheetKeep = null; S.asking = !!pv; if (document.activeElement === f) f.blur(); bg.hidden = true; ok.disabled = false; sh.style.paddingBottom = ""; f.style.maxHeight = "";
       for (const el of behind) el.inert = false;
-      ok.removeEventListener("click", onOk); no.removeEventListener("click", onNo); bg.removeEventListener("click", onBg); bg.removeEventListener("pointerdown", onDown); document.removeEventListener("keydown", onKey); f.removeEventListener("input", onInput);
+      ok.removeEventListener("click", onOk); no.removeEventListener("click", onNo); pullCloses.delete(bg); bg.removeEventListener("click", onBg); bg.removeEventListener("pointerdown", onDown); document.removeEventListener("keydown", onKey); f.removeEventListener("input", onInput);
       if (vv) { vv.removeEventListener("resize", lift); vv.removeEventListener("scroll", lift); }
       if (keys) { const now = $("rows").querySelector('.row[data-id="' + CSS.escape(rid) + '"]'), b = now && now.querySelector(".more-btn"); if (b) b.focus({ preventScroll: true }); }   // a keyboard's place: back on the exercise's "…"
     };
@@ -3388,7 +3537,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const onNo = () => done(), onBg = (e) => { if (armed && downOnBg && e.target === bg) done(); };   // Cancel and a tap on the dim keep what was there, as New folder's
     const onKey = (e) => { if (e.key === "Escape") { e.preventDefault(); done(); } else if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); onOk(); } };   // Return writes a new line (the client sees it as one); Command-Return on the Mac adds or saves
     askOpen = done; S.asking = true;
-    ok.addEventListener("click", onOk); no.addEventListener("click", onNo); bg.addEventListener("click", onBg); bg.addEventListener("pointerdown", onDown); document.addEventListener("keydown", onKey); f.addEventListener("input", onInput);
+    ok.addEventListener("click", onOk); no.addEventListener("click", onNo); bg.addEventListener("click", onBg); pullCloses.set(bg, () => { if (typed() !== String(r0.note || "").trim()) return; done(); }); bg.addEventListener("pointerdown", onDown); document.addEventListener("keydown", onKey); f.addEventListener("input", onInput);
     if (vv) { vv.addEventListener("resize", lift); vv.addEventListener("scroll", lift); }
     for (const el of behind) el.inert = true;                                              // the page behind is out of reach while it is up
     bg.hidden = false; f.focus({ preventScroll: true }); const n = f.value.length; try { f.setSelectionRange(n, n); } catch (_) {}   // in the tap that asked for it, so the phone gives the keyboard; the cursor at the end of what is there
@@ -3869,7 +4018,6 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const ordOn = exOrderOn(); $("tMore").hidden = !((S.view.name === "training" && moreOn(trainings.get(S.view.id)) && !ordOn) || (tplPageOn() && !tplOrderOn())); $("navDone").hidden = !(tplOrderOn() || ordOn); document.body.classList.toggle("ro-on", ordOn); $("vTraining").classList.toggle("ro", ordOn); $("tAdd").hidden = !(tplPageOn() && !tplOrderOn()); closeMoreMenu();   // the workout's "…": the client's view (and the coach's Client view) of a workout still to do, Reschedule; the coach's own view of any workout or template, Delete (and Reschedule while it is still to do)
     $("meDisc").setAttribute("aria-label", S.clientMode ? "Settings" : "Client card");
     paintMeDisc(); paintBarMsg();
-    if (S.clientMode && S.tab === "notes") setTab("workouts");   // Notes is the coach's tab
     if (!(S.view.name === "client" && S.tab === "workouts" && !isTemplateClient(S.view.id))) { calOpen = false; weekLand(true); if (!(cd && cd.lifted)) weekOff = 0; }   // the month, and a week paged to, last only while their page is up: another page or tab and it is this week's strip again (go() and the settings pages fold them already, before their picture)
     if (S.view.name === "clients") { S.renderedTraining = null; renderClients(); }
     else if (S.view.name === "client") { S.renderedTraining = null; const tf = isTemplateClient(S.view.id) ? tplNode(S.view.folder) : null, up = tf && tplNode(tf.parent); $("backLabel").textContent = tplBackOn() ? tplBackName(tplBackOn()) : tf ? (up ? up.name : "Templates") : isTemplateClient(S.view.id) && S.view.phase ? S.view.program : (isTemplateClient(S.view.id) && S.view.program ? "Templates" : "Clients"); renderClient(); }
@@ -4033,7 +4181,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       if (sx === null || !dp || e.pointerId !== pid) return; const dx = e.clientX - sx, dy = e.clientY - sy;
       if (drag === null) {
         if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {      // caught where it is, a settling month too, and moved from there 1:1
-          drag = true; base = at(); sx = e.clientX; try { g.setPointerCapture(e.pointerId); } catch (_) {}
+          drag = true; base = at(); sx = e.clientX; if (shPull && !shPull.on) { shUnhear(shPull); shPull = null; } try { g.setPointerCapture(e.pointerId); } catch (_) {}
           const lo = -(dp.months.length - 1) * gw; if (base > 0) base *= 3; else if (base < lo) base = lo + (base - lo) * 3;   // caught bouncing back from past the first or the last month: where it is on screen is already a third of the pull, so the pull is put back and nothing jumps
         }
         else if (Math.abs(dy) > 8) drag = false;
@@ -4872,10 +5020,10 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (!c.paused && effPaused(c)) $("pausedText").textContent = "Your plan ended " + fmtDay(c.plan.until) + ". Message Michal to pick it up again.";
     document.body.classList.toggle("paused", !!(effPaused(c) && S.clientMode));
     if (!noteCur && document.activeElement !== $("cNotes")) $("cNotes").value = noteDraft.get(c.id) || "";
-    const news = clientNews(c), unread = S.clientMode ? 0 : news.notes.length + news.workouts.length + news.others.length;
+    const news = clientNews(c), unread = S.clientMode ? herUnread(c).length : news.notes.length + news.workouts.length + news.others.length;
     if (coachFor !== c.id) { coachFor = c.id; coachSide = "with"; }   // v335: each client's Notes opens on their side
     renderCoaching(c, news);
-    const badge = $("notesBadge"); badge.hidden = S.clientMode || !unread || S.tab === "notes"; badge.textContent = String(unread);   // v337: everything in Unread
+    const badge = $("notesBadge"); badge.hidden = !unread || S.tab === "notes"; badge.textContent = String(unread);   // v337: everything in Unread
     if (!S.clientMode) loadReportFonts();                                       // the report's fonts, fetched before Monthly report is pressed (its sheet fills its months as it opens, v307)
     if (!S.clientMode && syncedNow()) for (const t of clientTrainings(c.id)) if (isEmptyWorkout(t) && syncedNow(t.id) && !freshEmpty(t)) { deleteRec("trainings", t.id); }   // empty workouts left behind (an accidental tap on a day) go away, once the server's copy has been seen; v316 (the check rounds): one made in the last 30 minutes is left for later (made on the coach's other device or in another tab, it may still be being filled: tidied, the new workout and its template were lost); the sixteenth round: 2 hours for one made elsewhere, and only from a copy synced a minute or so ago (freshEmpty, syncedNow)
     const list = clientTrainings(c.id).filter((t) => !emptyGone(t));   // v316 (the eighteenth check round): an empty workout whose day has gone is shown nowhere (nothing in it to miss): not on the Missed card, not in Up next or Skip all, no chip on its day (it stayed there for good, and Skip all filed it in History and Attendance); the coach's tidying above still takes it
@@ -5287,6 +5435,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
         };
         const paintNote = () => {
           if (S.clientMode) { paintPostLink(addNote, g); shown.hidden = true; return; }   // v337: her notes and videos live in her sheet
+          if (!cardComposer) { const mine = g.rows.some((r) => answersOf(r).length || (r.clientNote && r.clientNoteBy === "coach") || privOf(clients.get(t.clientId), t, r).length), going = g.rows.flatMap((r) => coachVideosOn(t.id, r.id)).filter((x) => x.q !== "lost"); if (going.length) addNote.dataset.posts = going.map((x) => x.id).join(" "); else delete addNote.dataset.posts; addNote.innerHTML = going.length ? '<span class="ico vbadge">' + V_ICONS.vcam + '<i class="go">' + ringSvg(Math.min(...going.map((x) => { const v = progressOf(x.id); return v != null ? v : 0.02; }))) + "</i></span><span>Video</span>" : '<span class="ico">' + noteIcon + (mine ? '<i class="ok">' + OK_TICK + "</i>" : "") + "</span><span>" + (mine ? "Note" : "Add note") + "</span>";   /* v338: his video on its way: a ring, as hers */ addNote.classList.toggle("has", mine); addNote.setAttribute("aria-label", mine ? "Your note to " + firstOfName(clients.get(t.clientId)) : "Add a note for " + firstOfName(clients.get(t.clientId))); shown.hidden = !first.clientNote || first.clientNoteBy === "coach"; edit.hidden = true; txt.textContent = first.clientNote || ""; capText.textContent = whose(); return; }   // v339: his card as hers: Note opens his sheet (a green check once he wrote one); her old note on the card (before v337) still shows, with Delete
           const has = !!first.clientNote, open = has && openExNotes.has(noteKey());
           addNote.innerHTML = '<span class="ico">' + noteIcon + (has ? '<i class="badge"></i>' : "") + "</span><span>" + (!has ? "Add note" : open ? "Hide note" : "See note") + "</span>";   // a red dot: there is a note here
           addNote.classList.toggle("has", has);
@@ -5294,7 +5443,8 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
         };
         let openedOn = null;   // (R27-CRD-4) the note this box was opened on (Edit, Add note, or drawn back with its words)
         const openComposer = () => { ta.value = String(first.clientNote || ""); cardNoteBase.set(noteKey(), ta.value); openedOn = ta.value; noteBox.hidden = false; ta.style.height = "auto"; ta.style.height = Math.max(44, ta.scrollHeight) + "px"; ta.focus(); };
-        if (!S.clientMode) addNote.addEventListener("click", () => { if (!first.clientNote && noteBox.hidden) { const rows = t.rows || [], k = String(groupKey(first.label, Math.max(0, rows.indexOf(first)))); if (rows.some((x, j) => !!x && x !== first && !!x.clientNote && String(groupKey(x.label, j)) === k)) { S.renderedTraining = null; render(); return; } } { const now = String(first.clientNote || "").trim(), was = addNote.classList.contains("has"); if ((!shown.hidden && now !== String(txt.textContent || "").trim()) || (shown.hidden && was !== !!now)) { if (!now) openExNotes.delete(noteKey()); paintNote(); return; } } if (!first.clientNote) { if (noteBox.hidden) openComposer(); else dropN.click(); return; } if (openExNotes.has(noteKey())) openExNotes.delete(noteKey()); else openExNotes.add(noteKey()); paintNote(); });   // v321 (R26-CRD-6): a note changed or deleted under the finger (his own save merged it, the card not drawn again): the tap first shows the card as it is (Hide note on a deleted note opened an empty box, or asked "Discard what you wrote?")
+        if (!S.clientMode) addNote.addEventListener("click", (e) => { if (!cardComposer) openPosts(t, g, e); });   // v339 (his ask): his card's Note opens the sheet hers does
+        if (!S.clientMode) addNote.addEventListener("click", () => { if (!cardComposer) return; if (!first.clientNote && noteBox.hidden) { const rows = t.rows || [], k = String(groupKey(first.label, Math.max(0, rows.indexOf(first)))); if (rows.some((x, j) => !!x && x !== first && !!x.clientNote && String(groupKey(x.label, j)) === k)) { S.renderedTraining = null; render(); return; } } { const now = String(first.clientNote || "").trim(), was = addNote.classList.contains("has"); if ((!shown.hidden && now !== String(txt.textContent || "").trim()) || (shown.hidden && was !== !!now)) { if (!now) openExNotes.delete(noteKey()); paintNote(); return; } } if (!first.clientNote) { if (noteBox.hidden) openComposer(); else dropN.click(); return; } if (openExNotes.has(noteKey())) openExNotes.delete(noteKey()); else openExNotes.add(noteKey()); paintNote(); });   // v321 (R26-CRD-6): a note changed or deleted under the finger (his own save merged it, the card not drawn again): the tap first shows the card as it is (Hide note on a deleted note opened an empty box, or asked "Discard what you wrote?")
         edit.addEventListener("click", () => { { const now = String(first.clientNote || "").trim(); if (now !== String(txt.textContent || "").trim()) { paintNote(); if (!now) return; } } if (!noteBox.hidden && ta.value.trim()) { ta.focus(); return; } openComposer(); });   // v321 (R26-CRD-6): the caption shows the note the box opens on (her newer words opened under her old caption); on a note deleted under the finger Edit only shows the card as it is
         const delNote = async () => { const now = String(first.clientNote || "").trim(), seen = String(txt.textContent || "").trim(); if (!(await askFirst(now && now !== seen ? { title: "Delete the note written meanwhile?", text: whose() + ": \u201c" + now + "\u201d" } : { title: "Delete this note?", text: S.clientMode ? "" : "It goes from this exercise and from Coaching." }))) { if (now !== seen) paintNote(); return; } { const cur = String(first.clientNote || "").trim(); if (cur !== now) { if (!cur) { paintNote(); return; } return delNote(); } } writeNote(""); openedOn = ""; if (cardNoteBase.has(noteKey())) cardNoteBase.set(noteKey(), ""); openExNotes.delete(noteKey()); paintNote(); }; del.addEventListener("click", delNote);   // v316 (the twenty-sixth check round, R26-CRD-5): her newer words merged by his own save while the question was up are asked about, never deleted unseen   // v316 (the twenty-fifth check round): a note that came in under the finger (his own save merged it while a box had the focus, the card not drawn again) is quoted, and Delete removes what it quotes
         ta.addEventListener("input", () => { typedSince.add("c:" + noteKey()); if (ta.value.trim()) cardNoteDraft.set(noteKey(), ta.value); else cardNoteDraft.delete(noteKey()); ta.style.height = "auto"; ta.style.height = Math.max(44, ta.scrollHeight) + "px"; });
@@ -6769,8 +6919,8 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   });
   $("noteDel").addEventListener("click", async (e) => {
     const c = clients.get(S.view.id), id = noteCur; if (!c || !id) return; askEat(e);
-    if (!(await askFirst({ title: "Delete this note?", text: "It can't be brought back.", yes: "Delete" }))) return;
-    const cc = clients.get(c.id); if (settingsOpen !== "note" || noteCur !== id || !cc) return; deletedNotes.set(id, cc.id); writeNotes(cc, noteEntries(cc).filter((x) => x.id !== id)); noteCur = null; $("cNotes").value = ""; goBackNow();   // (the record read again after the question: a sync may have replaced it; check round 2)
+    if (!(await askFirst({ title: noteEntries(c).some((x) => x.id === id && x.video) ? "Delete this video?" : "Delete this note?", text: "It can't be brought back.", yes: "Delete" }))) return;
+    const cc = clients.get(c.id); if (settingsOpen !== "note" || noteCur !== id || !cc) return; deletedNotes.set(id, cc.id); { const gv = noteEntries(cc).find((x) => x.id === id && x.video); if (gv) dropPostFiles(ownFolder(cc.id), gv); } writeNotes(cc, noteEntries(cc).filter((x) => x.id !== id)); noteCur = null; $("cNotes").value = ""; goBackNow();   // (the record read again after the question: a sync may have replaced it; check round 2)
   });
   $("ovEx").addEventListener("input", (e) => { ovPick = ""; $("ovClear").hidden = !e.target.value; suggestOv(e.target.value); paintOvBest(); });
   $("ovEx").addEventListener("focus", (e) => suggestOv(e.target.value));
@@ -7500,6 +7650,115 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushAll(); });
   for (const type of ["gesturestart", "gesturechange"]) document.addEventListener(type, (e) => e.preventDefault(), { passive: false });   // Safari: an accidental two-finger pinch leaves the page slightly zoomed in and drifting sideways; an app does not zoom
 
+  // ---------- every other sheet closes with a slide down, as the preview does (v338; his ask, 4 Dec 2026, with a picture of the client's
+  // "Note to your coach": "if I slide down on this card I want it to close .. we already have it build in workout preview so I need
+  // consistency .. every time you build a card like this .. it needs to close With slide down just like apples"). Any sheet that comes up
+  // from the foot (a .sheet in its .sheet-bg, the health question's .hq-sheet in its .hq-ask; the preview has its own pull) whose dim closes
+  // it: a finger pulls it down from anywhere on it but a part that scrolls and is away from its top; it follows after 10 points, the dim
+  // lightening with the share pulled away; let go, it closes by the preview's measured rule (pvDecide: where it would coast to past half its
+  // height, or past a quarter for a fast flick down) and spring, or comes back. Closing does what a tap on its dim does (`pullCloses`: Cancel,
+  // Not now, a draft kept), so every new sheet adds its own line there. A part that scrolls does not bounce at its top while still (the CSS:
+  // overscroll-behavior-y none; `.sh-moved` once it scrolls, until it is back at its top and still, as the preview's list), so a pull from
+  // it moves the sheet alone and nothing on it is ever refused; on a part with nothing to scroll the pull is refused once it begins, never in
+  // its first 10 points (a tap that rolls a point stays a tap). Two fingers pull it as one.
+  const pullCloses = new Map();                                       // a sheet's dim → what a tap on it does; the questions add theirs as they open and take it off as they close
+  for (const [id, fn] of [["datePick", () => closeDatePicker()], ["skipSheet", () => closeSkip()], ["goalSheet", () => closeGoal()], ["postSheet", () => closePosts()], ["earlySheet", () => esCancel()]]) pullCloses.set($(id), fn);
+  const shTopAt = new WeakMap();                                      // a part that scrolls: when it last settled at its top (iOS takes up its no-bounce there in a moment)
+  let shSettleT = null;
+  const shScrolls = (el) => { try { return (el.scrollHeight || 0) > (el.clientHeight || 0) + 1 && /^(auto|scroll)$/.test(getComputedStyle(el).overflowY || ""); } catch (_) { return false; } };
+  function shOf(t) {                                                  // the sheet a touch landed on, and its dim, when a pull may close it (Select's question is a pop-up, as Photos': a tap outside it closes it, no pull)
+    const box = t && t.closest ? t.closest(".sheet, .hq-sheet") : null, bg = box && box.parentElement;
+    return bg && bg.id !== "pvSheet" && !bg.classList.contains("pop") && !bg.hidden && bg.isConnected !== false && pullCloses.has(bg) ? { box, bg } : null;
+  }
+  function shScroller(t, box) {                                       // the part that scrolls under the finger: null (none), the element (at its top and still: it may pull), or false (away from its top, or not settled there yet: the touch is its own scroll)
+    for (let el = t; el && el.nodeType === 1; el = el.parentElement) {
+      if (el.tagName === "INPUT" && el.type === "range") return false;
+      if (shScrolls(el)) return (el.scrollTop || 0) >= 1 || el.classList.contains("sh-moved") || performance.now() - (shTopAt.has(el) ? shTopAt.get(el) : -1e9) < PV_TOP_MS ? false : el;
+      if (el === box) break;
+    }
+    return null;
+  }
+  function shSettle() {                                               // every part of an open sheet back at its top, still and with no finger on it: it does not bounce there again
+    clearTimeout(shSettleT); shSettleT = null; if (shFingers) return;
+    for (const el of document.querySelectorAll(".sh-moved")) if ((el.scrollTop || 0) < 1) { el.classList.remove("sh-moved"); shTopAt.set(el, performance.now()); }
+  }
+  function shScrolled(e) {
+    const el = e && e.target; if (!el || el.nodeType !== 1 || !el.closest || !el.closest(".sheet-bg, .hq-ask")) return;
+    if ((el.scrollTop || 0) >= 1 && !el.classList.contains("sh-moved")) el.classList.add("sh-moved");   // it scrolled: it bounces at both ends again until it is back at its top and still
+    const d = shPull; if (d && d.on && d.box.contains(el) && (el.scrollTop || 0) >= 1) { shRelease(d, Math.min(0, pvSpeed(d, performance.now())), 0, true); }   // iOS took the touch for the part's own scroll (on the way back up): the sheet goes home
+    clearTimeout(shSettleT); shSettleT = setTimeout(shSettle, PV_TOP_WAIT);   // its bounce long done
+  }
+  document.addEventListener("scroll", shScrolled, { capture: true, passive: true });
+  document.addEventListener("scrollend", (e) => { const el = e && e.target; if (el && el.nodeType === 1 && el.closest && el.closest(".sheet-bg, .hq-ask")) shSettle(); }, { capture: true, passive: true });
+  function shPlace(d, off, dim) {                                     // the sheet pulled down by off, the dim lightened by the share pulled away (or set: dim)
+    d.box.style.transform = off ? "translate3d(0," + off + "px,0)" : "";
+    const [r, g, b, a] = d.dim; d.bg.style.backgroundColor = dim != null ? "rgba(" + r + "," + g + "," + b + "," + dim + ")" : off ? "rgba(" + r + "," + g + "," + b + "," + (a * Math.max(0, 1 - off / d.h)).toFixed(4) + ")" : "";
+  }
+  const shDimOf = (bg) => { try { const m = String(getComputedStyle(bg).backgroundColor || "").match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+%?))?/); if (m) { const a = m[4] == null ? 1 : /%$/.test(m[4]) ? parseFloat(m[4]) / 100 : +m[4]; return [+m[1], +m[2], +m[3], a]; } } catch (_) {} return [0, 0, 0, PV_DIM]; };
+  function shClear(d) { d.box.style.transition = d.bg.style.transition = ""; d.box.style.transform = ""; d.bg.style.backgroundColor = ""; }
+  function shEnd(d, close) {                                          // the spring is over: closed as a tap on the dim closes it, or home
+    shAnim = null; const fn = pullCloses.get(d.bg), open = !d.bg.hidden && d.bg.isConnected !== false;
+    if (close && open && fn === d.fn) { try { fn(); } catch (err) { console.error(err); } }
+    const still = !d.bg.hidden && d.bg.isConnected !== false;
+    if (!close || !still || calmMotion()) { shClear(d); rsFlush(); return; }
+    const e = springEase(0, PV_SPRING, 1);                            // its dim closed nothing (the sheet changed under the finger): it comes back up
+    d.box.style.transition = "transform " + e.ms + "ms " + e.css; d.bg.style.transition = "background-color " + e.ms + "ms " + e.css; shPlace(d, 0, d.dim[3]);
+    shAnim = setTimeout(() => { shAnim = null; shClear(d); rsFlush(); }, e.ms);
+  }
+  function shRelease(d, v, ms, back) {                                // let go: closed, or back, by the preview's rule and spring from the finger's own speed (back: home whatever the rule says)
+    if (shPull === d) shPull = null; shUnhear(d);
+    const close = !back && pvDecide(d.off, v, d.h, ms) === "close", to = close ? d.h + 30 : 0;
+    if (calmMotion()) { shEnd(d, close); return close; }
+    const e = springEase(Math.max(-40, Math.min(15, (close ? v : -v) / (Math.abs(to - d.off) || 1))), PV_SPRING, 1);
+    d.box.style.transition = "transform " + e.ms + "ms " + e.css; d.bg.style.transition = "background-color " + e.ms + "ms " + e.css;
+    shPlace(d, to, close ? 0 : d.dim[3]);
+    clearTimeout(shAnim); shAnim = setTimeout(() => shEnd(d, close), e.ms);
+    return close;
+  }
+  const shUnhear = (d) => { if (d && d.ac) { d.ac.abort(); d.ac = null; } };
+  function shHear(d, tgt) {                                           // a part a redraw takes out of the page (her sheet's notes after a sync) passes its finger's moves and lift to nothing else: heard on it too
+    if (!tgt || !tgt.addEventListener || typeof AbortController !== "function") return;
+    const ac = d.ac || (d.ac = new AbortController()), on = (type, fn) => tgt.addEventListener(type, (ev) => { if (!tgt.isConnected) fn(ev); }, { passive: type !== "touchmove", signal: ac.signal });
+    on("touchmove", shMove); on("touchend", shUp); on("touchcancel", shUp);
+  }
+  document.addEventListener("touchstart", (e) => {
+    shFingers = ((e && e.touches) || []).length;
+    const d = shPull, fresh = [...((e && e.changedTouches && e.changedTouches.length ? e.changedTouches : e && e.touches) || [])];
+    if (d) { if (d.box.contains(e.target)) { pvBank(d, pvMine(e, d)); for (const t of fresh) d.ids.add(t.identifier); pvAnchor(d, pvMine(e, d)); shHear(d, e.target); } return; }   // another finger on the sheet joins the pull, from where they are now
+    if (shAnim || !fresh.length) return;                              // while it springs, a new finger does not catch it
+    const o = shOf(e.target); if (!o) return;
+    if (typeof o.box.getAnimations === "function" && o.box.getAnimations().some((a) => a.playState === "running")) return;   // still coming up
+    const sc = shScroller(e.target, o.box); if (sc === false) return;
+    const nd = shPull = { box: o.box, bg: o.bg, fn: pullCloses.get(o.bg), ids: new Set(fresh.map((t) => t.identifier)), t0: e.timeStamp, at: performance.now(), scroller: sc, on: false, off: 0, bx: 0, by: 0, cx: 0, cy: 0, h: o.box.offsetHeight || 1, dim: shDimOf(o.bg), s: [[e.timeStamp, 0]], ac: null };
+    shHear(nd, e.target); pvAnchor(nd, pvMine(e, nd));
+  }, { capture: true, passive: true });
+  function shMove(e) {
+    const d = shPull; if (!d) return; const ts = pvMine(e, d); if (!ts.length) return;
+    if (d.bg.hidden || d.bg.isConnected === false) { shPull = null; shUnhear(d); shClear(d); rsFlush(); return; }   // closed under the finger (a sync, another question)
+    const m = pvMid(ts), dx = d.bx + m.x - d.cx, dy = d.by + m.y - d.cy;
+    if (!d.on) {
+      const ax = Math.abs(dx);
+      if ((d.scroller && dy <= -PV_SLOP) || (ax > PV_SLOP && ax > Math.abs(dy))) { shPull = null; shUnhear(d); rsFlush(); return; }   // up, its part scrolls; sideways, nobody's
+      if (dy >= PV_SLOP) d.on = true;
+    }
+    if (d.on && !d.scroller && e.cancelable) e.preventDefault();      // a part with nothing to scroll: the pull is ours from here (nothing refused before it)
+    pvSample(d, e, dy);
+    if (!d.on) return;
+    d.off = Math.max(0, dy - PV_SLOP); shPlace(d, d.off);
+  }
+  document.addEventListener("touchmove", shMove, { capture: true, passive: false });
+  function shUp(e) {
+    shFingers = ((e && e.touches) || []).length;
+    if (!shFingers) { clearTimeout(shSettleT); shSettleT = setTimeout(shSettle, PV_TOP_WAIT); } const d = shPull; if (!d) return;
+    const gone = [...((e && e.changedTouches) || [])].filter((t) => d.ids.has(t.identifier)); if (!gone.length) return;   // another finger, not the pull's
+    const left = pvMine(e, d).filter((t) => !gone.some((g) => g.identifier === t.identifier));
+    if (left.length) { pvBank(d, [...left, ...gone]); for (const g of gone) d.ids.delete(g.identifier); pvAnchor(d, left); return; }   // one of its fingers lifted and another is still on: the pull goes on with it
+    if (!d.on) { shPull = null; shUnhear(d); rsFlush(); return; }
+    shRelease(d, e && e.type === "touchcancel" ? 0 : pvSpeed(d, e.timeStamp), e.timeStamp - d.t0, e && e.type === "touchcancel");
+  }
+  document.addEventListener("touchend", shUp, { capture: true, passive: true });
+  document.addEventListener("touchcancel", shUp, { capture: true, passive: true });
+
   // ---------- report PDF: one client's month (sessions, logged sets, your notes), set in Inter, to mail yourself ----------
   let reportFonts = null, reportFontsP = null;
   function loadReportFonts() {                                      // Inter Regular + Bold from the app's own folder (the offline shell keeps them)
@@ -7537,7 +7796,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const done = (back = true) => {
       clearTimeout(settle); askOpen = null; S.asking = !!pv; bg.hidden = true;
       for (const el of behind) el.inert = false;
-      sw.removeEventListener("click", onSw); ok.removeEventListener("click", onOk); no.removeEventListener("click", onNo); bg.removeEventListener("click", onBg); bg.removeEventListener("pointerdown", onDown); document.removeEventListener("keydown", onKey);
+      sw.removeEventListener("click", onSw); ok.removeEventListener("click", onOk); no.removeEventListener("click", onNo); pullCloses.delete(bg); bg.removeEventListener("click", onBg); bg.removeEventListener("pointerdown", onDown); document.removeEventListener("keydown", onKey);
       if (back && keys && from && document.contains(from)) from.focus({ preventScroll: true });   // a keyboard's place: back on Monthly report
     };
     const onSw = () => { if (!armed) return; sw.setAttribute("aria-checked", String(!notesOn())); paint(); };
@@ -7546,7 +7805,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const onNo = (ev) => { askEat(ev); done(); }, onBg = (ev) => { if (armed && downOnBg && ev.target === bg) { askEat(ev); done(); } };
     const onKey = (ev) => { if (ev.key === "Escape") { ev.preventDefault(); done(); } };
     askOpen = done; S.asking = true;
-    sw.addEventListener("click", onSw); ok.addEventListener("click", onOk); no.addEventListener("click", onNo); bg.addEventListener("click", onBg); bg.addEventListener("pointerdown", onDown); document.addEventListener("keydown", onKey);
+    sw.addEventListener("click", onSw); ok.addEventListener("click", onOk); no.addEventListener("click", onNo); bg.addEventListener("click", onBg); pullCloses.set(bg, () => done()); bg.addEventListener("pointerdown", onDown); document.addEventListener("keydown", onKey);
     for (const el of behind) el.inert = true;                          // the page behind is out of reach until the sheet goes
     bg.hidden = false; no.focus({ preventScroll: true, focusVisible: keysLast });
   }
@@ -7574,7 +7833,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (!here || isTemplateClient(t.clientId)) return;
     const st = (marks && marks.state) || new Set(); if ((t.completedAt && !here.completedAt && !st.has("completedAt")) || (t.skippedAt && !here.skippedAt && !st.has("skippedAt"))) { for (const f of WORKOUT_STATE) if (!st.has(f)) { if (here[f] === undefined) delete t[f]; else t[f] = JSON.parse(JSON.stringify(here[f])); } } else if (t.skipReason !== undefined && !st.has("skipReason")) { if (here.skipReason === undefined) delete t.skipReason; else t.skipReason = here.skipReason; }   // v316 (the nineteenth check round): a finish or a skip the file has and the app no longer has (an Undo: the client's within 24 hours, or the coach's) stays taken back, the workout's state as here (finished, skipped or still to do, its day, the reason, the finish's time zone); a reason for skipping as here, removed or changed (Sick and Injury are health information, the policy: a reason taken back came back with the restore, naming no one); `marks.state`: what the coach changed since the tap stands; the twentieth: a finish or a skip of his own since the tap is never one taken back (his In person finish took Jane's skip from the server: finished and skipped at once, the session missing from her pack; his skip took the day of the drag the restore was undoing)
     const byId = new Map(rowsOf(here.rows).map((h) => [h.id, h])), noted = (marks && marks.noted) || new Set(), touched = (marks && marks.touched) || new Set();
-    for (const r of rowsOf(t.rows)) { const h = byId.get(r.id); for (const f of ["posts", "postsGone"]) { if (!h || h[f] === undefined) delete r[f]; else r[f] = JSON.parse(JSON.stringify(h[f])); } }   // v337: her notes and videos are hers alone: always as here (one deleted in the app never comes back, nor one on an exercise no longer here)
+    for (const r of rowsOf(t.rows)) { const h = byId.get(r.id); for (const f of ["posts", "postsGone", "answers", "played"]) { if (!h || h[f] === undefined) delete r[f]; else r[f] = JSON.parse(JSON.stringify(h[f])); } }   // v337: her notes and videos are hers alone: always as here (one deleted in the app never comes back, nor one on an exercise no longer here)
     for (const r of rowsOf(t.rows)) { const h = byId.get(r.id); if (!h) continue; if (!noted.has(r.id)) for (const f of ["clientNote", "clientNoteBy", "clientNoteAt"]) { if (h[f] === undefined) delete r[f]; else r[f] = h[f]; } if (!touched.has(r.id)) { for (const f of ["weights", "repsDone"]) if (Array.isArray(r[f])) r[f] = r[f].map((v, i) => (String((Array.isArray(h[f]) ? h[f] : [])[i] ?? "").trim() === "" ? "" : v)); if (doneCount(h) < doneCount(r)) for (const f of ["setsDone", "done", "earlyReason"]) { if (h[f] === undefined) delete r[f]; else r[f] = h[f]; } else if (r.done && !h.done && Math.min(doneCount(r), setsOf(r)) < setsOf(r)) r.done = false; if (r.earlyReason !== undefined) { if (h.earlyReason === undefined) delete r.earlyReason; else r.earlyReason = h.earlyReason; } } if (h.logSeq != null) r.logSeq = Math.max(parseInt(h.logSeq, 10) || 0, parseInt(r.logSeq, 10) || 0); }   // v316 (the seventeenth check round): an exercise the file has cut short, resumed here, stays open with the file's own sets (Resume keeps the sets done: the file's done and its Discomfort came back), and a reason for finishing early is as here, removed or changed (a reason taken back came back)
   };
   const KEPT_WORDS = "Health details, Health & safety, goals, photos, Weights in, notes from deleted workouts and Under 18 stay as they are in the app now. In a client’s workout in both the backup and the app, a finish or skip taken back stays taken back, and a reason for skipping taken back or changed to another stays that way. On its exercises in both, notes stay as they are now, and weights and reps cleared, sets marked not done, exercises resumed and reasons for finishing early taken back or changed to another stay that way.";   // v316 (the check rounds): what a restore always keeps as the app has it now (the owner's pick, 19 Nov 2026: what a client deleted in the app never comes back), said in the sheet and in Nothing to restore; the nineteenth: Under 18, a finish or skip taken back and a reason for skipping, and the rule on workouts only (a template's planned weights cleared came back, as the words did not say), a reason "changed to another" (one given since, where the file had none, goes with the copy replaced)
@@ -7582,7 +7841,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const ruleKeeps = (kind, f, h) => {                                // v316 (the check rounds): the restore rule keeps something of the file out of this record (a client's own details, photo or Weights in; a workout's note, a set empty here, a set marked not done here)
     if (!f || !h) return false; if (kind === "clients") return !isTemplateClient(f.id) && ([...HEALTH_KEYS, "photo", "unit", "minor", "minorUntil", ...GOAL_FIELDS].some((k) => fileHolds(f[k], h[k])) || keptOf(f.notes).some((k) => !keptOf(h.notes).some((x) => x.id === k.id)));   /* v337 (check round 1, CD-3): and a note kept from a deleted workout that the file has and the app no longer has */
     if (isTemplateClient(f.clientId)) return false; if ((!!f.completedAt && !h.completedAt) || (!!f.skippedAt && !h.skippedAt) || fileHolds(f.skipReason, h.skipReason)) return true; const byId = new Map(rowsOf(h.rows).map((x) => [x.id, x])), blank = (v) => String(v ?? "").trim() === "";
-    return rowsOf(f.rows).some((r) => { const x = byId.get(r.id); return !!x && (fileHolds(r.clientNote, x.clientNote) || ["weights", "repsDone"].some((g) => Array.isArray(r[g]) && r[g].some((v, i) => !blank(v) && blank((Array.isArray(x[g]) ? x[g] : [])[i]))) || doneCount(x) < doneCount(r) || (!!r.done && !x.done && Math.min(doneCount(r), setsOf(r)) < setsOf(r)) || fileHolds(r.earlyReason, x.earlyReason)); });   // (and, the seventeenth round, an exercise resumed here, a reason for finishing early taken back or changed)
+    return rowsOf(f.rows).some((r) => { const x = byId.get(r.id); return !!x && (fileHolds(r.clientNote, x.clientNote) || answersOf(r).some((a) => !answersOf(x).some((y) => y.id === a.id)) || ["weights", "repsDone"].some((g) => Array.isArray(r[g]) && r[g].some((v, i) => !blank(v) && blank((Array.isArray(x[g]) ? x[g] : [])[i]))) || doneCount(x) < doneCount(r) || (!!r.done && !x.done && Math.min(doneCount(r), setsOf(r)) < setsOf(r)) || fileHolds(r.earlyReason, x.earlyReason)); });   // (and, the seventeenth round, an exercise resumed here, a reason for finishing early taken back or changed)
   };
   function planRestore(d) {                                          // the file checked whole, then held against what is here: what the sheet says is exactly what applyRestore does
     const { cs, ts } = validateBackup(d, (id) => clients.has(id)), orig = new Map(), ruled = new Map(), units = new Map();   // v316 (the check rounds): orig, the file's own copy of each record, which applyRestore holds against what is here as Restore is tapped (a second pass over a copy already held against what was here could only blank: a set logged under the question came back empty, an Under 18 switched off meanwhile came back on)
@@ -7651,7 +7910,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const th = { ...o(r.health) }, sh = o(srv.health); for (const e of new Set([...Object.keys(sh), ...Object.keys(th)])) { if (mine.has("health." + e)) continue; if (sh[e] === undefined) delete th[e]; else th[e] = JSON.parse(JSON.stringify(sh[e])); } if (Object.keys(th).length || srv.health !== undefined) r.health = th; else delete r.health;
   };
   const draftGone = (id) => { if (S.view.name === "training" && S.view.id === id) { if (askOpen) askOpen(false); if (popClose) popClose(); let home = { name: "client", id: TEMPLATES_ID }; try { const d = S.templateDraft; if (d && d.snapshot) home = templateHome(JSON.parse(d.snapshot)); } catch (_) {} navWillChange("back"); S.view = home; lsSet("fiala.trainings.view", S.view); } };   // v316 (the twenty-third check round): a template deleted on another device while its page is up here: the page goes to where its Back goes (the template's folder), and a question over it closes (it landed on the Clients list, a Discard question left up over it)
-  Object.assign(ui, { keepGone, keptWorkout: (id, kept, how) => {   /* v329 (R28-DAT-3): the server kept a workout this device deleted (sync.js keepBack): drawn again; his own Delete (a queued one sent later) is told, never over another question */ if (S.renderedTraining === id) S.renderedTraining = null; renderUnlessSwiping(); if (how !== "asked" || S.clientMode) return; const say = () => { const t = trainings.get(id); if (!t || !S.signedIn) return; if (askOpen || paOpen || S.asking || rowHolds()) { setTimeout(say, 400); return; } askChoice(keptWords(t, kept, S.view.name === "training" && S.view.id === id)); }; say(); }, planMerged: (id) => { if (S.view.name !== "client" || S.view.id !== id || !clients.has(id)) return; if (cardOpen()) { paintPlanDetails(clients.get(id)); paintPlanVal(clients.get(id)); } else if (!settingsOpen) renderUnlessSwiping(); }, $, setStatus, render: renderUnlessSwiping, relabeled, forgetCards, draftGone, editedRow: () => lastEditedId, photosSynced: () => { flushPhotos(); flushVideos(); sweepVideos(); }, photosGone: (id) => { if (!S.clientMode) { forgetPhoto(id); purgeVideos(id); } }, postsChanged: (tid) => { if (ps && ps.tid === tid) paintPosts(); repaintPosts(tid); }, postProgress: (pid, f) => { for (const b of document.querySelectorAll(".add-note[data-posts]")) { if (!b.dataset.posts.split(" ").includes(pid)) continue; const fg = b.querySelector(".ps-ring .fg"); if (fg) fg.setAttribute("stroke-dashoffset", (RING_C * (1 - Math.max(0.04, Math.min(1, f)))).toFixed(2)); } }, tooOld, oldGone, postSent: (tid, rid, pid) => postSent(tid, rid, pid), postRefused: (tid, rid, p) => postRefused(tid, rid, p), showProblem, showWaiting, loadCustomVideos, loadCustomNames, loadCustomSubs, loadHidden, offlineFromMirror, resumeOnline, paintDraftBar, seedTemplates });   // what the sync layer may call on the screens
+  Object.assign(ui, { keepGone, keptWorkout: (id, kept, how) => {   /* v329 (R28-DAT-3): the server kept a workout this device deleted (sync.js keepBack): drawn again; his own Delete (a queued one sent later) is told, never over another question */ if (S.renderedTraining === id) S.renderedTraining = null; renderUnlessSwiping(); if (how !== "asked" || S.clientMode) return; const say = () => { const t = trainings.get(id); if (!t || !S.signedIn) return; if (askOpen || paOpen || S.asking || rowHolds()) { setTimeout(say, 400); return; } askChoice(keptWords(t, kept, S.view.name === "training" && S.view.id === id)); }; say(); }, planMerged: (id) => { if (S.view.name !== "client" || S.view.id !== id || !clients.has(id)) return; if (cardOpen()) { paintPlanDetails(clients.get(id)); paintPlanVal(clients.get(id)); } else if (!settingsOpen) renderUnlessSwiping(); }, $, setStatus, render: renderUnlessSwiping, relabeled, forgetCards, draftGone, editedRow: () => lastEditedId, photosSynced: () => { flushPhotos(); flushVideos(); sweepVideos(); }, photosGone: (id) => { if (!S.clientMode) { forgetPhoto(id); purgeVideos(id); } }, postsChanged: (tid) => { if (ps && ps.tid === tid) paintPosts(); repaintPosts(tid); if (settingsOpen === "post" && postCur && postCur.tid === tid) paintPost(); }, coachVideoUp, postProgress: (pid, f) => { for (const b of document.querySelectorAll(".add-note[data-posts]")) { if (!b.dataset.posts.split(" ").includes(pid)) continue; const fg = b.querySelector(".ps-ring .fg"); if (fg) fg.setAttribute("stroke-dashoffset", (RING_C * (1 - Math.max(0.04, Math.min(1, f)))).toFixed(2)); } }, tooOld, oldGone, postSent: (tid, rid, pid) => postSent(tid, rid, pid), postRefused: (tid, rid, p) => postRefused(tid, rid, p), showProblem, showWaiting, loadCustomVideos, loadCustomNames, loadCustomSubs, loadHidden, offlineFromMirror, resumeOnline, paintDraftBar, seedTemplates });   // what the sync layer may call on the screens
   function watchReleases(mine) {               // a page iOS keeps alive for days still gets the next release: on coming back to the app, never mid-tap, mid-sheet or mid-typing
     const sw = navigator.serviceWorker; if (!mine || !sw || !sw.addEventListener) return;
     let newest = 0;
@@ -7735,7 +7994,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   // ---------- exports: the page calls boot(); the test run (tests/) reaches the internals ----------
   export function internals() {
     return {
-      fns: { keptShownOf: (id) => keptShown(clients.get(id)).map((k) => k.text), clearUnread, newsWords, markOthersSeen, markNoteSeen, markNotesSeen, keepTyping, takeKept, keptMaps: () => ({ keptText, cardNoteDraft, cardNoteBase, noteDraft, typedSince, postDrafts }), boot, backupData, draftFor, saveDraft, discardDraft, draftBase, relabeled, watchReleases, heldNow: () => held(), restoreFlags: () => ({ restoreRead, restoring }), restoreReady, loadMade, onStorage, cancelPick, wheelCol, clientNews, markWorkoutsSeen, addTraining, newWorkoutHere, dayList, dayNames, byMade, showExercise, saveExercise, leaveSettings, msgTarget, paintBarMsg, go, showClientCard, showSettings, glass: () => GLASS.slice(), startExerciseNow, followEl, exerciseMenu, menuIcons: () => MI, rowMenu, ctxPlace, ctxItemOf, monthLetGo, exerciseCtx, showWhen, liftPlace, calDragState: () => ({ on: !!cd, lifted: !!(cd && cd.lifted), tid: cd ? cd.tid : null, key: cd ? cd.key : null, edge: cd ? cd.edge : 0, weekOff, x: cd ? cd.x : null, y: cd ? cd.y : null }), calState: () => ({ open: calOpen, month: calMonth }), moreOn, moreItems, askDelete, renumber, closeNumbers, markAdded, templatePath, cardSets: () => ({ openBlocks, setSel }), finishTap, copyWorkout, paintFinish, askFirst, barFor, addExercise, followRow, dockGoes, setPreview: (on) => { previewClient = !!on; }, holdState: () => (lp ? { open: lp.open, down: lp.down, lifted: !!lp.box, over: lp.over ? lp.over.textContent : null } : null), navState: () => ({ key: nav.curKey, depth: nav.depth, waits: nav.waits.length, shots: shotByKey.size, state: stateDepth() }), forceSwipe: (on) => { swipeOn = !!on; }, dropShots: () => shotByKey.clear(), shotKeys: () => [...shotByKey.keys()], swipeState: () => (sw ? { on: sw.on, busy: !!sw.busy, held: !!sw.held, shot: !!sw.shot, glassOut: (sw.glassOut || []).map((e) => e && e.id), glassIn: (sw.glassIn || []).map((e) => e && e.id) } : null), goBackNow, backKey, openHistoryPage, openFromHistory, deleteTraining, springEase, canReschedule, applyReschedule, showMenu, editAlts, editNote, openDatePicker, rowDecide, rowArmed, rowReschedule, rowSkip, canSwipeRow, moveWorkout, doToday, missItems, missedOf, skipAllMissed, openPreview, closePreview, previewState: () => (pv ? { id: pv.id } : null), groupsOf, groupSummary, groupCaption, sheetList, pvDecide, previewDrag: () => (pvDrag ? { on: pvDrag.on, off: pvDrag.off, top: pvDrag.top } : null), previewWalk: (cid) => pvWalk(cid).map((t) => t.id), previewNear: pvNear, previewItems: (id) => pvItems(trainings.get(id)).map((it) => (it.danger ? "!" : "") + it.label), previewItemsRaw: (id) => pvItems(trainings.get(id)), previewSlide: () => (pg ? { dir: pg.dir, to: pg.to, x: pg.x, settling: pg.settling } : null), previewGo: pvGo, monthWheel, missState: () => ({ open: missOpen, for: missFor }), missReset: () => { missOpen = false; missFor = null; }, skipSheet: () => (sk ? { id: sk.t.id, reason: sk.reason } : null), closeSkip, openSkip, undoLeft, paintUndo, fingerX, workoutRow, rowSwipe: () => (rs ? { open: rs.open, busy: rs.busy, x: rs.x, w: rs.w, tid: rs.li.dataset ? rs.li.dataset.tid : "" } : null), closeDatePicker, datePicker: () => dp, initials, photoFor, setPhoto, loadPhoto, crop, flushPhotos, resetPhotos, forgetPhoto, loadPhotoQueue, photoQueue, packageOf, renameExercise, deleteExercise, addCustomName, loadHidden, loadCustomSubs, saveSub, deleteSub, subtitleFor, refreshNames, allNames: () => ALL_NAMES.slice(), knownName, videoForName, exerciseMatches, properName, overviewCounts, loggedExercises, fmtSetFor, syncDownNow, fetchAll, mergeDown, cloudBackend, clientBackend, localBackend, flushOne, scheduleSave, markDirty, persistPending, restorePending, freshRow, isEmptyWorkout, effDate, clientTrainings, lastWeights, setsOf, groupKey, noteEntries, packNotes, mergeNotes: (a, b) => mergeNotes(a, b, deletedNotes), planRestore, applyRestore, validateBackup: (d) => validateBackup(d, (id) => clients.has(id)), buildReport: (kind, fonts, c, opts) => buildReport(kind, fonts, c, clientTrainings(c.id), opts), repMonths, repFoot, openReport, saveAgain, bannerOff: () => bannerOff, reportRange, parseTtf, pdfDoc, today, localIso, uid, key, setFinished, setSkipped, touchState, isTemplateClient, addTraining, render, setStatus, tplNodes, tplNode, tplKids, tplTree, tplIn, tplSlide, nextN, placeTemplate, newFolder, newSlide, renameNode, deleteNode, tplPage, tplPageOn, tplMoreItems, pageMoreItems, newTemplateHere, templateHome, templateMeta, saveAsTemplate, viewKey, setPickFor: (v) => { pickFor = v; }, setFillFor: (v) => { fillFor = v; }, choosing: () => ({ pickFor, fillFor }), fromTemplate, canFill, useWeek, weekName, useWeekFor, useAll, tplUse, useForClient, addedOn, addedOff, addedGo, weeksTo, addedState: () => (added ? { ...added, who: $("addedWho").textContent, what: $("addedWhat").textContent, go: $("addedGo").textContent, hidden: $("addedNote").hidden } : null), tplBackState: () => tplBack, openAs, setOpenAs, firstPreview, previewOn: () => previewClient, weekOffNow: () => weekOff, setWeekOff: (v) => { weekOff = v; }, weekWheelNow: () => weekWheel, weekPageNow: () => weekPage, wkMonth, calFold, moveTemplate, moveFolder, folderPlaces, deleteTemplateRow, tplSwipe, tplOrderOn, moveFolderTo, doneTplOrder, tplAddItems, tplRootList, moveRootTo, adoptBuiltins, seedTemplates, setProfile, setLiftUnit, showSub, openSub, paintHealth, paintSafety, healthSummary, safetySummary, healthId, toggleWheel, closeWheel, wheelState: () => wheelOpen, editText, editSafety, unitRows, paintLimits, fmtBirthday, phoneIn, fmtPhone, unitLabel: () => UNIT_LABEL, settingsPage: () => ({ open: settingsOpen, from: fromSettings }), subPlace: () => subY, renderOverview, paintProgressCards, showWorkouts, openWorkouts, paintWorkouts, pgChart, dayRange, monthRange, totalRange, workoutsRange: () => pgRange, paintProgressMore, showBests, openBests, paintBests, showLift, openLift, paintLift, liftChart, fmtTop, fmtSets, strongerWords, liftKey, pgTap, liftPage: () => liftCur, packWords, nameLine: () => nameLineNow, setChoice, askZone, askHealth, paintChoices, cardHealthNote, healthLockLine, maybeAsk, declinedWords, idleDevice, showLogin, deleteRec, keepCheck, keptWords, keptOnTap, deleteClient, ruleRefused, signOut: () => signOutOnce(S.clientMode ? signOutClient : signOutTrainer), exOrderOn, startOrder, doneOrder, canOrder, roCards, roRows, roDelete, roKeys, roKeyItems, roOrdering: () => exOrdering, roState: () => (ro ? { kind: ro.kind, rid: ro.rid, lifted: ro.lifted, landing: ro.landing, i: ro.i, to: ro.to } : null) },
+      fns: { useCardComposer: (v) => { cardComposer = !!v; }, openPosts, sendPost, closePosts, psSwitch, postSheetNow: () => ps, sheetPulls: () => [...pullCloses.keys()].map((b) => b.id || b.className), threadOf, answersOf, herUnread, herSaw, coachEntries, dropEntries, openPost, postNow, sendAnswer, renderCoaching, keptShownOf: (id) => keptShown(clients.get(id)).map((k) => k.text), clearUnread, newsWords, markOthersSeen, markNoteSeen, markNotesSeen, keepTyping, takeKept, keptMaps: () => ({ keptText, cardNoteDraft, cardNoteBase, noteDraft, typedSince, postDrafts }), boot, backupData, draftFor, saveDraft, discardDraft, draftBase, relabeled, watchReleases, heldNow: () => held(), restoreFlags: () => ({ restoreRead, restoring }), restoreReady, loadMade, onStorage, cancelPick, wheelCol, clientNews, markWorkoutsSeen, addTraining, newWorkoutHere, dayList, dayNames, byMade, showExercise, saveExercise, leaveSettings, msgTarget, paintBarMsg, go, showClientCard, showSettings, glass: () => GLASS.slice(), startExerciseNow, followEl, exerciseMenu, menuIcons: () => MI, rowMenu, ctxPlace, ctxItemOf, monthLetGo, exerciseCtx, showWhen, liftPlace, calDragState: () => ({ on: !!cd, lifted: !!(cd && cd.lifted), tid: cd ? cd.tid : null, key: cd ? cd.key : null, edge: cd ? cd.edge : 0, weekOff, x: cd ? cd.x : null, y: cd ? cd.y : null }), calState: () => ({ open: calOpen, month: calMonth }), moreOn, moreItems, askDelete, renumber, closeNumbers, markAdded, templatePath, cardSets: () => ({ openBlocks, setSel }), finishTap, copyWorkout, paintFinish, askFirst, barFor, addExercise, followRow, dockGoes, setPreview: (on) => { previewClient = !!on; }, holdState: () => (lp ? { open: lp.open, down: lp.down, lifted: !!lp.box, over: lp.over ? lp.over.textContent : null } : null), navState: () => ({ key: nav.curKey, depth: nav.depth, waits: nav.waits.length, shots: shotByKey.size, state: stateDepth() }), forceSwipe: (on) => { swipeOn = !!on; }, dropShots: () => shotByKey.clear(), shotKeys: () => [...shotByKey.keys()], swipeState: () => (sw ? { on: sw.on, busy: !!sw.busy, held: !!sw.held, shot: !!sw.shot, glassOut: (sw.glassOut || []).map((e) => e && e.id), glassIn: (sw.glassIn || []).map((e) => e && e.id) } : null), goBackNow, backKey, openHistoryPage, openFromHistory, deleteTraining, springEase, canReschedule, applyReschedule, showMenu, editAlts, editNote, openDatePicker, rowDecide, rowArmed, rowReschedule, rowSkip, canSwipeRow, moveWorkout, doToday, missItems, missedOf, skipAllMissed, openPreview, closePreview, previewState: () => (pv ? { id: pv.id } : null), groupsOf, groupSummary, groupCaption, sheetList, pvDecide, previewDrag: () => (pvDrag ? { on: pvDrag.on, off: pvDrag.off, top: pvDrag.top } : null), previewWalk: (cid) => pvWalk(cid).map((t) => t.id), previewNear: pvNear, previewItems: (id) => pvItems(trainings.get(id)).map((it) => (it.danger ? "!" : "") + it.label), previewItemsRaw: (id) => pvItems(trainings.get(id)), previewSlide: () => (pg ? { dir: pg.dir, to: pg.to, x: pg.x, settling: pg.settling } : null), previewGo: pvGo, monthWheel, missState: () => ({ open: missOpen, for: missFor }), missReset: () => { missOpen = false; missFor = null; }, skipSheet: () => (sk ? { id: sk.t.id, reason: sk.reason } : null), closeSkip, openSkip, undoLeft, paintUndo, fingerX, workoutRow, rowSwipe: () => (rs ? { open: rs.open, busy: rs.busy, x: rs.x, w: rs.w, tid: rs.li.dataset ? rs.li.dataset.tid : "" } : null), closeDatePicker, datePicker: () => dp, initials, photoFor, setPhoto, loadPhoto, crop, flushPhotos, resetPhotos, forgetPhoto, loadPhotoQueue, photoQueue, packageOf, renameExercise, deleteExercise, addCustomName, loadHidden, loadCustomSubs, saveSub, deleteSub, subtitleFor, refreshNames, allNames: () => ALL_NAMES.slice(), knownName, videoForName, exerciseMatches, properName, overviewCounts, loggedExercises, fmtSetFor, syncDownNow, fetchAll, mergeDown, cloudBackend, clientBackend, localBackend, flushOne, scheduleSave, markDirty, persistPending, restorePending, freshRow, isEmptyWorkout, effDate, clientTrainings, lastWeights, setsOf, groupKey, noteEntries, packNotes, mergeNotes: (a, b) => mergeNotes(a, b, deletedNotes), planRestore, applyRestore, validateBackup: (d) => validateBackup(d, (id) => clients.has(id)), buildReport: (kind, fonts, c, opts) => buildReport(kind, fonts, c, clientTrainings(c.id), opts), repMonths, repFoot, openReport, saveAgain, bannerOff: () => bannerOff, reportRange, parseTtf, pdfDoc, today, localIso, uid, key, setFinished, setSkipped, touchState, isTemplateClient, addTraining, render, setStatus, tplNodes, tplNode, tplKids, tplTree, tplIn, tplSlide, nextN, placeTemplate, newFolder, newSlide, renameNode, deleteNode, tplPage, tplPageOn, tplMoreItems, pageMoreItems, newTemplateHere, templateHome, templateMeta, saveAsTemplate, viewKey, setPickFor: (v) => { pickFor = v; }, setFillFor: (v) => { fillFor = v; }, choosing: () => ({ pickFor, fillFor }), fromTemplate, canFill, useWeek, weekName, useWeekFor, useAll, tplUse, useForClient, addedOn, addedOff, addedGo, weeksTo, addedState: () => (added ? { ...added, who: $("addedWho").textContent, what: $("addedWhat").textContent, go: $("addedGo").textContent, hidden: $("addedNote").hidden } : null), tplBackState: () => tplBack, openAs, setOpenAs, firstPreview, previewOn: () => previewClient, weekOffNow: () => weekOff, setWeekOff: (v) => { weekOff = v; }, weekWheelNow: () => weekWheel, weekPageNow: () => weekPage, wkMonth, calFold, moveTemplate, moveFolder, folderPlaces, deleteTemplateRow, tplSwipe, tplOrderOn, moveFolderTo, doneTplOrder, tplAddItems, tplRootList, moveRootTo, adoptBuiltins, seedTemplates, setProfile, setLiftUnit, showSub, openSub, paintHealth, paintSafety, healthSummary, safetySummary, healthId, toggleWheel, closeWheel, wheelState: () => wheelOpen, editText, editSafety, unitRows, paintLimits, fmtBirthday, phoneIn, fmtPhone, unitLabel: () => UNIT_LABEL, settingsPage: () => ({ open: settingsOpen, from: fromSettings }), subPlace: () => subY, renderOverview, paintProgressCards, showWorkouts, openWorkouts, paintWorkouts, pgChart, dayRange, monthRange, totalRange, workoutsRange: () => pgRange, paintProgressMore, showBests, openBests, paintBests, showLift, openLift, paintLift, liftChart, fmtTop, fmtSets, strongerWords, liftKey, pgTap, liftPage: () => liftCur, packWords, nameLine: () => nameLineNow, setChoice, askZone, askHealth, paintChoices, cardHealthNote, healthLockLine, maybeAsk, declinedWords, idleDevice, showLogin, deleteRec, keepCheck, keptWords, keptOnTap, deleteClient, ruleRefused, signOut: () => signOutOnce(S.clientMode ? signOutClient : signOutTrainer), exOrderOn, startOrder, doneOrder, canOrder, roCards, roRows, roDelete, roKeys, roKeyItems, roOrdering: () => exOrdering, roState: () => (ro ? { kind: ro.kind, rid: ro.rid, lifted: ro.lifted, landing: ro.landing, i: ro.i, to: ro.to } : null) },
       maps: { hiddenKeys, customNames, customVideos, customSubs, clients, trainings, dirty, deleting, deletedHere, delHow, heldBack, madeHere, seenAt, seenDoc, heldAgree, settledAnswers, confirmedAt, timers, chains, trainerState, trainerTouched, trainerNamed, trainerNoted, folderTouched, deletedFolders, pendingWeightRows, pendingDoneRows, pendingEarlyRows, pendingFinish, pendingSkip, pendingMove, pendingMiss, pendingSwap, pendingOrder, pendingNoteRows, pendingPostRows, pendingProfile, profileUnder, carriedFrom, withdrawnAt, typedHere, deliv, pendingChoices, profileTouched, planTouched, deletedNotes, deletedPackages, fromFile },
       get: () => ({ ...S }),
       set: (o) => { Object.assign(S, o); },

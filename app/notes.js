@@ -6,7 +6,9 @@ export const noteEntries = (c) => {
   const raw = n && typeof n === "object" && Array.isArray(n.log) ? n.log : [];
   const list = raw.filter((x) => x && typeof x === "object" && typeof x.text === "string")
     .map((x) => ({ id: String(x.id || uid()), at: x.at && !isNaN(new Date(x.at)) ? String(x.at) : null, text: x.text,
-      workout: x.workout && typeof x.workout === "object" && x.workout.id ? { id: String(x.workout.id), title: String(x.workout.title || ""), date: String(x.workout.date || "") } : null }));
+      workout: x.workout && typeof x.workout === "object" && x.workout.id ? { id: String(x.workout.id), title: String(x.workout.title || ""), date: String(x.workout.date || "") } : null,
+      ex: x.ex && typeof x.ex === "object" && x.ex.id != null ? { id: String(x.ex.id), name: String(x.ex.name || "") } : null,
+      video: x.video && typeof x.video === "object" ? { secs: Number(x.video.secs) || 0, w: Number(x.video.w) || 0, h: Number(x.video.h) || 0, type: x.video.type === "webm" ? "webm" : "mp4" } : null }));   // v338: a video of his own on it, only he sees (its files under "coach/<client id>/", 7 days: videos.js)   // v339: a note only he sees, written on an exercise (his card's sheet, Only you): the exercise it is on
   if (typeof n === "string" && n.trim()) list.push({ id: "legacy", at: null, text: n });
   return list;
 };
@@ -17,7 +19,7 @@ export const keptOf = (n) => {
   return raw.filter((x) => x && typeof x === "object" && typeof x.id === "string" && typeof x.text === "string" && x.workout && typeof x.workout === "object" && x.workout.id)
     .map((x) => ({ id: x.id, at: x.at && !isNaN(new Date(x.at)) ? String(x.at) : null, text: x.text, by: x.by === "coach" ? "coach" : "client", exercise: String(x.exercise || ""), workout: { id: String(x.workout.id), title: String(x.workout.title || ""), date: String(x.workout.date || "") } }));
 };
-export const packNotes = (list, kept) => ({ log: list.map((x) => ({ id: x.id === "legacy" ? uid() : x.id, at: x.at, text: x.text, ...(x.workout ? { workout: x.workout } : {}) })), ...(kept && kept.length ? { kept: kept.map((x) => ({ ...x, workout: { ...x.workout } })) } : {}) });
+export const packNotes = (list, kept) => ({ log: list.map((x) => ({ id: x.id === "legacy" ? uid() : x.id, at: x.at, text: x.text, ...(x.workout ? { workout: x.workout } : {}), ...(x.ex ? { ex: x.ex } : {}), ...(x.video ? { video: x.video } : {}) })), ...(kept && kept.length ? { kept: kept.map((x) => ({ ...x, workout: { ...x.workout } })) } : {}) });
 const mergeKept = (mine, theirs, deletedNotes, base) => {            // kept notes never change: both devices' join, less what either deleted since the copy last read (or this one deleted, not yet saved)
   const a = keptOf(mine), b = keptOf(theirs), was = base == null ? null : new Set(keptOf(base).map((x) => x.id)), ia = new Set(a.map((x) => x.id)), ib = new Set(b.map((x) => x.id));
   const gone = new Set(theirs && typeof theirs === "object" && !Array.isArray(theirs) && Array.isArray(theirs.keptGone) ? theirs.keptGone.filter((x) => typeof x === "string") : []);   // v337 check round 4 (R4-1): her deletion on a workout he deleted (client_row_post_del) names the words it took out: they never come back from a copy here

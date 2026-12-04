@@ -49,7 +49,7 @@ test("the Notes page: the switch there alone, her side's notes as bars, his own 
   assert.deepStrictEqual(r.fromNotes, { view: "training/w1/cnotes", read: true });
   assert.deepStrictEqual(r.backToNotes, { view: "client", up: ["vCoachNotes"], side: "with" });
   assert.deepStrictEqual(r.backToTiles, { view: "client", up: [], tab: "notes", tiles: true });
-  assert.deepStrictEqual(r.videosPage, { up: ["vCoachVideos"], empty: true, text: "Videos Alex sends from a workout show here. Each video is kept for 7 days; the words stay.", plus: false });
+  assert.deepStrictEqual(r.videosPage, { up: ["vCoachVideos"], empty: true, text: "Videos Alex sends from a workout, and yours with Alex, show here. Each video is deleted 7 days after it\u2019s played; the words stay.", plus: false });
   assert.deepStrictEqual(r.videosBack, []);
 });
 
@@ -164,11 +164,11 @@ test("the rule: the client's own record only, 1 to 7 and 500 characters (the app
   assert.ok(access.includes("'data', data - 'notes'"), "the server sends a client their record without his notes; the goals ride with it");
 });
 
-test("the markup: Coaching in the tab bar, the tiles and Unread with Clear All, the Notes and Videos pages (the switch on Notes), the card's rows and pages, Goals, the note page; release 337", () => {
+test("the markup: Coaching in the tab bar, the tiles and Unread with Clear All, the Notes and Videos pages (the switch on Notes), the card's rows and pages, Goals, the note page; release 338", () => {
   assert.ok(html.includes("<span>Coaching</span><i class=\"tab-badge\" id=\"notesBadge\" hidden></i>"));
   assert.ok(html.includes('<div class="co-tiles" id="coachTiles"><button type="button" class="co-tile" id="tileGoals">') && html.includes('id="tileNotes"') && html.includes('id="tileVideos"'), "three tiles");
   assert.ok(html.includes('<h2 class="co-head ur-head" id="unreadHead">Unread<button type="button" class="ur-clear" id="unreadClear" hidden>Clear All</button></h2>'));
-  assert.ok(/<section id="vCoachNotes" hidden>\s*<h1[^>]*>Notes<\/h1>\s*<div class="coach-seg" id="coachSeg" role="radiogroup" aria-label="Show">/.test(html), "the switch heads the Notes page");
+  assert.ok(/<section id="vCoachNotes" hidden>\s*<h1[^>]*>Notes<\/h1>\s*<div class="coach-seg trainer-only" id="coachSeg" role="radiogroup" aria-label="Show">/.test(html), "the switch heads the Notes page (v339: the coach's alone: her Notes has no switch)");
   assert.ok(html.includes('<section id="vCoachVideos" hidden>'));
   assert.ok(!html.includes('id="coachFilter"') && !html.includes('id="notifWrap"') && !html.includes('id="coachCount"'), "the filter and the Workouts tab's New list are gone");
   for (const id of ["vPersonal", "vUnits", "vPlanAccess", "vPrivacy", "vGoals", "vNote"]) assert.ok(html.includes('<section id="' + id + '" hidden>'), id);
@@ -176,7 +176,7 @@ test("the markup: Coaching in the tab bar, the tiles and Unread with Clear All, 
   for (const row of ["Personal Details", "Health Details", "Health &amp; Safety", "Goals", "Units of Measure", "Plan &amp; Access", "Privacy"]) assert.ok(html.includes("<span>" + row + "</span>"), row);
   assert.ok(html.includes('<button type="button" class="danger-row" id="delClient"><span>Delete Client</span></button>'));
   assert.ok(html.includes('<li><button type="button" id="meGoals"><span>Goals</span>'), "the client's Settings");
-  assert.ok(html.includes('import("./app/main.js?v=337")'));
+  assert.ok(html.includes('import("./app/main.js?v=338")'));
 });
 
 // v337 step 2 (the owner's picks of 3 Dec 2026, after the picture Delete-notes-Select.png): "Select, like Photos" (Select in the bar, a circle in front of each note,

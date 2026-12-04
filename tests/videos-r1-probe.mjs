@@ -102,7 +102,7 @@ test("RV-3 the coach's Delete client with no answer from Storage for its folder,
   sb.storage.fail = { op: "list", times: 2, message: "Failed to fetch" };   // the folder's list fails (a signal drop) right as he deletes her
   purgeVideos(C); await flushVideos(); await settle();
   const q0 = JSON.parse(localStorage.getItem("fiala.videos.v1") || "{}");
-  assert.deepEqual(q0.purge, [C], "(setup) her folder's removal waits");
+  assert.deepEqual(q0.purge, [C, "coach/" + C], "(setup) her folder's removal waits (v338: and his own folder on her)");
   await fns.signOut(); await settle();
   const q1 = JSON.parse(localStorage.getItem("fiala.videos.v1") || "null");
   console.log("    signed in after Sign out:", app.get().signedIn, "| purge queue:", JSON.stringify(q1 && q1.purge), "| her files on the server:", JSON.stringify([...sb.storage.files.keys()]));
@@ -116,7 +116,7 @@ test("RV-4 the coach's 6-hour sweep over every folder (Storage lists folders as 
   const old = new Date(Date.now() - 7 * 864e5 - 60e3).toISOString(), fresh = new Date(Date.now() - 2 * 864e5).toISOString();
   const s = sb.tables.ft_trainings.get(W);
   s.data.rows[0].posts = [{ id: "oldpost0001", at: old, by: "client", text: "Week ago", video: { secs: 10, w: 406, h: 720, type: "mp4" } }, { id: "newpost0001", at: fresh, by: "client", video: { secs: 10, w: 406, h: 720, type: "webm" } }];
-  s.data.rows[1].postsGone = ["goneid00001"]; bump(s);
+  s.data.rows[1].postsGone = ["goneid00001"]; s.data.rows[0].played = { oldpost0001: old }; bump(s);   // (v338: the coach played the week-old one as it came: its 7 days are over)
   const made = new Map();
   const put = (k, at) => { sb.storage.files.set("videos/" + k, new Blob(["x"])); made.set("videos/" + k, at); };
   for (const f of ["oldpost0001.mp4", "oldpost0001.jpg"]) put(C + "/" + f, old);

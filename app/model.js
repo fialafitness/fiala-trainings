@@ -38,7 +38,7 @@ export const pickZone = (t, here, list, nowMs) => {
   const theirs = last && last.completedBy === "client" ? zoneOf(last) : "";
   return theirs && dayIn(t.completedAt, theirs) === t.date ? theirs : "";
 };
-export const freshRow = (r) => { const x = { ...r, id: uid(), weights: [], repsDone: [], setsDone: 0, done: false, alts: [...(r.alts || [])] }; delete x.earlyReason; delete x.clientNote; delete x.clientNoteBy; delete x.clientNoteAt; delete x.unit; delete x.logSeq; delete x.posts; delete x.postsGone; delete x.postsDel; return x; };   // (v337: nor her notes and videos) the plan, with nothing logged: the unit comes with the first weight the new client logs
+export const freshRow = (r) => { const x = { ...r, id: uid(), weights: [], repsDone: [], setsDone: 0, done: false, alts: [...(r.alts || [])] }; delete x.earlyReason; delete x.clientNote; delete x.clientNoteBy; delete x.clientNoteAt; delete x.unit; delete x.logSeq; delete x.posts; delete x.postsGone; delete x.postsDel; delete x.answers; delete x.played; return x; };   // (v337: nor her notes and videos) the plan, with nothing logged: the unit comes with the first weight the new client logs
 export const isEmptyWorkout = (t) => !!t && !t.completedAt && !t.skippedAt && !(t.rows || []).length && !String(t.title || "").trim() && !isTemplateClient(t.clientId);
 // A plan written in time ("30 sec", "45 s", "1 min", "60 sec / side") is logged as time held, not reps: { n: "30", unit: "sec" }.
 // A timed plan: the reps box says time, so the set log asks for time, not reps. Every spelling he uses: "30 sec", "30s", "30 seconds / side",

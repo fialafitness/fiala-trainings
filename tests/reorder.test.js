@@ -232,7 +232,7 @@ test("the look: grey cards (his pick), the held one in purple as the day picker'
   assert.ok(html.includes(".day-ev.moving { box-shadow: inset 0 0 0 1.5px var(--brand-text); }"), "(the day picker's moving workout, the same purple)");
   assert.ok(html.includes("body.ro-on #dock { visibility: hidden; }"), "the bar at the foot by visibility, as the keyboard's (v287)");
   assert.ok(html.includes(".list.ro-card li.swipe-row:not(.swiped):not(.ro-lifted) > :not(.swipe-acts) { background: transparent; }"), "a held exercise keeps its own solid card (the v314 review: it was see-through over the rows it passed)");
-  assert.ok(/\|\| pvHolds\(\) \|\| cdHolds\(\) \|\| roHolds\(\);/.test(src), "rowHolds waits for a held card");
+  assert.ok(/\|\| pvHolds\(\) \|\| cdHolds\(\) \|\| roHolds\(\)( \|\| shHolds\(\))?;/.test(src), "rowHolds waits for a held card");
   assert.ok(src.includes('"cal-drag", "ro-drag"]'), "a page's picture never keeps the drag's cursor");
 });
 

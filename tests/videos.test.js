@@ -8,6 +8,7 @@ import { test, assert, tick } from "./assert.js";
 import { makeSupabase } from "./fake-supabase.js";
 import { load } from "./load.js";
 import { videoHooks, addPost, deletePost, expired, keptUntil, sweepVideos, purgeVideos, flushVideos, forgetVideos, MAX_POSTS, MAX_TEXT, MAX_SECS } from "../app/videos.js";
+import { videoHooks as playHooks } from "../app/videos.js"; playHooks.playsFrom = 0;   // (v338: these videos are sent under the new rule, after the release day)
 const app = await load();
 const { fns, maps } = app;
 const settle = async () => { const until = Date.now() + 15000; do await tick(5); while ((app.get().inflight > 0 || maps.timers.size) && Date.now() < until); };
@@ -171,19 +172,22 @@ test("form videos: the coach's save never drops her posts (mergeServerRows takes
   quiet(); app.reset(); localStorage.clear();
 });
 
-test("form videos: seven days after it was sent a video's files go; its words stay; a newer one stays", async () => {
+test("form videos (v338, his pick \"7 days from opening\"): 7 days after the coach first plays her video its files go; one he never played goes 30 days after it was sent; its words stay; a newer one stays", async () => {
   const sb = server(); await asClient(sb);
-  const old = new Date(Date.now() - 7 * 864e5 - 60e3).toISOString(), fresh = new Date(Date.now() - 6 * 864e5).toISOString();
-  const s = sb.tables.ft_trainings.get(W);
-  s.data.rows[0].posts = [{ id: "oldpost0001", at: old, by: "client", text: "Week ago", video: { secs: 10, w: 406, h: 720, type: "mp4" } }, { id: "newpost0001", at: fresh, by: "client", video: { secs: 10, w: 406, h: 720, type: "webm" } }]; bump(s);
-  for (const f of ["oldpost0001.mp4", "oldpost0001.jpg", "newpost0001.webm", "newpost0001.jpg", "goneid00001.mp4"]) sb.storage.files.set("videos/" + C + "/" + f, new Blob(["x"]));
+  const old = new Date(Date.now() - 8 * 864e5).toISOString(), fresh = new Date(Date.now() - 6 * 864e5).toISOString(), month = new Date(Date.now() - 30 * 864e5 - 60e3).toISOString(), playedOld = new Date(Date.now() - 7 * 864e5 - 60e3).toISOString();
+  const s = sb.tables.ft_trainings.get(W), v = (type) => ({ secs: 10, w: 406, h: 720, type });
+  s.data.rows[0].posts = [{ id: "oldpost0001", at: old, by: "client", text: "Week ago", video: v("mp4") }, { id: "newpost0001", at: fresh, by: "client", video: v("webm") }, { id: "unplayed001", at: old, by: "client", video: v("mp4") }, { id: "monthold001", at: month, by: "client", video: v("mp4") }];
+  s.data.rows[0].played = { oldpost0001: playedOld, newpost0001: fresh }; bump(s);   // (the coach played the first two: the week-old one just over 7 days ago)
+  for (const f of ["oldpost0001.mp4", "oldpost0001.jpg", "newpost0001.webm", "newpost0001.jpg", "unplayed001.mp4", "monthold001.mp4", "goneid00001.mp4"]) sb.storage.files.set("videos/" + C + "/" + f, new Blob(["x"]));
   s.data.rows[1].postsGone = ["goneid00001"];
   await fns.syncDownNow(); await settle();
-  assert.ok(expired(mine("sq")[0]) && !expired(mine("sq")[1]), "the older one reads as expired");
-  assert.equal(keptUntil(mine("sq")[1]).getTime(), Date.parse(fresh) + 7 * 864e5);
+  const [a, b, c, d] = mine("sq");
+  assert.deepEqual([expired(a), expired(b), expired(c), expired(d)], [true, false, false, true], "played over 7 days ago: gone; played 6 days ago: kept; never played, 8 days old: kept; never played, 30 days old: gone");
+  assert.equal(keptUntil(b).getTime(), Date.parse(fresh) + 7 * 864e5, "7 days from its first play");
+  assert.equal(keptUntil(c).getTime(), Date.parse(old) + 30 * 864e5, "never played: 30 days from when it was sent");
   await sweepVideos(true);
-  assert.deepEqual(files(sb), ["videos/" + C + "/newpost0001.jpg", "videos/" + C + "/newpost0001.webm"], "the week-old files and a deleted post's file went");
-  assert.equal(mine("sq")[0].text, "Week ago", "its words stay");
+  assert.deepEqual(files(sb), ["videos/" + C + "/newpost0001.jpg", "videos/" + C + "/newpost0001.webm", "videos/" + C + "/unplayed001.mp4"], "the played week-old files, the month-old unplayed one and a deleted post's file went");
+  assert.equal(a.text, "Week ago", "its words stay");
   await done();
 });
 

@@ -120,6 +120,7 @@ for (const id of ["cNotes", "signout3", "recoveryForm"]) recorder(id);   // (the
 for (const id of ["signout", "createBtn", "signupForm", "suDoneBtn", "meDisc"]) recorder(id);   // (the twenty-sixth check round) and Sign out in Settings, Create an account, its form and its Back to sign in, a client's person disc (her Settings)
 const draftBar = recorder("draftBar", { hidden: true });               // the Unsaved changes bar (hidden in the markup)
 const app = (await import("../app/main.js")).internals();
+app.fns.useCardComposer(true);   // v339: the old card note box these checks drive (the app's card Note opens the sheet)
 const { fns, maps } = app;
 
 const JC = "6f8b0d2e-1111-4a3c-9e5f-8b0d2e4f6a1c", JW = "6f8b0d2e-3333-4a3c-9e5f-8b0d2e4f6a1c", TP = "6f8b0d2e-5555-4a3c-9e5f-8b0d2e4f6a1c";   // Jane Example, her Legs, the coach's template Upper A

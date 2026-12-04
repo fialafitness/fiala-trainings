@@ -1308,6 +1308,7 @@
   #addedGo { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: none; font: inherit; font-size: 1.0625rem; font-weight: 600; color: var(--brand-text); cursor: pointer; -webkit-tap-highlight-color: transparent; }
   #addedGo:active { opacity: 0.5; }
   #vClient:not(.tpl)[data-tab="workouts"] [data-tab]:not([data-tab="workouts"]), #vClient:not(.tpl)[data-tab="profile"] [data-tab]:not([data-tab="profile"]), #vClient:not(.tpl)[data-tab="notes"] [data-tab]:not([data-tab="notes"]) { display: none !important; }   /* each tab shows its own things */
+  body.client #tabbar button { width: 108px; min-width: 0; flex: 1 1 108px; padding: 0 8px; }   /* v339: her three tabs (Workouts, Progress, Coaching) share the bar, as his do beside the + (two of 124 were hers before) */
   body:not(.client) #tabbar button { width: 88px; min-width: 0; flex: 1 1 88px; padding: 0 6px; }   /* three tabs of 88 fit a 393 phone beside the +; on a narrower one the tabs give, the + does not (6 at each side since v319: with the capsule 4 in from the glass, "Workouts" lost a pixel on a 320 phone at 8) */   /* the coach has three tabs: Workouts, Progress, Notes */
   /* packages: the plan card on the client page, the In person pill on a workout, the Packages page */
   .plan-card { display: block; width: 100%; text-align: left; appearance: none; border: 0; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; background: var(--card); border-radius: var(--r-card); padding: 14px 16px 12px; margin-top: 28px; }
@@ -2187,6 +2188,56 @@
   body.ow-on #brand { display: flex !important; }
   body.ow-on header::before { visibility: hidden; }
   #askText { white-space: pre-line; overflow-wrap: anywhere; }   /* a note quoted in the question keeps its lines, and a long link wraps inside the sheet (v316, the twenty-fifth check round) */
+  /* v338 (his ask, 4 Dec 2026: every sheet closes with a slide down, as the preview): a part of a sheet that scrolls does not bounce at its top while still, so a pull from it moves the sheet alone (shScroller in main.js); once it scrolls it bounces at both ends again (.sh-moved) until it is back at its top and still, as the preview's list; the sheet keeps its layer, so putting it home never stops a scroll inside it */
+  .sheet-bg:not(#pvSheet) .sheet, .sheet-bg:not(#pvSheet) .sheet *, .hq-ask .hq-sheet * { overscroll-behavior-y: none; }
+  .sheet-bg:not(#pvSheet) .sh-moved, .hq-ask .hq-sheet .sh-moved { overscroll-behavior-y: contain; }
+  .sheet-bg:not(#pvSheet):not(.pop) > .sheet, .hq-ask > .hq-sheet { will-change: transform; }
+  /* v339 (step B, his "Build it" of 4 Dec 2026, after the picture Her-Coaching-tab.png): an exercise's conversation, as Messages: the exercise in a glass pill
+     in the bar (a tap: the workout, on it), the workout and its day under it; the oldest first, the day and time over each stretch, his on the right in the
+     brand's purple and hers on the left in grey (in her app the other way round), her videos as pictures with what is left of their 7 days, the box at the foot */
+  .bar-thread { position: absolute; left: 64px; right: 64px; top: 0; bottom: 0; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+  .bar-thread[hidden] { display: none; }
+  .bar-thread .ht { pointer-events: auto; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 5px 14px; border-radius: 18px; background: var(--disc-fill); box-shadow: 0 0 0 1px var(--disc-edge); font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text-primary); }
+  .bar-thread .hn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-thread .chev { color: var(--text-tertiary); font-weight: 400; font-size: 1.15rem; line-height: 1; }
+  .bar-thread .hs { margin-top: 3px; max-width: 100%; font-size: 0.75rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #vPost .thread { display: flex; flex-direction: column; gap: 3px; padding: 22px 0 112px; }
+  .th-time { align-self: center; margin: 12px 0 6px; font-size: 0.75rem; color: var(--text-tertiary); }
+  .th-time b { font-weight: 600; }
+  .th-b { max-width: 76%; padding: 7px 13px 8px; border-radius: 19px; font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.01em; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .th-b.me { align-self: flex-end; background: var(--brand-fill); color: #ffffff; }
+  .th-b.them { align-self: flex-start; background: #e9e9eb; color: #000000; }
+  :root[data-theme="dark"] .th-b.them { background: #2c2c2e; color: #ffffff; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .th-b.them { background: #2c2c2e; color: #ffffff; } }
+  .vthumb.conv { width: 62%; max-width: 280px; height: auto; aspect-ratio: 3 / 4; border-radius: 19px; }
+  .vthumb.conv.me, .vgone.conv.me { align-self: flex-end; }
+  .vthumb.conv.them, .vgone.conv.them { align-self: flex-start; }
+  .vthumb.conv .vplay { width: 44px; height: 44px; filter: drop-shadow(0 0 6px rgba(0,0,0,0.45)); }
+  .vthumb.conv .vlen { right: 10px; bottom: 8px; font-size: 0.8125rem; }
+  .vgone.conv { width: auto; max-width: 76%; height: auto; padding: 9px 14px; border-radius: 19px; background: var(--card); }   /* a video gone after its 7 days: a small line where it was, as Messages says a message is unavailable */
+  #barThread:not([hidden]) ~ #status { display: none; }   /* the bar holds the exercise's pill: no room for Saved beside it (Messages shows none) */
+  .th-cap { display: flex; align-items: center; gap: 14px; margin: 4px 4px 6px; font-size: 0.8125rem; color: var(--text-tertiary); }
+  .th-cap.me { align-self: flex-end; }
+  .th-cap.bad { color: var(--danger); }   /* rev4 R4-5: his video that can't go, red as in his sheet (.ps-meta.bad) */
+  .th-cap.them { align-self: flex-start; }
+  .th-cap span { display: inline-flex; align-items: center; gap: 4px; }
+  .th-cap svg { width: 13px; height: 13px; flex: none; }
+  .th-save { appearance: none; border: 0; background: none; margin: 0; padding: 0; min-height: 32px; display: inline-flex; align-items: center; gap: 4px; font: inherit; font-weight: 500; color: var(--brand-text); cursor: pointer; }
+  .th-save:disabled { opacity: 0.5; cursor: default; }
+  .post-compose { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; align-items: flex-end; gap: 8px; max-width: 760px; margin: 0 auto; padding: 8px 16px calc(env(safe-area-inset-bottom, 0px) + 8px); background: linear-gradient(transparent, var(--surface) 22%); }
+  .post-compose[hidden] { display: none; }
+  .pc-rb { appearance: none; flex: none; width: 38px; height: 38px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: var(--card); box-shadow: 0 0 0 1px var(--card-border); display: grid; place-items: center; color: var(--text-primary); cursor: pointer; }
+  .pc-rb[hidden] { display: none; }
+  .pc-rb svg { width: 20px; height: 20px; }
+  .pc-field { flex: 1 1 auto; min-width: 0; min-height: 38px; box-sizing: border-box; display: flex; align-items: flex-end; gap: 8px; padding: 3px 3px 3px 14px; border-radius: 19px; background: var(--card); border: 1px solid rgba(60,60,67,0.18); }
+  .pc-field textarea { flex: 1 1 auto; min-width: 0; min-height: 0; height: 24px; border-radius: 0; margin: 0; padding: 6px 0; border: 0; background: none; resize: none; font: inherit; font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.01em; color: var(--text-primary); max-height: 7.8em; outline: none; box-shadow: none; }
+  .pc-field textarea::placeholder { color: var(--text-tertiary); }
+  .pc-send { appearance: none; flex: none; width: 30px; height: 30px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: var(--brand-fill); color: #ffffff; display: grid; place-items: center; cursor: pointer; }
+  .pc-send:disabled { background: #d1d1d6; cursor: default; }
+  .pc-send svg { width: 16px; height: 16px; }
+  .ps-seg { flex: none; margin: 12px 0 4px; }   /* v339 (his pick, 4 Dec 2026, after the picture Toggle-With-Only-you.png): his sheet's With <first> | Only you, the Notes page's own switch */
+  .ps-seg[hidden] { display: none; }
+  .th-b.me.own { background: transparent; color: var(--text-primary); border: 1.5px dashed var(--brand-text); }   /* his note only he sees, in his conversation: outlined, with a lock and Only you under it */
 </style>
 </head>
 <body>
@@ -2195,7 +2246,7 @@
   <div class="bar">
     <button class="back" id="back" hidden><svg viewBox="0 0 10.7 17.9" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 1.2 1.2 8.95 9.5 16.7"/></svg><span id="backLabel"></span></button>
     <div class="brand" id="brand"><img class="logo-light" src="brand/mark-black.svg" alt="Fiala Fitness"><img class="logo-dark" src="brand/mark-white.svg" alt="Fiala Fitness"></div>
-    <div class="view-seg" id="viewSeg" role="radiogroup" aria-label="See it as" data-on="coach" hidden><button type="button" role="radio" data-view="coach" class="on" aria-checked="true">Coach</button><button type="button" role="radio" data-view="client" aria-checked="false">Client</button></div>
+    <div class="view-seg" id="viewSeg" role="radiogroup" aria-label="See it as" data-on="coach" hidden><button type="button" role="radio" data-view="coach" class="on" aria-checked="true">Coach</button><button type="button" role="radio" data-view="client" aria-checked="false">Client</button></div><button type="button" class="bar-thread" id="barThread" hidden><span class="ht"><span class="hn" id="btName"></span><span class="chev" aria-hidden="true">&rsaquo;</span></span><span class="hs" id="btSub"></span></button>
     <div id="status" role="status" aria-live="polite"></div><a class="disc hdr-disc bar-msg" id="barMsg" href="#" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.58 2 11c0 2.37 1.28 4.5 3.32 5.97-.1 1.44-.62 2.8-1.52 3.93-.13.17-.01.42.2.4 2.06-.2 3.94-1.05 5.4-2.33.84.18 1.71.28 2.6.28 5.52 0 10-3.58 10-8S17.52 3 12 3z"/></svg><span class="vh" id="barMsgText">Message</span></a><button class="disc sel-btn" id="selBtn" type="button" hidden><span class="sel-word">Select</span><svg class="sel-x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button><button class="disc hdr-disc bar-more" id="noteSave" type="button" aria-label="Done" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.8l4.4 4.4L19 7.6"/></svg></button><button class="disc hdr-disc bar-more" id="tAdd" type="button" aria-label="Add" aria-haspopup="menu" hidden><svg viewBox="0 0 22 22" aria-hidden="true" fill="currentColor"><path d="M11 3.75a1 1 0 0 1 1 1V10h5.25a1 1 0 0 1 0 2H12v5.25a1 1 0 0 1-2 0V12H4.75a1 1 0 0 1 0-2H10V4.75a1 1 0 0 1 1-1Z"/></svg></button><button class="disc hdr-disc bar-more" id="tMore" type="button" aria-label="More" aria-haspopup="menu" hidden><svg viewBox="0 0 22 22" aria-hidden="true" fill="currentColor"><circle cx="3.13" cy="11" r="1.97"/><circle cx="11" cy="11" r="1.97"/><circle cx="18.87" cy="11" r="1.97"/></svg></button><button class="disc hdr-disc" id="meDisc" type="button" aria-label="Settings" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c1-3.8 4-5.6 7.5-5.6s6.5 1.8 7.5 5.6"/></svg><span class="avatar" aria-hidden="true"></span></button><button class="nav-action" id="navDone" type="button" hidden>Done</button>
   </div>
 </header>
@@ -2433,22 +2484,20 @@
   </section>
   <section id="vCoachNotes" hidden>
     <h1 class="pagetitle">Notes</h1>
-    <div class="coach-seg" id="coachSeg" role="radiogroup" aria-label="Show"><button type="button" role="radio" data-side="with" id="coachWith" class="on" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 11.2a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8zm7.6.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 13c-4 0-7 2-7 4.5 0 .9.7 1.5 1.5 1.5h11c.8 0 1.5-.6 1.5-1.5C16 15 13 13 9 13zm7.6.3c-.6 0-1.2.1-1.8.2 1.3 1 2.2 2.4 2.2 4 0 .5-.1 1-.4 1.5h4.3c.8 0 1.4-.6 1.4-1.3 0-2.4-2.5-4.4-5.7-4.4z"/></svg><span id="coachWithText">With client</span><i class="seg-dot" id="coachWithDot" hidden></i></button><button type="button" role="radio" data-side="own" id="coachOwn" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5a4.5 4.5 0 0 1 4.5 4.5v2.5h.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h.5V7A4.5 4.5 0 0 1 12 2.5zm0 2A2.5 2.5 0 0 0 9.5 7v2.5h5V7A2.5 2.5 0 0 0 12 4.5z"/></svg><span>Only you</span></button></div>
+    <div class="coach-seg trainer-only" id="coachSeg" role="radiogroup" aria-label="Show"><button type="button" role="radio" data-side="with" id="coachWith" class="on" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 11.2a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8zm7.6.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 13c-4 0-7 2-7 4.5 0 .9.7 1.5 1.5 1.5h11c.8 0 1.5-.6 1.5-1.5C16 15 13 13 9 13zm7.6.3c-.6 0-1.2.1-1.8.2 1.3 1 2.2 2.4 2.2 4 0 .5-.1 1-.4 1.5h4.3c.8 0 1.4-.6 1.4-1.3 0-2.4-2.5-4.4-5.7-4.4z"/></svg><span id="coachWithText">With client</span><i class="seg-dot" id="coachWithDot" hidden></i></button><button type="button" role="radio" data-side="own" id="coachOwn" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5a4.5 4.5 0 0 1 4.5 4.5v2.5h.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h.5V7A4.5 4.5 0 0 1 12 2.5zm0 2A2.5 2.5 0 0 0 9.5 7v2.5h5V7A2.5 2.5 0 0 0 12 4.5z"/></svg><span>Only you</span></button></div>
     <div id="noteList"></div>
     <p class="coach-empty" id="coachEmpty" hidden></p>
   </section>
   <section id="vCoachVideos" hidden>
     <h1 class="pagetitle">Videos</h1>
+    <div class="coach-seg trainer-only" id="videoSeg" role="radiogroup" aria-label="Show"><button type="button" role="radio" data-side="with" id="vidWith" class="on" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 11.2a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8zm7.6.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 13c-4 0-7 2-7 4.5 0 .9.7 1.5 1.5 1.5h11c.8 0 1.5-.6 1.5-1.5C16 15 13 13 9 13zm7.6.3c-.6 0-1.2.1-1.8.2 1.3 1 2.2 2.4 2.2 4 0 .5-.1 1-.4 1.5h4.3c.8 0 1.4-.6 1.4-1.3 0-2.4-2.5-4.4-5.7-4.4z"/></svg><span id="vidWithText">With client</span></button><button type="button" role="radio" data-side="own" id="vidOwn" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5a4.5 4.5 0 0 1 4.5 4.5v2.5h.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h.5V7A4.5 4.5 0 0 1 12 2.5zm0 2A2.5 2.5 0 0 0 9.5 7v2.5h5V7A2.5 2.5 0 0 0 12 4.5z"/></svg><span>Only you</span></button></div>
     <div id="videoList"></div>
     <p class="coach-empty" id="videoEmpty" hidden></p>
   </section>
   <section id="vPost" hidden>
-    <h1 class="pagetitle" id="postName"></h1>
-    <p class="post-sub" id="postSub"></p>
-    <div id="postMedia"></div>
-    <div class="post-keep" id="postKeep"><span class="post-left"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3 2"/></svg><span id="postLeft"></span></span><button type="button" id="postSave"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="M8 7.3l4-3.8 4 3.8"/><path d="M8.5 10H7a2 2 0 0 0-2 2v6.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V12a2 2 0 0 0-2-2h-1.5"/></svg><span id="postSaveWord">Save video</span></button></div>
-    <div class="post-msg"><div class="mt" id="postText"></div><div class="mc" id="postBy"></div></div>
+    <div class="thread" id="postThread" role="log" aria-label="Conversation"></div>
   </section>
+  <div class="post-compose" id="postCompose" hidden><button type="button" class="pc-rb" id="pcLib" aria-label="Choose a video" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 12.6V18h14v-2.2l-4.2-4.3-3.3 3.3-2.3-2.2zM8.5 7.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/></svg></button><button type="button" class="pc-rb" id="pcCam" aria-label="Film a video" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.2 4h5.6l1.4 2H19a2.5 2.5 0 0 1 2.5 2.5v9A2.5 2.5 0 0 1 19 20H5a2.5 2.5 0 0 1-2.5-2.5v-9A2.5 2.5 0 0 1 5 6h2.8zM12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg></button><div class="pc-field"><textarea id="pcText" rows="1" maxlength="500" enterkeyhint="send" autocapitalize="sentences" aria-label="Answer"></textarea><button type="button" class="pc-send" id="pcSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5.5M6.2 11.2 12 5.4l5.8 5.8"/></svg></button></div></div>
   <section id="vKept" hidden>
     <h1 class="pagetitle" id="keptName"></h1>
     <p class="post-sub" id="keptSub"></p>
@@ -2612,7 +2661,7 @@
     <ul data-tab="workouts" class="list" id="histCard" hidden><li><button type="button" id="histBtn"><span style="min-width:0"><span class="pri">History</span><span class="sec" id="histSub"></span></span><span class="chev">&rsaquo;</span></button></li></ul>
     <div data-tab="workouts" class="empty" id="trainingEmpty" hidden>No workouts yet.</div>
     <div data-tab="profile" class="foot-pills reports trainer-only" id="reportWrap"><span class="rep-cap">Report PDF</span><button class="pill" type="button" id="reportBtn" aria-haspopup="dialog">Monthly report</button></div>
-    <div data-tab="notes" class="trainer-only" id="notesWrap">
+    <div data-tab="notes" id="notesWrap">
       <div class="co-tiles" id="coachTiles"><button type="button" class="co-tile" id="tileGoals"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span><span class="tn" id="tileGoalsN"></span><span class="tw">Goals</span></button><button type="button" class="co-tile" id="tileNotes"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6.5 3h8.1c.5 0 1 .2 1.4.6l3.4 3.4c.4.4.6.9.6 1.4V19a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1.6 9.1a.8.8 0 0 0 0 1.6h7.8a.8.8 0 0 0 0-1.6zm0 3.6a.8.8 0 0 0 0 1.6h5.4a.8.8 0 0 0 0-1.6z"/></svg></span><span class="tn" id="tileNotesN"></span><span class="tw">Notes</span></button><button type="button" class="co-tile" id="tileVideos"><span class="ti"><svg viewBox="0 0 24 22" aria-hidden="true" fill="currentColor"><rect x="2.4" y="5.4" width="13.4" height="11.2" rx="3"/><path d="M16.6 9.2l3.8-2.3c.5-.3 1.1.1 1.1.6v7c0 .5-.6.9-1.1.6l-3.8-2.3z"/></svg></span><span class="tn" id="tileVideosN"></span><span class="tw">Videos</span></button></div>
       <h2 class="co-head ur-head" id="unreadHead">Unread<button type="button" class="ur-clear" id="unreadClear" hidden>Clear All</button></h2>
       <div class="co-bars" id="unreadList"></div>
@@ -2662,7 +2711,7 @@
 <nav id="tabbar" aria-label="Sections" hidden>
   <button type="button" data-tab="workouts" class="on"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M-0.35 8.29C-0.35 7.49 0.25 6.88 1.04 6.88C1.83 6.88 2.43 7.49 2.43 8.29V15.7C2.43 16.5 1.83 17.11 1.04 17.11C0.25 17.11 -0.35 16.5 -0.35 15.7ZM3.48 6.89C3.48 5.59 4.36 4.72 5.68 4.72C7 4.72 7.88 5.59 7.88 6.89V17.11C7.88 18.41 7 19.28 5.68 19.28C4.36 19.28 3.48 18.41 3.48 17.11ZM9.02 10.1H15.08V13.9H9.02ZM16.22 6.89C16.22 5.59 17.1 4.72 18.42 4.72C19.74 4.72 20.62 5.59 20.62 6.89V17.11C20.62 18.41 19.74 19.28 18.42 19.28C17.1 19.28 16.22 18.41 16.22 17.11ZM21.57 8.29C21.57 7.49 22.17 6.88 22.96 6.88C23.75 6.88 24.35 7.49 24.35 8.29V15.7C24.35 16.5 23.75 17.11 22.96 17.11C22.17 17.11 21.57 16.5 21.57 15.7Z"/></svg><span>Workouts</span></button>
   <button type="button" data-tab="profile"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M1.79 8.54H4.65Q6.7 8.54 6.7 10.5V19.22Q6.7 21.18 4.65 21.18H1.79Q-0.26 21.18 -0.26 19.22V10.5Q-0.26 8.54 1.79 8.54ZM10.56 5.69H13.44Q15.49 5.69 15.49 7.65V19.22Q15.49 21.18 13.44 21.18H10.56Q8.51 21.18 8.51 19.22V7.65Q8.51 5.69 10.56 5.69ZM19.35 2.82H22.21Q24.26 2.82 24.26 4.78V19.22Q24.26 21.18 22.21 21.18H19.35Q17.3 21.18 17.3 19.22V4.78Q17.3 2.82 19.35 2.82Z"/></svg><span>Progress</span></button>
-  <button type="button" data-tab="notes" class="trainer-only"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4.5 3.5h9.8a2.6 2.6 0 0 1 2.6 2.6v5.6a2.6 2.6 0 0 1-2.6 2.6H9.2l-3.3 2.6c-.5.4-1.2 0-1.2-.6v-2.1a2.5 2.5 0 0 1-2.4-2.5V6.1a2.6 2.6 0 0 1 2.2-2.6zm14 4.6h.9a2.4 2.4 0 0 1 2.4 2.4v5a2.4 2.4 0 0 1-2.2 2.4v1.8c0 .6-.7.9-1.1.5l-2.8-2.3h-4.1a2.4 2.4 0 0 1-2.2-1.4h4.2a4.9 4.9 0 0 0 4.9-4.9z"/></svg><span>Coaching</span><i class="tab-badge" id="notesBadge" hidden></i></button>
+  <button type="button" data-tab="notes"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4.5 3.5h9.8a2.6 2.6 0 0 1 2.6 2.6v5.6a2.6 2.6 0 0 1-2.6 2.6H9.2l-3.3 2.6c-.5.4-1.2 0-1.2-.6v-2.1a2.5 2.5 0 0 1-2.4-2.5V6.1a2.6 2.6 0 0 1 2.2-2.6zm14 4.6h.9a2.4 2.4 0 0 1 2.4 2.4v5a2.4 2.4 0 0 1-2.2 2.4v1.8c0 .6-.7.9-1.1.5l-2.8-2.3h-4.1a2.4 2.4 0 0 1-2.2-1.4h4.2a4.9 4.9 0 0 0 4.9-4.9z"/></svg><span>Coaching</span><i class="tab-badge" id="notesBadge" hidden></i></button>
 </nav>
 <button class="dock-add trainer-only" id="addBtn" type="button" aria-label="New workout" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5.25v13.5M5.25 12h13.5"/></svg></button>
 <button class="dock-add trainer-only" id="addExBtn" type="button" aria-label="Add exercise" title="Add exercise" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5.25v13.5M5.25 12h13.5"/></svg></button>
@@ -2713,6 +2762,7 @@
       <h3 id="psTitle">Note to your coach</h3>
       <button class="ps-ok" id="psOk" type="button" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 12.6l4.6 4.6 9.8-10.4"/></svg></button>
     </div>
+    <div class="coach-seg ps-seg" id="psSeg" role="radiogroup" aria-label="Who sees it" hidden><button type="button" role="radio" data-side="with" id="psWith" class="on" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 11.2a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8zm7.6.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 13c-4 0-7 2-7 4.5 0 .9.7 1.5 1.5 1.5h11c.8 0 1.5-.6 1.5-1.5C16 15 13 13 9 13zm7.6.3c-.6 0-1.2.1-1.8.2 1.3 1 2.2 2.4 2.2 4 0 .5-.1 1-.4 1.5h4.3c.8 0 1.4-.6 1.4-1.3 0-2.4-2.5-4.4-5.7-4.4z"/></svg><span id="psWithText">With client</span></button><button type="button" role="radio" data-side="own" id="psOwn" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5a4.5 4.5 0 0 1 4.5 4.5v2.5h.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h.5V7A4.5 4.5 0 0 1 12 2.5zm0 2A2.5 2.5 0 0 0 9.5 7v2.5h5V7A2.5 2.5 0 0 0 12 4.5z"/></svg><span>Only you</span></button></div>
     <div class="ps-body" id="psBody"></div>
     <div class="ps-tools" id="psTools">
       <button class="ps-tool" id="psLibBtn" type="button" aria-label="Choose a video"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 12.6V18h14v-2.2l-4.2-4.3-3.3 3.3-2.3-2.2zM8.5 7.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/></svg></button>
@@ -2757,7 +2807,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=337").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=338").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

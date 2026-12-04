@@ -140,6 +140,7 @@ const SPY = { on: null, sets: new Set(), maps: new Set(), bases: new Set() };   
   Set.prototype.add = function (k) { if (SPY.on && SPY.on.kind === "set" && k === SPY.on.key) SPY.sets.add(this); return add0.call(this, k); };
   Map.prototype.set = function (k, v) { if (SPY.on && (SPY.on.kind === "map" || SPY.on.kind === "base") && k === SPY.on.key && v === SPY.on.value) SPY[SPY.on.kind === "map" ? "maps" : "bases"].add(this); return set0.call(this, k, v); }; }
 const app = (await import("../app/main.js")).internals();
+app.fns.useCardComposer(true);   // v339: the old card note box these checks drive (the app's card Note opens the sheet)
 const { fns, maps } = app;
 
 const C = "4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f", AT = "2026-11-10T16:00:00.000Z", OK = { at: "2026-11-18T08:00:00.000Z", by: "client" };

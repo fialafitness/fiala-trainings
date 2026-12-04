@@ -1,0 +1,70 @@
+// v338 (his ask, 4 Dec 2026, with a picture of the client's "Note to your coach": "if I slide down on this card I want it to close .. we
+// already have it build in workout preview so I need consistency .. every time you build a card like this .. it needs to close With slide
+// down just like apples"): every sheet that comes up from the foot closes with a slide down, by the preview's measured rule and spring
+// (preview-swipe.test.js holds the 26 releases measured on Calendar's sheet). Closing does what a tap on its dim does. The fingers play in
+// their own process (sheet-pull-probe.mjs).
+import fs from "node:fs";
+import { execFileSync } from "node:child_process";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { test, assert } from "./assert.js";
+const here = path.dirname(fileURLToPath(import.meta.url));
+const html = fs.readFileSync(path.join(here, "..", "index.html"), "utf8"), src = fs.readFileSync(path.join(here, "..", "app", "main.js"), "utf8");
+const r = JSON.parse(execFileSync(process.execPath, [path.join(here, "sheet-pull-probe.mjs")], { encoding: "utf8", timeout: 60000 }).trim().split("\n").pop());
+const HOME = { open: true, transform: "", dim: "" }, GONE = { open: false, transform: "", dim: "" };
+const SPRING = /^transform 4\d\dms cubic-bezier\(/;
+
+test("every sheet in the page closes with a slide down: the preview by its own pull, the rest by the shared one (a new sheet must be added here, his rule: every time)", () => {
+  const ids = [...html.matchAll(/<div class="sheet-bg" id="([A-Za-z]+)"/g)].map((m) => m[1]).sort();
+  const STATIC = ["datePick", "earlySheet", "goalSheet", "postSheet", "skipSheet"], QUESTIONS = ["altSheet", "askSheet", "noteSheet", "pickSheet", "repSheet", "textSheet"];
+  assert.deepStrictEqual(ids, [...STATIC, ...QUESTIONS, "pvSheet"].sort(), "a sheet not listed here: give it its line in pullCloses (what a tap on its dim does), then list it");
+  assert.deepStrictEqual([...r.ids].sort(), STATIC, "the sheets always in the page");
+  for (const id of QUESTIONS) assert.ok(new RegExp('const bg = \\$\\("' + id + '"\\)').test(src), id + " opens in a function of its own");
+  assert.strictEqual(src.split("pullCloses.set(bg, ").length - 1, QUESTIONS.length + 1, "each question, and the health question's sheet, adds its line as it opens");
+  assert.strictEqual(src.split("pullCloses.delete(bg)").length - 1, QUESTIONS.length + 1, "and takes it off as it closes");
+});
+
+test("a pull: nothing refused in its first 10 points (a tap that rolls a point stays a tap), then the sheet follows the finger and the dim lightens with the share pulled away; a finger that rolls up first on a part with nothing to scroll still pulls", () => {
+  assert.deepStrictEqual(r.follow, { first: { prevented: false, ...HOME }, second: { prevented: true, open: true, transform: "translate3d(0,20px,0)", dim: "rgba(0,0,0,0.4350)" }, home: HOME });
+  assert.deepStrictEqual(r.tap, { prevented: false, ...HOME });
+  assert.deepStrictEqual([r.rollUp.up, r.rollUp.prevented.every(Boolean), r.rollUp.during.transform], [false, true, "translate3d(0,90px,0)"]);
+});
+
+test("let go: the preview's rule and spring: short of half and slow, back (the dim back to full, then left to the page); past half, closed as a tap on its dim closes it; a fast flick past a quarter closes; a touch too quick, or taken by iOS, comes back", () => {
+  assert.deepStrictEqual([r.slowBack.after.transform, r.slowBack.after.dim, r.slowBack.settled], ["", "rgba(0,0,0,0.45)", HOME]);
+  assert.match(r.slowBack.after.transition, SPRING); assert.strictEqual(r.slowBack.after.dimTransition.replace("background-color", "transform"), r.slowBack.after.transition);
+  assert.deepStrictEqual([r.slowClose.after.transform, r.slowClose.after.dim, r.slowClose.settled], ["translate3d(0,630px,0)", "rgba(0,0,0,0)", GONE], "down past its foot (600 + 30), then closed and its styles cleared for the next time");
+  assert.deepStrictEqual([r.flickFast.during.transform, r.flickFast.settled], ["translate3d(0,140px,0)", GONE]);
+  assert.deepStrictEqual([r.flickQuick.during.transform, r.flickQuick.settled], ["translate3d(0,70px,0)", HOME]);
+  assert.deepStrictEqual([r.cancelled.after.transform, r.cancelled.settled], ["", HOME]);
+});
+
+test("sideways is nobody's; a list on the sheet that is scrolled, or only just settled at its top (iOS needs 100 ms), scrolls; at its top and still it pulls the sheet, never refused (iOS's own scroll is never stopped); rolled up first it scrolls; on the way back up, iOS scrolling it sends the sheet home", () => {
+  assert.deepStrictEqual(r.sideways, { prevented: false, ...HOME });
+  assert.deepStrictEqual(r.listScrolled, { ...HOME, moved: true });
+  assert.deepStrictEqual(r.listJustSettled, { settled: true, ...HOME });
+  assert.deepStrictEqual(r.listAtOnce, HOME);
+  assert.deepStrictEqual([r.listAtTop.prevented.some(Boolean), r.listAtTop.during.transform, r.listAtTop.settled], [false, "translate3d(0,330px,0)", GONE]);
+  assert.deepStrictEqual(r.listUp, { prevented: false, ...HOME });
+  assert.deepStrictEqual([r.listTook.mid.transform, r.listTook.back.transform, r.listTook.settled], ["translate3d(0,190px,0)", "", HOME]);
+});
+
+test("two fingers pull it as one (one lifting, the other carries on from where it is); a sheet closed under the finger is let go; the preview keeps its own pull", () => {
+  assert.deepStrictEqual([r.twoFingers.two.transform, r.twoFingers.one.transform, r.twoFingers.settled], ["translate3d(0,190px,0)", "translate3d(0,310px,0)", GONE]);
+  assert.deepStrictEqual(r.closedUnder, { ...GONE, after: GONE });
+  assert.deepStrictEqual(r.preview, HOME, "not moved by the shared pull (preview-swipe.test.js plays its own)");
+});
+
+test("a question closes as its dim closes it: askFirst answers no, the instructions' text sheet keeps what was there; each takes its line off as it closes; Select's pop-up question (Photos') is no sheet and takes no pull", () => {
+  assert.deepStrictEqual(r.question, { during: true, settled: GONE, answer: false, afterIds: false });
+  assert.deepStrictEqual(r.text, { settled: GONE, answer: "undefined", afterIds: false });
+  assert.deepStrictEqual(r.pop, { pop: true, during: HOME, answer: "open", then: false, next: false });
+});
+
+test("the page: a part of a sheet that scrolls does not bounce at its top until it scrolls (then .sh-moved), the sheets keep their layer, the pop-up question is left out; the release is 338", () => {
+  assert.ok(html.includes("\n  .sheet-bg:not(#pvSheet) .sheet, .sheet-bg:not(#pvSheet) .sheet *, .hq-ask .hq-sheet * { overscroll-behavior-y: none; }"));
+  assert.ok(html.includes("\n  .sheet-bg:not(#pvSheet) .sh-moved, .hq-ask .hq-sheet .sh-moved { overscroll-behavior-y: contain; }"));
+  assert.ok(html.includes("\n  .sheet-bg:not(#pvSheet):not(.pop) > .sheet, .hq-ask > .hq-sheet { will-change: transform; }"));
+  assert.ok(src.includes('bg.id !== "pvSheet" && !bg.classList.contains("pop")'));
+  assert.ok(html.includes('import("./app/main.js?v=338")'));
+});
