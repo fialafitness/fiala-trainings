@@ -1299,6 +1299,53 @@
   body.draft #dock { bottom: calc(79px + env(safe-area-inset-bottom, 0px)); }    /* a template's Unsaved changes bar has the very bottom (measured: 65 tall above the home-indicator inset): the + floats 14 above it */
   #addedNote { position: fixed; z-index: 45; left: max(21px, calc((100% - 680px) / 2 + 21px)); right: max(95px, calc((100% - 680px) / 2 + 95px)); max-width: 400px; bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) - 13px)); min-height: 60px; box-sizing: border-box; border-radius: 30px; display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 22px; isolation: isolate; box-shadow: var(--tab-ring); }   /* after a template is used (his pick B, 2 Dec 2026): "Added to <client>" with Show or Open, in the tab bar's glass and the tab bar's place, beside the round + (the + at 21 from the edge, 60 wide, 14 apart, as the client page's bar), on his Mac as wide as its text needs up to 400 */
   #addedNote[hidden] { display: none; }
+  /* v341 (his ask and "Build it", 4 Dec 2026, after the picture .claude/mockups/banner/Message-banner.jpg): a message that comes in while the app is open, a banner
+     from the foot at Apple's measured banner size (iOS 27.2 simulator: 386 wide, 8 from each side, 79 tall with two lines, 25 round), in the tab bar's glass; opened
+     with a tap, the glass more solid and the page behind dimmed, as Apple's opened notification */
+  #msgDim { position: fixed; inset: 0; z-index: 64; background: rgba(0,0,0,0.25); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; transition: opacity 0.3s ease; }
+  #msgDim.on { opacity: 1; }
+  #msgDim[hidden], #msgBanner[hidden] { display: none; }
+  #msgBanner { position: fixed; z-index: 65; left: 50%; bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) - 13px)); width: min(386px, calc(100% - 16px)); box-sizing: border-box; border-radius: 25px; padding: 12px 16px 12px 13px; color: var(--text-primary); touch-action: none; cursor: pointer; -webkit-user-select: none; user-select: none; transform: translate(-50%, calc(100% + 40px)); transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  #msgBanner.in { transform: translate(-50%, 0); }
+  #msgBanner.out { transition-duration: 0.3s; transition-timing-function: ease-in; }
+  #msgBanner.open { padding: 16px; cursor: default; -webkit-user-select: text; user-select: text; }
+  #msgBanner::before, #msgBanner::after { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; }
+  #msgBanner::before { -webkit-backdrop-filter: var(--tab-frost); backdrop-filter: var(--tab-frost); opacity: var(--tab-frost-on); }
+  #msgBanner::after { -webkit-backdrop-filter: var(--tab-tone-bf); backdrop-filter: var(--tab-tone-bf); background: var(--tab-tone); opacity: var(--tab-tone-on); box-shadow: var(--tab-edge); }
+  #msgBanner.open::after { background: color-mix(in srgb, var(--sheet) 86%, transparent); opacity: 1; }
+  #msgBanner > * { position: relative; z-index: 1; }
+  #msgBanner:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .mb-head { display: flex; gap: 13px; align-items: flex-start; }
+  #msgBanner.open .mb-head { align-items: center; }
+  .mb-av { flex: none; width: 38px; height: 38px; border-radius: 50%; overflow: hidden; position: relative; display: grid; place-items: center; background: var(--brand-fill); color: #ffffff; font-size: 0.9375rem; font-weight: 600; }
+  .mb-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.2s ease; }
+  .mb-av.has img { opacity: 1; }
+  .mb-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .mb-top { display: flex; align-items: baseline; gap: 8px; }
+  .mb-top b { flex: 1; min-width: 0; font-size: 0.9375rem; line-height: 1.125rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mb-top span { flex: none; font-size: 0.8125rem; color: var(--text-secondary); }
+  .mb-msg { margin-top: 1px; font-size: 0.9375rem; line-height: 1.125rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .mb-where, .mb-full, .mb-vid, .mb-bar, .mb-ans { display: none; }
+  #msgBanner.open .mb-head { display: none; }
+  #msgBanner.open .mb-bar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; }   /* his layout (4 Dec 2026, pick A): the close cross top left, the conversation top right, as Apple's sheets */
+  #msgBanner .pv-x { position: relative; align-self: center; }
+  #msgBanner .mb-go { color: var(--brand-text); }
+  #msgBanner .mb-go svg { width: 22px; height: 22px; }
+  .mb-tt { min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .mb-t1 { max-width: 100%; font-size: 1.0625rem; line-height: 1.375rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mb-t2 { max-width: 100%; font-size: 0.8125rem; line-height: 1.125rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #msgBanner.open .mb-ans { display: block; margin-top: 14px; }
+  #msgBanner .pc-field textarea { max-height: 120px; }
+  body.typing #msgBanner.open .mb-full:not([hidden]) { max-height: 22vh; }   /* the v341 check (F6): with the keyboard up a long message scrolls in less room, so the cross and the conversation stay on screen */
+  .bn-crumb { position: fixed; z-index: 7; left: 16px; top: calc(env(safe-area-inset-top, 0px) + 62px); display: inline-flex; align-items: center; gap: 6px; height: 30px; max-width: calc(100% - 32px); padding: 0 12px; border: 0; border-radius: 15px; background: var(--disc-fill); color: var(--brand-text); font: inherit; font-size: 0.8125rem; font-weight: 500; cursor: pointer; }   /* v341 (his ask): Apple's "‹ App" after a notification: straight back to the workout he was on */
+  .bn-crumb[hidden] { display: none; }
+  .bn-crumb svg { width: 8px; height: 10px; flex: none; }
+  .bn-crumb span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #msgBanner.open .mb-where { display: block; margin-top: 1px; font-size: 0.8125rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #msgBanner.open .mb-full:not([hidden]) { display: block; margin-top: 10px; font-size: 1.0625rem; line-height: 1.4375rem; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 50vh; overflow-y: auto; }
+  #msgBanner.open .mb-vid:not([hidden]) { display: block; margin-top: 10px; font-size: 0.9375rem; color: var(--text-secondary); }
+  body.typing #msgBanner:not(.open), body.kb #msgBanner:not(.open) { visibility: hidden; }   /* the keyboard has the foot */
+  #mbSay { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   body.draft #addedNote { bottom: calc(79px + env(safe-area-inset-bottom, 0px)); }   /* above a template's Unsaved changes bar, as the + */
   body.typing #addedNote, body.kb #addedNote, body.ro-on #addedNote { visibility: hidden; }   /* the keyboard has the bottom, as for the + */
   #addedNote::before, #addedNote::after { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; }   /* the tab bar's two glass layers (v319) */
@@ -2498,6 +2545,7 @@
     <p class="coach-empty" id="videoEmpty" hidden></p>
   </section>
   <section id="vPost" hidden>
+    <button type="button" class="bn-crumb" id="bnCrumb" hidden><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M8.5 1 1.5 6l7 5z" fill="currentColor"/></svg><span id="bnCrumbText"></span></button>
     <div class="thread" id="postThread" role="log" aria-label="Conversation"></div>
   </section>
   <div class="post-compose" id="postCompose" hidden><button type="button" class="pc-rb" id="pcLib" aria-label="Choose a video" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 12.6V18h14v-2.2l-4.2-4.3-3.3 3.3-2.3-2.2zM8.5 7.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/></svg></button><button type="button" class="pc-rb" id="pcCam" aria-label="Film a video" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.2 4h5.6l1.4 2H19a2.5 2.5 0 0 1 2.5 2.5v9A2.5 2.5 0 0 1 19 20H5a2.5 2.5 0 0 1-2.5-2.5v-9A2.5 2.5 0 0 1 5 6h2.8zM12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg></button><div class="pc-field"><textarea id="pcText" rows="1" maxlength="500" enterkeyhint="send" autocapitalize="sentences" aria-label="Answer"></textarea><button type="button" class="pc-send" id="pcSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5.5M6.2 11.2 12 5.4l5.8 5.8"/></svg></button></div></div>
@@ -2720,6 +2768,9 @@
 <button class="dock-add trainer-only" id="addExBtn" type="button" aria-label="Add exercise" title="Add exercise" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5.25v13.5M5.25 12h13.5"/></svg></button>
 </div>
 <div id="selFoot" class="trainer-only" hidden><div class="dock-add sel-count" role="status"><span id="selWords">Select Notes</span></div><button class="dock-add sel-trash" id="selTrash" type="button" aria-label="Delete"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M9.5 6.5V4.8c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2v1.7M6.2 6.5l.9 12.3c.1 1 .9 1.7 1.9 1.7h6c1 0 1.8-.7 1.9-1.7l.9-12.3M10 10v7M14 10v7"/></svg></button></div>
+<div id="msgDim" hidden></div>
+<div id="msgBanner" role="button" tabindex="0" hidden><div class="mb-bar"><button class="pv-x" id="mbClose" type="button" aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><span class="mb-tt"><span class="mb-t1" id="mbT1"></span><span class="mb-t2" id="mbT2"></span></span><button class="pv-x mb-go" id="mbGo" type="button" aria-label="Show Conversation"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4.5 3.5h9.8a2.6 2.6 0 0 1 2.6 2.6v5.6a2.6 2.6 0 0 1-2.6 2.6H9.2l-3.3 2.6c-.5.4-1.2 0-1.2-.6v-2.1a2.5 2.5 0 0 1-2.4-2.5V6.1a2.6 2.6 0 0 1 2.6-2.6z"/><path d="M19 8.5h.2a2.3 2.3 0 0 1 2.3 2.3v5a2.2 2.2 0 0 1-2.1 2.2v1.8c0 .5-.6.8-1 .5l-2.9-2.3h-4.2a2.3 2.3 0 0 1-2.2-1.6h3.6a4.2 4.2 0 0 0 4.2-4.2z" opacity=".55"/></svg></button></div><div class="mb-head"><span class="mb-av" id="mbAv" aria-hidden="true"></span><span class="mb-txt"><span class="mb-top"><b id="mbName"></b><span id="mbWhen"></span></span><span class="mb-where" id="mbWhere"></span><span class="mb-msg" id="mbMsg"></span></span></div><div class="mb-full" id="mbFull"></div><div class="mb-vid" id="mbVid" hidden>Video · play it in the conversation</div><div class="mb-ans"><div class="pc-field"><textarea id="mbText" rows="1" maxlength="500" enterkeyhint="send" autocapitalize="sentences" aria-label="Answer"></textarea><button type="button" class="pc-send" id="mbSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5.5M6.2 11.2 12 5.4l5.8 5.8"/></svg></button></div></div></div>
+<span id="mbSay" role="status"></span>
 <div id="addedNote" class="trainer-only" role="status" hidden><span class="an-text"><span id="addedWho"></span><span id="addedWhat"></span></span><button type="button" id="addedGo"></button></div>
 <div id="ctxDim" hidden></div><div id="ctxLift" hidden aria-hidden="true" inert></div><div id="whenBg" hidden><div id="whenPop" role="dialog" aria-live="polite"></div></div>
 <input type="file" id="photoInput" accept="image/*" hidden>
@@ -2811,7 +2862,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=340").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=341").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

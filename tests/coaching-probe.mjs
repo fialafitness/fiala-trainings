@@ -102,7 +102,7 @@ for (const id of ["coachSeg", "coachWith", "coachOwn", "coachWithText", "coachWi
   "vClientCard", "vPersonal", "vUnits", "vPlanAccess", "vPrivacy", "vGoals", "vNote", "vSettings", "cardName", "cardEmailLine", "cardGoalsVal", "cardUnitsVal", "cardPlanVal", "cardHealthLine", "cardHealthNote", "privacyIntro", "accessFoot",
   "cardPersonal", "cardUnits", "cardPlanAccess", "cardPrivacy", "cardGoals", "meGoals", "meGoalsVal", "goalsIntro", "goalsWeek", "goalsWeekVal", "goalsText",
   "goalX", "goalIntro", "goalMinus", "goalPlus", "goalNum", "goalUnit", "goalSet", "goalOff", "pgWeekN", "pgWeekUnit", "pgAvg", "pgWeek", "notesBadge",
-  "selBtn", "selFoot", "selWords", "selTrash", "vKept", "keptName", "keptSub", "keptText", "keptBy", "keptWhy", "keptDel", "vPost", "barThread", "btName", "btSub", "postCompose"]) recorder(id);   // (v339: the conversation, its name at the top)   // (v337 step 2: Select, and a note kept from a deleted workout)
+  "selBtn", "selFoot", "selWords", "selTrash", "vKept", "keptName", "keptSub", "keptText", "keptBy", "keptWhy", "keptDel", "vPost", "barThread", "btName", "btSub", "postCompose", "msgBanner", "msgDim", "mbAv", "mbName", "mbWhen", "mbWhere", "mbMsg", "mbFull", "mbVid", "mbGo", "mbClose", "mbSay", "vLogin", "mbT1", "mbT2", "mbText", "mbSend", "bnCrumb", "bnCrumbText"]) recorder(id);   // (v341: the message banner)   // (v339: the conversation, its name at the top)   // (v337 step 2: Select, and a note kept from a deleted workout)
 const goalSheet = recorder("goalSheet", { hidden: true });
 byId.get("coachSeg").append(byId.get("coachWith"), byId.get("coachOwn")); byId.get("coachWith").dataset.side = "with"; byId.get("coachOwn").dataset.side = "own";
 goalSheet.append(...["goalX", "goalIntro", "goalMinus", "goalNum", "goalPlus", "goalUnit", "goalSet", "goalOff"].map((x) => byId.get(x)));
@@ -311,6 +311,52 @@ const out = {};
   out.r3live = { foot: txt($("selWords")), rowsTicked: knee().filter((b) => find(b, ".sel-c.on")).length };
   await tap($("selTrash")); out.r3live.ask = txt($("askTitle")); await askYes();
   out.r3live.after = { herCardNote: maps.trainings.get("k3").rows[0].clientNote || null, kept: (maps.clients.get("c1").notes.kept || []).map((k) => k.text) };
+}
+// 10. v341 (his ask and "Build it", 4 Dec 2026): a message that comes in while the app is open slides up as a banner from the foot; a swipe down or 5 seconds
+// take it away, unread; a tap opens it, and then it is read; Show Conversation opens the exercise's conversation (another client's on her page, Back to the page left)
+{ const qs0 = document.querySelector; document.querySelector = (sel) => (/crop-view|sheet-bg/.test(String(sel)) ? null : qs0.call(document, sel));   // (the stand-in answers every look-up with an element: no sheet or photo framing is up here)
+  seed(); $("vLogin").hidden = true; for (const id of ["msgBanner", "msgDim"]) $(id).hidden = true;
+  maps.clients.set("c2", { id: "c2", name: "Jane Sample", email: "jane@example.com", unit: "kg", notes: NOTES() });
+  maps.trainings.set("w2", { id: "w2", clientId: "c2", title: "Upper", date: today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [ROW({ id: "j1", name: "Calf raise" })] });
+  app.set({ syncedOnce: true }); fns.bnNews(); const known0 = fns.bnState();   // the first sync: what was unread already is no news
+  const post = (tid, rid, id, text) => { const r = maps.trainings.get(tid).rows.find((x) => x.id === rid); r.posts = [...(r.posts || []), { id, at: new Date(Date.now() - 1000).toISOString(), by: "client", text }]; };
+  const st = () => ({ ...fns.bnState(), shown: $("msgBanner").hidden === false, name: txt($("mbName")), msg: txt($("mbMsg")) });
+  const seenHas = (cid, id) => (maps.clients.get(cid).seenNotes || []).some((m) => m.includes(id));
+  fns.bnNews(); const quiet = fns.bnState().cur;   // no news: no banner
+  post("w2", "j1", "pjane0000001", "My left knee hurts on the last set. Should I stop?"); fns.bnNews(); const first = st();
+  await advance(5600); const timedOut = { ...st(), unread: !seenHas("c2", "pjane0000001") };   // 5 seconds: away, unread
+  post("w1", "r1", "palex0000001", "Felt it in my lower back on set 2."); fns.bnNews(); const second = st();
+  fire($("msgBanner"), "pointerdown", { clientY: 800, pointerId: 1, button: 0 }); fire($("msgBanner"), "pointermove", { clientY: 880, pointerId: 1 }); fire($("msgBanner"), "pointerup", { clientY: 880, pointerId: 1 }); await advance(400);
+  const swiped = { ...st(), unread: !seenHas("c1", "palex0000001") };   // pulled down: away, unread
+  post("w1", "r1", "palex0000002", "Done with the squats."); fns.bnNews();
+  fire($("msgBanner"), "pointerdown", { clientY: 800, pointerId: 2, button: 0 }); fire($("msgBanner"), "pointerup", { clientY: 800, pointerId: 2 }); await advance(50);
+  const opened = { ...st(), dim: $("msgDim").hidden === false, where: txt($("mbWhere")), full: txt($("mbFull")) };
+  await tap($("mbClose")); await advance(400); const closed = { ...st(), read: seenHas("c1", "palex0000002") };   // opened, then closed: read
+  app.set({ view: { name: "training", id: "w1" }, renderedTraining: null }); fns.render();
+  post("w2", "j1", "pjane0000002", "Can I swap calf raises for jump rope?"); fns.bnNews();
+  fire($("msgBanner"), "pointerdown", { clientY: 800, pointerId: 3, button: 0 }); fire($("msgBanner"), "pointerup", { clientY: 800, pointerId: 3 }); await advance(50);
+  await tap($("mbGo")); await advance(100); const v = app.get().view;
+  const goneTo = { view: v.name + "/" + v.id + "/" + v.from, back: v.back && v.back.name + "/" + v.back.id, up: pageUp(), name: txt($("btName")), read: seenHas("c2", "pjane0000002"), crumb: $("bnCrumb").hidden ? null : txt($("bnCrumbText")) };
+  await tap($("back")); await advance(100); const back1 = { view: app.get().view.name + "/" + app.get().view.id, up: pageUp(), tab: app.get().tab };
+  await tap($("back")); await advance(100); const back2 = { view: app.get().view.name + "/" + app.get().view.id };
+  // his layout (pick A): the title between the cross and the conversation; his answer typed in the opened message goes on the exercise; the "‹ Alex · Legs" link goes straight back
+  post("w2", "j1", "pjane0000003", "Thanks!"); fns.bnNews(); fire($("msgBanner"), "pointerdown", { clientY: 800, pointerId: 5, button: 0 }); fire($("msgBanner"), "pointerup", { clientY: 800, pointerId: 5 }); await advance(50);
+  const head = { t1: txt($("mbT1")), t2: txt($("mbT2")), place: $("mbText").placeholder, send: $("mbSend").disabled };
+  $("mbText").value = "Great, see you Monday."; fire($("mbText"), "input"); const sendOn = !$("mbSend").disabled; await tap($("mbSend")); await advance(400);
+  const answered = { sendOn, answers: (maps.trainings.get("w2").rows.find((x) => x.id === "j1").answers || []).map((a) => a.text), shown: $("msgBanner").hidden === false, read: seenHas("c2", "pjane0000003"), dirty: maps.dirty.has("trainings/w2") };
+  app.set({ tab: "workouts" }); post("w2", "j1", "pjane0000004", "One more question."); fns.bnNews(); fire($("msgBanner"), "pointerdown", { clientY: 800, pointerId: 6, button: 0 }); fire($("msgBanner"), "pointerup", { clientY: 800, pointerId: 6 }); await advance(50);
+  await tap($("mbGo")); await advance(100); await tap($("bnCrumb")); await advance(100); const crumbed = { view: app.get().view.name + "/" + app.get().view.id, up: pageUp(), tab: app.get().tab };   // (the v341 check, F1: the tab he was on comes back with the page)
+  out.banner = { known0: known0.known, quiet, first, timedOut, second, swiped, opened, closed, goneTo, back1, back2, head, answered, crumbed };
+  // her app: his answer comes in
+  seed({ client: true }); $("vLogin").hidden = true; for (const id of ["msgBanner", "msgDim"]) $(id).hidden = true;
+  app.set({ syncedOnce: true, view: { name: "training", id: "w1" }, renderedTraining: null }); fns.render(); fns.bnNews();
+  const r1 = maps.trainings.get("w1").rows[0]; r1.answers = [{ id: "answer0000001", at: new Date(Date.now() - 1000).toISOString(), text: "Keep your back flat on the last two reps." }]; fns.bnNews(); const her = st();
+  fire($("msgBanner"), "pointerdown", { clientY: 800, pointerId: 4, button: 0 }); fire($("msgBanner"), "pointerup", { clientY: 800, pointerId: 4 }); await advance(50);
+  await tap($("mbClose")); await advance(400); out.bannerHer = { ...her, read: fns.herSeenNow ? fns.herSeenNow().includes("ans/w1/r1/answer0000001") : null };
+  r1.answers.push({ id: "answer0000002", at: new Date(Date.now() - 500).toISOString(), text: "And breathe out on the way up." }); fns.bnNews(); fire($("msgBanner"), "pointerdown", { clientY: 800, pointerId: 7, button: 0 }); fire($("msgBanner"), "pointerup", { clientY: 800, pointerId: 7 }); await advance(50);
+  const herBox = { place: $("mbText").placeholder, readOnly: !!$("mbText").readOnly, sendHidden: !!$("mbSend").hidden };
+  await tap($("mbText")); await advance(400); out.bannerHerNote = { ...herBox, sheet: !!fns.postSheetNow(), shown: $("msgBanner").hidden === false, read: fns.herSeenNow().includes("ans/w1/r1/answer0000002") }; fns.closePosts();
+  document.querySelector = qs0;
 }
 out.rejected = rejected;
 console.log(JSON.stringify(out));

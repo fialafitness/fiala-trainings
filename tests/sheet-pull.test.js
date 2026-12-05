@@ -66,5 +66,5 @@ test("the page: a part of a sheet that scrolls does not bounce at its top until 
   assert.ok(html.includes("\n  .sheet-bg:not(#pvSheet) .sh-moved, .hq-ask .hq-sheet .sh-moved { overscroll-behavior-y: contain; }"));
   assert.ok(html.includes("\n  .sheet-bg:not(#pvSheet):not(.pop) > .sheet, .hq-ask > .hq-sheet { will-change: transform; }"));
   assert.ok(src.includes('bg.id !== "pvSheet" && !bg.classList.contains("pop")'));
-  assert.ok(html.includes('import("./app/main.js?v=340")'));
+  assert.ok(html.includes('import("./app/main.js?v=341")'));
 });

@@ -171,7 +171,7 @@ test("the rule: the client's own record only, 1 to 7 and 500 characters (the app
   assert.ok(access.includes("'data', data - 'notes'"), "the server sends a client their record without his notes; the goals ride with it");
 });
 
-test("the markup: Coaching in the tab bar, the tiles and Unread with Clear All, the Notes and Videos pages (the switch on Notes), the card's rows and pages, Goals, the note page; release 340", () => {
+test("the markup: Coaching in the tab bar, the tiles and Unread with Clear All, the Notes and Videos pages (the switch on Notes), the card's rows and pages, Goals, the note page; release 341", () => {
   assert.ok(html.includes("<span>Coaching</span><i class=\"tab-badge\" id=\"notesBadge\" hidden></i>"));
   assert.ok(html.includes('<div class="co-tiles" id="coachTiles"><button type="button" class="co-tile" id="tileGoals">') && html.includes('id="tileNotes"') && html.includes('id="tileVideos"'), "three tiles");
   assert.ok(html.includes('<h2 class="co-head ur-head" id="unreadHead">Unread<button type="button" class="ur-clear" id="unreadClear" hidden>Clear All</button></h2>'));
@@ -183,7 +183,7 @@ test("the markup: Coaching in the tab bar, the tiles and Unread with Clear All, 
   for (const row of ["Personal Details", "Health Details", "Health &amp; Safety", "Goals", "Units of Measure", "Plan &amp; Access", "Privacy"]) assert.ok(html.includes("<span>" + row + "</span>"), row);
   assert.ok(html.includes('<button type="button" class="danger-row" id="delClient"><span>Delete Client</span></button>'));
   assert.ok(html.includes('<li><button type="button" id="meGoals"><span>Goals</span>'), "the client's Settings");
-  assert.ok(html.includes('import("./app/main.js?v=340")'));
+  assert.ok(html.includes('import("./app/main.js?v=341")'));
 });
 
 // v337 step 2 (the owner's picks of 3 Dec 2026, after the picture Delete-notes-Select.png): "Select, like Photos" (Select in the bar, a circle in front of each note,
@@ -249,4 +249,21 @@ test("Select keeps a kept note and a live card note of the same id apart: each r
   assert.deepStrictEqual([r.r3.after.herCardNote, r.r3.after.kept], ["Knee hurts on the way down.", []], "the kept copy goes; her live card note stays");
   assert.deepStrictEqual([r.r3live.foot, r.r3live.rowsTicked, r.r3live.ask], ["1 Note Selected", 1, "Delete this note?"]);
   assert.deepStrictEqual([r.r3live.after.herCardNote, r.r3live.after.kept], [null, ["Knee hurts on the way down, worse on the left."]], "her card note goes; the kept copy with her newer words stays");
+});
+
+test("v341 (his ask and \"Build it\", 4 Dec 2026): a message that comes in while the app is open slides up as a banner from the foot; 5 seconds or a swipe down take it away unread; a tap opens it, read once closed; Show Conversation opens another client's conversation on her page, and Back goes one step at a time to the page left; her app shows his answer the same way", () => {
+  const b = r.banner;
+  assert.deepStrictEqual([b.known0, b.quiet], [1, null], "what was unread at the first sync is no news");
+  assert.deepStrictEqual(b.first, { cur: "post/w2/j1/pjane0000001", open: false, known: 2, shown: true, name: "Jane", msg: "Calf raise: My left knee hurts on the last set. Should I stop?" });
+  assert.deepStrictEqual([b.timedOut.shown, b.timedOut.cur, b.timedOut.unread], [false, null, true], "after 5 seconds: away, still unread");
+  assert.deepStrictEqual([b.second.name, b.second.msg, b.swiped.shown, b.swiped.unread], ["Alex", "Back squat: Felt it in my lower back on set 2.", false, true], "a swipe down: away, still unread");
+  assert.deepStrictEqual([b.opened.open, b.opened.dim, b.opened.where, b.opened.full], [true, true, "Back squat \u00b7 Legs", "Done with the squats."]);
+  assert.deepStrictEqual([b.closed.shown, b.closed.read], [false, true], "opened, then Close: read");
+  assert.deepStrictEqual(b.goneTo, { view: "client/c2/banner", back: "training/w1", up: ["vPost"], name: "Calf raise", read: true, crumb: "Alex \u00b7 Legs" }, "her conversation, with the link straight back to the workout he was on");
+  assert.deepStrictEqual([b.back1, b.back2], [{ view: "client/c2", up: [], tab: "notes" }, { view: "training/w1" }], "Back: her page on Coaching, then the workout he was on");
+  assert.deepStrictEqual(b.head, { t1: "Jane", t2: "Calf raise \u00b7 Upper \u00b7 now", place: "Answer Jane", send: true }, "his layout (pick A): the title between the cross and the conversation, the answer box under the message");
+  assert.deepStrictEqual(b.answered, { sendOn: true, answers: ["Great, see you Monday."], shown: false, read: true, dirty: true }, "his answer typed in the opened message goes on the exercise, and the message is read");
+  assert.deepStrictEqual(b.crumbed, { view: "training/w1", up: [], tab: "workouts" }, "the link goes straight back to the workout he was on, the tab he was on with it (the v341 check, F1)");
+  assert.deepStrictEqual({ ...r.bannerHer, known: null }, { cur: "ans/w1/r1/answer0000001", open: false, known: null, shown: true, name: "Michal", msg: "Back squat: Keep your back flat on the last two reps.", read: true });
+  assert.deepStrictEqual(r.bannerHerNote, { place: "Note to your coach", readOnly: true, sendHidden: true, sheet: true, shown: false, read: true }, "her box opens her note sheet on that exercise (words or a video)");
 });
