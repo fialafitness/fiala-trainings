@@ -2320,7 +2320,7 @@
   .pc-rb[hidden] { display: none; }
   .pc-rb svg { width: 20px; height: 20px; }
   .pc-field { flex: 1 1 auto; min-width: 0; min-height: 38px; box-sizing: border-box; display: flex; align-items: flex-end; gap: 8px; padding: 3px 3px 3px 14px; border-radius: 19px; background: var(--card); border: 1px solid rgba(60,60,67,0.18); }
-  .pc-field textarea { flex: 1 1 auto; min-width: 0; min-height: 0; height: 24px; border-radius: 0; margin: 0; padding: 6px 0; border: 0; background: none; resize: none; font: inherit; font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.01em; color: var(--text-primary); max-height: 7.8em; outline: none; box-shadow: none; }
+  .pc-field textarea { flex: 1 1 auto; min-width: 0; min-height: 0; height: 24px; border-radius: 0; margin: 0; padding: 4px 0; border: 0; background: none; resize: none; font: inherit; font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.01em; color: var(--text-primary); max-height: 7.8em; outline: none; box-shadow: none; }   /* v348 (round 18): 4 above and below its 22-point line, so the conversation page's and the banner's boxes are 38 tall as the note sheet's, the arrow 4 from top and foot on one line (6 made them 42, the arrow 8 from the top) */   /* v349 (his ask, 5 Dec 2026: "Center it everywhere", after the picture Send-centred-page-bubble.jpg): 4 above and below the words, so the conversation page's and the opened banner's boxes are 38 tall and their arrows sit 4 from top, foot and side, as the note sheet's (v348); they were 42, 8 above and 4 below */
   .pc-field textarea::placeholder { color: var(--text-tertiary); }
   .pc-send { appearance: none; flex: none; width: 30px; height: 30px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: var(--brand-fill); color: #ffffff; display: grid; place-items: center; cursor: pointer; }
   .pc-send:disabled { background: #d1d1d6; cursor: default; }
@@ -2905,7 +2905,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=348").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=349").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

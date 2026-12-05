@@ -160,7 +160,7 @@ test("the server: the guard, the answers, the paper form, the coach's withdrawal
   assert.ok(c.includes("if tg_op = 'INSERT' and not v_mine then new.data := new.data - 'choices' - 'zone'; end if;"), "a client written anew (a restore of one deleted) comes with no answers (the check round)");
   assert.ok(c.includes("if coalesce(new.data #>> '{choices,zone,state}', '') <> 'allow' then new.data := new.data - 'zone'; end if;"), "a time zone is kept only after Allow, whoever writes it");
   assert.ok(c.includes("elsif v_state is null or v_state not in ('agreed', 'paper', 'legacy') then") && c.includes("if tg_op = 'UPDATE' and (v_state = 'legacy'"), "health details stripped when not agreed, read-only while they wait");
-  assert.ok(c.includes("or (v_state in ('agreed', 'paper') and ft_needs_parent(old.data) and ft_needs_parent(new.data) and jsonb_typeof(new.data #> '{choices,health,parent}') is distinct from 'object')) then") && c.includes("if k = 'birthday' and v_state <> 'legacy' and coalesce(old.data ->> 'minor', '') <> 'true' then continue; end if;"), "a parent awaited: read-only, the date of birth still put right (the check round)");
+  assert.ok(c.includes("or (v_state in ('agreed', 'paper') and ft_needs_parent(old.data) and ft_needs_parent(new.data) and jsonb_typeof(new.data #> '{choices,health,parent}') is distinct from 'object')) then") && c.includes("if k = 'birthday' and ((is_trainer() and coalesce(old.data ->> 'birthday', '') <> '' and coalesce(new.data ->> 'birthday', '') <> '') or (v_state <> 'legacy' and coalesce(old.data ->> 'minor', '') <> 'true')) then continue; end if;"), "a parent awaited: read-only, the date of birth still put right (the check round); by the coach always, before v316's answer too (v349), a stored date for another (round 19: none added before an answer, an upsert's stripped copy never deletes it)");
   assert.ok(c.includes("select coalesce(d #>> '{choices,health,state}', '') in ('agreed', 'paper')") && c.includes("(jsonb_typeof(d -> 'minorUntil') = 'number'"), "a paper form signed alone waits for the parent too; the year kept after a Don't Allow counts until it ends");
   assert.ok(/create or replace function ft_drop_health\(d jsonb\)/.test(c) && c.includes("jsonb_set(d, '{minorUntil}', to_jsonb(extract(year from ft_date(d ->> 'birthday'))::int + 18))") && (c.match(/ft_drop_health\(v_data\)/g) || []).length === 4 && c.includes("new.data := ft_drop_health(new.data);"), "Don't Allow, the form turned off, the coach's withdrawal and the guard's own strip (a restore of a teen deleted): the details go, a teen's year stays (never the date)");
   assert.ok(/create or replace function ft_young\(d jsonb\)/.test(c) && c.includes("(d ->> 'minorUntil')::numeric - 5)") && c.includes("if p_answer in ('allow', 'agree') and ft_young(v_data) then raise exception 'too young'; end if;") && c.includes("if ft_young(v_data) then raise exception 'too young'; end if;"), "under 13, by the birthday or the year kept: no Allow, no Agree, no paper form (the check round)");
@@ -681,4 +681,28 @@ test("the fifteenth check round: both sign-outs clear the Delete marks; a refuse
   assert.ok((src.match(/c = clients\.get\(id\), as0 = S\.sessionEmail;/g) || []).length === 2 && (src.match(/, as0\);/g) || []).length === 2, "the paper switch and Delete health details capture the account at the tap and pass it to the alert");
   assert.strictEqual((src.match(/texts: \[navigator\.onLine \? "The server didn/g) || []).length, 2, "both logout alerts follow the network itself");
   assert.strictEqual((src.match(/setTimeout\(say, 400\) : \(S\.sb && !S\.signedIn\) \? null : askChoice\(\{ title: "Couldn/g) || []).length, 2, "a sign-out refusal held back for a sheet never opens over the sign-in page (the check round)");
+});
+
+test("v349 (his ask, 5 Dec 2026: a client's date of birth read 0 years old and locked his card for good): the coach can always correct a date of birth while details are on record, under 13, saved before v316, a parent awaited or Under 18 on; the client as before; the notes say how", () => {
+  const sb = makeSupabase(), young = "2026-03-01", d = (extra) => { coachOn(sb, { ...HEALTHY, birthday: young, ...(extra || {}) }); return maps.clients.get("c1"); };
+  let c = d({ choices: { health: { state: "legacy", at: AT } } });
+  assert.deepStrictEqual([youngRec(c, [fns.today ? fns.today() : "2026-12-05"]), fns.dobOpen(c)], [true, true], "saved before v316, 0 years old: the coach's date of birth opens");
+  assert.ok(/^Jane is under 13 by the date of birth here\. If it’s wrong, correct it in Health details\. Fiala Fitness is for ages 13 and up: otherwise Delete client/.test(fns.cardHealthNote(c)), "the card says how to put it right: " + fns.cardHealthNote(c));
+  assert.strictEqual(fns.healthLockLine(c), "Jane is under 13 by this date of birth. If it’s wrong, correct it here. Fiala Fitness is for ages 13 and up.");
+  c = d({ minor: true, choices: { health: { state: "paper", at: AT, by: "coach" } } });
+  assert.strictEqual(fns.dobOpen(c), true, "a paper form signed alone, the coach's Under 18 on: still open to the coach");
+  c = d({ choices: { health: { state: "agreed", at: AT, by: "client" } } });
+  assert.strictEqual(fns.dobOpen(c), true, "agreed in the app alone, 0 years old: open to the coach");
+  c = d({ birthday: undefined, choices: { health: { state: "declined", at: AT, by: "client" } } });
+  assert.strictEqual(fns.dobOpen(c), false, "nothing on record (a Don't Allow): nothing to correct, nothing stored");
+  clientOn(sb, { ...HEALTHY, birthday: young, choices: { health: { state: "legacy", at: AT } } });
+  assert.strictEqual(fns.dobOpen(maps.clients.get("c1")), false, "the client's own app: as before (the date waits for the answer)");
+  c = d({ birthday: undefined, choices: { health: { state: "legacy", at: AT } } });
+  assert.strictEqual(fns.dobOpen(c), false, "round 19: saved before v316 with no date: none is added before an answer (the paper form or the client's Agree first)");
+  c = d({ birthday: undefined, minor: true, choices: { health: { state: "paper", at: AT, by: "coach" } } });
+  assert.strictEqual(fns.dobOpen(c), false, "round 19: a paper form signed alone, Under 18 on, no date: none added while the parent is awaited");
+  c = d({ birthday: "1990-03-14", choices: { health: { state: "legacy", at: AT } } });
+  assert.strictEqual(fns.healthLockLine(c), "Jane hasn\u2019t answered yet: asked at their next open. You can correct the date of birth now, and edit the rest once Jane agrees.", "round 19: the line says the date of birth opens");
+  c = d({ birthday: "2011-06-01", minor: true, choices: { health: { state: "paper", at: AT, by: "coach" } } });
+  assert.strictEqual(fns.healthLockLine(c), "Waiting for a parent or guardian to sign the paper form too. You can correct the date of birth now, and edit the rest once they have.", "round 19: the same with Under 18 on");
 });
