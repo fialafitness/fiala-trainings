@@ -102,7 +102,7 @@ for (const id of ["coachSeg", "coachWith", "coachOwn", "coachWithText", "coachWi
   "vClientCard", "vPersonal", "vUnits", "vPlanAccess", "vPrivacy", "vGoals", "vNote", "vSettings", "cardName", "cardEmailLine", "cardGoalsVal", "cardUnitsVal", "cardPlanVal", "cardHealthLine", "cardHealthNote", "privacyIntro", "accessFoot",
   "cardPersonal", "cardUnits", "cardPlanAccess", "cardPrivacy", "cardGoals", "meGoals", "meGoalsVal", "goalsIntro", "goalsWeek", "goalsWeekVal", "goalsText",
   "goalX", "goalIntro", "goalMinus", "goalPlus", "goalNum", "goalUnit", "goalSet", "goalOff", "pgWeekN", "pgWeekUnit", "pgAvg", "pgWeek", "notesBadge",
-  "selBtn", "selFoot", "selWords", "selTrash", "vKept", "keptName", "keptSub", "keptText", "keptBy", "keptWhy", "keptDel"]) recorder(id);   // (v337 step 2: Select, and a note kept from a deleted workout)
+  "selBtn", "selFoot", "selWords", "selTrash", "vKept", "keptName", "keptSub", "keptText", "keptBy", "keptWhy", "keptDel", "vPost", "barThread", "btName", "btSub", "postCompose"]) recorder(id);   // (v339: the conversation, its name at the top)   // (v337 step 2: Select, and a note kept from a deleted workout)
 const goalSheet = recorder("goalSheet", { hidden: true });
 byId.get("coachSeg").append(byId.get("coachWith"), byId.get("coachOwn")); byId.get("coachWith").dataset.side = "with"; byId.get("coachOwn").dataset.side = "own";
 goalSheet.append(...["goalX", "goalIntro", "goalMinus", "goalNum", "goalPlus", "goalUnit", "goalSet", "goalOff"].map((x) => byId.get(x)));
@@ -128,7 +128,7 @@ const $ = (x) => byId.get(x);
 const txt = (n) => (n ? String(n.textContent || "") : null);
 const heads = () => findAll($("noteList"), ".co-head").map((h) => h.children.length ? String(h.nodes.filter((x) => x && x.nodeType === 3).map((x) => x.textContent).join("")) : txt(h));
 const rows = () => findAll($("noteList"), ".co-row").map((b) => [txt(find(b, ".co-t")), txt(find(b, ".co-l")), txt(find(b, ".co-by"))].filter((x) => x != null).join(" | "));
-const pageUp = () => ["vClientCard", "vPersonal", "vUnits", "vPlanAccess", "vPrivacy", "vGoals", "vNote", "vSettings", "vCoachNotes", "vCoachVideos"].filter((x) => !$(x).hidden);
+const pageUp = () => ["vClientCard", "vPersonal", "vUnits", "vPlanAccess", "vPrivacy", "vGoals", "vNote", "vPost", "vSettings", "vCoachNotes", "vCoachVideos"].filter((x) => !$(x).hidden);   // (v339: the conversation too)
 const urRows = () => findAll($("unreadList"), ".co-row").map((b) => { const ic = find(b, ".ur-ic"); return [ic ? String(ic.className).replace("ur-ic ", "") : "vid", txt(find(b, ".co-t")), txt(find(b, ".co-l"))].join(" | "); });
 const tiles = () => ({ goals: txt($("tileGoalsN")), notes: txt($("tileNotesN")), videos: txt($("tileVideosN")), labels: ["tileGoals", "tileNotes", "tileVideos"].map((x) => $(x).attrs["aria-label"]) });
 const NEWS = () => {                                                       // what she did since he last looked: finished yesterday, skipped an hour ago (Sick), missed the day before yesterday; and what is no news
@@ -153,6 +153,12 @@ const out = {};
   await tap(findAll($("unreadList"), ".co-row")[1]); out.tapDone = { view: app.get().view.name + "/" + app.get().view.id, read: (c.seenFinished || []).includes("f1") };
   app.set({ view: { name: "client", id: "c1" }, renderedTraining: null }); fns.render();
   fns.go({ name: "training", id: "m1" }); app.set({ view: { name: "client", id: "c1" }, renderedTraining: null }); fns.render(); out.openedElsewhere = { rows: urRows().map((x) => x.split(" | ")[0]), read: (c.seenOther || []).some((m) => m.startsWith("miss/m1@")) };
+  { const row = findAll($("unreadList"), ".co-row")[0], first = txt(row).slice(0, 40); await tap(row); const v = app.get().view;   // v339 (his ask, 4 Dec 2026): her note on the card, from Unread: its conversation; its name the workout; Back one step at a time, to Coaching
+    out.urNote = { first, view: v.name + "/" + v.id, up: pageUp(), read: (c.seenNotes || []).some((m) => m.startsWith("row/w1/r1@")) };
+    await tap($("barThread")); await advance(100); { const w = app.get().view; out.urNoteName = { view: w.name + "/" + w.id + "/" + w.from, back: txt($("backLabel")) }; }
+    await tap($("back")); await advance(100); out.urNoteBack = { view: app.get().view.name, up: pageUp() };
+    await tap($("back")); await advance(100); out.urNoteBack2 = { view: app.get().view.name, up: pageUp(), tab: app.get().tab, tiles: !$("coachTiles").hidden };
+    app.set({ view: { name: "client", id: "c1" }, renderedTraining: null }); fns.render(); }
   const trainingsBefore = maps.trainings.size; await tap($("unreadClear"));
   out.cleared = { rows: urRows().length, clear: !$("unreadClear").hidden, empty: !$("unreadEmpty").hidden, text: txt($("unreadEmpty")), news: fns.newsWords(fns.clientNews(c)), kept: maps.trainings.size === trainingsBefore && maps.trainings.get("w1").rows[0].clientNote === "Felt my lower back round.", tiles: tiles().notes };
   maps.trainings.get("s1").skippedAt = new Date().toISOString(); app.set({ renderedTraining: null }); fns.render(); out.skippedAgain = urRows().map((x) => x.split(" | ")[0]);
@@ -165,10 +171,23 @@ const out = {};
   out.notesPage = { up: pageUp(), side: on(), withText: txt($("coachWithText")), heads: heads(), rows: rows(), plus: !$("addBtn").hidden };
   await tap($("coachOwn")); out.notesOwn = { side: on(), heads: heads(), rows: rows().length, plus: !$("addBtn").hidden, label: $("addBtn").attrs["aria-label"] };
   await tap($("coachWith")); await tap(findAll($("noteList"), ".co-row")[0]); const v = app.get().view;
-  out.fromNotes = { view: v.name + "/" + v.id + "/" + v.from, read: (maps.clients.get("c1").seenNotes || []).some((m) => m.startsWith("row/w1/r1@")) };
+  out.fromNotes = { view: v.name + "/" + v.id, up: pageUp(), name: txt($("btName")), read: (maps.clients.get("c1").seenNotes || []).some((m) => m.startsWith("row/w1/r1@")) };   // v339 (his ask, 4 Dec 2026): her note on the card opens its conversation, as in her app
+  await tap($("barThread")); await advance(100); { const w = app.get().view; out.nameToWorkout = { view: w.name + "/" + w.id + "/" + w.from, rid: w.rid, up: pageUp(), back: txt($("backLabel")), noteOpen: fns.exNotesOpen().some((k) => k.startsWith("w1/")) }; }   // the exercise's name at the top: its workout
+  { const sh = findAll($("rows"), ".client-note").find((x) => !x.hidden), tx = sh && find(sh, ".text"); out.cardNote = { shown: !!sh, text: txt(tx), role: tx && tx.attrs ? tx.attrs.role || null : null };   // v339 (his ask: "clicking on the note takes us to the note ... same for both"): the note on the card opens its conversation; Back: the workout
+    await tap(tx); await advance(100); out.noteToThread = { view: app.get().view.name + "/" + app.get().view.id, up: pageUp(), name: txt($("btName")) };
+    await tap($("back")); await advance(100); { const w = app.get().view; out.threadBackToWorkout = { view: w.name + "/" + w.id + "/" + w.from, up: pageUp() }; } }
+  await tap($("back")); await advance(100); out.backToThread = { view: app.get().view.name, up: pageUp(), name: txt($("btName")) };   // one step: the conversation again
   await tap($("back")); await advance(100); out.backToNotes = { view: app.get().view.name, up: pageUp(), side: on() };
   await tap($("back")); await advance(100); out.backToTiles = { view: app.get().view.name, up: pageUp(), tab: app.get().tab, tiles: !$("coachTiles").hidden };
   await tap($("tileVideos")); out.videosPage = { up: pageUp(), empty: !$("videoEmpty").hidden, text: txt($("videoEmpty")), plus: !$("addBtn").hidden }; await tap($("back")); await advance(100); out.videosBack = pageUp();
+}
+// 2b. v339's check round (F1, F2): the workout opened from a conversation by its name, then the conversation emptied (her note deleted) or the
+// workout deleted by him: Back (or his Delete) lands on the Notes page it was opened from, one step, never Coaching under it
+{ seed(); await tap($("tileNotes")); await tap(findAll($("noteList"), ".co-row")[0]); await tap($("barThread")); await advance(100);
+  const r1 = maps.trainings.get("w1").rows.find((x) => x.id === "r1"); delete r1.clientNote; delete r1.clientNoteBy; delete r1.clientNoteAt;
+  await tap($("back")); await advance(100); out.emptiedBack = { view: app.get().view.name, up: pageUp() };
+  seed(); await tap($("tileNotes")); await tap(findAll($("noteList"), ".co-row")[0]); await tap($("barThread")); await advance(100);
+  fns.deleteTraining("w1"); await advance(100); out.deletedBack = { view: app.get().view.name, up: pageUp(), gone: !maps.trainings.has("w1") };
 }
 // 3. Goals from its tile: the page, the words saved as typed, the goal sheet; Back to Coaching
 { seed(); await tap($("tileGoals"));
