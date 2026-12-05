@@ -125,8 +125,8 @@ const rowEl = (id) => made.filter((x) => String(x.className).split(" ").includes
 const look = (id) => { const e = rowEl(id); if (!e) return null; const sh = e.querySelector(".setlog-short"), st = e.querySelector(".short-text"); return { boxes: !e.querySelector(".setlog").hidden, short: sh.hidden ? null : classesOf(st).has("short-done") ? "Done" : st.textContent, grey: classesOf(e).has("out-early") }; };
 const early = (key = "2") => findAll(blockOf(key), ".finish-early").find((b) => !classesOf(b).has("undo-set")) || null;
 const tap = async (b, ev = {}) => { if (!b) return "no button"; NOW += 400; fire(b, "click", { detail: 1, ...ev }); await advance(50); return b.textContent; };
-const sheet = () => { const $ = (x) => byId.get(x); return { up: !earlySheet.hidden, title: $("esTitle").textContent, fine: $("esFine").textContent, list: $("esPick").hidden ? null : $("esList").children.map((li) => { const b = li.children[0]; return b.dataset.id + ":" + b.attrs["aria-checked"]; }), all: $("esPick").hidden ? null : $("esAll").textContent,
-  go: $("esGo").textContent + " [" + $("esGo").className + ($("esGo").attrs["aria-disabled"] === "true" ? " disabled" : "") + "]", skip: $("esSkipAll").hidden ? null : $("esSkipAll").textContent + " [" + $("esSkipAll").className + "]" }; };
+const sheet = () => { const $ = (x) => byId.get(x); return { up: !earlySheet.hidden, title: $("esTitle").textContent, fine: $("esFine").hidden ? null : $("esFine").textContent, list: $("esPick").hidden ? null : $("esList").children.map((li) => { const b = li.children[0]; return b.dataset.id + ":" + b.attrs["aria-checked"]; }), all: $("esPick").hidden ? null : $("esAll").textContent,
+  go: $("esGo").hidden ? "words: " + $("esHint").textContent : $("esGo").textContent + " [" + $("esGo").className + ($("esGo").attrs["aria-disabled"] === "true" ? " disabled" : "") + "]", skip: $("esSkipAll").hidden ? null : $("esSkipAll").textContent + " [" + $("esSkipAll").className + "]" }; };
 const tick = async (id) => { const li = byId.get("esList").children.find((x) => x.children[0].dataset.id === id); return tap(li ? li.children[0] : null); };
 const state = () => maps.trainings.get(TID).rows.map((r) => r.id + ":" + r.setsDone + ":" + (r.done ? "done" : "open") + (r.earlyReason ? ":" + r.earlyReason : "") + ":" + (r.repsDone || []).filter((v) => String(v || "").trim()).length);
 const cur = (key = "2") => { const c = findAll(blockOf(key), ".cur")[0]; return c ? c.textContent : null; };
@@ -143,7 +143,8 @@ const out = {};
 { seed({ client: true, rows: [R("a", "1a", "Romanian deadlift", { weights: ["95"], repsDone: ["10"], setsDone: 1 }), R("b", "1b", "Walking lunge", { weights: ["30"], repsDone: ["12"], setsDone: 1 })] });
   await tap(early("1")); out.superset = sheet(); await tick("b"); out.supersetOne = sheet(); await tap(byId.get("esGo")); out.supersetAfter = { rows: state(), cur: cur("1"), b: look("b") }; }
 { seed({ client: true, rows: [R("a", "1", "Back squat", { weights: ["135"], repsDone: ["8"], setsDone: 1 })] }); await tap(early("1")); out.single = sheet(); }
-{ seed({ client: true, rows: [R("a", "1a", "Romanian deadlift"), R("b", "1b", "Walking lunge")] }); await tap(early("1")); out.skipMode = sheet(); }
+{ seed({ client: true, rows: [R("a", "1a", "Romanian deadlift"), R("b", "1b", "Walking lunge")] }); await tap(early("1")); out.skipMode = sheet();
+  await tick("b"); out.skipOne = sheet(); await tap(byId.get("esGo")); out.skipAfter = { rows: state(), cur: cur("1"), b: look("b") }; }   // v340 (his ask, 4 Dec 2026): one exercise skipped before the first set; the other goes on
 { seed({ preview: true }); await tap(early()); out.previewOpened = sheet(); seed({}); await tap(early()); out.coachOpened = sheet(); await tick("g2"); await tap(byId.get("esGo")); out.coachAfter = { rows: state(), touched: [...(maps.trainerTouched.get(TID) || [])].sort() }; }
 { const TRI = () => [R("a", "1a", "Squat", { sets: 4, ...two("135") }), R("b", "1b", "Lunge", { sets: 4, ...two("30") }), R("c", "1c", "Row", { sets: 4, ...two("60") })];   // a tri-set of 4, two rounds done
   seed({ client: true, rows: TRI() }); await tap(early("1")); await tick("b"); await tap(byId.get("esGo"));   // Lunge stops after round 2
@@ -207,4 +208,10 @@ const reason = async (why) => tap(byId.get("esReasons").children.find((b) => b.d
     allStopped: g([F("a", "Romanian deadlift", 3, 2, { earlyReason: "Short on time" }), F("b", "Walking lunge", 3, 2, { earlyReason: "Short on time" })]),
     allFull: g([F("a", "Romanian deadlift", 3, 3), F("b", "Walking lunge", 3, 3)]),
     skipped: g([F("a", "Romanian deadlift", 3, 0, { earlyReason: "Injury" }), F("b", "Walking lunge", 3, 0, { earlyReason: "Injury" })]) }; }
+// the v340 check round: a card with sets logged and an exercise skipped before its first set is not "Skipped" (F1); the mixed line says "skipped" (F2); the coach's own look never makes a skipped exercise join at the card's set (F5)
+{ const g = (rows) => fns.groupSummary({ rows }).lines, F = (id, name, sets, d, extra = {}) => R(id, "2" + id, name, { sets, setsDone: d, done: true, ...extra });
+  out.v340sum = { stoppedAndSkipped: g([F("a", "Romanian deadlift", 3, 1, { earlyReason: "Fatigue" }), F("b", "Walking lunge", 3, 0, { earlyReason: "Discomfort" })]),
+    mixedSkip: g([F("a", "Squat", 3, 1, { earlyReason: "Fatigue" }), F("b", "Lunge", 3, 3), F("c", "Row", 3, 0, { earlyReason: "Discomfort" })]) };
+  seed({ rows: [R("a", "1a", "Romanian deadlift", { weights: ["95"], repsDone: ["10"], setsDone: 1 }), R("b", "1b", "Walking lunge", { done: true, setsDone: 0, earlyReason: "Discomfort" })] }); out.v340coachOpens = { rows: state(), b: look("b") };
+  seed({ rows: [R("a", "1a", "Romanian deadlift"), R("b", "1b", "Walking lunge")] }); await tap(early("1")); await tick("b"); await tap(byId.get("esGo")); await tap(findAll(blockOf("1"), ".complete")[0]); out.v340coachInPerson = { rows: state(), b: look("b") }; }
 console.log(JSON.stringify(out));

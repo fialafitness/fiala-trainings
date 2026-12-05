@@ -2869,7 +2869,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     else { const ic = document.createElement("span"); ic.className = "ur-ic " + it.k; ic.setAttribute("aria-hidden", "true"); ic.innerHTML = "<i>" + UR_ICONS[it.k] + "</i>"; b.appendChild(ic); }
     const title = it.x ? String(it.x.r.name || "").trim() || "Exercise" : String(t.title || "").trim() || "Workout";
     const rows = (t.rows || []).filter(Boolean), words = it.x ? String((p ? p.text : it.x.r.clientNote) || "").trim() || (vid ? (gone ? goneWords(p) : "Video") : "")
-      : it.k === "done" ? "Finished · " + rows.filter((r) => r.done).length + " of " + rows.length + (rows.length === 1 ? " exercise" : " exercises") : it.k === "skip" ? "Skipped" + (String(t.skipReason || "").trim() ? " · " + String(t.skipReason).trim() : "") : "Missed · planned for " + whenDay(day, true);
+      : it.k === "done" ? "Finished · " + rows.filter((r) => r.done && loggedSets(r) > 0).length /* (the v340 check: an exercise skipped before its first set is not one finished) */ + " of " + rows.length + (rows.length === 1 ? " exercise" : " exercises") : it.k === "skip" ? "Skipped" + (String(t.skipReason || "").trim() ? " · " + String(t.skipReason).trim() : "") : "Missed · planned for " + whenDay(day, true);
     const w = whenWord(it.k === "miss" ? Date.parse(day + "T12:00:00") : it.at);
     const txt = document.createElement("span"); txt.className = "co-txt";
     const top = document.createElement("span"); top.className = "co-top"; const tt = document.createElement("span"); tt.className = "co-t"; tt.textContent = title; top.appendChild(tt);
@@ -3337,14 +3337,14 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const total = cardTotal(g);
     const did = roundsDone(g, total);   // a shorter row that is finished does not hold the others back (nor, v334, one finished early while the card runs)
     const left = total - did, word = (n) => n + (n === 1 ? " set" : " sets");
-    const pickable = skip ? [] : g.rows.filter((r) => !r.done);   // v334: on a card of several still running, the exercises to stop can be picked one by one
-    es = { t, g, selKey, reason: "", at: performance.now(), from: document.activeElement, behind: [...document.body.children].filter((el) => el !== $("earlySheet") && !el.inert), pick: pickable.length > 1 ? new Set() : null, pickable, lead: did > 0 ? did + " of " + word(total) + " completed." : "No sets completed yet.", fine: (did > 0 ? "What you logged stays saved. " : "") + "The remaining " + word(left) + " will stay incomplete." }; S.asking = true; for (const el of es.behind) el.inert = true;   // (15 Nov 2026, the audit's #13) askFirst's guards: the page behind out of reach, a double tap's second press eaten, Cancel takes the focus, the focus goes back after                                      // a sync must not swap the record under the sheet
+    const pickable = g.rows.filter((r) => !r.done);   // v334: on a card of several still running, the exercises to stop can be picked one by one; v340 (his ask, 4 Dec 2026: "I want to be able to skip individual exercises since the beginning"): with nothing logged too
+    es = { t, g, selKey, reason: "", at: performance.now(), from: document.activeElement, behind: [...document.body.children].filter((el) => el !== $("earlySheet") && !el.inert), pick: pickable.length > 1 ? new Set() : null, pickable, skip: !!skip, lead: did > 0 ? did + " of " + word(total) + " completed." : "No sets completed yet.", fine: (did > 0 ? "What you logged stays saved. " : "") + "The remaining " + word(left) + " will stay incomplete." }; S.asking = true; for (const el of es.behind) el.inert = true;   // (15 Nov 2026, the audit's #13) askFirst's guards: the page behind out of reach, a double tap's second press eaten, Cancel takes the focus, the focus goes back after                                      // a sync must not swap the record under the sheet
     $("esTitle").textContent = (skip ? "Skip this " : "Finish this ") + groupWord(g) + "?";
     $("esLead").textContent = es.lead;
     $("esFine").textContent = skip ? "Its " + word(left) + " will stay incomplete." : es.fine;
     $("esGo").textContent = skip ? "Skip" : "Finish & move on";
     for (const b of $("esReasons").querySelectorAll("button")) { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); }
-    $("esPick").hidden = !es.pick; $("esSkipAll").hidden = !es.pick; $("esGo").className = "btn"; $("esGo").removeAttribute("aria-disabled");
+    $("esPick").hidden = !es.pick; $("esSkipAll").hidden = !es.pick; $("esGo").className = "btn"; $("esGo").removeAttribute("aria-disabled"); $("esGo").hidden = false; $("esHint").hidden = true; $("esFine").hidden = false;   /* (v340: esPaint hides the button behind its words until a tick) */
     if (es.pick) {                                                   // the list: Apple's selection circles (Mail, Photos), each exercise with its letter and its sets done
       const letter = (r) => ((String(r.label || "").match(/^(?:\d+|w)([a-z])$/i) || [])[1] || "").toUpperCase();
       $("esList").replaceChildren(...pickable.map((r) => {
@@ -3362,11 +3362,12 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   }
   function esPaint() {                                               // v334 (the approved pictures, 2 Dec 2026): the words and the two buttons follow the ticks; nothing ticked, Skip is the purple one
     if (!es || !es.pick) return;
-    const { g, pickable, pick } = es, chosen = pickable.filter((r) => pick.has(String(r.id))), n = chosen.length, all = n === pickable.length, nm = (r) => String(r.name || "").trim() || "Exercise";
+    const { g, pickable, pick, skip } = es, chosen = pickable.filter((r) => pick.has(String(r.id))), n = chosen.length, all = n === pickable.length, nm = (r) => String(r.name || "").trim() || "Exercise", verb = skip ? "Skip" : "Finish";   // v340: a skip (nothing logged yet) says Skip
     const keep = pickable.filter((r) => !pick.has(String(r.id))).map(nm), list = keep.length < 3 ? keep.join(" and ") : keep.slice(0, -1).join(", ") + " and " + keep[keep.length - 1];
-    $("esTitle").textContent = !n ? "Finish early" : all ? "Finish this " + groupWord(g) + "?" : "Finish " + n + (n === 1 ? " exercise?" : " exercises?");
-    $("esFine").textContent = !n ? "Tick the exercises to stop, or skip the " + groupWord(g) + ". What you logged stays saved." : all ? es.fine : list + (keep.length === 1 ? " keeps" : " keep") + " going. What you logged stays saved.";
-    $("esGo").textContent = !n ? "Finish selected" : all ? "Finish & move on" : "Finish " + n + " & keep going";
+    $("esTitle").textContent = !n ? (skip ? "Skip exercises" : "Finish early") : all ? verb + " this " + groupWord(g) + "?" : verb + " " + n + (n === 1 ? " exercise?" : " exercises?");
+    $("esFine").textContent = skip ? (!n ? "" : all ? "Its " + cardTotal(g) + (cardTotal(g) === 1 ? " set" : " sets") + " will stay incomplete." : list + (keep.length === 1 ? " keeps" : " keep") + " going.")
+      : !n ? "What you logged stays saved." : all ? es.fine : list + (keep.length === 1 ? " keeps" : " keep") + " going. What you logged stays saved.";
+    $("esGo").textContent = verb + " selected"; $("esGo").hidden = !n; $("esHint").hidden = !!n; $("esHint").textContent = "Select exercises to " + (skip ? "skip" : "finish"); $("esFine").hidden = !$("esFine").textContent;   /* v340 (his idea, 4 Dec 2026, after the picture Select-words-then-button.jpg: "I like my idea"): nothing ticked, the words in the button's place; a tick brings the button */   /* v340 (his pick C, 4 Dec 2026, after the picture Skip-button-words-2.jpg: "Skip selected"): the words never change; the button lights up once something is ticked ("Finish 1 & keep going" was not clear) */
     $("esGo").className = n ? "btn" : "btn tint"; if (n) $("esGo").removeAttribute("aria-disabled"); else $("esGo").setAttribute("aria-disabled", "true");
     $("esSkipAll").className = n ? "btn tint" : "btn";                 // the colours swap, the places stay
     $("esAll").textContent = all ? "Deselect All" : "Select All";
@@ -5291,7 +5292,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       }
       const card = document.createElement("div"); card.className = "group" + (g.rows.length > 1 ? " multi" : "");   // a superset: each exercise on its own inset panel inside the one card
       const total = cardTotal(g);
-      if (!asClient && g.rows.length > 1) { const started = g.rows.filter((r) => doneCount(r) > 0), on = started.filter((r) => !earlyOut(r)), base = on.length ? on : started; if (started.length && started.length < g.rows.length && !base.every((r) => doneCount(r) >= setsOf(r))) { const lead = Math.min(...base.map((r) => doneCount(r))); for (const r of g.rows) if (doneCount(r) === 0 && !(r.repsDone || []).some((v) => String(v || "").trim()) && !(r.weights || []).some((v) => String(v || "").trim())) { r.setsDone = Math.max(0, Math.min(lead, setsOf(r) - 1)); scheduleSave("trainings", t.id); } } }   // an exercise added to a card mid-way joins at the card's set, not at set 1
+      if (!asClient && g.rows.length > 1) { const started = g.rows.filter((r) => doneCount(r) > 0), on = started.filter((r) => !earlyOut(r)), base = on.length ? on : started; if (started.length && started.length < g.rows.length && !base.every((r) => doneCount(r) >= setsOf(r))) { const lead = Math.min(...base.map((r) => doneCount(r))); for (const r of g.rows) if (r.done !== true /* (the v340 check: an exercise skipped before its first set is no exercise added mid-way) */ && doneCount(r) === 0 && !(r.repsDone || []).some((v) => String(v || "").trim()) && !(r.weights || []).some((v) => String(v || "").trim())) { r.setsDone = Math.max(0, Math.min(lead, setsOf(r) - 1)); scheduleSave("trainings", t.id); } } }   // an exercise added to a card mid-way joins at the card's set, not at set 1
       const doneSets = roundsDone(g, total);   // doneCount: a row finished before the counter existed counts as all done; a shorter row that is finished does not hold the others back, nor (v334) one finished early while the card runs
       const keyNow = () => { const rows = t.rows || [], x = g.rows.find((r) => rows.includes(r)); return x ? String(groupKey(x.label, rows.indexOf(x))) : "gone:" + g.rows[0].id; }, selKey = () => t.id + "/" + keyNow();   // v316 (the twenty-third check round): the card's number as the workout holds it at the tap, not as it was drawn (a save's merge can renumber the cards under the finger: a set tapped and a half-written note landed on another exercise)
       let tracker = null;
@@ -6787,7 +6788,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       q(".setlog").hidden = true;
       const n = setsOf(r), fin = r.done === true && Math.min(doneCount(r), n) >= n, st = q(".short-text");   // v312: it says so rather than look broken; v313 (the owner's pick B, 17 Nov 2026): done with its own sets it says Done with a green tick, else how many it has (finished early: fewer done)
       short.hidden = false; st.classList.toggle("short-done", fin);
-      if (outEarly) { const d = Math.min(doneCount(r), n); st.textContent = "Finished early \u00b7 " + d + " of " + n + (n === 1 ? " set" : " sets") + (r.earlyReason ? " \u00b7 " + r.earlyReason : ""); resumeOne(t, r, q(".short-resume"), group.rows.map((x) => x.id)); }   // v334 (the approved picture): what it did, and why; v336: and Resume at its end
+      if (outEarly) { const d = Math.min(doneCount(r), n); st.textContent = (d ? "Finished early \u00b7 " + d + " of " + n + (n === 1 ? " set" : " sets") : "Skipped") + (r.earlyReason ? " \u00b7 " + r.earlyReason : "");   /* v340: skipped before its first set: "Skipped", not "Finished early · 0 of 3 sets" */ resumeOne(t, r, q(".short-resume"), group.rows.map((x) => x.id)); }   // v334 (the approved picture): what it did, and why; v336: and Resume at its end
       else if (fin) st.innerHTML = SHORT_DONE; else st.textContent = n + (n === 1 ? " set only" : " sets only");
     }
     else if (group && group.sel != null) {      // one set at a time: the boxes show the set the tracker points at
@@ -7079,7 +7080,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   }
   function groupSummary(g) {                                           // a finished card's status lines (its folded card's and the preview's): finished, finished early, or skipped
     const total = Math.max(...g.rows.map(setsOf));
-    const did = Math.min(...g.rows.map((r) => { const n = Math.min(doneCount(r), setsOf(r)); return n >= setsOf(r) ? total : n; }));
+    const lifted = g.rows.filter((r) => Math.min(doneCount(r), setsOf(r)) > 0), did = Math.min(...(lifted.length ? lifted : g.rows).map((r) => { const n = Math.min(doneCount(r), setsOf(r)); return n >= setsOf(r) ? total : n; }));   /* (the v340 check: an exercise skipped before its first set does not make a card with sets logged read Skipped) */
     const early = g.rows.some((r) => r.done && Math.min(doneCount(r), setsOf(r)) < setsOf(r));   // doneCount: a row finished before the counter existed is simply finished
     const sets = (n) => n + " of " + total + (total === 1 ? " set" : " sets"), why = [...new Set(g.rows.map((r) => r.earlyReason).filter(Boolean))].join(", ");   // v334: exercises finished early one by one can carry different reasons; each is named (a Discomfort was hidden behind a later Short on time)
     if (!early) return { early: false, skipped: false, lines: ["Finished \u00b7 " + sets(total)] };
@@ -7087,7 +7088,8 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     { const stopped = g.rows.filter((r) => r.done && Math.min(doneCount(r), setsOf(r)) < setsOf(r)), full = g.rows.filter((r) => Math.min(doneCount(r), setsOf(r)) >= setsOf(r));   // v336 (the owner's pick, 3 Dec 2026, after the picture Finish-early-leftovers): some stopped early, the others did all their sets: say which stopped, how far they got and why ("Finished early · 2 of 3 sets" read as if all had stopped)
       if (stopped.length && full.length) {
         const nm = (r) => String(r.name || "").trim() || "Exercise", of = (r) => Math.min(doneCount(r), setsOf(r)) + " of " + setsOf(r), same = stopped.every((r) => of(r) === of(stopped[0])), whyS = [...new Set(stopped.map((r) => r.earlyReason).filter(Boolean))].join(", ");
-        const what = same ? stopped.map(nm).join(", ") + " \u00b7 " + of(stopped[0]) + (setsOf(stopped[0]) === 1 ? " set" : " sets") : stopped.map((r) => nm(r) + " " + of(r)).join(", ");
+        const what = same ? stopped.map(nm).join(", ") + " \u00b7 " + of(stopped[0]) + (setsOf(stopped[0]) === 1 ? " set" : " sets") : stopped.map((r) => nm(r) + (Math.min(doneCount(r), setsOf(r)) ? " " + of(r) : " skipped")).join(", ");   /* (the v340 check: "Row skipped", not "Row 0 of 3") */
+        if (stopped.every((r) => Math.min(doneCount(r), setsOf(r)) === 0)) return { early: true, skipped: false, lines: ["Finished \u00b7 " + stopped.length + (stopped.length === 1 ? " exercise" : " exercises") + " skipped", stopped.map(nm).join(", ") + (whyS ? " \u00b7 " + whyS : "")] };   /* v340: skipped before their first set: "1 exercise skipped", "Walking lunge · Discomfort" */
         return { early: true, skipped: false, lines: ["Finished \u00b7 " + stopped.length + (stopped.length === 1 ? " exercise" : " exercises") + " stopped early", what + (whyS ? " \u00b7 " + whyS : "")] };
       } }
     const left = total - did;

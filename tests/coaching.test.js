@@ -171,7 +171,7 @@ test("the rule: the client's own record only, 1 to 7 and 500 characters (the app
   assert.ok(access.includes("'data', data - 'notes'"), "the server sends a client their record without his notes; the goals ride with it");
 });
 
-test("the markup: Coaching in the tab bar, the tiles and Unread with Clear All, the Notes and Videos pages (the switch on Notes), the card's rows and pages, Goals, the note page; release 339", () => {
+test("the markup: Coaching in the tab bar, the tiles and Unread with Clear All, the Notes and Videos pages (the switch on Notes), the card's rows and pages, Goals, the note page; release 340", () => {
   assert.ok(html.includes("<span>Coaching</span><i class=\"tab-badge\" id=\"notesBadge\" hidden></i>"));
   assert.ok(html.includes('<div class="co-tiles" id="coachTiles"><button type="button" class="co-tile" id="tileGoals">') && html.includes('id="tileNotes"') && html.includes('id="tileVideos"'), "three tiles");
   assert.ok(html.includes('<h2 class="co-head ur-head" id="unreadHead">Unread<button type="button" class="ur-clear" id="unreadClear" hidden>Clear All</button></h2>'));
@@ -183,7 +183,7 @@ test("the markup: Coaching in the tab bar, the tiles and Unread with Clear All, 
   for (const row of ["Personal Details", "Health Details", "Health &amp; Safety", "Goals", "Units of Measure", "Plan &amp; Access", "Privacy"]) assert.ok(html.includes("<span>" + row + "</span>"), row);
   assert.ok(html.includes('<button type="button" class="danger-row" id="delClient"><span>Delete Client</span></button>'));
   assert.ok(html.includes('<li><button type="button" id="meGoals"><span>Goals</span>'), "the client's Settings");
-  assert.ok(html.includes('import("./app/main.js?v=339")'));
+  assert.ok(html.includes('import("./app/main.js?v=340")'));
 });
 
 // v337 step 2 (the owner's picks of 3 Dec 2026, after the picture Delete-notes-Select.png): "Select, like Photos" (Select in the bar, a circle in front of each note,

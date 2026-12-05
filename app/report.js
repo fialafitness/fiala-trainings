@@ -67,7 +67,7 @@ export function buildReport(kind, fonts, c, allTrainings, opts) {               
     if (x.completedAt) for (const row of x.rows || []) {
       const sets = [], tm = measurePlan(row.reps);
       for (let i = 0; i < setsOf(row); i++) { if (!setCounts(row, i)) continue; const w = String((row.weights || [])[i] || "").trim(), rp = String((row.repsDone || [])[i] || "").trim(); const shown = weightIn(w, row.unit || unit, unit), wt = w ? (/^\d+(?:[.,]\d+)?$/.test(shown) ? shown + " " + unit : shown) : ""; sets.push(tm ? (wt ? wt + " × " : "") + (rp ? rp + " " + tm.unit : "–") : (wt ? wt + (rp ? " × " + rp : "") : (rp ? rp + " reps" : "–"))); }
-      const lines = doc.wrap((sets.length ? sets.join(", ") : "not started") + (row.earlyReason ? "  ·  finished early: " + row.earlyReason : "") + (row.clientNote ? "  ·  note from " + (row.clientNoteBy === "coach" ? "coach" : (String(c.name || "").trim().split(/\s+/)[0] || "client")) + ": " + row.clientNote : ""), 9.5, false, R - (M + 252));
+      const lines = doc.wrap((sets.length ? sets.join(", ") : row.done === true ? "skipped" : "not started") + (row.earlyReason ? "  ·  " + (sets.length ? "finished early: " : "") + row.earlyReason : "") + (row.clientNote ? "  ·  note from " + (row.clientNoteBy === "coach" ? "coach" : (String(c.name || "").trim().split(/\s+/)[0] || "client")) + ": " + row.clientNote : ""), 9.5, false, R - (M + 252));
       doc.row([{ x: M + 92, text: row.name || "Exercise", color: soft, maxW: 150 }, { x: M + 252, text: lines[0], color: soft }], { size: 9.5, gap: 2 });
       for (const ln of lines.slice(1)) doc.text(ln, { size: 9.5, indent: 198, gap: 2, color: soft });
     }

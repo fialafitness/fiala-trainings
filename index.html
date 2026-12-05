@@ -648,6 +648,8 @@
      Skip <superset> is its second button. Nothing ticked, Skip is the purple one and Finish selected Apple's grey; a tick swaps their colours, both one size, in place. */
   .sheet.ask .es-pick { margin: 16px 0 0; }
   .sheet.ask .es-pick[hidden] { display: none; }
+  .sheet.ask .es-hint { box-sizing: border-box; min-height: 44px; margin: 18px 0 0; padding: 12px 0; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.0625rem; letter-spacing: 0.01em; color: var(--text-secondary); }   /* v340 (his idea, 4 Dec 2026): with nothing ticked, words in the button's place ("Select exercises to skip"); the button comes once a tick is made */
+  .sheet.ask .es-hint[hidden], .sheet.ask .fine[hidden] { display: none; }
   .es-pick-head { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 6px; font-size: 0.9375rem; color: var(--text-secondary); }
   .es-pick-head .es-all { appearance: none; border: 0; background: none; padding: 0; min-height: 44px; margin: -10px 0; font: inherit; color: var(--brand-text); cursor: pointer; }
   .sheet.ask .es-list { margin: 0; max-width: none; background: var(--sheet-list); border-color: transparent; }
@@ -2791,6 +2793,7 @@
       <button type="button" data-reason="Discomfort" aria-pressed="false">Discomfort</button>
       <button type="button" data-reason="Other" aria-pressed="false">Other</button>
     </div>
+    <p class="es-hint" id="esHint" hidden></p>
     <button class="btn" id="esGo" type="button">Finish &amp; move on</button>
     <button class="btn" id="esSkipAll" type="button" hidden>Skip superset</button>
     <button class="btn quiet" id="esKeep" type="button">Cancel</button>
@@ -2808,7 +2811,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=339").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=340").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
