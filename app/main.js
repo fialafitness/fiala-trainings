@@ -3266,7 +3266,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const v = String(words || ""); if (!key) return;
     if (pcFor === key) { $("pcText").value = v; pcGrow(); $("pcSend").disabled = !v.trim(); } else if (v.trim()) pcDrafts.set(key, v); else pcDrafts.delete(key);
   }
-  const psChatGrow = () => { const ta = $("psChatText"); ta.style.height = "auto"; ta.style.height = Math.min(120, Math.max(24, (ta.scrollHeight || 0) - 12)) + "px"; };   // (its box holds the words; the 6-point paddings come on top)
+  const psChatGrow = () => { const ta = $("psChatText"); ta.style.height = "auto"; ta.style.height = Math.min(120, Math.max(24, (ta.scrollHeight || 0) - 6)) + "px"; };   // (its box holds the words; the 3-point paddings come on top: v348, the box 38 tall, its arrow centred on one line)
   function sendChat() {                                              // v346: the send bar: words only, on the exercise at once; the sheet stays, as Messages
     if (!ps || !ps.chat) return; const ta = $("psChatText"), text = String(ta.value || "").trim().slice(0, MAX_TEXT);
     const t = trainings.get(ps.tid), r = t && (t.rows || []).find((x) => x && x.id === ps.rid); if (!r) return; const key = t.id + "/" + r.id, v = chatVids.get(key); if (!text && !v) return;
