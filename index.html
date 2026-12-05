@@ -1959,6 +1959,11 @@
      title; each missed workout a plain row with its day in red and a "…" where the chevron would be (Do it today, Reschedule, Skip) */
   .miss-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .miss-head h2 { margin: 0; font: inherit; letter-spacing: inherit; text-transform: none; color: inherit; }   /* the card's own title type, never the page's small capitals */
+  .next-fold { appearance: none; border: 0; background: none; flex: none; display: flex; align-items: center; justify-content: flex-end; width: 44px; min-height: 38px; margin: -14px -11px -2px auto; padding: 12px 0 0; color: var(--text-tertiary); cursor: pointer; }   /* Up next opened: its up chevron at the title's right, in line with the rows' chevrons and the fold at the foot (his ask, 5 Dec 2026); to tap: the card's top to the first row, never over it */
+  .next-fold svg { width: 14px; height: 14px; margin-right: 4px; transform: rotate(-180deg); }
+  .next-fold[hidden] { display: none; }
+  .next-fold:hover { opacity: 0.85; }   /* as the foot's fold (.list button:hover) */
+  .next-fold:focus-visible { outline: 2px solid var(--brand); outline-offset: -4px; border-radius: 50px; }
   .miss-all { appearance: none; border: 0; position: relative; flex: none; min-height: 30px; margin: -6px -8px -2px 0; padding: 0 12px; border-radius: 50px; background: var(--glyph-fill); color: var(--text-primary); font: inherit; font-size: 0.875rem; font-weight: 500; letter-spacing: 0; cursor: pointer; transition: opacity 300ms ease; }   /* a capsule, as Apple's Show less on a notification stack; its right edge on the rows' "…" discs */
   .miss-all::after { content: ""; position: absolute; inset: -9px -4px -2px; }   /* to tap: up to the card's top, never over the first row */
   .miss-all:hover { opacity: 0.85; }
@@ -2707,7 +2712,7 @@
     <ul data-tab="workouts" class="list" id="missList" hidden></ul>
     <h2 data-tab="workouts" class="card-head" id="todayHead" hidden>Today</h2>
     <ul data-tab="workouts" class="list" id="todayList" hidden></ul>
-    <h2 data-tab="workouts" class="card-head" id="nextHead" hidden>Up next</h2>
+    <div data-tab="workouts" class="card-head miss-head" id="nextHead" hidden><h2>Up next</h2><button type="button" class="next-fold" id="nextFold" aria-label="Show less" aria-expanded="true" aria-controls="nextList" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <ul data-tab="workouts" class="list" id="nextList" hidden></ul>
     <ul data-tab="workouts" class="list" id="histCard" hidden><li><button type="button" id="histBtn"><span style="min-width:0"><span class="pri">History</span><span class="sec" id="histSub"></span></span><span class="chev">&rsaquo;</span></button></li></ul>
     <div data-tab="workouts" class="empty" id="trainingEmpty" hidden>No workouts yet.</div>
@@ -2862,7 +2867,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=344").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=345").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

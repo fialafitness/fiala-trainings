@@ -236,3 +236,30 @@ test("(the audit's #22) a workout added to a day more than a week ago (a session
   }
   quiet();
 });
+
+test("v345: Up next opened has a second up chevron at its title's right (his ask, 5 Dec 2026); it folds the list back, as the foot's does; folded, it is hidden; both views", () => {
+  assert.ok(/<div data-tab="workouts" class="card-head miss-head" id="nextHead" hidden><h2>Up next<\/h2><button type="button" class="next-fold" id="nextFold" aria-label="Show less" aria-expanded="true" aria-controls="nextList" hidden><svg /.test(html), "the title row holds the chevron, hidden until the list opens");
+  for (const client of [false, true]) {
+    const ws = {}; for (let n = 1; n <= 14; n++) ws["n" + n] = n;
+    setup(client, ws);
+    drawing((got) => {
+      fns.render();
+      const short = tids(got.nextList); assert.ok(short.length >= 1 && short.length < 14, "folded: the short list");
+      assert.strictEqual($("nextFold").hidden, true, "folded: no chevron at the top");
+      const foot = (lis) => { const li = lis.find((x) => /^more/.test(x.className)); return li.kids[0].kids[li.kids[0].kids.length - 1]; };
+      foot(got.nextList).on.click[0]({}); fns.render();
+      assert.strictEqual(tids(got.nextList).length, short.length + 5, "opened: five more");
+      assert.strictEqual($("nextFold").hidden, false, "opened: the chevron at the top");
+      fns.nextFoldTap();
+      assert.deepStrictEqual(tids(got.nextList), short, "the top chevron folds it back to the short list");
+      assert.strictEqual($("nextFold").hidden, true, "and hides again");
+      foot(got.nextList).on.click[0]({}); fns.render();
+      const more = got.nextList.find((x) => /^more/.test(x.className)).kids[0].kids[0]; more.on.click[0]({}); fns.render();   // Show more: five more again
+      assert.deepStrictEqual([tids(got.nextList).length, $("nextFold").hidden], [Math.min(14, short.length + 10), false], "opened again, ten more");
+      const f = foot(got.nextList); assert.deepStrictEqual([f.className, f.attrs["aria-label"]], ["fold open", "Show less"], "the foot's own chevron is still there");
+      f.on.click[0]({}); fns.render();
+      assert.deepStrictEqual([tids(got.nextList), $("nextFold").hidden], [short, true], "the foot's chevron folds it and hides the top one too");
+    });
+  }
+  quiet();
+});
