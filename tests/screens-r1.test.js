@@ -13,7 +13,7 @@ const html = fs.readFileSync(path.join(here, "..", "index.html"), "utf8"), src =
 test("S5: a question asked from her post sheet comes up over it and takes taps (the sheet's own questions stay out of the sheet's inert list)", () => {
   assert.ok(html.includes("\n  #askSheet { z-index: 61; }"), "the question above every other sheet (both are .sheet-bg at 60)");
   assert.ok(html.indexOf('id="askSheet"') < html.indexOf('id="postSheet"'), "(why: the question comes first in the page, so at an equal z-index the post sheet would cover it)");
-  assert.ok(src.includes('behind: [...document.body.children].filter((el) => el !== $("postSheet") && el !== $("vPlayer") && !el.inert && !(el.hidden && el.classList.contains("sheet-bg")))'), "openPosts never makes a hidden sheet inert, as openPreview does not, nor the full-screen player her videos play in (check round 2, R2S-3)");
+  assert.ok(src.includes('behind: [...document.body.children].filter((el) => el !== $("postSheet") && el !== $("vPlayer") && el !== $("whenBg") && !el.inert && !(el.hidden && el.classList.contains("sheet-bg")))'), "openPosts never makes a hidden sheet inert, as openPreview does not, nor the full-screen player her videos play in (check round 2, R2S-3), nor the menu layer its chat's + opens (v346)");
 });
 
 test("S2: Select keeps the app's steps in the browser's history (Back ends Select and stays in the app)", () => {
@@ -40,7 +40,7 @@ test("S4: the green check's ink is the done ink (dark on dark mode's pale green)
 });
 
 test("S6 and S8: VoiceOver's name for her own old note, and the place kept in her sheet after a Delete or the too-long message", () => {
-  assert.ok(src.includes('coachNote ? "See your coach’s note" : ownNote ? "See your note" : "Note or video for your coach"'));
+  assert.ok(src.includes('cc.unread ? "See note, new from your coach" : cc.has ? "See note" : "Note or video for your coach"'), "v346: her card's button names the chat and whether something in it is new");
   assert.strictEqual(src.split("psRefocus();").length - 1, 7, "both Deletes, the too-long message and the can't-use one, and his Delete in his sheet (v338 round 2, ALL-8)");   // v337 check round 2 (R2S-1)
   assert.ok(src.includes('if (ps && !sh.hidden && !sh.contains(document.activeElement)) $("psX").focus({ preventScroll: true });'));
 });

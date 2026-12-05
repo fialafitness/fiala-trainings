@@ -51,7 +51,7 @@ test("the Notes page: the switch there alone, her side's notes as bars, his own 
   assert.deepStrictEqual(r.notesOwn, { side: "own", heads: ["Previous 7 Days", "Previous 30 Days"], rows: 2, plus: true, label: "New note" });
   assert.deepStrictEqual(r.fromNotes, { view: "client/c1", up: ["vPost"], name: "Back squat", read: true });
   assert.deepStrictEqual(r.nameToWorkout, { view: "training/w1/post", rid: "r1", up: [], back: "Back squat", noteOpen: true });
-  assert.deepStrictEqual([r.cardNote, r.noteToThread, r.threadBackToWorkout], [{ shown: true, text: "Felt my lower back round.", role: "button" }, { view: "training/w1", up: ["vPost"], name: "Back squat" }, { view: "training/w1/post", up: [] }], "v339: the note on the card opens its conversation; Back: the workout");
+  assert.deepStrictEqual([r.cardNote, r.sheetChat, r.noteToThread, r.threadBackToWorkout], [{ shown: false, button: "See note", dot: "badge read" }, true, { view: "training/w1", up: ["vPost"], name: "Back squat" }, { view: "training/w1/post", up: [] }], "v346: no note on the card, the dot on See note (read: purple); See note opens the sheet's chat, its top right the conversation's page; Back: the workout");
   assert.deepStrictEqual(r.backToThread, { view: "client", up: ["vPost"], name: "Back squat" });
   assert.deepStrictEqual([r.emptiedBack, r.deletedBack], [{ view: "client", up: ["vCoachNotes"] }, { view: "client", up: ["vCoachNotes"], gone: true }], "v339's check round F1, F2: the conversation emptied, or the workout deleted: Back lands on the Notes page");
   assert.deepStrictEqual(r.backToNotes, { view: "client", up: ["vCoachNotes"], side: "with" });
@@ -183,7 +183,7 @@ test("the markup: Coaching in the tab bar, the tiles and Unread with Clear All, 
   for (const row of ["Personal Details", "Health Details", "Health &amp; Safety", "Goals", "Units of Measure", "Plan &amp; Access", "Privacy"]) assert.ok(html.includes("<span>" + row + "</span>"), row);
   assert.ok(html.includes('<button type="button" class="danger-row" id="delClient"><span>Delete Client</span></button>'));
   assert.ok(html.includes('<li><button type="button" id="meGoals"><span>Goals</span>'), "the client's Settings");
-  assert.ok(html.includes('import("./app/main.js?v=345")'));
+  assert.ok(html.includes('import("./app/main.js?v=346")'));
 });
 
 // v337 step 2 (the owner's picks of 3 Dec 2026, after the picture Delete-notes-Select.png): "Select, like Photos" (Select in the bar, a circle in front of each note,

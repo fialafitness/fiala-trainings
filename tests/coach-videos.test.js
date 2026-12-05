@@ -177,3 +177,19 @@ test("a video sent before v338 keeps the promise it was sent under: 7 days from 
     assert.deepStrictEqual([keptUntil(p).getTime(), expired(p)], [Date.parse(sent) + 7 * 864e5, true], "sent before the release, never played: 7 days from sending, as its policy said");
   } finally { playHooks.playsFrom = 0; await done(); }
 });
+
+test("v346 (his ask, 5 Dec 2026: \"the plus next to the chat ... option to add video\"): a video picked with the chat's + goes with his words from the send bar, as his answer once its files are up; the sheet stays and its box is empty again", async () => {
+  const sb = server(); await asCoach(sb); fns.useCardComposer(false);
+  try {
+    const t = maps.trainings.get(W), r = t.rows[0]; r.answers = [{ id: "ansfirst001", text: "Try a pause at the bottom.", at: new Date().toISOString() }];
+    fns.openPosts(t, { rows: [r] }); assert.ok(fns.psState() && fns.psState().chat, "the chat (his answer is on it)");
+    videoHooks.shrink = shrinkTo(9);
+    fns.chatVids().set(W + "/sq", { file: FILE, meta: { secs: 9, w: 1080, h: 1920 }, url: "" });
+    document.getElementById("psChatText").value = "Like this."; fns.sendChat();
+    assert.ok(fns.psState() && fns.psState().chat, "the sheet stays");
+    assert.deepStrictEqual([fns.chatVids().has(W + "/sq"), document.getElementById("psChatText").value], [false, ""], "the box empty again, the video gone from it");
+    await until(() => !coachVideosOn(W, "sq").length, "the video up"); await settle();
+    const a = fns.answersOf(row(sb, "sq")).find((x) => x.video);
+    assert.ok(a && a.text === "Like this." && a.video.secs === 9, "his answer on the server, his words with the video");
+  } finally { fns.closePosts(); fns.useCardComposer(true); await done(); }
+});

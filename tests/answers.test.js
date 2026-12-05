@@ -82,14 +82,16 @@ test("the Notes page lists his answers (his, \"You\"); deleting one there takes 
   quiet(); app.reset(); localStorage.clear();
 });
 
-test("his card's Note opens the sheet hers does (his ask: \"add note the same way as client\"): \"Note to Avery\", his notes there with Delete, and ✓ puts his words into the exercise's conversation", async () => {
+test("his card's Note opens the sheet hers does (his ask: \"add note the same way as client\"): \"Note to Avery\"; v346 (his plan of 5 Dec 2026): her note on it makes it a chat, his words go from its send bar into the exercise's conversation and the sheet stays", async () => {
   const sb = server(); await asCoach(sb); fns.useCardComposer(false);
   try {
     const t = maps.trainings.get(W), r = t.rows[0]; fns.openPosts(t, { rows: [r] });
-    const ps = fns.postSheetNow(); assert.ok(ps && ps.ta, "the sheet is up with its box");
+    const ps = fns.postSheetNow(); assert.ok(ps && ps.chat && !ps.ta, "the sheet is up as the chat (her note is on the exercise): no first-note box");
     assert.strictEqual(document.getElementById("psTitle").textContent, "Note to Avery");
-    ps.ta.value = "Brace before you go down."; document.getElementById("psOk").disabled = false; fns.sendPost({ detail: 0 }); await settle();
-    assert.strictEqual(fns.postSheetNow(), null, "sent: the sheet closes");
+    assert.deepStrictEqual([document.getElementById("psChatBar").hidden, document.getElementById("psTools").hidden, document.getElementById("psOk").className, document.getElementById("psChatText").placeholder], [false, true, "pv-x ps-go", "Answer Avery"], "its send bar, no video buttons, the top right opens the conversation's page");
+    document.getElementById("psChatText").value = "Brace before you go down."; fns.sendChat(); await settle();
+    assert.ok(fns.postSheetNow() && fns.postSheetNow().chat, "sent: the chat stays up, as Messages");
+    assert.strictEqual(document.getElementById("psChatText").value, "", "its bar empty again");
     assert.deepStrictEqual(fns.answersOf(maps.trainings.get(W).rows[0]).map((a) => a.text), ["Brace before you go down."], "in the conversation");
     assert.deepStrictEqual(fns.answersOf(sb.tables.ft_trainings.get(W).data.rows[0]).map((a) => a.text), ["Brace before you go down."], "and on the server");
     assert.deepStrictEqual(fns.threadOf(maps.trainings.get(W).rows[0]).map((i) => i.k), ["post", "answer"], "after her note");
@@ -100,7 +102,7 @@ test("Only you (his pick, after the picture Toggle-With-Only-you.png): his note 
   const sb = server(); await asCoach(sb); fns.useCardComposer(false);
   try {
     const t = maps.trainings.get(W), r = t.rows[0]; fns.openPosts(t, { rows: [r] });
-    const ps = fns.postSheetNow(); ps.own = true; ps.ta.value = "Check her grip width next session."; document.getElementById("psOk").disabled = false; fns.sendPost({ detail: 0 }); await settle();
+    fns.psSwitch(true); const ps = fns.postSheetNow(); assert.ok(ps.own && !ps.chat && ps.ta, "Only you: his private notes' side, no chat, its box"); ps.ta.value = "Check her grip width next session."; document.getElementById("psOk").disabled = false; fns.sendPost({ detail: 0 }); await settle();
     const c = maps.clients.get(C), n = noteEntries(c).find((x) => x.text === "Check her grip width next session.");
     assert.ok(n && n.ex && n.ex.id === "sq" && n.workout && n.workout.id === W, "with his private notes, on Back squat of Legs");
     assert.strictEqual(fns.answersOf(maps.trainings.get(W).rows[0]).length, 0, "not into the conversation she sees");
@@ -110,5 +112,78 @@ test("Only you (his pick, after the picture Toggle-With-Only-you.png): his note 
     await asClient(sb);
     assert.ok(!JSON.stringify([...maps.clients.values()]).includes("grip width") && !JSON.stringify([...maps.trainings.values()]).includes("grip width"), "her phone never has it");
     assert.deepStrictEqual(fns.threadOf(maps.trainings.get(W).rows[0], maps.trainings.get(W)).map((i) => i.k), ["post"], "her conversation: her note alone");
+  } finally { fns.closePosts(); fns.useCardComposer(true); quiet(); app.reset(); localStorage.clear(); }
+});
+
+test("v346 (his plan of 5 Dec 2026): once an exercise holds a note, its sheet is a chat for both: the card's dot red while something is new and read once the chat is seen; his words and hers go from its send bar, the sheet stays; one draft per chat; 20 notes: no bar", async () => {
+  const sb = server(); await asCoach(sb); fns.useCardComposer(false);
+  try {
+    let t = maps.trainings.get(W), r = t.rows[0];
+    assert.deepStrictEqual(fns.cardChat(t, { rows: [r] }), { has: true, unread: true }, "his card: her note is new (a red dot)");
+    fns.chatKeep(W + "/sq", "Half a thought");
+    fns.openPosts(t, { rows: [r] });
+    assert.deepStrictEqual(fns.psState(), { tid: W, rid: "sq", chat: true, own: false }, "his sheet opens as the chat");
+    assert.strictEqual(document.getElementById("psChatText").value, "Half a thought", "its bar holds the chat's draft (the banner's and the page's too)");
+    assert.deepStrictEqual(fns.cardChat(t, { rows: [r] }), { has: true, unread: false }, "seen in the chat: read (the dot turns purple)");
+    document.getElementById("psChatText").value = "Brace first."; fns.sendChat(); await settle();
+    assert.ok(fns.psState() && fns.psState().chat, "sent: the chat stays up");
+    assert.strictEqual(fns.chatDraft(W + "/sq"), "", "the draft goes with the send");
+    assert.deepStrictEqual(fns.answersOf(sb.tables.ft_trainings.get(W).data.rows[0]).map((a) => a.text), ["Brace first."], "his answer on the server");
+    fns.closePosts();
+    await asClient(sb); t = maps.trainings.get(W); r = t.rows[0];
+    assert.deepStrictEqual(fns.cardChat(t, { rows: [r] }), { has: true, unread: true }, "her card: his answer is new");
+    fns.openPosts(t, { rows: [r] });
+    assert.deepStrictEqual([fns.psState().chat, document.getElementById("psChatText").placeholder, document.getElementById("psChatBar").hidden, document.getElementById("psTools").hidden], [true, "Answer Michal", false, true], "her sheet: the chat, \"Answer Michal\", no video buttons");
+    assert.deepStrictEqual(fns.cardChat(t, { rows: [r] }), { has: true, unread: false }, "seen: read");
+    document.getElementById("psChatText").value = "Will do."; fns.sendChat(); await settle();
+    assert.ok(fns.psState() && fns.psState().chat, "her sheet stays up too");
+    assert.deepStrictEqual(sb.tables.ft_trainings.get(W).data.rows[0].posts.map((p) => p.text), ["Felt my lower back round. Can you check?", "Will do."], "her words a note on the exercise, through client_row_post");
+    fns.closePosts();
+    const lr = maps.trainings.get(W).rows[0]; lr.posts = Array.from({ length: 20 }, (_, k) => ({ id: "full" + String(k).padStart(7, "0"), at: now(-100 + k), by: "client", text: "n" + k }));
+    fns.openPosts(maps.trainings.get(W), { rows: [lr] });
+    assert.deepStrictEqual([fns.psState().chat, document.getElementById("psChatBar").hidden], [true, true], "20 on it: the chat, no bar (it says why)");
+    document.getElementById("psChatText").value = "One more"; fns.sendChat(); await settle();
+    assert.strictEqual(maps.trainings.get(W).rows[0].posts.length, 20, "nothing a server would refuse");
+  } finally { fns.closePosts(); fns.useCardComposer(true); quiet(); app.reset(); localStorage.clear(); }
+});
+
+test("round 12 H4: her first note sent with the check never comes back as an unsent draft in the chat's box (one tap would send it twice)", async () => {
+  const sb = server(); await asClient(sb); fns.useCardComposer(false);
+  try {
+    let t = maps.trainings.get(W), r = t.rows.find((x) => x.id === "lp");
+    fns.openPosts(t, { rows: [r] }); let ps = fns.postSheetNow(); assert.ok(ps && !ps.chat && ps.ta, "nothing on Leg press: the first-note sheet");
+    ps.ta.value = "Knee felt fine on these."; fns.closePosts();
+    fns.openPosts(maps.trainings.get(W), { rows: [maps.trainings.get(W).rows.find((x) => x.id === "lp")] }); ps = fns.postSheetNow();
+    assert.strictEqual(ps.ta.value, "Knee felt fine on these.", "her words kept as the first note's draft");
+    document.getElementById("psOk").disabled = false; fns.sendPost({ detail: 0 }); await settle();
+    assert.deepStrictEqual((sb.tables.ft_trainings.get(W).data.rows.find((x) => x.id === "lp").posts || []).map((p) => p.text), ["Knee felt fine on these."], "sent once");
+    assert.strictEqual(fns.chatDraft(W + "/lp"), "", "nothing left waiting in the chat's box");
+    fns.closePosts(); t = maps.trainings.get(W); r = t.rows.find((x) => x.id === "lp");
+    fns.openPosts(t, { rows: [r] });
+    assert.deepStrictEqual([fns.psState().chat, document.getElementById("psChatText").value, document.getElementById("psChatSend").disabled], [true, "", true], "See note: the chat, its box empty, the arrow off");
+  } finally { fns.closePosts(); fns.useCardComposer(true); quiet(); app.reset(); localStorage.clear(); }
+});
+
+test("round 13 I1: an exercise holding only his private note opens on Only you, but on With Avery once his words for her wait there (never hidden behind the switch)", async () => {
+  const sb = server(); await asCoach(sb); fns.useCardComposer(false);
+  try {
+    const lp = () => maps.trainings.get(W).rows.find((x) => x.id === "lp");
+    fns.openPosts(maps.trainings.get(W), { rows: [lp()] }); fns.psSwitch(true); let ps = fns.postSheetNow(); ps.ta.value = "Watch her left knee."; document.getElementById("psOk").disabled = false; fns.sendPost({ detail: 0 }); await settle();
+    fns.openPosts(maps.trainings.get(W), { rows: [lp()] }); ps = fns.postSheetNow();
+    assert.strictEqual(!!ps.own, true, "his private note alone on it: Only you, as See note promises");
+    fns.psSwitch(false); ps = fns.postSheetNow(); ps.ta.value = "Try a slower lowering."; fns.closePosts();
+    fns.openPosts(maps.trainings.get(W), { rows: [lp()] }); ps = fns.postSheetNow();
+    assert.deepStrictEqual([!!ps.own, ps.ta && ps.ta.value], [false, "Try a slower lowering."], "his words for her waiting: With Avery, his words in the box");
+  } finally { fns.closePosts(); fns.useCardComposer(true); quiet(); app.reset(); localStorage.clear(); }
+});
+
+test("v346: an exercise with nothing on it keeps the first-note sheet (words or a video, the check); a card with no chat says Add note", async () => {
+  const sb = server(); await asCoach(sb); fns.useCardComposer(false);
+  try {
+    const t = maps.trainings.get(W), r2 = { id: "lc", label: "2", name: "Leg curl", sets: 3, reps: "10", weights: [], repsDone: [], setsDone: 0, done: false, note: "" }; t.rows.push(r2);
+    assert.deepStrictEqual(fns.cardChat(t, { rows: [r2] }), { has: false, unread: false }, "no chat on it");
+    fns.openPosts(t, { rows: [r2] });
+    const ps = fns.postSheetNow(); assert.ok(ps && !ps.chat && ps.ta, "the first-note sheet, its box");
+    assert.deepStrictEqual([document.getElementById("psChatBar").hidden, document.getElementById("psTools").hidden], [true, false], "the photo and camera buttons, no send bar");
   } finally { fns.closePosts(); fns.useCardComposer(true); quiet(); app.reset(); localStorage.clear(); }
 });

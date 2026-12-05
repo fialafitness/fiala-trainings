@@ -777,6 +777,15 @@
   .sheet.post-sheet { display: flex; flex-direction: column; background: var(--pv-bg); padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); height: calc(100% - env(safe-area-inset-top, 0px) - 24px); }
   .ps-head { display: flex; align-items: center; gap: 12px; height: 44px; flex: none; }
   .ps-head h3 { flex: 1; margin: 0; text-align: center; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text-primary); }
+  .ps-head { position: relative; }
+  .ps-head h3 { transition: opacity 200ms ease, transform 200ms ease; }
+  .ps-ctitle { position: absolute; left: 56px; right: 56px; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transform: translateY(8px); transition: opacity 200ms ease, transform 200ms ease; pointer-events: none; }   /* v346 (his ask, 5 Dec 2026): the chat scrolled past the exercise's name: the title becomes the name with its switch, as Apple's large title moves into the bar */
+  .ps-head.compact h3 { opacity: 0; transform: translateY(-8px); }
+  .ps-head.compact .ps-ctitle { opacity: 1; transform: none; pointer-events: auto; }
+  .ps-ctitle .ps-pick { min-width: 0; gap: 5px; }
+  .ps-ctitle .ps-pick .ps-pname, .ps-ctitle .ps-cname { font-size: 1.0625rem; line-height: 1.375rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* in the title: one line, cut short as Apple's titles */
+  .ps-ctitle .ps-pick svg { width: 10px; height: 13px; }
+  @media (prefers-reduced-motion: reduce) { .ps-head h3, .ps-ctitle { transition: none; transform: none !important; } }
   .ps-ok { appearance: none; border: 0; padding: 0; margin: 0; width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--brand-fill); color: #ffffff; display: grid; place-items: center; cursor: pointer; }
   .ps-ok svg { width: 22px; height: 22px; }
   .ps-ok:disabled { opacity: 0.35; cursor: default; }
@@ -785,8 +794,10 @@
   .ps-card { background: var(--card); border-radius: 26px; padding: 14px 20px 16px; margin-top: 18px; }
   .ps-name { margin: 0; font-size: 1.75rem; line-height: 2.125rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); }
   .ps-pick { position: relative; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
-  .ps-pick select { appearance: none; -webkit-appearance: none; border: 0; background: none; margin: 0; padding: 0 22px 0 0; font: inherit; font-size: 1.75rem; line-height: 2.125rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); max-width: 100%; text-overflow: ellipsis; cursor: pointer; }
-  .ps-pick svg { position: absolute; right: 2px; top: 50%; width: 12px; height: 16px; transform: translateY(-50%); color: var(--pop-chev); pointer-events: none; }
+  .ps-pick .ps-pname { min-width: 0; font-size: 1.75rem; line-height: 2.125rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); overflow-wrap: anywhere; }   /* v346: the exercise's whole name, on two lines when long */
+  .ps-pick select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; appearance: none; -webkit-appearance: none; border: 0; background: none; margin: 0; padding: 0; font-size: 16px; color: transparent; cursor: pointer; }   /* the pop-up's own box over the words: a tap anywhere on the name opens it */
+  .ps-pick:not(.tapped):has(select:focus-visible) { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 8px; }
+  .ps-pick svg { position: static; flex: none; width: 12px; height: 16px; color: var(--pop-chev); pointer-events: none; }
   .ps-cap { margin-top: 14px; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.01em; color: var(--text-secondary); }
   .ps-said { margin-top: 4px; font-size: 1.0625rem; line-height: 1.4; letter-spacing: -0.01em; color: var(--text-primary); white-space: pre-wrap; overflow-wrap: anywhere; }
   .ps-post { margin-top: 14px; }
@@ -801,6 +812,27 @@
   .ps-foot { margin: 10px 20px 0; font-size: 0.8125rem; line-height: 1.35; color: var(--text-tertiary); }
   .ps-tools { display: flex; gap: 12px; flex: none; padding-top: 12px; }
   .ps-tools[hidden] { display: none; }
+  .ps-chatbar { flex: none; padding-top: 8px; display: flex; align-items: flex-end; gap: 8px; }   /* v346: the chat's send bar at the sheet's foot (the conversation page's own field and arrow) */
+  .ps-chatbar[hidden] { display: none; }
+  .ps-chatbar .pc-field { flex: 1 1 auto; }
+  .pc-field:has(> .pc-chip:not([hidden])) { flex-wrap: wrap; }   /* v346 (his ask, 5 Dec 2026): a video picked with the + waits in the box, as Messages: its picture over the words */
+  .pc-field:has(> .pc-chip:not([hidden])) textarea { flex: 1 1 0; width: 0; }
+  .pc-chip { flex: 0 0 100%; padding: 8px 0 2px; }
+  .pc-chip[hidden] { display: none; }
+  .pc-vid { position: relative; width: 72px; height: 96px; border-radius: 12px; background: #3d434a; }
+  .pc-vid video { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; display: block; pointer-events: none; }
+  .pc-vid .vlen { position: absolute; left: 6px; bottom: 5px; font-size: 0.75rem; font-weight: 600; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+  .pc-vx { position: absolute; right: -7px; top: -7px; width: 24px; height: 24px; border-radius: 50%; border: 0; padding: 0; background: #1c1c1e; color: #ffffff; display: grid; place-items: center; cursor: pointer; }
+  .pc-vx::before { content: ""; position: absolute; inset: -10px; }   /* 44 points to tap */
+  .pc-vx svg { width: 10px; height: 10px; }
+  .ps-chatbar .pc-field { background: var(--card); }
+  .ps-chatbar .pc-field textarea { box-sizing: content-box; height: 24px; min-height: 0; max-height: 120px; padding: 6px 0; line-height: 24px; font-size: 1.0625rem; border: 0; border-radius: 0; background: none; box-shadow: none; outline: none; }
+  .ps-chat { display: flex; flex-direction: column; gap: 3px; padding-top: 6px; }   /* v346: the sheet's chat, bubbles as on the conversation page */
+  .ps-hint { margin-top: 6px; font-size: 0.8125rem; line-height: 1.35; color: var(--text-secondary); }
+  .ps-full { margin-top: 14px; text-align: center; }
+  .th-hold { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* one's own message: a touch and hold deletes it, never selects its words */
+  .th-hold:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .ps-head .ps-go { flex: none; }
   .ps-tool { appearance: none; border: 0; padding: 0; margin: 0; width: 52px; height: 52px; border-radius: 50%; background: var(--card); color: var(--text-primary); display: grid; place-items: center; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
   .ps-tool svg { width: 24px; height: 24px; }
   .ps-tool:disabled { opacity: 0.35; cursor: default; }
@@ -1047,6 +1079,7 @@
   .card-foot .finish-early, .card-foot .add-note { display: inline-flex; }
   .add-note .ico { position: relative; display: inline-flex; }
   .add-note .badge { position: absolute; top: -3px; right: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--card); }   /* the red dot: there is a note on this exercise */
+  .add-note .badge.read { background: var(--brand); }   /* v346 (his plan of 5 Dec 2026): the card's dot: red while something in its chat is new, purple once read */
   .exnote { margin-top: 4px; }
   .exnote[hidden] { display: none; }
   .exnote textarea { width: 100%; box-sizing: border-box; min-height: 44px; }
@@ -2553,7 +2586,8 @@
     <button type="button" class="bn-crumb" id="bnCrumb" hidden><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M8.5 1 1.5 6l7 5z" fill="currentColor"/></svg><span id="bnCrumbText"></span></button>
     <div class="thread" id="postThread" role="log" aria-label="Conversation"></div>
   </section>
-  <div class="post-compose" id="postCompose" hidden><button type="button" class="pc-rb" id="pcLib" aria-label="Choose a video" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 12.6V18h14v-2.2l-4.2-4.3-3.3 3.3-2.3-2.2zM8.5 7.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/></svg></button><button type="button" class="pc-rb" id="pcCam" aria-label="Film a video" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.2 4h5.6l1.4 2H19a2.5 2.5 0 0 1 2.5 2.5v9A2.5 2.5 0 0 1 19 20H5a2.5 2.5 0 0 1-2.5-2.5v-9A2.5 2.5 0 0 1 5 6h2.8zM12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg></button><div class="pc-field"><textarea id="pcText" rows="1" maxlength="500" enterkeyhint="send" autocapitalize="sentences" aria-label="Answer"></textarea><button type="button" class="pc-send" id="pcSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5.5M6.2 11.2 12 5.4l5.8 5.8"/></svg></button></div></div>
+  <div class="post-compose" id="postCompose" hidden><button type="button" class="pc-rb" id="pcPlus" aria-label="Add a video"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="pc-field"><div class="pc-chip" id="pcChip" hidden></div><textarea id="pcText" rows="1" maxlength="500" enterkeyhint="send" autocapitalize="sentences" aria-label="Answer"></textarea><button type="button" class="pc-send" id="pcSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5.5M6.2 11.2 12 5.4l5.8 5.8"/></svg></button></div></div>
+  <input type="file" id="chatLib" accept="video/*" hidden>
   <section id="vKept" hidden>
     <h1 class="pagetitle" id="keptName"></h1>
     <p class="post-sub" id="keptSub"></p>
@@ -2819,6 +2853,7 @@
     <div class="ps-head">
       <button class="pv-x" id="psX" type="button" aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button>
       <h3 id="psTitle">Note to your coach</h3>
+      <div class="ps-ctitle" id="psCTitle" aria-hidden="true"></div>
       <button class="ps-ok" id="psOk" type="button" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 12.6l4.6 4.6 9.8-10.4"/></svg></button>
     </div>
     <div class="coach-seg ps-seg" id="psSeg" role="radiogroup" aria-label="Who sees it" hidden><button type="button" role="radio" data-side="with" id="psWith" class="on" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 11.2a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8zm7.6.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 13c-4 0-7 2-7 4.5 0 .9.7 1.5 1.5 1.5h11c.8 0 1.5-.6 1.5-1.5C16 15 13 13 9 13zm7.6.3c-.6 0-1.2.1-1.8.2 1.3 1 2.2 2.4 2.2 4 0 .5-.1 1-.4 1.5h4.3c.8 0 1.4-.6 1.4-1.3 0-2.4-2.5-4.4-5.7-4.4z"/></svg><span id="psWithText">With client</span></button><button type="button" role="radio" data-side="own" id="psOwn" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5a4.5 4.5 0 0 1 4.5 4.5v2.5h.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h.5V7A4.5 4.5 0 0 1 12 2.5zm0 2A2.5 2.5 0 0 0 9.5 7v2.5h5V7A2.5 2.5 0 0 0 12 4.5z"/></svg><span>Only you</span></button></div>
@@ -2829,6 +2864,7 @@
       <input type="file" id="psLib" accept="video/*" hidden>
       <input type="file" id="psCam" accept="video/*" capture="environment" hidden>
     </div>
+    <div class="ps-chatbar" id="psChatBar" hidden><button type="button" class="pc-rb" id="psPlus" aria-label="Add a video"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="pc-field"><div class="pc-chip" id="psChip" hidden></div><textarea id="psChatText" rows="1" maxlength="500" enterkeyhint="send" autocapitalize="sentences" aria-label="Answer"></textarea><button type="button" class="pc-send" id="psChatSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5.5M6.2 11.2 12 5.4l5.8 5.8"/></svg></button></div></div>
   </div>
 </div>
 <video class="v-player" id="vPlayer" controls preload="none" tabindex="-1" aria-hidden="true"></video>
@@ -2867,7 +2903,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=345").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=346").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
