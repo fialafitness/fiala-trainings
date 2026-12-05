@@ -237,7 +237,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     $("tabbar").hidden = true; $("addBtn").hidden = true; document.body.classList.remove("tabs", "tplus"); $("dock").classList.remove("tp");
     $("viewSeg").hidden = true; $("addExBtn").hidden = true; document.body.classList.remove("wsdock"); $("dock").classList.remove("ws");   // the workout page's bar too: Coach | Client and its +
     for (const id of ["vLogin", "vSignup", "vPassword", "vExercises", "vExercise", "vPackages", "vSettings", "vClientCard", "vHealth", "vSafety", "vHistory", "vWorkouts", "vBests", "vLift", "vPersonal", "vUnits", "vPlanAccess", "vPrivacy", "vGoals", "vCoachNotes", "vCoachVideos", "vNote", "vPost", "vKept", "vCatalog", "vData", "vNumber", "vRecovery", "vWaiting", "vCelebrate", "vClients", "vClient", "vTraining"]) $(id).hidden = true;
-    $("navDone").hidden = true; $("selBtn").hidden = true; $("selFoot").hidden = true; document.body.classList.remove("picking"); $("barThread").hidden = true; $("postCompose").hidden = true;   // v337 step 2: Select's bar button and foot (the Notes and Videos pages paint them again)
+    $("navDone").hidden = true; $("selBtn").hidden = true; $("selFoot").hidden = true; document.body.classList.remove("picking"); $("barThread").hidden = true; $("postCompose").hidden = true; Promise.resolve().then(() => { try { if (settingsOpen !== "post" || $("vPost").hidden || $("postCompose").hidden) pcFlat(); } catch (_) {} });   /* round 16 F1: once the page change is done, and only if the conversation page went (render() hides and shows it again on every sync: the keyboard still up, its own scroll stays) */   // v337 step 2: Select's bar button and foot (the Notes and Videos pages paint them again)
   }
   const clearSignIn = () => { for (const id of ["loginEmail", "loginPassword", "suName", "suEmail", "suPhone", "suPassword", "suPassword2"]) { const el = $(id); if (el) el.value = ""; } };   // v316 (the twenty-sixth check round, R26-PRV-1): every sign-out and the wipe empty the sign-in and Create account boxes (one tap on Sign in opened the last person's account; the policy: "Signing out removes your … sign-in and email address from that phone")
   function showLogin(msg) {
@@ -344,6 +344,31 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   function nudgeEdge() {                                            // a pinned element appearing or going: WebKit reads the strip under the clock again on the next frame (index.html, #edgeNudge); the strip itself
     const nudge = document.getElementById("edgeNudge"); if (nudge) nudge.hidden = !nudge.hidden;   // is always the page's colour, so this is needed only when that colour changes (the theme)
   }
+  // v347 (his report, 5 Dec 2026, with a screenshot: "blurred top line profile picture etc .. only happens sometime"; measured on the iOS 27.2
+  // simulator): the blur was iOS's own soft pocket over the top bar, the one v222-v233 kept away (it draws it under the clock whenever it holds
+  // no pinned colour for the strip). With #topEdge taken out the bar looked exactly as in his screenshot, strongest at the top (the back
+  // chevron's sharpest pixel step 85 against 219), and a nudge brought it back crisp at once; once, it came up blurred at a launch. iOS reads
+  // the strip only when something pinned comes or goes, and keeps what it read: a read made while a sheet, the banner, a menu or a video was
+  // still on its way out can find no colour. So whenever one of them has gone, when the app opens or comes back and when a video leaves full
+  // screen, it reads again once things have settled (two nudges each, so #edgeNudge ends as it was).
+  let edgeT = 0, edgeT2 = 0;
+  const raf2 = (fn) => { if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => requestAnimationFrame(fn)); else setTimeout(fn, 32); };
+  function edgeAgain() {
+    const twice = () => { const bn = document.getElementById("msgBanner"); if (bn && !bn.hidden) return; nudgeEdge(); raf2(nudgeEdge); };   /* round 15 F3: never while the message banner lies on the strip's line (iOS would read it, frost and no colour); its own hiding reads again */
+    clearTimeout(edgeT); edgeT = setTimeout(() => { edgeT = 0; twice(); }, 60);
+    clearTimeout(edgeT2); edgeT2 = setTimeout(() => { edgeT2 = 0; twice(); }, 500);
+  }
+  try {
+    if (typeof MutationObserver === "function" && document.body && document.body.children) {
+      const mo = new MutationObserver((list) => { if (list.some((m) => m.type === "childList" || (m.target && m.target.id !== "edgeNudge"))) edgeAgain(); });
+      for (const el of document.body.children) if (el.id !== "edgeNudge") mo.observe(el, { attributes: true, attributeFilter: ["hidden", "class"] });   // the sheets, the banner and its dim, the menus' dim and lifted card, the keyboard's bar: each a child of the page
+      mo.observe(document.body, { childList: true }); mo.observe(document.documentElement, { childList: true });   // a picture laid over the page for the swipe back, a menu made on the spot
+    }
+  } catch (_) {}
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") edgeAgain(); });
+  window.addEventListener("pageshow", edgeAgain);
+  for (const ev of ["webkitendfullscreen", "fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(ev, edgeAgain, true);
+  edgeAgain(); setTimeout(edgeAgain, 1500);   // the launch: once its first page is drawn, and once more after
   function paintBar() {
     const y = Number(window.scrollY) || 0;                          // a pull past the top (Safari's bounce) reads below 0: no bar, as Apple's
     const v = Math.round(Math.min(1, Math.max(0, y / BAR_FADE)) * 100) / 100;
@@ -1811,6 +1836,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     box.dataset.body = bodyState();                                 // and the page's own classes on the body as it was taken (shown under a body of its own: v286)
     for (const s of secs) {
       const r = s.getBoundingClientRect(), c = s.cloneNode(true), from = s.querySelectorAll("input, textarea, select"), to = c.querySelectorAll("input, textarea, select");
+      try { for (const k of c.querySelectorAll(".kb-own")) { if (!k.classList || !k.style) continue; k.classList.remove("kb-own"); for (const p of ["top", "left", "width", "bottom", "paddingBottom"]) k.style[p] = ""; } } catch (_) {}   /* round 16 F2: the conversation as the page holds it under its keyboard scroll (a copy keeps no scroll: the fixed copy showed its oldest words) */
       from.forEach((el, i) => { if (to[i] && el.type !== "file") to[i].value = el.value; });   // what was typed shows, not just the empty fields; never a file input's (v316, the twenty-second check round: a script may set one only to empty, so with a backup picked for Restore every step off the Clients page threw here until its question came)
       c.style.position = "absolute"; c.style.left = r.left + "px"; c.style.top = r.top + "px"; c.style.width = r.width + "px"; c.style.margin = "0";   // the copy's content exactly where the page's was (a section is flow-root, index.html, so its first child's margin stays inside it)
       box.appendChild(c);
@@ -3229,7 +3255,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   }
   function chatVidDrop(key) { const v = chatVids.get(key); if (v && v.url) try { URL.revokeObjectURL(v.url); } catch (_) {} chatVids.delete(key); chatVidPaint(key); }   /* round 11 G3: sent too (startShrink makes its own address from the file; only the chip read this one) */
   function chatVidPaint(key) {                                       // the sheet's chat and the conversation page show what waits in their box
-    if (ps && ps.chatFor === key) { chatChip($("psChip"), key); $("psChatSend").disabled = !$("psChatText").value.trim() && !chatVids.has(key); psLift(); }
+    if (ps && ps.chatFor === key) { const end = psAtEnd(); chatChip($("psChip"), key); $("psChatSend").disabled = !$("psChatText").value.trim() && !chatVids.has(key); psLift(); psToEnd(end); }
     if (pcFor === key && settingsOpen === "post") { chatChip($("pcChip"), key); $("pcText").dispatchEvent(new Event("input")); }
   }
   $("psPlus").addEventListener("click", () => { if (ps && ps.chat) chatPlus(ps.chatFor); });
@@ -3250,7 +3276,9 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (v) chatVidDrop(key);
     ta.value = ""; chatKeep(key, ""); psChatGrow(); $("psChatSend").disabled = true; paintPosts(); repaintPosts(t.id); if (settingsOpen === "post") paintPost();
   }
-  $("psChatText").addEventListener("input", () => { psChatGrow(); const v = $("psChatText").value; $("psChatSend").disabled = !v.trim() && !(ps && chatVids.has(ps.chatFor)); if (ps && ps.chatFor) chatKeep(ps.chatFor, v); psLift(); });
+  function psAtEnd() { const b = $("psBody"); return b.scrollHeight - b.scrollTop - b.clientHeight < 2; }
+  function psToEnd(was) { if (was && ps && ps.chat) $("psBody").scrollTop = $("psBody").scrollHeight; }   /* round 16 F4: the chat at its newest stays there as its bar grows (v346 pinned it at every psLift) */
+  $("psChatText").addEventListener("input", () => { const end = psAtEnd(); psChatGrow(); const v = $("psChatText").value; $("psChatSend").disabled = !v.trim() && !(ps && chatVids.has(ps.chatFor)); if (ps && ps.chatFor) chatKeep(ps.chatFor, v); psLift(); psToEnd(end); });
   $("psChatText").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.altKey && !e.isComposing && !appleTouch()) { e.preventDefault(); sendChat(); } });   // on a Mac, Return sends (Shift or Option + Return: a new line); on an iPhone the arrow sends
   $("psChatSend").addEventListener("click", (e) => { e.preventDefault(); sendChat(); if (deskOn || document.activeElement === $("psChatSend")) $("psChatText").focus({ preventScroll: true }); });
   { const pk = (n) => (n && typeof n.closest === "function" ? n.closest("#postSheet .ps-pick") : null);   /* v346 (seen on the iOS 27.2 simulator): WebKit counts a tapped pop-up as focus-visible, so its ring stayed round the name after the menu closed; the ring is the keyboard's only */
@@ -3270,13 +3298,40 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     hd.classList.toggle("compact", on); ct.setAttribute("aria-hidden", on ? "false" : "true"); ct.inert = !on;
   }
   $("psBody").addEventListener("scroll", () => psCompact(), { passive: true });
-  function psLift() {                                                // v346: a phone's keyboard up: the sheet's chat fits the room above it, whole (its X, the exercise, the chat, the bar on the keys), as Messages; wherever iOS has slid the page to (the visual viewport, as the conversation page's box: on the iOS 27.2 simulator a focus slid the page up and a sheet held to the foot left its top off the screen)
+  // v347 (his ask, 5 Dec 2026, with screenshots of this sheet, Apple's Messages and the conversation page: "our keyboard lifts the whole card up and in
+  // apples messages it only moves the conversation ... in the coaching view it just shows keyboard and doesn't move the conversation ... fix it"):
+  // the bar rides the keyboard's top edge as it comes and goes, and only the conversation moves with it. Measured on the iOS 27.2 simulator, the
+  // keyboard's top frame by frame (a recording, 60 a second): a spring of response 0.305 s and damping 0.95 (within 2 points); the viewport's
+  // resize comes as it starts, with the keyboard's final size (v346 set the sheet to that at once: for a third of a second the page showed
+  // between the bar and the coming keys). kbRide plays that spring frame by frame (Reduce Motion: at once).
+  const KB_RES = 0.305, KB_DAMP = 0.95, KB_LEAD = 0.035;   /* the resize comes some 30-50 ms after the keyboard set off (measured: with none the box trailed it by up to 48 ms, with 50 ms it led by up to 56 points): the ride starts that far in, a little ahead rather than under the keys */
+  const kbSpring = (t) => { if (t <= 0) return 0; const w = 2 * Math.PI / KB_RES, wd = w * Math.sqrt(1 - KB_DAMP * KB_DAMP); return 1 - Math.exp(-KB_DAMP * w * t) * (Math.cos(wd * t) + (KB_DAMP * w / wd) * Math.sin(wd * t)); };
+  function kbRide(fn, done, lead = 0) {                               // fn(p) each frame, p from 0 to the keyboard's place (1); returns its stop (lead: a head start of its own, in seconds)
+    let id = 0, live = true; const t0 = performance.now(), raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (f) => setTimeout(f, 16), caf = typeof cancelAnimationFrame === "function" ? cancelAnimationFrame : clearTimeout;
+    const step = () => { if (!live) return; const t = (performance.now() - t0) / 1000 + KB_LEAD + lead, end = calmMotion() || t >= 0.6; fn(end ? 1 : kbSpring(t)); if (end) { live = false; if (done) done(); } else id = raf(step); };
+    step(); return () => { live = false; caf(id); };
+  }
+  const kbUnder = (vv) => (vv ? Math.max(0, Math.round((Number(window.innerHeight) || 0) - (Number(vv.height) || 0) - (Number(vv.offsetTop) || 0))) : 0);   // what lies under the visual viewport's foot: the keyboard (and its bar of arrows)
+  let psRide = null;                                                  // the sheet's ride: { to, stop }
+  function psLift() {                                                // v346: a phone's keyboard up: the sheet's chat fits the room above it, whole (its X, the exercise, the chat, the bar on the keys), as Messages
     const bg = $("postSheet"), sh = bg.firstElementChild, vv = window.visualViewport; if (!sh) return;
+    if (bg.hidden) { if (psRide) { psRide.stop(); psRide = null; } sh.style.paddingBottom = ""; sh.style.marginBottom = ""; sh.style.height = ""; return; }   // closed: as it opens next time
     const up = !!(ps && ps.chat && vv) && (Number(window.innerHeight) || 0) - (Number(vv.height) || 0) > 80;   /* by the keyboard itself, never by the focus: a tap on the arrow blurred the box first, the bar dropped before the tap's click, and nothing was sent */
-    const kb = up ? Math.max(0, Math.round((Number(window.innerHeight) || 0) - vv.height - vv.offsetTop)) : 0;   // what lies under the visual viewport's foot: the keyboard (and its bar of arrows), wherever the page was slid
-    sh.style.marginBottom = up ? kb + "px" : ""; sh.style.height = up ? "calc(" + Math.round(vv.height) + "px - env(safe-area-inset-top, 0px) - 24px)" : ""; sh.style.paddingBottom = up ? "8px" : "";   /* the dim stays over the whole page (the workout never shows between the bar and the keys) */
-    if (up && ps) { const body = $("psBody"); body.scrollTop = body.scrollHeight; }
-    psCompact();
+    const kb = up ? kbUnder(vv) : 0, body = $("psBody");
+    if (up && (Number(vv.offsetTop) || 0) > 1) {                     // iOS slid the page after all (the visual viewport): the sheet fits what shows, at once, as v346 did (a sheet held to the foot left its top off the screen)
+      if (psRide) { psRide.stop(); psRide = null; }
+      sh.style.marginBottom = kb + "px"; sh.style.height = "calc(" + Math.round(vv.height) + "px - env(safe-area-inset-top, 0px) - 24px)"; sh.style.paddingBottom = "8px";
+      if (ps) body.scrollTop = body.scrollHeight; psCompact(); return;
+    }
+    if (sh.style.marginBottom || sh.style.height) { sh.style.marginBottom = ""; sh.style.height = ""; if (up) { sh.style.paddingBottom = kb + 8 + "px"; if (ps) body.scrollTop = body.scrollHeight; } }   /* round 16 F3: back from a pan with the keys still up: the bar on them at once (no ride up from the foot) */
+    if (!up && !sh.style.paddingBottom) { if (psRide) { psRide.stop(); psRide = null; } psCompact(); return; }   // at rest, as the page draws it
+    let base = 0; { const was = sh.style.paddingBottom; sh.style.paddingBottom = ""; base = parseFloat(getComputedStyle(sh).paddingBottom) || 0; sh.style.paddingBottom = was; }   // its own padding at rest (16 and the home bar's)
+    const to = up ? kb + 8 : base; if (psRide && psRide.to === to) return;   // already on its way there
+    if (psRide) { psRide.stop(); psRide = null; }
+    const from = parseFloat(getComputedStyle(sh).paddingBottom) || base; if (Math.abs(from - to) < 1) { if (!up) sh.style.paddingBottom = ""; psCompact(); return; }   // already there (the later calls: 120 and 360 ms after the focus)
+    const pin = up || body.scrollHeight - body.scrollTop - body.clientHeight < 2;   // the chat keeps its newest in sight, above the bar
+    const r = psRide = { to, stop: () => {} };
+    r.stop = kbRide((p) => { if (psRide !== r) return; sh.style.paddingBottom = Math.round(from + (to - from) * p) + "px"; if (pin && ps) body.scrollTop = body.scrollHeight; }, () => { if (psRide !== r) return; psRide = null; if (!up) sh.style.paddingBottom = ""; psCompact(); }, up ? 0.02 : 0);   /* the sheet's top stays where it is: only the bar and the conversation move, the sheet's own colour under the keys; its relayout each frame trailed the keys by some 35 ms more than the page's box, and with 35 ms more it led them by as much (measured, two runs): 20 ms ahead */
   }
 
   { const vv = window.visualViewport; if (vv) { vv.addEventListener("resize", psLift); vv.addEventListener("scroll", psLift); } for (const k of ["focus", "blur"]) $("psChatText").addEventListener(k, () => { psLift(); for (const ms of [120, 360]) setTimeout(psLift, ms); }); }
@@ -3350,7 +3405,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const SAVE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="M8 7.3l4-3.8 4 3.8"/><path d="M8.5 10H7a2 2 0 0 0-2 2v6.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V12a2 2 0 0 0-2-2h-1.5"/></svg>';
   const pcDrafts = new Map();                                        // the answer box's words, per conversation, kept when he leaves it unsent (as Messages keeps a draft)
   let pcFor = "";
-  const toNewest = () => window.scrollTo(0, Math.max(0, (Number(document.documentElement.scrollHeight) || 0) - (Number(window.innerHeight) || 0)));   /* the conversation at its newest, as far as the page goes, never with a phone's keyboard up: there any scroll slides the whole view under the keyboard (the bar off the top, the box hanging in the middle; a scroll to the page's full height also left the page 416 points tall): the owner's iPhone after Send, 4 Dec 2026, measured on the iOS 27.2 simulator */
+  const toNewest = () => { if (pk) { $("postThread").scrollTop = $("postThread").scrollHeight; return; } window.scrollTo(0, Math.max(0, (Number(document.documentElement.scrollHeight) || 0) - (Number(window.innerHeight) || 0))); };   /* the conversation at its newest, as far as the page goes, never with a phone's keyboard up: there any scroll slides the whole view under the keyboard (the bar off the top, the box hanging in the middle; a scroll to the page's full height also left the page 416 points tall): the owner's iPhone after Send, 4 Dec 2026, measured on the iOS 27.2 simulator */
   let pcBehind = false;                                              /* a phone: the conversation grew under its keyboard (his answer sent, her note by a sync): shown, and read, once the keyboard has gone */
   const pcCatchUp = () => setTimeout(() => { if (settingsOpen !== "post" || typingIn(document.activeElement)) return; pcBehind = false; toNewest(); threadSeen(); }, 450);   /* round 5 F1: never on the page Back went to meanwhile, nor with the keyboard back up */
   function paintPost() {
@@ -3364,7 +3419,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const box = $("postThread"), sig = threadSig(key, items);
     if (box.dataset.sig === sig) return; const grew = box.dataset.for === key; box.dataset.sig = sig; box.dataset.for = key; box.replaceChildren();
     drawThread(box, t, r, items, { redraw: () => paintPost(), refocus: () => setTimeout(() => { const a = document.activeElement; if (settingsOpen === "post" && (!a || a === document.body || !a.isConnected || !a.getClientRects().length)) $("back").focus({ preventScroll: true }); }, 0) });
-    const under = grew && !deskOn && typingIn(document.activeElement);   /* round 5 F2: under a phone's keyboard: no scroll now, and not read yet; the box's blur brings it (pcCatchUp) */
+    const under = grew && !deskOn && typingIn(document.activeElement) && !pk;   /* round 5 F2: under a phone's keyboard: no scroll now, and not read yet; the box's blur brings it (pcCatchUp) */
     if (under) pcBehind = true; else if (grew) toNewest();           // a new answer or note: the conversation follows it, as Messages
     if (settingsOpen === "post" && !under) threadSeen();             // what came in while it is on screen is read
   }
@@ -3416,7 +3471,52 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   $("pcSend").addEventListener("click", (e) => { e.preventDefault(); const onArrow = document.activeElement === $("pcSend"); sendAnswer(); if (deskOn || onArrow) $("pcText").focus({ preventScroll: true }); });   /* a computer keeps typing; a phone puts its keyboard away first (sendAnswer), so the conversation shows the answer with the bar in its place */
   $("pcSend").addEventListener("pointerdown", (e) => e.preventDefault());   // the box keeps its focus through the press (on a computer it keeps typing; a phone's keyboard goes after Send: sendAnswer)
   $("pcText").addEventListener("touchend", (e) => { const ta = $("pcText"); if (document.activeElement === ta || !e.cancelable) return; e.preventDefault(); ta.focus({ preventScroll: true }); try { const n = ta.value.length; ta.setSelectionRange(n, n); } catch (_) {} }, { passive: false });   // a tap on the box: the keyboard comes up under it and the page stays where it is (iOS would slide the whole page up to show a box at the foot; the app's one-scroll rule), the box then lifted onto the keyboard
-  { const vv = typeof visualViewport !== "undefined" ? visualViewport : null, lift = () => { const el = $("postCompose"); if (!vv || el.hidden) return; const up = (window.innerHeight || 0) - vv.height > 80; el.style.paddingBottom = up ? "8px" : ""; el.style.top = up ? Math.round(vv.offsetTop + vv.height - el.offsetHeight) + "px" : ""; el.style.bottom = up ? "auto" : ""; }; if (vv) { vv.addEventListener("resize", lift); vv.addEventListener("scroll", lift); } window.addEventListener("scroll", lift, { passive: true }); $("pcText").addEventListener("focus", () => { for (const ms of [0, 120, 360]) setTimeout(lift, ms); }); $("pcText").addEventListener("input", lift); }   // the phone's keyboard lifts the box onto itself, placed as the keyboard bar is (placeKb: from the visual viewport's top and height)
+  // v347 (his ask, 5 Dec 2026: "in the coaching view it just shows keyboard and doesn't move the conversation so the keyboard appears in the middle of the
+  // conversation unlike apples messages"): while a phone's keyboard is up, the conversation scrolls on its own between the bar at the top and the box
+  // (.kb-own), its newest just above the box, and both ride the keyboard's spring (kbRide). The page itself never scrolls then: with the keyboard up
+  // iOS slides the whole view, the bar at the top too, at any scroll of the page (measured on the iOS 27.2 simulator: 100 points of scroll took the
+  // bar 100 points off the screen). Once the keyboard has gone, the page scrolls as before, its words where they were on the screen.
+  let pcRide = null, pk = null;                                       // the ride ({ to, stop }) and the keyboard's state ({ hb, kb, pin, s0 })
+  const pcSafe = () => { const el = $("postCompose"), was = el.style.paddingBottom; el.style.paddingBottom = ""; const v = Math.max(0, (parseFloat(getComputedStyle(el).paddingBottom) || 8) - 8); el.style.paddingBottom = was; return v; };   // the home bar's room under the box at rest
+  const pcRoom = () => { if (!pk) return; const th = $("postThread"), end = th.scrollHeight - th.scrollTop - th.clientHeight < 2; th.style.paddingBottom = Math.max(0, Math.round($("postCompose").offsetHeight - Math.min(pk.safe, pk.kb) + 6)) + "px"; if (end) th.scrollTop = th.scrollHeight; };   /* round 16 F4: at its newest, it stays there as the box grows a line */   // the newest words just above the box (its home-bar room hidden under the keys while they are up, in sight once they have gone)
+  function pcFlat() {                                                 // the page as it is without a keyboard: one scroll, the box at the foot
+    const el = $("postCompose"), th = $("postThread");
+    if (pcRide) { pcRide.stop(); pcRide = null; }
+    el.style.transform = ""; el.style.top = ""; el.style.bottom = ""; el.style.paddingBottom = "";
+    if (!pk) return; const st = th.scrollTop, top = pk.top; pk = null;
+    th.classList.remove("kb-own"); for (const k of ["top", "left", "width", "bottom", "paddingBottom"]) th.style[k] = ""; $("vPost").style.minHeight = "";
+    if (settingsOpen === "post" && !$("vPost").hidden) { const y = th.getBoundingClientRect().top + (Number(window.scrollY) || 0) - (top - st); window.scrollTo(0, Math.max(0, Math.round(y))); }   // the words where they were on the screen
+  }
+  function pcLift() {
+    const vv = typeof visualViewport !== "undefined" ? visualViewport : null, el = $("postCompose"), th = $("postThread");
+    if (!vv || el.hidden || settingsOpen !== "post") { pcFlat(); return; }
+    const up = (Number(window.innerHeight) || 0) - (Number(vv.height) || 0) > 80, kb = up ? kbUnder(vv) : 0;
+    if (up && (Number(vv.offsetTop) || 0) > 1) {                      // iOS slid the page after all: the box on the keyboard at once, as before
+      if (pcRide) { pcRide.stop(); pcRide = null; }
+      el.style.transform = ""; el.style.paddingBottom = "8px"; el.style.top = Math.round(vv.offsetTop + vv.height - el.offsetHeight) + "px"; el.style.bottom = "auto"; return;
+    }
+    if (el.style.top) { el.style.top = ""; el.style.bottom = ""; el.style.paddingBottom = ""; if (pk) el.style.transform = pk.kb > pk.safe ? "translateY(" + -Math.round(pk.kb - pk.safe) + "px)" : ""; }   /* round 16 F3: back from a pan, the box on the keys again (pk.kb is where it was: no ride follows) */
+    if (up && !pk) {                                                  // the keyboard comes: the conversation takes its own scroll, where it is on the screen now
+      const hdr = document.querySelector("header"), hb = Math.max(0, Math.round(hdr ? hdr.getBoundingClientRect().bottom : 0)), r = th.getBoundingClientRect(), sec = $("vPost");
+      const pin = (Number(document.documentElement.scrollHeight) || 0) - (Number(window.scrollY) || 0) - (Number(window.innerHeight) || 0) < 40, top = Math.max(hb, Math.round(r.top));
+      sec.style.minHeight = sec.offsetHeight + "px";                  // the page keeps its length: nothing else moves
+      pk = { top, kb: 0, pin, safe: pcSafe(), s0: 0 };
+      th.classList.add("kb-own"); th.style.top = top + "px"; th.style.left = Math.round(r.left) + "px"; th.style.width = Math.round(r.width) + "px"; th.style.bottom = "0px"; pcRoom();
+      th.scrollTop = pk.s0 = Math.max(0, top - Math.round(r.top));
+    }
+    if (!pk) return;
+    if (up) { const sr = $("vPost").getBoundingClientRect(), l = Math.round(sr.left) + "px", wd = Math.round(sr.width) + "px"; if (th.style.left !== l) th.style.left = l; if (th.style.width !== wd) th.style.width = wd; }   /* round 16 F5: the phone turned with the keys up: the conversation keeps the page's column (its section, which stays in the page) */
+    const to = up ? kb : 0; if (pcRide && pcRide.to === to) return;
+    if (pcRide) { pcRide.stop(); pcRide = null; }
+    const from = pk.kb; if (Math.abs(from - to) < 1 && up) { pcRoom(); return; }
+    const rd = pcRide = { to, stop: () => {} }, s1 = th.scrollTop;
+    rd.stop = kbRide((p) => {
+      if (pcRide !== rd || !pk) return; const cur = from + (to - from) * p; pk.kb = cur;
+      th.style.bottom = Math.round(cur) + "px"; el.style.transform = cur > pk.safe ? "translateY(" + -Math.round(cur - pk.safe) + "px)" : ""; pcRoom();   // the box on the keys, its home-bar room under them
+      th.scrollTop = pk.pin ? th.scrollHeight : s1 + (cur - from);    // the newest stays just above the box (or what was at the foot stays there)
+    }, () => { if (pcRide !== rd) return; pcRide = null; if (!up) pcFlat(); });
+  }
+  { const vv = typeof visualViewport !== "undefined" ? visualViewport : null; if (vv) { vv.addEventListener("resize", pcLift); vv.addEventListener("scroll", pcLift); } $("pcText").addEventListener("focus", () => { for (const ms of [0, 120, 360]) setTimeout(pcLift, ms); }); $("pcText").addEventListener("input", () => { if (pk) pcRoom(); else if ($("postCompose").style.top) pcLift(); }); }   // the phone's keyboard: the box rides it, the conversation with it
   $("barThread").addEventListener("click", (e) => { const n = postNow(); if (!n) return; askEat(e); const t = n.t, rows = [...(t.rows || [])].sort((x, y) => cmpLabel(x.label, y.label)), i = rows.indexOf(n.r); const k = i >= 0 ? t.id + "/" + groupKey(n.r.label, i) : null; if (k) openBlocks.add(k); if (S.view.name === "training" && S.view.id === t.id) goBackNow(); else { if (k) openExNotes.add(k); const under0 = S.view.name === "training" || S.view.from === "banner" ? { ...S.view } : null; /* revB F3/F5: the page under the conversation (a workout, or her page opened from the banner): Back comes back to it */ postMemo = { tid: t.id, rid: n.r.id, pid: postCur.pid, from: fromSettings || false, subY, under: backScroll, y: Number(window.scrollY) || 0 }; settingsOpen = false; fromSettings = false; hideAllViews(); go({ name: "training", id: t.id, from: "post", rid: n.r.id, pid: postCur.pid || null, pfrom: postMemo.from, ...(under0 ? { pview: under0 } : {}) }); } followRow(n.r.id, null, true); });   /* v339 (his ask, 4 Dec 2026: "taping the name in the conversation mode will take both to the workout with the note open ... every back button only takes you one step back"): the card open, its note unfolded; Back comes back to this conversation (backToPost) */   // the exercise in the bar: its workout, on that card
   // ---------- v341: a message banner from the foot (his ask and "Build it", 4 Dec 2026, after the picture .claude/mockups/banner/Message-banner.jpg) ----------
   // A note or video that arrives while the app is open (hers for the coach, from any client; his answers and notes on her cards for her) slides up from the foot
