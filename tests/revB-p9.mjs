@@ -152,7 +152,7 @@ const R = {};
   news("Q1"); await openBanner(); $("mbText").value = "Typed then closed"; fire($("mbText"), "input"); await tap($("mbClose")); await advance(400);
   R.closed = { shown: $("msgBanner").hidden === false, answers: ans() };
   news("Q2"); await openBanner(); R.prefill = { text: $("mbText").value, sendOn: !$("mbSend").disabled };
-  $("mbText").value = "Typed then closed, and more"; fire($("mbText"), "input"); fire($("msgBanner"), "pointerdown", { clientY: 500, pointerId: 3, button: 0 }); fire($("msgBanner"), "pointermove", { clientY: 600, pointerId: 3 }); fire($("msgBanner"), "pointerup", { clientY: 600, pointerId: 3 }); await advance(400);
+  $("mbText").value = "Typed then closed, and more"; fire($("mbText"), "input"); fire($("msgBanner"), "pointerdown", { clientY: 500, pointerId: 3, button: 0 }); fire($("msgBanner"), "pointermove", { clientY: 400, pointerId: 3 }); fire($("msgBanner"), "pointerup", { clientY: 400, pointerId: 3 }); await advance(400);
   R.pulled = { shown: $("msgBanner").hidden === false, open: fns.bnState().open, text: $("mbText").value };
   news("Q2b"); await openBanner(); R.reopened = $("mbText").value;   /* (round 2 R3: the pull closes it as the dim does; the words come back as the draft) */
   await tap($("mbSend")); await advance(400); R.sent = { answers: ans(), shown: $("msgBanner").hidden === false };

@@ -3312,7 +3312,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (bnOpen) return; if (again) { const y = bnItems().find((z) => z.id === x.id); if (!y || bnOnScreen(y)) return; x = y; }   /* read meanwhile, or its conversation is up now; else as it is now (round 3 F1: her card note changed while it waited keeps its id: its words now, as the read mark will be) */
     clearTimeout(bnTimer);
     bnCur = x; bnOpen = false; bnPaint();
-    const b = $("msgBanner"); b.classList.remove("open", "out", "in"); b.style.transform = ""; b.style.top = ""; b.style.bottom = ""; $("mbText").value = S.clientMode ? "" : bnDraft(x); $("mbSend").disabled = !$("mbText").value.trim(); b.setAttribute("role", "button"); b.hidden = false; void b.offsetWidth; b.classList.add("in");
+    const b = $("msgBanner"); b.classList.remove("open", "out", "in"); b.style.transform = ""; b.style.top = ""; b.style.bottom = ""; $("mbText").value = bnDraft(x); $("mbSend").disabled = !$("mbText").value.trim(); b.setAttribute("role", "button"); b.hidden = false; void b.offsetWidth; b.classList.add("in");
     $("mbSay").textContent = "New message from " + bnName(x);
     bnTimer = setTimeout(() => bnHide(false), BN_SECS);
   }
@@ -3322,17 +3322,18 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     $("mbName").textContent = name; $("mbWhen").textContent = Date.now() - ms < 120000 ? "now" : whenWord(ms);
     $("mbMsg").textContent = ex + ": " + words; $("mbWhere").textContent = ex + " \u00b7 " + (String(x.t.title || "").trim() || "Workout");
     $("mbT1").textContent = name; $("mbT2").textContent = [ex, String(x.t.title || "").trim() || "Workout", $("mbWhen").textContent].join(" \u00b7 ");   /* the opened message's title, between the cross and the conversation */
-    const ta = $("mbText"); ta.placeholder = S.clientMode ? "Note to your coach" : "Answer " + name; ta.setAttribute("aria-label", ta.placeholder); ta.readOnly = S.clientMode; $("mbSend").hidden = S.clientMode;   /* (her note goes through her sheet, words or a video, as her conversation's box) */
-    $("mbFull").textContent = x.text; $("mbFull").hidden = !x.text; $("mbVid").hidden = !x.video;
+    const ta = $("mbText"); ta.placeholder = "Answer " + name; ta.setAttribute("aria-label", ta.placeholder); ta.readOnly = false; $("mbSend").hidden = false;   /* v344 (his ask, 4 Dec 2026: "client answering as coach"): her words answer in the message too, as a note on that exercise; a video goes through her conversation (the icon) */
+    $("mbFull").textContent = x.text; $("mbFull").hidden = !x.text; if (bnOpen) bnFit(); $("mbVid").hidden = !x.video;
     $("msgBanner").setAttribute("aria-label", bnOpen ? "Message from " + name : name + ", " + ex + ": " + words + ". Opens the message");
   }
   function bnRead(x) {                                                 // opened: read, as the conversation reads it
     if (S.clientMode) { if (herSaw([x.id])) render(); return; }
     const c = clients.get(x.cid); if (c) { markNotesSeen(c, [x.id]); render(); }
   }
-  const bnDraft = (x) => { const key = x.t.id + "/" + x.r.id; return pcFor === key ? $("pcText").value : pcDrafts.get(key) || ""; };   /* revB F4: the banner's answer box and the conversation's share one draft per exercise (as Messages keeps one) */
+  const bnDraft = (x) => { const key = x.t.id + "/" + x.r.id; if (S.clientMode) { const d = postDrafts.get(key); return (d && d.text) || ""; } return pcFor === key ? $("pcText").value : pcDrafts.get(key) || ""; };   /* revB F4: the banner's answer box and the conversation's share one draft per exercise (as Messages keeps one) */
   function bnKeep(x, words) {                                          // revB F4: his answer typed and not sent stays as that exercise's conversation's draft, never lost; sent, the draft goes
-    if (S.clientMode || !x) return; const key = x.t.id + "/" + x.r.id, v = String(words || "");
+    if (!x) return; const key = x.t.id + "/" + x.r.id, v = String(words || "");
+    if (S.clientMode) { const d = postDrafts.get(key) || { text: "", file: null, meta: null, url: "" }; if (v.trim() || d.file) postDrafts.set(key, { ...d, text: v }); else postDrafts.delete(key); return; }   /* v344: hers, her note sheet's draft on that exercise (a video picked there stays) */
     if (pcFor === key) { $("pcText").value = v; pcGrow(); $("pcSend").disabled = !v.trim(); } else if (v.trim()) pcDrafts.set(key, v); else pcDrafts.delete(key);
   }
   function bnHide(read) {
@@ -3342,12 +3343,13 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     b.style.transition = ""; b.style.transform = ""; b.style.top = ""; b.style.bottom = ""; const ta = $("mbText"); if (document.activeElement === ta) ta.blur(); if (was) bnKeep(x, ta.value); ta.value = "";   /* (round 2 R1: only an opened message's words: a closed one's box held a copy that would overwrite the conversation's box, typed in or sent meanwhile) */ b.classList.remove("in"); b.classList.add("out");
     setTimeout(() => { if (!bnCur) { b.hidden = true; b.classList.remove("out", "open"); } }, 320);
   }
+  const bnFit = () => { const f = $("mbFull"), scrolls = (f.scrollHeight || 0) > (f.clientHeight || 0) + 1; f.style.touchAction = scrolls ? "" : "none"; f.style.overflowY = scrolls ? "" : "hidden"; };   /* round 6 (F4): the opened message's words take the swipe up that closes it, unless they really scroll (a scroll box's pan is the browser's: it cancelled the swipe); on the iOS 27.2 simulator touch-action alone did not do it while the box could scroll (pointercancel), and no scroll box did */
   function bnExpand() {
     if (!bnCur || bnOpen) return; clearTimeout(bnTimer); bnOpen = true; bnPaint();
-    const b = $("msgBanner"); b.classList.add("open"); b.setAttribute("role", "dialog"); if (!S.clientMode) { $("mbText").value = bnDraft(bnCur); $("mbSend").disabled = !$("mbText").value.trim(); }   /* (round 2 R1: the draft as it is now, typed in the conversation since the banner came up; sized below) */
-    { const ta = $("mbText"); ta.style.height = "auto"; ta.style.height = Math.max(24, ta.scrollHeight || 0) + "px"; }   /* (the detail check on the iOS 27.2 simulator, 4 Dec 2026: the box kept its 24 px until a key was typed, its words cut off at the foot; sized as it opens, as the conversation's box) */
+    const b = $("msgBanner"); b.classList.add("open"); b.setAttribute("role", "dialog"); $("mbText").value = bnDraft(bnCur); $("mbSend").disabled = !$("mbText").value.trim();   /* (round 2 R1: the draft as it is now, typed in the conversation since the banner came up; sized below) */
+    { const ta = $("mbText"); ta.style.height = "auto"; ta.style.height = Math.max(24, ta.scrollHeight || 0) + "px"; } bnFit();   /* (the detail check on the iOS 27.2 simulator, 4 Dec 2026: the box kept its 24 px until a key was typed, its words cut off at the foot; sized as it opens, as the conversation's box) */
     const d = $("msgDim"); d.hidden = false; void d.offsetWidth; d.classList.add("on");
-    setTimeout(() => { if (!bnOpen) return; if (!S.clientMode && !appleTouch()) $("mbText").focus({ preventScroll: true }); else if (keysLast) $("mbClose").focus({ preventScroll: true, focusVisible: true }); }, 0);   /* on a Mac he types his answer at once; on a phone no keyboard comes unasked */
+    setTimeout(() => { if (!bnOpen) return; if (!appleTouch()) $("mbText").focus({ preventScroll: true }); else if (keysLast) $("mbClose").focus({ preventScroll: true, focusVisible: true }); }, 0);   /* on a Mac he types his answer at once; on a phone no keyboard comes unasked */
   }
   async function bnGo(e) {                                             // Show Conversation: the exercise's conversation; Back comes back where the page was
     const x = bnCur; if (!x) return; bnHide(true);
@@ -3365,13 +3367,10 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     openPost(t.id, x.r.id, x.pid, e, from); if (from && was !== from && settingsOpen === "post") subY = keepY;
   }
   function bnAnswer() {                                                // his answer, typed in the opened message: on the exercise, as the conversation's box sends it
-    const x = bnCur, ta = $("mbText"); if (!x || S.clientMode) return; const text = String(ta.value || "").trim().slice(0, 500); if (!text) return;
+    const x = bnCur, ta = $("mbText"); if (!x) return; const text = String(ta.value || "").trim().slice(0, 500); if (!text) return;
+    if (S.clientMode) { const key = x.t.id + "/" + x.r.id, d = postDrafts.get(key), ht = trainings.get(x.t.id), hr = ht && (ht.rows || []).find((r) => r && r.id === x.r.id); if (hr && postsOf(hr).length >= MAX_POSTS) { bnHide(true); openPosts(ht, { rows: [hr] }); const pb = $("psBody"); pb.scrollTop = pb.scrollHeight; return; }   /* round 6 (F1): her exercise holds 20 already (the server refuses a 21st and the phone would drop it unsaid): her words stay as her sheet's draft, and her sheet says why (round 7 G2: at its foot, below the 20: shown there) */ if (!addPost(x.t.id, x.r.id, { text, file: null, meta: null })) return; if (d && d.file) postDrafts.set(key, { ...d, text: "" }); else postDrafts.delete(key); ta.value = ""; bnHide(true); repaintPosts(x.t.id); if (settingsOpen === "post") paintPost(); return; }   /* v344: hers goes as a note on the exercise (client_row_post), as her sheet's ✓; the conversation and the card show it */
     const t = trainings.get(x.t.id), lr = t && (t.rows || []).find((r) => r && r.id === x.r.id); if (!lr) return;
     lr.answers = [...answersOf(lr), { id: uid(), text, at: new Date().toISOString() }]; scheduleSave("trainings", t.id); ta.value = ""; bnHide(true);
-  }
-  function bnHerNote(e) {                                              // her box: her note sheet on that exercise (words, or a video), as her conversation's box opens it
-    const x = bnCur; if (!x || !S.clientMode) return; if (e && e.cancelable) e.preventDefault(); $("mbText").blur(); bnHide(true);
-    const t = trainings.get(x.t.id), r = t && (t.rows || []).find((y) => y && y.id === x.r.id); if (r) openPosts(t, { rows: [r] }, e);
   }
   const crumbWords = (v) => { if (v.name === "training") { const t = trainings.get(v.id); return [firstOfName(clients.get(t.clientId)), String(t.title || "").trim() || "Workout"].filter(Boolean).join(" \u00b7 "); } if (v.name === "client" && isTemplateClient(v.id)) { const f = !v.program && tplNode(v.folder); return v.program ? (v.phase ? "Phase " + v.phase : String(v.program)) : f ? f.name : "Templates"; }   /* (round 3 F4: the folder, program or phase page Back goes to, by its title) */ return v.name === "client" ? firstOfName(clients.get(v.id)) || "Back" : "Clients"; };
   function bnCrumbPaint() {                                            // v341 (his ask): in a conversation opened from the banner on another client's page, Apple's "‹ App": straight back to the page he was on
@@ -3387,23 +3386,25 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") bnWaitHid = true; });   /* a message waiting for the keyboard to go is let go when the app is put away (it stays unread) */
   { const b = $("msgBanner");
     b.addEventListener("pointerdown", (e) => { if (!bnCur || (e.button != null && e.button > 0)) return; if (e.target && e.target.closest && e.target.closest("button, textarea")) return; bnDrag = { y: e.clientY || 0, t: performance.now(), dy: 0, id: e.pointerId, moved: false }; clearTimeout(bnTimer); try { b.setPointerCapture(e.pointerId); } catch (_) {} b.style.transition = "none"; });
-    b.addEventListener("pointermove", (e) => { if (!bnDrag || e.pointerId !== bnDrag.id) return; const dy = (e.clientY || 0) - bnDrag.y; bnDrag.dy = dy; if (Math.abs(dy) > 6) bnDrag.moved = true; b.style.transform = "translate(-50%, " + (dy > 0 ? dy : dy / 6) + "px)"; });
+    b.addEventListener("pointermove", (e) => { if (!bnDrag || e.pointerId !== bnDrag.id) return; const dy = (e.clientY || 0) - bnDrag.y; bnDrag.dy = dy; if (Math.abs(dy) > 6) bnDrag.moved = true; b.style.transform = "translate(-50%, " + (dy < 0 ? dy : dy / 5) + "px)"; });   /* v344, at the top: up follows the finger (away), a pull down gives a little (it opens a closed one) */
     const up = (e) => { if (!bnDrag || (e && e.pointerId !== bnDrag.id)) return; const d = bnDrag; bnDrag = null; b.style.transition = ""; const v = (d.dy / Math.max(1, performance.now() - d.t)) * 1000;
-      if (d.dy > 40 || (d.dy > 12 && v > 500)) { bnHide(bnOpen); return; }   // pulled down: away (unread unless it was opened); an answer typed in it stays as the conversation's draft (revB F4), so the pull closes it as a tap on the dim does (v338; round 2 R3)
-      b.style.transform = ""; if (!d.moved && !bnOpen) { bnExpand(); return; } if (!bnOpen) bnTimer = setTimeout(() => bnHide(false), BN_SECS); };
+      if (d.dy < -40 || (d.dy < -12 && v < -500)) { bnHide(bnOpen); return; }   // v344 (his ask): swiped up, the way it came: away (unread unless it was opened); words typed in it stay as the conversation's draft (revB F4)
+      b.style.transform = ""; if (!bnOpen && (!d.moved || d.dy > 30 || (d.dy > 10 && v > 400))) { if (!e || e.pointerType !== "mouse") askEatUntil = performance.now() + 350; /* round 6 (F3): the same tap's click (Chrome on a phone aims it at what is under the finger now: the opened message's Close or Show Conversation) is eaten */ bnExpand(); return; }   /* a tap, or (his ask) a pull down, opens it, as Apple's banner */ if (!bnOpen) bnTimer = setTimeout(() => bnHide(false), BN_SECS); };
     b.addEventListener("pointerup", up); b.addEventListener("pointercancel", (e) => { if (!bnDrag) return; bnDrag.moved = true; bnDrag.dy = 0; up(e); });
+    window.addEventListener("touchend", (e) => { if (!bnDrag || (e.touches && e.touches.length)) return; const d = bnDrag; setTimeout(() => { if (bnDrag === d) up(null); }, 0); }, { capture: true, passive: true });   /* v344, the iOS 27.2 simulator: a swipe up on the banner as it came in left it held off the top, the timer stopped, its lift never reaching the banner's own handlers (not reproduced since); the finger's lift ends the drag whatever: the banner goes, opens or stays as its pointer events would have said */
     b.addEventListener("click", (e) => { if (e.detail === 0 && e.target === b && bnCur && !bnOpen) bnExpand(); });   /* VoiceOver's activate: a click with no pointer events (byKeys) */
     b.addEventListener("keydown", (e) => { if (!bnCur) return; if ((e.key === "Enter" || e.key === " ") && !bnOpen && e.target === b) { e.preventDefault(); bnExpand(); } else if (e.key === "Escape") { e.preventDefault(); bnHide(bnOpen); } });
     $("mbGo").addEventListener("click", (e) => bnGo(e)); $("mbClose").addEventListener("click", () => bnHide(true)); $("msgDim").addEventListener("click", () => bnHide(true));
     const ta = $("mbText"), grow = () => { ta.style.height = "auto"; ta.style.height = Math.max(24, ta.scrollHeight || 0) + "px"; };
     ta.addEventListener("input", () => { grow(); $("mbSend").disabled = !ta.value.trim(); });
     ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.altKey && !e.isComposing && !appleTouch()) { e.preventDefault(); bnAnswer(); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); bnHide(true); } });   // on a Mac, Return sends, as in the conversation
-    ta.addEventListener("click", (e) => { if (S.clientMode) bnHerNote(e); }); ta.addEventListener("focus", () => { if (S.clientMode) ta.blur(); });
-    ta.addEventListener("touchend", (e) => { if (S.clientMode || document.activeElement === ta || !e.cancelable) return; e.preventDefault(); ta.focus({ preventScroll: true }); }, { passive: false });   /* the v341 check (F8): focused with no scroll of the page, as the conversation's box (his "jumps all over") */
+
+    ta.addEventListener("touchend", (e) => { if (document.activeElement === ta || !e.cancelable) return; e.preventDefault(); ta.focus({ preventScroll: true }); }, { passive: false });   /* the v341 check (F8): focused with no scroll of the page, as the conversation's box (his "jumps all over") */
     $("mbSend").addEventListener("click", (e) => { e.preventDefault(); bnAnswer(); });
     $("bnCrumb").addEventListener("click", (e) => { const v = S.view; if (!(v.name === "client" && v.from === "banner" && bnBackOk(v.back))) return; askEat(e); settingsOpen = false; fromSettings = false; hideAllViews(); bnBackTo(v.back); });
-    const vv = typeof visualViewport !== "undefined" ? visualViewport : null, lift = () => { if (!vv || b.hidden || !bnOpen || document.activeElement !== ta) { b.style.top = ""; b.style.bottom = ""; return; } const up = (window.innerHeight || 0) - vv.height > 80; b.style.top = up ? Math.round(vv.offsetTop + vv.height - b.offsetHeight - 8) + "px" : ""; b.style.bottom = up ? "auto" : ""; };   // the keyboard lifts the opened message onto itself, as the conversation's box
+    const vv = typeof visualViewport !== "undefined" ? visualViewport : null, lift = () => { if (bnOpen) bnFit(); if (!vv || b.hidden || !bnOpen || document.activeElement !== ta) { b.style.top = ""; b.style.bottom = ""; return; } const up = (window.innerHeight || 0) - vv.height > 80, room = vv.height - (b.offsetHeight || 0) - 8; b.style.top = up && (vv.offsetTop > 0 || room < 4) ? Math.round(vv.offsetTop + Math.min(4, room)) + "px" : ""; b.style.bottom = ""; };   /* round 6 (F2): taller than the room above the keyboard (sideways, a long message, lines typed), its foot on the keyboard as in v343, so the box and Send stay in sight */   // the keyboard lifts the opened message onto itself, as the conversation's box
     if (vv) { vv.addEventListener("resize", lift); vv.addEventListener("scroll", lift); } ta.addEventListener("focus", () => { for (const ms of [0, 120, 360]) setTimeout(lift, ms); }); ta.addEventListener("input", lift); ta.addEventListener("blur", () => setTimeout(lift, 50));
+    if (typeof ResizeObserver === "function") new ResizeObserver(() => { if (bnOpen) bnFit(); }).observe($("mbFull"));   /* round 7 (G1): the words' own size changed with nothing else told (the keyboard's 22vh let go after lift's last run, as body.typing goes later; a turn; Text Size): fitted again */
   }
   // v337 step 2 (his pick "Notes stay forever"): a note kept from a workout he deleted, on its own page: the exercise, the workout's day, the note and who wrote it,
   // why it is here, and Delete Note (asked first). Only the coach's (the kept notes are inside c.notes, which the server never sends a client).

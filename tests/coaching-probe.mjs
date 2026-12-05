@@ -102,13 +102,14 @@ for (const id of ["coachSeg", "coachWith", "coachOwn", "coachWithText", "coachWi
   "vClientCard", "vPersonal", "vUnits", "vPlanAccess", "vPrivacy", "vGoals", "vNote", "vSettings", "cardName", "cardEmailLine", "cardGoalsVal", "cardUnitsVal", "cardPlanVal", "cardHealthLine", "cardHealthNote", "privacyIntro", "accessFoot",
   "cardPersonal", "cardUnits", "cardPlanAccess", "cardPrivacy", "cardGoals", "meGoals", "meGoalsVal", "goalsIntro", "goalsWeek", "goalsWeekVal", "goalsText",
   "goalX", "goalIntro", "goalMinus", "goalPlus", "goalNum", "goalUnit", "goalSet", "goalOff", "pgWeekN", "pgWeekUnit", "pgAvg", "pgWeek", "notesBadge",
-  "selBtn", "selFoot", "selWords", "selTrash", "vKept", "keptName", "keptSub", "keptText", "keptBy", "keptWhy", "keptDel", "vPost", "barThread", "btName", "btSub", "postCompose", "msgBanner", "msgDim", "mbAv", "mbName", "mbWhen", "mbWhere", "mbMsg", "mbFull", "mbVid", "mbGo", "mbClose", "mbSay", "vLogin", "mbT1", "mbT2", "mbText", "mbSend", "bnCrumb", "bnCrumbText"]) recorder(id);   // (v341: the message banner)   // (v339: the conversation, its name at the top)   // (v337 step 2: Select, and a note kept from a deleted workout)
+  "selBtn", "selFoot", "selWords", "selTrash", "vKept", "keptName", "keptSub", "keptText", "keptBy", "keptWhy", "keptDel", "vPost", "barThread", "btName", "btSub", "postCompose", "msgBanner", "msgDim", "mbAv", "mbName", "mbWhen", "mbWhere", "mbMsg", "mbFull", "mbVid", "mbGo", "mbClose", "mbSay", "vLogin", "mbT1", "mbT2", "mbText", "mbSend", "bnCrumb", "bnCrumbText", "psBody"]) recorder(id);   // (v341: the message banner)   // (v339: the conversation, its name at the top)   // (v337 step 2: Select, and a note kept from a deleted workout)
 const goalSheet = recorder("goalSheet", { hidden: true });
 byId.get("coachSeg").append(byId.get("coachWith"), byId.get("coachOwn")); byId.get("coachWith").dataset.side = "with"; byId.get("coachOwn").dataset.side = "own";
 goalSheet.append(...["goalX", "goalIntro", "goalMinus", "goalNum", "goalPlus", "goalUnit", "goalSet", "goalOff"].map((x) => byId.get(x)));
 for (const x of ["goalMinus", "goalPlus", "coachWith", "coachOwn", "noteSave", "noteDel", "addBtn", "tileGoals", "tileNotes", "tileVideos", "unreadClear", "selBtn", "selTrash", "keptDel"]) byId.get(x).tagName = "BUTTON";
 byId.get("cNotes").tagName = "TEXTAREA"; byId.get("goalsText").tagName = "TEXTAREA";
 document.body.children = [main, header, whenBg, altSheet, askSheet, goalSheet];
+const winH = {}; { const add0 = window.addEventListener; window.addEventListener = function (t, f, o) { if (t === "touchend") (winH[t] = winH[t] || []).push(f); return add0.call(this, t, f, o); }; }   /* v344: the banner's lift fallback, fired by hand */
 const docH = {}; { const add0 = document.addEventListener; document.addEventListener = function (t, f, o) { if (t === "visibilitychange") (docH[t] = docH[t] || []).push(f); return add0.call(this, t, f, o); }; }   // (the detail check: the page put away, fired by hand)
 const app = (await import("../app/main.js")).internals();
 const { fns, maps } = app;
@@ -327,7 +328,7 @@ const out = {};
   post("w2", "j1", "pjane0000001", "My left knee hurts on the last set. Should I stop?"); fns.bnNews(); const first = st();
   await advance(5600); const timedOut = { ...st(), unread: !seenHas("c2", "pjane0000001") };   // 5 seconds: away, unread
   post("w1", "r1", "palex0000001", "Felt it in my lower back on set 2."); fns.bnNews(); const second = st();
-  fire($("msgBanner"), "pointerdown", { clientY: 800, pointerId: 1, button: 0 }); fire($("msgBanner"), "pointermove", { clientY: 880, pointerId: 1 }); fire($("msgBanner"), "pointerup", { clientY: 880, pointerId: 1 }); await advance(400);
+  fire($("msgBanner"), "pointerdown", { clientY: 800, pointerId: 1, button: 0 }); fire($("msgBanner"), "pointermove", { clientY: 720, pointerId: 1 }); fire($("msgBanner"), "pointerup", { clientY: 720, pointerId: 1 }); await advance(400);
   const swiped = { ...st(), unread: !seenHas("c1", "palex0000001") };   // pulled down: away, unread
   post("w1", "r1", "palex0000002", "Done with the squats."); fns.bnNews();
   fire($("msgBanner"), "pointerdown", { clientY: 800, pointerId: 2, button: 0 }); fire($("msgBanner"), "pointerup", { clientY: 800, pointerId: 2 }); await advance(50);
@@ -359,7 +360,11 @@ const out = {};
   const box = { tagName: "TEXTAREA", type: "", readOnly: false, value: "Keep the elbows in", blurred: 0, blur() { this.blurred++; if (document.activeElement === this) document.activeElement = document.body; } };
   document.activeElement = box; document.visibilityState = "hidden"; for (const f of docH.visibilitychange || []) f();
   const letGo = { blurred: box.blurred, away: document.activeElement === document.body, words: box.value }; document.visibilityState = "visible"; for (const f of docH.visibilitychange || []) f(); await advance(600);
-  out.banner = { known0: known0.known, quiet, first, timedOut, second, swiped, opened, closed, goneTo, back1, back2, head, answered, crumbed, typingWait, afterTyping, putAway, letGo };
+  post("w2", "j1", "pjane0000008", "Pull test."); fns.bnNews(); fire($("msgBanner"), "pointerdown", { clientY: 100, pointerId: 9, button: 0 }); fire($("msgBanner"), "pointermove", { clientY: 160, pointerId: 9 }); fire($("msgBanner"), "pointerup", { clientY: 160, pointerId: 9 }); await advance(50);
+  const pulled = { open: fns.bnState().open }; await tap($("mbClose")); await advance(400);   /* v344 (his ask): a pull down opens it, as a tap does */
+  post("w2", "j1", "pjane0000009", "Lost lift test."); fns.bnNews(); fire($("msgBanner"), "pointerdown", { clientY: 100, pointerId: 10, button: 0 }); fire($("msgBanner"), "pointermove", { clientY: 20, pointerId: 10 }); for (const f of winH.touchend || []) f({ touches: [] }); await advance(400);
+  const lostLift = { ...st(), unread: !seenHas("c2", "pjane0000009"), style: $("msgBanner").style.transform || "" };   /* v344, the simulator: a swipe up whose lift never reached the banner left it held off the top; the finger's lift ends it (away, unread) */
+  out.banner = { known0: known0.known, quiet, first, timedOut, second, swiped, opened, closed, goneTo, back1, back2, head, answered, crumbed, typingWait, afterTyping, putAway, letGo, pulled, lostLift };
   // her app: his answer comes in
   seed({ client: true }); $("vLogin").hidden = true; for (const id of ["msgBanner", "msgDim"]) $(id).hidden = true;
   app.set({ syncedOnce: true, view: { name: "training", id: "w1" }, renderedTraining: null }); fns.render(); fns.bnNews();
@@ -368,7 +373,28 @@ const out = {};
   await tap($("mbClose")); await advance(400); out.bannerHer = { ...her, read: fns.herSeenNow ? fns.herSeenNow().includes("ans/w1/r1/answer0000001") : null };
   r1.answers.push({ id: "answer0000002", at: new Date(Date.now() - 500).toISOString(), text: "And breathe out on the way up." }); fns.bnNews(); fire($("msgBanner"), "pointerdown", { clientY: 800, pointerId: 7, button: 0 }); fire($("msgBanner"), "pointerup", { clientY: 800, pointerId: 7 }); await advance(50);
   const herBox = { place: $("mbText").placeholder, readOnly: !!$("mbText").readOnly, sendHidden: !!$("mbSend").hidden };
-  await tap($("mbText")); await advance(400); out.bannerHerNote = { ...herBox, sheet: !!fns.postSheetNow(), shown: $("msgBanner").hidden === false, read: fns.herSeenNow().includes("ans/w1/r1/answer0000002") }; fns.closePosts();
+  $("mbText").value = "Thanks, will do"; fire($("mbText"), "input"); await tap($("mbSend")); await advance(400);   /* v344 (his ask): she answers in it as he does: a note on that exercise */
+  out.bannerHerNote = { ...herBox, posts: (r1.posts || []).filter((p) => p.by === "client").map((p) => p.text), shown: $("msgBanner").hidden === false, read: fns.herSeenNow().includes("ans/w1/r1/answer0000002") };
+  { // round 6 (F1): her exercise already holds 20 notes and videos (the most): her words typed in the banner are not lost (the server would refuse a 21st and the phone drop it unsaid); her sheet says why, her words kept as its draft
+    r1.posts = Array.from({ length: 20 }, (_, k) => ({ id: "pfull" + String(k).padStart(7, "0"), at: new Date(Date.now() - 60000 + k).toISOString(), by: "client", text: "note " + k }));
+    r1.answers.push({ id: "answer0000003", at: new Date(Date.now() - 100).toISOString(), text: "Send me one more." }); fns.bnNews(); fire($("msgBanner"), "pointerdown", { clientY: 100, pointerId: 11, button: 0 }); fire($("msgBanner"), "pointerup", { clientY: 100, pointerId: 11 }); await advance(50);
+    $("mbText").value = "Here it is"; fire($("mbText"), "input"); await tap($("mbSend")); await advance(400);
+    const sh = fns.postSheetNow(); out.bannerHerFull = { posts: r1.posts.length, shown: $("msgBanner").hidden === false, sheet: !!sh, why: findAll($("psBody"), ".ps-meta").map((n) => txt(n)).find((w) => /holds 20/.test(w)) || null };
+    if (sh) fns.closePosts(); r1.posts.shift(); fns.openPosts(maps.trainings.get("w1"), { rows: [r1] }); const box2 = find($("psBody"), ".ps-text"); out.bannerHerFull.kept = box2 ? box2.value : null; fns.closePosts();   // one deleted: her words are back in her sheet's box
+  }
+  { // round 6 (F2): the keyboard up (the visual viewport 300 shorter than the page): an opened message that fits stays 4 under the top; one taller than the room above the keyboard sits with its foot on it (as v343), so the box and Send stay in sight
+    r1.answers.push({ id: "answer0000004", at: new Date(Date.now() - 50).toISOString(), text: "A long one." }); fns.bnNews(); fire($("msgBanner"), "pointerdown", { clientY: 100, pointerId: 12, button: 0 }); fire($("msgBanner"), "pointerup", { clientY: 100, pointerId: 12 }); await advance(50);
+    const b = $("msgBanner"), ta = $("mbText"), at = (h, vh, off) => { b.offsetHeight = h; VV.height = vh; VV.offsetTop = off; for (const f of VV.H.resize || []) f(); return b.style.top || ""; };
+    document.activeElement = ta;
+    out.bannerLift = { fits: at(160, 574, 0), fitsPanned: at(160, 574, 50), tall: at(400, 300, 0), tallPanned: at(400, 300, 50) };
+    document.activeElement = document.body; b.offsetHeight = 42; VV.height = 874; VV.offsetTop = 0; for (const f of VV.H.resize || []) f(); await tap($("mbClose")); await advance(400);
+  }
+  { // round 6 (F3): a finger's tap opens it, and that tap's own click (Chrome on a phone aims it at what is under the finger now: Close at the top left, Show Conversation at the top right) is eaten; a press after it closes as before
+    r1.answers.push({ id: "answer0000005", at: new Date(Date.now() - 50).toISOString(), text: "Tap test." }); fns.bnNews();
+    fire($("msgBanner"), "pointerdown", { clientY: 30, pointerId: 13, button: 0, pointerType: "touch" }); fire($("msgBanner"), "pointerup", { clientY: 30, pointerId: 13, pointerType: "touch" });
+    fire($("mbClose"), "click", { isTrusted: true, detail: 1, stopImmediatePropagation() { this.stopped = true; } }); const sameTap = { ...fns.bnState(), shown: $("msgBanner").hidden === false };
+    await advance(400); fire($("mbClose"), "click", { isTrusted: true, detail: 1, stopImmediatePropagation() { this.stopped = true; } }); await advance(400); out.bannerTap = { sameTap, later: { ...fns.bnState(), shown: $("msgBanner").hidden === false } };
+  }
   document.querySelector = qs0;
 }
 out.rejected = rejected;

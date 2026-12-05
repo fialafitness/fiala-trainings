@@ -11,7 +11,7 @@ test("the waiting banner: read meanwhile (another device, Clear All, its convers
   assert.strictEqual(O.twoWaiting.up.msg, "Lunge: Newer from Alex"); assert.strictEqual(O.twoWaiting.later.shown, false); assert.strictEqual(O.twoWaiting.olderUnread, true);
   assert.deepStrictEqual(O.heldWait, { q: false, q2: "post/w2/j1/pb000000010", s1: false, s2: "post/w2/j1/pb000000011" });
   assert.strictEqual(O.convWhileWait.after.shown, false); assert.strictEqual(O.convWhileWait.read, true);
-  assert.strictEqual(O.herWait.during, false); assert.deepStrictEqual([O.herWait.up.shown, O.herWait.up.box, O.herWait.up.ro], [true, "", true]);
+  assert.strictEqual(O.herWait.during, false); assert.deepStrictEqual([O.herWait.up.shown, O.herWait.up.box, O.herWait.up.ro], [true, "", false]);   // v344: her box answers too (not read-only), empty with no draft
   assert.strictEqual(O.signOut.after.shown, false);
 });
 test("F1: a card note changed while its banner waited comes up with its words now", () => {

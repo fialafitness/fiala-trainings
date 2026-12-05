@@ -1305,7 +1305,7 @@
   #msgDim { position: fixed; inset: 0; z-index: 64; background: rgba(0,0,0,0.25); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; transition: opacity 0.3s ease; }
   #msgDim.on { opacity: 1; }
   #msgDim[hidden], #msgBanner[hidden] { display: none; }
-  #msgBanner { position: fixed; z-index: 65; left: 50%; bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) - 13px)); width: min(386px, calc(100% - 16px)); box-sizing: border-box; border-radius: 25px; padding: 12px 16px 12px 13px; color: var(--text-primary); touch-action: none; cursor: pointer; -webkit-user-select: none; user-select: none; transform: translate(-50%, calc(100% + 40px)); transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  #msgBanner { position: fixed; z-index: 65; left: 50%; top: max(4px, env(safe-area-inset-top, 0px)); width: min(386px, calc(100% - 16px)); box-sizing: border-box; border-radius: 25px; padding: 12px 16px 12px 13px; color: var(--text-primary); touch-action: none; cursor: pointer; -webkit-user-select: none; user-select: none; transform: translate(-50%, calc(-100% - 60px)); transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1); }   /* v344 (his pick, 4 Dec 2026: "build it from the top"): at the top, as Apple's banner (measured on the iOS 27.2 simulator over this app: 8 from each side, 79 tall), clear of the glass bar and the + */
   #msgBanner.in { transform: translate(-50%, 0); }
   #msgBanner.out { transition-duration: 0.3s; transition-timing-function: ease-in; }
   #msgBanner.open { padding: 16px; cursor: default; -webkit-user-select: text; user-select: text; }
@@ -1344,7 +1344,7 @@
   #msgBanner.open .mb-where { display: block; margin-top: 1px; font-size: 0.8125rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #msgBanner.open .mb-full:not([hidden]) { display: block; margin-top: 10px; font-size: 1.0625rem; line-height: 1.4375rem; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 50vh; overflow-y: auto; }
   #msgBanner.open .mb-vid:not([hidden]) { display: block; margin-top: 10px; font-size: 0.9375rem; color: var(--text-secondary); }
-  body.typing #msgBanner:not(.open), body.kb #msgBanner:not(.open) { visibility: hidden; }   /* the keyboard has the foot */
+  body.typing #msgBanner:not(.open), body.kb #msgBanner:not(.open) { visibility: hidden; }   /* a phone's keyboard up: the view can slide under it, and the banner waits for it (bnCalm) */
   #mbSay { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   body.draft #addedNote { bottom: calc(79px + env(safe-area-inset-bottom, 0px)); }   /* above a template's Unsaved changes bar, as the + */
   body.typing #addedNote, body.kb #addedNote, body.ro-on #addedNote { visibility: hidden; }   /* the keyboard has the bottom, as for the + */
@@ -2862,7 +2862,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=343").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=344").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

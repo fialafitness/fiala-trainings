@@ -183,7 +183,7 @@ test("the markup: Coaching in the tab bar, the tiles and Unread with Clear All, 
   for (const row of ["Personal Details", "Health Details", "Health &amp; Safety", "Goals", "Units of Measure", "Plan &amp; Access", "Privacy"]) assert.ok(html.includes("<span>" + row + "</span>"), row);
   assert.ok(html.includes('<button type="button" class="danger-row" id="delClient"><span>Delete Client</span></button>'));
   assert.ok(html.includes('<li><button type="button" id="meGoals"><span>Goals</span>'), "the client's Settings");
-  assert.ok(html.includes('import("./app/main.js?v=343")'));
+  assert.ok(html.includes('import("./app/main.js?v=344")'));
 });
 
 // v337 step 2 (the owner's picks of 3 Dec 2026, after the picture Delete-notes-Select.png): "Select, like Photos" (Select in the bar, a circle in front of each note,
@@ -258,7 +258,7 @@ test("v341 (his ask and \"Build it\", 4 Dec 2026): a message that comes in while
   assert.deepStrictEqual(b.letGo, { blurred: 1, away: true, words: "Keep the elbows in" }, "the owner's iPhone (4 Dec 2026): a box with the keyboard up is let go as the app is put away, its words kept (it came back with the tab bar, banner and answer box in the middle of the screen)");
   assert.deepStrictEqual([b.typingWait, b.afterTyping, b.putAway], [{ shown: false, cur: null, unread: true }, { shown: true, cur: "post/w2/j1/pjane0000005" }, { shown: false, cur: null, unread: true }], "the detail check (4 Dec 2026, his \"I never see the bubble\"): a message that comes while he types waits, however long, and comes up once the keyboard is gone; the app put away meanwhile: no late banner, still unread");
   assert.deepStrictEqual([b.timedOut.shown, b.timedOut.cur, b.timedOut.unread], [false, null, true], "after 5 seconds: away, still unread");
-  assert.deepStrictEqual([b.second.name, b.second.msg, b.swiped.shown, b.swiped.unread], ["Alex", "Back squat: Felt it in my lower back on set 2.", false, true], "a swipe down: away, still unread");
+  assert.deepStrictEqual([b.second.name, b.second.msg, b.swiped.shown, b.swiped.unread], ["Alex", "Back squat: Felt it in my lower back on set 2.", false, true], "v344: a swipe up (the bubble at the top): away, still unread");
   assert.deepStrictEqual([b.opened.open, b.opened.dim, b.opened.where, b.opened.full], [true, true, "Back squat \u00b7 Legs", "Done with the squats."]);
   assert.deepStrictEqual([b.closed.shown, b.closed.read], [false, true], "opened, then Close: read");
   assert.deepStrictEqual(b.goneTo, { view: "client/c2/banner", back: "training/w1", up: ["vPost"], name: "Calf raise", read: true, crumb: "Alex \u00b7 Legs" }, "her conversation, with the link straight back to the workout he was on");
@@ -267,5 +267,10 @@ test("v341 (his ask and \"Build it\", 4 Dec 2026): a message that comes in while
   assert.deepStrictEqual(b.answered, { sendOn: true, answers: ["Great, see you Monday."], shown: false, read: true, dirty: true }, "his answer typed in the opened message goes on the exercise, and the message is read");
   assert.deepStrictEqual(b.crumbed, { view: "training/w1", up: [], tab: "workouts" }, "the link goes straight back to the workout he was on, the tab he was on with it (the v341 check, F1)");
   assert.deepStrictEqual({ ...r.bannerHer, known: null }, { cur: "ans/w1/r1/answer0000001", open: false, known: null, shown: true, name: "Michal", msg: "Back squat: Keep your back flat on the last two reps.", read: true });
-  assert.deepStrictEqual(r.bannerHerNote, { place: "Note to your coach", readOnly: true, sendHidden: true, sheet: true, shown: false, read: true }, "her box opens her note sheet on that exercise (words or a video)");
+  assert.deepStrictEqual(r.bannerHerNote, { place: "Answer Michal", readOnly: false, sendHidden: false, posts: ["Thanks, will do"], shown: false, read: true }, "v344 (his ask, 4 Dec 2026): she answers in the message as he does; her words go as a note on that exercise");
+  assert.deepStrictEqual(r.bannerHerFull, { posts: 20, shown: false, sheet: true, why: "This exercise holds 20 notes and videos, the most it can. Delete one to add another.", kept: "Here it is" }, "round 6 (F1): an exercise holding 20 already: no 21st the server would refuse (and the phone drop unsaid); her sheet says why, her words kept for its box");
+  assert.deepStrictEqual(r.bannerLift, { fits: "", fitsPanned: "54px", tall: "-108px", tallPanned: "-58px" }, "round 6 (F2): with the keyboard up, 4 under the visual top when it fits; taller than the room, its foot 8 above the keyboard (v343), the box and Send in sight");
+  assert.deepStrictEqual([r.bannerTap.sameTap.open, r.bannerTap.sameTap.shown, r.bannerTap.later.cur, r.bannerTap.later.shown], [true, true, null, false], "round 6 (F3): the tap that opens it never also presses Close (or Show Conversation) under the finger; a later press does");
+  assert.deepStrictEqual(r.banner.pulled, { open: true }, "v344 (his ask): at the top, a pull down opens the message, as a tap does");
+  assert.strictEqual(r.banner.lostLift.shown, false, "v344: a swipe up whose lift never reached the banner still sends it away"); assert.strictEqual(r.banner.lostLift.cur, null); assert.strictEqual(r.banner.lostLift.unread, true, "and the message stays unread"); assert.strictEqual(r.banner.lostLift.style, "", "nothing left held off the top");
 });
