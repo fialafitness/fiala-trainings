@@ -214,4 +214,19 @@ const reason = async (why) => tap(byId.get("esReasons").children.find((b) => b.d
     mixedSkip: g([F("a", "Squat", 3, 1, { earlyReason: "Fatigue" }), F("b", "Lunge", 3, 3), F("c", "Row", 3, 0, { earlyReason: "Discomfort" })]) };
   seed({ rows: [R("a", "1a", "Romanian deadlift", { weights: ["95"], repsDone: ["10"], setsDone: 1 }), R("b", "1b", "Walking lunge", { done: true, setsDone: 0, earlyReason: "Discomfort" })] }); out.v340coachOpens = { rows: state(), b: look("b") };
   seed({ rows: [R("a", "1a", "Romanian deadlift"), R("b", "1b", "Walking lunge")] }); await tap(early("1")); await tick("b"); await tap(byId.get("esGo")); await tap(findAll(blockOf("1"), ".complete")[0]); out.v340coachInPerson = { rows: state(), b: look("b") }; }
+// detail check A (4 Dec 2026): Mark set N as not done on the very set where an exercise stopped, while another goes on: it stays finished early, its sets cut, its reason kept;
+// a v341 banner up when the sheet opens goes, unread
+for (const client of [true, false]) { seed({ client, rows: [R("a", "1a", "Squat", two("95")), R("b", "1b", "Lunge", { ...two("30"), done: true, earlyReason: "Discomfort" })] });
+  await tap(findAll(blockOf("1"), ".tr-chips")[0].children[1]); await tap(findAll(blockOf("1"), "button").find((b) => b.textContent === "Mark not done" && !b.hidden));
+  await advance(400); fire(byId.get("askYes"), "click", { detail: 1 }); await advance(400); const after = { rows: state(), cur: cur("1"), b: look("b") };
+  await tap(findAll(blockOf("1"), ".complete")[0]); out[client ? "markStopClient" : "markStopCoach"] = { after, next: state() }; }
+{ seed({ client: true, rows: [R("a", "1a", "Squat", two("95")), R("b", "1b", "Lunge", { ...two("30"), done: true, earlyReason: "Discomfort" }), R("c", "1c", "Row", { ...two("60"), done: true, earlyReason: "Fatigue" })] });   // all stopped but one: Mark set 1 as not done
+  await tap(findAll(blockOf("1"), ".tr-chips")[0].children[0]); await tap(findAll(blockOf("1"), "button").find((b) => b.textContent === "Mark not done" && !b.hidden));
+  await advance(400); fire(byId.get("askYes"), "click", { detail: 1 }); await advance(400); out.markStopOne = { rows: state(), cur: cur("1"), btn: early("1") && early("1").textContent, b: look("b") }; }
+{ const qs0 = document.querySelector; document.querySelector = (sel) => (/crop-view|sheet-bg/.test(String(sel)) ? null : qs0.call(document, sel));   // (no sheet or photo framing is up)
+  seed({ rows: [R("a", "1a", "Squat"), R("b", "1b", "Lunge")] }); byId.get("vLogin").hidden = true; for (const id of ["msgBanner", "msgDim"]) byId.get(id).hidden = true;
+  app.set({ syncedOnce: true }); fns.bnNews(); maps.trainings.get(TID).rows[0].posts = [{ id: "pa1", at: new Date(Date.now() - 1000).toISOString(), by: "client", text: "Knee hurts" }]; fns.bnNews();
+  const up = { cur: fns.bnState().cur, shown: byId.get("msgBanner").hidden === false }; await tap(early("1")); await advance(400);
+  out.bannerSheet = { up, after: { cur: fns.bnState().cur, shown: byId.get("msgBanner").hidden === false, sheet: !earlySheet.hidden, read: (maps.clients.get("c1").seenNotes || []).some((m) => String(m).includes("pa1")) } };
+  document.querySelector = qs0; }
 console.log(JSON.stringify(out));

@@ -1,0 +1,40 @@
+// revB (detail check of v334-v341, 4 Dec 2026): Back one step after the message banner's trips, and the banner's typed answer kept.
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { test, assert } from "./assert.js";
+const here = path.dirname(fileURLToPath(import.meta.url));
+const run = (f) => JSON.parse(execFileSync(process.execPath, [path.join(here, f)], { encoding: "utf8", timeout: 90000 }).trim().split("\n").pop());
+const step = (log, label) => (log.find((x) => x[0] === label) || [])[1] || {};
+const B = run("revB-p2.mjs"), N = run("revB-p5.mjs"), M = run("revB-p7.mjs"), R = run("revB-p9.mjs"), QQ = run("revB-p8.mjs"), C = run("revB-p3.mjs");
+test("F1: the banner's conversation over the Notes page (or a conversation opened from it): Back comes back to the Notes page, both views", () => {
+  assert.strictEqual(step(B.sameOnNotes, "back1").key, "client/c1/////|cnotes|");
+  assert.strictEqual(step(B.sameInConv, "back1").key, "client/c1/////|cnotes|");
+  assert.strictEqual(step(C.herBannerOnNotes, "back1").key, "client/c1/////|cnotes|");
+});
+test("F2: another client's banner from Alex's Notes or Goals page: Back from Jane's page comes back to that page", () => {
+  assert.strictEqual(step(B.otherOnNotes, "back2").key, "client/c1/////|cnotes|"); assert.ok(step(B.otherOnNotes, "back2").agree);
+  assert.strictEqual(step(B.otherOnGoals, "back2").key, "client/c1/////|goals|");
+});
+test("F3: Jane's banner, then her exercise name: Back, Back, Back ends on Alex's workout, the link back kept on the way", () => {
+  assert.strictEqual(step(N.bannerName, "back1").crumb, "Alex · Legs");
+  assert.strictEqual(step(N.bannerName, "back3").key, "training/w1/////||"); assert.strictEqual(step(N.bannerName, "back3").tab, "workouts");
+});
+test("F5: a banner about another workout of the same client, then its name: Back, Back returns to the workout left (coach and client)", () => {
+  assert.strictEqual(step(M.coachSameOtherWorkout, "back2").key, "training/w1/////||");
+  assert.strictEqual(step(M.herOtherWorkout, "back2").key, "training/w1/////||");
+});
+test("F4: the banner's typed answer is that conversation's draft: kept on close and on a pull, back in the box, cleared once sent", () => {
+  assert.deepStrictEqual(R.prefill, { text: "Typed then closed", sendOn: true });
+  assert.deepStrictEqual(R.pulled, { shown: false, open: false, text: "" }); assert.strictEqual(R.reopened, "Typed then closed, and more");   /* round 2 R3: the pull closes it as the dim does, the words kept as the draft */
+  assert.deepStrictEqual(R.sent.answers, ["Typed then closed, and more"]); assert.strictEqual(R.conv.pc, "");
+  assert.strictEqual(R.prefill2, "Draft in the conversation");
+});
+test("F6: a new private note left through the banner's conversation icon is kept, as Back keeps it", () => {
+  assert.ok(QQ.after.own.includes("Call her physio on Monday"));
+});
+test("the opened banner sizes its answer box as it opens (the iOS 27.2 simulator: it kept 24 px, its words cut off, until a key was typed)", async () => {
+  const fs = await import("node:fs"); const src = fs.readFileSync(path.join(here, "..", "app", "main.js"), "utf8");
+  const body = src.slice(src.indexOf("  function bnExpand() {"), src.indexOf("  async function bnGo("));
+  assert.ok(/b\.classList\.add\("open"\)[^\n]*\n\s*\{ const ta = \$\("mbText"\); ta\.style\.height = "auto"; ta\.style\.height = Math\.max\(24, ta\.scrollHeight/.test(body));
+});

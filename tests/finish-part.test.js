@@ -136,3 +136,13 @@ test("the v340 check round: an exercise skipped before its first set never makes
   assert.deepStrictEqual(r.v340coachOpens, { rows: ["a:1:open:1", "b:0:done:Discomfort:0"], b: { boxes: false, short: "Skipped · Discomfort", grey: true } });
   assert.deepStrictEqual(r.v340coachInPerson, { rows: ["a:1:open:1", "b:0:done:0"], b: { boxes: false, short: "Skipped", grey: true } });
 });
+
+test("detail check A (4 Dec 2026): Mark set 2 as not done on the set where Lunge stopped, Squat still going: Lunge stays finished early (1 of 3, Discomfort kept), and the next Complete set logs Squat alone; both views", () => {
+  const want = { after: { rows: ["a:1:open:1", "b:1:done:Discomfort:1"], cur: "Set 2 of 3", b: { boxes: false, short: "Finished early · 1 of 3 sets · Discomfort", grey: true } }, next: ["a:2:open:2", "b:1:done:Discomfort:1"] };
+  assert.deepStrictEqual(r.markStopClient, want); assert.deepStrictEqual(r.markStopCoach, want);
+  assert.deepStrictEqual(r.markStopOne, { rows: ["a:0:open:0", "b:0:done:Discomfort:0", "c:0:done:Fatigue:0"], cur: "Set 1 of 3", btn: "Skip tri-set", b: { boxes: false, short: "Skipped · Discomfort", grey: true } }, "set 1 marked not done: the two stopped read Skipped, with their reasons");
+});
+test("detail check A (4 Dec 2026): a v341 banner up when Skip superset opens its sheet goes, unread (it stood over the sheet's foot)", () => {
+  assert.deepStrictEqual(r.bannerSheet.up, { cur: r.bannerSheet.up.cur, shown: true }); assert.ok(r.bannerSheet.up.cur, "(the setup) the banner is up");
+  assert.deepStrictEqual(r.bannerSheet.after, { cur: null, shown: false, sheet: true, read: false });
+});

@@ -25,7 +25,7 @@ const access = fs.readFileSync(path.join(here, "..", "supabase", "client-access.
 // deletes nothing; a workout opened anywhere is read; the dot on the Clients list for any of it; Unread replaces the Workouts tab's New list.
 test("Coaching: three tiles (Goals with no number), then Unread newest first: her note, a skip with its reason, a finish, a miss; nothing from before the release or planned after its day", () => {
   assert.deepStrictEqual(r.tiles, { goals: "", notes: "3", videos: "", labels: ["Goals", "Notes, 3", "Videos"] }, "Notes counts her card note and his two");
-  assert.deepStrictEqual(r.unread.rows.slice(0, 3), ["note | Back squat | Felt my lower back round.", "skip | Upper body | Skipped \u00b7 Sick", "done | Done yesterday | Finished \u00b7 1 of 2 exercises"]);
+  assert.deepStrictEqual(r.unread.rows.slice(0, 3), ["note | Back squat | Felt my lower back round.", "skip | Upper body | Skipped \u00b7 Sick", "done | Done yesterday | Finished \u00b7 1 of 3 exercises"]);
   assert.ok(r.unread.rows[3].startsWith("miss | Pull | Missed \u00b7 planned for ") && r.unread.rows.length === 4, "the miss, with its day: " + r.unread.rows[3]);
   assert.deepStrictEqual([r.unread.clear, r.unread.empty], [true, false]);
   assert.deepStrictEqual(r.news, { done: 1, notes: 1, others: ["skip/s1", "miss/m1"], words: "Finished a workout \u00b7 1 note \u00b7 Skipped a workout \u00b7 Missed a workout" }, "the Clients list's dot and words");
@@ -183,7 +183,7 @@ test("the markup: Coaching in the tab bar, the tiles and Unread with Clear All, 
   for (const row of ["Personal Details", "Health Details", "Health &amp; Safety", "Goals", "Units of Measure", "Plan &amp; Access", "Privacy"]) assert.ok(html.includes("<span>" + row + "</span>"), row);
   assert.ok(html.includes('<button type="button" class="danger-row" id="delClient"><span>Delete Client</span></button>'));
   assert.ok(html.includes('<li><button type="button" id="meGoals"><span>Goals</span>'), "the client's Settings");
-  assert.ok(html.includes('import("./app/main.js?v=341")'));
+  assert.ok(html.includes('import("./app/main.js?v=342")'));
 });
 
 // v337 step 2 (the owner's picks of 3 Dec 2026, after the picture Delete-notes-Select.png): "Select, like Photos" (Select in the bar, a circle in front of each note,
@@ -255,6 +255,8 @@ test("v341 (his ask and \"Build it\", 4 Dec 2026): a message that comes in while
   const b = r.banner;
   assert.deepStrictEqual([b.known0, b.quiet], [1, null], "what was unread at the first sync is no news");
   assert.deepStrictEqual(b.first, { cur: "post/w2/j1/pjane0000001", open: false, known: 2, shown: true, name: "Jane", msg: "Calf raise: My left knee hurts on the last set. Should I stop?" });
+  assert.deepStrictEqual(b.letGo, { blurred: 1, away: true, words: "Keep the elbows in" }, "the owner's iPhone (4 Dec 2026): a box with the keyboard up is let go as the app is put away, its words kept (it came back with the tab bar, banner and answer box in the middle of the screen)");
+  assert.deepStrictEqual([b.typingWait, b.afterTyping, b.putAway], [{ shown: false, cur: null, unread: true }, { shown: true, cur: "post/w2/j1/pjane0000005" }, { shown: false, cur: null, unread: true }], "the detail check (4 Dec 2026, his \"I never see the bubble\"): a message that comes while he types waits, however long, and comes up once the keyboard is gone; the app put away meanwhile: no late banner, still unread");
   assert.deepStrictEqual([b.timedOut.shown, b.timedOut.cur, b.timedOut.unread], [false, null, true], "after 5 seconds: away, still unread");
   assert.deepStrictEqual([b.second.name, b.second.msg, b.swiped.shown, b.swiped.unread], ["Alex", "Back squat: Felt it in my lower back on set 2.", false, true], "a swipe down: away, still unread");
   assert.deepStrictEqual([b.opened.open, b.opened.dim, b.opened.where, b.opened.full], [true, true, "Back squat \u00b7 Legs", "Done with the squats."]);

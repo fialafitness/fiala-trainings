@@ -109,6 +109,7 @@ goalSheet.append(...["goalX", "goalIntro", "goalMinus", "goalNum", "goalPlus", "
 for (const x of ["goalMinus", "goalPlus", "coachWith", "coachOwn", "noteSave", "noteDel", "addBtn", "tileGoals", "tileNotes", "tileVideos", "unreadClear", "selBtn", "selTrash", "keptDel"]) byId.get(x).tagName = "BUTTON";
 byId.get("cNotes").tagName = "TEXTAREA"; byId.get("goalsText").tagName = "TEXTAREA";
 document.body.children = [main, header, whenBg, altSheet, askSheet, goalSheet];
+const docH = {}; { const add0 = document.addEventListener; document.addEventListener = function (t, f, o) { if (t === "visibilitychange") (docH[t] = docH[t] || []).push(f); return add0.call(this, t, f, o); }; }   // (the detail check: the page put away, fired by hand)
 const app = (await import("../app/main.js")).internals();
 const { fns, maps } = app;
 const NOTES = () => ({ log: [{ id: "n1", at: new Date(Date.now() - 3 * 86400000).toISOString(), text: "Knee feels better. Full depth on goblet squats, no pain." }, { id: "n2", at: new Date(Date.now() - 20 * 86400000).toISOString(), text: "Left knee sore on deep lunges" }] });
@@ -133,7 +134,7 @@ const urRows = () => findAll($("unreadList"), ".co-row").map((b) => { const ic =
 const tiles = () => ({ goals: txt($("tileGoalsN")), notes: txt($("tileNotesN")), videos: txt($("tileVideosN")), labels: ["tileGoals", "tileNotes", "tileVideos"].map((x) => $(x).attrs["aria-label"]) });
 const NEWS = () => {                                                       // what she did since he last looked: finished yesterday, skipped an hour ago (Sick), missed the day before yesterday; and what is no news
   const td = today(), y1 = daysLater(td, -1), y2 = daysLater(td, -2), T = (id, title, extra) => maps.trainings.set(id, { id, clientId: "c1", title, date: td, createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [ROW({ id: id + "r" })], ...extra });
-  T("f1", "Done yesterday", { date: y1, completedAt: new Date(y1 + "T18:00:00").toISOString(), completedBy: "client", rows: [ROW({ id: "f1r", setsDone: 4, done: true }), ROW({ id: "f1r2", label: "2", name: "Lunge" })] });
+  T("f1", "Done yesterday", { date: y1, completedAt: new Date(y1 + "T18:00:00").toISOString(), completedBy: "client", rows: [ROW({ id: "f1r", setsDone: 4, done: true }), ROW({ id: "f1r2", label: "2", name: "Lunge" }), ROW({ id: "f1r3", label: "3", name: "Row", setsDone: 0, done: true, earlyReason: "Discomfort", weights: ["95"] })] });   // (detail check A, 4 Dec 2026: skipped before its first set with a weight typed: not one finished)
   T("s1", "Upper body", { skippedAt: new Date(Date.now() - 3600000).toISOString(), skipReason: "Sick" });
   T("m1", "Pull", { date: y2 });
   T("m0", "Old miss", { date: "2026-11-20" }); T("s0", "Old skip", { date: "2026-11-25", skippedAt: "2026-11-25T18:00:00.000Z" }); T("m2", "Logged later", { date: y1, createdAt: new Date().toISOString() });   // before the release, or planned after its day: no news
@@ -346,7 +347,19 @@ const out = {};
   const answered = { sendOn, answers: (maps.trainings.get("w2").rows.find((x) => x.id === "j1").answers || []).map((a) => a.text), shown: $("msgBanner").hidden === false, read: seenHas("c2", "pjane0000003"), dirty: maps.dirty.has("trainings/w2") };
   app.set({ tab: "workouts" }); post("w2", "j1", "pjane0000004", "One more question."); fns.bnNews(); fire($("msgBanner"), "pointerdown", { clientY: 800, pointerId: 6, button: 0 }); fire($("msgBanner"), "pointerup", { clientY: 800, pointerId: 6 }); await advance(50);
   await tap($("mbGo")); await advance(100); await tap($("bnCrumb")); await advance(100); const crumbed = { view: app.get().view.name + "/" + app.get().view.id, up: pageUp(), tab: app.get().tab };   // (the v341 check, F1: the tab he was on comes back with the page)
-  out.banner = { known0: known0.known, quiet, first, timedOut, second, swiped, opened, closed, goneTo, back1, back2, head, answered, crumbed };
+  // the detail check (his "I never see the bubble", 4 Dec 2026): a message that comes while a box has the keyboard waits, unread, as long as it takes, and comes up once the keyboard is gone; put away meanwhile, never
+  app.set({ view: { name: "training", id: "w1" }, renderedTraining: null }); fns.render(); const typingBox = { tagName: "INPUT", type: "text", readOnly: false };
+  document.activeElement = typingBox; post("w2", "j1", "pjane0000005", "While you type: 100 next?"); fns.bnNews(); await advance(30000);
+  const typingWait = { shown: $("msgBanner").hidden === false, cur: fns.bnState().cur, unread: !seenHas("c2", "pjane0000005") };
+  document.activeElement = document.body; await advance(2000); const afterTyping = { shown: $("msgBanner").hidden === false, cur: fns.bnState().cur }; await advance(5600);
+  document.activeElement = typingBox; post("w2", "j1", "pjane0000006", "Put away meanwhile."); fns.bnNews(); await advance(3000);
+  document.visibilityState = "hidden"; for (const f of docH.visibilitychange || []) f(); await advance(60000); document.visibilityState = "visible"; for (const f of docH.visibilitychange || []) f();
+  document.activeElement = document.body; await advance(3000); const putAway = { shown: $("msgBanner").hidden === false, cur: fns.bnState().cur, unread: !seenHas("c2", "pjane0000006") };
+  // the owner's iPhone, 4 Dec 2026: put away with the keyboard up, the page came back with its bottom bars in the middle; the box is let go as the app is put away, its words kept
+  const box = { tagName: "TEXTAREA", type: "", readOnly: false, value: "Keep the elbows in", blurred: 0, blur() { this.blurred++; if (document.activeElement === this) document.activeElement = document.body; } };
+  document.activeElement = box; document.visibilityState = "hidden"; for (const f of docH.visibilitychange || []) f();
+  const letGo = { blurred: box.blurred, away: document.activeElement === document.body, words: box.value }; document.visibilityState = "visible"; for (const f of docH.visibilitychange || []) f(); await advance(600);
+  out.banner = { known0: known0.known, quiet, first, timedOut, second, swiped, opened, closed, goneTo, back1, back2, head, answered, crumbed, typingWait, afterTyping, putAway, letGo };
   // her app: his answer comes in
   seed({ client: true }); $("vLogin").hidden = true; for (const id of ["msgBanner", "msgDim"]) $(id).hidden = true;
   app.set({ syncedOnce: true, view: { name: "training", id: "w1" }, renderedTraining: null }); fns.render(); fns.bnNews();

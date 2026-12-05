@@ -841,11 +841,12 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   let postMemo = null;                                               // v339: the conversation a workout was opened from by its name at the top: { tid, rid, pid, from, subY, under, y } (Back comes back to it)
   const fromPost = (t) => !!t && S.view.name === "training" && S.view.id === t.id && S.view.from === "post" && !!S.view.rid && !isTemplateClient(t.clientId) && clients.has(t.clientId);   // (the view says so, a reload included)
   const postBack = (t) => { const m = postMemo && postMemo.tid === t.id ? postMemo : null, T = trainings.get(t.id), r = T && (T.rows || []).find((x) => x && x.id === S.view.rid); return { m, from: m ? m.from : S.view.pfrom === "cnotes" || S.view.pfrom === "cvideos" ? S.view.pfrom : false, can: !!r && threadOf(r, T).length > 0 }; };   /* rev339: where Back from that workout lands: the conversation while it has something to show, else the page it was opened from (runBack and backKey alike) */
+  const postUnder = (t) => { const v = S.view.pview; return v && typeof v === "object" && ((v.name === "training" && v.id !== t.id && trainings.has(v.id) && trainings.get(v.id).clientId === t.clientId) || (v.name === "client" && v.id === t.clientId && clients.has(v.id))) ? v : { name: "client", id: t.clientId }; };   /* revB F3/F5: the page the conversation was over */
   function backToPost(t) {                                           // Back from that workout: the conversation again, where it was; its own Back goes on to where it was opened from (Notes, Videos, Unread)
     const { m, from, can } = postBack(t); postMemo = null;
-    const rid = S.view.rid, pid = S.view.pid || null;
-    go({ name: "client", id: t.clientId }, true);
-    if (!(S.view.name === "client" && S.view.id === t.clientId)) return;
+    const rid = S.view.rid, pid = S.view.pid || null, under = postUnder(t);
+    go(under, true);
+    if (!(S.view.name === under.name && S.view.id === under.id)) return;
     if (can) { postCur = { tid: t.id, rid, pid }; subY = m ? m.subY : null; backScroll = m ? m.under : null; if (showSub("post", from)) { threadSeen(); window.scrollTo(0, m ? m.y : document.documentElement.scrollHeight); return; } postCur = null; }
     if (from) { backScroll = m ? m.under : null; if (showSub(from, false)) window.scrollTo(0, m && m.subY != null ? m.subY : 0); } else if (m && m.under != null) window.scrollTo(0, m.under);   /* rev339: the conversation emptied or gone meanwhile (her Delete, the exercise or the workout deleted): the Notes or Videos page it was opened from, one step, never Coaching under it */
   }
@@ -1753,12 +1754,12 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (settingsOpen === "exercise") return k(S.view, "exercises");
     if (settingsOpen) return fromSettings ? k(S.view, fromSettings === "catalog" ? "catalog" : fromSettings === "bests" ? "bests" : fromSettings === "card" ? "card" : fromSettings === "cnotes" || fromSettings === "cvideos" ? fromSettings : "settings") : k(S.view, "");
     const tb = tplBackOn(); if (tb) return k(tplBackTo(tb), "");
-    if (S.view.name === "training") { const t = trainings.get(S.view.id); if (fromHistory(t)) return k({ name: "client", id: t.clientId }, "history"); if (fromPost(t)) { const pb = postBack(t); return k({ name: "client", id: t.clientId }, pb.can ? "post" : pb.from || ""); } if (fromCoach(t)) return k({ name: "client", id: t.clientId }, S.view.from); return k(t ? (isTemplateClient(t.clientId) ? templateHome(t) : { name: "client", id: t.clientId }) : { name: "clients" }, ""); }
+    if (S.view.name === "training") { const t = trainings.get(S.view.id); if (fromHistory(t)) return k({ name: "client", id: t.clientId }, "history"); if (fromPost(t)) { const pb = postBack(t); return k(postUnder(t), pb.can ? "post" : pb.from || ""); } if (fromCoach(t)) return k({ name: "client", id: t.clientId }, S.view.from); return k(t ? (isTemplateClient(t.clientId) ? templateHome(t) : { name: "client", id: t.clientId }) : { name: "clients" }, ""); }
     if (S.view.name === "client" && isTemplateClient(S.view.id) && S.view.folder) { const f = tplNode(S.view.folder); return k(tplUp(f && f.parent), ""); }
     if (S.view.name === "client" && isTemplateClient(S.view.id) && !S.view.program && pickFor) return k(fillFor ? { name: "training", id: fillFor } : { name: "client", id: pickFor }, "");
     if (S.view.name === "client" && isTemplateClient(S.view.id) && S.view.phase) return k({ name: "client", id: TEMPLATES_ID, program: S.view.program }, "");
     if (S.view.name === "client" && isTemplateClient(S.view.id) && S.view.program) return k({ name: "client", id: TEMPLATES_ID }, "");
-    if (S.view.name === "client" && S.view.from === "banner" && bnBackOk(S.view.back)) return k(S.view.back, "");   // v341
+    if (S.view.name === "client" && S.view.from === "banner" && bnBackOk(S.view.back)) return k(S.view.back, bnPageOf(S.view.back));   // v341 (revB F2: and the page he was on)
     return k({ name: "clients" }, "");
   }
 
@@ -2871,7 +2872,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     else { const ic = document.createElement("span"); ic.className = "ur-ic " + it.k; ic.setAttribute("aria-hidden", "true"); ic.innerHTML = "<i>" + UR_ICONS[it.k] + "</i>"; b.appendChild(ic); }
     const title = it.x ? String(it.x.r.name || "").trim() || "Exercise" : String(t.title || "").trim() || "Workout";
     const rows = (t.rows || []).filter(Boolean), words = it.x ? String((p ? p.text : it.x.r.clientNote) || "").trim() || (vid ? (gone ? goneWords(p) : "Video") : "")
-      : it.k === "done" ? "Finished · " + rows.filter((r) => r.done && loggedSets(r) > 0).length /* (the v340 check: an exercise skipped before its first set is not one finished) */ + " of " + rows.length + (rows.length === 1 ? " exercise" : " exercises") : it.k === "skip" ? "Skipped" + (String(t.skipReason || "").trim() ? " · " + String(t.skipReason).trim() : "") : "Missed · planned for " + whenDay(day, true);
+      : it.k === "done" ? "Finished · " + rows.filter((r) => r.done && (doneCount(r) > 0 || (r.repsDone || []).some((v) => String(v == null ? "" : v).trim()))).length /* (the v340 check: an exercise skipped before its first set is not one finished; detail check A, 4 Dec 2026: nor one with a weight typed and no set done) */ + " of " + rows.length + (rows.length === 1 ? " exercise" : " exercises") : it.k === "skip" ? "Skipped" + (String(t.skipReason || "").trim() ? " · " + String(t.skipReason).trim() : "") : "Missed · planned for " + whenDay(day, true);
     const w = whenWord(it.k === "miss" ? Date.parse(day + "T12:00:00") : it.at);
     const txt = document.createElement("span"); txt.className = "co-txt";
     const top = document.createElement("span"); top.className = "co-top"; const tt = document.createElement("span"); tt.className = "co-t"; tt.textContent = title; top.appendChild(tt);
@@ -3275,14 +3276,14 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   $("pcSend").addEventListener("pointerdown", (e) => e.preventDefault());   // the arrow keeps the keyboard up, as Messages
   $("pcText").addEventListener("touchend", (e) => { const ta = $("pcText"); if (S.clientMode || document.activeElement === ta || !e.cancelable) return; e.preventDefault(); ta.focus({ preventScroll: true }); try { const n = ta.value.length; ta.setSelectionRange(n, n); } catch (_) {} }, { passive: false });   // a tap on the box: the keyboard comes up under it and the page stays where it is (iOS would slide the whole page up to show a box at the foot; the app's one-scroll rule), the box then lifted onto the keyboard
   { const vv = typeof visualViewport !== "undefined" ? visualViewport : null, lift = () => { const el = $("postCompose"); if (!vv || el.hidden) return; const up = (window.innerHeight || 0) - vv.height > 80; el.style.paddingBottom = up ? "8px" : ""; el.style.top = up ? Math.round(vv.offsetTop + vv.height - el.offsetHeight) + "px" : ""; el.style.bottom = up ? "auto" : ""; }; if (vv) { vv.addEventListener("resize", lift); vv.addEventListener("scroll", lift); } window.addEventListener("scroll", lift, { passive: true }); $("pcText").addEventListener("focus", () => { for (const ms of [0, 120, 360]) setTimeout(lift, ms); }); $("pcText").addEventListener("input", lift); }   // the phone's keyboard lifts the box onto itself, placed as the keyboard bar is (placeKb: from the visual viewport's top and height)
-  $("barThread").addEventListener("click", (e) => { const n = postNow(); if (!n) return; askEat(e); const t = n.t, rows = [...(t.rows || [])].sort((x, y) => cmpLabel(x.label, y.label)), i = rows.indexOf(n.r); const k = i >= 0 ? t.id + "/" + groupKey(n.r.label, i) : null; if (k) openBlocks.add(k); if (S.view.name === "training" && S.view.id === t.id) goBackNow(); else { if (k) openExNotes.add(k); postMemo = { tid: t.id, rid: n.r.id, pid: postCur.pid, from: fromSettings || false, subY, under: backScroll, y: Number(window.scrollY) || 0 }; settingsOpen = false; fromSettings = false; hideAllViews(); go({ name: "training", id: t.id, from: "post", rid: n.r.id, pid: postCur.pid || null, pfrom: postMemo.from }); } followRow(n.r.id, null, true); });   /* v339 (his ask, 4 Dec 2026: "taping the name in the conversation mode will take both to the workout with the note open ... every back button only takes you one step back"): the card open, its note unfolded; Back comes back to this conversation (backToPost) */   // the exercise in the bar: its workout, on that card
+  $("barThread").addEventListener("click", (e) => { const n = postNow(); if (!n) return; askEat(e); const t = n.t, rows = [...(t.rows || [])].sort((x, y) => cmpLabel(x.label, y.label)), i = rows.indexOf(n.r); const k = i >= 0 ? t.id + "/" + groupKey(n.r.label, i) : null; if (k) openBlocks.add(k); if (S.view.name === "training" && S.view.id === t.id) goBackNow(); else { if (k) openExNotes.add(k); const under0 = S.view.name === "training" || S.view.from === "banner" ? { ...S.view } : null; /* revB F3/F5: the page under the conversation (a workout, or her page opened from the banner): Back comes back to it */ postMemo = { tid: t.id, rid: n.r.id, pid: postCur.pid, from: fromSettings || false, subY, under: backScroll, y: Number(window.scrollY) || 0 }; settingsOpen = false; fromSettings = false; hideAllViews(); go({ name: "training", id: t.id, from: "post", rid: n.r.id, pid: postCur.pid || null, pfrom: postMemo.from, ...(under0 ? { pview: under0 } : {}) }); } followRow(n.r.id, null, true); });   /* v339 (his ask, 4 Dec 2026: "taping the name in the conversation mode will take both to the workout with the note open ... every back button only takes you one step back"): the card open, its note unfolded; Back comes back to this conversation (backToPost) */   // the exercise in the bar: its workout, on that card
   // ---------- v341: a message banner from the foot (his ask and "Build it", 4 Dec 2026, after the picture .claude/mockups/banner/Message-banner.jpg) ----------
   // A note or video that arrives while the app is open (hers for the coach, from any client; his answers and notes on her cards for her) slides up from the foot
   // in the tab bar's glass, at the size of Apple's banner as measured on the iOS 27.2 simulator (386 wide, 8 from each side, 79 tall with two lines, 25 round).
   // A swipe down, or 5 seconds, takes it away and the message stays unread; a tap opens it (the whole message, Show Conversation, Close): then it counts as read.
   // News is what this page had not seen unread before: what was unread at the page's first sync is no news (sent while the app was closed).
   const BN_SECS = 5000;
-  let bnKnown = null, bnCur = null, bnOpen = false, bnTimer = 0, bnWait = 0, bnWaitAt = 0, bnDrag = null;
+  let bnKnown = null, bnCur = null, bnOpen = false, bnTimer = 0, bnWait = 0, bnWaitHid = false, bnDrag = null;
   const bnName = (x) => (S.clientMode ? "Michal" : firstOfName(clients.get(x.cid)) || "Client");
   function bnItems() {                                                 // every unread message for this page, newest first
     const out = [];
@@ -3296,17 +3297,17 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (!bnKnown) { bnKnown = new Set(items.map((x) => x.id)); return; }
     const fresh = items.filter((x) => !bnKnown.has(x.id)); for (const x of items) bnKnown.add(x.id);
     const x = fresh.find((y) => !bnOnScreen(y));   // the conversation on screen shows it already
-    if (x && !bnOpen) bnShow(x);   /* (an opened message is never replaced: an answer may be half typed in it; the new one stays unread) */
+    if (x) bnShow(x);   /* (an opened message is never replaced: an answer may be half typed in it; the new one waits, unread, until it is closed: round 3 F2) */
   }
   const bnOnScreen = (y) => settingsOpen === "post" && !!postCur && postCur.tid === y.t.id && postCur.rid === y.r.id;
-  const bnCalm = () => !held() && !document.body.classList.contains("typing") && !typingIn(document.activeElement) && !document.body.classList.contains("kb") && document.visibilityState !== "hidden" && $("vLogin").hidden !== false;
+  const bnCalm = () => !bnOpen && !held() && !document.body.classList.contains("typing") && !typingIn(document.activeElement) && !document.body.classList.contains("kb") && document.visibilityState !== "hidden" && $("vLogin").hidden !== false;
   function bnShow(x, again) {
-    clearTimeout(bnWait); if (!again) bnWaitAt = Date.now(); else if (Date.now() - bnWaitAt > 18500) return;
-    if (!bnCalm()) { bnWait = setTimeout(() => bnShow(x, true), 1500); return; }   /* a question, a sheet, typing or the keyboard: in a moment (unread meanwhile; after 18 s by the clock, not at all: the timers of an app put away sleep with it). Its own timer: the banner on screen keeps its 5 seconds */
-    if (bnOpen || (again && (!bnItems().some((y) => y.id === x.id) || bnOnScreen(x)))) return;   /* read meanwhile, or its conversation is up now */
+    clearTimeout(bnWait); if (!again) bnWaitHid = false; else if (bnWaitHid) return;
+    if (!bnCalm()) { bnWait = setTimeout(() => bnShow(x, true), 1500); return; }   /* a question, a sheet, typing or the keyboard: it waits, unread, as long as the page stays on screen, and comes up once they are gone (the owner, 4 Dec 2026: "I never see the bubble": logging a client's sets, a box and its keyboard are up most of the time, and v341 gave up after 18 s; measured on the iOS 27.2 simulator); the app put away meanwhile: not at all (its timers slept). Its own timer: the banner on screen keeps its 5 seconds */
+    if (bnOpen) return; if (again) { const y = bnItems().find((z) => z.id === x.id); if (!y || bnOnScreen(y)) return; x = y; }   /* read meanwhile, or its conversation is up now; else as it is now (round 3 F1: her card note changed while it waited keeps its id: its words now, as the read mark will be) */
     clearTimeout(bnTimer);
     bnCur = x; bnOpen = false; bnPaint();
-    const b = $("msgBanner"); b.classList.remove("open", "out", "in"); b.style.transform = ""; b.style.top = ""; b.style.bottom = ""; $("mbText").value = ""; $("mbSend").disabled = true; b.setAttribute("role", "button"); b.hidden = false; void b.offsetWidth; b.classList.add("in");
+    const b = $("msgBanner"); b.classList.remove("open", "out", "in"); b.style.transform = ""; b.style.top = ""; b.style.bottom = ""; $("mbText").value = S.clientMode ? "" : bnDraft(x); $("mbSend").disabled = !$("mbText").value.trim(); b.setAttribute("role", "button"); b.hidden = false; void b.offsetWidth; b.classList.add("in");
     $("mbSay").textContent = "New message from " + bnName(x);
     bnTimer = setTimeout(() => bnHide(false), BN_SECS);
   }
@@ -3324,31 +3325,39 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (S.clientMode) { if (herSaw([x.id])) render(); return; }
     const c = clients.get(x.cid); if (c) { markNotesSeen(c, [x.id]); render(); }
   }
+  const bnDraft = (x) => { const key = x.t.id + "/" + x.r.id; return pcFor === key ? $("pcText").value : pcDrafts.get(key) || ""; };   /* revB F4: the banner's answer box and the conversation's share one draft per exercise (as Messages keeps one) */
+  function bnKeep(x, words) {                                          // revB F4: his answer typed and not sent stays as that exercise's conversation's draft, never lost; sent, the draft goes
+    if (S.clientMode || !x) return; const key = x.t.id + "/" + x.r.id, v = String(words || "");
+    if (pcFor === key) { $("pcText").value = v; pcGrow(); $("pcSend").disabled = !v.trim(); } else if (v.trim()) pcDrafts.set(key, v); else pcDrafts.delete(key);
+  }
   function bnHide(read) {
-    clearTimeout(bnTimer); const b = $("msgBanner"), x = bnCur; if (!x) return;
+    clearTimeout(bnTimer); const b = $("msgBanner"), x = bnCur, was = bnOpen; if (!x) return;
     if (read) bnRead(x);
     bnCur = null; bnOpen = false; bnDrag = null; const d = $("msgDim"); d.classList.remove("on"); setTimeout(() => { if (!bnOpen) d.hidden = true; }, 300);
-    b.style.transition = ""; b.style.transform = ""; b.style.top = ""; b.style.bottom = ""; const ta = $("mbText"); if (document.activeElement === ta) ta.blur(); ta.value = ""; b.classList.remove("in"); b.classList.add("out");
+    b.style.transition = ""; b.style.transform = ""; b.style.top = ""; b.style.bottom = ""; const ta = $("mbText"); if (document.activeElement === ta) ta.blur(); if (was) bnKeep(x, ta.value); ta.value = "";   /* (round 2 R1: only an opened message's words: a closed one's box held a copy that would overwrite the conversation's box, typed in or sent meanwhile) */ b.classList.remove("in"); b.classList.add("out");
     setTimeout(() => { if (!bnCur) { b.hidden = true; b.classList.remove("out", "open"); } }, 320);
   }
   function bnExpand() {
     if (!bnCur || bnOpen) return; clearTimeout(bnTimer); bnOpen = true; bnPaint();
-    const b = $("msgBanner"); b.classList.add("open"); b.setAttribute("role", "dialog");
+    const b = $("msgBanner"); b.classList.add("open"); b.setAttribute("role", "dialog"); if (!S.clientMode) { $("mbText").value = bnDraft(bnCur); $("mbSend").disabled = !$("mbText").value.trim(); }   /* (round 2 R1: the draft as it is now, typed in the conversation since the banner came up; sized below) */
+    { const ta = $("mbText"); ta.style.height = "auto"; ta.style.height = Math.max(24, ta.scrollHeight || 0) + "px"; }   /* (the detail check on the iOS 27.2 simulator, 4 Dec 2026: the box kept its 24 px until a key was typed, its words cut off at the foot; sized as it opens, as the conversation's box) */
     const d = $("msgDim"); d.hidden = false; void d.offsetWidth; d.classList.add("on");
     setTimeout(() => { if (!bnOpen) return; if (!S.clientMode && !appleTouch()) $("mbText").focus({ preventScroll: true }); else if (keysLast) $("mbClose").focus({ preventScroll: true, focusVisible: true }); }, 0);   /* on a Mac he types his answer at once; on a phone no keyboard comes unasked */
   }
   async function bnGo(e) {                                             // Show Conversation: the exercise's conversation; Back comes back where the page was
     const x = bnCur; if (!x) return; bnHide(true);
-    const ok = () => { const t = trainings.get(x.t.id); return t && (t.rows || []).some((r) => r && r.id === x.r.id) ? t : null; };
+    const ok = () => { const t = trainings.get(x.t.id), r = t && (t.rows || []).find((y) => y && y.id === x.r.id); return r && threadOf(r, t).length ? t : null; };   /* (round 2 R4: a conversation emptied meanwhile: nothing to open, the page he is on stays as it is) */
     if (!ok()) return;
     if (settingsOpen === "exercise" && exDirty() && !(await askFirst({ title: "Discard the changes?", text: "The exercise stays as it was.", yes: "Discard" }))) return;   /* as Back asks it */
     const t = ok(); if (!t) return;
+    if (settingsOpen === "note") leaveNote();   /* revB F6: a note's page left, as Back leaves it (a new note's words become a note) */
     if (!S.clientMode && healthId() !== x.cid) {
-      const back = { ...S.view, tab: S.tab }, d = S.templateDraft;   /* the tab he was on comes back with the page (bnBackTo) */
+      const back = { ...S.view, tab: S.tab, ...bnPage() }, d = S.templateDraft;   /* revB F2: and the Coaching page he was on */   /* the tab he was on comes back with the page (bnBackTo) */
       if (d && d.dirty && S.view.name === "training" && S.view.id === d.id) { go({ name: "client", id: x.cid, from: "banner", back }); return; }   /* a template with unsaved changes: the bar nudges, as for every other move; Save or Discard goes on */
       settingsOpen = false; fromSettings = false; hideAllViews(); setTab("notes"); go({ name: "client", id: x.cid, from: "banner", back }); if (!(S.view.name === "client" && S.view.id === x.cid)) return;
     }   // another client's: on her page, whose Back goes back to the page left
-    openPost(t.id, x.r.id, x.pid, e);
+    const from = settingsOpen === "cnotes" || settingsOpen === "cvideos" ? settingsOpen : settingsOpen && (fromSettings === "cnotes" || fromSettings === "cvideos") ? fromSettings : false, was = settingsOpen, keepY = subY;   /* revB F1: over the Notes or Videos page (or a page opened from it), Back comes back to that page, one step */
+    openPost(t.id, x.r.id, x.pid, e, from); if (from && was !== from && settingsOpen === "post") subY = keepY;
   }
   function bnAnswer() {                                                // his answer, typed in the opened message: on the exercise, as the conversation's box sends it
     const x = bnCur, ta = $("mbText"); if (!x || S.clientMode) return; const text = String(ta.value || "").trim().slice(0, 500); if (!text) return;
@@ -3359,20 +3368,23 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const x = bnCur; if (!x || !S.clientMode) return; if (e && e.cancelable) e.preventDefault(); $("mbText").blur(); bnHide(true);
     const t = trainings.get(x.t.id), r = t && (t.rows || []).find((y) => y && y.id === x.r.id); if (r) openPosts(t, { rows: [r] }, e);
   }
-  const crumbWords = (v) => { if (v.name === "training") { const t = trainings.get(v.id); return [firstOfName(clients.get(t.clientId)), String(t.title || "").trim() || "Workout"].filter(Boolean).join(" \u00b7 "); } return v.name === "client" ? firstOfName(clients.get(v.id)) || "Back" : "Clients"; };
+  const crumbWords = (v) => { if (v.name === "training") { const t = trainings.get(v.id); return [firstOfName(clients.get(t.clientId)), String(t.title || "").trim() || "Workout"].filter(Boolean).join(" \u00b7 "); } if (v.name === "client" && isTemplateClient(v.id)) { const f = !v.program && tplNode(v.folder); return v.program ? (v.phase ? "Phase " + v.phase : String(v.program)) : f ? f.name : "Templates"; }   /* (round 3 F4: the folder, program or phase page Back goes to, by its title) */ return v.name === "client" ? firstOfName(clients.get(v.id)) || "Back" : "Clients"; };
   function bnCrumbPaint() {                                            // v341 (his ask): in a conversation opened from the banner on another client's page, Apple's "‹ App": straight back to the page he was on
     const v = S.view, on = !S.clientMode && settingsOpen === "post" && v.name === "client" && v.from === "banner" && bnBackOk(v.back);
     $("bnCrumb").hidden = !on; if (on) { $("bnCrumbText").textContent = crumbWords(v.back); $("bnCrumb").setAttribute("aria-label", "Back to " + crumbWords(v.back)); }
   }
-  const bnBackTo = (v) => { const { tab: wasTab, ...to } = v; if (wasTab === "profile" || wasTab === "workouts" || wasTab === "notes") setTab(wasTab); go(to, true); };
+  const bnPage = () => { const p = settingsOpen; if ((p === "cnotes" || p === "cvideos" || p === "goals") && !fromSettings) return { page: p }; if (p === "post" && postCur) return { page: "post", pfrom: fromSettings === "cnotes" || fromSettings === "cvideos" ? fromSettings : false, post: { tid: postCur.tid, rid: postCur.rid, pid: postCur.pid || null } }; if ((p === "note" || p === "kept") && fromSettings === "cnotes") return { page: "cnotes" }; return {}; };   /* revB F2: the Coaching page a banner's trip left (Notes, Videos, Goals, a conversation) */
+  const bnPageOf = (v) => { if (!v || !v.page) return ""; if (v.page !== "post") return v.page; const t = v.post && trainings.get(v.post.tid), r = t && (t.rows || []).find((y) => y && y.id === v.post.rid); return r && threadOf(r, t).length ? "post" : v.pfrom || ""; };
+  const bnBackTo = (v) => { const { tab: wasTab, page, pfrom, post, ...to } = v; if (wasTab === "profile" || wasTab === "workouts" || wasTab === "notes") setTab(wasTab); go(to, true); const pg = bnPageOf(v); if (!pg || !(S.view.name === to.name && S.view.id === to.id)) return; if (pg === "post") { postCur = { ...post }; if (showSub("post", pfrom || false)) { threadSeen(); return; } postCur = null; return; } showSub(pg, false); };
   const bnBackOk = (v) => !!v && typeof v === "object" && (v.name === "clients" || (v.name === "client" && clients.has(v.id)) || (v.name === "training" && trainings.has(v.id)));
   const bnForget = () => { clearTimeout(bnTimer); clearTimeout(bnWait); bnKnown = null; bnCur = null; bnOpen = false; bnDrag = null; const b = $("msgBanner"); b.hidden = true; b.classList.remove("in", "open", "out"); $("msgDim").hidden = true; $("msgDim").classList.remove("on"); };
   ui.newsIn = () => { try { bnNews(); } catch (_) {} };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") bnWaitHid = true; });   /* a message waiting for the keyboard to go is let go when the app is put away (it stays unread) */
   { const b = $("msgBanner");
     b.addEventListener("pointerdown", (e) => { if (!bnCur || (e.button != null && e.button > 0)) return; if (e.target && e.target.closest && e.target.closest("button, textarea")) return; bnDrag = { y: e.clientY || 0, t: performance.now(), dy: 0, id: e.pointerId, moved: false }; clearTimeout(bnTimer); try { b.setPointerCapture(e.pointerId); } catch (_) {} b.style.transition = "none"; });
     b.addEventListener("pointermove", (e) => { if (!bnDrag || e.pointerId !== bnDrag.id) return; const dy = (e.clientY || 0) - bnDrag.y; bnDrag.dy = dy; if (Math.abs(dy) > 6) bnDrag.moved = true; b.style.transform = "translate(-50%, " + (dy > 0 ? dy : dy / 6) + "px)"; });
     const up = (e) => { if (!bnDrag || (e && e.pointerId !== bnDrag.id)) return; const d = bnDrag; bnDrag = null; b.style.transition = ""; const v = (d.dy / Math.max(1, performance.now() - d.t)) * 1000;
-      if (d.dy > 40 || (d.dy > 12 && v > 500)) { bnHide(bnOpen); return; }   // pulled down: away (unread unless it was opened)
+      if (d.dy > 40 || (d.dy > 12 && v > 500)) { bnHide(bnOpen); return; }   // pulled down: away (unread unless it was opened); an answer typed in it stays as the conversation's draft (revB F4), so the pull closes it as a tap on the dim does (v338; round 2 R3)
       b.style.transform = ""; if (!d.moved && !bnOpen) { bnExpand(); return; } if (!bnOpen) bnTimer = setTimeout(() => bnHide(false), BN_SECS); };
     b.addEventListener("pointerup", up); b.addEventListener("pointercancel", (e) => { if (!bnDrag) return; bnDrag.moved = true; bnDrag.dy = 0; up(e); });
     b.addEventListener("click", (e) => { if (e.detail === 0 && e.target === b && bnCur && !bnOpen) bnExpand(); });   /* VoiceOver's activate: a click with no pointer events (byKeys) */
@@ -3448,6 +3460,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const groupCaption = (g) => ({ main: g.key === "w" ? "Warmup" : ("Exercise " + (/^\d+$/.test(String(g.key)) ? String(g.key) : "")).trim(), kind: g.rows.length < 2 ? "" : g.rows.length === 2 ? "Superset" : g.rows.length === 3 ? "Tri-set" : "Giant set" });   // a card's caption, the client's workout page's and the preview's: "Exercise 1", "Exercise 2" · "Superset", "Warmup" · "Superset"
   const groupWord = (g) => g.key === "w" ? "warmup" : g.rows.length === 2 ? "superset" : g.rows.length === 3 ? "tri-set" : g.rows.length > 3 ? "giant set" : "exercise";
   function openFinishEarly(t, g, selKey, skip) {   // skip: an exercise still to come, nothing logged — the same sheet, worded as a skip
+    if (bnCur && !bnOpen) bnHide(false);   /* (detail check A, 4 Dec 2026: a v341 banner up when the sheet opens goes, unread, as it does after its 5 seconds; it stood over the sheet's foot, inert, above it in the stacking) */
     const total = cardTotal(g);
     const did = roundsDone(g, total);   // a shorter row that is finished does not hold the others back (nor, v334, one finished early while the card runs)
     const left = total - did, word = (n) => n + (n === 1 ? " set" : " sets");
@@ -4144,7 +4157,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     paintMeDisc(); paintBarMsg();
     if (!(S.view.name === "client" && S.tab === "workouts" && !isTemplateClient(S.view.id))) { calOpen = false; weekLand(true); if (!(cd && cd.lifted)) weekOff = 0; }   // the month, and a week paged to, last only while their page is up: another page or tab and it is this week's strip again (go() and the settings pages fold them already, before their picture)
     if (S.view.name === "clients") { S.renderedTraining = null; renderClients(); }
-    else if (S.view.name === "client") { S.renderedTraining = null; const tf = isTemplateClient(S.view.id) ? tplNode(S.view.folder) : null, up = tf && tplNode(tf.parent); $("backLabel").textContent = tplBackOn() ? tplBackName(tplBackOn()) : tf ? (up ? up.name : "Templates") : isTemplateClient(S.view.id) && S.view.phase ? S.view.program : (isTemplateClient(S.view.id) && S.view.program ? "Templates" : "Clients"); renderClient(); }
+    else if (S.view.name === "client") { S.renderedTraining = null; const tf = isTemplateClient(S.view.id) ? tplNode(S.view.folder) : null, up = tf && tplNode(tf.parent); $("backLabel").textContent = tplBackOn() ? tplBackName(tplBackOn()) : tf ? (up ? up.name : "Templates") : isTemplateClient(S.view.id) && S.view.phase ? S.view.program : (isTemplateClient(S.view.id) && S.view.program ? "Templates" : !S.clientMode && S.view.from === "banner" && bnBackOk(S.view.back) ? crumbWords(S.view.back) : "Clients"); renderClient(); }   /* (round 2 R5: Back from a page the banner opened goes to the page left, and says so) */
     else { const t = trainings.get(S.view.id); $("backLabel").textContent = tplBackOn() ? tplBackName(tplBackOn()) : fromHistory(t) ? "History" : fromPost(t) ? String(((t.rows || []).find((x) => x && x.id === S.view.rid) || {}).name || "Back") : fromCoach(t) ? (S.view.from === "cvideos" ? "Videos" : "Notes") : S.clientMode ? "Workouts" : (isTemplateClient(t.clientId) ? "Templates" : (clients.get(t.clientId)?.name || "Client")); renderTraining(t); }
     syncRadios();
     paintDraftBar();
@@ -5488,7 +5501,9 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
           if (!(await askFirst({ title: "Mark " + which + " as not done?", text: reps ? (n === 1 ? "Its reps are cleared." : "Their reps are cleared.") : "", yes: "Mark not done" }))) { back(".undo-set"); return; }
           const T = trainings.get(t.id); if (!T) return;   // a sync can replace the record while the question is up: the change goes into the one there now
           const rows = T === t ? g.rows : g.rows.map((r) => (T.rows || []).find((x) => x.id === r.id)).filter(Boolean);
+          const stay = new Map(rows.filter((r) => inSet(r, sel) && earlyOut(r) && rows.some((x) => x !== r && !earlyOut(x) && (inSet(x, sel) || !x.done))).map((r) => [r, String(r.earlyReason || "")]));   /* (detail check A, 4 Dec 2026: an exercise finished early on the very set marked not done, while another of the card goes on, stays finished early with its reason, its sets cut to the ones before; it came back silently, its Discomfort gone, and the next Complete set logged a set nobody lifted) */
           for (const r of rows) { if (inSet(r, sel)) { r.setsDone = Math.min(doneCount(r), sel); r.done = false; markEarly(T, r, ""); for (let j = sel; j < (r.repsDone || []).length; j++) r.repsDone[j] = ""; } /* the reps go too: a set marked not done is not a lift; doneCount: a row finished before the counter existed keeps the sets before this one, as the question says */ const track = S.clientMode ? pendingWeightRows : trainerTouched; if (!track.has(t.id)) track.set(t.id, new Set()); track.get(t.id).add(r.id); }
+          for (const [r, why] of stay) { r.done = true; markEarly(T, r, why); }
           fullBlocks.delete(selKey()); setSel.set(selKey(), sel); scheduleSave("trainings", t.id); S.renderedTraining = null; render(); back(".complete");
         });
         complete.addEventListener("click", () => {
@@ -7133,7 +7148,11 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (kbTarget && !kbKind(document.activeElement)) hideKb();      // the bar of keys too, its box gone
   };
   if (window.visualViewport) window.visualViewport.addEventListener("resize", () => typingWatch());   // the keyboard gone (or come)
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") typingWatch(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { typingWatch(); const was = document.activeElement; setTimeout(() => unstick(was), 400); } else if (!deskOn && typingIn(document.activeElement) && document.activeElement.blur) document.activeElement.blur(); });   /* the owner, 4 Dec 2026 (his iPhone, the home-screen app, often left with the keyboard up for another app): the box let go as the app is put away, its words kept, so the keyboard closes cleanly; measured on the iOS 27.2 simulator, a box kept through a lock came back selected with no keyboard (the tab bar hidden, every message banner held back), and one through the home screen came back with the page 416 points tall, its bottom bars in the middle */
+  const unstick = (was) => {                                            // back on screen: a box still selected with no keyboard is let go (through a lock it came back so: the tab bar hidden, every banner held back)
+    if (document.visibilityState !== "visible" || deskOn) return; const vv = window.visualViewport, kb = !!vv && (Number(vv.height) || 0) < (Number(window.innerHeight) || 0) - 80;
+    const a = document.activeElement; if (a === was && typingIn(a) && !kb && a.blur) a.blur();   /* (round 4 F1: only the box selected as the page came back; one tapped since is his, its keyboard maybe still on its way) */
+  };
   document.addEventListener("focusout", typingOff);
   document.addEventListener("blur", typingOff, true);                // a field whose own blur redraws the page (an exercise's new number) is off the page before its focusout, which then never reaches here: the tab bar stayed hidden after it. Its blur is heard on the way down, while it is still on the page
   // The phone turned (his find, 13 Nov: "when I put my phone into horizontal view and then back to normal that's when the glass bar stays in
