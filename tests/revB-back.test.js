@@ -38,3 +38,6 @@ test("the opened banner sizes its answer box as it opens (the iOS 27.2 simulator
   const body = src.slice(src.indexOf("  function bnExpand() {"), src.indexOf("  async function bnGo("));
   assert.ok(/b\.classList\.add\("open"\)[^\n]*\n\s*\{ const ta = \$\("mbText"\); ta\.style\.height = "auto"; ta\.style\.height = Math\.max\(24, ta\.scrollHeight/.test(body));
 });
+test("after Send on a phone the keyboard goes first, then the conversation shows the answer (the owner's iPhone, 4 Dec 2026: the bar went off the top and the box hung in the middle)", () => {
+  assert.deepStrictEqual(R.sendPhone, { away: true, box: "", atOnce: 0, later: true });
+});

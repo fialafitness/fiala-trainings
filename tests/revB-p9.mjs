@@ -102,12 +102,12 @@ for (const id of ["coachSeg", "coachWith", "coachOwn", "coachWithText", "coachWi
   "vClientCard", "vPersonal", "vUnits", "vPlanAccess", "vPrivacy", "vGoals", "vNote", "vSettings", "cardName", "cardEmailLine", "cardGoalsVal", "cardUnitsVal", "cardPlanVal", "cardHealthLine", "cardHealthNote", "privacyIntro", "accessFoot",
   "cardPersonal", "cardUnits", "cardPlanAccess", "cardPrivacy", "cardGoals", "meGoals", "meGoalsVal", "goalsIntro", "goalsWeek", "goalsWeekVal", "goalsText",
   "goalX", "goalIntro", "goalMinus", "goalPlus", "goalNum", "goalUnit", "goalSet", "goalOff", "pgWeekN", "pgWeekUnit", "pgAvg", "pgWeek", "notesBadge",
-  "selBtn", "selFoot", "selWords", "selTrash", "vKept", "keptName", "keptSub", "keptText", "keptBy", "keptWhy", "keptDel", "vPost", "barThread", "btName", "btSub", "postCompose", "msgBanner", "msgDim", "mbAv", "mbName", "mbWhen", "mbWhere", "mbMsg", "mbFull", "mbVid", "mbGo", "mbClose", "mbSay", "vLogin", "mbT1", "mbT2", "mbText", "mbSend", "bnCrumb", "bnCrumbText"]) recorder(id);   // (v341: the message banner)   // (v339: the conversation, its name at the top)   // (v337 step 2: Select, and a note kept from a deleted workout)
+  "selBtn", "selFoot", "selWords", "selTrash", "vKept", "keptName", "keptSub", "keptText", "keptBy", "keptWhy", "keptDel", "vPost", "barThread", "btName", "btSub", "postCompose", "pcText", "pcSend", "msgBanner", "msgDim", "mbAv", "mbName", "mbWhen", "mbWhere", "mbMsg", "mbFull", "mbVid", "mbGo", "mbClose", "mbSay", "vLogin", "mbT1", "mbT2", "mbText", "mbSend", "bnCrumb", "bnCrumbText"]) recorder(id);   // (v341: the message banner)   // (v339: the conversation, its name at the top)   // (v337 step 2: Select, and a note kept from a deleted workout)
 const goalSheet = recorder("goalSheet", { hidden: true });
 byId.get("coachSeg").append(byId.get("coachWith"), byId.get("coachOwn")); byId.get("coachWith").dataset.side = "with"; byId.get("coachOwn").dataset.side = "own";
 goalSheet.append(...["goalX", "goalIntro", "goalMinus", "goalNum", "goalPlus", "goalUnit", "goalSet", "goalOff"].map((x) => byId.get(x)));
 for (const x of ["goalMinus", "goalPlus", "coachWith", "coachOwn", "noteSave", "noteDel", "addBtn", "tileGoals", "tileNotes", "tileVideos", "unreadClear", "selBtn", "selTrash", "keptDel"]) byId.get(x).tagName = "BUTTON";
-byId.get("cNotes").tagName = "TEXTAREA"; byId.get("goalsText").tagName = "TEXTAREA";
+byId.get("cNotes").tagName = "TEXTAREA"; byId.get("goalsText").tagName = "TEXTAREA"; byId.get("pcText").tagName = "TEXTAREA";
 document.body.children = [main, header, whenBg, altSheet, askSheet, goalSheet];
 const app = (await import("../app/main.js")).internals();
 const { fns, maps } = app;
@@ -160,5 +160,8 @@ const R = {};
   $("pcText").value = "Draft in the conversation"; fire($("pcText"), "input"); await tap($("back")); await advance(100);
   news("Q3"); await openBanner(); R.prefill2 = $("mbText").value; $("mbText").value = ""; fire($("mbText"), "input"); await tap($("mbClose")); await advance(400);
   await tap(findAll($("noteList"), ".co-row")[0]); R.conv2 = { up: pageUp(), pc: $("pcText").value };
+  /* the owner's iPhone (4 Dec 2026): after Send the keyboard stayed and a scroll slid the view under it (the bar gone, the box in the middle); a phone's keyboard now goes first */
+  const pt = $("pcText"); pt.focus(); pt.value = "See you Monday"; fire(pt, "input"); const scrolls = []; const st0 = globalThis.scrollTo; globalThis.scrollTo = (...a) => scrolls.push(a); await tap($("pcSend")); const atOnce = scrolls.length; await advance(600); globalThis.scrollTo = st0;
+  R.sendPhone = { away: document.activeElement !== pt, box: pt.value, atOnce, later: scrolls.length > atOnce };
 }
 console.log(JSON.stringify(R));
