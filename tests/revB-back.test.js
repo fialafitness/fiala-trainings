@@ -38,6 +38,10 @@ test("the opened banner sizes its answer box as it opens (the iOS 27.2 simulator
   const body = src.slice(src.indexOf("  function bnExpand() {"), src.indexOf("  async function bnGo("));
   assert.ok(/b\.classList\.add\("open"\)[^\n]*\n\s*\{ const ta = \$\("mbText"\); ta\.style\.height = "auto"; ta\.style\.height = Math\.max\(24, ta\.scrollHeight/.test(body));
 });
-test("after Send on a phone the keyboard goes first, then the conversation shows the answer (the owner's iPhone, 4 Dec 2026: the bar went off the top and the box hung in the middle)", () => {
-  assert.deepStrictEqual(R.sendPhone, { away: true, box: "", atOnce: 0, later: true });
+test("v350 (his pick, 5 Dec 2026: \"Keep the keyboard up\"): after Send the box keeps its focus, as Messages; with the keys up only the conversation scrolls, to the answer (the owner's iPhone, 4 Dec 2026: a scroll of the page slid the whole view, the bar off the top and the box in the middle); with none it scrolls at once", () => {
+  assert.deepStrictEqual({ away: R.sendPhone.away, box: R.sendPhone.box, atOnce: R.sendPhone.atOnce > 0 }, { away: false, box: "", atOnce: true });
+  assert.deepStrictEqual({ ...R.sendKeys, answers: R.sendKeys.answers.slice(-2) }, { own: true, away: false, box: "", pageScrolls: 0, threadEnd: true, noClick: true, answers: ["See you Monday", "And bring water"] });
+});
+test("v350 (his pick: \"swiping down on the keyboard hides it just like apples\"): a finger dragged down the conversation puts the keyboard away once it reaches the box, never before, never upward, never for a tap that rolls; the lift on the box does not bring it back", () => {
+  assert.deepStrictEqual(R.dragKeys, { midway: true, reached: false, slop: true, onBox: false, back: false, upward: true });
 });

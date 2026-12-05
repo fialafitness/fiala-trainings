@@ -102,7 +102,7 @@ for (const id of ["coachSeg", "coachWith", "coachOwn", "coachWithText", "coachWi
   "vClientCard", "vPersonal", "vUnits", "vPlanAccess", "vPrivacy", "vGoals", "vNote", "vSettings", "cardName", "cardEmailLine", "cardGoalsVal", "cardUnitsVal", "cardPlanVal", "cardHealthLine", "cardHealthNote", "privacyIntro", "accessFoot",
   "cardPersonal", "cardUnits", "cardPlanAccess", "cardPrivacy", "cardGoals", "meGoals", "meGoalsVal", "goalsIntro", "goalsWeek", "goalsWeekVal", "goalsText",
   "goalX", "goalIntro", "goalMinus", "goalPlus", "goalNum", "goalUnit", "goalSet", "goalOff", "pgWeekN", "pgWeekUnit", "pgAvg", "pgWeek", "notesBadge",
-  "selBtn", "selFoot", "selWords", "selTrash", "vKept", "keptName", "keptSub", "keptText", "keptBy", "keptWhy", "keptDel", "vPost", "barThread", "btName", "btSub", "postCompose", "pcText", "pcSend", "msgBanner", "msgDim", "mbAv", "mbName", "mbWhen", "mbWhere", "mbMsg", "mbFull", "mbVid", "mbGo", "mbClose", "mbSay", "vLogin", "mbT1", "mbT2", "mbText", "mbSend", "bnCrumb", "bnCrumbText"]) recorder(id);   // (v341: the message banner)   // (v339: the conversation, its name at the top)   // (v337 step 2: Select, and a note kept from a deleted workout)
+  "selBtn", "selFoot", "selWords", "selTrash", "vKept", "keptName", "keptSub", "keptText", "keptBy", "keptWhy", "keptDel", "vPost", "postThread", "barThread", "btName", "btSub", "postCompose", "pcText", "pcSend", "msgBanner", "msgDim", "mbAv", "mbName", "mbWhen", "mbWhere", "mbMsg", "mbFull", "mbVid", "mbGo", "mbClose", "mbSay", "vLogin", "mbT1", "mbT2", "mbText", "mbSend", "bnCrumb", "bnCrumbText"]) recorder(id);   // (v341: the message banner)   // (v339: the conversation, its name at the top)   // (v337 step 2: Select, and a note kept from a deleted workout)
 const goalSheet = recorder("goalSheet", { hidden: true });
 byId.get("coachSeg").append(byId.get("coachWith"), byId.get("coachOwn")); byId.get("coachWith").dataset.side = "with"; byId.get("coachOwn").dataset.side = "own";
 goalSheet.append(...["goalX", "goalIntro", "goalMinus", "goalNum", "goalPlus", "goalUnit", "goalSet", "goalOff"].map((x) => byId.get(x)));
@@ -148,6 +148,11 @@ const openBanner = async () => { fire($("msgBanner"), "pointerdown", { clientY: 
 let n = 0; const news = (text) => { addPost("w1", "r1", "py" + String(++n).padStart(9, "0"), text); fns.bnNews(); };
 const ans = () => (maps.trainings.get("w1").rows[0].answers || []).map((a) => a.text);
 const R = {};
+/* v350: a phone's keys up (336 points, the iOS 27.2 simulator's) and down again; frames 16 ms apart while they ride (the test page's own frames come at once,
+   and the ride counts the time) */
+const raf0 = globalThis.requestAnimationFrame;
+const keysUp = async () => { globalThis.requestAnimationFrame = (f) => setTimeout(f, 16); const th = $("postThread"); th.scrollHeight = 2000; th.clientHeight = 300; VV.height = 874 - 336; for (const f of VV.H.resize || []) f(); await advance(700); return th.classList.contains("kb-own"); };
+const keysDown = async () => { VV.height = 874; for (const f of VV.H.resize || []) f(); await advance(700); globalThis.requestAnimationFrame = raf0; };
 const SC = []; const st0 = globalThis.scrollTo; globalThis.scrollTo = (x, y) => { SC.push({ y, page: fns.settingsPage().open, ae: document.activeElement === $("pcText") ? "box" : "other" }); };
 document.documentElement.scrollHeight = 3000;
 const openConv = async () => { seed(); $("vLogin").hidden = true; for (const id of ["msgBanner", "msgDim"]) $(id).hidden = true; app.set({ syncedOnce: true }); fns.render(); fns.bnNews(); news("Her first"); await tap($("tileNotes")); await tap(findAll($("noteList"), ".co-row")[0]); return pageUp(); };
@@ -155,17 +160,22 @@ const openConv = async () => { seed(); $("vLogin").hidden = true; for (const id 
 { R.A = { up: await openConv() }; const pt = $("pcText"); pt.focus(); pt.value = "See you Monday"; fire(pt, "input"); await tap($("pcSend")); await advance(globalThis.BK || 150); SC.length = 0; fire($("back"), "click", { detail: 1 }); await flush(); const afterBack = SC.slice(); R.A.pageAtBack = fns.settingsPage().open; SC.length = 0; await advance(600); R.A.page = fns.settingsPage().open; R.A.afterBack = afterBack; R.A.timer = SC.slice(); }
 /* B: Send, then a tap on the box again before 450 ms (the keyboard coming back up) */
 { R.B = { up: await openConv() }; const pt = $("pcText"); pt.focus(); pt.value = "See you Monday"; fire(pt, "input"); await tap($("pcSend")); await advance(150); SC.length = 0; pt.focus(); await advance(600); R.B.timer = SC.slice(); }
-/* C: her note arrives by a sync while he types; then the keyboard goes without a Send (the app put away and back) */
-{ R.C = { up: await openConv() }; const pt = $("pcText"); pt.focus(); pt.value = "Half typ"; fire(pt, "input"); SC.length = 0; addPost("w1", "r1", "pz000000001", "Her new one"); R.C.unreadBefore = fns.clientNews(maps.clients.get("c1")).notes.map((x) => x.id); fns.render(); await advance(50);
-  R.C.whileTyping = SC.slice(); R.C.unreadNow = fns.clientNews(maps.clients.get("c1")).notes.map((x) => x.id);
+/* C: her note arrives by a sync while he types, the keys up: since v347 the conversation scrolls on its own with the keys up, so it shows at once, read
+   (as Messages), and the page never scrolls; then the keyboard goes without a Send (the app put away and back) */
+{ R.C = { up: await openConv() }; const pt = $("pcText"); pt.focus(); R.C.own = await keysUp(); pt.value = "Half typ"; fire(pt, "input"); SC.length = 0; addPost("w1", "r1", "pz000000001", "Her new one"); R.C.unreadBefore = fns.clientNews(maps.clients.get("c1")).notes.map((x) => x.id); fns.render(); await advance(50);
+  R.C.whileTyping = SC.slice(); R.C.atEnd = $("postThread").scrollTop === $("postThread").scrollHeight; R.C.unreadNow = fns.clientNews(maps.clients.get("c1")).notes.map((x) => x.id); await keysDown();
   document.visibilityState = "hidden"; for (const l of L.visibilitychange || []) l.fn({ type: "visibilitychange" }); await advance(100); document.visibilityState = "visible"; for (const l of L.visibilitychange || []) l.fn({ type: "visibilitychange" }); await advance(1000);
   R.C.focus = document.activeElement === pt ? "box" : "other"; R.C.afterKbGone = SC.slice(); R.C.draft = pt.value; R.C.unreadAfter = fns.clientNews(maps.clients.get("c1")).notes.map((x) => x.id); }
-/* E: her note arrives while he types; he goes Back without sending */
-{ R.E = { up: await openConv() }; const pt = $("pcText"); pt.focus(); pt.value = "Half"; fire(pt, "input"); addPost("w1", "r1", "pz000000002", "Another"); fns.render(); await advance(50); SC.length = 0;
-  fire($("back"), "click", { detail: 1 }); await flush(); pt.blur(); await advance(1000); R.E.page = fns.settingsPage().open; R.E.scrolls = SC.slice(); R.E.unread = fns.clientNews(maps.clients.get("c1")).notes.map((x) => x.id); }
-/* G: a plain Send on a phone (the owner's case), and a second Send typed after it */
-{ R.G = { up: await openConv() }; const pt = $("pcText"); pt.focus(); pt.value = "One"; fire(pt, "input"); SC.length = 0; await tap($("pcSend")); const at0 = SC.length; await advance(600); R.G.first = { atOnce: at0, later: SC.slice(at0), focus: document.activeElement === pt ? "box" : "other" };
-  pt.focus(); pt.value = "Two"; fire(pt, "input"); SC.length = 0; await tap($("pcSend")); await advance(600); R.G.second = { scrolls: SC.slice(), answers: ans() }; }
+/* H: the keys up but not measured yet (the focus's own reads still to come): her note stays unread, the page unscrolled, until the keyboard goes (round 5 F2) */
+{ R.H = { up: await openConv() }; const pt = $("pcText"); VV.height = 874 - 336; pt.focus(); pt.value = "Half"; fire(pt, "input"); SC.length = 0; addPost("w1", "r1", "pz000000003", "Third"); fns.render();
+  R.H.whileTyping = SC.slice(); R.H.unreadNow = fns.clientNews(maps.clients.get("c1")).notes.map((x) => x.id); VV.height = 874; pt.blur(); await advance(1000);
+  R.H.afterKbGone = SC.slice(); R.H.unreadAfter = fns.clientNews(maps.clients.get("c1")).notes.map((x) => x.id); }
+/* E: her note arrives while he types (the keys up: shown and read at once); he goes Back without sending: no scroll of the page */
+{ R.E = { up: await openConv() }; const pt = $("pcText"); pt.focus(); await keysUp(); pt.value = "Half"; fire(pt, "input"); addPost("w1", "r1", "pz000000002", "Another"); fns.render(); await advance(50); SC.length = 0;
+  fire($("back"), "click", { detail: 1 }); await flush(); pt.blur(); await keysDown(); await advance(1000); R.E.page = fns.settingsPage().open; R.E.scrolls = SC.slice(); R.E.unread = fns.clientNews(maps.clients.get("c1")).notes.map((x) => x.id); }
+/* G: a plain Send on a phone, the keys up (the owner's case; v350, his pick of 5 Dec 2026: "Keep the keyboard up"), and a second Send typed after it */
+{ R.G = { up: await openConv() }; const pt = $("pcText"); pt.focus(); await keysUp(); pt.value = "One"; fire(pt, "input"); SC.length = 0; await tap($("pcSend")); const at0 = SC.length; await advance(600); R.G.first = { atOnce: at0, later: SC.slice(at0), focus: document.activeElement === pt ? "box" : "other" };
+  pt.focus(); pt.value = "Two"; fire(pt, "input"); SC.length = 0; await tap($("pcSend")); await advance(600); R.G.second = { scrolls: SC.slice(), answers: ans(), focus: document.activeElement === pt ? "box" : "other" }; await keysDown(); }
 /* D: an iPad with a keyboard (no trackpad, so no deskOn): Tab to the arrow, Space */
 { R.D = { up: await openConv() }; const pt = $("pcText"); pt.focus(); pt.value = "Keys only"; fire(pt, "input"); const sb = $("pcSend"); sb.tagName = "BUTTON"; sb.focus(); fire(sb, "keydown", { key: " " }); fire(sb, "click", { detail: 0 }); await advance(600);
   R.D.focus = document.activeElement === sb ? "arrow" : document.activeElement === pt ? "box" : "other"; R.D.arrowOff = sb.disabled; R.D.answers = ans(); }

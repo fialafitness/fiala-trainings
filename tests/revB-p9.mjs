@@ -102,7 +102,7 @@ for (const id of ["coachSeg", "coachWith", "coachOwn", "coachWithText", "coachWi
   "vClientCard", "vPersonal", "vUnits", "vPlanAccess", "vPrivacy", "vGoals", "vNote", "vSettings", "cardName", "cardEmailLine", "cardGoalsVal", "cardUnitsVal", "cardPlanVal", "cardHealthLine", "cardHealthNote", "privacyIntro", "accessFoot",
   "cardPersonal", "cardUnits", "cardPlanAccess", "cardPrivacy", "cardGoals", "meGoals", "meGoalsVal", "goalsIntro", "goalsWeek", "goalsWeekVal", "goalsText",
   "goalX", "goalIntro", "goalMinus", "goalPlus", "goalNum", "goalUnit", "goalSet", "goalOff", "pgWeekN", "pgWeekUnit", "pgAvg", "pgWeek", "notesBadge",
-  "selBtn", "selFoot", "selWords", "selTrash", "vKept", "keptName", "keptSub", "keptText", "keptBy", "keptWhy", "keptDel", "vPost", "barThread", "btName", "btSub", "postCompose", "pcText", "pcSend", "msgBanner", "msgDim", "mbAv", "mbName", "mbWhen", "mbWhere", "mbMsg", "mbFull", "mbVid", "mbGo", "mbClose", "mbSay", "vLogin", "mbT1", "mbT2", "mbText", "mbSend", "bnCrumb", "bnCrumbText"]) recorder(id);   // (v341: the message banner)   // (v339: the conversation, its name at the top)   // (v337 step 2: Select, and a note kept from a deleted workout)
+  "selBtn", "selFoot", "selWords", "selTrash", "vKept", "keptName", "keptSub", "keptText", "keptBy", "keptWhy", "keptDel", "vPost", "postThread", "barThread", "btName", "btSub", "postCompose", "pcText", "pcSend", "msgBanner", "msgDim", "mbAv", "mbName", "mbWhen", "mbWhere", "mbMsg", "mbFull", "mbVid", "mbGo", "mbClose", "mbSay", "vLogin", "mbT1", "mbT2", "mbText", "mbSend", "bnCrumb", "bnCrumbText"]) recorder(id);   // (v341: the message banner)   // (v339: the conversation, its name at the top)   // (v337 step 2: Select, and a note kept from a deleted workout)
 const goalSheet = recorder("goalSheet", { hidden: true });
 byId.get("coachSeg").append(byId.get("coachWith"), byId.get("coachOwn")); byId.get("coachWith").dataset.side = "with"; byId.get("coachOwn").dataset.side = "own";
 goalSheet.append(...["goalX", "goalIntro", "goalMinus", "goalNum", "goalPlus", "goalUnit", "goalSet", "goalOff"].map((x) => byId.get(x)));
@@ -160,8 +160,31 @@ const R = {};
   $("pcText").value = "Draft in the conversation"; fire($("pcText"), "input"); await tap($("back")); await advance(100);
   news("Q3"); await openBanner(); R.prefill2 = $("mbText").value; $("mbText").value = ""; fire($("mbText"), "input"); await tap($("mbClose")); await advance(400);
   await tap(findAll($("noteList"), ".co-row")[0]); R.conv2 = { up: pageUp(), pc: $("pcText").value };
-  /* the owner's iPhone (4 Dec 2026): after Send the keyboard stayed and a scroll slid the view under it (the bar gone, the box in the middle); a phone's keyboard now goes first */
+  /* the owner's iPhone (4 Dec 2026): after Send the keyboard stayed and a scroll slid the view under it (the bar gone, the box in the middle); v347 gave
+     the conversation its own scroll while the keys are up, and v350 (his pick, 5 Dec 2026: "Keep the keyboard up") keeps the box's focus after Send, as Messages.
+     No keys up here (a keyboard of its own): the page scrolls to the answer at once */
   const pt = $("pcText"); pt.focus(); pt.value = "See you Monday"; fire(pt, "input"); const scrolls = []; const st0 = globalThis.scrollTo; globalThis.scrollTo = (...a) => scrolls.push(a); await tap($("pcSend")); const atOnce = scrolls.length; await advance(600); globalThis.scrollTo = st0;
   R.sendPhone = { away: document.activeElement !== pt, box: pt.value, atOnce, later: scrolls.length > atOnce };
+  /* the keys up (336 points, the iOS 27.2 simulator's): the conversation takes its own scroll; a finger's Send at its lift keeps the box's focus, and only
+     the conversation scrolls, to its newest (never the page: iOS would slide the whole view) */
+  const raf0 = globalThis.requestAnimationFrame; globalThis.requestAnimationFrame = (f) => setTimeout(f, 16);   // frames 16 ms apart (the keyboard's ride counts the time)
+  const th = $("postThread"), pc = $("postCompose"); th.scrollHeight = 2000;   /* (postThread recorded, so its touch listeners are) */ th.clientHeight = 300; pc.rect = { top: 470, bottom: 538, left: 0, right: 402, width: 402, height: 68 };
+  VV.height = 874 - 336; for (const f of VV.H.resize || []) f(); await advance(700);
+  const own = th.classList.contains("kb-own"), sc2 = []; globalThis.scrollTo = (...a) => sc2.push(a);
+  pt.value = "And bring water"; fire(pt, "input"); NOW += 400; fire($("pcSend"), "touchstart", { touches: [{ clientX: 380, clientY: 500 }], changedTouches: [{ clientX: 380, clientY: 500 }] });
+  const te = fire($("pcSend"), "touchend", { cancelable: true, touches: [], changedTouches: [{ clientX: 381, clientY: 501 }] }); await advance(600);
+  R.sendKeys = { own, away: document.activeElement !== pt, box: pt.value, pageScrolls: sc2.length, threadEnd: th.scrollTop === th.scrollHeight, noClick: te.defaultPrevented,
+    answers: [...maps.trainings.values()].flatMap((t) => (t.rows || []).flatMap((r) => (r.answers || []).map((a) => a.text))) };
+  /* v350 (his pick: "swiping down on the keyboard hides it just like apples"): a finger dragged down the conversation keeps the keys until it reaches the
+     box's top; there they go, and the lift on the box does not bring them back */
+  const T1 = (y) => ({ touches: [{ clientX: 200, clientY: y }], changedTouches: [{ clientX: 200, clientY: y }], cancelable: true });
+  fire(th, "touchstart", T1(200)); fire(th, "touchmove", T1(300)); fire(th, "touchmove", T1(460)); const midway = document.activeElement === pt;
+  fire(th, "touchmove", T1(480)); const reached = document.activeElement === pt; fire(th, "touchend", { touches: [], changedTouches: [{ clientX: 200, clientY: 480 }], cancelable: true });
+  const ptParent = pt.parent; pt.parent = pc;   /* the box sits in the bar, as on the page */
+  pt.focus(); fire(pt, "touchstart", T1(500)); fire(pt, "touchmove", T1(505)); const slop = document.activeElement === pt; fire(pt, "touchmove", T1(530)); const onBox = document.activeElement === pt;
+  fire(pt, "touchend", { touches: [], changedTouches: [{ clientX: 200, clientY: 530 }], cancelable: true }); const back = document.activeElement === pt;
+  pt.focus(); fire(th, "touchstart", T1(200)); fire(th, "touchmove", T1(100)); fire(th, "touchmove", T1(60)); const upward = document.activeElement === pt; fire(th, "touchend", { touches: [], changedTouches: [], cancelable: true });
+  pt.parent = ptParent; R.dragKeys = { midway, reached, slop, onBox, back, upward };
+  globalThis.scrollTo = st0; VV.height = 874; for (const f of VV.H.resize || []) f(); await advance(700); globalThis.requestAnimationFrame = raf0;
 }
 console.log(JSON.stringify(R));

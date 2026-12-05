@@ -16,3 +16,8 @@ test("Alternatives: a half-typed name is never saved by a pull (the sheet comes 
   assert.deepStrictEqual([r.alt.settled.open, r.alt.alts, r.alt.field], [true, [], "Bulg"]);
   assert.strictEqual(r.noteUnchanged.settled.open, false);
 });
+
+test("v350 (his ask, 5 Dec 2026: \"if I close with x it works great if I close with swipe down keyboard hangs around for extra second or half\"): a pull that closes a sheet puts its keyboard away at the lift; a sheet holding typed words comes back with its keyboard still up", () => {
+  assert.deepStrictEqual([r.noteUnchanged.settled.open, r.noteUnchanged.blurs], [false, 1]);
+  assert.deepStrictEqual([r.text.left.open, r.text.left.blurs, r.alt.settled.open, r.alt.blurs], [true, 0, true, 0]);
+});

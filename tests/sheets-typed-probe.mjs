@@ -73,10 +73,12 @@ async function flick(target, s, { y0 = 200, step = 30, every = 15, n = 5 } = {})
   const during = look(s); end(target); await advance(700); return { during, settled: look(s) };
 }
 const out = {};
+// v350: which box the keyboard is in (document.activeElement), and how often the app put it away (blur)
+const focusIn = (f) => { f.blurs = 0; f.blur = () => { f.blurs++; if (document.activeElement === f) document.activeElement = null; }; document.activeElement = f; return f; };
 // 1. Health & Safety's text sheet (editText): she types her medications, then a flick down on the sheet's words closes it: nothing saved, the words gone
 { let saved = "none"; fns.editText({ title: "Medications", value: "", max: 500, onSave: (v) => { saved = v; } }); await advance(400);
-  $f("textField").value = "Metformin 500 mg twice a day, lisinopril 10 mg";
-  const r = await flick(textWords, text); const left = { open: !text.bg.hidden, words: $f("textField").value };
+  $f("textField").value = "Metformin 500 mg twice a day, lisinopril 10 mg"; $f("textField").parentElement = text.box; const tf = focusIn($f("textField"));
+  const r = await flick(textWords, text); const left = { open: !text.bg.hidden, words: $f("textField").value, blurs: tf.blurs };
   fns.editText({ title: "Medications", value: "", max: 500, onSave: () => {} }); await advance(400);
   out.text = { ...r, left, saved, reopened: $f("textField").value }; text.bg.hidden = true; fns.sheetPulls(); }
 // 2. The coach's instructions (editNote): a long text, scrolled back to its top with one flick (its own scroll), then a second flick a moment
@@ -98,13 +100,13 @@ const out = {};
 { maps.trainings.get("w1").rows[0].alts = [];
   fns.editAlts("w1", "r1", false); await advance(400);
   const addb = find(altRows, ".alt-addb")[0]; addb.fire("click");
-  const field = find(altRows, ".alt-field")[0]; field.value = "Bulg";
+  const field = find(altRows, ".alt-field")[0]; field.value = "Bulg"; focusIn(field);
   const r = await flick(altWords, alt);
-  out.alt = { ...r, alts: maps.trainings.get("w1").rows[0].alts, field: field.value };
+  out.alt = { ...r, alts: maps.trainings.get("w1").rows[0].alts, field: field.value, blurs: field.blurs };
   find(altRows, ".alt-field")[0] && (find(altRows, ".alt-field")[0].value = ""); }
 // 4. nothing changed: the instructions' sheet still closes with a flick (as its dim)
 { if (!note.bg.hidden) { fns.editNote("w1", "r1", false); } await advance(400); noteBox.scrollTop = 0;
-  fns.editNote("w1", "r1", false); await advance(400); const r = await flick(noteWords, note); out.noteUnchanged = r; }
+  fns.editNote("w1", "r1", false); await advance(400); focusIn(noteBox); const r = await flick(noteWords, note); out.noteUnchanged = { ...r, blurs: noteBox.blurs }; }
 function $f(id) { return byId.get(id); }
 console.log(JSON.stringify(out));
 process.exit(0);
