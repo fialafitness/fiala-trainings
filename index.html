@@ -876,11 +876,6 @@
   .vthumb.sending img { filter: brightness(0.62); }
   .vgone { display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 14px; background: var(--inset); color: var(--text-secondary); font-size: 0.8125rem; padding: 0 12px; height: 72px; }
   .vgone svg { width: 14px; height: 14px; flex: none; }
-  .vthumb.wide { width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 22px; }   /* v337 check round 1 (S3): the post's page shows the video full width, as built (the rules had gone with the Videos filter's big cards) */
-  .vthumb.wide img { object-position: 50% 30%; }
-  .vthumb.wide .vplay { width: 56px; height: 56px; filter: drop-shadow(0 0 6px rgba(0,0,0,0.45)); }
-  .vthumb.wide .vlen { right: 14px; bottom: 11px; font-size: 0.875rem; }
-  .vgone.wide { height: auto; aspect-ratio: 16 / 10; border-radius: 22px; background: var(--card); }
   .v-player { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   .v-player:fullscreen, .v-player:-webkit-full-screen { opacity: 1; width: 100%; height: 100%; pointer-events: auto; background: #000000; }
   .ps-ring { width: 18px; height: 18px; flex: none; }
@@ -888,9 +883,8 @@
   .ps-ring .fg { stroke: var(--brand); transition: stroke-dashoffset 300ms linear; }
   .add-note .vbadge { position: relative; display: inline-grid; width: 18px; height: 18px; color: inherit; }
   .add-note .vbadge svg { width: 18px; height: 18px; }
-  .add-note .ok, .add-note .lost, .add-note .go { position: absolute; left: -4px; bottom: -4px; width: 12px; height: 12px; border-radius: 50%; background: var(--done); box-shadow: 0 0 0 1.5px var(--card); }
-  .add-note .ok svg path { stroke: var(--done-ink); }   /* v337 check round 1 (S4): the sent check in the done ink (white on light, dark on dark mode's pale green) */
-  .add-note .ico.vbadge i.ok svg, .add-note .ico.vbadge i.go svg { display: block; width: 12px; height: 12px; }
+  .add-note .lost, .add-note .go { position: absolute; left: -4px; bottom: -4px; width: 12px; height: 12px; border-radius: 50%; background: var(--done); box-shadow: 0 0 0 1.5px var(--card); }
+  .add-note .ico.vbadge i.go svg { display: block; width: 12px; height: 12px; }
   .add-note .go { background: var(--card); }
   .add-note .lost { background: var(--danger); }
   .vthumb .vx { appearance: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
@@ -2943,7 +2937,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=355").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=356").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

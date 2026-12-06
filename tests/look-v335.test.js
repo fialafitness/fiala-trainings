@@ -10,10 +10,10 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const P = JSON.parse(execFileSync(process.execPath, [path.join(here, "look-v335-probe.mjs")], { encoding: "utf8", timeout: 180000 }).trim().split("\n").pop());
 const ok = (k) => { assert.ok(!P.error, P.error); assert.ok(P[k] && !P[k].error, k + ": " + (P[k] && P[k].error)); return P[k]; };
 
-test("v335: the plan card on her page (\"Tap to change the date\") opens Plan & Access at once, her plan in it, Back named for her", () => {
+test("v335: the plan card on her page (\"Tap to change the date\") opens Plan & Access at once, her plan in it, Back named for her (v356: Back goes to her page, where the tap was: look-v356.test.js)", () => {
   const r = ok("plan");
   assert.ok(r.before.card && r.before.shown.includes("vClient"), "the plan card on her page");
-  assert.deepStrictEqual(r.page, { open: "plan", from: "card" }, "one tap: Plan & Access, over her card");
+  assert.strictEqual(r.page.open, "plan", "one tap: Plan & Access");
   assert.deepStrictEqual(r.shown, ["vPlanAccess"]); assert.strictEqual(r.title, "Plan & Access");
   assert.strictEqual(r.plan, "4-week plan", "her plan in its Plan row");
   assert.strictEqual(r.back, "Jane Smith", "Back says where it goes");

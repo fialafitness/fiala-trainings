@@ -647,7 +647,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const CARD_PAGES = new Set(["personal", "units", "plan", "privacy"]);   // v335: only the coach's, only from the client's card
   const cardOpen = () => settingsOpen === "card" || CARD_PAGES.has(settingsOpen);   // the card or one of its pages is up: what the card's own rules repaint
   function showSub(page, from = fromSettings) {                      // Health details or Health & safety: the client's from the client's Settings, the coach's from the card or from the note on the client's workout; false when there is nobody to show (the record gone) or it is not this role's way in
-    if (!SUB_PAGE[page] || !healthId() || (from === "card" && S.clientMode) || (from === "settings" && !S.clientMode) || (CARD_PAGES.has(page) && from !== "card") || (page === "note" && (S.clientMode || (from && from !== "cnotes"))) || (page === "post" && ((from && from !== "cnotes" && from !== "cvideos") || !postNow())) || (page === "kept" && (S.clientMode || from !== "cnotes" || !keptNow())) || ((page === "cnotes" || page === "cvideos") && from)) return false;
+    if (!SUB_PAGE[page] || !healthId() || (from === "card" && S.clientMode) || (from === "settings" && !S.clientMode) || (CARD_PAGES.has(page) && from !== "card" && from !== "client") || (from === "client" && (S.clientMode || page !== "plan")) || (page === "note" && (S.clientMode || (from && from !== "cnotes"))) || (page === "post" && ((from && from !== "cnotes" && from !== "cvideos") || !postNow())) || (page === "kept" && (S.clientMode || from !== "cnotes" || !keptNow())) || ((page === "cnotes" || page === "cvideos") && from)) return false;
     closeWheel(false); safetySig = ""; picking = null;               // v337 step 2: a page opened anew starts with Select off
     fromSettings = from; settingsOpen = page; hideAllViews(); paintBarMsg(); $(SUB_PAGE[page]).hidden = false; $("back").hidden = false; $("backLabel").textContent = parentLabel(); $("brand").hidden = true; $("status").textContent = "";
     paintSub(page); if (page === "note") $("noteSave").hidden = false;
@@ -922,7 +922,8 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   function paintHistory() {
     const c = clients.get(S.view.id); if (!c) return;
     const hday = (t) => { const d = effDate(t), n = today(); return d > n ? n : d; };   // (15 Nov 2026, the audit's #22) a workout skipped ahead of its day files under today, the day it was decided: never above the week's real ones
-    const rest = clientTrainings(c.id).filter((t) => t.completedAt || t.skippedAt).sort((a, b) => hday(b).localeCompare(hday(a)));
+    const ahead = (t) => (!t.completedAt && effDate(t) > today() ? 1 : 0);   /* v356 (6 Dec 2026, the test audit: #22 never held): and under today's own workouts. clientTrainings lists the latest day first and the sort keeps that order in a tie, so the workout skipped ahead stayed above today's; a finish dated after today (a client east of here) is no skip and keeps its place */
+    const rest = clientTrainings(c.id).filter((t) => t.completedAt || t.skippedAt).sort((a, b) => hday(b).localeCompare(hday(a)) || ahead(a) - ahead(b));
     const hist = $("histList"); hist.replaceChildren(); $("histEmpty").hidden = rest.length > 0;
     const t0 = today(), mondayIso = weekStart();
     const word = (n) => n + (n === 1 ? " workout" : " workouts");
@@ -957,7 +958,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   function showData() {                                             // the backup and the restore
     settingsOpen = "data"; fromSettings = false; hideAllViews(); $("vData").hidden = false; $("back").hidden = false; $("backLabel").textContent = "Back"; $("brand").hidden = true; $("status").textContent = "";
   }
-  const parentLabel = () => (fromSettings === "cnotes" ? "Notes" : fromSettings === "cvideos" ? "Videos" : fromSettings === "catalog" ? "Catalog" : fromSettings === "bests" ? "Bests" : fromSettings === "card" ? ((clients.get(S.view.id) || {}).name || "Client") : fromSettings ? "Settings" : "Back");
+  const parentLabel = () => (fromSettings === "cnotes" ? "Notes" : fromSettings === "cvideos" ? "Videos" : fromSettings === "catalog" ? "Catalog" : fromSettings === "bests" ? "Bests" : fromSettings === "card" || fromSettings === "client" ? ((clients.get(S.view.id) || {}).name || "Client") : fromSettings ? "Settings" : "Back");
   const showParent = () => (fromSettings === "cnotes" ? () => showSub("cnotes", false) : fromSettings === "cvideos" ? () => showSub("cvideos", false) : fromSettings === "catalog" ? showCatalog : fromSettings === "bests" ? showBests : fromSettings === "card" ? showClientCard : showSettings)();   // v299: the client's card is the parent of the client's Health details and Health & safety
   function showNumber() {
     settingsOpen = "number"; hideAllViews(); $("vNumber").hidden = false; $("back").hidden = false; $("backLabel").textContent = parentLabel(); $("brand").hidden = true; $("status").textContent = "";
@@ -1066,7 +1067,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (e.target.closest("#planCancel")) { planEdit = null; renderClient(); return; }
     if (e.target.closest("#planSave")) { if (planEdit && planEdit.planKey === planKeyOf(c.plan)) c.plan.adjust = planEdit.adjust; planEdit = null; planTouched.add(c.id); scheduleSave("clients", c.id); renderClient(); return; }
     if (e.target.closest(".plan-adjust, .plan-actions")) return;
-    backScroll = window.scrollY; showClientCard(); if (showSub("plan", "card")) subY = 0; window.scrollTo(0, 0);   // the plan lives on the client's card, on its Plan & Access page since v335 (the check round)
+    backScroll = window.scrollY; if (showSub("plan", "client")) { subY = 0; askEat(e); } window.scrollTo(0, 0);   /* v356 (the test audit; his rule since v339, every Back exactly one step): Back goes to her page, where the tap was; it went to her card, a page never opened on the way. And (the v356 check round; older, from v335) a double tap's second tap is eaten, as for the card's own rows (openSub): it landed on what the page put under the finger, Access's Paused or +4 weeks, and paused her or added 4 weeks asking nothing */   // the plan lives on the client's card, on its Plan & Access page since v335 (the check round)
   });
   $("planSel").addEventListener("change", (e) => {
     const c = clients.get(S.view.id); if (!c || isTemplateClient(c.id)) return;
@@ -1687,7 +1688,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (settingsOpen === "exercise") { if (exDirty() && !(await askFirst({ title: "Discard the changes?", text: "The exercise stays as it was.", yes: "Discard" }))) return; showExercises(true); return; }
     if (settingsOpen === "note") leaveNote();                          // v335: a note's page left: a new note's words become a note, an emptied one goes
     if (settingsOpen) {
-      if (fromSettings) { const sub = settingsOpen, y = subY; subY = null; showParent(); if (settingsOpen !== sub) { window.scrollTo(0, y || 0); return; } }   // the parent could not open (the client's card, with the client's record gone): off the settings pages, as below
+      if (fromSettings && fromSettings !== "client") { const sub = settingsOpen, y = subY; subY = null; showParent(); if (settingsOpen !== sub) { window.scrollTo(0, y || 0); return; } }   // the parent could not open (the client's card, with the client's record gone): off the settings pages, as below
       settingsOpen = false; fromSettings = false; $("exPlayer").replaceChildren(); hideAllViews(); render();
       if (backScroll != null) window.scrollTo(0, backScroll); else { const foot = $("localFoot"); if (!S.clientMode && !foot.hidden && typeof foot.getClientRects === "function" && foot.getClientRects().length) foot.scrollIntoView({ block: "end" }); else window.scrollTo(0, 0); }   // back where the page was; after a refresh, at the pills it was opened from (v311: only where they show; Back to a client's page after a refresh starts at its top)
       backScroll = null; return;
@@ -1820,7 +1821,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   function backKey() {                                              // the screen runBack() would go to, without going (keep in step with runBack)
     const k = (v, s) => viewKey(v) + "|" + (s || "") + "|";
     if (settingsOpen === "exercise") return k(S.view, "exercises");
-    if (settingsOpen) return fromSettings ? k(S.view, fromSettings === "catalog" ? "catalog" : fromSettings === "bests" ? "bests" : fromSettings === "card" ? "card" : fromSettings === "cnotes" || fromSettings === "cvideos" ? fromSettings : "settings") : k(S.view, "");
+    if (settingsOpen) return fromSettings && fromSettings !== "client" ? k(S.view, fromSettings === "catalog" ? "catalog" : fromSettings === "bests" ? "bests" : fromSettings === "card" ? "card" : fromSettings === "cnotes" || fromSettings === "cvideos" ? fromSettings : "settings") : k(S.view, "");
     const tb = tplBackOn(); if (tb) return k(tplBackTo(tb), "");
     if (S.view.name === "training") { const t = trainings.get(S.view.id); if (fromHistory(t)) return k({ name: "client", id: t.clientId }, "history"); if (fromPost(t)) { const pb = postBack(t); return k(postUnder(t), pb.can ? "post" : pb.from || ""); } if (fromCoach(t)) return k({ name: "client", id: t.clientId }, S.view.from); return k(t ? (isTemplateClient(t.clientId) ? templateHome(t) : { name: "client", id: t.clientId }) : { name: "clients" }, ""); }
     if (S.view.name === "client" && isTemplateClient(S.view.id) && S.view.folder) { const f = tplNode(S.view.folder); return k(tplUp(f && f.parent), ""); }
@@ -7014,11 +7015,11 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const cardAt = (rows, r) => { const on = rows.filter((x) => x && x !== r && !x.done); return on.length ? Math.min(...on.map((x) => Math.min(doneCount(x), setsOf(x)))) : null; };   // v336 (check round 1): the set the card is on, by its other exercises still going
   function resumeOne(t, r, b, ids) {                                  // v336 (the owner's pick, 3 Dec 2026, after the picture Finish-early-leftovers): one exercise stopped early while its card runs joins again at the set the card is on; what was logged stays, its reason goes, nothing asks (nothing is lost)
     const mates = (T) => ids.map((id) => ((T && T.rows) || []).find((x) => x && x.id === id)).filter(Boolean), at = cardAt(mates(t), r);
-    b.hidden = true; if (at == null || setsOf(r) <= at) return;                       // the card is past its last set: nothing left for it to join, so no Resume
+    b.hidden = true; if (t.completedAt || at == null || setsOf(r) <= at) return;   /* v356 (the test audit): a finished workout offers no Resume in his own Coach view either, as in her app and his Client view (v336: "nor on a finished workout's card"; only the client look's lock hid it) */   // the card is past its last set: nothing left for it to join, so no Resume
     b.hidden = false; b.setAttribute("aria-label", "Resume " + (String(r.name || "").trim() || "this exercise"));
     b.addEventListener("click", (e) => {
       const T = trainings.get(t.id), R = T && (T.rows || []).find((x) => x && x.id === r.id), now = R ? cardAt(mates(T), R) : null;   // read again: a sync may have replaced the workout since the card was drawn
-      if (R && earlyOut(R) && now != null && setsOf(R) > now) { for (let i = doneCount(R); i < now; i++) if (Array.isArray(R.weights) && R.weights[i] != null && !String((R.repsDone || [])[i] ?? "").trim()) R.weights[i] = "";   // (check round 2: a weight typed on a set it never did, with no reps, is no lift)
+      if (R && !T.completedAt && earlyOut(R) && now != null && setsOf(R) > now) { for (let i = doneCount(R); i < now; i++) if (Array.isArray(R.weights) && R.weights[i] != null && !String((R.repsDone || [])[i] ?? "").trim()) R.weights[i] = "";   // (check round 2: a weight typed on a set it never did, with no reps, is no lift)
         setSel.delete(T.id + "/" + String(groupKey(R.label, (T.rows || []).indexOf(R)))); R.setsDone = Math.max(doneCount(R), now); R.done = false; markEarly(T, R, ""); const track = S.clientMode ? pendingWeightRows : trainerTouched; if (!track.has(T.id)) track.set(T.id, new Set()); track.get(T.id).add(R.id); scheduleSave("trainings", T.id); }   // (check round 1: the sets it missed while stopped count as passed, as an exercise added mid-way joins; else the card went back to its set)
       S.renderedTraining = null; render();
       if ((keysLast || byKeys(e)) && R) setTimeout(() => { const row = $("rows").querySelector('.row[data-id="' + R.id + '"]'), f = row && (row.querySelector(".setlog:not([hidden]) input") || row.querySelector("input")); if (f && f.focus) f.focus({ preventScroll: true }); }, 0);   // the keyboard's or VoiceOver's place: on the exercise back in play

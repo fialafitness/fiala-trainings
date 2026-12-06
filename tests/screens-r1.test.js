@@ -21,8 +21,8 @@ test("S2: Select keeps the app's steps in the browser's history (Back ends Selec
 });
 
 test("S3: a post's page shows her video (v339: as a picture in its conversation), and the after-7-days box the same size", () => {
-  assert.ok(html.includes("\n  .vthumb.wide { width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 22px; }"));
-  assert.ok(html.includes("\n  .vgone.wide { height: auto; aspect-ratio: 16 / 10; border-radius: 22px; background: var(--card); }"));
+  assert.ok(html.includes("\n  .vthumb.conv { width: 62%; max-width: 280px; height: auto; aspect-ratio: 3 / 4; border-radius: 19px; }") && html.includes("\n  .vgone.conv { width: auto; max-width: 76%;"), "the conversation's video picture, and its after-7-days line");
+  assert.ok(!/\.vthumb\.wide|\.vgone\.wide/.test(html), "(v356, the test audit: nothing has drawn S3's full-width rules since v338, and they went)");
   assert.ok(src.includes('const v = vThumb(vf, vp, "conv " + side)') && src.includes('g.className = "vgone conv " + side'), "(v339: the post's page became its exercise's conversation, the video a picture in it, as Messages)");
 });
 
@@ -33,9 +33,9 @@ test("S1: Select's count never runs under the trash: a spacer that gives way fir
   assert.ok(!html.includes("#selFoot .sel-trash { position: absolute"), "the trash is in the row, no longer laid over it");
 });
 
-test("S4: the green check's ink is the done ink (dark on dark mode's pale green), on the card link and in Unread", () => {
+test("S4: the green check's ink is the done ink (dark on dark mode's pale green), in Unread (the card link's check went in v346)", () => {
   assert.ok(html.includes("\n  .ur-ic.done i { background: var(--done); color: var(--done-ink); }"));
-  assert.ok(html.includes("\n  .add-note .ok svg path { stroke: var(--done-ink); }"));
+  assert.ok(!html.includes(".add-note .ok") && !html.includes("i.ok svg"), "(v356, the test audit: nothing has drawn the card link's sent check since v346, and its rules went)");
   assert.ok(/--done-ink:/.test(html), "(the variable exists)");
 });
 
