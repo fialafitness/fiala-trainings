@@ -18,7 +18,7 @@ test("each day of the client's month shows its workouts as chips with their name
   assert.deepStrictEqual(r.month["-1"].chips, ["miss:LATE"]);
   assert.deepStrictEqual(r.month["-2"].chips, ["done:DONE"]);
   assert.deepStrictEqual(r.month["-3"].chips, ["done:EARLY"], "finished ahead of its day: on the day it was finished");
-  assert.deepStrictEqual([r.month["6"].chips, r.month["4"].chips, r.month["1"].chips], [[], [], []], "its own day empty once finished; a skipped one nowhere; an empty day nothing");
+  assert.deepStrictEqual([r.month["6"].chips, r.month["4"].chips, r.month["1"].chips], [[], ["skip:SKIP"], []], "its own day empty once finished; a skipped one keeps its chip, grey (v355, his ask: \"Because I want them too\"); an empty day nothing");
   assert.deepStrictEqual(r.month["2"].chips, [...plan("F1", "F2"), "+2"]);
   assert.deepStrictEqual(r.month["3"].chips, plan("T1", "T2", "T3"));
 });
@@ -55,7 +55,7 @@ test("the colours, by Apple Calendar's own recipe (measured: the colour at 25% o
     assert.ok(html.includes(`--chip-${k}: color-mix(in srgb, var(${base}) 25%, var(--surface)); --chip-${k}-ink: color-mix(in srgb, var(${base}), #000 50%);`), k + " light");
     assert.strictEqual((html.match(new RegExp(`--chip-${k}-ink: var\\(${base}\\)`, "g")) || []).length, 2, k + " dark, both blocks");
   }
-  assert.ok(html.includes(".day-ev.plan { background: var(--chip-plan); color: var(--chip-plan-ink); }") && html.includes(".day-ev.done { background: var(--chip-done); color: var(--chip-done-ink); }") && html.includes(".day-ev.miss { background: var(--chip-miss); color: var(--chip-miss-ink); }"));
+  assert.ok(html.includes(".day-ev.plan { background: var(--chip-todo); color: var(--chip-todo-ink); }") && html.includes(".day-ev.skip { background: var(--chip-plan); color: var(--chip-plan-ink); }") &&   /* v355 (his pick C): still to do purple, skipped grey */ html.includes(".day-ev.done { background: var(--chip-done); color: var(--chip-done-ink); }") && html.includes(".day-ev.miss { background: var(--chip-miss); color: var(--chip-miss-ink); }"));
 });
 
 test("the month's 1-point line over each week, across its days only, as Calendar's (measured: #e8e8e8 on white, #2a2a2b on black); the day picker's months alike, with the month's chips, its white today and no purple day of its own (his ask, 12 Nov: every calendar as the new one)", () => {

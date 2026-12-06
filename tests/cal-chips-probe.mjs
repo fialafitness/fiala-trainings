@@ -35,7 +35,7 @@ for (const t of [
   W("late", -1, "08:00"),                                                                // its day gone, still to do: missed
   W("f1", 2, "08:00"), W("f2", 2, "09:00"), W("f3", 2, "10:00"), W("f4", 2, "11:00"),   // four on one day: two, then "+2"
   W("t1", 3, "08:00"), W("t2", 3, "09:00"), W("t3", 3, "10:00"),                        // three: all three
-  W("skip", 4, "08:00", { skippedAt: at(4).toISOString() }),                            // skipped: not on the calendar
+  W("skip", 4, "08:00", { skippedAt: at(4).toISOString() }),                            // skipped: a grey chip (v355; before, not on the calendar)
   W("early", 6, "08:00", { completedAt: at(-3).toISOString() }),                       // finished ahead of its day: on the day it was finished
 ]) maps.trainings.set(t.id, t);
 app.set({ view: { name: "client", id: "c1" } }); fns.render();

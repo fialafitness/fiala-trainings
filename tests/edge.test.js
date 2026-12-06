@@ -48,3 +48,11 @@ test("v352 (\"The blur is back\"): read again every 2 seconds while the app is o
   const over = /EDGE_OVER = "([^"]*)"/.exec(src), overs = over ? over[1].split(/,\s*/) : [];   // round 37 F2: in the list itself (three of these names are found elsewhere in main.js too)
   for (const sel of [".sheet-bg:not([hidden])", "#msgBanner:not([hidden])", "#msgDim:not([hidden])", "#ctxDim:not([hidden])", "#kbbar:not([hidden])", "#oneWin:not([hidden])", ".pa-ask", ".hq-ask", ".pic-view", ".crop-view", ".swipe-under"]) assert.ok(overs.includes(sel), "over the strip: " + sel);
 });
+
+test("v355 (his report on v354, the blur stayed \"Till I close and refresh app\"): something left in the page with nothing on screen, or a short viewport with no box selected, never stops the reads; a cover really shown over the top, or a box with the caret, still does", () => {
+  for (const k of ["shortNoBox", "staleNone", "staleHidden", "staleClear", "staleNoSize", "staleLow"]) assert.ok(read(P[k], 2), k + ": read");
+  assert.ok(read(P.shortNoBoxTouch, 4), "and after a touch");
+  assert.ok(read(P.coverShown, 0) && read(P.coverShownTouch, 0), "a picture shown over the top: none");
+  assert.ok(read(P.boxNoShort, 0), "a box with the caret, its keys still coming: none");
+  assert.ok(src.includes("const keysUp = () => { try { return typingIn(document.activeElement); } catch (_) { return false; } };"), "the keys: a box that types has the caret");
+});

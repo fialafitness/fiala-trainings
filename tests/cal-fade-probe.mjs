@@ -26,7 +26,7 @@ document.createElement = (t) => {
   e.getBoundingClientRect = () => { const w = e.className === "day-ev-t" && e._root && shown(e._root) ? ROOM : 0; return { left: 0, top: 0, right: w, bottom: 0, width: w, height: 0 }; };
   return e;
 };
-document.createRange = () => { let n = null; return { selectNodeContents(x) { n = x; }, getBoundingClientRect: () => ({ width: TEXT[n.textContent] }) }; };
+document.createRange = () => { let n = null; return { selectNodeContents(x) { n = x; }, getBoundingClientRect: () => ({ left: 0, right: TEXT[n.textContent], width: TEXT[n.textContent] }) }; };   /* (round 48: where the words end too; no chip marks in this page) */
 document.querySelectorAll = (s) => (s === ".day-ev-t" ? [...words(byId.get("week"), "week"), ...words(byId.get("calTrack"), "calTrack")] : []);
 const win = {}; globalThis.addEventListener = (type, fn) => { (win[type] ||= []).push(fn); }; globalThis.removeEventListener = () => {};
 const app = (await import("../app/main.js")).internals();

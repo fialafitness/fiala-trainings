@@ -72,7 +72,8 @@
     --done-tint: rgba(60,122,78,0.08);  /* soft fern wash inside a finished card */
     --done-ink: #ffffff;
     --chip-grey: #8e8e93;               /* Apple grey (systemGray): a workout still to do, in the week and the month (his ask, 11 Nov); its chip is Apple Calendar's recipe, measured: the colour at 25% over the page, its words the colour at half its light (light) or itself (dark) */
-    --chip-plan: color-mix(in srgb, var(--chip-grey) 25%, var(--surface)); --chip-plan-ink: color-mix(in srgb, var(--chip-grey), #000 50%);
+    --chip-plan: color-mix(in srgb, var(--chip-grey) 25%, var(--surface)); --chip-plan-ink: color-mix(in srgb, var(--chip-grey), #000 50%);   /* v355: the calendar's skipped chips (and a Late cancel) take this grey, as Progress's dots and the preview mark a skip */
+    --chip-todo: color-mix(in srgb, var(--brand) 25%, var(--surface)); --chip-todo-ink: color-mix(in srgb, var(--brand), #000 45%);   /* v355 (his pick C, 5 Dec 2026, after the picture Skipped-colour-options.jpg): a workout still to do, in the app's purple, by the same recipe */
     --chip-done: color-mix(in srgb, var(--done) 25%, var(--surface)); --chip-done-ink: color-mix(in srgb, var(--done), #000 50%);   /* finished: the fern, by the same recipe */
     --chip-miss: color-mix(in srgb, var(--danger) 25%, var(--surface)); --chip-miss-ink: color-mix(in srgb, var(--danger), #000 50%);   /* missed (its day gone, still to do): the crimson, by the same recipe (his pick, 11 Nov) */
     --cal-line: rgba(0,0,0,0.09);       /* the month's line over each week: Apple Calendar's, measured (#e8e8e8 on white) */
@@ -148,7 +149,7 @@
       --done: #bfe8c2;                  /* fern glow: pale sage on dark */
       --done-tint: rgba(191,232,194,0.07);
       --done-ink: #1d1d1f;
-      --chip-plan-ink: var(--chip-grey); --chip-done-ink: var(--done); --chip-miss-ink: var(--danger);   /* dark: the words in the colour itself, as Calendar's */
+      --chip-plan-ink: var(--chip-grey); --chip-done-ink: var(--done); --chip-miss-ink: var(--danger); --chip-todo-ink: var(--brand-text);   /* dark: the words in the colour itself, as Calendar's */
       --cal-line: rgba(255,255,255,0.165);   /* #2a2a2b on black, measured on his screenshot */
       --drop-on: rgba(255,255,255,0.098);   /* #191919 on black, measured on Apple Calendar */
       --danger: #e06470;                /* Crimson */
@@ -222,7 +223,7 @@
     --done: #bfe8c2;
     --done-tint: rgba(191,232,194,0.07);
     --done-ink: #1d1d1f;
-    --chip-plan-ink: var(--chip-grey); --chip-done-ink: var(--done); --chip-miss-ink: var(--danger);
+    --chip-plan-ink: var(--chip-grey); --chip-done-ink: var(--done); --chip-miss-ink: var(--danger); --chip-todo-ink: var(--brand-text);
     --cal-line: rgba(255,255,255,0.165);
     --drop-on: rgba(255,255,255,0.098);
     --danger: #e06470;
@@ -1671,7 +1672,8 @@
   #whenPop.menu .wopt { display: flex; align-items: center; gap: 16px; min-height: 42px; padding: 0 16px 0 17px; border-radius: 16px; font-size: 1.0625rem; }   /* after the base rule, so these win */
   #whenPop.menu .wopt .mi { width: 1.25em; height: 1.25em; flex: none; }   /* Apple's menu glyphs are as tall as the text is big (measured on his iPhone, 9 Nov: the trash 1.01 em, info 0.92 em; ours were 0.53-0.73 em at his Text Size): a box of 1.25 em, the glyph 80% of it */
   #whenPop .wopt:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }   /* a keyboard's place in the menu, as on every other button (a tap shows none) */
-  #whenPop .wopt.danger { color: var(--danger); }                              /* Remove photo: red, as Apple marks a destructive row */
+  #whenPop .wopt.danger { color: var(--danger); }
+  #whenPop .wopt.brand { color: var(--brand-text); }                           /* v355: Late cancel in the brand purple (his pick), as Delete workout is red */                              /* Remove photo: red, as Apple marks a destructive row */
   #whenPop.menu.checks .wopt { position: relative; padding-left: 32px; }       /* a choice of one: every row keeps room for the tick, the words 45 from the menu's edge (Calendar's Repeat and Files, measured: both 45.3) */
   #whenPop.menu .wopt .ck { position: absolute; left: 10.7px; top: 50%; width: 0.647em; height: 0.618em; margin-top: -0.309em; overflow: visible; }   /* the tick 23 from the menu's edge, 10 points across at 17 */
   #whenPop.menu.long { max-height: 528px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; box-shadow: 0 10px 30px var(--glass-menu-shadow), 0 0 0 0.5px var(--glass-menu-edge), inset 0 0.5px 0 var(--glass-menu-rim), inset 0 -0.5px 0 var(--glass-menu-rim-b); }   /* a list longer than a menu shows (the sets, 1 to 20): twelve rows in view (12 × 42 and its 12 above and below), and it scrolls inside while the page stays still; Apple's own list of 20 shows 12 (measured on iOS 27.2). A Mac set to show scroll bars gets none in it, as a Mac's menu has none */
@@ -1766,7 +1768,11 @@
   .day-ev { display: block; height: 16px; border-radius: 4px; padding: 0 2px; overflow: hidden; white-space: nowrap; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0; text-align: left; }   /* 16 tall, 4 round, the words 11 semibold sitting on a line 12 down (Inter's caps centred as Calendar's); in points, not the Text Size: the grid is fixed, as Calendar's */
   .day-ev-t { display: block; overflow: hidden; }
   .day-ev-t.over { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 12px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 12px), transparent); }   /* words that do not fit (main.js fitChips) fade over the chip's last 12 points (no "…"), as Calendar's; words that fit are left whole */
-  .day-ev.plan { background: var(--chip-plan); color: var(--chip-plan-ink); }
+  .day-ev.plan { background: var(--chip-todo); color: var(--chip-todo-ink); }   /* v355: still to do in purple (his pick C) */
+  .day-ev.skip { background: var(--chip-plan); color: var(--chip-plan-ink); }   /* v355: skipped, a Late cancel too, in the grey (his asks: "Because I want them too", "Same as skipped") */
+  .day-ev.done .day-ev-t::before { content: "\2713\00a0"; }            /* v355 (his pick 2, 5 Dec 2026, after the picture Three-ways.jpg: "I do like checkmark for finished"; then a mark for each, so no state is told by colour alone, as Apple's HIG asks): finished \u2713 */
+  .day-ev.miss .day-ev-t::before { content: "\2715\00a0"; }            /* missed \u2715 */
+  .day-ev.skip .day-ev-t::before { content: ""; display: inline-block; width: 7px; height: 8px; margin-right: 3px; vertical-align: -0.5px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16'%3E%3Cpath d='M0 1.5 L9 8 L0 14.5 Z M11 1 h3 v14 h-3 Z'/%3E%3C/svg%3E") no-repeat center / contain; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16'%3E%3Cpath d='M0 1.5 L9 8 L0 14.5 Z M11 1 h3 v14 h-3 Z'/%3E%3C/svg%3E") no-repeat center / contain; }   /* skipped (a Late cancel too): the app's Skip symbol, a triangle and a bar, in the chip's own ink */
   .day-ev.done { background: var(--chip-done); color: var(--chip-done-ink); }
   .day-ev.miss { background: var(--chip-miss); color: var(--chip-miss-ink); }
   .day-ev.moving { box-shadow: inset 0 0 0 1.5px var(--brand-text); }   /* in the day picker, the workout being moved: its chip outlined in purple (his pick, 12 Nov) */
@@ -1784,7 +1790,7 @@
   @keyframes wkInL { from { transform: translateX(-30%); opacity: 0; } to { transform: none; opacity: 1; } }
   #calDrag { position: fixed; left: 0; top: 0; z-index: 56; height: 20px; box-sizing: border-box; border-radius: 5px; padding: 0 6px; overflow: hidden; white-space: nowrap; font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: 0; color: #fff; pointer-events: none; transform-origin: 0 0; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22); will-change: transform; }   /* a workout lifted out of its chip to drag it (his ask, 11 Nov), as Apple Calendar lifts an event (measured, iOS 27): 20 tall, its width 1.6 of the day's (main.js), its words a size up (15 for 11), its colour solid with white words */
   #calDrag span { display: block; overflow: hidden; }
-  #calDrag.plan { background: var(--chip-grey); }
+  #calDrag.plan { background: var(--brand); }                        /* v355: the lifted chip in its own colour, purple */
   #calDrag.miss { background: var(--danger); }
   body.cal-drag .week button:hover, body.cal-drag .cal button:hover { background: transparent; }   /* while one is dragged, only the day under it is filled */
   body.cal-drag .week button.past, body.cal-drag .cal button.past { opacity: 0.35; }   /* the days gone by go grey: nothing lands there (his ask) */
@@ -2856,7 +2862,8 @@
 <div class="sheet-bg" id="skipSheet" hidden>
   <div class="sheet ask" role="dialog" aria-modal="true" aria-labelledby="skTitle">
     <h3 id="skTitle">Skip this workout?</h3>
-    <p class="lead">It stays in the list as skipped, with the reason. Undo is on the workout<span id="skFor" hidden> for 24 hours</span>.</p>
+    <p class="lead" id="skLead">It stays in the list as skipped, with the reason. Undo is on the workout<span id="skFor" hidden> for 24 hours</span>.</p>
+    <p class="lead" id="skLate" hidden></p>
     <hr>
     <p class="cap">Reason (optional)</p>
     <div class="reasons" id="skReasons" role="group" aria-label="Reason">
@@ -2936,7 +2943,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=354").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=355").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

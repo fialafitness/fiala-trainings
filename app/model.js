@@ -239,9 +239,15 @@ export const correctFrom = (arr, i, value, was, follow) => { const out = [...(ar
 // Packages. A client's plan: { id, name, kind: "sessions" | "monthly", size, startedOn, adjust, until, carried }. carried (v312): the sessions of finished packages a switch moved out of adjust.
 // A sessions package counts finished workouts marked "in person" since it started, plus the trainer's correction;
 // package 2 starts by itself once package 1 is full. A monthly plan is just a day it is active until.
+// v355 Late cancel (his ask, 5 Dec 2026: "if a client is in a package I want an option to skip that workout and it still count as if they did that ... just in
+// case client skips last minute and I still have to charge them"; his picks after the pictures in .claude/mockups/late-cancel/): the coach's own skip that counts
+// as a session of the package (lateCancel: the time of the very skip it marks, beside skippedAt; round 45). Everything else skipped or missed is free: "To make sure missed workouts are always free too
+// unless I specifically click on" it; "If client skips, it's always free".
+export const lateCancelled = (t) => !!t && !!t.skippedAt && t.lateCancel === t.skippedAt && !t.completedAt;   /* (round 45: the mark holds the time of the skip it counts, so a later skip is free: no client rule removes the mark, and her finish over it, her Undo of that finish or a v354 Undo left it on the server, where her own next skip then counted) */
+export const countsAsSession = (t) => !!t && ((!!t.inPerson && !!t.completedAt && !t.skippedAt && t.missed !== true) || lateCancelled(t));   // a finished In person workout, or the coach's Late cancel; never a skip or a missed workout alone
 export const planProgress = (plan, list) => {
   if (!plan || plan.kind !== "sessions" || !(plan.size > 0)) return null;
-  const raw = list.filter((t) => t.inPerson && t.completedAt && !t.skippedAt && t.missed !== true && effDate(t) >= (plan.startedOn || "")).length + (parseInt(plan.adjust, 10) || 0), used = Math.max(0, raw);   // the same workouts the session pill counts
+  const raw = list.filter((t) => countsAsSession(t) && effDate(t) >= (plan.startedOn || "")).length + (parseInt(plan.adjust, 10) || 0), used = Math.max(0, raw);   // the same workouts the session pill counts
   const size = plan.size, packNo = used === 0 ? 1 : Math.floor((used - 1) / size) + 1, inPack = used === 0 ? 0 : ((used - 1) % size) + 1;
   return { used, raw, size, packNo, inPack, left: size - inPack, complete: used > 0 && used % size === 0 };   // raw: the count before the clamp at 0 (Sessions, v312)
 };
@@ -270,11 +276,13 @@ export function planSwitch(c, pk, list, todayIso) {
 }
 export const carryOver = (plan, list) => { const p = planProgress(plan, list); return p ? p.used - (p.complete ? 0 : p.inPack) : 0; };   // (15 Nov 2026, the audit's #10) the sessions of the packages already finished: a switch to another size goes on from the open one
 export const sessionNo = (plan, list, t) => {                      // "Session 3 of 10": finished in-person workouts rank by the day they were finished (the card's count); a planned one comes after them, in date order
-  if (!plan || plan.kind !== "sessions" || !(plan.size > 0) || !t || !t.inPerson || t.skippedAt || t.missed === true || effDate(t) < (plan.startedOn || "")) return null;
+  const takes = (x) => lateCancelled(x) || (!!x.inPerson && !x.skippedAt && x.missed !== true);   /* (v355: a Late cancel takes its number, as a session done) */
+  if (!plan || plan.kind !== "sessions" || !(plan.size > 0) || !t || !takes(t) || effDate(t) < (plan.startedOn || "")) return null;
   const by = (a, b) => effDate(a).localeCompare(effDate(b)) || (a.createdAt || "").localeCompare(b.createdAt || "");
-  const since = list.filter((x) => x.inPerson && !x.skippedAt && x.missed !== true && effDate(x) >= (plan.startedOn || ""));
-  const todayIso = localIso(new Date()), done = since.filter((x) => x.completedAt).sort(by), planned = since.filter((x) => !x.completedAt && (x.id === t.id || effDate(x) >= todayIso)).sort(by);   // a planned workout left behind unfiled does not take a number from the ones ahead
-  const p = t.completedAt ? done.findIndex((x) => x.id === t.id) + 1 : done.length + planned.findIndex((x) => x.id === t.id) + 1;
+  const since = list.filter((x) => takes(x) && effDate(x) >= (plan.startedOn || ""));
+  const todayIso = localIso(new Date()), ahead = (x) => lateCancelled(x) && effDate(x) > todayIso;   /* (round 45: a Late cancel of a day still to come takes its place among the planned ones by its day, so a session planned before it keeps its number once done) */
+  const done = since.filter((x) => (x.completedAt || lateCancelled(x)) && !ahead(x)).sort(by), planned = since.filter((x) => ahead(x) || (!x.completedAt && !lateCancelled(x) && (x.id === t.id || effDate(x) >= todayIso))).sort(by);   // a planned workout left behind unfiled does not take a number from the ones ahead
+  const p = (t.completedAt || lateCancelled(t)) && !ahead(t) ? done.findIndex((x) => x.id === t.id) + 1 : done.length + planned.findIndex((x) => x.id === t.id) + 1;
   const n = p + (parseInt(plan.adjust, 10) || 0); if (p < 1 || n < 1) return null;
   return { n: ((n - 1) % plan.size) + 1, size: plan.size, packNo: Math.floor((n - 1) / plan.size) + 1 };
 };
@@ -414,7 +422,7 @@ export function validateBackup(d, knownClient) {                  // the whole f
     if (t.template != null && !(isObj(t.template) && optStr(t.template.program) && optStr(t.template.phaseName) && optNum(t.template.phase) && optNum(t.template.stage) && optNum(t.template.n) && optStr(t.template.folder))) throw new Error("bad training");
     const gym = t.kind === "gym" && String(t.date || "") === "";   /* v351 check round 29 (R29-DATA-1): a client's gym (Record your gym) has no day; it is checked like the rest, then left out: it holds only her notes and his answers, which a restore never changes */
     if (!gym && !/^\d{4}-\d{2}-\d{2}$/.test(String(t.date || ""))) throw new Error("bad date");   // every workout has a day (the app's own backups always carry one)
-    if (!optStr(t.title) || !optStr(t.createdAt) || !optWhen(t.completedAt) || !optStr(t.completedBy) || !(t.completedZone == null || (isObj(t.completedZone) && typeof t.completedZone.zone === "string" && t.completedZone.zone.length <= 64 && typeof t.completedZone.at === "string" && !isNaN(new Date(t.completedZone.at)))) || !optWhen(t.skippedAt) || !optStr(t.skipReason) || !optBool(t.missed) || !optBool(t.inPerson)) throw new Error("bad training");
+    if (!optStr(t.title) || !optStr(t.createdAt) || !optWhen(t.completedAt) || !optStr(t.completedBy) || !(t.completedZone == null || (isObj(t.completedZone) && typeof t.completedZone.zone === "string" && t.completedZone.zone.length <= 64 && typeof t.completedZone.at === "string" && !isNaN(new Date(t.completedZone.at)))) || !optWhen(t.skippedAt) || !optStr(t.skipReason) || !optBool(t.missed) || !optBool(t.inPerson) || !optWhen(t.lateCancel)) throw new Error("bad training");
     const orphan = !ids.has(t.clientId) && !knownClient(t.clientId);   // v316 (the eighteenth check round): its client is neither in the file nor in the app (a workout planned on the coach's other device with no signal reached the server after Delete client): checked like the rest, then left out (refused whole, every backup made since said "That file is not a Fiala backup.")
     const rids = new Set();
     for (const r of t.rows) {
@@ -592,6 +600,6 @@ export function sessionsTotal(c, list, todayIso) {
 // Sessions with the coach: the finished workouts marked In person (the mark exists since 14 Oct 2026, so the count says from when).
 export function inPersonCount(list, todayIso) {
   let n = 0, since = "";
-  for (const t of list) { if (!(t.inPerson && t.completedAt && !t.skippedAt && t.missed !== true)) continue; const e = effDate(t); if (!e || e > daysLater(todayIso, 2)) continue; n++; if (!since || e < since) since = e; }   // v315: a finish dated up to two days further on where it was made (a client east of here) is a session used already
+  for (const t of list) { if (!countsAsSession(t)) continue; const e = effDate(t); if (!e || e > daysLater(todayIso, 2)) continue; n++; if (!since || e < since) since = e; }   // v315: a finish dated up to two days further on where it was made (a client east of here) is a session used already
   return { n, since };
 }

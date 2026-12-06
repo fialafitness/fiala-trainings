@@ -26,8 +26,16 @@ const banner = el("div"); banner.id = "msgBanner"; banner.hidden = true; byId.se
 const topEdge = el("div"); topEdge.id = "topEdge";
 document.body.children = [topEdge, nudge, sheet, banner];
 const OVER = [sheet, banner];   // what the app's EDGE_OVER finds when shown
-const realQ = document.querySelector;
-document.querySelector = (sel) => (String(sel).includes(".sheet-bg:not([hidden])") ? OVER.find((x) => !x.hidden) || null : realQ(sel));
+const STALE = [];                 /* v355: something left in the page that EDGE_OVER still finds, with nothing on screen (each case sets its own look) */
+const FULL = { top: 0, left: 0, width: 402, height: 874, bottom: 874, right: 402 };
+for (const x of OVER) x.getBoundingClientRect = () => FULL;   /* a sheet's dim and the banner lie across the top of the screen */
+const LOOK = new Map();           /* an element's computed look, as getComputedStyle answers it */
+globalThis.getComputedStyle = (node) => ({ display: "block", visibility: "visible", opacity: "1", color: "", getPropertyValue: () => "", ...(LOOK.get(node) || {}) });
+const realQ = document.querySelector, realQA = document.querySelectorAll;
+const over = () => [...OVER.filter((x) => !x.hidden), ...STALE];
+document.querySelector = (sel) => (String(sel).includes(".sheet-bg:not([hidden])") ? over()[0] || null : realQ(sel));
+document.querySelectorAll = (sel) => (String(sel).includes(".sheet-bg:not([hidden])") ? over() : realQA(sel));
+const box = el("textarea");       /* a box that types: the keys are up while it has the caret */
 const VV = { height: 874, offsetTop: 0, addEventListener() {}, removeEventListener() {} };
 globalThis.visualViewport = VV; globalThis.innerHeight = 874;
 document.visibilityState = "visible";
@@ -46,8 +54,16 @@ sheet.hidden = true; out.sheetGone = await count(() => report([{ type: "attribut
 out.childAdded = await count(() => report([{ type: "childList", target: document.body }]));
 banner.hidden = false; out.bannerBeat = await count(beat, 0); out.bannerReport = await count(() => report([{ type: "attributes", target: sheet, attributeName: "class" }]));
 banner.hidden = true;
-VV.height = 500; out.keysBeat = await count(beat, 0); out.keysTouch = await count(() => fire(D, "touchend")); VV.height = 874;
-out.touchThenKeys = await count(async () => { fire(D, "touchend"); await advance(30); VV.height = 500; }); VV.height = 874;   // a tap into a box: the keys come up after the touch (round 37 F1)
+VV.height = 500; document.activeElement = box; out.keysBeat = await count(beat, 0); out.keysTouch = await count(() => fire(D, "touchend")); VV.height = 874; document.activeElement = null;
+out.touchThenKeys = await count(async () => { fire(D, "touchend"); await advance(30); VV.height = 500; document.activeElement = box; }); VV.height = 874; document.activeElement = null;   // a tap into a box: the keys come up after the touch (round 37 F1)
+/* v355 (his report on v354: the blur stayed "Till I close and refresh app"): what the reads waited for, left standing with nothing on screen */
+VV.height = 500; out.shortNoBox = await count(beat, 0); out.shortNoBoxTouch = await count(() => fire(D, "touchend")); VV.height = 874;   /* a viewport left short with no box selected (no keyboard): read */
+document.activeElement = box; out.boxNoShort = await count(beat, 0); document.activeElement = null;   /* a box selected, its keys still on their way up: none */
+for (const [k, look, rect] of [["staleNone", { display: "none" }, FULL], ["staleHidden", { visibility: "hidden" }, FULL], ["staleClear", { opacity: "0" }, FULL], ["staleNoSize", {}, { top: 0, left: 0, width: 0, height: 0, bottom: 0, right: 0 }], ["staleLow", {}, { ...FULL, top: 700, bottom: 874 }]]) {
+  const left = el("div"); left.className = "swipe-under"; left.getBoundingClientRect = () => rect; LOOK.set(left, look); STALE.push(left);
+  out[k] = await count(beat, 0); STALE.length = 0;
+}
+{ const left = el("div"); left.className = "pic-view"; left.getBoundingClientRect = () => FULL; STALE.push(left); out.coverShown = await count(beat, 0); out.coverShownTouch = await count(() => fire(D, "touchend")); STALE.length = 0; }   /* one really shown over the top: none, as before */
 document.visibilityState = "hidden"; out.hiddenBeat = await count(beat, 0); document.visibilityState = "visible";
 out.back = await count(() => fire(D, "visibilitychange"));
 out.pageshow = await count(() => fire(W, "pageshow"));

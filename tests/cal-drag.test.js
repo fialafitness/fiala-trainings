@@ -88,7 +88,7 @@ test("a sync's redraw waits while a workout is lifted (the chip stays in the pag
 
 test("the look, measured on Apple Calendar (iOS 27): the copy 20 tall, its words a size up (15 for 11) and white on its solid colour, a soft shadow, over the page and under nothing; the day under it filled as Calendar's; the days gone by grey; no loupe on the strip; Reduce Motion moves it at once", () => {
   assert.ok(html.includes("#calDrag { position: fixed; left: 0; top: 0; z-index: 56; height: 20px; box-sizing: border-box; border-radius: 5px; padding: 0 6px; overflow: hidden; white-space: nowrap; font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: 0; color: #fff; pointer-events: none; transform-origin: 0 0;"));
-  assert.ok(html.includes("  #calDrag.plan { background: var(--chip-grey); }\n  #calDrag.miss { background: var(--danger); }"));
+  assert.ok(html.includes("  #calDrag.plan { background: var(--brand); }") && html.includes("  #calDrag.miss { background: var(--danger); }"), "v355: a planned one lifts in purple, its own colour (his pick C)");
   assert.ok(html.includes("    --drop-on: rgba(0,0,0,0.05);") && html.split("--drop-on: rgba(255,255,255,0.098);").length - 1 === 2, "#f2f2f2 on white, #191919 on black, in both dark blocks");
   assert.ok(html.includes("  body.cal-drag .week button.past, body.cal-drag .cal button.past { opacity: 0.35; }"));
   assert.ok(html.includes("  body.cal-drag .week button.drop-on, body.cal-drag .cal button.drop-on { background: var(--drop-on); }"));
