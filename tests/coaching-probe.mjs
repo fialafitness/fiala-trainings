@@ -102,7 +102,7 @@ for (const id of ["coachSeg", "coachWith", "coachOwn", "coachWithText", "coachWi
   "vClientCard", "vPersonal", "vUnits", "vPlanAccess", "vPrivacy", "vGoals", "vNote", "vSettings", "cardName", "cardEmailLine", "cardGoalsVal", "cardUnitsVal", "cardPlanVal", "cardHealthLine", "cardHealthNote", "privacyIntro", "accessFoot",
   "cardPersonal", "cardUnits", "cardPlanAccess", "cardPrivacy", "cardGoals", "meGoals", "meGoalsVal", "goalsIntro", "goalsWeek", "goalsWeekVal", "goalsText",
   "goalX", "goalIntro", "goalMinus", "goalPlus", "goalNum", "goalUnit", "goalSet", "goalOff", "pgWeekN", "pgWeekUnit", "pgAvg", "pgWeek", "notesBadge",
-  "selBtn", "selFoot", "selWords", "selTrash", "vKept", "keptName", "keptSub", "keptText", "keptBy", "keptWhy", "keptDel", "vPost", "barThread", "btName", "btSub", "postCompose", "msgBanner", "msgDim", "mbAv", "mbName", "mbWhen", "mbWhere", "mbMsg", "mbFull", "mbVid", "mbGo", "mbClose", "mbSay", "vLogin", "mbT1", "mbT2", "mbText", "mbSend", "bnCrumb", "bnCrumbText", "psBody", "psOk", "psChatBar", "psChatText", "psChatSend"]) recorder(id);   // (v346: the sheet's chat: its top right, its send bar)   // (v341: the message banner)   // (v339: the conversation, its name at the top)   // (v337 step 2: Select, and a note kept from a deleted workout)
+  "selBtn", "selFoot", "selWords", "selTrash", "vKept", "keptName", "keptSub", "keptText", "keptBy", "keptWhy", "keptDel", "vPost", "postThread", "barThread", "btName", "btSub", "postCompose", "msgBanner", "msgDim", "mbAv", "mbName", "mbWhen", "mbWhere", "mbMsg", "mbFull", "mbVid", "mbGo", "mbClose", "mbSay", "vLogin", "mbT1", "mbT2", "mbText", "mbSend", "bnCrumb", "bnCrumbText", "psBody", "psOk", "psChatBar", "psChatText", "psChatSend"]) recorder(id);   // (v346: the sheet's chat: its top right, its send bar)   // (v341: the message banner)   // (v339: the conversation, its name at the top)   // (v337 step 2: Select, and a note kept from a deleted workout)
 const goalSheet = recorder("goalSheet", { hidden: true });
 byId.get("coachSeg").append(byId.get("coachWith"), byId.get("coachOwn")); byId.get("coachWith").dataset.side = "with"; byId.get("coachOwn").dataset.side = "own";
 goalSheet.append(...["goalX", "goalIntro", "goalMinus", "goalNum", "goalPlus", "goalUnit", "goalSet", "goalOff"].map((x) => byId.get(x)));
@@ -268,7 +268,7 @@ const out = {};
   await tap($("selTrash")); out.sel.ask = { up: !$("askSheet").hidden, pop: $("askSheet").classList.contains("pop"), title: txt($("askTitle")), text: txt($("askText")), yes: txt($("askYes")), no: !$("askNo").hidden };
   await askYes(); const o3 = maps.trainings.get("o3").rows[0];
   out.sel.gone = { o1: maps.trainings.get("o1").rows[0].clientNote || null, o2: maps.trainings.get("o2").rows[0].clientNote || null, posts: (o3.posts || []).map((p) => p.id), postsGone: o3.postsGone || [], noted: ["o1", "o2"].map((id) => !!(maps.trainerNoted.get(id) && maps.trainerNoted.get(id).has(id + "r"))), dirty: ["o1", "o2", "o3"].map((id) => maps.dirty.has("trainings/" + id)), today: maps.trainings.get("w1").rows[0].clientNote, after: look(), askAsked: $("askSheet").classList.contains("pop") };
-  await tap($("back")); await advance(100); await tap($("tileVideos")); await tap($("selBtn")); await tap(rowOf("Is my back straight")); out.sel.vid = look(); await tap($("selTrash")); out.sel.vidAsk = { text: txt($("askText")), yes: txt($("askYes")) };
+  more(); await tap($("back")); await advance(100); await tap($("tileVideos")); await tap($("selBtn")); await tap(rowOf("Is my back straight"));   /* (v353: the chats deleted above put back first: a chat goes whole) */ out.sel.vid = look(); await tap($("selTrash")); out.sel.vidAsk = { text: txt($("askText")), yes: txt($("askYes")) };
   await askYes(); out.sel.vidGone = { posts: (maps.trainings.get("o3").rows[0].posts || []).map((p) => p.id), postsGone: maps.trainings.get("o3").rows[0].postsGone, trash: ((JSON.parse(localStorage.getItem("fiala.videos.v1") || "{}") || {}).trash || []).sort(), after: look() };
   await tap($("back")); await advance(100); await tap($("tileNotes")); await tap($("selBtn")); await tap(rowOf("Felt my lower back")); await tap($("coachOwn")); out.sel.own = { ...look(), add: !$("addBtn").hidden };
   await tap(rowOf("Knee feels better")); await tap($("selTrash")); out.sel.ownAsk = { text: txt($("askText")), yes: txt($("askYes")) }; await askYes();
@@ -288,7 +288,7 @@ const out = {};
   await tap($("keptDel")); out.keptNotes.ask = { title: txt($("askTitle")), pop: $("askSheet").classList.contains("pop") }; await askYes(); await advance(400);
   out.keptNotes.deleted = { ids: (maps.clients.get("c1").notes.kept || []).map((k) => k.id), gone: maps.deletedNotes.has("row/k1/kr1"), up: !$("vKept").hidden, notes: !$("vCoachNotes").hidden };
   maps.trainings.set("k1", was); fns.render(); out.keptNotes.backHidden = findAll($("noteList"), ".co-row").filter((b) => txt(b).includes("Workout deleted")).length;   // the workout back (her work kept it): the note shows on its card, not twice
-  await tap($("back")); await advance(100); await tap($("tileVideos")); await tap($("selBtn")); await tap(findAll($("videoList"), ".co-row").find((b) => txt(b).includes("Feet higher"))); await tap($("selTrash")); await askYes();   // its live twin deleted (her video on the Videos page): the kept copy goes with it
+  await tap($("back")); await advance(100); await tap($("tileVideos")); await tap($("selBtn")); await tap(findAll($("videoList"), ".co-row").find((b) => txt(find(b, ".co-t")) === "Leg press")); await tap($("selTrash")); await askYes();   // its live twin's chat deleted (her videos on the Videos page, v353: one row): the kept copy goes with it
   out.keptNotes.twin = { kept: (maps.clients.get("c1").notes.kept || []).map((k) => k.id), posts: (maps.trainings.get("k1").rows[1].posts || []).map((p) => p.id) }; }
 { // check round 3 (lens r3): after a Restore of an older backup, her card note on the restored workout has older words than its kept copy (R2D-5 shows both); Select on the kept one
   seed(); const d10 = daysLater(today(), -10);
@@ -398,4 +398,49 @@ const out = {};
   document.querySelector = qs0;
 }
 out.rejected = rejected;
+{ // v353 (his asks of 5 Dec 2026: "keep them in the same chat and not as individual ones"; "organized by the specific exercise in the specific workout"; "Ok show in both ... also in the chat, let me delete individual notes")
+  seed(); const w = maps.trainings.get("w1"), nowMs = Date.now(), iso = (m) => new Date(nowMs - m * 6e4).toISOString();
+  w.rows = [ROW({ id: "s1", label: "1a", name: "Romanian deadlift", posts: [{ id: "avpost00030", at: iso(50), by: "client", text: "Lower back tight." }, { id: "avpost00031", at: iso(40), by: "client", text: "Is this deep enough?", video: { secs: 12, w: 406, h: 720, type: "mp4" } }], answers: [{ id: "ans0000030", at: iso(30), text: "Yes, stop there." }] }),
+    ROW({ id: "s2", label: "1b", name: "Walking lunge", posts: [{ id: "avpost00032", at: iso(20), by: "client", text: "Knee clicked." }] })];
+  fns.render(); await tap($("tileNotes"));
+  const rows = (list) => findAll($(list), ".co-row").map((b) => [txt(find(b, ".co-t")), txt(find(b, ".co-l")), txt(find(b, ".co-chat"))].join(" | "));
+  out.v353 = { notes: rows("noteList"), heads: findAll($("noteList"), ".co-head").map(txt) };
+  { const t0 = tiles(), own = maps.clients.get("c1").notes.log.length; out.v353.tiles = { notes: t0.notes, videos: t0.videos, own }; }   /* v353 (his pick: "Just count chats"): the tiles count chats (and his own notes one by one) */
+  await tap($("back")); await advance(100); await tap($("tileVideos")); out.v353.videos = rows("videoList");
+  await tap($("back")); await advance(100); await tap($("tileNotes"));
+  await tap(findAll($("noteList"), ".co-row").find((b) => txt(find(b, ".co-t")) === "Romanian deadlift")); out.v353.opened = pageUp();
+  const hers = findAll($("postThread"), ".th-b").find((b) => b.classList.contains("them"));   // her first words, "Lower back tight." (the stand-in keeps only the "Alex: " part's text)
+  out.v353.holdable = !!hers && hers.classList.contains("th-hold");
+  if (hers) { fire(hers, "contextmenu"); await advance(100); out.v353.ask = { up: !$("askSheet").hidden, title: txt($("askTitle")), text: txt($("askText")) }; await askYes(); }
+  const r1 = maps.trainings.get("w1").rows[0]; out.v353.gone = { posts: (r1.posts || []).map((p) => p.id), postsGone: r1.postsGone || [], answers: (r1.answers || []).map((a) => a.id), dirty: maps.dirty.has("trainings/w1") };
+}
+{ // check round 41: Delete Chat and what its question counted; the words of a chat's row
+  const iso = (m) => new Date(Date.now() - m * 6e4).toISOString(), VID = { secs: 12, w: 406, h: 720, type: "mp4" };
+  const lines = (list) => findAll($(list), ".co-row").map((b) => [txt(find(b, ".co-l")), txt(find(b, ".co-chat"))].join(" | "));
+  out.r41 = {};
+  seed(); maps.trainings.get("w1").rows = [ROW({ id: "s1", name: "Back squat", posts: [{ id: "avpost00070", at: iso(60), by: "client", text: "First." }] })];
+  fns.render(); await tap($("tileNotes")); await tap($("selBtn")); await tap(findAll($("noteList"), ".co-row")[0]); await tap($("selTrash")); const ask1 = txt($("askText"));
+  maps.trainings.set("w1", JSON.parse(JSON.stringify(maps.trainings.get("w1")))); maps.trainings.get("w1").rows[0].posts.push({ id: "avpost00071", at: iso(1), by: "client", text: "Sent while he was asked." });   // a sync under the question
+  await askYes(); out.r41.sync = { ask: ask1, posts: (maps.trainings.get("w1").rows[0].posts || []).map((p) => p.id), gone: maps.trainings.get("w1").rows[0].postsGone };
+  seed(); maps.trainings.get("w1").rows = [ROW({ id: "s1", name: "Back squat", posts: [{ id: "avpost00072", at: iso(60), by: "client", text: "First." }] })];
+  fns.render(); await tap($("tileNotes")); { const li = findAll($("noteList"), "li").find((x) => x._ctx); li._ctx().find((m) => m.label === "Delete").onPick(); await advance(100); const ask2 = txt($("askText"));
+    maps.trainings.get("w1").rows[0].posts.push({ id: "avpost00073", at: iso(1), by: "client", text: "Sent while he was asked." }); await askYes(); out.r41.swipe = { ask: ask2, posts: (maps.trainings.get("w1").rows[0].posts || []).map((p) => p.id), gone: maps.trainings.get("w1").rows[0].postsGone }; }
+  seed(); maps.trainings.get("w1").rows = [ROW({ id: "s1", name: "Back squat", clientNote: "Belt on from 225.", clientNoteBy: "coach", clientNoteAt: iso(5) })];
+  fns.render(); await tap($("tileNotes")); const hisRow = lines("noteList")[0]; await tap($("selBtn")); await tap(findAll($("noteList"), ".co-row")[0]); await tap($("selTrash")); out.r41.his = { row: hisRow, ask: txt($("askText")) }; fire(document.body, "keydown", { key: "Escape" }); await advance(400);
+  seed(); { const c = maps.clients.get("c1"), d = daysLater(today(), -12), at = new Date(Date.now() - 12 * 864e5).toISOString(); delete maps.trainings.get("w1").rows[0].clientNote;
+    c.notes = { ...c.notes, kept: [{ id: "row/kx/kr1", at, text: "Belt on from 225 up.", by: "coach", exercise: "Back squat", workout: { id: "kx", title: "Lower", date: d } }, { id: "post/kx/kr1/avpost00050", at: new Date(Date.parse(at) + 6e4).toISOString(), text: "Is the belt needed?", by: "client", exercise: "Back squat", workout: { id: "kx", title: "Lower", date: d } }] }; }
+  fns.render(); await tap($("tileNotes")); out.r41.kept = lines("noteList"); await tap($("back")); await advance(100);
+  { const old = daysLater(today(), -45), oat = (h) => new Date(Date.now() - 45 * 864e5 + h * 36e5).toISOString();
+    maps.trainings.get("w1").rows = [ROW({ id: "s1", name: "Back squat", posts: [{ id: "avpost00110", at: iso(30), by: "client", text: "Form?" }], answers: [{ id: "ans0000110", at: iso(20), text: "Watch this.", video: VID }] })];
+    maps.trainings.set("o9", { id: "o9", clientId: "c1", title: "Lower", date: old, createdAt: "2026-10-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [ROW({ id: "g1", name: "Goblet squat", posts: [{ id: "avpost00060", at: oat(0), by: "client", text: "", video: VID }, { id: "avpost00061", at: oat(1), by: "client", text: "", video: VID }] })] }); }
+  fns.render(); await tap($("tileVideos")); out.r41.vids = lines("videoList"); await tap($("back")); await advance(100);
+  seed(); maps.trainings.get("w1").rows = [ROW({ id: "s1", name: "Back squat", posts: [{ id: "avpost00140", at: iso(3), by: "client", text: "Is this deep enough?", video: VID }] })];   // R41-6: her new video with words, his Only you side up
+  fns.render(); await tap($("tileNotes")); await tap($("coachOwn")); out.r41.withDot = !$("coachWithDot").hidden;
+}
+{ // check round 42: the With switch's dot whatever the filter (hidden on his Only you side); a gone video with words says so to VoiceOver on Videos
+  out.r42 = {}; seed(); const c = maps.clients.get("c1"); fns.render(); await tap($("tileNotes")); fns.gymFilterSet("gym", "c1"); fns.render(); await tap($("coachOwn")); out.r42.withDot = { gym: !$("coachWithDot").hidden, news: fns.clientNews(c).notes.length };
+  seed(); { const old = daysLater(today(), -45), oat = new Date(Date.now() - 45 * 864e5).toISOString(); delete maps.trainings.get("w1").rows[0].clientNote;
+    maps.trainings.set("o9", { id: "o9", clientId: "c1", title: "Lower", date: old, createdAt: "2026-10-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [ROW({ id: "g1", name: "Goblet squat", posts: [{ id: "avpost00230", at: oat, by: "client", text: "Depth ok?", video: { secs: 12, w: 406, h: 720, type: "mp4" } }] })] }); }
+  fns.render(); await tap($("tileVideos")); out.r42.gone = findAll($("videoList"), ".co-row").map((b) => String(b.attrs["aria-label"]).split(", ").slice(2).join(", "));
+}
 console.log(JSON.stringify(out));

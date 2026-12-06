@@ -807,6 +807,8 @@
   .ps-ok:focus-visible, .ps-tool:focus-visible, .ps-del:focus-visible, .vthumb:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .ps-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px 16px; }
   .ps-card { background: var(--card); border-radius: 26px; padding: 14px 20px 16px; margin-top: 18px; }
+  .ps-seg[hidden] + .ps-body { margin-top: 16px; }   /* v353 (his ask, 5 Dec 2026, a screenshot: "the buttons on top the x and the go to coaching is almost cut of ... Add slightly more padding so the buttons look centered"; his OK after the picture Sheet-top-padding.jpg): with no With | Only you switch under them (her sheet, the gym's) the chat scrolled up against the buttons; now 16 under them, as above them */
+  .ps-seg[hidden] + .ps-body > .ps-card:first-child { margin-top: 2px; }   /* (the card at rest where it was: 18 under the buttons) */
   .ps-name { margin: 0; font-size: 1.75rem; line-height: 2.125rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); }
   .ps-pick { position: relative; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
   .ps-pick .ps-pname { min-width: 0; font-size: 1.75rem; line-height: 2.125rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); overflow-wrap: anywhere; }   /* v346: the exercise's whole name, on two lines when long */
@@ -2934,7 +2936,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=352").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=353").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
