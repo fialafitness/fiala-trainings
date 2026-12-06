@@ -14,7 +14,7 @@ export const initial = () => ({
   syncedOn: "",                          // the day of its latest one: the week's filing of missed workouts waits for one from today
   syncedAt: 0,                           // v316 (the check rounds): when this page's latest full sync began (its read: an answer that lands late is as old as its read): the tidying of empty workouts trusts only a copy that fresh
   syncedPerf: 0,                         // v316 (the eighteenth check round): the same moment on the page's steady clock (performance.now), which a clock set by hand never moves
-  logSetMissing: false, earlyMissing: false, moveMissing: false, missMissing: false, noteMissing: false, orderMissing: false, zoneMissing: false, zoneSetMissing: false, consentMissing: false, photoMissing: false, profileMissing: false, goalMissing: false, postMissing: false, videoMissing: false,
+  logSetMissing: false, earlyMissing: false, moveMissing: false, missMissing: false, noteMissing: false, orderMissing: false, zoneMissing: false, autoMissing: false, logAgeMissing: false, zoneSetMissing: false, consentMissing: false, photoMissing: false, profileMissing: false, goalMissing: false, postMissing: false, videoMissing: false,
   catalogWait: 0,                     // tests shorten the catalogs' deadline (0 = the usual 8 s)
   saveWait: 0,                        // tests shorten a save's deadline (0 = the usual 15 s)   // server rules not installed yet (supabase/*.sql)
   syncing: null,                         // the sync in flight, if any

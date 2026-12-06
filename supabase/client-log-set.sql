@@ -3,8 +3,10 @@
 
 drop function if exists client_log_set(uuid, text, jsonb, jsonb, int, boolean);         -- the signatures without the unit and without the number: one function only, or the API cannot choose
 drop function if exists client_log_set(uuid, text, jsonb, jsonb, int, boolean, text);
-drop function if exists client_log_set(uuid, text, jsonb, jsonb, int, boolean, text, int);   -- an earlier shape of this one, which answered nothing
-create or replace function client_log_set(p_training uuid, p_row text, p_weights jsonb, p_reps jsonb, p_sets_done int, p_done boolean, p_unit text default null, p_seq int default null)
+drop function if exists client_log_set(uuid, text, jsonb, jsonb, int, boolean, text, int);   -- an earlier shape of this one, which answered nothing; (v357) and the shape without p_age
+-- p_age (v357, auto-finish): how many seconds ago the set was completed, by the phone's own clock (a set logged with no signal uploads later); the server
+-- counts back from its own time, so a phone clock set wrong never decides; null = now; 0 to 90 days.
+create or replace function client_log_set(p_training uuid, p_row text, p_weights jsonb, p_reps jsonb, p_sets_done int, p_done boolean, p_unit text default null, p_seq int default null, p_age int default null)
 returns int language plpgsql security definer set search_path = public as $$
 declare
   v_rows jsonb;
@@ -41,6 +43,7 @@ begin
       if not v_stale then
       r := jsonb_set(r, '{weights}', p_weights);
       r := jsonb_set(r, '{repsDone}', p_reps);
+      if p_sets_done > coalesce(case when jsonb_typeof(r -> 'setsDone') = 'number' then (r ->> 'setsDone')::int end, 0) then r := jsonb_set(r, '{loggedAt}', to_jsonb(now() - make_interval(secs => least(greatest(coalesce(p_age, 0), 0), 7776000)))); end if;   -- v357 (auto-finish): when a set was completed, by the server's clock; 24 hours after a workout's last set, with one exercise or superset fully logged, the app finishes it, dated at that set
       r := jsonb_set(r, '{setsDone}', to_jsonb(p_sets_done));
       r := jsonb_set(r, '{done}', to_jsonb(coalesce(p_done, false)));
       if p_unit in ('lb', 'kg') then r := jsonb_set(r, '{unit}', to_jsonb(p_unit)); end if;   -- the unit the set was logged in: the coach's app reads it back as such
@@ -55,7 +58,7 @@ begin
   return p_seq;   -- applied: the number this result carries (null for an older app that sends none)
 end;
 $$;
-revoke execute on function client_log_set(uuid, text, jsonb, jsonb, int, boolean, text, int) from public, anon;
-grant execute on function client_log_set(uuid, text, jsonb, jsonb, int, boolean, text, int) to authenticated;
+revoke execute on function client_log_set(uuid, text, jsonb, jsonb, int, boolean, text, int, int) from public, anon;
+grant execute on function client_log_set(uuid, text, jsonb, jsonb, int, boolean, text, int, int) to authenticated;
 
 select 'client-log-set.sql applied' as result;

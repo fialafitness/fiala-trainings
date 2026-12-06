@@ -38,7 +38,7 @@ export const pickZone = (t, here, list, nowMs) => {
   const theirs = last && last.completedBy === "client" ? zoneOf(last) : "";
   return theirs && dayIn(t.completedAt, theirs) === t.date ? theirs : "";
 };
-export const freshRow = (r) => { const x = { ...r, id: uid(), weights: [], repsDone: [], setsDone: 0, done: false, alts: [...(r.alts || [])] }; delete x.earlyReason; delete x.clientNote; delete x.clientNoteBy; delete x.clientNoteAt; delete x.unit; delete x.logSeq; delete x.posts; delete x.postsGone; delete x.postsDel; delete x.answers; delete x.played; return x; };   // (v337: nor her notes and videos) the plan, with nothing logged: the unit comes with the first weight the new client logs
+export const freshRow = (r) => { const x = { ...r, id: uid(), weights: [], repsDone: [], setsDone: 0, done: false, alts: [...(r.alts || [])] }; delete x.earlyReason; delete x.clientNote; delete x.clientNoteBy; delete x.clientNoteAt; delete x.unit; delete x.logSeq; delete x.loggedAt; delete x.posts; delete x.postsGone; delete x.postsDel; delete x.answers; delete x.played; return x; };   // (v337: nor her notes and videos) the plan, with nothing logged: the unit comes with the first weight the new client logs
 export const isEmptyWorkout = (t) => !!t && !t.completedAt && !t.skippedAt && !(t.rows || []).length && !String(t.title || "").trim() && !isTemplateClient(t.clientId);
 // A plan written in time ("30 sec", "45 s", "1 min", "60 sec / side") is logged as time held, not reps: { n: "30", unit: "sec" }.
 // A timed plan: the reps box says time, so the set log asks for time, not reps. Every spelling he uses: "30 sec", "30s", "30 seconds / side",
@@ -361,6 +361,23 @@ export function groupKey(label, index) {
   if (m) return m[1];
   return /^w\s*[a-z]?$/i.test(s) ? "w" : (s || "row-" + index);
 }
+// v357 (the owner's ask of 6 Dec 2026: "sometimes my clients forget to click the last finish workout button"; his picks after the pictures in
+// .claude/mockups/auto-finish/): a workout still open, with at least one exercise or one whole superset logged in full (a warm-up's card is not an
+// exercise of the workout; an exercise finished early or skipped is not in full), finishes by itself 24 hours after its last set, dated at that set;
+// less stays Missed. loggedAt: when a set was completed (the server's clock for hers, client-log-set.sql; the device's for the coach's own logging).
+// An Undo of such a finish leaves autoOff (its time): only a set logged after it brings the rule back. Sets logged before v357 carry no time: never.
+export const AUTO_FINISH_MS = 24 * 3600e3;
+export const lastSetAt = (t) => { let m = null; for (const r of (t && Array.isArray(t.rows) ? t.rows : [])) { const a = r && typeof r.loggedAt === "string" ? Date.parse(r.loggedAt) : NaN; if (!isNaN(a) && (m == null || a > m)) m = a; } return m; };
+export const fullCard = (t) => {                                     // one card (an exercise, or a superset's exercises side by side under one number) with every planned set completed
+  const cards = []; (t && Array.isArray(t.rows) ? t.rows : []).forEach((r, i) => { if (!r || typeof r !== "object") return; const k = groupKey(r.label, i); if (!cards.length || cards[cards.length - 1].k !== k) cards.push({ k, rows: [] }); cards[cards.length - 1].rows.push(r); });
+  return cards.some((c) => c.k !== "w" && c.rows.every((r) => doneCount(r) >= setsOf(r)));
+};
+export const autoFinishAt = (t, now) => {                            // the moment the app's own finish is dated at (the last set), once 24 hours have passed since it; else null
+  if (!t || t.completedAt || t.skippedAt || !Array.isArray(t.rows) || !t.rows.length) return null;
+  const at = lastSetAt(t); if (at == null || now - at < AUTO_FINISH_MS) return null;
+  const off = typeof t.autoOff === "string" ? Date.parse(t.autoOff) : NaN; if (!isNaN(off) && at <= off) return null;
+  return fullCard(t) ? at : null;
+};
 export function tidyLabels(rows, editedId = null) {                 // the numbers as a page tidies them: an exercise alone in its group is "2", never "2a"; a superset's letters run a, b, c in their order, the exercise just typed into (editedId) where its letter asks; true when any changed. main.js draws every workout through it (normalizeLabels), and v316 (the twenty-second check round) a template's merge reads its exercises through it (sync.js bareRows: a page that tidied a saved "2a" made no change of its own, and its first Save after the iPad's took the iPad's new exercise away)
   const groups = new Map();
   (Array.isArray(rows) ? rows : []).forEach((r, i) => { if (!r || typeof r !== "object") return; const k = groupKey(r.label, i); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
