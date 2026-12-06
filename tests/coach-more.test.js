@@ -161,7 +161,8 @@ test("the page's own red Delete workout stays, and asks the same question", () =
 });
 
 test("the client page's tabs: filled, as Apple's tab bars show a symbol that has a filled form (a dumbbell, bars, and since v335 two speech bubbles for Coaching)", () => {
-  const svgs = Object.fromEntries(["workouts", "profile", "notes"].map((k) => [k, (html.match(new RegExp('data-tab="' + k + '"[^>]*>(<svg[\\s\\S]*?</svg>)')) || [])[1] || ""]));
+  const bar = html.slice(html.indexOf('id="tabbar"'));   // (v351: the tab bar's own buttons; Record your gym, on the Workouts tab, carries data-tab too)
+  const svgs = Object.fromEntries(["workouts", "profile", "notes"].map((k) => [k, (bar.match(new RegExp('data-tab="' + k + '"[^>]*>(<svg[\\s\\S]*?</svg>)')) || [])[1] || ""]));
   for (const [k, s] of Object.entries(svgs)) {
     assert.match(s, /^<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"( fill-rule="evenodd")?>/, k + ": filled");
     assert.ok(!/stroke/.test(s), k + ": no outlines");

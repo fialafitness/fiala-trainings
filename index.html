@@ -79,6 +79,7 @@
     --drop-on: rgba(0,0,0,0.05);        /* the day under a dragged workout: Apple Calendar's fill, measured (#f2f2f2 on white, 5% black) */
     --danger: #a63a46;                  /* Crimson deep — red text on light */
     --gold: #7f621a;                    /* the best lift: a quiet gold, deep enough to read as small bold text (5:1 on a field) */
+    --gym: #9a5b34; --gym-ink: #ffffff;   /* v351: the gym's own colour, copper (his pick of 5 Dec 2026, "as long as copper is different from gold"): its notes and videos in Coaching, one job (5.4:1 on white) */
     --stat-grey: #8a8a8e;               /* the Progress tab's units, dates and day letters: Apple's secondary grey in Health's cards and charts, measured on iOS 27.2 (16 Nov 2026) */
     --chart-bar: #e5e5ea; --chart-avg: #d1d1d6;   /* the small charts' earlier bars, and the average card's bars (Health's pinned card and Highlights, measured) */
     --chart-grid: #ececee; --chart-base: #d6d6da; --chart-axis: #c5c5c7;   /* Health's chart page: the lines across, the zero line, the labels (measured) */
@@ -152,6 +153,7 @@
       --drop-on: rgba(255,255,255,0.098);   /* #191919 on black, measured on Apple Calendar */
       --danger: #e06470;                /* Crimson */
       --gold: #e0c268;
+      --gym: #e3a274; --gym-ink: #1c1c1e;
       --stat-grey: #98989f;
       --chart-bar: #48484a; --chart-avg: #48484a;
       --chart-grid: rgba(255,255,255,0.09); --chart-base: rgba(255,255,255,0.2); --chart-axis: #5b5b5f;
@@ -225,6 +227,7 @@
     --drop-on: rgba(255,255,255,0.098);
     --danger: #e06470;
     --gold: #e0c268;
+    --gym: #e3a274; --gym-ink: #1c1c1e;
     --stat-grey: #98989f;
     --chart-bar: #48484a; --chart-avg: #48484a;
     --chart-grid: rgba(255,255,255,0.09); --chart-base: rgba(255,255,255,0.2); --chart-axis: #5b5b5f;
@@ -395,6 +398,9 @@
   .start-pair > * { min-width: 0; display: flex; }
   .start-pair .btn { width: 100%; min-height: 52px; height: 100%; padding: 12px 16px; font-size: 1.0625rem; font-weight: 500; letter-spacing: 0; display: inline-flex; align-items: center; justify-content: center; }
   #vClient:not(.tpl) .start-pair { display: none; }
+  .gym-btn { margin: 2px 0 16px; gap: 8px; }   /* v351: Record your gym, under the name and its line, above the sessions card (his pick of 5 Dec 2026: the purple button, full width, a camera before the words) */
+  .gym-btn svg { width: 22px; height: 22px; flex: none; }
+  .gym-btn[hidden] { display: none; }
   .btn.wide { width: 100%; min-height: 50px; padding: 0 16px; font-size: 1.0625rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }   /* Finish workout: the page's main act, filled purple and full width; Skip under it stays the quiet grey capsule */
   .btn.tint.wide { width: 100%; min-height: 50px; font-size: 1.0625rem; font-weight: 600; }
   .btn.tint:hover, .btn.tint:active { opacity: 0.8; }
@@ -723,6 +729,15 @@
   .ur-ic.done i { background: var(--done); color: var(--done-ink); }   /* v337 check round 1 (S4): dark ink on dark mode's pale green */
   .ur-ic.skip i { background: #8e8e93; }
   .ur-ic.miss i { background: var(--danger); }
+  .ur-ic.gym i { background: var(--gym); color: var(--gym-ink); }   /* v351: a gym note: the camera on copper */
+  .co-row .co-t.gym-t { display: inline-flex; align-items: center; gap: 5px; color: var(--gym); }   /* v351: a gym note or video: "Gym" in copper, a camera before it (Apple marks a kind with its own icon in its own colour, as Reminders and Mail do) */
+  .co-row .co-t.gym-t svg { width: 17px; height: 17px; flex: none; }
+  .vthumb .gym-mark { position: absolute; left: 4px; top: 4px; z-index: 1; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--gym); color: var(--gym-ink); }   /* v351: a gym video's picture, marked in its corner as Photos marks a kind */
+  .vthumb .gym-mark svg { width: 11px; height: 11px; }
+  .pic-view { position: fixed; inset: 0; z-index: 400; background: #000000; display: grid; place-items: center; cursor: zoom-out; }   /* v351: a picture full screen on black, as Photos shows one */
+  .pic-view img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .pic-view .pic-x { position: absolute; left: 16px; top: calc(max(12px, env(safe-area-inset-top)) + 4px); width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center; background: rgba(120,120,128,0.36); color: #ffffff; cursor: pointer; }
+  .pic-view .pic-x svg { width: 16px; height: 16px; }
   .co-row.cbar.ur .vthumb.cbar, .co-row.cbar.ur .vgone.cbar { margin-left: 12px; }
   #videoList > .co-head:first-child { margin-top: 2px; }
   .coach-seg[hidden] { display: none; }
@@ -817,7 +832,9 @@
   .ps-chatbar .pc-field { flex: 1 1 auto; }
   .pc-field:has(> .pc-chip:not([hidden])) { flex-wrap: wrap; }   /* v346 (his ask, 5 Dec 2026): a video picked with the + waits in the box, as Messages: its picture over the words */
   .pc-field:has(> .pc-chip:not([hidden])) textarea { flex: 1 1 0; width: 0; }
-  .pc-chip { flex: 0 0 100%; padding: 8px 0 2px; }
+  .pc-chip { flex: 0 0 100%; display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding: 17px 17px 2px 0; margin-top: -9px; }   /* v351 (his ask, 5 Dec 2026: "more than one video and picture at the time"): several wait side by side, each with its ✕ (room above and right for it) */   /* check round 33 (R33-3): room for the ✕'s whole 44-point tap (it reaches 17 out), the box's place kept (-9) */
+  .pc-chip::-webkit-scrollbar { display: none; }
+  .pc-chip > .pc-vid { flex: none; }
   .pc-chip[hidden] { display: none; }
   .pc-vid { position: relative; width: 72px; height: 96px; border-radius: 12px; background: #3d434a; }
   .pc-vid video { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; display: block; pointer-events: none; }
@@ -846,6 +863,11 @@
   .vthumb.big::before { border-radius: 0 0 14px 14px; }
   .vthumb.big .vplay { width: 30px; height: 30px; }
   .vthumb.big .vlen { right: 8px; bottom: 6px; font-size: 0.8125rem; }
+  .ps-body .pick-row { display: flex; gap: 8px; margin-top: 8px; padding: 4px 4px 0 0; overflow-x: auto; scrollbar-width: none; }   /* v351 (his pick, the picture Several-at-once.jpg): what was picked before sending, in a row, each with its ✕; several are 92 by 122 */   /* check round 33 (R33-1, R33-3): the sheet's only (the template chooser's rows are li.pick-row too); 4 of room for the ✕'s 44-point tap, the row where it was (8 + 4) */
+  .ps-body .pick-row::-webkit-scrollbar { display: none; }
+  .ps-body .pick-row > .vthumb { flex: none; }
+  .ps-body .pick-row.many .vthumb.big { width: 92px; height: 122px; border-radius: 12px; }
+  .ps-body .pick-row.many .vthumb.big::before { border-radius: 0 0 12px 12px; }
   .vthumb .vx { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,0.55); color: #ffffff; display: grid; place-items: center; }
   .vthumb .vx svg { width: 10px; height: 10px; }
   .vthumb.sending img { filter: brightness(0.62); }
@@ -886,7 +908,12 @@
   .bar > .sel-btn.x .sel-word { display: none; }
   .bar > .sel-btn.x .sel-x { display: block; }
   .bar > .sel-btn[hidden] { display: none; }
-  #barMsg:not([hidden]) + #selBtn { margin-left: 0; }   /* Messages first, left of the other buttons (his ask, 3 Dec 2026), the bar's own 12 between it and the pill, as between the circles */
+  #barMsg:not([hidden]) ~ #selBtn { margin-left: 0; }
+  #coachFilter:not([hidden]) + #selBtn { margin-left: 0; }   /* v351: the filter back (v335's), right of Messages, the bar's own 12 on each side */
+  #coachFilter .filter-on { display: none; }
+  #coachFilter.on > svg { display: none; }
+  #coachFilter.on .filter-on { display: grid; place-items: center; width: 78%; height: 78%; border-radius: 50%; background: var(--brand-fill); color: #ffffff; }
+  #coachFilter.on .filter-on svg { width: 19px; height: 19px; }   /* Messages first, left of the other buttons (his ask, 3 Dec 2026), the bar's own 12 between it and the pill, as between the circles */
   body.picking #status { visibility: hidden; }
   .sel-c { flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--text-tertiary) 55%, transparent); display: grid; place-items: center; color: #fff; }   /* the app's own selection circle (Finish early's) in front of each note */
   .sel-c svg { width: 14px; height: 14px; visibility: hidden; }
@@ -2285,6 +2312,7 @@
      brand's purple and hers on the left in grey (in her app the other way round), her videos as pictures with what is left of their 7 days, the box at the foot */
   .bar-thread { position: absolute; left: 64px; right: 64px; top: 0; bottom: 0; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
   .bar-thread[hidden] { display: none; }
+  .bar-thread.plain .ht { cursor: default; } .bar-thread.plain .chev { display: none; }   /* v351: the gym's chat: its name, no link to a workout */
   .bar-thread .ht { pointer-events: auto; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 5px 14px; border-radius: 18px; background: var(--disc-fill); box-shadow: 0 0 0 1px var(--disc-edge); font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text-primary); }
   .bar-thread .hn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bar-thread .chev { color: var(--text-tertiary); font-weight: 400; font-size: 1.15rem; line-height: 1; }
@@ -2337,7 +2365,7 @@
     <button class="back" id="back" hidden><svg viewBox="0 0 10.7 17.9" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 1.2 1.2 8.95 9.5 16.7"/></svg><span id="backLabel"></span></button>
     <div class="brand" id="brand"><img class="logo-light" src="brand/mark-black.svg" alt="Fiala Fitness"><img class="logo-dark" src="brand/mark-white.svg" alt="Fiala Fitness"></div>
     <div class="view-seg" id="viewSeg" role="radiogroup" aria-label="See it as" data-on="coach" hidden><button type="button" role="radio" data-view="coach" class="on" aria-checked="true">Coach</button><button type="button" role="radio" data-view="client" aria-checked="false">Client</button></div><button type="button" class="bar-thread" id="barThread" hidden><span class="ht"><span class="hn" id="btName"></span><span class="chev" aria-hidden="true">&rsaquo;</span></span><span class="hs" id="btSub"></span></button>
-    <div id="status" role="status" aria-live="polite"></div><a class="disc hdr-disc bar-msg" id="barMsg" href="#" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.58 2 11c0 2.37 1.28 4.5 3.32 5.97-.1 1.44-.62 2.8-1.52 3.93-.13.17-.01.42.2.4 2.06-.2 3.94-1.05 5.4-2.33.84.18 1.71.28 2.6.28 5.52 0 10-3.58 10-8S17.52 3 12 3z"/></svg><span class="vh" id="barMsgText">Message</span></a><button class="disc sel-btn" id="selBtn" type="button" hidden><span class="sel-word">Select</span><svg class="sel-x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button><button class="disc hdr-disc bar-more" id="noteSave" type="button" aria-label="Done" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.8l4.4 4.4L19 7.6"/></svg></button><button class="disc hdr-disc bar-more" id="tAdd" type="button" aria-label="Add" aria-haspopup="menu" hidden><svg viewBox="0 0 22 22" aria-hidden="true" fill="currentColor"><path d="M11 3.75a1 1 0 0 1 1 1V10h5.25a1 1 0 0 1 0 2H12v5.25a1 1 0 0 1-2 0V12H4.75a1 1 0 0 1 0-2H10V4.75a1 1 0 0 1 1-1Z"/></svg></button><button class="disc hdr-disc bar-more" id="tMore" type="button" aria-label="More" aria-haspopup="menu" hidden><svg viewBox="0 0 22 22" aria-hidden="true" fill="currentColor"><circle cx="3.13" cy="11" r="1.97"/><circle cx="11" cy="11" r="1.97"/><circle cx="18.87" cy="11" r="1.97"/></svg></button><button class="disc hdr-disc" id="meDisc" type="button" aria-label="Settings" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c1-3.8 4-5.6 7.5-5.6s6.5 1.8 7.5 5.6"/></svg><span class="avatar" aria-hidden="true"></span></button><button class="nav-action" id="navDone" type="button" hidden>Done</button>
+    <div id="status" role="status" aria-live="polite"></div><a class="disc hdr-disc bar-msg" id="barMsg" href="#" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.58 2 11c0 2.37 1.28 4.5 3.32 5.97-.1 1.44-.62 2.8-1.52 3.93-.13.17-.01.42.2.4 2.06-.2 3.94-1.05 5.4-2.33.84.18 1.71.28 2.6.28 5.52 0 10-3.58 10-8S17.52 3 12 3z"/></svg><span class="vh" id="barMsgText">Message</span></a><button class="disc hdr-disc bar-more" id="coachFilter" type="button" aria-label="Filter" aria-haspopup="menu" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4.5 7h15M7.5 12h9M10.5 17h3"/></svg><span class="filter-on" aria-hidden="true"></span></button><button class="disc sel-btn" id="selBtn" type="button" hidden><span class="sel-word">Select</span><svg class="sel-x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button><button class="disc hdr-disc bar-more" id="noteSave" type="button" aria-label="Done" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.8l4.4 4.4L19 7.6"/></svg></button><button class="disc hdr-disc bar-more" id="tAdd" type="button" aria-label="Add" aria-haspopup="menu" hidden><svg viewBox="0 0 22 22" aria-hidden="true" fill="currentColor"><path d="M11 3.75a1 1 0 0 1 1 1V10h5.25a1 1 0 0 1 0 2H12v5.25a1 1 0 0 1-2 0V12H4.75a1 1 0 0 1 0-2H10V4.75a1 1 0 0 1 1-1Z"/></svg></button><button class="disc hdr-disc bar-more" id="tMore" type="button" aria-label="More" aria-haspopup="menu" hidden><svg viewBox="0 0 22 22" aria-hidden="true" fill="currentColor"><circle cx="3.13" cy="11" r="1.97"/><circle cx="11" cy="11" r="1.97"/><circle cx="18.87" cy="11" r="1.97"/></svg></button><button class="disc hdr-disc" id="meDisc" type="button" aria-label="Settings" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c1-3.8 4-5.6 7.5-5.6s6.5 1.8 7.5 5.6"/></svg><span class="avatar" aria-hidden="true"></span></button><button class="nav-action" id="navDone" type="button" hidden>Done</button>
   </div>
 </header>
 <div id="topEdge" aria-hidden="true"></div>
@@ -2588,8 +2616,8 @@
     <button type="button" class="bn-crumb" id="bnCrumb" hidden><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M8.5 1 1.5 6l7 5z" fill="currentColor"/></svg><span id="bnCrumbText"></span></button>
     <div class="thread" id="postThread" role="log" aria-label="Conversation"></div>
   </section>
-  <div class="post-compose" id="postCompose" hidden><button type="button" class="pc-rb" id="pcPlus" aria-label="Add a video"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="pc-field"><div class="pc-chip" id="pcChip" hidden></div><textarea id="pcText" rows="1" maxlength="500" enterkeyhint="send" autocapitalize="sentences" aria-label="Answer"></textarea><button type="button" class="pc-send" id="pcSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5.5M6.2 11.2 12 5.4l5.8 5.8"/></svg></button></div></div>
-  <input type="file" id="chatLib" accept="video/*" hidden>
+  <div class="post-compose" id="postCompose" hidden><button type="button" class="pc-rb" id="pcPlus" aria-label="Add videos"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="pc-field"><div class="pc-chip" id="pcChip" hidden></div><textarea id="pcText" rows="1" maxlength="500" enterkeyhint="send" autocapitalize="sentences" aria-label="Answer"></textarea><button type="button" class="pc-send" id="pcSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5.5M6.2 11.2 12 5.4l5.8 5.8"/></svg></button></div></div>
+  <input type="file" id="chatLib" accept="video/*" multiple hidden>
   <section id="vKept" hidden>
     <h1 class="pagetitle" id="keptName"></h1>
     <p class="post-sub" id="keptSub"></p>
@@ -2711,6 +2739,7 @@
       <h1 id="cName" class="pagetitle"></h1>
     </div>
     <p class="name-sub" id="cSub" hidden></p>
+    <button class="btn wide gym-btn" id="gymBtn" type="button" data-tab="workouts" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4.2 7.2h2.9l1.4-2.1c.3-.4.7-.6 1.2-.6h4.6c.5 0 .9.2 1.2.6l1.4 2.1h2.9c1.2 0 2.2 1 2.2 2.2v8.4c0 1.2-1 2.2-2.2 2.2H4.2c-1.2 0-2.2-1-2.2-2.2V9.4c0-1.2 1-2.2 2.2-2.2zM12 9.3a4.3 4.3 0 1 0 0 8.6 4.3 4.3 0 0 0 0-8.6zm0 1.7a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2z"/></svg><span>Record your gym</span></button>
     <div class="paused-card client-only" id="pausedCard" hidden><b>Access paused</b><span id="pausedText"></span></div>
     <div data-tab="workouts" class="plan-card" id="planCard" role="button" tabindex="0" hidden>
       <div class="plan-head"><span id="planName"></span><span id="planRight"></span></div>
@@ -2861,12 +2890,12 @@
     <div class="coach-seg ps-seg" id="psSeg" role="radiogroup" aria-label="Who sees it" hidden><button type="button" role="radio" data-side="with" id="psWith" class="on" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 11.2a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8zm7.6.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 13c-4 0-7 2-7 4.5 0 .9.7 1.5 1.5 1.5h11c.8 0 1.5-.6 1.5-1.5C16 15 13 13 9 13zm7.6.3c-.6 0-1.2.1-1.8.2 1.3 1 2.2 2.4 2.2 4 0 .5-.1 1-.4 1.5h4.3c.8 0 1.4-.6 1.4-1.3 0-2.4-2.5-4.4-5.7-4.4z"/></svg><span id="psWithText">With client</span></button><button type="button" role="radio" data-side="own" id="psOwn" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5a4.5 4.5 0 0 1 4.5 4.5v2.5h.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h.5V7A4.5 4.5 0 0 1 12 2.5zm0 2A2.5 2.5 0 0 0 9.5 7v2.5h5V7A2.5 2.5 0 0 0 12 4.5z"/></svg><span>Only you</span></button></div>
     <div class="ps-body" id="psBody"></div>
     <div class="ps-tools" id="psTools">
-      <button class="ps-tool" id="psLibBtn" type="button" aria-label="Choose a video"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 12.6V18h14v-2.2l-4.2-4.3-3.3 3.3-2.3-2.2zM8.5 7.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/></svg></button>
+      <button class="ps-tool" id="psLibBtn" type="button" aria-label="Choose videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 12.6V18h14v-2.2l-4.2-4.3-3.3 3.3-2.3-2.2zM8.5 7.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/></svg></button>
       <button class="ps-tool" id="psCamBtn" type="button" aria-label="Film a video"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.2 4h5.6l1.4 2H19a2.5 2.5 0 0 1 2.5 2.5v9A2.5 2.5 0 0 1 19 20H5a2.5 2.5 0 0 1-2.5-2.5v-9A2.5 2.5 0 0 1 5 6h2.8zM12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg></button>
-      <input type="file" id="psLib" accept="video/*" hidden>
+      <input type="file" id="psLib" accept="video/*" multiple hidden>
       <input type="file" id="psCam" accept="video/*" capture="environment" hidden>
     </div>
-    <div class="ps-chatbar" id="psChatBar" hidden><button type="button" class="pc-rb" id="psPlus" aria-label="Add a video"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="pc-field"><div class="pc-chip" id="psChip" hidden></div><textarea id="psChatText" rows="1" maxlength="500" enterkeyhint="send" autocapitalize="sentences" aria-label="Answer"></textarea><button type="button" class="pc-send" id="psChatSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5.5M6.2 11.2 12 5.4l5.8 5.8"/></svg></button></div></div>
+    <div class="ps-chatbar" id="psChatBar" hidden><button type="button" class="pc-rb" id="psPlus" aria-label="Add videos"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="pc-field"><div class="pc-chip" id="psChip" hidden></div><textarea id="psChatText" rows="1" maxlength="500" enterkeyhint="send" autocapitalize="sentences" aria-label="Answer"></textarea><button type="button" class="pc-send" id="psChatSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5.5M6.2 11.2 12 5.4l5.8 5.8"/></svg></button></div></div>
   </div>
 </div>
 <video class="v-player" id="vPlayer" controls preload="none" tabindex="-1" aria-hidden="true"></video>
@@ -2905,7 +2934,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=350").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=351").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

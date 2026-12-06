@@ -11,6 +11,9 @@
 --   * client_row_post: a client adds one note or video (words, a video, or both) to an exercise of her own workout;
 --     the server stamps when, so it can't be dated back; sending the same post again changes nothing;
 --   * client_row_post_del: a client deletes one of her own; it can't come back (a late copy of the same post is refused).
+--   * v351: Record your gym (the owner's ask, 5 Dec 2026: "for when clients travel or maybe when I have a new client so they can send me what
+--     they have available"): each client has one workout of its own for it, shown in no workout list, "Gym & equipment" (kind "gym", one row "gym"), whose id is
+--     ft_gym_id(<client id>); a client's first gym note or video makes it (client_row_post), and it holds up to 300 of them (an exercise, 20).
 -- The posts ride on the exercise row (rows[].posts); the coach's app only reads them.
 -- The apps remove a video's files 7 days after it was first played by the person it was sent to, or 30 days after it was sent if nobody
 -- played it (v338: client-video-played.sql; the client's app and the coach's app, whichever is opened first).
@@ -47,9 +50,19 @@ drop policy if exists videos_client_remove on storage.objects;
 create policy videos_client_remove on storage.objects for delete to authenticated
   using (bucket_id = 'videos' and public.photo_is_mine(name));
 
+-- v351: the id of a client's gym workout: "67796d00" ("gym") over the first eight digits of the client's id (the app reckons it the same way)
+create or replace function ft_gym_id(p_client uuid)
+returns uuid language sql immutable set search_path = public as $$
+  select ('67796d00' || substr(p_client::text, 9))::uuid
+$$;
+revoke execute on function ft_gym_id(uuid) from public, anon;
+grant execute on function ft_gym_id(uuid) to authenticated;
+
 -- a client adds one post to an exercise of her own workout
 --   p_post: { "id": "a1b2c3d4e5", "text": "…" (500 characters at most), "video": { "secs": 9.4, "w": 406, "h": 720, "type": "mp4" } }
---   words, a video, or both; at most 20 posts on one exercise. Answers the post as stored (with the server's "at").
+--   (v351: a picture is a "video" of type "jpg" with "secs": 0, one file "<her client id>/<id>.jpg")
+--   words, a video, or both; at most 20 posts on one exercise (300 on her gym's). Answers the post as stored (with the server's "at").
+--   v351: on her gym workout (ft_gym_id, row "gym") the first one makes that workout, unless she is paused.
 drop function if exists client_row_post(uuid, text, jsonb);
 create or replace function client_row_post(p_training uuid, p_row text, p_post jsonb)
 returns jsonb language plpgsql security definer set search_path = public as $$
@@ -62,6 +75,9 @@ declare
   v_text text;
   v_video jsonb;
   v_paused boolean;
+  v_client uuid;
+  v_gym boolean;
+  v_cap int;
   r jsonb;
 begin
   if my_email() = '' then raise exception 'not signed in'; end if;
@@ -76,14 +92,26 @@ begin
   if v_video is not null then
     if jsonb_typeof(v_video) <> 'object'
        or jsonb_typeof(v_video -> 'secs') is distinct from 'number' or jsonb_typeof(v_video -> 'w') is distinct from 'number' or jsonb_typeof(v_video -> 'h') is distinct from 'number'
-       or coalesce(v_video ->> 'type', '') not in ('mp4', 'webm')
-    then raise exception 'bad video'; end if;   -- the kinds first, the numbers after (no cast of a word)
-    if (v_video ->> 'secs')::numeric <= 0 or (v_video ->> 'secs')::numeric > 125
+       or coalesce(v_video ->> 'type', '') not in ('mp4', 'webm', 'jpg')
+    then raise exception 'bad video'; end if;   -- the kinds first, the numbers after (no cast of a word); v351: 'jpg' is a picture
+    if ((v_video ->> 'type') = 'jpg' and (v_video ->> 'secs')::numeric <> 0)
+       or ((v_video ->> 'type') <> 'jpg' and ((v_video ->> 'secs')::numeric <= 0 or (v_video ->> 'secs')::numeric > 125))
        or (v_video ->> 'w')::numeric not between 1 and 4096 or (v_video ->> 'h')::numeric not between 1 and 4096
     then raise exception 'bad video'; end if;
     v_video := jsonb_build_object('secs', round((v_video ->> 'secs')::numeric, 1), 'w', round((v_video ->> 'w')::numeric), 'h', round((v_video ->> 'h')::numeric), 'type', v_video ->> 'type');
   end if;
   if v_text is null and v_video is null then raise exception 'empty post'; end if;
+  if p_row = 'gym' and not exists (select 1 from ft_trainings where id = p_training) then   -- v351: her first gym note or video makes her gym workout
+    select c.id, coalesce(c.data ->> 'paused', '') = 'true' into v_client, v_paused
+      from ft_clients c where lower(coalesce(c.data ->> 'email', '')) = my_email() limit 1;
+    if v_client is not null and p_training = ft_gym_id(v_client) then
+      if v_paused then raise exception 'paused'; end if;
+      insert into ft_trainings (id, client_id, data)
+      values (p_training, v_client, jsonb_build_object('id', p_training, 'clientId', v_client, 'kind', 'gym', 'title', 'Gym & equipment', 'date', '',
+              'createdAt', to_jsonb(now()), 'rows', jsonb_build_array(jsonb_build_object('id', 'gym', 'label', '', 'name', 'Gym & equipment', 'sets', 0))))
+      on conflict (id) do nothing;
+    end if;
+  end if;
   if not exists (
     select 1 from ft_trainings t join ft_clients c on c.id = t.client_id
     where t.id = p_training and lower(coalesce(c.data ->> 'email', '')) = my_email()
@@ -93,7 +121,8 @@ begin
     where t.id = p_training and coalesce(c.data ->> 'paused', '') = 'true'
   ) into v_paused;   -- a paused client sends nothing new (her own Delete still goes); a post already here is answered as stored (a resend after a lost answer)
 
-  select coalesce(data -> 'rows', '[]'::jsonb) into v_rows from ft_trainings where id = p_training for update;
+  select coalesce(data -> 'rows', '[]'::jsonb), coalesce(data ->> 'kind', '') = 'gym' into v_rows, v_gym from ft_trainings where id = p_training for update;
+  v_cap := 20; if v_gym then v_cap := 300; end if;   -- v351: her gym holds 300
   if jsonb_typeof(v_rows) <> 'array' then raise exception 'row not found'; end if;
   for r in select * from jsonb_array_elements(v_rows) loop
     if jsonb_typeof(r) = 'object' and r ->> 'id' = p_row and not v_found then
@@ -104,7 +133,7 @@ begin
       if v_out is null then                                             -- new here (a resend of one already here changes nothing)
         if v_paused then raise exception 'paused'; end if;
         if coalesce(r -> 'postsGone', '[]'::jsonb) ? v_id then raise exception 'post deleted'; end if;   -- deleted since: a late copy never brings it back
-        if jsonb_array_length(r -> 'posts') >= 20 then raise exception 'too many posts'; end if;
+        if jsonb_array_length(r -> 'posts') >= v_cap then raise exception 'too many posts'; end if;
         v_out := jsonb_build_object('id', v_id, 'at', to_jsonb(now()), 'by', 'client');
         if v_text is not null then v_out := v_out || jsonb_build_object('text', v_text); end if;
         if v_video is not null then v_out := v_out || jsonb_build_object('video', v_video); end if;

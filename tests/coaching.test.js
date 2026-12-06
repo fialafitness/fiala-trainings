@@ -177,13 +177,14 @@ test("the markup: Coaching in the tab bar, the tiles and Unread with Clear All, 
   assert.ok(html.includes('<h2 class="co-head ur-head" id="unreadHead">Unread<button type="button" class="ur-clear" id="unreadClear" hidden>Clear All</button></h2>'));
   assert.ok(/<section id="vCoachNotes" hidden>\s*<h1[^>]*>Notes<\/h1>\s*<div class="coach-seg trainer-only" id="coachSeg" role="radiogroup" aria-label="Show">/.test(html), "the switch heads the Notes page (v339: the coach's alone: her Notes has no switch)");
   assert.ok(html.includes('<section id="vCoachVideos" hidden>'));
-  assert.ok(!html.includes('id="coachFilter"') && !html.includes('id="notifWrap"') && !html.includes('id="coachCount"'), "the filter and the Workouts tab's New list are gone");
+  assert.ok(!html.includes('id="notifWrap"') && !html.includes('id="coachCount"'), "the Workouts tab's New list is gone");
+  assert.ok(/id="barMsg"[^]*?<\/a><button class="disc hdr-disc bar-more" id="coachFilter"/.test(html), "v351 (his ask: \"we already had the filter button once so add it ... right to the message button\"): the filter is back, right of Messages");
   for (const id of ["vPersonal", "vUnits", "vPlanAccess", "vPrivacy", "vGoals", "vNote"]) assert.ok(html.includes('<section id="' + id + '" hidden>'), id);
   assert.ok(!html.includes('id="vAbout"') && !html.includes('id="vDays"') && !html.includes('id="noteActions"'), "About, Days and the box's Save/Discard are gone");
   for (const row of ["Personal Details", "Health Details", "Health &amp; Safety", "Goals", "Units of Measure", "Plan &amp; Access", "Privacy"]) assert.ok(html.includes("<span>" + row + "</span>"), row);
   assert.ok(html.includes('<button type="button" class="danger-row" id="delClient"><span>Delete Client</span></button>'));
   assert.ok(html.includes('<li><button type="button" id="meGoals"><span>Goals</span>'), "the client's Settings");
-  assert.ok(html.includes('import("./app/main.js?v=350")'));
+  assert.ok(html.includes('import("./app/main.js?v=351")'));
 });
 
 // v337 step 2 (the owner's picks of 3 Dec 2026, after the picture Delete-notes-Select.png): "Select, like Photos" (Select in the bar, a circle in front of each note,

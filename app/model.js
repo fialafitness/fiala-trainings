@@ -412,7 +412,8 @@ export function validateBackup(d, knownClient) {                  // the whole f
   for (const t of ts) {
     if (!isObj(t) || !isUuid(t.id) || tids.has(t.id) || !isUuid(t.clientId) || !Array.isArray(t.rows) || t.rows.length > LIMIT.rows) throw new Error("bad training");
     if (t.template != null && !(isObj(t.template) && optStr(t.template.program) && optStr(t.template.phaseName) && optNum(t.template.phase) && optNum(t.template.stage) && optNum(t.template.n) && optStr(t.template.folder))) throw new Error("bad training");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(t.date || ""))) throw new Error("bad date");   // every workout has a day (the app's own backups always carry one)
+    const gym = t.kind === "gym" && String(t.date || "") === "";   /* v351 check round 29 (R29-DATA-1): a client's gym (Record your gym) has no day; it is checked like the rest, then left out: it holds only her notes and his answers, which a restore never changes */
+    if (!gym && !/^\d{4}-\d{2}-\d{2}$/.test(String(t.date || ""))) throw new Error("bad date");   // every workout has a day (the app's own backups always carry one)
     if (!optStr(t.title) || !optStr(t.createdAt) || !optWhen(t.completedAt) || !optStr(t.completedBy) || !(t.completedZone == null || (isObj(t.completedZone) && typeof t.completedZone.zone === "string" && t.completedZone.zone.length <= 64 && typeof t.completedZone.at === "string" && !isNaN(new Date(t.completedZone.at)))) || !optWhen(t.skippedAt) || !optStr(t.skipReason) || !optBool(t.missed) || !optBool(t.inPerson)) throw new Error("bad training");
     const orphan = !ids.has(t.clientId) && !knownClient(t.clientId);   // v316 (the eighteenth check round): its client is neither in the file nor in the app (a workout planned on the coach's other device with no signal reached the server after Delete client): checked like the rest, then left out (refused whole, every backup made since said "That file is not a Fiala backup.")
     const rids = new Set();
@@ -424,7 +425,7 @@ export function validateBackup(d, knownClient) {                  // the whole f
       if ((r.alts || []).some((a) => typeof a !== "string") || [...(r.weights || []), ...(r.repsDone || [])].some((w) => w != null && typeof w !== "string" && typeof w !== "number")) throw new Error("bad row");
       rids.add(r.id);
     }
-    tids.add(t.id); if (!orphan) kept.push(t);
+    tids.add(t.id); if (!orphan && !gym) kept.push(t);
   }
   return { cs, ts: kept };
 }

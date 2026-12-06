@@ -17,7 +17,7 @@ const LONG_SIDE = 720, POSTER_SIDE = 720, MAX_BYTES = 52428800, DAY = 864e5, QKE
 const TYPES = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp8,opus", "video/webm"];
 let base = "", apiKey = "", epoch = 0;
 export const videoInit = (url, key) => { base = String(url || "").replace(/\/+$/, ""); apiKey = String(key || ""); };
-export const videoHooks = { shrink: null, playsFrom: null };   /* (playsFrom: the tests' stand-in for the release day, PLAYS_FROM) */          // the tests' stand-in for making a video smaller (no video or canvas in Node)
+export const videoHooks = { shrink: null, playsFrom: null, probe: null };   /* (playsFrom: the tests' stand-in for the release day, PLAYS_FROM) */          // the tests' stand-in for making a video smaller (no video or canvas in Node)
 
 // ---------- small helpers ----------
 export const newPostId = () => { let s = uid().toLowerCase().replace(/[^a-z0-9]/g, ""); while (s.length < 12) s += Math.random().toString(36).slice(2); return s.slice(0, 20); };
@@ -45,7 +45,38 @@ export function expireOld(tid) {                      // at each pass: a waiting
   }
 }
 export const expired = (p) => !!(p && p.video && !p.q && keptUntil(p).getTime() <= Date.now());   // (v338: from its first play)
-export const extOf = (p) => (p && p.video && p.video.type === "webm" ? "webm" : "mp4");
+export const extOf = (p) => (p && p.video && p.video.type === "webm" ? "webm" : p && p.video && p.video.type === "jpg" ? "jpg" : "mp4");
+// v351 (his ask, 5 Dec 2026, for Record your gym: "make sure they can add just pictures as well.. either way it goes into videos"): a picture rides
+// as a video of type "jpg" with no length (secs 0): one file, "<id>.jpg", which is also its own small picture; it lists on the Videos page and is
+// deleted as a video is (7 days after it is first opened, 30 unopened).
+export const isPhoto = (p) => !!(p && p.video && p.video.type === "jpg");
+export const isImageFile = (f) => !!f && /^image\//i.test(String(f.type || ""));
+const PHOTO_SIDE = 2048;                              // a picture is sent at most 2048 on its long side (a phone's 12 MP photo, about 400 KB as JPEG)
+export function probeImage(file) {                    // { secs: 0, w, h, photo: true } of a picked picture, or null when this browser can't read it
+  return new Promise((done) => {
+    let url = ""; const img = new Image(), late = setTimeout(() => end(null), 15000);
+    const end = (r) => { clearTimeout(late); if (url) try { URL.revokeObjectURL(url); } catch (_) {} done(r); };
+    img.onload = () => end(img.naturalWidth > 0 && img.naturalHeight > 0 ? { secs: 0, w: img.naturalWidth, h: img.naturalHeight, photo: true } : null);
+    img.onerror = () => end(null);
+    try { url = URL.createObjectURL(file); img.src = url; } catch (_) { end(null); }
+  });
+}
+export const probeMedia = (file) => (videoHooks.probe ? videoHooks.probe(file) : isImageFile(file) ? probeImage(file) : probeVideo(file));
+// v351 (his ask of 5 Dec 2026: "more than one video and picture at the time"): several picked at once are made smaller one after another, each
+// waiting its turn (turnOf: the order of the taps), so a phone never decodes ten 12-megapixel pictures or records ten videos at once.
+const turnOf = (() => { const tails = { pic: Promise.resolve(), vid: Promise.resolve() }; return (kind) => { let free; const mine = new Promise((r) => { free = r; }), ready = tails[kind]; tails[kind] = ready.then(() => mine); return { ready, free }; }; })();
+function shrinkImage(file) {                          // the picture drawn at most 2048 on its long side, as JPEG (the phone turns it the right way up as it draws it)
+  const job = { over: false, cancelled: false, cancel() { this.cancelled = true; } }, turn = turnOf("pic");
+  job.done = turn.ready.then(() => new Promise((ok, no) => {
+    if (job.cancelled) { no(new Error("cancelled")); return; }
+    let url = ""; const img = new Image();
+    img.onload = () => { try { const k = Math.min(1, PHOTO_SIDE / Math.max(img.naturalWidth, img.naturalHeight)), W = Math.max(1, Math.round(img.naturalWidth * k)), H = Math.max(1, Math.round(img.naturalHeight * k)), c = document.createElement("canvas"); c.width = W; c.height = H; c.getContext("2d").drawImage(img, 0, 0, W, H);
+      c.toBlob((b) => { if (url) try { URL.revokeObjectURL(url); } catch (_) {} job.over = true; if (!b || job.cancelled) no(new Error("prep")); else ok({ blob: b, type: "jpg", w: W, h: H, secs: 0, poster: null }); }, "image/jpeg", 0.85); } catch (e) { no(e); } };
+    img.onerror = () => { if (url) try { URL.revokeObjectURL(url); } catch (_) {} no(new Error("prep")); };
+    try { url = URL.createObjectURL(file); img.src = url; } catch (e) { no(e); }
+  })).finally(() => { job.over = true; turn.free(); });
+  return job;
+}
 export const pathOf = (cid, pid, ext) => String(cid) + "/" + String(pid) + "." + ext;
 export const fmtSecs = (s) => { const n = Math.max(0, Math.round(Number(s) || 0)); return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"); };
 const rowOf = (tid, rid) => { const t = trainings.get(tid); return t && Array.isArray(t.rows) ? t.rows.find((r) => r && r.id === rid) || null : null; };
@@ -78,19 +109,21 @@ export function probeVideo(file) {                    // { secs, w, h } of a pic
 // side, and MediaRecorder records the canvas and the sound. It runs in real time, in a 2-point element nobody sees, so the client can go on using
 // the app. The setup must run inside the tap (the sound and play() need it): startShrink is called in the send tap, before anything is awaited.
 const jobs = new Map();                               // post id -> { over, cancel(), done: Promise<{ blob, type, w, h, secs, poster }> }
+let shareAc = null, acUsers = 0;                      // v351: one sound context for the videos being made smaller (made and resumed inside the tap; a phone allows few at once), closed when the last is done
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 function startShrink(file, onProgress) {
+  if (!videoHooks.shrink && isImageFile(file)) return shrinkImage(file);   // v351: a picture
   if (videoHooks.shrink) { const job = { over: false, cancelled: false, cancel() { this.cancelled = true; } }; job.done = Promise.resolve().then(() => videoHooks.shrink(file, onProgress, job)).finally(() => { job.over = true; }); return job; }
-  const job = { over: false, cancelled: false, cancel: () => {} };
-  const v = document.createElement("video"); let url = "", ac = null, dst = null, first = null;
+  const job = { over: false, cancelled: false, cancel: () => {} }, turn = turnOf("vid"); let onCancel = () => {}; const cancelledP = new Promise((r) => { onCancel = r; });
+  const v = document.createElement("video"); let url = "", ac = null, dst = null, first = null, freed = false;
   v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
   v.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none";   // measured: a 2-point element at 1% decodes every frame, as a visible one does (342 of 345 frames)
   try { url = URL.createObjectURL(file); v.src = url; document.body.appendChild(v); } catch (_) {}
-  try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { ac = new AC(); ac.resume(); const src = ac.createMediaElementSource(v); dst = ac.createMediaStreamDestination(); src.connect(dst); } } catch (_) { dst = null; }
+  try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { if (!shareAc || shareAc.state === "closed") shareAc = new AC(); ac = shareAc; acUsers++; ac.resume(); const src = ac.createMediaElementSource(v); dst = ac.createMediaStreamDestination(); src.connect(dst); } } catch (_) { dst = null; }
   try { first = v.play(); } catch (_) { first = Promise.reject(new Error("play")); }
   let stopAll = () => {};
-  const tidy = () => { job.over = true; stopAll(); try { v.pause(); v.removeAttribute("src"); v.load(); } catch (_) {} try { v.remove(); } catch (_) {} if (url) URL.revokeObjectURL(url); try { if (ac) ac.close(); } catch (_) {} };
-  job.cancel = () => { job.cancelled = true; tidy(); };
+  const tidy = () => { job.over = true; stopAll(); try { v.pause(); v.removeAttribute("src"); v.load(); } catch (_) {} try { v.remove(); } catch (_) {} if (url) URL.revokeObjectURL(url); if (freed) return; freed = true; turn.free(); if (ac && --acUsers <= 0) { acUsers = 0; try { if (ac === shareAc) shareAc = null; ac.close(); } catch (_) {} } };
+  job.cancel = () => { job.cancelled = true; onCancel(); tidy(); };
   job.done = (async () => {
     await Promise.race([Promise.resolve(first).catch(() => {}), wait(3000)]);
     if (job.cancelled) throw new Error("cancelled");
@@ -105,14 +138,17 @@ function startShrink(file, onProgress) {
     const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2000000, audioBitsPerSecond: 96000 }), parts = [];
     rec.ondataavailable = (e) => { if (e.data && e.data.size) parts.push(e.data); };
     const pk = Math.min(1, POSTER_SIDE / Math.max(W, H)), pc = document.createElement("canvas"); pc.width = Math.round(W * pk); pc.height = Math.round(H * pk); let posterAt = Math.min(1, secs * 0.3), posted = false;
-    let lastT = -1, raf = 0, lastMove = performance.now(), dog = 0;
+    let lastT = -1, raf = 0, lastMove = performance.now(), dog = 0, going = false, shown = null;   /* (check round 33, R33-2: going: its turn has come; R34-2: shown: a turn that came while away waits for the screen) */
     const draw = () => { raf = 0; if (job.over || v.ended) return; if (v.currentTime !== lastT) { lastT = v.currentTime; lastMove = performance.now(); try { g.drawImage(v, 0, 0, W, H); } catch (_) {} if (!posted && lastT >= posterAt) { posted = true; try { pc.getContext("2d").drawImage(c, 0, 0, pc.width, pc.height); } catch (_) {} } if (onProgress) onProgress(Math.min(1, lastT / secs)); } if (document.visibilityState !== "hidden") raf = requestAnimationFrame(draw); };
-    const vis = () => { if (job.over) return; if (document.visibilityState === "hidden") { try { v.pause(); if (rec.state === "recording") rec.pause(); } catch (_) {} } else { try { if (ac && ac.state !== "running") ac.resume(); if (rec.state === "paused") rec.resume(); } catch (_) {} v.play().catch(() => {}); lastMove = performance.now(); if (!raf) raf = requestAnimationFrame(draw); } };
+    const vis = () => { if (job.over) return; if (!going) { if (shown && document.visibilityState !== "hidden") shown(); return; }   /* R33-2: one still waiting its turn stays paused at its start (coming back to the app played every waiting video at once, and each then recorded from where it had got to) */ if (document.visibilityState === "hidden") { try { v.pause(); if (rec.state === "recording") rec.pause(); } catch (_) {} } else { try { if (ac && ac.state !== "running") ac.resume(); if (rec.state === "paused") rec.resume(); } catch (_) {} v.play().catch(() => {}); lastMove = performance.now(); if (!raf) raf = requestAnimationFrame(draw); } };
     document.addEventListener("visibilitychange", vis);
     stopAll = () => { document.removeEventListener("visibilitychange", vis); clearInterval(dog); if (raf) cancelAnimationFrame(raf); try { if (rec.state !== "inactive") rec.stop(); } catch (_) {} for (const t of stream.getTracks()) try { t.stop(); } catch (_) {} };
+    await Promise.race([turn.ready, cancelledP]); if (job.cancelled) throw new Error("cancelled");   // v351: after the one picked before it
+    if (document.visibilityState === "hidden") { await Promise.race([new Promise((r) => { shown = r; }), cancelledP]); shown = null; if (job.cancelled) throw new Error("cancelled"); }   /* check round 34 (R34-2): its turn came while the app was away (the one before it ended as she left): it starts when the app is back, as the one before it would have gone on (started away, nothing paused it: the picture stood still while the sound ran) */
+    going = true; try { if (ac && ac.state !== "running") ac.resume(); } catch (_) {}   /* R33-2: the sound context as the one before it left it */
     try { g.drawImage(v, 0, 0, W, H); } catch (_) {}
     rec.start(1000);
-    await v.play();
+    await v.play().catch((e) => { if (job.cancelled || !(document.visibilityState === "hidden" || (e && e.name === "AbortError"))) throw e; });   /* check round 35 (R35-1): she left as it began (vis's pause stops a play() still starting): vis plays it again on her return (it was marked lost: "the app closed") */
     raf = requestAnimationFrame(draw);
     await new Promise((ok, no) => {
       v.onended = ok; v.onerror = () => no(new Error("unreadable"));
@@ -141,7 +177,7 @@ export function addPost(tid, rid, { text, file, meta }) {   // in the send tap: 
   const p = { id: pid, at: now(), by: "client" }; if (t) p.text = t;
   let job = null;
   if (file) {
-    p.video = { secs: Math.round(Math.min(MAX_SECS + 0.5, Number(meta && meta.secs) || 0) * 10) / 10 || 0.1, w: (meta && meta.w) || 1, h: (meta && meta.h) || 1, type: "mp4" }; p.q = "prep";
+    p.video = meta && meta.photo ? { secs: 0, w: meta.w || 1, h: meta.h || 1, type: "jpg" } : { secs: Math.round(Math.min(MAX_SECS + 0.5, Number(meta && meta.secs) || 0) * 10) / 10 || 0.1, w: (meta && meta.w) || 1, h: (meta && meta.h) || 1, type: "mp4" }; p.q = "prep";   // (v351: a picture)
     const ep = epoch; job = startShrink(file, (f) => setProg(tid, rid, pid, f * 0.5)); jobs.set(pid, job);
     job.done.then(async (out) => {
       if (ep !== epoch || job.cancelled) return;
@@ -166,8 +202,9 @@ export function addPost(tid, rid, { text, file, meta }) {   // in the send tap: 
 const queueSend = (tid, rid) => { if (!pendingPostRows.has(tid)) pendingPostRows.set(tid, new Set()); pendingPostRows.get(tid).add(rid); scheduleSave("trainings", tid, 50); };
 function lose(tid, rid, pid, why) {                   // it can't go: kept on the phone with its words, marked, until she deletes it
   const p = postOf(tid, rid, pid); if (!p || !p.q || p.q === "send") return;
-  p.q = "lost"; p.why = why === "big" ? "big" : why === "refused" ? "refused" : "prep"; prog.delete(pid); held.delete(pid); kvDel("vid:" + pid);
+  const was = p.q; p.q = "lost"; p.why = why === "big" ? "big" : why === "refused" ? "refused" : "prep"; prog.delete(pid); held.delete(pid); kvDel("vid:" + pid);
   saveLocal(); changed(tid, rid, pid);
+  if (was === "prep") flushVideos();   /* check round 34 (R34-1): the ones picked after it on this exercise waited for it (R33-6): they go now */
 }
 export function deletePost(tid, rid, pid) {           // her Delete: words and video go, here and (once a signal lets it) from the server
   const r = rowOf(tid, rid); if (!r || !Array.isArray(r.posts)) return false;
@@ -178,7 +215,7 @@ export function deletePost(tid, rid, pid) {           // her Delete: words and v
   prog.delete(pid); held.delete(pid); kvDel("vid:" + pid);
   r.posts = r.posts.filter((x) => x !== p); if (!r.posts.length) delete r.posts;
   if ((p.video || p.old) && cid && p.q !== "prep" && p.q !== "lost") trashFiles(cid, pid, p.old || extOf(p));   // a file that may be up already
-  if (p.q && p.q !== "send") { saveLocal(); changed(tid, rid, pid); return true; }    // never reached the server
+  if (p.q && p.q !== "send") { saveLocal(); changed(tid, rid, pid); if (p.q === "prep") flushVideos(); return true; }    // never reached the server   /* (R34-1: and the ones picked after it go now) */
   if (!Array.isArray(r.postsDel)) r.postsDel = []; if (!r.postsDel.includes(pid)) r.postsDel.push(pid);
   queueSend(tid, rid); changed(tid, rid, pid);
   return true;
@@ -203,7 +240,7 @@ export const coachVideosOn = (tid, rid) => (S.clientMode ? [] : loadMine().filte
 export function addCoachVideo(tid, rid, { text, file, meta, own }) {   // in the ✓ tap (the making smaller needs it): it waits here, then goes up, then on the record
   const t = trainings.get(tid), r = rowOf(tid, rid); if (S.clientMode || !t || !r || !file || !t.clientId) return null;
   const id = newPostId(), tx = String(text || "").trim().slice(0, own ? 2000 : MAX_TEXT);
-  const x = { id, own: !!own, cid: String(t.clientId), tid, rid, at: now(), video: { secs: Math.round(Math.min(MAX_SECS + 0.5, Number(meta && meta.secs) || 0) * 10) / 10 || 0.1, w: (meta && meta.w) || 1, h: (meta && meta.h) || 1, type: "mp4" }, q: "prep" }; if (tx) x.text = tx;
+  const x = { id, own: !!own, cid: String(t.clientId), tid, rid, at: now(), video: meta && meta.photo ? { secs: 0, w: meta.w || 1, h: meta.h || 1, type: "jpg" } : { secs: Math.round(Math.min(MAX_SECS + 0.5, Number(meta && meta.secs) || 0) * 10) / 10 || 0.1, w: (meta && meta.w) || 1, h: (meta && meta.h) || 1, type: "mp4" }, q: "prep" }; if (tx) x.text = tx;   // (v351: a picture)
   const ep = epoch, job = startShrink(file, (f) => setProg(tid, rid, id, f * 0.5)); jobs.set(id, job);
   loadMine().push(x); saveMine(); changed(tid, rid, id);
   job.done.then(async (out) => {
@@ -221,7 +258,7 @@ export function addCoachVideo(tid, rid, { text, file, meta, own }) {   // in the
   }).catch((e) => { if (ep !== epoch || job.cancelled) return; loseMine(id, String((e && e.message) || "prep")); }).finally(() => { jobs.delete(id); });
   return id;
 }
-function loseMine(id, why) { const x = mineOf(id); if (!x || x.q === "lost") return; x.q = "lost"; x.why = why === "big" ? "big" : why === "refused" ? "refused" : "prep"; prog.delete(id); held.delete(id); kvDel("vid:" + id); saveMine(); changed(x.tid, x.rid, id); }
+function loseMine(id, why) { const x = mineOf(id); if (!x || x.q === "lost") return; const was = x.q; x.q = "lost"; x.why = why === "big" ? "big" : why === "refused" ? "refused" : "prep"; prog.delete(id); held.delete(id); kvDel("vid:" + id); saveMine(); changed(x.tid, x.rid, id); if (was === "prep") flushVideos(); }   /* (R34-1) */
 export function dropCoachVideo(id) {                  // his Delete of one still waiting here: it never reaches the record; a file that may be up goes
   const x = mineOf(id); if (!x) return false;
   const job = jobs.get(id); if (job) { try { job.cancel(); } catch (_) {} jobs.delete(id); }
@@ -229,16 +266,16 @@ export function dropCoachVideo(id) {                  // his Delete of one still
   prog.delete(id); held.delete(id); kvDel("vid:" + id); dropLocal(id);
   mine = loadMine().filter((y) => y !== x); saveMine();
   if (x.q === "up") trashFiles(folderOf(x), id, extOf(x));
-  changed(x.tid, x.rid, id); return true;
+  changed(x.tid, x.rid, id); if (x.q === "prep") flushVideos(); return true;   /* (R34-1) */
 }
 async function sendMine(x, ep) {                      // its picture, then the video, into her folder or his own
   let h = held.get(x.id); if (!h) { const got = await kvGet("vid:" + x.id); if (got && got.blob) { h = { blob: got.blob, poster: got.poster || null, type: got.type || extOf(x) }; held.set(x.id, h); } }
   if (ep !== epoch) return "net";
   if (!h) { loseMine(x.id, "prep"); return "lost"; }
-  const folder = folderOf(x), ext = h.type === "webm" ? "webm" : "mp4"; up = { pid: x.id, xhr: null };
+  const folder = folderOf(x), ext = h.type === "webm" ? "webm" : h.type === "jpg" ? "jpg" : "mp4"; up = { pid: x.id, xhr: null };   // (v351: a picture, one file)
   if (h.poster) { const a = await put(pathOf(folder, x.id, "jpg"), h.poster, "image/jpeg", null); if (a !== "ok") return a; }
   if (ep !== epoch || !mineOf(x.id)) return "net";
-  return put(pathOf(folder, x.id, ext), h.blob, "video/" + ext, (f) => setProg(x.tid, x.rid, x.id, 0.5 + 0.49 * f));
+  return put(pathOf(folder, x.id, ext), h.blob, ext === "jpg" ? "image/jpeg" : "video/" + ext, (f) => setProg(x.tid, x.rid, x.id, 0.5 + 0.49 * f));
 }
 
 // ---------- first plays (v338: the 7 days start then) ----------
@@ -313,7 +350,8 @@ async function sendOne(tid, rid, p, ep) {             // its picture, then the v
   up = { pid: p.id, xhr: null };
   if (h.poster) { const a = await put(pathOf(cid, p.id, "jpg"), h.poster, "image/jpeg", null); if (a !== "ok") return a; }
   if (ep !== epoch || !postOf(tid, rid, p.id)) return "net";
-  const b = await put(pathOf(cid, p.id, h.type === "webm" ? "webm" : "mp4"), h.blob, "video/" + (h.type === "webm" ? "webm" : "mp4"), (f) => setProg(tid, rid, p.id, 0.5 + 0.49 * f));
+  const ext = h.type === "webm" ? "webm" : h.type === "jpg" ? "jpg" : "mp4";   // (v351: a picture, one file)
+  const b = await put(pathOf(cid, p.id, ext), h.blob, ext === "jpg" ? "image/jpeg" : "video/" + ext, (f) => setProg(tid, rid, p.id, 0.5 + 0.49 * f));
   return b;
 }
 export function flushVideos() {                       // one pass at a time: each video waiting to go up, then the files still to remove
@@ -326,6 +364,7 @@ export function flushVideos() {                       // one pass at a time: eac
       const ep = epoch; if (booted !== epoch) { booted = epoch; videosBoot(); }   // the first pass after a launch or a sign-in: what the last launch left half done
       if (S.clientMode) { for (const tid of [...trainings.keys()]) expireOld(tid); flushPlays(); }   // (v338: and her first plays of his videos)   // v337 check round 5: a video waiting 7 days or more is never sent (the policy's 7 days)
       if (S.clientMode && !S.videoMissing && !(clients.get(S.myClientId) || {}).paused) for (const [tid, t] of [...trainings]) for (const r of Array.isArray(t && t.rows) ? t.rows : []) for (const p of Array.isArray(r && r.posts) ? [...r.posts] : []) {
+        if (p && p.q === "prep") break;   /* check round 33 (R33-6): picked at once, they land in the order picked (the server stamps each as it lands): a picture ready in a second waits for the video picked before it on this exercise */
         if (!p || p.q !== "up" || ep !== epoch) continue;
         const got = await sendOne(tid, r.id, p, ep); up = null;
         if (ep !== epoch) break;
@@ -335,8 +374,9 @@ export function flushVideos() {                       // one pass at a time: eac
         else if (got === "missing") { S.videoMissing = true; break; }   // the bucket is not there yet: kept on the phone for a later launch
         else if (got === "net") break;                                   // no signal: tried again at the next sync
       }
-      if (!S.clientMode && !S.videoMissing) for (const x of [...loadMine()]) {   // v338: the coach's own, one at a time
-        if (!x || x.q !== "up" || ep !== epoch) continue;
+      if (!S.clientMode && !S.videoMissing) { const making = new Set(); for (const x of [...loadMine()]) {   // v338: the coach's own, one at a time
+        const side = x ? x.tid + "/" + x.rid + (x.own ? "/own" : "") : ""; if (x && x.q === "prep") making.add(side);   /* check round 33 (R33-6): his, in the order picked on each side, as hers */
+        if (!x || x.q !== "up" || ep !== epoch || making.has(side)) continue;
         const got = await sendMine(x, ep); up = null;
         if (ep !== epoch) break;
         const cur = mineOf(x.id); if (!cur || cur.q !== "up") continue;   // deleted while it went up (its files are on the trash)
@@ -349,7 +389,7 @@ export function flushVideos() {                       // one pass at a time: eac
         else if (got === "refused") loseMine(x.id, "refused");
         else if (got === "missing") { S.videoMissing = true; break; }
         else if (got === "net") break;
-      }
+      } }
       await flushTrash();
     } while (again);
   })().catch(() => {}).finally(() => { flushing = null; up = null; });
@@ -415,8 +455,9 @@ export async function mediaOf(cid, p) {                // { poster, src } for a 
     if (locals.has(p.id)) return locals.get(p.id);
     let h = held.get(p.id); if (!h) { const got = await kvGet("vid:" + p.id); if (got && got.blob) h = { blob: got.blob, poster: got.poster || null, type: got.type }; }
     if (!h) return { poster: null, src: null };
-    const out = { poster: h.poster ? URL.createObjectURL(h.poster) : null, src: URL.createObjectURL(h.blob) }; locals.set(p.id, out); return out;
+    const src0 = URL.createObjectURL(h.blob), out = { poster: h.poster ? URL.createObjectURL(h.poster) : isPhoto(p) ? src0 : null, src: src0 }; locals.set(p.id, out); return out;
   }
+  if (isPhoto(p)) { const u = await fileUrl(pathOf(cid, p.id, "jpg")); return { poster: u, src: u }; }   // v351: a picture is its own small picture
   const [poster, src] = await Promise.all([fileUrl(pathOf(cid, p.id, "jpg")), fileUrl(pathOf(cid, p.id, extOf(p)))]);
   return { poster, src };
 }

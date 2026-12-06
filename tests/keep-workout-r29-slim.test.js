@@ -8,7 +8,7 @@ import { test, assert } from "./assert.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const r = JSON.parse(execFileSync(process.execPath, [path.join(here, "keep-workout-r29-slim-probe.mjs")], { encoding: "utf8", timeout: 240000, env: { ...process.env, N: "520" } }).trim().split("\n").pop());
 test("(round 29, F7) Delete client with no signal, 520 workouts of hers: the short queue keeps every deletion (not each workout's whole copy), the bar says nothing, and after a relaunch and the signal back she and all of them are gone", () => {
-  assert.deepStrictEqual([r.deleted.slim, r.deleted.gone, r.deleted.queueFull, r.deleted.status], [true, 521, false, "Saved"]);
-  assert.deepStrictEqual(r.relaunched, { deleting: 521, clientBack: false, workoutsHere: 0 });
+  assert.deepStrictEqual([r.deleted.slim, r.deleted.gone, r.deleted.queueFull, r.deleted.status], [true, 522, false, "Saved"]);   // (v351: and her gym, deleted by its id though this device holds none)
+  assert.deepStrictEqual(r.relaunched, { deleting: 522, clientBack: false, workoutsHere: 0 });
   assert.deepStrictEqual(r.afterSync, { clientShown: false, workoutsShown: 0, onServer: 0 });
 });

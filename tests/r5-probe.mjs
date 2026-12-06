@@ -176,6 +176,15 @@ const openConv = async () => { seed(); $("vLogin").hidden = true; for (const id 
 /* G: a plain Send on a phone, the keys up (the owner's case; v350, his pick of 5 Dec 2026: "Keep the keyboard up"), and a second Send typed after it */
 { R.G = { up: await openConv() }; const pt = $("pcText"); pt.focus(); await keysUp(); pt.value = "One"; fire(pt, "input"); SC.length = 0; await tap($("pcSend")); const at0 = SC.length; await advance(600); R.G.first = { atOnce: at0, later: SC.slice(at0), focus: document.activeElement === pt ? "box" : "other" };
   pt.focus(); pt.value = "Two"; fire(pt, "input"); SC.length = 0; await tap($("pcSend")); await advance(600); R.G.second = { scrolls: SC.slice(), answers: ans(), focus: document.activeElement === pt ? "box" : "other" }; await keysDown(); }
+/* I: v351 (his ask, 5 Dec 2026): a change that adds nothing (an older note's words edited by a sync) never pulls the page to the newest; a new note still does */
+{ R.I = { up: await openConv() }; const r = maps.trainings.get("w1").rows.find((x) => x.id === "r1"), p0 = (r.posts || [])[0]; SC.length = 0; if (p0) p0.text = String(p0.text) + " (edited)"; fns.render(); await advance(50);
+  R.I.had = !!p0; R.I.edited = SC.slice(); SC.length = 0; addPost("w1", "r1", "pz000000004", "A new one"); fns.render(); await advance(50); R.I.added = SC.slice(); }
+/* J (check round 27): the keys up and iOS slid the page (no own scroll: pk stays null): her new note waits under the keyboard, unread; then a change that adds nothing (her older note edited by a sync): the waiting note must stay unread until the keyboard goes */
+{ R.J = { up: await openConv() }; const pt = $("pcText"); VV.offsetTop = 10; VV.height = 874 - 336; pt.focus(); for (const f of VV.H.resize || []) f(); await advance(700); R.J.own = $("postThread").classList.contains("kb-own"); pt.value = "Half"; fire(pt, "input"); SC.length = 0;
+  addPost("w1", "r1", "pz000000005", "Under the keys"); fns.render(); await advance(50); R.J.unreadNew = fns.clientNews(maps.clients.get("c1")).notes.map((x) => x.id);
+  const r = maps.trainings.get("w1").rows.find((x) => x.id === "r1"), p0 = (r.posts || [])[0]; if (p0) p0.text = String(p0.text) + " (edited)"; fns.render(); await advance(50);
+  R.J.unreadAfterEdit = fns.clientNews(maps.clients.get("c1")).notes.map((x) => x.id); R.J.whileTyping = SC.slice(); VV.offsetTop = 0; VV.height = 874; for (const f of VV.H.resize || []) f(); pt.blur(); await advance(1000);
+  R.J.afterKbGone = SC.slice(); R.J.unreadAfter = fns.clientNews(maps.clients.get("c1")).notes.map((x) => x.id); }
 /* D: an iPad with a keyboard (no trackpad, so no deskOn): Tab to the arrow, Space */
 { R.D = { up: await openConv() }; const pt = $("pcText"); pt.focus(); pt.value = "Keys only"; fire(pt, "input"); const sb = $("pcSend"); sb.tagName = "BUTTON"; sb.focus(); fire(sb, "keydown", { key: " " }); fire(sb, "click", { detail: 0 }); await advance(600);
   R.D.focus = document.activeElement === sb ? "arrow" : document.activeElement === pt ? "box" : "other"; R.D.arrowOff = sb.disabled; R.D.answers = ans(); }

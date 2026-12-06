@@ -9,7 +9,7 @@ function makeSupabase() {
     const q = { table, op: "select", filters: [], order: null, limit: null, range: null, single: false, payload: null, wantSelect: false };
     const b = {
       select(cols, opts) { if (q.op === "select") { q.cols = cols; if (opts && opts.count) q.count = opts.count; } else q.wantSelect = true; return b; },   // v327: { count: "exact" } is kept (answered only by a server told it can count: sb.counts)
-      update(row) { q.op = "update"; q.payload = row; return b; }, upsert(row) { q.op = "upsert"; q.payload = row; return b; },
+      update(row) { q.op = "update"; q.payload = row; return b; }, upsert(row, opts) { q.op = "upsert"; q.payload = row; q.ignore = !!(opts && opts.ignoreDuplicates); return b; },
       delete() { q.op = "delete"; return b; }, insert(row) { q.op = "insert"; q.payload = row; return b; },
       eq(col, v) { q.filters.push(["eq", col, v]); return b; }, gt(col, v) { q.filters.push(["gt", col, v]); return b; }, in(col, vs) { q.filters.push(["in", col, vs]); return b; },
       order(col, opts) { q.order = col; q.desc = !!(opts && opts.ascending === false); return b; }, limit(n) { q.limit = n; return b; }, range(a, z) { q.range = [a, z]; return b; }, maybeSingle() { q.single = true; return b; },
@@ -35,7 +35,7 @@ function makeSupabase() {
       const hit = rows.filter(match); for (const r of hit) { Object.assign(r, clone(q.payload)); r.updated_at = nextStamp(); }
       return { data: q.wantSelect ? hit.map((r) => ({ updated_at: r.updated_at })) : null, error: null };
     }
-    if (q.op === "upsert") { const p = clone(q.payload); const k = keyOf(p); const r = tables[q.table].get(k) || { id: k }; Object.assign(r, p); r.updated_at = nextStamp(); tables[q.table].set(k, r); return { data: q.wantSelect ? [{ updated_at: r.updated_at }] : null, error: null }; }
+    if (q.op === "upsert") { const p = clone(q.payload); const k = keyOf(p); if (q.ignore && tables[q.table].has(k)) return { data: q.wantSelect ? [] : null, error: null }; const r = tables[q.table].get(k) || { id: k }; Object.assign(r, p); r.updated_at = nextStamp(); tables[q.table].set(k, r); return { data: q.wantSelect ? [{ updated_at: r.updated_at }] : null, error: null }; }
     if (q.op === "delete") { const hit = rows.filter(match); for (const r of hit) tables[q.table].delete(r.id); return { data: q.wantSelect ? hit.map((r) => ({ id: r.id })) : null, error: null }; }   // v329: .select() after a delete answers the rows it removed, as PostgREST does (the guarded delete of a workout reads it)
     return { data: null, error: { message: "unsupported " + q.op } };
   }

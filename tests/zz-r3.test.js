@@ -58,7 +58,7 @@ test("R3-1: the two statements a // comment swallowed run again (Save video's bu
   const src = readFileSync(new URL("../app/main.js", import.meta.url), "utf8"), code = (l) => l.split("   //")[0];
   const lines = src.split("\n");
   assert.ok(lines.some((l) => code(l).includes('$("psTools").hidden = full; $("psLibBtn").disabled = $("psCamBtn").disabled = full || ps.busy;')), "psLibBtn/psCamBtn disabled in code");
-  assert.ok(lines.some((l) => code(l).includes("const blob = await videoBlob(folder || n.t.clientId, n.p); btn.disabled = false; word.textContent = \"Save video\";")), "Save video's button back in code");
+  assert.ok(lines.some((l) => code(l).includes("const blob = await videoBlob(folder || n.t.clientId, n.p); btn.disabled = false; word.textContent = isPhoto(n.p) ? \"Save picture\" : \"Save video\";")), "Save video's button back in code");
 });
 
 test("his two devices: the iPad's sweep keeps the Mac's files that are up but not yet on the record; once saved the iPad has the note and keeps its files 7 days from then", async () => {

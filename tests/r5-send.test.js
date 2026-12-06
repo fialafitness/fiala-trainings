@@ -22,3 +22,10 @@ test("v350 (his pick, 5 Dec 2026: \"Keep the keyboard up\"): the owner's Send on
 test("a Mac unchanged: Return and the arrow keep typing and follow at once; her note while typing shown and read", () => {
   assert.strictEqual(M.ret.focus, "box"); assert.ok(M.ret.atOnce.length >= 1); assert.strictEqual(M.arrow.focus, "box"); assert.ok(M.her.scrolls.length >= 1); assert.deepStrictEqual(M.her.unread, []);
 });
+test("v351 (his ask, 5 Dec 2026: \"if a client edits an old note while you're reading further up the conversation, the page jumps to the bottom ... fix that\"): an edit that adds nothing leaves the page where he reads; a new note still brings it to the newest", () => {
+  assert.strictEqual(P.I.had, true); assert.deepStrictEqual(P.I.edited, []); assert.ok(P.I.added.length >= 1);
+});
+test("check round 27 F1: a note waiting under the keyboard (no own scroll yet) stays unread through a later change that adds nothing, and is shown and read once the keys go", () => {
+  assert.strictEqual(P.J.own, false); assert.deepStrictEqual(P.J.unreadNew, ["post/w1/r1/pz000000005"]); assert.deepStrictEqual(P.J.unreadAfterEdit, ["post/w1/r1/pz000000005"]); assert.deepStrictEqual(P.J.whileTyping, []);
+  assert.strictEqual(P.J.afterKbGone.length, 1); assert.deepStrictEqual(P.J.unreadAfter, []);
+});
