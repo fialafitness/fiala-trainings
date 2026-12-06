@@ -184,7 +184,7 @@ test("the markup: Coaching in the tab bar, the tiles and Unread with Clear All, 
   for (const row of ["Personal Details", "Health Details", "Health &amp; Safety", "Goals", "Units of Measure", "Plan &amp; Access", "Privacy"]) assert.ok(html.includes("<span>" + row + "</span>"), row);
   assert.ok(html.includes('<button type="button" class="danger-row" id="delClient"><span>Delete Client</span></button>'));
   assert.ok(html.includes('<li><button type="button" id="meGoals"><span>Goals</span>'), "the client's Settings");
-  assert.ok(html.includes('import("./app/main.js?v=353")'));
+  assert.ok(html.includes('import("./app/main.js?v=354")'));
 });
 
 // v337 step 2 (the owner's picks of 3 Dec 2026, after the picture Delete-notes-Select.png): "Select, like Photos" (Select in the bar, a circle in front of each note,

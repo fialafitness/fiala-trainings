@@ -37,14 +37,14 @@ const claimed = (id = "w1") => !!(maps.trainerState.get(id) && maps.trainerState
 
 test("the coach's \"…\": Reorder under Reschedule, on a workout still to do with two cards or a superset not begun; none on a finished or skipped one; a template's before Move to; his Client view's too (his ask); never the client's app", () => {
   try {
-    page("w1"); assert.deepStrictEqual(menu("w1"), ["Reschedule", "Reorder", "Copy workout", "Save as template", "red Delete workout"], "his ask: \"bellow reschedule\"");
+    page("w1"); assert.deepStrictEqual(menu("w1"), ["Reschedule", "Reorder", "Copy workout", "Save as template", "Weights in lb", "Weights in kg", "red Delete workout"], "his ask: \"bellow reschedule\" (v354: Weights in too)");
     assert.strictEqual(fns.moreItems(T()).find((it) => it.label === "Reorder").icon, fns.menuIcons().reorder, "the arrows up and down, as Reorder folders");
-    page("w1", null, { completedAt: "2026-11-02T18:00:00.000Z" }); assert.deepStrictEqual(menu("w1"), ["Copy workout", "Save as template", "red Delete workout"], "finished: nothing left to put in order");
-    page("w1", null, { skippedAt: "2026-11-02T18:00:00.000Z" }); assert.deepStrictEqual(menu("w1"), ["Copy workout", "Save as template", "red Delete workout"], "skipped: the same");
+    page("w1", null, { completedAt: "2026-11-02T18:00:00.000Z" }); assert.deepStrictEqual(menu("w1"), ["Copy workout", "Save as template", "Weights in lb", "Weights in kg", "red Delete workout"], "finished: nothing left to put in order");
+    page("w1", null, { skippedAt: "2026-11-02T18:00:00.000Z" }); assert.deepStrictEqual(menu("w1"), ["Copy workout", "Save as template", "Weights in lb", "Weights in kg", "red Delete workout"], "skipped: the same");
     page("tp"); assert.deepStrictEqual(menu("tp"), ["Reorder", "Move to", "red Delete template"], "a template's too (his pick)");
     page("w1", [R("d", "1", "Deadlift")]); assert.ok(!menu("w1").includes("Reorder"), "one exercise: nothing to put in order");
     page("w1", [R("d", "1a", "Deadlift"), R("e", "1b", "Bench press")]); assert.ok(menu("w1").includes("Reorder"), "one superset: its exercises move inside it");
-    page("w1", null, {}, { preview: true }); assert.deepStrictEqual(menu("w1"), ["Reschedule", "Reorder", "Weights in lb", "Weights in kg"], "his Client view (his ask: \"from both clients and coaches view\"): after its Reschedule, before Weights in");
+    page("w1", null, {}, { preview: true }); assert.deepStrictEqual(menu("w1"), ["Reschedule", "Reorder", "Copy workout", "Save as template", "Weights in lb", "Weights in kg", "red Delete workout"], "his Client view (his ask: \"from both clients and coaches view\"): under Reschedule; since v354 his whole menu there too");
     page("w1", null, {}, { client: true }); assert.ok(!menu("w1").includes("Reorder"), "the client's app: never");
   } finally { quiet(); }
 });

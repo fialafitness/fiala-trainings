@@ -31,12 +31,12 @@ const DONE = "2026-11-02T18:00:00.000Z";
 const quiet = () => { for (const t of maps.timers.values()) clearTimeout(t); maps.timers.clear(); fns.setPreview(false); };   // no save left to run into a later test
 
 test("the coach's own view: the \"…\" on every workout and template; Reschedule while it is still to do; Copy workout and Save as template; last and red, Delete", () => {
-  const MID = ["Copy workout", "Save as template"];
+  const MID = ["Copy workout", "Save as template", "Weights in lb", "Weights in kg"];   /* (v354: the client's Weights in too, his ask of 5 Dec 2026: tests/one-menu.test.js) */
   page("w1"); assert.deepStrictEqual([shown(), menu("w1")], [true, ["Reschedule", ...MID, "red Delete workout"]], "still to do"); agree("w1");
   page("w1", { completedAt: DONE }); assert.deepStrictEqual([shown(), menu("w1")], [true, [...MID, "red Delete workout"]], "finished: nothing to reschedule"); agree("w1");
   page("w1", { skippedAt: DONE }); assert.deepStrictEqual([shown(), menu("w1")], [true, [...MID, "red Delete workout"]], "skipped"); agree("w1");
   page("tp"); assert.deepStrictEqual([shown(), menu("tp")], [true, ["Move to", "red Delete template"]], "a template: no day to move, and Use for a client is its copy; Move to its place, as its row's swipe (v283)"); agree("tp");
-  for (const id of ["w1", "tp"]) assert.ok(fns.moreItems(maps.trainings.get(id)).every((it) => it.icon), "each with its symbol, as every menu of his");
+  for (const id of ["w1", "tp"]) assert.ok(fns.moreItems(maps.trainings.get(id)).every((it) => it.icon || /^Weights in /.test(it.label)), "each with its symbol, as every menu of his (v354: the units with their tick, as in the client's)");
   quiet();
 });
 
@@ -85,11 +85,11 @@ test("Copy workout from the \"…\": which client gets it (this one first), then
   assert.ok(html.includes('<div class="foot stack trainer-only">\n      <button class="btn tint wide soft danger" id="delTraining" type="button">Delete workout</button>\n    </div>'), "the foot keeps the red Delete workout alone");
 });
 
-test("the client's \"…\", and the coach's Client view of a workout: the client's Reschedule, then Weights in lb / kg (v299); none once it is finished; never Delete", () => {
+test("the client's \"…\": the client's Reschedule, then Weights in lb / kg (v299); none once it is finished; never Delete; the coach's Client view has his whole menu since v354", () => {
   page("w1", {}, { client: true }); assert.deepStrictEqual([shown(), menu("w1")], [true, ["Reschedule", "Weights in lb", "Weights in kg"]], "the client"); agree("w1");
   page("w1", { completedAt: DONE }, { client: true }); assert.deepStrictEqual([shown(), menu("w1")], [false, []], "the client, finished"); agree("w1");
-  page("w1", {}, { preview: true }); assert.deepStrictEqual([shown(), menu("w1")], [true, ["Reschedule", "Weights in lb", "Weights in kg"]], "the coach's Client view: what the client sees"); agree("w1");
-  page("w1", { completedAt: DONE }, { preview: true }); assert.deepStrictEqual([shown(), menu("w1")], [false, []], "and finished, as the client sees it"); agree("w1");
+  page("w1", {}, { preview: true }); assert.deepStrictEqual([shown(), menu("w1")], [true, ["Reschedule", "Copy workout", "Save as template", "Weights in lb", "Weights in kg", "red Delete workout"]], "v354: the coach's Client view, his whole menu (his ask of 5 Dec 2026)"); agree("w1");
+  page("w1", { completedAt: DONE }, { preview: true }); assert.deepStrictEqual([shown(), menu("w1")], [true, ["Copy workout", "Save as template", "Weights in lb", "Weights in kg", "red Delete workout"]], "and finished: still his"); agree("w1");
   page("w1"); app.set({ view: { name: "client", id: "c1" } }); fns.render(); assert.strictEqual(shown(), false, "only on the workout page");
   quiet();
 });

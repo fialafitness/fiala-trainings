@@ -80,9 +80,9 @@ test("only the month shown takes focus, and the pager never stays scrolled off i
   assert.strictEqual(r.afterNext.idx, 13, "Next went on a month");
 });
 
-test("the coach's own \"…\" (his ask, 10 Nov), tapped: Reschedule, Copy workout and Save as template (his ask, 12 Nov) and the red Delete workout; a finish takes the open menu away and leaves no Reschedule; a template, Move to and Delete template; his Client view, the client's Reschedule", () => {
-  const MID = ["Copy workout", "Save as template"];
-  assert.deepStrictEqual(r.coach, { toDo: ["Reschedule", ...MID, "red Delete workout"], finishedClosed: true, finished: [...MID, "red Delete workout"], template: ["Move to", "red Delete template"], preview: ["Reschedule", "\u2014", "Weights in lb", "Weights in kg"] });   // the coach's Client view: what the client sees, Weights in after a line (v299)
+test("the coach's own \"…\" (his ask, 10 Nov), tapped: Reschedule, Copy workout and Save as template (his ask, 12 Nov) and the red Delete workout; a finish takes the open menu away and leaves no Reschedule; a template, Move to and Delete template; his Client view, since v354 the same menu as his Coach view", () => {
+  const MID = ["Copy workout", "Save as template", "\u2014", "Weights in lb", "Weights in kg", "\u2014"];
+  assert.deepStrictEqual(r.coach, { toDo: ["Reschedule", ...MID, "red Delete workout"], finishedClosed: true, finished: [...MID, "red Delete workout"], template: ["Move to", "red Delete template"], preview: ["Reschedule", ...MID, "red Delete workout"] });   /* v354 (his ask, 5 Dec 2026: "no matter what view I am on .. in the ... button can I always have all of the options"): his Client view, his whole menu; the units after a line, Delete after a line, as the picture One-menu-both-views.jpg */
 });
 
 test("the picker's days carry the month's chips (his ask, 12 Nov: every calendar as the new one): each workout's name, the one being moved outlined in purple (his pick), never hidden in the \"+N\"; nothing outlined when nothing moves (Add to a client); today marked as the month marks it", () => {
