@@ -513,9 +513,9 @@ const PLAN_LINES = [                                                      // mai
   "if (!c.plan || c.plan.id !== id || isTemplateClient(c.id)) continue;",
   'c.plan = replan(c.plan, next, clientTrainings(c.id)); planTouched.add(c.id); scheduleSave("clients", c.id);',
   'planTouched.add(tc.id); scheduleSave("clients", tc.id);',
-  "planEdit = { clientId: c.id, planKey: planKeyOf(c.plan), adjust: parseInt(c.plan.adjust, 10) || 0 };",
+  'planEdit = { clientId: c.id, planKey: planKeyOf(c.plan), adjust: c.plan.kind === "monthly" && c.plan.adjustFor !== stretchNow(c.plan) ? 0 : parseInt(c.plan.adjust, 10) || 0 };',   // (v362: a Time package with sessions inside: its stretch's own correction; a Sessions package as before)
   'planEdit.adjust += step.id === "planPlus" ? 1 : -1;',
-  'if (planEdit && planEdit.planKey === planKeyOf(c.plan)) c.plan.adjust = planEdit.adjust; planEdit = null; planTouched.add(c.id); scheduleSave("clients", c.id);',
+  'if (planEdit && planEdit.planKey === planKeyOf(c.plan)) { if (c.plan.kind === "monthly") keepPrev(c.plan); c.plan.adjust = planEdit.adjust; if (c.plan.kind === "monthly") c.plan.adjustFor = stretchNow(c.plan); } planEdit = null; planTouched.add(c.id); scheduleSave("clients", c.id);',
   'c.plan.until = el.value; el.dataset.shown = el.value; planTouched.add(c.id); scheduleSave("clients", c.id);',
   'else c.plan.until = periodLater(c.plan.until && c.plan.until > today() ? c.plan.until : today(), c.plan);',   // v360: + its own length (a plan with none: 4 weeks, as PLAN.plus4), on a package that does not renew (planPlus; v360's check round 6, R6-1)
   'planPlus(c); if (doneOf(c.plan) === "renew") askEat(e); planTouched.add(c.id); scheduleSave("clients", c.id);',
@@ -720,7 +720,7 @@ const sessionsOf = (id) => {                                              // tha
   app.set({ view: { name: "client", id }, tab: "profile" }); fns.render(); app.set({ tab: "workouts" });
   return String(document.getElementById("pgSessions").innerHTML).replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "|").replace(/\|+/g, "|");
 };
-const TAP_LINE = '$("pkName").value = pk ? pk.name || "" : ""; $("pkClient").value = pk ? pk.clientName || "" : ""; $("pkSize").value = pk && pk.size ? String(pk.size) : "";';   // v360: the package sheet filled from his copy (pkFill)
+const TAP_LINE = '$("pkName").value = pk ? pk.name || "" : ""; $("pkClient").value = pk ? pk.clientName || "" : ""; $("pkSize").value = pk && pk.size ? String(pk.size) : time ? "" : "10";';   // v360: the package sheet filled from his copy (pkFill; v362: a new Sessions package starts at 10, the wheel's value)
 const macTaps = (id, change = {}) => {                                    // the Mac: Packages, that package tapped (main.js fills the form from the Mac's copy), the change typed, Save changes
   assert.ok(src.includes(TAP_LINE), "(the setup: main.js's tap on a package no longer fills the form as this file copies it): " + TAP_LINE);
   const pk = packList().find((x) => x.id === id); macPack(id, { name: pk.name || "", kind: pk.kind === "monthly" ? "monthly" : "sessions", size: String(pk.size || ""), inPerson: !!pk.inPerson, ...change });

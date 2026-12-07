@@ -269,10 +269,10 @@ export const planProgress = (plan, list, todayIso = localIso(new Date())) => {
 };
 // A package picked on the client's card (v312, so Sessions keeps every correction through switches; the owner's ask, 16 Nov 2026: "fix that as well"): a session package
 // moved to another goes on from its open package (carryOver, the audit's #10) and keeps the finished packages it moved out of adjust in carried; anything else starts today.
-export function nextPlan(old, pk, list, todayIso) {
+export function nextPlan(old, pk, list, todayIso) {   // (v362's round 6, R6-1: a Time package that carries starts its count on its first day: carryFrom)
   const carry = !!(pk && old && old.kind === "sessions" && pk.kind === "sessions"), carried = carry ? carryOver(old, list) : 0;
   const away = old ? (carry ? awayList(old).map((a) => ({ ...a })) : awayLive(old, todayIso)) : [];   /* v361: Time Away goes on through a switch (her package changed, not her trip); a switch that goes on from the open package keeps every week it used, as it keeps the count */
-  return pk ? { id: pk.id, name: pk.name, kind: pk.kind, size: pk.size || null, startedOn: carry ? old.startedOn : todayIso, adjust: carry ? (parseInt(old.adjust, 10) || 0) - carried : 0, ...(carry ? { carried: (parseInt(old.carried, 10) || 0) + carried } : {}), ...planCopy(pk), ...(pk.kind === "monthly" && doneOf(pk) !== "renew" ? { until: periodLater(todayIso, pk) } : {}), ...(pk.kind === "sessions" && doneOf(pk) === "pause" ? { packs: 1 } : {}), ...(away.length ? { away } : {}) } : null;
+  return pk ? { id: pk.id, name: pk.name, kind: pk.kind, size: pk.size || null, startedOn: carry ? old.startedOn : todayIso, adjust: carry ? (parseInt(old.adjust, 10) || 0) - carried : 0, ...(carry ? { carried: (parseInt(old.carried, 10) || 0) + carried } : {}), ...planCopy(pk), ...(pk.kind === "monthly" && pk.carry === true && doneOf(pk) === "renew" ? { carryFrom: { start: todayIso, n: 0 } } : {}),   /* ((round 7, R7-2) a package that renews: one that pauses never carries) */ ...(pk.kind === "monthly" && doneOf(pk) !== "renew" ? { until: periodLater(todayIso, pk) } : {}), ...(pk.kind === "sessions" && doneOf(pk) === "pause" ? { packs: 1 } : {}), ...(away.length ? { away } : {}) } : null;
 }
 /* v360 (his package builder, 6 Dec 2026, his picks after the pictures in .claude/mockups/packages/): a package says the name its clients see (clientName), whether its
    sessions are In person or Virtual (sessionType "virtual"; none: In person), what happens when it is done (whenDone "renew" | "pause"; none: as before v360, a Sessions
@@ -299,6 +299,47 @@ export function planPeriod(plan, day) {                              // a Time p
   if (!plan.until) return null;
   const start = periodLater(plan.until, plan, -1);                    /* Pause: the stretch that ends on its day (its last day): as long as the package */
   return { start, end: plan.until, left: dayGap(day, plan.until), total: Math.max(1, dayGap(start, plan.until)), renew: false };
+}
+// v362 (his pick A of 7 Dec 2026 after Pick-A-mockup.jpg: "Looks good ... I don't think sessions carry over", then "in building you can add options to toggle sessions
+// carry over"): a Time package with sessions inside counts them as a 10-pack does, one stretch at a time: the sessions done in the stretch that holds the day ("3 of 8
+// \u00b7 19 days left"), a Late cancel too; with Carry over unused sessions on (carry), the stretch before's own unused ones are added to the next stretch, once (a
+// renewing package's); a count put right by hand (Change Count) holds for the stretch it was made in (adjustFor: that stretch's first day).
+export function stretchOf(plan, day) {                              // the stretch that holds day: a renewing package's (planPeriod's); a pausing one's ((v362's rounds 1-2) R1-5, R1-6, R2-2, R2-12) counted from the day it started: its first runs to one length on, its last day included (the plan's own Active until), each after it beginning the day after the one before ends, one length each (each from that day: months never drift); the last runs to its last day however long: a few days more stay in it, half a length or more is a stretch of its own; none before it started
+  const per = planPeriod(plan, day); if (!per || per.renew) return per;
+  const s0 = /^\d{4}-\d{2}-\d{2}$/.test(String(plan.startedOn || "")) ? plan.startedOn : null, until = plan.until;
+  if (!s0 || s0 > until) return per;                                 // no day of its own to count from: the stretch that ends on its last day
+  const b = (k) => (k ? localIso(new Date(Date.parse(periodLater(s0, plan, k) + "T12:00:00") + 864e5)) : s0);   // stretch k's first day
+  let n = 1; for (; n < 400; n++) { const bn = b(n); if (!(bn <= until && (dayGap(bn, until) + 1) * 2 >= dayGap(bn, b(n + 1)))) break; }
+  let k = 0; while (k < n - 1 && b(k + 1) <= day) k++;
+  const last = k === n - 1; return { ...per, start: b(k), end: last ? until : b(k + 1), open: !last };   // open: another stretch follows (its end is the next one's first day)
+}
+const inStretch = (per, d) => !!d && d >= per.start && (per.renew || per.open ? d < per.end : d <= per.end);
+export const inAnyStretch = (plan, day) => { const per = stretchOf(plan, day); return !!per && inStretch(per, day); };   // (round 2, R2-7) a day a stretch of hers holds
+const adjOf = (plan, start) => { if (plan.adjustFor === start) return parseInt(plan.adjust, 10) || 0; const m = plan.adjustBy; if (m && typeof m === "object" && !Array.isArray(m) && Object.prototype.hasOwnProperty.call(m, start)) return parseInt(m[start], 10) || 0; return plan.adjustPrevFor === start ? parseInt(plan.adjustPrev, 10) || 0 : 0; };   /* ((round 4, R4-8) every stretch's own, kept in adjustBy: the carry walk reads them all) */   // (round 1, R1-7) a stretch's own correction; the stretch before keeps its own once a new one is saved (adjustPrev)
+export function periodSessions(plan, list, todayIso = localIso(new Date())) {   // { used, size, left, complete, per } for the stretch that holds todayIso; null for a package with no sessions inside
+  if (!plan || plan.kind !== "monthly" || !(parseInt(plan.size, 10) > 0)) return null;
+  const per = stretchOf(plan, todayIso); if (!per) return null;
+  const size = parseInt(plan.size, 10), count = (p) => Math.max(0, list.filter((t) => countsAsSession(t) && inStretch(p, effDate(t))).length + adjOf(plan, p.start));
+  let carried = 0;   /* ((rounds 2-3, R2-13, R3-1) the ones carried in are used first and never carry again: worked forward from its first stretch, each one's own unused ones carry once) */
+  if (plan.carry === true && per.renew && per.start > String(plan.startedOn || "")) {   /* ((round 4, R4-6) her sessions counted per stretch in one pass, then one step a stretch) */
+    const by = new Map(); for (const t of list) { if (!countsAsSession(t)) continue; const d = effDate(t); if (!d || d >= per.start) continue; const q = stretchOf(plan, d); if (q && inStretch(q, d)) by.set(q.start, (by.get(q.start) || 0) + 1); }
+    const cf = plan.carryFrom && typeof plan.carryFrom === "object" && /^\d{4}-\d{2}-\d{2}$/.test(String(plan.carryFrom.start || "")) ? plan.carryFrom : null;   /* ((round 5, R5-3) where his edit of the package left the count: Carry over turned on, or its size changed; nothing before it counts again under the new settings) */
+    let q = cf && cf.start <= per.start ? stretchOf(plan, cf.start) : null; if (q) carried = Math.max(0, parseInt(cf.n, 10) || 0);   /* ((round 6, R6-1) none without it: a plan from before v362 never counted its carry, and starts where his app writes it, its stretch now) */
+    for (let i = 0; i < 400 && q && q.start < per.start; i++) { carried = Math.max(0, size - Math.max(0, Math.max(0, (by.get(q.start) || 0) + adjOf(plan, q.start)) - carried)); q = stretchOf(plan, q.end); }
+  }
+  const used = count(per), total = size + carried;
+  return { used, size: total, carried, left: Math.max(0, total - used), complete: used >= total, per };
+}
+export function periodSessionNo(plan, list, t, todayIso = localIso(new Date())) {   // "Session 3 of 8": the workout's place among its own stretch's sessions (done ones by their day, then the planned ones), as sessionNo numbers a 10-pack's
+  if (!plan || plan.kind !== "monthly" || !(parseInt(plan.size, 10) > 0) || !t) return null;
+  const takes = (x) => lateCancelled(x) || (!!x.inPerson && !x.skippedAt && x.missed !== true), day = effDate(t) || String(t.date || "");
+  const per = takes(t) && day ? stretchOf(plan, day) : null; if (!per || !inStretch(per, day)) return null;
+  const by = (a, b) => effDate(a).localeCompare(effDate(b)) || (a.createdAt || "").localeCompare(b.createdAt || ""), fin = (x) => !!x.completedAt || lateCancelled(x);
+  const ahead = (x) => lateCancelled(x) && (effDate(x) || "") > todayIso;   /* (round 1, R1-4: round 45's rule) a Late cancel of a day still to come takes its place among the planned ones by its day */
+  const mine = list.filter((x) => takes(x) && inStretch(per, effDate(x) || String(x.date || ""))), done = mine.filter((x) => fin(x) && !ahead(x)).sort(by), planned = mine.filter((x) => ahead(x) || (!fin(x) && (x.id === t.id || (effDate(x) || "") >= todayIso))).sort(by);
+  const p = fin(t) && !ahead(t) ? done.findIndex((x) => x.id === t.id) + 1 : done.length + planned.findIndex((x) => x.id === t.id) + 1;
+  const n = p + adjOf(plan, per.start); if (p < 1 || n < 1) return null;
+  return { n, size: (periodSessions(plan, list, day) || { size: parseInt(plan.size, 10) }).size };   /* (of the stretch's own total: its carried ones too) */
 }
 export const sessionsHeld = (plan, list) => { if (!plan || plan.kind !== "sessions" || doneOf(plan) !== "pause") return false; const p = planProgress(plan, list); return !!p && p.used >= Math.max(1, parseInt(plan.packs, 10) || 1) * p.size; };   /* a Sessions package that pauses when done: every session bought is used (Renew on the card buys the next) */
 // The client's card's Plan pop-up, a package picked: { plan, planHistory } (planHistory only when it changed; an empty list means none left). As v311 had it: a

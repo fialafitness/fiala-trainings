@@ -17,7 +17,7 @@ await runScene(async (p) => {
     pill.big = await p.evalJs(`(async () => { document.documentElement.style.fontSize = "28px"; window.__i.fns.awSet({ until: "2026-12-18" }); await __wait(120); const m = ${measure}; document.documentElement.style.fontSize = ""; return m; })()`);
     await p.send("Emulation.setDeviceMetricsOverride", { width: 402, height: 874, deviceScaleFactor: 2, mobile: true });
     const ring = await p.evalJs(`(async () => { const $ = (id) => document.getElementById(id), out = {};
-      for (const [k, id] of [["ends", "awEnds"], ["uses", "awUses"]]) { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true })); $(id).focus(); await __wait(30); out[k] = $(id).parentElement.classList.contains("keys"); $(id).blur(); }
+      for (const [k, id] of [["ends", "awEnds"], ["uses", "awUses"]]) { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true })); $(id).focus(); await __wait(30); out[k] = $(id).tagName === "BUTTON" && document.activeElement === $(id) && $(id).matches(".pop-btn") && [...document.styleSheets].some((ss) => (() => { try { return [...ss.cssRules]; } catch (_) { return []; } })().some((r) => r.selectorText && r.selectorText.includes(".pop-btn:focus-visible") && /outline:[^;]*solid/.test(r.style.cssText))); $(id).blur(); }   /* (v362: the app's own pop-up button, its ring its :focus-visible) */
       window.__i.fns.closeAway(); return out; })()`);
     await seedR1({ id: "pm", name: "4-week plan", kind: "monthly", startedOn: "2026-11-01" }, { id: "pm", name: "4-week plan", kind: "monthly", size: 8, inPerson: true });
     const activePop = await p.evalJs(`(async () => { const f = window.__i.fns; f.go({ name: "training", id: "t1" }); await __wait(300); f.go({ name: "client", id: "c1" }); await __wait(600); f.awayQuick("c1", { detail: 0 }); await __wait(20); return document.getElementById("planAway").classList.contains("pop"); })()`);
@@ -58,7 +58,7 @@ await runScene(async (p) => {
   [x, y] = await rowAt("End Time Away"); await press(x, y); await wait(500); quick.off = await p.evalJs(`!document.getElementById("planAway").hidden`);
   [x, y] = await centre("#planMore"); await press(x, y); await wait(400);
   [x, y] = await rowAt("Plan Time Away"); await press(x, y); await wait(500);
-  const sheet = await p.evalJs(`(() => { const $ = (id) => document.getElementById(id), sel = (id) => { const s = $(id); return s.options[s.selectedIndex].textContent; };
+  const sheet = await p.evalJs(`(() => { const $ = (id) => document.getElementById(id), sel = (id) => $(id + "V").textContent;   /* (v362: the app's own pop-up, its words) */
     return { open: !$("awSheet").hidden, title: $("awTitle").textContent, who: $("awWho").textContent, starts: $("awFrom").textContent, ends: sel("awEnds"), uses: sel("awUses"), pill: getComputedStyle($("awFrom")).backgroundColor !== "rgba(0, 0, 0, 0)", focusX: document.activeElement === $("awX") }; })()`);
   [x, y] = await centre("#awFrom"); await press(x, y); await wait(500);
   const picker = await p.evalJs(`(async () => { const $ = (id) => document.getElementById(id), r = $("datePick").querySelector(".sheet").getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);

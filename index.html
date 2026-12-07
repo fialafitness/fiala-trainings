@@ -767,7 +767,7 @@
      Fitness's Account (measured on iOS 27.2): the photo, the name, the sign-in email under it in grey, plain rows in cards that open their own pages, Delete Client a red row of its own. */
   #vClientCard .card-email { margin: -2px 0 0; text-align: center; font-size: 0.9375rem; color: var(--text-secondary); overflow-wrap: anywhere; }
   #vClientCard .card-email[hidden] { display: none; }
-  #vPersonal .settings-list, #vUnits .settings-list, #vPlanAccess .settings-list, #vPrivacy .settings-list, #vGoals .settings-list, #vNote .settings-list { margin-bottom: 20px; max-width: 480px; }
+  #vPersonal .settings-list, #vUnits .settings-list, #vRemind .settings-list, #vPlanAccess .settings-list, #vPrivacy .settings-list, #vGoals .settings-list, #vNote .settings-list { margin-bottom: 20px; max-width: 480px; }
   .card-del { margin-top: 28px; max-width: 480px; border-top: 1px solid var(--card-border); padding-top: 20px; }
   .card-del .settings-list button.danger-row { justify-content: center; }
   .card-del .confirm { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: -8px 4px 0; }
@@ -796,6 +796,16 @@
   .sheet.ib-sheet { overflow: hidden; }   /* (round 1, A6: the head stays; only the list scrolls, as the note sheet's body does) */
   .ib-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px 16px; }
   .ib-head h3 { margin: 0; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text-primary); }
+  .sheet.ib-sheet { --disc-fill: var(--glass-sheet-fill); --disc-edge: var(--glass-sheet-edge); position: relative; padding-top: 0; }   /* v362 (his rule of 7 Dec 2026: "the top bar should be transparent.. see how it's built in workout preview and make it a rule to match every time"): Notifications, a package and Time Away wear the preview's bar: the sheet's glass on its buttons, */
+  .ib-head { position: absolute; top: 0; left: 0; right: 0; z-index: 2; height: 70px; padding: 16px; margin: 0; box-sizing: border-box; }   /* the bar over the list, 70 from the sheet's top (Calendar's event sheet, measured, as .pv-bar), its buttons where they were (16 in) */
+  .ib-head::before { content: ""; position: absolute; inset: 0; background: var(--pv-strip); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: var(--ib-on, 0); pointer-events: none; }   /* see-through: at rest nothing; the list scrolled under it blurred and veiled, as .pv-bar::before (main.js ibVeil) */
+  .ib-head > * { position: relative; }
+  .ib-head h3 { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ib-head { column-gap: 8px; }   /* ((round 2, R2-8) a long title stops short of the buttons) */   /* ((round 1, R1-10) one line, as Apple's bar title: a long package name ends in "…") */
+  .ib-body { padding-top: 74px; scroll-padding-top: 70px; }   /* the list starts where it did under the bar (16 + 44 + 14) and scrolls up under it */
+  .ib-head.ib-big h3 { opacity: 0; transition: opacity 120ms ease; }   /* a sheet with a big title of its own (a package's details): its name comes into the bar once the big title has gone under it, as the preview's */
+  .ib-head.ib-big.ib-titled h3 { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .ib-head.ib-big h3 { transition: none; } }
   .ib-right { justify-self: end; display: flex; }
   .ib-list { list-style: none; margin: 0; padding: 0; border-radius: var(--r-card); background: var(--pv-card); overflow: hidden; flex: none; }
   .ib-list:empty { display: none; }
@@ -1517,6 +1527,9 @@
   .session-pill.on i { display: inline; }
   body.client .session-pill.on { background: var(--field); color: var(--text-primary); border-radius: var(--r-field); min-height: 44px; padding: 0 14px; justify-content: space-between; font-size: 0.9375rem; font-weight: 600; }   /* the client reads it, in a quiet cell: words left, the package as a thin bar right */
   .mini-bar { display: flex; gap: 3px; width: 132px; flex: none; }
+  body.client .session-pill .mini-bar { flex: 1 1 0; max-width: 132px; min-width: 40px; width: auto; }   /* ((round 4, R4-1) the bar takes the room the words leave) */
+  body.client .session-pill.on { contain: inline-size; }   /* v362 (round 3, R3-7): "Virtual session 5 of 10" on a narrow phone or a larger Text Size: the bar gives way, the words end in "…" before either leaves the cell */
+  body.client .session-pill.on > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .session-pill .mini-bar i, body.client .session-pill .mini-bar i { display: block; flex: 1 1 0; height: 4px; border-radius: 2px; background: var(--glyph-fill); font-size: 0; }   /* the segments are not the check glyph: they show */
   .session-pill .mini-bar i.on, body.client .session-pill .mini-bar i.on { background: var(--brand); }   /* the sessions done, in the brand purple like the plan card */
   body.client .session-pill { pointer-events: none; cursor: default; }
@@ -1527,21 +1540,19 @@
   /* v360 (his package builder, 6 Dec 2026, his picks after the pictures in .claude/mockups/packages/): the Packages page lists what he sells, each with a grey line saying what it is (Settings' and Screen Time's rows); New Package opens a sheet that asks Sessions or Time first, then that kind's details (Fitness's Create Workout), saved with the purple check */
   #vPackages .pk-list { margin-bottom: 20px; }
   #vPackages .pk-list:empty { display: none; }
-  #packList li > button.pk-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 11px 16px 11px 20px; text-align: left; }
-  #packList li > button.pk-row > .pk-rt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }   /* (the simulator: Settings' rows keep their first word unshrunk, flex none; a long grey line here must wrap and leave the chevron its place) */
+  #vPackages .pk-list li > button.pk-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 11px 16px 11px 20px; text-align: left; }
+  #vPackages .pk-list li > button.pk-row > .pk-rt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }   /* (the simulator: Settings' rows keep their first word unshrunk, flex none; a long grey line here must wrap and leave the chevron its place) */
   .pk-row .pk-rn { font-size: 1.0625rem; letter-spacing: -0.01em; color: var(--text-primary); }
   .pk-row .pk-rs { font-size: 0.9375rem; line-height: 1.3; color: var(--text-secondary); white-space: normal; }
   .pk-row .chev, .pk-type .chev { flex: none; color: var(--text-tertiary); font-size: 1.375rem; line-height: 1; }
-  #vPackages button.pk-new { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; padding: 12px 18px 12px 20px; color: var(--brand-text); font-size: 1.0625rem; }
-  #vPackages button.pk-new svg { width: 20px; height: 20px; flex: none; }
   .sheet.pk-sheet .settings-list { background: var(--pv-card); max-width: none; margin-bottom: 20px; }
   .sheet.pk-sheet .list-foot { margin: -12px 20px 22px; max-width: none; }
   .sheet.pk-sheet .list-foot:empty { display: none; }
   .aw-who { margin: 0 4px 18px; text-align: center; font-size: 0.9375rem; line-height: 1.3; color: var(--text-secondary); overflow-wrap: anywhere; }   /* v361: whose package, under the title (Alex Moreno · In-home 10) */
-  .list button.aw-day { flex: none; box-sizing: border-box; width: auto; min-width: 64px; max-width: 100%; min-height: 34px; height: auto; padding: 6px 12px; border-radius: 17px; justify-content: center; gap: 0; margin-left: auto; background: var(--glyph-fill); color: var(--text-primary); font-size: 1.0625rem; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; transition: none; -webkit-tap-highlight-color: transparent; }   /* a day as Calendar's pill (Starts: Today), over the list's own button look; (round 1, R1-4) as wide as its day ("Tue, Jan 5, 2027"), under its label when the row has no room */
-  .list button.aw-day:hover { opacity: 1; }
-  .list button.aw-day:active { opacity: 0.7; }
-  .list button.aw-day:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+  .list button.aw-day, .list button.pk-pill { flex: none; box-sizing: border-box; width: auto; min-width: 64px; max-width: 100%; min-height: 34px; height: auto; padding: 6px 12px; border-radius: 17px; justify-content: center; gap: 0; margin-left: auto; background: var(--glyph-fill); color: var(--text-primary); font-size: 1.0625rem; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; transition: none; -webkit-tap-highlight-color: transparent; }   /* a day as Calendar's pill (Starts: Today), over the list's own button look; (round 1, R1-4) as wide as its day ("Tue, Jan 5, 2027"), under its label when the row has no room */
+  .list button.aw-day:hover, .list button.pk-pill:hover { opacity: 1; }
+  .list button.aw-day:active, .list button.pk-pill:active { opacity: 0.7; }
+  .list button.aw-day:focus-visible, .list button.pk-pill:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
   .aw-sheet .settings-list + .settings-list { margin-top: 0; }
   .pk-sheet .ib-right { justify-self: end; display: inline-flex; }
   .pk-ok { appearance: none; border: 0; padding: 0; width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--brand-fill); color: #ffffff; cursor: pointer; }
@@ -1571,11 +1582,27 @@
   .pk-num { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 34px; min-width: 64px; max-width: 120px; margin: 0; padding: 0 12px; border: 0; border-radius: 17px; background: var(--glyph-fill); color: var(--text-primary); font: inherit; font-size: 1.0625rem; text-align: center; font-variant-numeric: tabular-nums; }
   input.pk-num { width: 72px; }
   .pk-num:focus, .pk-num:focus-within { outline: 2px solid var(--brand); outline-offset: 1px; }
-  .pk-money input { width: 6ch; min-width: 0; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; font-variant-numeric: tabular-nums; }
+  .pk-money input { width: 6ch; min-width: 1ch; max-width: 11ch; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; font-variant-numeric: tabular-nums; }
+  @supports (field-sizing: content) { .pk-money input { width: auto; field-sizing: content; } }
+  .pk-num.pk-money { max-width: 180px; }   /* ((round 6, R6-2) room for "$120,000" at the largest Text Sizes) */   /* v362 (round 5, R5-1): the price box grows with its commas ($12,000) */
   .pk-money input:focus { outline: none; }
-  .pk-len { display: inline-flex; align-items: center; gap: 10px; }
   .pk-sheet .settings-list .pop-sel { font-size: 1.0625rem; color: var(--text-secondary); }
-  .pk-sheet .settings-list .srow.wrap > .pop-sel, .pk-sheet #pkLenRow .pk-len { margin-left: auto; }   /* (round 3, R3-1) a value that wraps under its label stays at the right, with the others */
+  .pk-sheet .settings-list .srow.wrap > .pop-sel { margin-left: auto; }   /* (round 3, R3-1) a value that wraps under its label stays at the right, with the others */
+  .rm-to .rm-opt { justify-content: flex-start; gap: 12px; }   /* v362: Package Reminders' Send to, a choice of one with the tick on the left (the agreed picture, Calendar's own lists) */
+  .rm-to .rm-tick { width: 16px; height: 16px; flex: none; color: var(--brand-text); visibility: hidden; }
+  .rm-to .rm-opt[aria-checked="true"] .rm-tick { visibility: visible; }
+  .plan-note { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; padding-top: 11px; border-top: 1px solid var(--card-border); font-size: 0.9375rem; line-height: 1.35; color: var(--text-secondary); }   /* v362: her heads-up as her package nears its end (Package Reminders, Coach and client) */
+  .plan-note[hidden] { display: none; }
+  .plan-note svg { width: 17px; height: 17px; flex: none; margin-top: 1px; color: var(--brand-text); }
+  .ur-ic.pk i, .ib-kind.pk { background: var(--brand-fill); color: #fff; }   /* v362: a package reminder in Unread and Notifications, in the packages' purple */
+  .settings-list .pop-sel .pop-btn { display: inline-flex; align-items: center; justify-content: flex-end; gap: 0; width: auto; min-width: 0; max-width: 240px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: right; cursor: pointer; transition: none; -webkit-tap-highlight-color: transparent; }   /* v362 (his rule of 7 Dec 2026, "my Apple rules and design I have all over the app"): the app's own pop-up button, never the browser's select (a Mac's own menu on his Mac): the value and Apple's up-and-down chevrons; a tap opens the app's menu over it, the choice in effect ticked (Calendar's Repeat, as the sets' count) */
+  .settings-list .pop-sel .pop-btn:hover { opacity: 1; }
+  .settings-list .pop-sel .pop-btn:active { opacity: 0.7; }
+  .settings-list .pop-sel .pop-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 8px; }   /* the keyboard's place round the value and its chevrons, as the old pop-ups' ring */
+  .settings-list .pop-sel .pop-v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  button.pk-num.pk-pill { max-width: none; cursor: pointer; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }   /* v362: how many and how long are Fitness's value pills (the agreed picture), a tap opens the inline wheel of Health details under the row */
+  button.pk-num.pk-pill[aria-expanded="true"] { color: var(--brand-text); }   /* the pill whose wheel is open, in the brand's ink (the picture's open pill) */
+  body.sheet-menu #whenBg { z-index: 61; }   /* v362: the package sheet or Time Away up: its pop-ups' menu opens over it, as the preview's "…" (body.pv-up) */
   .sheet.pk-sheet .settings-list button.danger-row { justify-content: center; }
   #vPackages .pk-list button:focus-visible, .sheet.pk-sheet .settings-list button.danger-row:focus-visible { outline-offset: -2px; }   /* (round 2, R2-1) the ring inside the card that clips it */   /* Delete Package in the middle of its row, as Calendar's Delete Event */
   .plan-change.plan-renew { background: var(--brand-fill); color: #ffffff; font-weight: 600; }   /* v360: a Sessions package that pauses when done: Renew starts the next one (an action: purple) */
@@ -2018,7 +2045,8 @@
   .hdr-disc[hidden] { display: none; }
   .bar-msg { background: var(--disc-fill); color: var(--disc-ink); text-decoration: none; }   /* the Messages disc in the bar, beside the person's photo or the workout's "…" (his pick, 10 Nov: A, separate circles 12 apart, as Apple's Fitness keeps its two; measured 44 and 12) */
   #barMsg:not([hidden]) ~ .hdr-disc { margin-left: 0; }   /* the bar's own 12 between the two circles */
-  #tAdd:not([hidden]) { width: 51.5px; border-radius: 22px 0 0 22px; }   /* the Templates pages' + and … share one capsule, as Apple groups neighbouring symbol buttons with More outermost (his ask, 12 Nov: "split it in 2 buttons" ... "can share the same bubble just like Apple does it"; measured on the iOS 27.2 simulator: a two-symbol capsule about 103 wide, 44 tall) */
+  #tAdd:not([hidden]) { width: 51.5px; border-radius: 22px 0 0 22px; }
+  #tAdd.solo:not([hidden]) { width: 44px; border-radius: 22px; }   /* v362 (round 1, R1-14): alone on the Packages page, a round + of its own (Health's Medications), not the Templates pages' half of "+ | …" */   /* the Templates pages' + and … share one capsule, as Apple groups neighbouring symbol buttons with More outermost (his ask, 12 Nov: "split it in 2 buttons" ... "can share the same bubble just like Apple does it"; measured on the iOS 27.2 simulator: a two-symbol capsule about 103 wide, 44 tall) */
   #tAdd:not([hidden]) + #tMore { width: 51.5px; margin-left: -12px; border-radius: 0 22px 22px 0; }   /* its other half: the bar's own 12 taken back, no line between */
   .back, .bar-msg, .bar-more, .pv-x, .pv-pager, .pv-edit { box-shadow: var(--disc-edge); }   /* Apple's glass edge on every floating bar button (his pick A, 13 Nov); the page's own buttons stay plain, as Apple's do (Fitness, Reminders: measured flat) */
   .bar > .bar-inbox { margin-left: auto; }   /* v358 (his asks and picks of 6 Dec 2026, after the pictures in .claude/mockups/notif/): the Clients page's tray at the far right, Calendar's Inbox (measured on the iOS 27.2 simulator); the logo stays at the left */
@@ -2036,6 +2064,7 @@
   @media (min-width: 384px) and (max-width: 519px) { .bar-home:not([hidden]) ~ .view-seg:not([hidden]) ~ #status { max-width: 0; } }   /* (round 3, R3-1) on the big iPhones (414-440) that room is a few points: a letter and its dots ("S..", "O.."); none drawn, as from 384 to 408, the row keeping its places (to 519: a Mac window of 500-519 cut "Saving..." too, round 4); still read out by VoiceOver (its role is status: hidden from sight only, never visibility hidden) */
   @media (min-width: 384px) and (max-width: 519px) { .bar:has(> #status.err:not(:empty)) > .bar-home:has(~ .view-seg:not([hidden])) { display: none; } .bar-home:not([hidden]) ~ .view-seg:not([hidden]) ~ #status.err { max-width: calc(min(340px, 50vw) - 148px); } }   /* (round 4, R4-1) a warning with nowhere else to show (Not saved on this device; Couldn't save, its banner scrolled away) steps the home circle aside while its words are there (round 5, R5-1: never for a blanked status), as Messages does below 382: it went unseen on his 402 iPhone; Back still goes to her Coaching tab, then Clients */
   #tAdd:not([hidden]), #tAdd:not([hidden]) + #tMore { background: transparent; box-shadow: none; }
+  #tAdd.solo:not([hidden])::after { width: 44px; }
   #tAdd:not([hidden])::after { content: ""; position: absolute; left: 0; top: 0; width: 103px; height: 44px; border-radius: 22px; background: var(--disc-fill); box-shadow: var(--disc-edge); z-index: -1; pointer-events: none; }   /* the + and the … are one glass capsule, drawn once behind both halves (each half's own edge would draw a line where they meet); on ::after, its ::before being the wider tap area */
   .bar-more { background: var(--disc-fill); color: var(--disc-ink); }   /* the workout's "…" in the bar (the client's view): Apple's 44-point grey circle with the ellipsis, three 3.9-point dots 7.9 apart (measured off his Files screenshot, 8 Nov); its menu is the frosted glass of every other menu */
   .dp-pager { overflow: hidden; touch-action: pan-y; }   /* the day picker's months side by side on a track the finger moves sideways (main.js); up and down still scroll the sheet (a phone on its side), as the client page's month calendar does */
@@ -2561,9 +2590,21 @@
 
   <section id="vPackages" hidden>
     <h1>Packages</h1>
-    <p class="page-intro">What you sell. Tap one to change it.</p>
+    <p class="page-intro">What you sell. Tap one to change it, or + to build a new one.</p>
     <ul class="list settings-list pk-list" id="packList"></ul>
-    <ul class="list settings-list pk-list"><li><button type="button" class="pk-new" id="packNew"><span>New Package</span><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 3.5v13M3.5 10h13"/></svg></button></li></ul>
+    <ul class="list settings-list pk-list"><li><button type="button" class="pk-row" id="remindRow"><span class="pk-rt"><span class="pk-rn">Package Reminders</span><span class="pk-rs" id="remindSub"></span></span><span class="chev" aria-hidden="true">&rsaquo;</span></button></li></ul>
+  </section>
+  <section id="vRemind" hidden>
+    <h1>Package Reminders</h1>
+    <ul class="list settings-list"><li><div class="srow sw-row"><span id="remindOnLabel">Send Reminders</span><button type="button" class="ios-switch" id="remindOn" role="switch" aria-labelledby="remindOnLabel" aria-checked="false"></button></div></li></ul>
+    <p class="list-foot">A heads-up before a package runs out.</p>
+    <div id="remindMore">
+      <h2 class="list-head" id="remindToHead">Send to</h2>
+      <ul class="list settings-list rm-to" role="radiogroup" aria-labelledby="remindToHead"><li><button type="button" class="rm-opt" role="radio" data-to="coach" aria-checked="false"><svg class="rm-tick" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.6 6.2 12.2 13.6 3.9"/></svg><span>Coach only</span></button></li><li><button type="button" class="rm-opt" role="radio" data-to="both" aria-checked="false"><svg class="rm-tick" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.6 6.2 12.2 13.6 3.9"/></svg><span>Coach and client</span></button></li></ul>
+      <h2 class="list-head" id="remindWhenHead">When</h2>
+      <ul class="list settings-list" id="remindWhen"><li id="rmSessRow"><div class="srow"><span id="rmSessLabel">Sessions left</span><button type="button" class="pk-num pk-pill" id="rmSess" aria-expanded="false" aria-labelledby="rmSessLabel rmSess"></button></div></li><li id="rmDaysRow"><div class="srow"><span id="rmDaysLabel">Days left</span><button type="button" class="pk-num pk-pill" id="rmDays" aria-expanded="false" aria-labelledby="rmDaysLabel rmDays"></button></div></li></ul>
+      <p class="list-foot">You see them in Notifications. Clients see them on their package card when they open the app. Nothing reaches a phone while the app is closed.</p>
+    </div>
   </section>
 
   <section id="vSettings" hidden>
@@ -2860,6 +2901,7 @@
       <div class="plan-head"><span class="plan-title"><svg class="plan-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="4" fill="currentColor"/><rect x="6.6" y="2.2" width="2.4" height="5" rx="1.2" fill="currentColor"/><rect x="15" y="2.2" width="2.4" height="5" rx="1.2" fill="currentColor"/><path d="M8 13.6l2.7 2.7 5.4-5.6" fill="none" stroke="var(--card)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="planName"></span><span class="plan-away" id="planAway" role="img" aria-label="Away" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M21.2 15.6v-1.7l-7.6-4.8V4.1c0-.9-.7-1.6-1.6-1.6s-1.6.7-1.6 1.6v5l-7.6 4.8v1.7l7.6-2.4v5.1l-2 1.5v1.5l3.6-1 3.6 1v-1.5l-2-1.5v-5.1z"/></svg></span></span><span id="planRight"></span></div>
       <div class="plan-bar" id="planBar" hidden><i></i></div>
       <div class="plan-foot"><div><b id="planBig"></b><span id="planSmall"></span></div><div class="plan-adjust trainer-only" id="planAdjust" hidden><button class="plan-more" id="planMore" type="button" aria-label="More" title="More" aria-haspopup="menu"><svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><circle cx="3.8" cy="10" r="1.75"/><circle cx="10" cy="10" r="1.75"/><circle cx="16.2" cy="10" r="1.75"/></svg></button><button class="plan-change plan-renew" id="planRenew" type="button" hidden>Renew</button><div class="plan-steps" id="planSteps" hidden><button class="step" id="planMinus" type="button" aria-label="One session fewer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button class="step" id="planPlus" type="button" aria-label="One session more"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></div></div>
+      <p class="plan-note" id="planNote" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 3a1.2 1.2 0 0 1 1.2 1.2v.5A5.6 5.6 0 0 1 17.6 10v3.6l1.6 2.2c.4.6 0 1.4-.7 1.4H5.5c-.7 0-1.1-.8-.7-1.4l1.6-2.2V10a5.6 5.6 0 0 1 4.4-5.3v-.5A1.2 1.2 0 0 1 12 3zm-2.2 15.6h4.4a2.2 2.2 0 0 1-4.4 0z"/></svg><span id="planNoteText"></span></p>
       <div class="plan-actions" id="planActions" hidden><button class="btn quiet" id="planCancel" type="button">Cancel</button><button class="btn sm" id="planSave" type="button">Save</button></div>
     </div>
     <div data-tab="profile" class="overview" id="overview" hidden>
@@ -2941,11 +2983,11 @@
       <p class="aw-who" id="awWho"></p>
       <ul class="list settings-list">
         <li><div class="srow wrap"><span id="awFromLabel">Starts</span><button type="button" class="aw-day" id="awFrom" aria-labelledby="awFromLabel awFrom"></button></div></li>
-        <li><label class="srow wrap"><span>Ends</span><span class="pop-sel"><select id="awEnds"><option value="off">When I turn it off</option><option value="1">After 1 week</option><option value="2">After 2 weeks</option><option value="date">On a date</option></select><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></span></label></li>
+        <li><div class="srow wrap"><span id="awEndsLabel">Ends</span><span class="pop-sel"><button type="button" class="pop-btn" id="awEnds" value="off" aria-haspopup="menu" aria-labelledby="awEndsLabel awEndsV"><span class="pop-v" id="awEndsV"></span><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></button></span></div></li>
         <li id="awUntilRow" hidden><div class="srow wrap"><span id="awUntilLabel">Last day</span><button type="button" class="aw-day" id="awUntil" aria-labelledby="awUntilLabel awUntil"></button></div></li>
       </ul>
       <ul class="list settings-list" id="awUsesList">
-        <li><label class="srow wrap"><span>Uses</span><span class="pop-sel"><select id="awUses"><option value="none">Nothing</option><option value="week">1 session a week</option></select><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></span></label></li>
+        <li><div class="srow wrap"><span id="awUsesLabel">Uses</span><span class="pop-sel"><button type="button" class="pop-btn" id="awUses" value="none" aria-haspopup="menu" aria-labelledby="awUsesLabel awUsesV"><span class="pop-v" id="awUsesV"></span><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></button></span></div></li>
       </ul>
       <p class="list-foot" id="awFoot"></p>
     </div>
@@ -3026,14 +3068,14 @@
       <ul>
         <li id="pkNameRow"><label class="srow"><span>Name</span><input class="pk-in" id="pkName" type="text" maxlength="60" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label></li>
         <li id="pkClientRow"><label class="srow"><span>Client sees</span><input class="pk-in" id="pkClient" type="text" maxlength="60" placeholder="Same as name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label></li>
-        <li id="pkSizeRow"><label class="srow"><span>Sessions</span><input class="pk-num" id="pkSize" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="10" autocomplete="off" enterkeyhint="done"></label></li>
-        <li id="pkPriceRow"><label class="srow"><span>Price</span><span class="pk-num pk-money"><span aria-hidden="true">$</span><input id="pkPrice" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="7" placeholder="0" autocomplete="off" enterkeyhint="done" aria-label="Price in dollars"></span></label></li>
-        <li id="pkLenRow"><div class="srow"><span id="pkLenLabel">Length</span><span class="pk-len"><input class="pk-num" id="pkLen" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="4" autocomplete="off" enterkeyhint="done" aria-labelledby="pkLenLabel"><span class="pop-sel"><select id="pkUnit" aria-label="Days, weeks or months"><option value="days">days</option><option value="weeks">weeks</option><option value="months">months</option></select><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></span></span></div></li>
+        <li id="pkSizeRow"><div class="srow"><span id="pkSizeLabel">Sessions</span><input type="hidden" id="pkSize"><button type="button" class="pk-num pk-pill" id="pkSizeBtn" aria-expanded="false" aria-labelledby="pkSizeLabel pkSizeBtn"></button></div></li>
+        <li id="pkPriceRow"><label class="srow"><span>Price</span><span class="pk-num pk-money"><span aria-hidden="true">$</span><input id="pkPrice" type="text" inputmode="numeric" maxlength="9" placeholder="0" autocomplete="off" enterkeyhint="done" aria-label="Price in dollars"></span></label></li>
+        <li id="pkLenRow"><div class="srow"><span id="pkLenLabel">Length</span><input type="hidden" id="pkLen"><input type="hidden" id="pkUnit"><button type="button" class="pk-num pk-pill" id="pkLenBtn" aria-expanded="false" aria-labelledby="pkLenLabel pkLenBtn"></button></div></li>
         <li id="pkIncRow"><div class="srow sw-row"><span id="pkIncLabel">Sessions included</span><button type="button" class="ios-switch" id="pkInc" role="switch" aria-labelledby="pkIncLabel" aria-checked="false"></button></div></li>
-        <li id="pkTypeRow"><label class="srow wrap"><span>Session type</span><span class="pop-sel"><select id="pkType"><option value="person">In person</option><option value="virtual">Virtual</option></select><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></span></label></li>
+        <li id="pkTypeRow"><div class="srow wrap"><span id="pkTypeLabel">Session type</span><span class="pop-sel"><button type="button" class="pop-btn" id="pkType" value="person" aria-haspopup="menu" aria-labelledby="pkTypeLabel pkTypeV"><span class="pop-v" id="pkTypeV"></span><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></button></span></div></li>
         <li id="pkDefRow"><div class="srow sw-row"><span id="pkDefLabel">In person by default</span><button type="button" class="ios-switch" id="pkDef" role="switch" aria-labelledby="pkDefLabel" aria-checked="true"></button></div></li>
-        <li id="pkCarryRow"><label class="srow wrap"><span>Unused sessions</span><span class="pop-sel"><select id="pkCarry"><option value="no">Don&rsquo;t carry over</option><option value="yes">Carry over</option></select><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></span></label></li>
-        <li id="pkDoneRow"><label class="srow wrap"><span>When it&rsquo;s done</span><span class="pop-sel"><select id="pkDone"><option value="renew">Renew</option><option value="pause">Pause</option></select><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></span></label></li>
+        <li id="pkCarryRow"><div class="srow sw-row"><span id="pkCarryLabel">Carry over unused sessions</span><button type="button" class="ios-switch" id="pkCarry" role="switch" aria-labelledby="pkCarryLabel" aria-checked="false"></button></div></li>
+        <li id="pkDoneRow"><div class="srow wrap"><span id="pkDoneLabel">When it&rsquo;s done</span><span class="pop-sel"><button type="button" class="pop-btn" id="pkDone" value="renew" aria-haspopup="menu" aria-labelledby="pkDoneLabel pkDoneV"><span class="pop-v" id="pkDoneV"></span><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></button></span></div></li>
         <li id="pkDelRow"><button type="button" class="danger-row" id="pkDel"><span>Delete Package</span></button></li>
       </ul>
       <p class="list-foot" id="pkFootName"></p><p class="list-foot" id="pkFootSize"></p><p class="list-foot" id="pkFootPrice"></p><p class="list-foot" id="pkFootType"></p><p class="list-foot" id="pkFootDone"></p>
@@ -3102,7 +3144,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=361").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=362").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
