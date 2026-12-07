@@ -22,7 +22,7 @@ test("each takes Apple's spacing for its size: 0.02em at 13 and 14 px, 0.015em a
     assert.ok(size in SPACING, r.sel + ": a caption size (" + size + ")");
     assert.strictEqual(ls, SPACING[size], r.sel + " at " + size);
   }
-  assert.ok(html.includes("  .plan-head #planRight { color: var(--text-tertiary); letter-spacing: 0.02em; }"), "the plan head's right side, in capitals by its parent");
+  assert.ok(html.includes("  .plan-head #planRight { flex: none; font-size: 0.8125rem; font-weight: 500; letter-spacing: 0; color: var(--text-tertiary); }"), "v359: the plan head's right side (Package 2), grey beside the purple title, no capitals any more (the head is the card's title, Health's way)");
   assert.ok(!/letter-spacing:\s*0\.(06|08|10?)em/.test(html), "no wide capitals left");
 });
 

@@ -1038,36 +1038,63 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   };
   let planEdit = null;                                               // { clientId, adjust }: the correction being tried on the card, until Save
   const planKeyOf = (p) => [p.id, p.startedOn || "", parseInt(p.adjust, 10) || 0, parseInt(p.carried, 10) || 0].join("|");   // v312: the plan a Change was opened on, as it was then: any change to it (another device's switch, even one put back, or its own Change) closes it (the final check: a switch there and back kept it open, and its Save counted the finished packages twice)
+  let planDrawn = null, planOpen = false;                            // v359: what the card last showed ({ cid, n }), and planOpen: a client's page just opened forward (go(), not Back): its line slides out from the left then, and its number rolls when it changes there (Apple's numbers)
+  const PLAN_SEAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M7.4 12.4l3.1 3.1 6.1-6.6" fill="none" stroke="var(--card)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function paintPlanLine(c, w, ended, n) {                           // the line (v359, his pick K of 6 Dec 2026: one smooth line, a lilac-to-purple gradient, red once a 4-week plan has ended) and the big number's roll
+    const bar = $("planBar"), fill = bar.firstElementChild || bar.appendChild(document.createElement("i")); bar.classList.toggle("ended", !!ended);
+    const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches, open = planOpen || !planDrawn, other = !planDrawn || planDrawn.cid !== c.id; planOpen = false;   /* (round 1, R1-1, R1-2) only a page opened forward slides: her app's redraws every minute (a new S.view while paused, ended or offline) and Back (the swipe's picture showed the line at its length) never replay it */
+    if (open && !still && !bar.hidden) { fill.style.transition = "none"; fill.style.width = "0%"; void fill.offsetWidth; fill.style.transition = ""; }
+    else if (other) { fill.style.transition = "none"; fill.style.width = Math.max(0, Math.min(100, w)) + "%"; void fill.offsetWidth; fill.style.transition = ""; }   /* another client's card drawn with no opening (Back to her page after another's): at its length at once */
+    fill.style.width = Math.max(0, Math.min(100, w)) + "%";
+    const pn = $("planBig").querySelector(".pn");
+    if (pn && !open && !other && !still && planDrawn.n !== n && n != null) { pn.classList.remove("roll"); void pn.offsetWidth; pn.classList.add("roll"); pn.addEventListener("animationend", () => pn.classList.remove("roll"), { once: true }); }   /* (R1-2) off once played: the swipe's picture never rolls it again */
+    planDrawn = { cid: c.id, n };
+  }
+  function planWords(n, of, small, done) {                           // the one line under it: the big number, "of 10" (or "days left") in grey, then "· 6 sessions left" (his pick K: one line; on a narrow phone it goes under, without its dot)
+    const big = $("planBig"), sm = $("planSmall"), pn = document.createElement("span"), po = document.createElement("span");
+    pn.className = "pn"; pn.textContent = n; po.className = "po"; po.textContent = of; big.textContent = n + of; big.replaceChildren(pn, po);   /* (the words first, then the two spans: the same words to read either way) */
+    sm.classList.toggle("done", !!done); sm.classList.remove("under"); sm.textContent = small; if (done) sm.insertAdjacentHTML("afterbegin", PLAN_SEAL);
+    requestAnimationFrame(planFit);
+  }
+  function planFit() {                                               // the words beside the number, or under it once they wrap (measured again on a resize and once the fonts are in: round 1, R1-4)
+    const big = $("planBig"), sm = $("planSmall"); if (!sm || !big || !sm.isConnected || !big.isConnected || $("planCard").hidden) return;
+    sm.classList.remove("under"); sm.classList.toggle("under", !!sm.textContent && sm.offsetTop >= big.offsetTop + big.offsetHeight - 4);   /* below the number's line: it wrapped */
+  }
+  window.addEventListener("resize", () => planFit());
+  if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === "function") document.fonts.ready.then(() => planFit());
+  const planTitle = (name) => { $("planName").textContent = name; $("planName").classList.toggle("appname", /^(\d+ sessions?|4-week plan)$/.test(name)); };   // (round 1, R1-6) the app's own names read as titles ("10 Sessions", "4-Week Plan"); his own stay as he typed them
   function renderPlanCard(c) {
-    const card = $("planCard"), plan0 = c.plan && c.plan.id ? c.plan : null; card.hidden = !plan0; if (!plan0) { planEdit = null; return; }
-    if (planEdit && (planEdit.clientId !== c.id || planEdit.planKey !== planKeyOf(plan0))) planEdit = null;   // v312: the plan changed since the Change was opened (a switch from another device): it closes
+    const card = $("planCard"), plan0 = c.plan && c.plan.id ? c.plan : null; card.hidden = !plan0; if (!plan0) { planEdit = null; planDrawn = { cid: c.id, n: null }; return; }   /* (round 2, R2-1) a client with no plan still counts as drawn: Back to another's page after hers never slides again */
+    if (planEdit && (planEdit.clientId !== c.id || planEdit.planKey !== planKeyOf(plan0) || plan0.kind === "monthly")) planEdit = null;   /* (v359, round 1, R1-5: a package made a 4-week plan under an open Change) */   // v312: the plan changed since the Change was opened (a switch from another device): it closes
     const plan = planEdit ? { ...plan0, adjust: planEdit.adjust } : plan0;
     $("planChange").hidden = !!planEdit; $("planSteps").hidden = !planEdit; $("planActions").hidden = !planEdit || S.clientMode;
-    const bar = $("planBar"), big = $("planBig"), small = $("planSmall"), adj = $("planAdjust"); big.classList.remove("over");
+    const bar = $("planBar"), big = $("planBig"), adj = $("planAdjust"); big.classList.remove("over");
     if (plan.kind === "monthly") {
       const active = planActive(plan, today()) && planActive(plan, laToday());   // v315: ended on this clock or on the server's (Los Angeles), as effPaused reads it
-      $("planName").textContent = plan.name || "4-week plan"; $("planRight").textContent = ""; bar.hidden = true; adj.hidden = true;
-      big.textContent = plan.until ? (active ? "Until " + fmtDay(plan.until) : "Ended " + fmtDay(plan.until)) : "Active"; big.classList.toggle("over", !active);
-      small.textContent = active ? (S.clientMode ? "Your plan is active." : "Tap to change the date") : (S.clientMode ? "" : "Their workouts are on hold until you extend it");
+      planTitle(plan.name || "4-week plan"); $("planRight").textContent = ""; adj.hidden = S.clientMode;   // v359: Change opens the plan's page (the date, +4 weeks), as a tap on the card does
+      if (!plan.until) { bar.hidden = true; planWords("Active", "", ""); planDrawn = { cid: c.id, n: null }; return; }
+      const left = daysLeft(plan.until, [today(), laToday()]); bar.hidden = false;   // the days left on the later clock, as the Clients list counts them; the line: how much of the current 4 weeks has gone by
+      if (!active) { big.classList.add("over"); planWords("Ended", " " + fmtDate(plan.until), S.clientMode ? "" : "On hold"); paintPlanLine(c, 100, true, null); return; }
+      if (left <= 0) planWords("Ends", " today", ""); else planWords(String(left), left === 1 ? " day left" : " days left", "Until " + fmtDate(plan.until));
+      paintPlanLine(c, 100 * (28 - left) / 28, false, left);
       return;
     }
-    const pr = planProgress(plan, clientTrainings(c.id)); if (!pr) { card.hidden = true; return; }
-    $("planName").textContent = plan.name || pr.size + " sessions"; $("planRight").textContent = pr.packNo > 1 ? "Package " + pr.packNo : "";
-    bar.hidden = false; bar.classList.toggle("cont", pr.size > 24); bar.replaceChildren();
-    if (pr.size > 24) { const i = document.createElement("i"); i.style.width = Math.round(100 * pr.inPack / pr.size) + "%"; bar.appendChild(i); }
-    else for (let k = 1; k <= pr.size; k++) { const i = document.createElement("i"); if (k <= pr.inPack) i.className = "on"; else if (k === pr.inPack + 1) i.className = "next"; bar.appendChild(i); }
-    big.textContent = pr.inPack + " of " + pr.size;
-    small.textContent = pr.complete ? "Package complete \u00b7 the next session starts a new one" : pr.left + (pr.left === 1 ? " session left" : " sessions left");
+    const pr = planProgress(plan, clientTrainings(c.id)); if (!pr) { card.hidden = true; planDrawn = { cid: c.id, n: null }; return; }
+    planTitle(plan.name || pr.size + " sessions"); $("planRight").textContent = pr.packNo > 1 ? "Package " + pr.packNo : "";
+    bar.hidden = false;
+    if (pr.complete) planWords(String(pr.inPack), " of " + pr.size, "Package complete", true);   // his words (6 Dec 2026): "package completed is good enough for the last session"
+    else planWords(String(pr.inPack), " of " + pr.size, pr.left + (pr.left === 1 ? " session left" : " sessions left"));
+    paintPlanLine(c, 100 * pr.inPack / pr.size, false, pr.inPack);
     adj.hidden = S.clientMode;
   }
   $("planCard").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) { e.preventDefault(); e.currentTarget.click(); } });
   $("planCard").addEventListener("click", (e) => {
     const c = clients.get(S.view.id); if (!c || S.clientMode || !c.plan) return;
-    if (e.target.closest("#planChange")) { planEdit = { clientId: c.id, planKey: planKeyOf(c.plan), adjust: parseInt(c.plan.adjust, 10) || 0 }; renderClient(); return; }           // the one knob for mistakes: shown on request, kept only on Save
+    if (e.target.closest("#planChange") && c.plan.kind !== "monthly") { planEdit = { clientId: c.id, planKey: planKeyOf(c.plan), adjust: parseInt(c.plan.adjust, 10) || 0 }; renderClient(); return; }           // the one knob for mistakes: shown on request, kept only on Save
     const step = e.target.closest(".step"); if (step && planEdit) { planEdit.adjust += step.id === "planPlus" ? 1 : -1; renderClient(); return; }
     if (e.target.closest("#planCancel")) { planEdit = null; renderClient(); return; }
     if (e.target.closest("#planSave")) { if (planEdit && planEdit.planKey === planKeyOf(c.plan)) c.plan.adjust = planEdit.adjust; planEdit = null; planTouched.add(c.id); scheduleSave("clients", c.id); renderClient(); return; }
-    if (e.target.closest(".plan-adjust, .plan-actions")) return;
+    if (e.target.closest(".plan-adjust, .plan-actions") && !e.target.closest("#planChange")) return;   /* v359: a 4-week plan's Change opens its page, as the card's own tap */
     backScroll = window.scrollY; if (showSub("plan", "client")) { subY = 0; askEat(e); } window.scrollTo(0, 0);   /* v356 (the test audit; his rule since v339, every Back exactly one step): Back goes to her page, where the tap was; it went to her card, a page never opened on the way. And (the v356 check round; older, from v335) a double tap's second tap is eaten, as for the card's own rows (openSub): it landed on what the page put under the finger, Access's Paused or +4 weeks, and paused her or added 4 weeks asking nothing */   // the plan lives on the client's card, on its Plan & Access page since v335 (the check round)
   });
   $("planSel").addEventListener("change", (e) => {
@@ -1684,7 +1711,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     }
     if (next.name === "training" && !S.clientMode) { const t = trainings.get(next.id), c = t && clients.get(t.clientId); if (c && !isTemplateClient(c.id)) seeWorkout(c, t); }   // v337: a workout he opens is read, from Unread or from anywhere, as Mail reads a message opened
     for (const f of document.querySelectorAll("#rows .player iframe, #exPlayer iframe")) f.remove();   // a video left playing does not follow to the next page
-    reordering = false; tplOrdering = null; exOrdering = null; S.view = next; lsSet("fiala.trainings.view", S.view); render(); setStatus(); window.scrollTo(0, back ? (scrollMemo.get(viewKey(next)) || 0) : 0);   // forward: the top; back: where that page was (the header shows this page's save state, not the last page's complaint)
+    reordering = false; tplOrdering = null; exOrdering = null; planOpen = !back && next.name === "client"; S.view = next; lsSet("fiala.trainings.view", S.view); render(); setStatus(); window.scrollTo(0, back ? (scrollMemo.get(viewKey(next)) || 0) : 0);   // forward: the top; back: where that page was (the header shows this page's save state, not the last page's complaint)
     if (next.name === "training") holdWake(true); else dropWake(); }
   async function runBack() {                                       // where Back goes, from every page: the Back circle, Safari's swipe and the edge swipe all come here
     if (settingsOpen === "exercise") { if (exDirty() && !(await askFirst({ title: "Discard the changes?", text: "The exercise stays as it was.", yes: "Discard" }))) return; showExercises(true); return; }

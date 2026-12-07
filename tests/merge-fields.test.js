@@ -34,7 +34,7 @@ import { test, assert, tick } from "./assert.js";
 import { makeSupabase } from "./fake-supabase.js";
 import { load } from "./load.js";
 import { TEMPLATES_ID, tidyLabels, cmpLabel, isTemplateClient, planSwitch, labelKey } from "../app/model.js";
-import { daysLater, fmtDay } from "../app/util.js";
+import { daysLater, fmtDate } from "../app/util.js";
 const app = await load();
 const { fns, maps } = app;
 const src = fs.readFileSync(new URL("../app/main.js", import.meta.url), "utf8");
@@ -549,7 +549,8 @@ const packOf = (d, id) => { const p = ((d && d.packages) || []).find((x) => x &&
 const cardOf = (id) => {                                                  // that client's page on the Mac, drawn by main.js: the plan card's name and its line
   app.set({ view: { name: "client", id } }); fns.render();
   const $ = (x) => document.getElementById(x);
-  return $("planCard").hidden ? "no plan card" : $("planName").textContent + ": " + $("planBig").textContent;
+  const small = $("planSmall").textContent;                              // v359: a 4-week plan's card says its last day on its second line ("19 days left · Until Dec 25"); a sessions card its count
+  return $("planCard").hidden ? "no plan card" : $("planName").textContent + ": " + (small.startsWith("Until ") ? small : $("planBig").textContent);
 };
 const relaunch = async (sb) => {                                          // the Mac closed and opened again, the signal back (as relaunch-merge.test.js): only what the device keeps is left, and main.js's own boot takes it back; then signed in, no sync yet
   const keep = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).map((k) => [k, localStorage.getItem(k)]);
@@ -596,14 +597,14 @@ for (const r of ROUTES) test("the iPad's Active until and + 4 weeks stay when th
   assert.deepStrictEqual(log.route, r.off ? { offline: true, waiting: ["clients/" + TEMPLATES_ID, "clients/" + C, "clients/" + O].sort() } : { offline: false, waiting: [] }, "(the setup: the Mac's saves " + (r.off ? "wait for the signal" : "land at once") + "): " + JSON.stringify(log));
   assert.deepStrictEqual(log.server, { ...kept, p2: inPerson }, "the server holds a client's old last day (the iPad's day picked or its + 4 weeks lost), or lost the Mac's In person: " + JSON.stringify(log));
   assert.deepStrictEqual(log.mac, { ...kept, p2: inPerson, waiting: [] }, "the Mac shows a client's old last day, or lost its own In person (or a save still waits): " + JSON.stringify(log));
-  assert.deepStrictEqual(log.cards, { jane: "4-week plan: Until " + fmtDay(D.picked), omar: "4-week plan: Until " + fmtDay(D.plus4) }, "after the next sync a card shows another last day than the iPad gave: " + JSON.stringify(log));
+  assert.deepStrictEqual(log.cards, { jane: "4-week plan: Until " + fmtDate(D.picked), omar: "4-week plan: Until " + fmtDate(D.plus4) }, "after the next sync a card shows another last day than the iPad gave: " + JSON.stringify(log));
 });
 
 const OVER = [                                                            // a switch or None on the iPad beats a detail the Mac changed on that plan: [what each device did, the plans seeded, the iPad's change, the Mac's change, the server's packages after, the cards after]
   ["the iPad moved Jane from 10 sessions to 20 sessions (the Plan pop-up) and the Mac saved a Change of +1 on her card: she is on 20 sessions, 0 of 20 (the +1 was made on the plan she left)",
     (D) => ({ [C]: tenOf(D) }), (sb) => onIpadCard(sb, C, "pick", "p3"), () => onMac(C, "change", 1), null, () => ({ [C]: "20 sessions: 0 of 20" })],
   ["the iPad moved Omar from 10 sessions to 20 sessions and Jane from 10 sessions to the 4-week plan, and the Mac renamed 10 sessions to 10 sessions (PT) (Save changes): both stay where the iPad put them, Jane's 10 sessions on record, and the package takes the new name",
-    (D) => ({ [C]: tenOf(D), [O]: tenOf(D, { adjust: 3 }) }), (sb) => { onIpadCard(sb, O, "pick", "p3"); onIpadCard(sb, C, "pick", "p2"); }, () => macPack("p1", { name: "10 sessions (PT)", kind: "sessions", size: "10", inPerson: true }), "p1: 10 sessions (PT) (10, In person)", (iPad) => ({ [C]: "4-week plan: Until " + fmtDay(iPad[C].plan && iPad[C].plan.until), [O]: "20 sessions: 3 of 20" })],
+    (D) => ({ [C]: tenOf(D), [O]: tenOf(D, { adjust: 3 }) }), (sb) => { onIpadCard(sb, O, "pick", "p3"); onIpadCard(sb, C, "pick", "p2"); }, () => macPack("p1", { name: "10 sessions (PT)", kind: "sessions", size: "10", inPerson: true }), "p1: 10 sessions (PT) (10, In person)", (iPad) => ({ [C]: "4-week plan: Until " + fmtDate(iPad[C].plan && iPad[C].plan.until), [O]: "20 sessions: 3 of 20" })],
   ["the iPad set Jane's and Omar's plans to None, and the Mac picked a last day in Jane's Active until and pressed + 4 weeks on Omar's card: both have no plan, the 4-week plan on record",
     (D) => ({ [C]: monthOf(D), [O]: monthOf(D) }), (sb) => { onIpadCard(sb, C, "pick", ""); onIpadCard(sb, O, "pick", ""); }, (D) => { onMac(C, "until", D.later); onMac(O, "plus4"); }, null, () => ({ [C]: "no plan card", [O]: "no plan card" })],
 ];
@@ -631,8 +632,8 @@ test("a plan both devices changed merges detail by detail against the copy last 
   const D = dates();
   const CASES = {                                                         // [Jane's plan seeded, the iPad's change, the Mac's change, her plan after, her card after]
     "the iPad resizes 10 sessions to 12, the Mac saves a Change of +1": [tenOf(D), (sb) => iPadPack(sb, "p1", { name: "12 sessions", kind: "sessions", size: 12, inPerson: true }), () => onMac(C, "change", 1), { plan: tenOf(D, { name: "12 sessions", size: 12, adjust: 1 }), history: [] }, "12 sessions: 1 of 12"],
-    "the iPad's + 4 weeks, the Mac renames 4-week plan to Monthly plan": [monthOf(D), (sb) => onIpadCard(sb, C, "plus4"), () => macPack("p2", { name: "Monthly plan", kind: "monthly", size: "", inPerson: false }), { plan: monthOf(D, { name: "Monthly plan", until: D.plus4 }), history: [] }, "Monthly plan: Until " + fmtDay(D.plus4)],
-    "both set Active until: the iPad + 4 weeks, the Mac a later day picked": [monthOf(D), (sb) => onIpadCard(sb, C, "plus4"), () => onMac(C, "until", D.later), { plan: monthOf(D, { until: D.later }), history: [] }, "4-week plan: Until " + fmtDay(D.later)],
+    "the iPad's + 4 weeks, the Mac renames 4-week plan to Monthly plan": [monthOf(D), (sb) => onIpadCard(sb, C, "plus4"), () => macPack("p2", { name: "Monthly plan", kind: "monthly", size: "", inPerson: false }), { plan: monthOf(D, { name: "Monthly plan", until: D.plus4 }), history: [] }, "Monthly plan: Until " + fmtDate(D.plus4)],
+    "both set Active until: the iPad + 4 weeks, the Mac a later day picked": [monthOf(D), (sb) => onIpadCard(sb, C, "plus4"), () => onMac(C, "until", D.later), { plan: monthOf(D, { until: D.later }), history: [] }, "4-week plan: Until " + fmtDate(D.later)],
     "both save a Change: the iPad -1, the Mac +1": [tenOf(D, { adjust: 2 }), (sb) => onIpadCard(sb, C, "change", -1), () => onMac(C, "change", 1), { plan: tenOf(D, { adjust: 3 }), history: [] }, "10 sessions: 3 of 10"],
     "the iPad saves a Change of -1, the Mac moves her to 20 sessions": [tenOf(D, { adjust: 2 }), (sb) => onIpadCard(sb, C, "change", -1), () => onMac(C, "pick", "p3"), { plan: { id: "p3", name: "20 sessions", kind: "sessions", size: 20, startedOn: D.start, adjust: 2, carried: 0 }, history: [] }, "20 sessions: 2 of 20"],
     "the iPad's + 4 weeks, the Mac sets her plan to None": [monthOf(D), (sb) => onIpadCard(sb, C, "plus4"), () => onMac(C, "pick", ""), (mine) => ({ plan: null, history: [{ ...monthOf(D), endedOn: mine.history.length ? mine.history[0].endedOn : "none" }] }), "no plan card"],   // (the day she left it: the Mac's own, as it switched)
