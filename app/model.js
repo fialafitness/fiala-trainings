@@ -255,8 +255,35 @@ export const planProgress = (plan, list) => {
 // moved to another goes on from its open package (carryOver, the audit's #10) and keeps the finished packages it moved out of adjust in carried; anything else starts today.
 export function nextPlan(old, pk, list, todayIso) {
   const carry = !!(pk && old && old.kind === "sessions" && pk.kind === "sessions"), carried = carry ? carryOver(old, list) : 0;
-  return pk ? { id: pk.id, name: pk.name, kind: pk.kind, size: pk.size || null, startedOn: carry ? old.startedOn : todayIso, adjust: carry ? (parseInt(old.adjust, 10) || 0) - carried : 0, ...(carry ? { carried: (parseInt(old.carried, 10) || 0) + carried } : {}), ...(pk.kind === "monthly" ? { until: daysLater(todayIso, 28) } : {}) } : null;
+  return pk ? { id: pk.id, name: pk.name, kind: pk.kind, size: pk.size || null, startedOn: carry ? old.startedOn : todayIso, adjust: carry ? (parseInt(old.adjust, 10) || 0) - carried : 0, ...(carry ? { carried: (parseInt(old.carried, 10) || 0) + carried } : {}), ...planCopy(pk), ...(pk.kind === "monthly" && doneOf(pk) !== "renew" ? { until: periodLater(todayIso, pk) } : {}), ...(pk.kind === "sessions" && doneOf(pk) === "pause" ? { packs: 1 } : {}) } : null;
 }
+/* v360 (his package builder, 6 Dec 2026, his picks after the pictures in .claude/mockups/packages/): a package says the name its clients see (clientName), whether its
+   sessions are In person or Virtual (sessionType "virtual"; none: In person), what happens when it is done (whenDone "renew" | "pause"; none: as before v360, a Sessions
+   package starts the next one by itself and a Time package's access ends on its day) and, for a Time package, how long it lasts (length + unit: days, weeks or months;
+   none: 4 weeks, as before) and whether unused sessions carry over (carry). A client's plan keeps a copy of all but the price (the price is the coach's alone: the
+   client's app receives her plan). */
+export const PERIOD_UNITS = ["days", "weeks", "months"];
+export const planLen = (p) => { const n = parseInt(p && p.length, 10); return n >= 1 && n <= 365 ? n : 4; };
+export const planUnit = (p) => (p && PERIOD_UNITS.includes(p.unit) ? p.unit : "weeks");
+export const doneOf = (p) => (p && (p.whenDone === "renew" || p.whenDone === "pause") ? p.whenDone : p && p.kind === "monthly" ? "pause" : "renew");
+export const planCopy = (pk) => ({ ...(pk.clientName ? { clientName: pk.clientName } : {}), ...(pk.sessionType === "virtual" ? { sessionType: "virtual" } : {}), ...(pk.whenDone === "renew" || pk.whenDone === "pause" ? { whenDone: pk.whenDone } : {}), ...(pk.kind === "monthly" && pk.length != null ? { length: planLen(pk), unit: planUnit(pk) } : {}), ...(pk.kind === "monthly" && pk.carry === true ? { carry: true } : {}) });
+const monthsLater = (iso, n) => { const [y, m, d] = String(iso).split("-").map(Number); const last = new Date(y, m - 1 + n + 1, 0).getDate(); return localIso(new Date(y, m - 1 + n, Math.min(d, last), 12)); };
+export const periodLater = (iso, p, k = 1) => { const n = planLen(p) * k, u = planUnit(p); return u === "months" ? monthsLater(iso, n) : daysLater(iso, u === "weeks" ? 7 * n : n); };   /* k periods on (back, with k < 0) */
+const dayGap = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);   /* days from a to b, both "YYYY-MM-DD" */
+export function planPeriod(plan, day) {                              // a Time plan's stretch that holds day: { start, end, left, total, renew }; null for a Sessions plan, or a Time plan with no day of its own
+  if (!plan || plan.kind !== "monthly" || !day) return null;
+  if (doneOf(plan) === "renew") {                                     /* Renew: one stretch after another from the day it started, with no end day; left counts to the next start */
+    const s0 = /^\d{4}-\d{2}-\d{2}$/.test(String(plan.startedOn || "")) ? plan.startedOn : day;
+    let k = day > s0 ? Math.max(0, Math.floor(dayGap(s0, day) / Math.max(1, dayGap(s0, periodLater(s0, plan)))) - 1) : 0, start = periodLater(s0, plan, k), end = periodLater(s0, plan, k + 1);
+    for (let i = 0; end <= day && i < 400; i++) { k++; start = end; end = periodLater(s0, plan, k + 1); }
+    for (let i = 0; start > day && k > 0 && i < 400; i++) { k--; end = start; start = periodLater(s0, plan, k); }   /* (v360's check round 1, R1-1) months of 28 days made the guess run ahead after a year: walk back */
+    return { start, end, left: dayGap(day, end), total: Math.max(1, dayGap(start, end)), renew: true };
+  }
+  if (!plan.until) return null;
+  const start = periodLater(plan.until, plan, -1);                    /* Pause: the stretch that ends on its day (its last day): as long as the package */
+  return { start, end: plan.until, left: dayGap(day, plan.until), total: Math.max(1, dayGap(start, plan.until)), renew: false };
+}
+export const sessionsHeld = (plan, list) => { if (!plan || plan.kind !== "sessions" || doneOf(plan) !== "pause") return false; const p = planProgress(plan, list); return !!p && p.used >= Math.max(1, parseInt(plan.packs, 10) || 1) * p.size; };   /* a Sessions package that pauses when done: every session bought is used (Renew on the card buys the next) */
 // The client's card's Plan pop-up, a package picked: { plan, planHistory } (planHistory only when it changed; an empty list means none left). As v311 had it: a
 // session package moved to another goes on from its open package (nextPlan, carryOver: the audit's #10), now keeping the finished packages it moves out of adjust in
 // carried (v312, the owner's ask, 16 Nov 2026: "fix that as well", so Sessions keeps the corrections); anything else puts the plan left on record (planHistory, the
@@ -426,9 +453,9 @@ export function validateBackup(d, knownClient) {                  // the whole f
     if (c.notes != null && typeof c.notes !== "string" && !(isObj(c.notes) && optList(c.notes.log, 5000))) throw new Error("bad client");
     if (!optStr(c.birthday) || !(c.sex == null || ["female", "male", "other", ""].includes(c.sex)) || !optMeasure(c.height, "in", "cm") || !optMeasure(c.bodyWeight, "lb", "kg") || !(c.heightUnit == null || c.heightUnit === "in" || c.heightUnit === "cm") || !(c.bodyUnit == null || c.bodyUnit === "lb" || c.bodyUnit === "kg")) throw new Error("bad client");
     if (c.health != null && !(isObj(c.health) && optStr(c.health.limits) && optStr(c.health.conditions) && optStr(c.health.medications) && optStr(c.health.allergies) && optBool(c.health.pregnant) && optStr(c.health.emergency) && optStr(c.health.doctor))) throw new Error("bad client");   // Health & safety (v299): what its page reads as text
-    if (c.plan != null && !(isObj(c.plan) && optStr(c.plan.id) && optStr(c.plan.name) && optStr(c.plan.kind) && optNum(c.plan.size) && optNum(c.plan.adjust) && optNum(c.plan.carried) && optStr(c.plan.startedOn) && optStr(c.plan.until))) throw new Error("bad client");
+    if (c.plan != null && !(isObj(c.plan) && optStr(c.plan.id) && optStr(c.plan.name) && optStr(c.plan.kind) && optNum(c.plan.size) && optNum(c.plan.adjust) && optNum(c.plan.carried) && optStr(c.plan.startedOn) && optStr(c.plan.until) && optStr(c.plan.clientName) && optStr(c.plan.sessionType) && optStr(c.plan.whenDone) && optNum(c.plan.length) && optStr(c.plan.unit) && optNum(c.plan.packs) && optBool(c.plan.carry))) throw new Error("bad client");
     if (!optList(c.planHistory, LIMIT.history) || (c.planHistory || []).some((h) => !isObj(h))) throw new Error("bad client");
-    if (!optList(c.packages, LIMIT.packages) || (c.packages || []).some((pk) => !isObj(pk) || typeof pk.id !== "string" || !pk.id || typeof pk.name !== "string" || !pk.name.trim() || !optStr(pk.kind) || !optNum(pk.size) || !optBool(pk.inPerson) || (pk.kind !== "monthly" && !(Number(pk.size) >= 1)))) throw new Error("bad client");   // a package is shown by its name and counted by its size
+    if (!optList(c.packages, LIMIT.packages) || (c.packages || []).some((pk) => !isObj(pk) || typeof pk.id !== "string" || !pk.id || typeof pk.name !== "string" || !pk.name.trim() || !optStr(pk.kind) || !optNum(pk.size) || !optBool(pk.inPerson) || !optStr(pk.clientName) || !optNum(pk.price) || !optStr(pk.sessionType) || !optStr(pk.whenDone) || !optNum(pk.length) || !optStr(pk.unit) || !optBool(pk.carry) || (pk.kind !== "monthly" && !(Number(pk.size) >= 1)))) throw new Error("bad client");   // a package is shown by its name and counted by its size
     if (!optList(c.folders, LIMIT.folders) || (c.folders || []).some((x) => !isObj(x))) throw new Error("bad client");   // the coach's template folders (12 Nov): a list the Templates pages read with .filter
     if (!optList(c.rootOrder, LIMIT.folders + 100) || (c.rootOrder || []).some((k) => typeof k !== "string")) throw new Error("bad client");   // the Programs list's order (Reorder, 12 Nov): keys read with .map
     ids.add(c.id);

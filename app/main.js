@@ -2,7 +2,7 @@
 import { NAMES, VIDEOS, ALIASES } from "./catalog.js";
 import { S, resetState, clients, trainings, dirty, deleting, deletedHere, delHow, heldBack, timers, chains, pendingWeightRows, pendingDoneRows, pendingEarlyRows, pendingFinish, pendingSkip, trainerState, pendingMove, pendingMiss, pendingSwap, pendingOrder, seenAt, trainerTouched, trainerNamed, trainerNoted, confirmedAt, deletedNotes, deletedPackages, folderTouched, deletedFolders, fromFile, pendingNoteRows, pendingPostRows, pendingProfile, profileUnder, carriedFrom, withdrawnAt, typedHere, deliv, pendingChoices, heldAgree, settledAnswers, profileTouched, ui, planTouched } from "./state.js";
 import { uid, now, today, laToday, localIso, fmtDate, fmtDay, fmtDayLong, clamp, norm, squash, lsGet, lsSet, daysLater } from "./util.js";
-import { autoFinishAt, carryOver, tidyLabels, TEMPLATES_ID, isTemplateClient, effDate, hereZone, zoneOpt, pickZone, planOver, daysLeft, clientLine, ownLine, zoneCity, zoneName, healthState, healthShown, healthEditable, needsParent, minorBy, birthdayOpen, dropHealth, heldLive, youngRec, zoneState, isMinor, tooYoung, applyChoice, HEALTH_KEYS, freshRow, isEmptyWorkout, setsOf, groupKey, labelKey, cmpLabel, validateBackup, doneCount, timedPlan, measurePlan, weightIn, weightStored, sameWeightText, kgOf, stampUnit, toTimeUnit, heightAs, weightAs, heightUnitOf, bodyUnitOf, fmtHeight, fmtBodyWeight, ageOn, profileGet, profilePut, timeAsWeight, repairTimed, planNumber, followFrom, autoSubtitle, splitName, composeName, perHand, betterSet, topSet, sameSet, setCounts, correctFrom, planProgress, sessionNo, lateCancelled, planActive, weekDays, weekAverage, rangeCounts, mondayOf, weightNumber, attendance, workoutStatus, liftsOf, bestOf, strongerLifts, monthBests, discomforts, inPersonCount, numOf, nextPlan, planSwitch, sessionsTotal, cardSetsTo, loggedSets } from "./model.js";
+import { autoFinishAt, carryOver, tidyLabels, TEMPLATES_ID, isTemplateClient, effDate, hereZone, zoneOpt, pickZone, planOver, daysLeft, clientLine, ownLine, zoneCity, zoneName, healthState, healthShown, healthEditable, needsParent, minorBy, birthdayOpen, dropHealth, heldLive, youngRec, zoneState, isMinor, tooYoung, applyChoice, HEALTH_KEYS, freshRow, isEmptyWorkout, setsOf, groupKey, labelKey, cmpLabel, validateBackup, doneCount, timedPlan, measurePlan, weightIn, weightStored, sameWeightText, kgOf, stampUnit, toTimeUnit, heightAs, weightAs, heightUnitOf, bodyUnitOf, fmtHeight, fmtBodyWeight, ageOn, profileGet, profilePut, timeAsWeight, repairTimed, planNumber, followFrom, autoSubtitle, splitName, composeName, perHand, betterSet, topSet, sameSet, setCounts, correctFrom, planProgress, sessionNo, lateCancelled, planActive, weekDays, weekAverage, rangeCounts, mondayOf, weightNumber, attendance, workoutStatus, liftsOf, bestOf, strongerLifts, monthBests, discomforts, inPersonCount, numOf, nextPlan, planSwitch, planLen, planUnit, doneOf, planCopy, periodLater, planPeriod, sessionsHeld, PERIOD_UNITS, sessionsTotal, cardSetsTo, loggedSets } from "./model.js";
 import { noteEntries, packNotes, mergeNotes, keptOf } from "./notes.js";
 import { keepCheck, herNews, queueHeld, headFrame, sameRec, onStorage, forgetDraft, seedBases, gaveUpAt, ownTyped, dropMarks, coachSetPaper, coachWithdraw, seenDoc, moveOut, takenFrom, isNetwork, isOffline, reasonOf, key, markDirty, persistPending, restorePending, queueFresh, scheduleSave, flushAll, flushOne, localBackend, touchState, TABLE, cloudBackend, clientBackend, syncDown, mergeDown, syncDownNow, scheduleSync, withTimeout, fetchAll, shownAgain, deleteRec } from "./sync.js";
 import { parseTtf, pdfDoc } from "./pdf.js";
@@ -974,62 +974,189 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   // ---------- packages: what he sells, kept on his own Templates record ----------
   const tplClient = () => { if (!clients.has(TEMPLATES_ID)) clients.set(TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", notes: "", email: "", unit: "lb", createdAt: now(), kind: "templates" }); return clients.get(TEMPLATES_ID); };
   const packagesList = () => ((clients.get(TEMPLATES_ID) || {}).packages || []).filter((pk) => pk && pk.id);
-  let packKind = "sessions", packInPerson = false, packEdit = null;   // the form: a new package, or (packEdit = id) one being edited
   const packageOf = (c) => (c && c.plan && c.plan.id ? packagesList().find((pk) => pk.id === c.plan.id) : null) || null;
   function showPackages() {
     settingsOpen = "packages"; hideAllViews(); $("vPackages").hidden = false; $("back").hidden = false; $("backLabel").textContent = parentLabel(); $("brand").hidden = true; $("status").textContent = "";
     renderPackages();
   }
+  // ---------- packages: the builder (v360) ----------
+  // His ask (6 Dec 2026): "you are building a tool in my app where I will be able to build my own package": Sessions or Time, the name and the name clients see,
+  // how many sessions or how long, In person or Virtual and whether that starts on, renew or pause when it's done, the price; then edit and delete.
+  // His picks after the pictures in .claude/mockups/packages/: the Fitness way (New Package asks the kind first, then its details, saved with the purple check),
+  // the price kept (his alone: never copied to a client's plan), a package's sessions In person or Virtual with one switch for whether new workouts start that way
+  // (off: on their own), a Time package with no sessions all on their own.
+  const unitWord = (n, u) => n + " " + (n === 1 ? String(u).replace(/s$/, "") : u);   /* "4 weeks", "1 month", "10 days" */
+  const everyWord = (n, u) => (n === 1 ? String(u).replace(/s$/, "") : unitWord(n, u));   /* "every month", "the next 4 weeks" */
+  const money = (n) => "$" + Math.round(Number(n) || 0).toLocaleString("en-US");
+  const kindWord = (pk) => (pk && pk.sessionType === "virtual" ? "Virtual" : "In person");
+  function packSummary(pk) {                                           // the grey line under a package's name: "10 sessions · In person · Renews · $1,500"
+    const time = pk.kind === "monthly", n = parseInt(pk.size, 10) || 0, sess = n ? n + (n === 1 ? " session" : " sessions") : "";
+    const parts = time ? [unitWord(planLen(pk), planUnit(pk)), sess] : [sess];
+    parts.push(time && !n ? "On their own" : pk.inPerson ? kindWord(pk) : kindWord(pk) + " off by default");
+    parts.push(doneOf(pk) === "renew" ? "Renews" : "Pauses");
+    if (pk.price != null && pk.price !== "" && isFinite(Number(pk.price))) parts.push(money(pk.price));
+    return parts.filter(Boolean).join(" · ");
+  }
   function renderPackages() {
     const ul = $("packList"); ul.replaceChildren();
     for (const pk of packagesList()) {
-      const li = document.createElement("li"); li.className = "pack-row"; li.classList.toggle("editing", packEdit === pk.id);
-      const left = document.createElement("div"); const name = document.createElement("div"); name.textContent = pk.name;
-      const sub = document.createElement("div"); sub.className = "sub";
-      const what = pk.kind === "monthly" ? "4-week plan" : pk.size + (pk.size === 1 ? " session" : " sessions");
-      sub.textContent = [what.toLowerCase() === String(pk.name || "").toLowerCase() ? "" : what, pk.inPerson ? "In person" : ""].filter(Boolean).join(" \u00b7 "); sub.hidden = !sub.textContent;
-      left.append(name, sub);
-      const del = document.createElement("button"); del.type = "button"; del.className = "del"; del.textContent = "Delete";
-      del.addEventListener("click", async (e) => { e.stopPropagation(); if (!(await askFirst({ title: "Delete \u201c" + pk.name + "\u201d?", text: "Clients already on it keep their package. It just cannot be picked again." }))) return; const tc = tplClient(); tc.packages = packagesList().filter((x) => x.id !== pk.id); deletedPackages.set(pk.id, tc.id); planTouched.add(tc.id); scheduleSave("clients", tc.id); if (packEdit === pk.id) packFormReset(); renderPackages(); });
-      li.addEventListener("click", () => { packEdit = pk.id; packKind = pk.kind === "monthly" ? "monthly" : "sessions"; packInPerson = !!pk.inPerson; $("packName").value = pk.name || ""; $("packSize").value = pk.size || ""; renderPackages(); $("packForm").scrollIntoView({ block: "nearest", behavior: "smooth" }); });   // tap a package: the form edits it
-      li.append(left, del); ul.appendChild(li);
+      const li = document.createElement("li"), b = document.createElement("button"), t = document.createElement("span"), nm = document.createElement("span"), sm = document.createElement("span"), ch = document.createElement("span");
+      b.type = "button"; b.className = "pk-row"; b.dataset.pk = pk.id; t.className = "pk-rt"; nm.className = "pk-rn"; nm.textContent = pk.name; sm.className = "pk-rs"; sm.textContent = packSummary(pk); ch.className = "chev"; ch.setAttribute("aria-hidden", "true"); ch.textContent = "›";
+      t.append(nm, sm); b.append(t, ch); b.addEventListener("click", (e) => openPk(pk.id, e)); li.appendChild(b); ul.appendChild(li);
     }
-    const editing = packEdit ? packagesList().find((pk) => pk.id === packEdit) : null; if (packEdit && !editing) packEdit = null;
-    $("packFormCap").textContent = editing ? "Editing \u201c" + editing.name + "\u201d" : "New package";
-    $("packAdd").textContent = editing ? "Save changes" : "Add package"; $("packCancel").hidden = !editing;
-    $("packSizeRow").hidden = packKind !== "sessions";
-    for (const b of $("packKind").querySelectorAll("button")) b.classList.toggle("on", b.dataset.kind === packKind);
-    for (const b of $("packInPerson").querySelectorAll("button")) b.classList.toggle("on", (b.dataset.on === "1") === packInPerson);
   }
-  const packFormReset = () => { packEdit = null; packKind = "sessions"; packInPerson = false; $("packName").value = ""; $("packSize").value = ""; };
   $("packagesBtn").addEventListener("click", () => { subY = window.scrollY; fromSettings = "catalog"; showPackages(); window.scrollTo(0, 0); });   // from the Settings list: Back returns there
-  $("packKind").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; packKind = b.dataset.kind; renderPackages(); });
-  $("packInPerson").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; packInPerson = b.dataset.on === "1"; renderPackages(); });
-  $("packCancel").addEventListener("click", () => { packFormReset(); renderPackages(); });
-  $("packAdd").addEventListener("click", () => {
-    const size = clamp(parseInt($("packSize").value, 10) || 0, 0, 200);
-    if (packKind === "sessions" && !size) { $("packSize").focus(); return; }
-    const name = String($("packName").value || "").trim() || (packKind === "monthly" ? "4-week plan" : size + " sessions");
-    if (packagesList().some((pk) => pk.id !== packEdit && String(pk.name || "").toLowerCase() === name.toLowerCase())) { $("packName").value = name; $("packName").focus(); $("packName").select(); return; }   // one of each name
-    const tc = tplClient(); const next = { name, kind: packKind, size: packKind === "sessions" ? size : null, inPerson: packInPerson };
-    if (packEdit) {
-      tc.packages = packagesList().map((pk) => (pk.id === packEdit ? { ...pk, ...next } : pk));
-      for (const c of clients.values()) {                                              // clients on it see the new name and size on their card
-        if (!c.plan || c.plan.id !== packEdit || isTemplateClient(c.id)) continue;
-        c.plan = { ...c.plan, name, kind: next.kind, size: next.size }; planTouched.add(c.id); scheduleSave("clients", c.id);
+  $("packNew").addEventListener("click", (e) => openPk(null, e));
+  let pkEd = null;                                                    // the sheet: { id (null: a new package), step 1 | 2, kind, at, from, behind, sig: the form as it stood when its details came up }
+  const pkAsk = () => closePk();
+  const pkSettled = (e) => !!pkEd && (performance.now() - pkEd.at >= 350 || (!!e && e.detail === 0));   /* the second tap of a double tap on the row that opened it changes nothing */
+  const pkFlags = { pkInc: false, pkDef: true };                    /* the two switches: Sessions included, <kind> by default (kept here, drawn on the switch) */
+  const pkSw = (id, on) => { if (on != null) { pkFlags[id] = !!on; $(id).setAttribute("aria-checked", on ? "true" : "false"); } return !!pkFlags[id]; };
+  const pkInt = (id, lo, hi) => { const n = parseInt(String($(id).value || "").replace(/[^0-9]/g, ""), 10); return n >= lo && n <= hi ? n : null; };
+  const PK_FIELDS = ["pkName", "pkClient", "pkSize", "pkPrice", "pkLen", "pkUnit", "pkType", "pkCarry", "pkDone"];
+  const pkSig = () => JSON.stringify([pkEd && pkEd.kind, ...PK_FIELDS.map((id) => String($(id).value || "")), pkSw("pkInc"), pkSw("pkDef")]);
+  const pkHolds = () => !!pkEd && pkEd.step === 2 && pkSig() !== pkEd.sig;   /* something changed: a pull down springs back, as the note sheet's (✕ still closes) */
+  function pkFill(pk, kind) {                                          // the form from a package, or a new one of that kind (Sessions renew by themselves, a Time package pauses on its day: as before v360)
+    const time = kind === "monthly";
+    $("pkName").value = pk ? pk.name || "" : ""; $("pkClient").value = pk ? pk.clientName || "" : ""; $("pkSize").value = pk && pk.size ? String(pk.size) : ""; $("pkPrice").value = pk && pk.price != null && isFinite(Number(pk.price)) ? String(Math.round(Number(pk.price))) : "";
+    $("pkLen").value = String(pk && time ? planLen(pk) : 4); $("pkUnit").value = pk && time ? planUnit(pk) : "weeks";
+    pkSw("pkInc", !!(pk && time && pk.size)); $("pkType").value = pk && pk.sessionType === "virtual" ? "virtual" : "person"; pkSw("pkDef", pk ? !!pk.inPerson : !time);
+    $("pkCarry").value = pk && pk.carry === true ? "yes" : "no"; $("pkDone").value = pk ? doneOf(pk) : time ? "pause" : "renew";
+  }
+  function pkRead() {                                                  // the form as a package (no id), or { fix } naming the box still to fill
+    const time = pkEd.kind === "monthly", inc = time && pkSw("pkInc"), withSess = !time || inc;
+    const size = withSess ? pkInt("pkSize", 1, 200) : null; if (withSess && !size) return { fix: "pkSize" };
+    const len = time ? pkInt("pkLen", 1, 365) : null; if (time && !len) return { fix: "pkLen" };
+    const unit = time ? (PERIOD_UNITS.includes($("pkUnit").value) ? $("pkUnit").value : "weeks") : null;
+    const priceTxt = String($("pkPrice").value || "").split(".")[0].replace(/[^0-9]/g, ""), price = priceTxt === "" ? null : Math.min(9999999, parseInt(priceTxt, 10));   /* (round 1, R1-6) cents dropped, never read as dollars */
+    const clientName = String($("pkClient").value || "").trim().slice(0, 60);
+    const name = String($("pkName").value || "").trim().slice(0, 60) || (time ? len + "-" + unit.replace(/s$/, "") + " plan" : size + " sessions");
+    const pk = { name, kind: time ? "monthly" : "sessions", size: size || null, inPerson: withSess ? pkSw("pkDef") : false }, done = $("pkDone").value === "pause" ? "pause" : "renew";
+    if (done !== (time ? "pause" : "renew")) pk.whenDone = done;   /* only what differs from before v360 is written (Sessions renew, a Time package pauses; 4 weeks): a package changed in nothing else keeps its shape */
+    if (clientName && clientName !== name) pk.clientName = clientName;
+    if (price != null) pk.price = price;
+    if (withSess && $("pkType").value === "virtual") pk.sessionType = "virtual";
+    if (time) { if (!(len === 4 && unit === "weeks")) { pk.length = len; pk.unit = unit; } if (inc && $("pkCarry").value === "yes") pk.carry = true; }
+    return { pk };
+  }
+  const PK_ROWS = ["pkNameRow", "pkClientRow", "pkSizeRow", "pkPriceRow", "pkLenRow", "pkIncRow", "pkTypeRow", "pkDefRow", "pkCarryRow", "pkDoneRow", "pkDelRow"];
+  const PK_FEET = ["pkFootName", "pkFootSize", "pkFootPrice", "pkFootType", "pkFootDone"];
+  const pkEls = {}; const pkEl = (id) => pkEls[id] || (pkEls[id] = $(id));   /* the rows and lines by reference: a row moved into a card not on the page yet is out of getElementById's reach */
+  function pkBuild() {                                                 // the step's rows, in their cards: drawn again only when what shows changes (a box moved while typed in would lose the keyboard)
+    if (!pkEd) return; const one = pkEd.step === 1, time = pkEd.kind === "monthly", inc = time && pkSw("pkInc"), editing = !!pkEd.id;
+    $("pkStep1").hidden = !one; $("pkStep2").hidden = one; $("pkOk").hidden = one;
+    const back = !one && !editing; $("pkX").classList.toggle("back", back); $("pkX").setAttribute("aria-label", back ? "Back" : "Close");
+    $("pkTitle").textContent = one ? "New Package" : "";
+    if (one) return;
+    const pk = editing ? packagesList().find((x) => x.id === pkEd.id) : null;
+    $("pkBig").textContent = pk ? pk.name : time ? "Time" : "Sessions";
+    for (const id of [...PK_ROWS, ...PK_FEET]) pkEl(id);
+    const g = (...ids) => { const ul = document.createElement("ul"); ul.className = "list settings-list"; for (const id of ids) ul.appendChild(pkEl(id)); return ul; };
+    const nodes = [g("pkNameRow", "pkClientRow"), pkEl("pkFootName")];
+    if (!time) nodes.push(g("pkSizeRow", "pkPriceRow"), pkEl("pkFootPrice"), g("pkTypeRow", "pkDefRow"), pkEl("pkFootType"), g("pkDoneRow"), pkEl("pkFootDone"));
+    else nodes.push(g("pkLenRow", "pkIncRow", ...(inc ? ["pkSizeRow", "pkTypeRow", "pkDefRow", "pkCarryRow"] : [])), pkEl("pkFootSize"), g("pkPriceRow"), pkEl("pkFootPrice"), g("pkDoneRow"), pkEl("pkFootDone"));
+    if (editing) nodes.push(g("pkDelRow"));
+    const store = $("pkStore").firstElementChild; for (const id of PK_ROWS) if (!nodes.some((n) => n.contains(pkEl(id)))) store.appendChild(pkEl(id));
+    for (const id of PK_FEET) if (!nodes.includes(pkEl(id))) $("pkStore").appendChild(pkEl(id));
+    $("pkForm").replaceChildren(...nodes); pkWords();
+  }
+  function pkWords() {                                                 // the grey lines under the cards and the switch's name, as the boxes are typed in
+    if (!pkEd || pkEd.step !== 2) return; const time = pkEd.kind === "monthly", inc = time && pkSw("pkInc"), withSess = !time || inc;
+    const typeW = $("pkType").value === "virtual" ? "Virtual" : "In person"; $("pkDefLabel").textContent = typeW + " by default";
+    const nm = String($("pkName").value || "").trim(), cn = String($("pkClient").value || "").trim();
+    $("pkFootName").textContent = cn && nm && cn !== nm ? "Your clients see “" + cn + "”. You see “" + nm + "”." : "Leave it empty and clients see the name.";
+    const size = pkInt("pkSize", 1, 200), len = pkInt("pkLen", 1, 365), per = len ? everyWord(len, $("pkUnit").value) : "", priceTxt = String($("pkPrice").value || "").split(".")[0].replace(/[^0-9]/g, ""), price = priceTxt ? parseInt(priceTxt, 10) : null;
+    const each = price != null && size ? money(price / size) + " a session" : "";
+    $("pkFootPrice").textContent = time ? (price != null && per ? money(price) + " every " + per + (inc && each ? " · " + each : "") + ". " : "") + "Only you see the price." : (each ? each + ". " : "") + "Only you see the price.";
+    $("pkFootType").textContent = pkSw("pkDef") ? "New workouts start with " + typeW + " on, and each uses a session. Turned off, the client trains on their own and no session is used." : "New workouts start on their own: no session used. Turn " + typeW + " on in a workout when you train together, and it uses a session.";
+    $("pkFootSize").textContent = !time ? "" : inc ? (size && per ? "Up to " + size + " session" + (size === 1 ? "" : "s") + " every " + per + ". " : "") + (pkSw("pkDef") ? "New workouts start with " + typeW + " on; turned off, the client trains on their own." : "New workouts start on their own; turn " + typeW + " on when you train together.") : "No sessions inside: every workout starts on their own, in the app.";
+    const pause = $("pkDone").value === "pause";
+    $("pkFootDone").textContent = !time ? (pause ? "Pause puts the client\u2019s app on hold once " + (size ? "all " + size + " sessions are" : "its sessions are all") + " used, until you tap Renew on their card." : "Renew starts the next " + (size ? size : "package") + " by itself; it charges nothing.") : pause ? "Pause puts the client\u2019s app on hold when its time is up, until you add more on their card." : "Renew starts the next " + (per || "stretch") + " by itself; it charges nothing.";
+  }
+  function openPk(id, e) {                                             // New Package (id null) or a package to change: the sheet, over a page made inert, as the Notifications sheet
+    if (S.clientMode || pkEd || settingsOpen !== "packages" || winLost()) return;   /* (round 4, R4-1) never over the "open in another window" page: Delete's Cancel came back after Fiala left this window */
+    const pk = id ? packagesList().find((x) => x.id === id) : null; if (id && !pk) { renderPackages(); return; }
+    if (askOpen) askOpen(false); if (paOpen) paOpen(null); if (e) askEat(e);
+    pkEd = { id: pk ? pk.id : null, step: pk ? 2 : 1, kind: pk ? (pk.kind === "monthly" ? "monthly" : "sessions") : "sessions", at: performance.now(), from: document.activeElement, behind: [...document.body.children].filter((el) => el !== $("pkSheet") && !el.inert) };
+    for (const el of pkEd.behind) el.inert = true; S.asking = true; askOpen = pkAsk;
+    pkFill(pk, pkEd.kind); pkBuild(); pkEd.sig = pkSig(); if (pk) { const r0 = pkRead(); pkEd.base = r0.pk || null; } $("pkSheet").hidden = false; const bd = $("pkBody"); bd.scrollTop = 0;
+    if (bd.classList.contains("sh-moved")) { bd.classList.remove("sh-moved"); shTopAt.set(bd, performance.now()); }
+    pkKb(true); setTimeout(() => { if (pkEd) $("pkX").focus({ preventScroll: true, focusVisible: keysLast }); }, 0);
+  }
+  function closePk() {
+    const was = pkEd; pkEd = null; if (document.activeElement && $("pkSheet").contains(document.activeElement)) document.activeElement.blur();
+    $("pkSheet").hidden = true; pkKb(false); if (askOpen === pkAsk) askOpen = null; S.asking = !!pv;
+    if (was) { for (const el of was.behind || []) el.inert = false; const row = was.id && settingsOpen === "packages" ? [...$("packList").querySelectorAll(".pk-row")].find((b) => b.dataset.pk === was.id) : null, to = was.from && was.from.isConnected && was.from !== document.body && !$("pkSheet").contains(was.from) ? was.from : row || (settingsOpen === "packages" ? $("packNew") : null); if (to && to.focus) to.focus({ preventScroll: true, focusVisible: keysLast }); }   /* (round 1, R1-8) the row drawn again, or New Package */
+  }
+  let pkVv = null;                                                    // the keyboard: the sheet's list gets room under the box typed in (as the note sheet lifts its own)
+  function pkKb(on) {
+    const vv = window.visualViewport; if (!vv) return;
+    if (!pkVv) pkVv = () => { const kb = pkEd ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0; $("pkBody").style.paddingBottom = kb ? kb + 16 + "px" : ""; };
+    if (on) { vv.addEventListener("resize", pkVv); vv.addEventListener("scroll", pkVv); } else { vv.removeEventListener("resize", pkVv); vv.removeEventListener("scroll", pkVv); $("pkBody").style.paddingBottom = ""; }
+  }
+  function pkStep(kind, e) {                                           // step 1's card: that kind's details
+    if (!pkEd || pkEd.step !== 1 || !pkSettled(e)) return; if (e) askEat(e);
+    pkEd.kind = kind === "monthly" ? "monthly" : "sessions"; pkEd.step = 2; pkFill(null, pkEd.kind); pkBuild(); pkEd.sig = pkSig(); $("pkBody").scrollTop = 0;
+  }
+  function replan(p, pk, list) {                                      // a client's plan after his edit of her package: its copy of the package, her days as they were (Renew has no end day; Pause ends on the last day of the stretch she is in)
+    const n = { ...p, name: pk.name, kind: pk.kind, size: pk.size || null };
+    for (const f of ["clientName", "sessionType", "whenDone", "length", "unit", "carry"]) delete n[f];
+    Object.assign(n, planCopy(pk));
+    if (n.kind === "monthly") {
+      const day = [today(), laToday()].sort()[1];
+      if (doneOf(n) === "renew") { if (doneOf(p) === "pause" && p.until && p.until < day) { if (p.whenDone) n.whenDone = p.whenDone; else delete n.whenDone; } else delete n.until; }   /* (round 6, R6-1) a plan that has already ended stays ended (a former client gets no access back): + on her plan page starts her again (planPlus) */
+      else if (doneOf(p) === "renew") { const per = planPeriod(p, day);   /* (round 2, R2-3) only a plan that renewed needs an end day: a 4-week plan with none stays Active */ n.until = per && per.renew ? daysLater(per.end, -1) : periodLater(day, n); }
+      delete n.packs;
+    } else if (doneOf(n) === "pause") { if (doneOf(p) !== "pause" || !(parseInt(n.packs, 10) >= 1)) { const pr = planProgress(n, list); n.packs = pr ? pr.packNo : 1; } }   /* (round 5, R5-2) a plan that renewed counts its packages again: a count a merge left on it means nothing */
+    else delete n.packs;
+    return n;
+  }
+  function pkSave(e) {
+    if (!pkEd || pkEd.step !== 2 || !pkSettled(e)) return; if (e) askEat(e);
+    const r = pkRead(); if (r.fix) { $(r.fix).focus(); return; }
+    const pk = r.pk, id = pkEd.id;
+    if (packagesList().some((x) => x.id !== id && String(x.name || "").toLowerCase() === pk.name.toLowerCase())) { $("pkName").value = pk.name; $("pkName").focus(); $("pkName").select(); return; }   // one of each name, as before
+    const tc = tplClient();
+    if (id) {
+      if (!packagesList().some((x) => x.id === id)) { closePk(); renderPackages(); return; }   /* deleted meanwhile on his other device: nothing to change */
+      const cur = packagesList().find((x) => x.id === id), base = pkEd.base, G = ["kind", "size", "length", "unit"], grp = (f) => (G.includes(f) ? G : [f]), same = (a, b) => JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
+      const next = base ? { ...cur, id } : { id, ...pk };   /* (round 1, R1-5) only what he changed in the sheet goes over the package as it is now (his other device's edit made while it was open stays) */
+      if (base) for (const f of new Set([...Object.keys(pk), ...Object.keys(base)])) if (grp(f).some((g) => !same(pk[g], base[g]))) for (const g of grp(f)) { if (pk[g] === undefined) delete next[g]; else next[g] = pk[g]; }
+      tc.packages = packagesList().map((x) => (x.id === id ? next : x));
+      for (const c of clients.values()) {                                              // clients on it: their copy, as before (v360: its new settings too)
+        if (!c.plan || c.plan.id !== id || isTemplateClient(c.id)) continue;
+        c.plan = replan(c.plan, next, clientTrainings(c.id)); planTouched.add(c.id); scheduleSave("clients", c.id);
       }
-    } else tc.packages = [...packagesList(), { id: uid(), ...next }];
-    planTouched.add(tc.id); scheduleSave("clients", tc.id);
-    packFormReset(); renderPackages();
-  });
+    } else tc.packages = [...packagesList(), { id: uid(), ...pk }];
+    planTouched.add(tc.id); scheduleSave("clients", tc.id); renderPackages(); closePk();
+  }
+  async function pkDelete(e) {                                         // Delete Package: asked first, as before (the question comes up over the page; Cancel opens the package again)
+    if (!pkEd || !pkEd.id || !pkSettled(e)) return; if (e) askEat(e);
+    const id = pkEd.id, pk = packagesList().find((x) => x.id === id), kept = { v: PK_FIELDS.map((f) => $(f).value), inc: pkSw("pkInc"), def: pkSw("pkDef"), sig: pkEd.sig, base: pkEd.base }; closePk(); if (!pk) { renderPackages(); return; }
+    if (!(await askFirst({ title: "Delete “" + pk.name + "”?", text: "Clients already on it keep their package. It just can’t be picked again." }))) { if (settingsOpen === "packages" && packagesList().some((x) => x.id === id)) { openPk(id); if (pkEd && pkEd.id === id) { PK_FIELDS.forEach((f, k) => { $(f).value = kept.v[k]; }); pkSw("pkInc", kept.inc); pkSw("pkDef", kept.def); pkBuild(); pkEd.sig = kept.sig; pkEd.base = kept.base; } } return; }   /* (round 1, R1-11) Cancel: the package again, as he left it */
+    const tc = tplClient(); tc.packages = packagesList().filter((x) => x.id !== id); deletedPackages.set(id, tc.id); planTouched.add(tc.id); scheduleSave("clients", tc.id); renderPackages();
+    if (!document.activeElement || document.activeElement === document.body) ($("packList").querySelector(".pk-row") || $("packNew")).focus({ preventScroll: true, focusVisible: keysLast });   /* (round 2, R2-2) the first package left, else New Package */
+  }
+  $("pkX").addEventListener("click", (e) => { if (!pkEd) return; if (pkEd.step === 2 && !pkEd.id) { if (!pkSettled(e)) return; askEat(e); pkEd.step = 1; pkBuild(); $("pkBody").scrollTop = 0; return; } closePk(); });
+  $("pkOk").addEventListener("click", (e) => pkSave(e));
+  $("pkDel").addEventListener("click", (e) => pkDelete(e));
+  for (const b of $("pkStep1").querySelectorAll(".pk-type")) b.addEventListener("click", (e) => pkStep(b.dataset.kind, e));
+  $("pkInc").addEventListener("click", () => { if (!pkEd) return; const had = document.activeElement === $("pkInc"); pkSw("pkInc", !pkSw("pkInc")); if (pkSw("pkInc") && !pkSw("pkDef") && !String($("pkSize").value || "").trim()) pkSw("pkDef", true); pkBuild(); if (had) $("pkInc").focus({ preventScroll: true, focusVisible: keysLast }); });   /* (round 1, R1-14) the redraw kept the keyboard's place */
+  $("pkDef").addEventListener("click", () => { if (!pkEd) return; pkSw("pkDef", !pkSw("pkDef")); pkWords(); });
+  for (const id of ["pkName", "pkClient", "pkSize", "pkPrice", "pkLen"]) { $(id).addEventListener("input", () => pkWords()); $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } }); }
+  for (const id of ["pkUnit", "pkType", "pkCarry", "pkDone"]) $(id).addEventListener("change", () => pkWords());
+  let pkDown = false; $("pkSheet").addEventListener("pointerdown", (e) => { pkDown = e.target === $("pkSheet"); });   /* (round 1, R1-2) words selected in a box and let go on the dim: no tap on the dim */
+  $("pkSheet").addEventListener("click", (e) => { const down = pkDown; pkDown = false; if (e.target === $("pkSheet") && down && pkSettled(e)) { askEat(e); closePk(); } });
+  document.addEventListener("keydown", (e) => { if (pkEd && e.key === "Escape" && !e.defaultPrevented) closePk(); });
   // a client's plan: picked in Details; the card on the page shows where it stands
-  const effPaused = (c) => planOver(c, [today(), laToday()]);            // paused by hand, or a monthly plan past its day: on this device's clock, or on the server's (Los Angeles; v315: a phone in Hawaii past Los Angeles midnight gets no workouts, so its page says Plan ended, never an empty list)
+  const heldNow = (c) => !!c && !c.paused && !!c.plan && sessionsHeld(c.plan, clientTrainings(c.id));   /* v360: a Sessions package that pauses when done, all its sessions used */
+  const effPaused = (c) => planOver(c, [today(), laToday()]) || heldNow(c);            // paused by hand, or a monthly plan past its day: on this device's clock, or on the server's (Los Angeles; v315: a phone in Hawaii past Los Angeles midnight gets no workouts, so its page says Plan ended, never an empty list)
   function paintPlanDetails(c) {
     const sel = $("planSel"), cur = c.plan && c.plan.id ? c.plan.id : "";
     const opts = [["", "None"], ...packagesList().map((pk) => [pk.id, pk.name])];
     if (cur && !opts.some(([id]) => id === cur)) opts.push([cur, c.plan.name || "Package"]);      // a package deleted since: still named
     sel.replaceChildren(...opts.map(([v, label]) => { const o = document.createElement("option"); o.value = v; o.textContent = label; return o; })); sel.value = cur;
-    const monthly = !!(c.plan && c.plan.kind === "monthly"); $("planUntilRow").hidden = !monthly;
+    const monthly = !!(c.plan && c.plan.kind === "monthly"); $("planUntilRow").hidden = !monthly || doneOf(c.plan) === "renew"; if (monthly) $("planMonth").textContent = "+" + unitWord(planLen(c.plan), planUnit(c.plan));   /* v360: a Time plan that renews has no end day; + adds its own length */
     if (monthly && document.activeElement !== $("planUntil")) { $("planUntil").value = c.plan.until || ""; $("planUntil").dataset.shown = $("planUntil").value; }
   }
   const paintPlanVal = (c) => {                                      // v335: the card's Plan & Access row: Paused first (it decides what the client sees), else the plan's name, else None
@@ -1062,7 +1189,9 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   }
   window.addEventListener("resize", () => planFit());
   if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === "function") document.fonts.ready.then(() => planFit());
-  const planTitle = (name) => { $("planName").textContent = name; $("planName").classList.toggle("appname", /^(\d+ sessions?|4-week plan)$/.test(name)); };   // (round 1, R1-6) the app's own names read as titles ("10 Sessions", "4-Week Plan"); his own stay as he typed them
+  const packShown = (plan, pr) => { const packs = Math.max(1, parseInt(plan.packs, 10) || 1), pause = doneOf(plan) === "pause", held = pause && pr.used >= packs * pr.size, fresh = pause && !held && pr.complete && packs > pr.packNo; return { held, fresh, no: held || fresh ? packs : pr.packNo, inPack: fresh ? 0 : held ? pr.size : pr.inPack }; };   /* v360: the package a card shows (Pause: the one bought; renewed: the next at 0) */
+  const planName = (p) => (S.clientMode && p && p.clientName ? p.clientName : p && p.name);   /* v360: the client reads the name her coach gave her package for clients */
+  const planTitle = (name) => { $("planName").textContent = name; $("planName").classList.toggle("appname", /^(\d+ sessions?|\d+-(day|week|month) plan)$/.test(name)); };   // (round 1, R1-6) the app's own names read as titles ("10 Sessions", "4-Week Plan"); his own stay as he typed them
   function renderPlanCard(c) {
     const card = $("planCard"), plan0 = c.plan && c.plan.id ? c.plan : null; card.hidden = !plan0; if (!plan0) { planEdit = null; planDrawn = { cid: c.id, n: null }; return; }   /* (round 2, R2-1) a client with no plan still counts as drawn: Back to another's page after hers never slides again */
     if (planEdit && (planEdit.clientId !== c.id || planEdit.planKey !== planKeyOf(plan0) || plan0.kind === "monthly")) planEdit = null;   /* (v359, round 1, R1-5: a package made a 4-week plan under an open Change) */   // v312: the plan changed since the Change was opened (a switch from another device): it closes
@@ -1071,25 +1200,31 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const bar = $("planBar"), big = $("planBig"), adj = $("planAdjust"); big.classList.remove("over");
     if (plan.kind === "monthly") {
       const active = planActive(plan, today()) && planActive(plan, laToday());   // v315: ended on this clock or on the server's (Los Angeles), as effPaused reads it
-      planTitle(plan.name || "4-week plan"); $("planRight").textContent = ""; adj.hidden = S.clientMode;   // v359: Change opens the plan's page (the date, +4 weeks), as a tap on the card does
+      planTitle(planName(plan) || "4-week plan"); $("planRight").textContent = ""; adj.hidden = S.clientMode; $("planRenew").hidden = true;   // v359: Change opens the plan's page (the date, +4 weeks), as a tap on the card does
+      const per = planPeriod(plan, [today(), laToday()].sort()[1]);
+      if (per && per.renew) { bar.hidden = false; planWords(String(per.left), per.left === 1 ? " day left" : " days left", "Renews " + fmtDate(per.end)); paintPlanLine(c, 100 * (per.total - per.left) / per.total, false, per.left); return; }   /* v360: Renew: one stretch after another from the day it started, no end day */
       if (!plan.until) { bar.hidden = true; planWords("Active", "", ""); planDrawn = { cid: c.id, n: null }; return; }
       const left = daysLeft(plan.until, [today(), laToday()]); bar.hidden = false;   // the days left on the later clock, as the Clients list counts them; the line: how much of the current 4 weeks has gone by
       if (!active) { big.classList.add("over"); planWords("Ended", " " + fmtDate(plan.until), S.clientMode ? "" : "On hold"); paintPlanLine(c, 100, true, null); return; }
       if (left <= 0) planWords("Ends", " today", ""); else planWords(String(left), left === 1 ? " day left" : " days left", "Until " + fmtDate(plan.until));
-      paintPlanLine(c, 100 * (28 - left) / 28, false, left);
+      const total = per ? per.total : 28; paintPlanLine(c, 100 * Math.max(0, total - left) / total, false, left);   /* v360: the stretch is as long as the package (4 weeks when it says none) */
       return;
     }
     const pr = planProgress(plan, clientTrainings(c.id)); if (!pr) { card.hidden = true; planDrawn = { cid: c.id, n: null }; return; }
-    planTitle(plan.name || pr.size + " sessions"); $("planRight").textContent = pr.packNo > 1 ? "Package " + pr.packNo : "";
+    const packs = Math.max(1, parseInt(plan.packs, 10) || 1), pause = doneOf(plan) === "pause", held = pause && pr.used >= packs * pr.size, fresh = pause && !held && pr.complete && packs > pr.packNo;   /* v360: Pause: every session bought used, on hold until Renew; once renewed the next package starts at 0 */
+    planTitle(planName(plan) || pr.size + " sessions"); $("planRight").textContent = (fresh || held ? packs : pr.packNo) > 1 ? "Package " + (fresh || held ? packs : pr.packNo) : "";   /* (round 1, R1-13) on hold: the package bought, complete (sessions trained past it count in the next) */
     bar.hidden = false;
-    if (pr.complete) planWords(String(pr.inPack), " of " + pr.size, "Package complete", true);   // his words (6 Dec 2026): "package completed is good enough for the last session"
+    if (fresh) planWords("0", " of " + pr.size, pr.size + (pr.size === 1 ? " session left" : " sessions left"));
+    else if (held) planWords(String(pr.size), " of " + pr.size, S.clientMode ? "Package complete" : "Complete \u00b7 On hold", true);
+    else if (pr.complete) planWords(String(pr.inPack), " of " + pr.size, "Package complete", true);   // his words (6 Dec 2026): "package completed is good enough for the last session"
     else planWords(String(pr.inPack), " of " + pr.size, pr.left + (pr.left === 1 ? " session left" : " sessions left"));
-    paintPlanLine(c, 100 * pr.inPack / pr.size, false, pr.inPack);
-    adj.hidden = S.clientMode;
+    paintPlanLine(c, fresh ? 0 : held ? 100 : 100 * pr.inPack / pr.size, false, fresh ? 0 : held ? pr.size : pr.inPack);
+    adj.hidden = S.clientMode; $("planRenew").hidden = !held || S.clientMode || !!planEdit; if (held && !planEdit) $("planChange").hidden = true;
   }
   $("planCard").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) { e.preventDefault(); e.currentTarget.click(); } });
   $("planCard").addEventListener("click", (e) => {
     const c = clients.get(S.view.id); if (!c || S.clientMode || !c.plan) return;
+    if (e.target.closest("#planRenew")) { const pr = planProgress(c.plan, clientTrainings(c.id)), packs = Math.max(1, parseInt(c.plan.packs, 10) || 1); c.plan = { ...c.plan, packs: Math.max(packs + 1, pr ? Math.floor(pr.used / pr.size) + 1 : packs + 1) }; planTouched.add(c.id); scheduleSave("clients", c.id); askEat(e); renderClient(); return; }   /* v360: a Sessions package that pauses when done: Renew starts the next (the client's app opens again) */
     if (e.target.closest("#planChange") && c.plan.kind !== "monthly") { planEdit = { clientId: c.id, planKey: planKeyOf(c.plan), adjust: parseInt(c.plan.adjust, 10) || 0 }; renderClient(); return; }           // the one knob for mistakes: shown on request, kept only on Save
     const step = e.target.closest(".step"); if (step && planEdit) { planEdit.adjust += step.id === "planPlus" ? 1 : -1; renderClient(); return; }
     if (e.target.closest("#planCancel")) { planEdit = null; renderClient(); return; }
@@ -1109,7 +1244,12 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   $("planUntil").addEventListener("blur", (e) => { untilPut(e.target); const el = e.target, c = clients.get(S.view.id); if (cardOpen() && c && document.activeElement !== el && el.value === el.dataset.shown) paintPlanDetails(c); });
   $("planUntil").addEventListener("keydown", (e) => { if (e.key === "Enter") untilPut(e.target); });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && document.activeElement === $("planUntil")) untilPut($("planUntil")); });
-  $("planMonth").addEventListener("click", () => { const c = clients.get(S.view.id); if (!c || !c.plan || c.plan.kind !== "monthly") return; c.plan.until = daysLater(c.plan.until && c.plan.until > today() ? c.plan.until : today(), 28); planTouched.add(c.id); scheduleSave("clients", c.id); renderClient(); if (cardOpen()) paintPlanDetails(c); });
+  function planPlus(c) {                                             // the plan page's + (its own length): one more stretch; on a package that now renews, a plan kept ended by its save (R6-1) starts again today and renews with the others
+    const pk = packagesList().find((x) => x.id === c.plan.id);
+    if (pk && pk.kind === "monthly" && doneOf(pk) === "renew") { const ended = !!c.plan.until && c.plan.until < [today(), laToday()].sort()[1]; c.plan = replan({ ...c.plan, until: undefined }, pk, clientTrainings(c.id)); if (ended) c.plan.startedOn = today(); }
+    else c.plan.until = periodLater(c.plan.until && c.plan.until > today() ? c.plan.until : today(), c.plan);
+  }
+  $("planMonth").addEventListener("click", (e) => { const c = clients.get(S.view.id); if (!c || !c.plan || c.plan.kind !== "monthly") return; planPlus(c); if (doneOf(c.plan) === "renew") askEat(e); planTouched.add(c.id); scheduleSave("clients", c.id); renderClient(); if (cardOpen()) paintPlanDetails(c); });   /* (round 7, R7-1) a plan that renews now hides its Active until row, and Access moves up under the finger: a double press's second is eaten (it paused her) */
   // the workout: "In person" counts toward the package; the client reads "Session 3 of 10"
   function paintSessionPill(t, asClient) {
     const pill = $("sessionPill"), c = clients.get(t.clientId);
@@ -1619,7 +1759,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     };
     if (from && from.fromTemplate) t.fromTemplate = from.fromTemplate;
     if (from && from.inPerson) t.inPerson = true;
-    const pk = packageOf(clients.get(clientId)); if (pk && pk.inPerson && !isTemplateClient(clientId)) t.inPerson = true;   // the package's default
+    const pk = packageOf(clients.get(clientId)); if (pk && pk.inPerson && !(pk.kind === "monthly" && !(parseInt(pk.size, 10) > 0)) && !isTemplateClient(clientId)) t.inPerson = true;   // the package's default
     trainings.set(t.id, t); madeHere.add(t.id); keepMade(t.id); scheduleSave("trainings", t.id, 0);
     if (!stay) { freshWorkout = t.id; go({ name: "training", id: t.id }); }                   // stay: a template used (one of a week added at once, useWeek; or one, applyTemplate), the page stays where it is
     return t.id;
@@ -4074,7 +4214,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   let keysLast = false, tabLast = false, downOn = null, askEatUntil = 0;   // the last thing pressed was a key; the last key was Tab, a keyboard's move to the next control (Shift-Tab and Safari's Option-Tab too, never Cmd-Tab or Ctrl-Tab, which leave); where the last press landed, kept for the one focus it brings (none on what has the focus already: measured in Chrome, it brings no focus); a question answered by a press, until when its next click is eaten
   document.addEventListener("keydown", (e) => { keysLast = true; tabLast = e.key === "Tab" && !e.metaKey && !e.ctrlKey; }, true); document.addEventListener("pointerdown", (e) => { keysLast = false; tabLast = false; downOn = e.target === document.activeElement ? null : e.target; }, true);   // a question's first button takes the keyboard's ring only after a key (the v298 safety check: after a right-click's or a hold's menu, whose presses are all cancelled, WebKit drew it round Cancel for a finger, in a page not yet clicked)
   window.addEventListener("blur", () => { downOn = null; });       // the page lost the focus (the address bar, another app): a press before it brought no focus after it
-  for (const sel of [$("planSel"), $("repMonth")]) {                // the Plan and Month pop-ups (v309, the owner's screenshot: "the blue border stays after clicking"): a tapped select matches :focus-visible on iOS 27.2 (measured), so WebKit's own ring is off (index.html) and the app's ring is given here, for a keyboard's move only
+  for (const sel of [$("planSel"), $("repMonth"), $("pkUnit"), $("pkType"), $("pkCarry"), $("pkDone")]) {   /* (v360's round 2, R2-1: and the package sheet's) */                // the Plan and Month pop-ups (v309, the owner's screenshot: "the blue border stays after clicking"): a tapped select matches :focus-visible on iOS 27.2 (measured), so WebKit's own ring is off (index.html) and the app's ring is given here, for a keyboard's move only
     const box = sel.parentElement, row = sel.closest(".srow") || box; if (!box) continue; let away = false;   // (no box round it, as in a test's stand-in page: nothing to ring) away: the window or the app went with the focus still on it (Cmd-Tab, the home screen): its coming back changes nothing (Safari sends that focus twice), until a real blur or the page's focus coming back on another control
     sel.addEventListener("focus", () => { if (!away) box.classList.toggle("keys", tabLast || (deskOn && !(downOn && row.contains(downOn)))); downOn = null; });   // Tab, Shift-Tab or Option-Tab; on a computer also a focus that no press on its row brought (Tab from the address bar); never a phone's typing and its next-field arrow (the v309 review)
     sel.addEventListener("blur", () => { away = document.activeElement === sel; if (!away) box.classList.remove("keys"); });
@@ -5472,8 +5612,9 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     // Sessions with the coach: the finished workouts marked In person (counted from the first, as the mark began on 14 Oct 2026), and the package, as the plan card counts it
     const tot = sessionsTotal(c, list, t0), ip = { n: tot.marks, since: tot.since }, pr = c.plan ? planProgress(c.plan, list) : null, se = $("pgSessions"), nS = tot.n;   // v312 (the owner's ask: "fix that as well"): the session package's own count with the finished packages it carried over at a switch, as its plan card counts it; with none now, the last on record; with none ever, the In person marks
     se.hidden = !nS && !pr;
-    se.innerHTML = pgHead("people", "Sessions", pr && pr.packNo > 1 ? "Package " + pr.packNo : "") + pgNum(nS, S.clientMode ? "with your coach" : "with you") +
-      (pr ? '<span class="pg-sub">This package: ' + pr.inPack + " of " + pr.size + "</span>" : ip.n && !tot.added ? '<span class="pg-sub">Counted since ' + esc(shortDay(ip.since)) + "</span>" : "");   // as the plan card: no "Package 1"; "Counted since" only for the marks alone
+    const sh = pr && c.plan ? packShown(c.plan, pr) : null;   /* (round 2, R2-6) a package that pauses when done reads as on its plan card */
+    se.innerHTML = pgHead("people", "Sessions", sh && sh.no > 1 ? "Package " + sh.no : "") + pgNum(nS, S.clientMode ? "with your coach" : "with you") +
+      (pr ? '<span class="pg-sub">This package: ' + sh.inPack + " of " + pr.size + "</span>" : ip.n && !tot.added ? '<span class="pg-sub">Counted since ' + esc(shortDay(ip.since)) + "</span>" : "");   // as the plan card: no "Package 1"; "Counted since" only for the marks alone
   }
   // the taps: a lift's card or row opens its page, All bests the Bests page, the coach's discomfort note that exercise's page
   function pgTap(e) {
@@ -5591,11 +5732,14 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   function packWords(c) {                                                  // the Clients list: where the client stands on their package
     const pk = c && c.plan && c.plan.id ? c.plan : null; if (!pk) return "";
     if (pk.kind === "monthly") {
+      const per = doneOf(pk) === "renew" ? planPeriod(pk, [today(), laToday()].sort()[1]) : null; if (per) return per.left + (per.left === 1 ? " day left" : " days left");   /* v360: Renew */
       if (!pk.until) return "";
       const days = daysLeft(pk.until, [today(), laToday()]);   // v315: on the later of this device's day and the server's (Los Angeles), as the client page's Plan ended and the plan card read it (the v315 review)
       return days < 0 ? "Plan ended" : days === 0 ? "Ends today" : days + (days === 1 ? " day left" : " days left");
     }
-    const pr = planProgress(pk, clientTrainings(c.id)); return pr ? pr.inPack + " of " + pr.size : "";
+    const list = clientTrainings(c.id), pr = planProgress(pk, list); if (!pr) return "";
+    if (sessionsHeld(pk, list)) return "On hold";   /* v360: a Sessions package that pauses when done, all used */
+    return doneOf(pk) === "pause" && pr.complete && Math.max(1, parseInt(pk.packs, 10) || 1) > pr.packNo ? "0 of " + pr.size : pr.inPack + " of " + pr.size;
   }
   function newsWords(n) {
     const parts = [];
@@ -5719,15 +5863,15 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     $("vClient").classList.toggle("tpl", isTpl); $("vClient").dataset.tab = S.tab;
     $("newTraining").textContent = isTpl ? "+ Template" : "+ Workout";
     if (!isTpl) { $("tplList").hidden = true; $("pickNote").hidden = true; $("newTraining").hidden = false; }   // a program page hid it; a client's page always has it
-    $("tplKicker").hidden = !isTpl; $("pausedKicker").hidden = isTpl || !effPaused(c); $("pausedKicker").textContent = c.paused ? "Access paused" : "Plan ended";
+    $("tplKicker").hidden = !isTpl; $("pausedKicker").hidden = isTpl || !effPaused(c); $("pausedKicker").textContent = c.paused ? "Access paused" : heldNow(c) ? "Package complete" : "Plan ended";
     $("gymBtn").hidden = isTpl || (S.clientMode && effPaused(c));   // v351: Record your gym, both views (a paused client sends nothing new)
     if (isTpl) { $("overview").hidden = true; $("planCard").hidden = true; renderTemplates(c); $("delClientConfirm").hidden = true; return; }   // the library has no notifications row: a client's count must not linger here
     $("cName").textContent = c.name; renderPlanCard(c); renderOverview(c);
     $("meDisc").classList.toggle("needs", !S.clientMode && !c.email);   // no sign-in email yet: the red dot on the card disc
     $("pausedCard").hidden = !(effPaused(c) && S.clientMode);
     $("pausedText").textContent = phoneDigits(c.trainerPhone) ? "Your workouts are on hold for now. Message Michal when you\u2019re ready to pick up again." : "Your workouts are on hold for now. Michal will switch them back on when you\u2019re ready to pick up again.";
-    $("pausedCard").firstElementChild.textContent = !c.paused && effPaused(c) ? "Plan ended" : "Access paused";
-    if (!c.paused && effPaused(c)) $("pausedText").textContent = "Your plan ended " + fmtDay(c.plan.until) + ". Message Michal to pick it up again.";
+    $("pausedCard").firstElementChild.textContent = !c.paused && effPaused(c) ? (heldNow(c) ? "Package complete" : "Plan ended") : "Access paused";
+    if (!c.paused && effPaused(c)) $("pausedText").textContent = heldNow(c) ? "You\u2019ve used all the sessions in your package. Message Michal to start the next one." : "Your plan ended " + fmtDay(c.plan.until) + ". Message Michal to pick it up again.";
     document.body.classList.toggle("paused", !!(effPaused(c) && S.clientMode));
     if (!noteCur && document.activeElement !== $("cNotes")) $("cNotes").value = noteDraft.get(c.id) || "";
     const news = clientNews(c), unread = S.clientMode ? herUnread(c).length : news.notes.length + news.workouts.length + news.others.length;
@@ -8438,6 +8582,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   // its first 10 points (a tap that rolls a point stays a tap). Two fingers pull it as one.
   const pullCloses = new Map();                                       // a sheet's dim → what a tap on it does; the questions add theirs as they open and take it off as they close
   for (const [id, fn] of [["datePick", () => closeDatePicker()], ["skipSheet", () => closeSkip()], ["goalSheet", () => closeGoal()], ["postSheet", () => closePosts()], ["earlySheet", () => esCancel()], ["inboxSheet", () => closeInbox()]]) pullCloses.set($(id), fn);
+  pullCloses.set($("pkSheet"), Object.assign(() => { if (pkHolds()) return; closePk(); }, { holds: () => pkHolds() }));   /* v360: the package sheet closes with Apple's slide down; with something changed the pull springs back (✕ still closes) */
   const shTopAt = new WeakMap();                                      // a part that scrolls: when it last settled at its top (iOS takes up its no-bounce there in a moment)
   let shSettleT = null;
   const shScrolls = (el) => { try { return (el.scrollHeight || 0) > (el.clientHeight || 0) + 1 && /^(auto|scroll)$/.test(getComputedStyle(el).overflowY || ""); } catch (_) { return false; } };
@@ -8770,7 +8915,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   // ---------- exports: the page calls boot(); the test run (tests/) reaches the internals ----------
   export function internals() {
     return {
-      fns: { inboxItems, ibWords, barCopy, openInbox, closeInbox, inboxTap, inboxClear, homeTap, homeOn, inboxState: () => ({ trail: inboxTrail, open: !!ib, rows: ib ? ib.items.length : null }), paintInbox, autoFinishPass, keepClientLogs, chipState, chatList, chatKeyOf, chatCounts, deletePicked, edgeBeat, pickedFiles, chatPickedAll, dropDrafts, setChatPick: (k) => { chatPickFor = k; }, draftNow: () => (ps ? draftOf() : null), whyNot: () => whyNot.slice(), askClose: () => { if (paOpen) paOpen(true); }, PICK_MAX, showPicture, heldNow: () => held(), useCardComposer: (v) => { cardComposer = !!v; }, gymIdOf, gymOf, isGym, chatTrainings, gymFilterSet: (k, cid) => { gymFilterAt = settingsOpen + "/" + cid; gymFilter = k; }, cardNotesOf, bnNews, bnState: () => ({ cur: bnCur && bnCur.id, open: bnOpen, known: bnKnown ? bnKnown.size : null }), bnHide, bnExpand, bnGo, bnAnswer, herSeenNow: () => [...herSeen()], exNotesOpen: () => [...openExNotes], openPosts, sendPost, closePosts, psSwitch, postSheetNow: () => ps, sheetPulls: () => [...pullCloses.keys()].map((b) => b.id || b.className), threadOf, answersOf, herUnread, herSaw, coachEntries, dropEntries, openPost, postNow, sendAnswer, renderCoaching, keptShownOf: (id) => keptShown(clients.get(id)).map((k) => k.text), clearUnread, newsWords, markOthersSeen, markNoteSeen, markNotesSeen, keepTyping, takeKept, keptMaps: () => ({ keptText, cardNoteDraft, cardNoteBase, noteDraft, typedSince, postDrafts }), boot, backupData, draftFor, saveDraft, discardDraft, draftBase, relabeled, watchReleases, heldNow: () => held(), restoreFlags: () => ({ restoreRead, restoring }), restoreReady, loadMade, onStorage, cancelPick, wheelCol, clientNews, markWorkoutsSeen, addTraining, newWorkoutHere, dayList, dayNames, byMade, showExercise, saveExercise, leaveSettings, msgTarget, paintBarMsg, go, showClientCard, showSettings, glass: () => GLASS.slice(), startExerciseNow, followEl, exerciseMenu, menuIcons: () => MI, rowMenu, ctxPlace, ctxItemOf, monthLetGo, exerciseCtx, showWhen, liftPlace, calDragState: () => ({ on: !!cd, lifted: !!(cd && cd.lifted), tid: cd ? cd.tid : null, key: cd ? cd.key : null, edge: cd ? cd.edge : 0, weekOff, x: cd ? cd.x : null, y: cd ? cd.y : null }), calState: () => ({ open: calOpen, month: calMonth }), moreOn, moreItems, askDelete, renumber, closeNumbers, markAdded, templatePath, cardSets: () => ({ openBlocks, setSel }), finishTap, copyWorkout, paintFinish, askFirst, barFor, addExercise, followRow, dockGoes, setPreview: (on) => { previewClient = !!on; }, holdState: () => (lp ? { open: lp.open, down: lp.down, lifted: !!lp.box, over: lp.over ? lp.over.textContent : null } : null), navState: () => ({ key: nav.curKey, depth: nav.depth, waits: nav.waits.length, shots: shotByKey.size, state: stateDepth() }), forceSwipe: (on) => { swipeOn = !!on; }, dropShots: () => shotByKey.clear(), shotKeys: () => [...shotByKey.keys()], swipeState: () => (sw ? { on: sw.on, busy: !!sw.busy, held: !!sw.held, shot: !!sw.shot, glassOut: (sw.glassOut || []).map((e) => e && e.id), glassIn: (sw.glassIn || []).map((e) => e && e.id) } : null), goBackNow, backKey, openHistoryPage, openFromHistory, deleteTraining, springEase, canReschedule, applyReschedule, showMenu, editAlts, editNote, openDatePicker, rowDecide, rowArmed, rowReschedule, rowSkip, canSwipeRow, moveWorkout, doToday, missItems, missedOf, skipAllMissed, openPreview, closePreview, previewState: () => (pv ? { id: pv.id } : null), groupsOf, groupSummary, groupCaption, sheetList, pvDecide, previewDrag: () => (pvDrag ? { on: pvDrag.on, off: pvDrag.off, top: pvDrag.top } : null), previewWalk: (cid) => pvWalk(cid).map((t) => t.id), previewNear: pvNear, previewItems: (id) => pvItems(trainings.get(id)).map((it) => (it.danger ? "!" : "") + it.label), previewItemsRaw: (id) => pvItems(trainings.get(id)), previewSlide: () => (pg ? { dir: pg.dir, to: pg.to, x: pg.x, settling: pg.settling } : null), previewGo: pvGo, monthWheel, missState: () => ({ open: missOpen, for: missFor }), missReset: () => { missOpen = false; missFor = null; }, nextFoldTap, sendChat, cardChat, chatDraft, chatKeep, chatVids: () => chatVids, psState: () => (ps ? { tid: ps.tid, rid: ps.rid, chat: !!ps.chat, own: !!ps.own } : null), skipSheet: () => (sk ? { id: sk.t.id, reason: sk.reason } : null), closeSkip, openSkip, undoLeft, paintUndo, fingerX, workoutRow, rowSwipe: () => (rs ? { open: rs.open, busy: rs.busy, x: rs.x, w: rs.w, tid: rs.li.dataset ? rs.li.dataset.tid : "" } : null), closeDatePicker, datePicker: () => dp, initials, photoFor, setPhoto, loadPhoto, crop, flushPhotos, resetPhotos, forgetPhoto, loadPhotoQueue, photoQueue, packageOf, renameExercise, deleteExercise, addCustomName, loadHidden, loadCustomSubs, saveSub, deleteSub, subtitleFor, refreshNames, allNames: () => ALL_NAMES.slice(), knownName, videoForName, exerciseMatches, properName, overviewCounts, loggedExercises, fmtSetFor, syncDownNow, fetchAll, mergeDown, cloudBackend, clientBackend, localBackend, flushOne, scheduleSave, markDirty, persistPending, restorePending, freshRow, isEmptyWorkout, effDate, clientTrainings, lastWeights, setsOf, groupKey, noteEntries, packNotes, mergeNotes: (a, b) => mergeNotes(a, b, deletedNotes), planRestore, applyRestore, validateBackup: (d) => validateBackup(d, (id) => clients.has(id)), buildReport: (kind, fonts, c, opts) => buildReport(kind, fonts, c, clientTrainings(c.id), opts), repMonths, repFoot, openReport, saveAgain, bannerOff: () => bannerOff, reportRange, parseTtf, pdfDoc, today, localIso, uid, key, setFinished, setSkipped, touchState, isTemplateClient, addTraining, render, setStatus, tplNodes, tplNode, tplKids, tplTree, tplIn, tplSlide, nextN, placeTemplate, newFolder, newSlide, renameNode, deleteNode, tplPage, tplPageOn, tplMoreItems, pageMoreItems, newTemplateHere, templateHome, templateMeta, saveAsTemplate, viewKey, setPickFor: (v) => { pickFor = v; }, setFillFor: (v) => { fillFor = v; }, choosing: () => ({ pickFor, fillFor }), fromTemplate, canFill, useWeek, weekName, useWeekFor, useAll, tplUse, useForClient, addedOn, addedOff, addedGo, weeksTo, addedState: () => (added ? { ...added, who: $("addedWho").textContent, what: $("addedWhat").textContent, go: $("addedGo").textContent, hidden: $("addedNote").hidden } : null), tplBackState: () => tplBack, openAs, setOpenAs, firstPreview, previewOn: () => previewClient, weekOffNow: () => weekOff, setWeekOff: (v) => { weekOff = v; }, weekWheelNow: () => weekWheel, weekPageNow: () => weekPage, wkMonth, calFold, moveTemplate, moveFolder, folderPlaces, deleteTemplateRow, tplSwipe, tplOrderOn, moveFolderTo, doneTplOrder, tplAddItems, tplRootList, moveRootTo, adoptBuiltins, seedTemplates, setProfile, setLiftUnit, showSub, openSub, paintHealth, paintSafety, healthSummary, safetySummary, healthId, toggleWheel, closeWheel, wheelState: () => wheelOpen, editText, editSafety, unitRows, paintLimits, fmtBirthday, phoneIn, fmtPhone, unitLabel: () => UNIT_LABEL, settingsPage: () => ({ open: settingsOpen, from: fromSettings }), subPlace: () => subY, renderOverview, paintProgressCards, showWorkouts, openWorkouts, paintWorkouts, pgChart, dayRange, monthRange, totalRange, workoutsRange: () => pgRange, paintProgressMore, showBests, openBests, paintBests, showLift, openLift, paintLift, liftChart, fmtTop, fmtSets, strongerWords, liftKey, pgTap, liftPage: () => liftCur, packWords, nameLine: () => nameLineNow, setChoice, askZone, askHealth, paintChoices, cardHealthNote, healthLockLine, dobOpen, maybeAsk, declinedWords, idleDevice, showLogin, deleteRec, keepCheck, keptWords, keptOnTap, deleteClient, ruleRefused, signOut: () => signOutOnce(S.clientMode ? signOutClient : signOutTrainer), exOrderOn, startOrder, doneOrder, canOrder, roCards, roRows, roDelete, roKeys, roKeyItems, roOrdering: () => exOrdering, roState: () => (ro ? { kind: ro.kind, rid: ro.rid, lifted: ro.lifted, landing: ro.landing, i: ro.i, to: ro.to } : null) },
+      fns: { openPk, closePk, pkSave, pkDelete, pkStep, pkBuild, pkSummary: packSummary, renderPackages, showPackages, pkState: () => (pkEd ? { id: pkEd.id, step: pkEd.step, kind: pkEd.kind, holds: pkHolds() } : null), pkSw, pkWords, replan, planPlus, inboxItems, ibWords, barCopy, openInbox, closeInbox, inboxTap, inboxClear, homeTap, homeOn, inboxState: () => ({ trail: inboxTrail, open: !!ib, rows: ib ? ib.items.length : null }), paintInbox, autoFinishPass, keepClientLogs, chipState, chatList, chatKeyOf, chatCounts, deletePicked, edgeBeat, pickedFiles, chatPickedAll, dropDrafts, setChatPick: (k) => { chatPickFor = k; }, draftNow: () => (ps ? draftOf() : null), whyNot: () => whyNot.slice(), askClose: () => { if (paOpen) paOpen(true); }, PICK_MAX, showPicture, heldNow: () => held(), useCardComposer: (v) => { cardComposer = !!v; }, gymIdOf, gymOf, isGym, chatTrainings, gymFilterSet: (k, cid) => { gymFilterAt = settingsOpen + "/" + cid; gymFilter = k; }, cardNotesOf, bnNews, bnState: () => ({ cur: bnCur && bnCur.id, open: bnOpen, known: bnKnown ? bnKnown.size : null }), bnHide, bnExpand, bnGo, bnAnswer, herSeenNow: () => [...herSeen()], exNotesOpen: () => [...openExNotes], openPosts, sendPost, closePosts, psSwitch, postSheetNow: () => ps, sheetPulls: () => [...pullCloses.keys()].map((b) => b.id || b.className), threadOf, answersOf, herUnread, herSaw, coachEntries, dropEntries, openPost, postNow, sendAnswer, renderCoaching, keptShownOf: (id) => keptShown(clients.get(id)).map((k) => k.text), clearUnread, newsWords, markOthersSeen, markNoteSeen, markNotesSeen, keepTyping, takeKept, keptMaps: () => ({ keptText, cardNoteDraft, cardNoteBase, noteDraft, typedSince, postDrafts }), boot, backupData, draftFor, saveDraft, discardDraft, draftBase, relabeled, watchReleases, heldNow: () => held(), restoreFlags: () => ({ restoreRead, restoring }), restoreReady, loadMade, onStorage, cancelPick, wheelCol, clientNews, markWorkoutsSeen, addTraining, newWorkoutHere, dayList, dayNames, byMade, showExercise, saveExercise, leaveSettings, msgTarget, paintBarMsg, go, showClientCard, showSettings, glass: () => GLASS.slice(), startExerciseNow, followEl, exerciseMenu, menuIcons: () => MI, rowMenu, ctxPlace, ctxItemOf, monthLetGo, exerciseCtx, showWhen, liftPlace, calDragState: () => ({ on: !!cd, lifted: !!(cd && cd.lifted), tid: cd ? cd.tid : null, key: cd ? cd.key : null, edge: cd ? cd.edge : 0, weekOff, x: cd ? cd.x : null, y: cd ? cd.y : null }), calState: () => ({ open: calOpen, month: calMonth }), moreOn, moreItems, askDelete, renumber, closeNumbers, markAdded, templatePath, cardSets: () => ({ openBlocks, setSel }), finishTap, copyWorkout, paintFinish, askFirst, barFor, addExercise, followRow, dockGoes, setPreview: (on) => { previewClient = !!on; }, holdState: () => (lp ? { open: lp.open, down: lp.down, lifted: !!lp.box, over: lp.over ? lp.over.textContent : null } : null), navState: () => ({ key: nav.curKey, depth: nav.depth, waits: nav.waits.length, shots: shotByKey.size, state: stateDepth() }), forceSwipe: (on) => { swipeOn = !!on; }, dropShots: () => shotByKey.clear(), shotKeys: () => [...shotByKey.keys()], swipeState: () => (sw ? { on: sw.on, busy: !!sw.busy, held: !!sw.held, shot: !!sw.shot, glassOut: (sw.glassOut || []).map((e) => e && e.id), glassIn: (sw.glassIn || []).map((e) => e && e.id) } : null), goBackNow, backKey, openHistoryPage, openFromHistory, deleteTraining, springEase, canReschedule, applyReschedule, showMenu, editAlts, editNote, openDatePicker, rowDecide, rowArmed, rowReschedule, rowSkip, canSwipeRow, moveWorkout, doToday, missItems, missedOf, skipAllMissed, openPreview, closePreview, previewState: () => (pv ? { id: pv.id } : null), groupsOf, groupSummary, groupCaption, sheetList, pvDecide, previewDrag: () => (pvDrag ? { on: pvDrag.on, off: pvDrag.off, top: pvDrag.top } : null), previewWalk: (cid) => pvWalk(cid).map((t) => t.id), previewNear: pvNear, previewItems: (id) => pvItems(trainings.get(id)).map((it) => (it.danger ? "!" : "") + it.label), previewItemsRaw: (id) => pvItems(trainings.get(id)), previewSlide: () => (pg ? { dir: pg.dir, to: pg.to, x: pg.x, settling: pg.settling } : null), previewGo: pvGo, monthWheel, missState: () => ({ open: missOpen, for: missFor }), missReset: () => { missOpen = false; missFor = null; }, nextFoldTap, sendChat, cardChat, chatDraft, chatKeep, chatVids: () => chatVids, psState: () => (ps ? { tid: ps.tid, rid: ps.rid, chat: !!ps.chat, own: !!ps.own } : null), skipSheet: () => (sk ? { id: sk.t.id, reason: sk.reason } : null), closeSkip, openSkip, undoLeft, paintUndo, fingerX, workoutRow, rowSwipe: () => (rs ? { open: rs.open, busy: rs.busy, x: rs.x, w: rs.w, tid: rs.li.dataset ? rs.li.dataset.tid : "" } : null), closeDatePicker, datePicker: () => dp, initials, photoFor, setPhoto, loadPhoto, crop, flushPhotos, resetPhotos, forgetPhoto, loadPhotoQueue, photoQueue, packageOf, renameExercise, deleteExercise, addCustomName, loadHidden, loadCustomSubs, saveSub, deleteSub, subtitleFor, refreshNames, allNames: () => ALL_NAMES.slice(), knownName, videoForName, exerciseMatches, properName, overviewCounts, loggedExercises, fmtSetFor, syncDownNow, fetchAll, mergeDown, cloudBackend, clientBackend, localBackend, flushOne, scheduleSave, markDirty, persistPending, restorePending, freshRow, isEmptyWorkout, effDate, clientTrainings, lastWeights, setsOf, groupKey, noteEntries, packNotes, mergeNotes: (a, b) => mergeNotes(a, b, deletedNotes), planRestore, applyRestore, validateBackup: (d) => validateBackup(d, (id) => clients.has(id)), buildReport: (kind, fonts, c, opts) => buildReport(kind, fonts, c, clientTrainings(c.id), opts), repMonths, repFoot, openReport, saveAgain, bannerOff: () => bannerOff, reportRange, parseTtf, pdfDoc, today, localIso, uid, key, setFinished, setSkipped, touchState, isTemplateClient, addTraining, render, setStatus, tplNodes, tplNode, tplKids, tplTree, tplIn, tplSlide, nextN, placeTemplate, newFolder, newSlide, renameNode, deleteNode, tplPage, tplPageOn, tplMoreItems, pageMoreItems, newTemplateHere, templateHome, templateMeta, saveAsTemplate, viewKey, setPickFor: (v) => { pickFor = v; }, setFillFor: (v) => { fillFor = v; }, choosing: () => ({ pickFor, fillFor }), fromTemplate, canFill, useWeek, weekName, useWeekFor, useAll, tplUse, useForClient, addedOn, addedOff, addedGo, weeksTo, addedState: () => (added ? { ...added, who: $("addedWho").textContent, what: $("addedWhat").textContent, go: $("addedGo").textContent, hidden: $("addedNote").hidden } : null), tplBackState: () => tplBack, openAs, setOpenAs, firstPreview, previewOn: () => previewClient, weekOffNow: () => weekOff, setWeekOff: (v) => { weekOff = v; }, weekWheelNow: () => weekWheel, weekPageNow: () => weekPage, wkMonth, calFold, moveTemplate, moveFolder, folderPlaces, deleteTemplateRow, tplSwipe, tplOrderOn, moveFolderTo, doneTplOrder, tplAddItems, tplRootList, moveRootTo, adoptBuiltins, seedTemplates, setProfile, setLiftUnit, showSub, openSub, paintHealth, paintSafety, healthSummary, safetySummary, healthId, toggleWheel, closeWheel, wheelState: () => wheelOpen, editText, editSafety, unitRows, paintLimits, fmtBirthday, phoneIn, fmtPhone, unitLabel: () => UNIT_LABEL, settingsPage: () => ({ open: settingsOpen, from: fromSettings }), subPlace: () => subY, renderOverview, paintProgressCards, showWorkouts, openWorkouts, paintWorkouts, pgChart, dayRange, monthRange, totalRange, workoutsRange: () => pgRange, paintProgressMore, showBests, openBests, paintBests, showLift, openLift, paintLift, liftChart, fmtTop, fmtSets, strongerWords, liftKey, pgTap, liftPage: () => liftCur, packWords, nameLine: () => nameLineNow, setChoice, askZone, askHealth, paintChoices, cardHealthNote, healthLockLine, dobOpen, maybeAsk, declinedWords, idleDevice, showLogin, deleteRec, keepCheck, keptWords, keptOnTap, deleteClient, ruleRefused, signOut: () => signOutOnce(S.clientMode ? signOutClient : signOutTrainer), exOrderOn, startOrder, doneOrder, canOrder, roCards, roRows, roDelete, roKeys, roKeyItems, roOrdering: () => exOrdering, roState: () => (ro ? { kind: ro.kind, rid: ro.rid, lifted: ro.lifted, landing: ro.landing, i: ro.i, to: ro.to } : null) },
       maps: { hiddenKeys, customNames, customVideos, customSubs, clients, trainings, dirty, deleting, deletedHere, delHow, heldBack, madeHere, seenAt, seenDoc, heldAgree, settledAnswers, confirmedAt, timers, chains, trainerState, trainerTouched, trainerNamed, trainerNoted, folderTouched, deletedFolders, pendingWeightRows, pendingDoneRows, pendingEarlyRows, pendingFinish, pendingSkip, pendingMove, pendingMiss, pendingSwap, pendingOrder, pendingNoteRows, pendingPostRows, pendingProfile, profileUnder, carriedFrom, withdrawnAt, typedHere, deliv, pendingChoices, profileTouched, planTouched, deletedNotes, deletedPackages, fromFile },
       get: () => ({ ...S }),
       set: (o) => { Object.assign(S, o); },

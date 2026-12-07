@@ -1506,17 +1506,55 @@
   .details select { width: 100%; max-width: 220px; appearance: none; -webkit-appearance: none; border: 1.5px solid var(--card-border); border-radius: var(--r-field); background: var(--field); color: var(--text-primary); padding: 8px 32px 8px 12px; font: inherit; font-size: 0.9375rem; background-image: linear-gradient(45deg, transparent 50%, var(--text-tertiary) 50%), linear-gradient(135deg, var(--text-tertiary) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
   .until-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .until-row input { max-width: 170px; }
-  .pack-form { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
-  .list li.pack-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; cursor: pointer; }
-  .list li.pack-row.editing { background: var(--elevated); }
-  .pack-form .kicker { margin: 4px 0 0; }
-  .pack-form .pack-hint { margin: -2px 0 0 2px; font-size: 0.8125rem; }
-  .pack-form .edit-foot { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
-  .pack-form .edit-foot .btn:first-child { flex: 1 1 auto; }
-  .list .pack-row > div:first-child { flex: 1 1 auto; min-width: 0; font-size: 1rem; }
-  .list .pack-row .sub { margin-top: 2px; }
-  .list .pack-row .sub { color: var(--text-secondary); font-size: 0.875rem; }
-  .list .pack-row .del { appearance: none; border: 0; background: none; color: var(--danger); font: inherit; font-size: 0.875rem; cursor: pointer; width: auto; flex: none; min-height: 44px; padding: 0; display: inline-flex; align-items: center; }   /* not the full-width list button */
+  /* v360 (his package builder, 6 Dec 2026, his picks after the pictures in .claude/mockups/packages/): the Packages page lists what he sells, each with a grey line saying what it is (Settings' and Screen Time's rows); New Package opens a sheet that asks Sessions or Time first, then that kind's details (Fitness's Create Workout), saved with the purple check */
+  #vPackages .pk-list { margin-bottom: 20px; }
+  #vPackages .pk-list:empty { display: none; }
+  #packList li > button.pk-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 11px 16px 11px 20px; text-align: left; }
+  #packList li > button.pk-row > .pk-rt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }   /* (the simulator: Settings' rows keep their first word unshrunk, flex none; a long grey line here must wrap and leave the chevron its place) */
+  .pk-row .pk-rn { font-size: 1.0625rem; letter-spacing: -0.01em; color: var(--text-primary); }
+  .pk-row .pk-rs { font-size: 0.9375rem; line-height: 1.3; color: var(--text-secondary); white-space: normal; }
+  .pk-row .chev, .pk-type .chev { flex: none; color: var(--text-tertiary); font-size: 1.375rem; line-height: 1; }
+  #vPackages button.pk-new { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; padding: 12px 18px 12px 20px; color: var(--brand-text); font-size: 1.0625rem; }
+  #vPackages button.pk-new svg { width: 20px; height: 20px; flex: none; }
+  .sheet.pk-sheet .settings-list { background: var(--pv-card); max-width: none; margin-bottom: 20px; }
+  .sheet.pk-sheet .list-foot { margin: -12px 20px 22px; max-width: none; }
+  .sheet.pk-sheet .list-foot:empty { display: none; }
+  .pk-sheet .ib-right { justify-self: end; display: inline-flex; }
+  .pk-ok { appearance: none; border: 0; padding: 0; width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--brand-fill); color: #ffffff; cursor: pointer; }
+  .pk-ok[hidden] { display: none; }
+  .pk-ok svg { width: 22px; height: 22px; }
+  .pk-ok:active { opacity: 0.7; }
+  .pk-ok:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  #pkX .pk-ib { display: none; width: 11px; height: 19px; margin-left: -2px; }
+  #pkX.back .pk-ix { display: none; }
+  #pkX.back .pk-ib { display: block; }
+  .pk-big { text-transform: none; margin: 4px 4px 16px; font-size: 1.75rem; line-height: 2.125rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); overflow-wrap: anywhere; }
+  .pk-type { appearance: none; border: 0; font: inherit; cursor: pointer; width: 100%; display: flex; align-items: center; gap: 14px; min-height: 84px; padding: 14px 16px 14px 18px; text-align: left; background: var(--pv-card); border-radius: var(--r-card); color: var(--text-primary); }
+  .pk-type + .pk-type { margin-top: 12px; }
+  .pk-type:active { opacity: 0.7; }
+  .pk-type:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .pk-type .pk-gl { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--brand-soft); color: var(--brand-fill); flex: none; }
+  .pk-type .pk-gl svg { width: 24px; height: 24px; }
+  .pk-type .pk-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .pk-type .pk-tx b { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; }
+  .pk-type .pk-tx small { font-size: 0.9375rem; line-height: 1.3; color: var(--text-secondary); }
+  .pk-sheet .srow > span:first-child { flex: none; }
+  .sheet.pk-sheet .settings-list .sw-row > span:first-child { flex: 1 1 auto; min-width: 0; line-height: 1.294; }   /* (round 1, R1-10) a switch's words wrap beside it at the larger Text Sizes, never push it off the card */
+  .pk-sheet #pkLenRow .srow { flex-wrap: wrap; row-gap: 8px; }
+  .pk-in { flex: 1 1 auto; min-width: 0; width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--text-primary); font: inherit; font-size: 1.0625rem; text-align: right; }
+  .pk-in::placeholder { color: var(--text-tertiary); opacity: 0.7; }
+  .pk-in:focus { outline: none; }
+  .pk-num { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 34px; min-width: 64px; max-width: 120px; margin: 0; padding: 0 12px; border: 0; border-radius: 17px; background: var(--glyph-fill); color: var(--text-primary); font: inherit; font-size: 1.0625rem; text-align: center; font-variant-numeric: tabular-nums; }
+  input.pk-num { width: 72px; }
+  .pk-num:focus, .pk-num:focus-within { outline: 2px solid var(--brand); outline-offset: 1px; }
+  .pk-money input { width: 6ch; min-width: 0; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; font-variant-numeric: tabular-nums; }
+  .pk-money input:focus { outline: none; }
+  .pk-len { display: inline-flex; align-items: center; gap: 10px; }
+  .pk-sheet .settings-list .pop-sel { font-size: 1.0625rem; color: var(--text-secondary); }
+  .pk-sheet .settings-list .srow.wrap > .pop-sel, .pk-sheet #pkLenRow .pk-len { margin-left: auto; }   /* (round 3, R3-1) a value that wraps under its label stays at the right, with the others */
+  .sheet.pk-sheet .settings-list button.danger-row { justify-content: center; }
+  #vPackages .pk-list button:focus-visible, .sheet.pk-sheet .settings-list button.danger-row:focus-visible { outline-offset: -2px; }   /* (round 2, R2-1) the ring inside the card that clips it */   /* Delete Package in the middle of its row, as Calendar's Delete Event */
+  .plan-change.plan-renew { background: var(--brand-fill); color: #ffffff; font-weight: 600; }   /* v360: a Sessions package that pauses when done: Renew starts the next one (an action: purple) */
   /* the client page overview: the cards below (v310), and an exercise lookup that shows the heaviest set ever */
   .overview { margin: 28px 0 18px; }                                        /* the first thing under the name sits 28 below it, on every tab */
   .overview[hidden] { display: none; }
@@ -2366,6 +2404,7 @@
   .sheet-bg:not(#pvSheet) .sheet, .sheet-bg:not(#pvSheet) .sheet *, .hq-ask .hq-sheet * { overscroll-behavior-y: none; }
   .sheet-bg:not(#pvSheet) .sh-moved, .hq-ask .hq-sheet .sh-moved { overscroll-behavior-y: contain; }
   .sheet-bg#inboxSheet .ib-list, .sheet-bg#inboxSheet .ib-list * { overscroll-behavior-y: auto; }   /* v358 (round 1, B8) a wheel or trackpad over a row scrolls the coach's Notifications list (the sheets' own none on every box stopped it at every row); after the two rules above, which weigh the same (round 2, R2-1: placed before them, it lost and nothing scrolled); its scroller, .ib-body, keeps theirs, so a pull from the list at its top still moves the sheet */
+  .sheet-bg#pkSheet .settings-list, .sheet-bg#pkSheet .settings-list * { overscroll-behavior-y: auto; }   /* v360 (round 1, R1-3) as the Notifications list: a wheel or trackpad over its rows scrolls the package sheet (its body keeps none, so a pull from the top still moves the sheet) */
   .sheet-bg:not(#pvSheet):not(.pop) > .sheet, .hq-ask > .hq-sheet { will-change: transform; }
   /* v339 (step B, his "Build it" of 4 Dec 2026, after the picture Her-Coaching-tab.png): an exercise's conversation, as Messages: the exercise in a glass pill
      in the bar (a tap: the workout, on it), the workout and its day under it; the oldest first, the day and time over each stretch, his on the right in the
@@ -2498,17 +2537,9 @@
 
   <section id="vPackages" hidden>
     <h1>Packages</h1>
-    <p class="muted" style="margin:0 0 14px;max-width:420px">What you sell. A package is a number of in-person sessions, or a 4-week plan for clients who follow the app on their own.</p>
-    <ul class="list" id="packList"></ul>
-    <div class="pack-form" id="packForm">
-      <div class="kicker" id="packFormCap">New package</div>
-      <input id="packName" placeholder="Name, e.g. 10 sessions" autocomplete="off" autocapitalize="sentences">
-      <div class="field-row"><span class="muted">Type</span><div class="seg" id="packKind" role="radiogroup" aria-label="Type"><button type="button" data-kind="sessions" class="on">Sessions</button><button type="button" data-kind="monthly">4 weeks</button></div></div>
-      <div class="field-row" id="packSizeRow"><span class="muted">Sessions</span><input id="packSize" type="number" inputmode="numeric" min="1" max="200" placeholder="10" style="max-width:120px"></div>
-      <div class="field-row"><span class="muted">In person by default</span><div class="seg" id="packInPerson" role="radiogroup" aria-label="In person by default"><button type="button" data-on="1">On</button><button type="button" data-on="0" class="on">Off</button></div></div>
-      <p class="muted pack-hint" id="packHint">New workouts for clients on this package start with the In person switch on.</p>
-      <div class="edit-foot"><button class="btn" id="packAdd" type="button">Add package</button><button class="btn quiet" id="packCancel" type="button" hidden>Discard</button></div>
-    </div>
+    <p class="page-intro">What you sell. Tap one to change it.</p>
+    <ul class="list settings-list pk-list" id="packList"></ul>
+    <ul class="list settings-list pk-list"><li><button type="button" class="pk-new" id="packNew"><span>New Package</span><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 3.5v13M3.5 10h13"/></svg></button></li></ul>
   </section>
 
   <section id="vSettings" hidden>
@@ -2804,7 +2835,7 @@
     <div data-tab="workouts" class="plan-card" id="planCard" role="button" tabindex="0" hidden>
       <div class="plan-head"><span class="plan-title"><svg class="plan-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="4" fill="currentColor"/><rect x="6.6" y="2.2" width="2.4" height="5" rx="1.2" fill="currentColor"/><rect x="15" y="2.2" width="2.4" height="5" rx="1.2" fill="currentColor"/><path d="M8 13.6l2.7 2.7 5.4-5.6" fill="none" stroke="var(--card)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="planName"></span></span><span id="planRight"></span></div>
       <div class="plan-bar" id="planBar" hidden><i></i></div>
-      <div class="plan-foot"><div><b id="planBig"></b><span id="planSmall"></span></div><div class="plan-adjust trainer-only" id="planAdjust" hidden><button class="plan-change" id="planChange" type="button">Change</button><div class="plan-steps" id="planSteps" hidden><button class="step" id="planMinus" type="button" aria-label="One session fewer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button class="step" id="planPlus" type="button" aria-label="One session more"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></div></div>
+      <div class="plan-foot"><div><b id="planBig"></b><span id="planSmall"></span></div><div class="plan-adjust trainer-only" id="planAdjust" hidden><button class="plan-change" id="planChange" type="button">Change</button><button class="plan-change plan-renew" id="planRenew" type="button" hidden>Renew</button><div class="plan-steps" id="planSteps" hidden><button class="step" id="planMinus" type="button" aria-label="One session fewer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button class="step" id="planPlus" type="button" aria-label="One session more"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></div></div>
       <div class="plan-actions" id="planActions" hidden><button class="btn quiet" id="planCancel" type="button">Cancel</button><button class="btn sm" id="planSave" type="button">Save</button></div>
     </div>
     <div data-tab="profile" class="overview" id="overview" hidden>
@@ -2940,6 +2971,34 @@
     <button class="btn quiet" id="goalOff" type="button" hidden>Remove Goal</button>
   </div>
 </div>
+<div class="sheet-bg" id="pkSheet" hidden>
+  <div class="sheet ib-sheet pk-sheet" role="dialog" aria-modal="true" aria-labelledby="pkTitle">
+    <div class="ib-head"><button class="pv-x" id="pkX" type="button" aria-label="Close"><svg class="pk-ix" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg><svg class="pk-ib" viewBox="0 0 10.7 17.9" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 1.2 1.2 8.95 9.5 16.7"/></svg></button><h3 id="pkTitle">New Package</h3><span class="ib-right"><button class="pk-ok" id="pkOk" type="button" aria-label="Save" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6l4.6 4.6L19.2 7.4"/></svg></button></span></div>
+    <div class="ib-body" id="pkBody">
+      <div id="pkStep1">
+        <button type="button" class="pk-type" data-kind="sessions"><span class="pk-gl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="4" fill="currentColor"/><rect x="6.6" y="2.2" width="2.4" height="5" rx="1.2" fill="currentColor"/><rect x="15" y="2.2" width="2.4" height="5" rx="1.2" fill="currentColor"/><path d="M8 13.4l2.6 2.6 5.4-5.6" fill="none" stroke="var(--pv-card)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pk-tx"><b>Sessions</b><small>A number of sessions, like a 10&#8209;pack.</small></span><span class="chev" aria-hidden="true">&rsaquo;</span></button>
+        <button type="button" class="pk-type" data-kind="monthly"><span class="pk-gl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 6.6V12l3.8 2.3" fill="none" stroke="var(--pv-card)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="pk-tx"><b>Time</b><small>Days, weeks or months, like a 4&#8209;week plan. Sessions can be included.</small></span><span class="chev" aria-hidden="true">&rsaquo;</span></button>
+      </div>
+      <div id="pkStep2" hidden><h2 class="pk-big" id="pkBig"></h2><div id="pkForm"></div></div>
+    </div>
+    <div id="pkStore" hidden>
+      <ul>
+        <li id="pkNameRow"><label class="srow"><span>Name</span><input class="pk-in" id="pkName" type="text" maxlength="60" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label></li>
+        <li id="pkClientRow"><label class="srow"><span>Client sees</span><input class="pk-in" id="pkClient" type="text" maxlength="60" placeholder="Same as name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label></li>
+        <li id="pkSizeRow"><label class="srow"><span>Sessions</span><input class="pk-num" id="pkSize" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="10" autocomplete="off" enterkeyhint="done"></label></li>
+        <li id="pkPriceRow"><label class="srow"><span>Price</span><span class="pk-num pk-money"><span aria-hidden="true">$</span><input id="pkPrice" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="7" placeholder="0" autocomplete="off" enterkeyhint="done" aria-label="Price in dollars"></span></label></li>
+        <li id="pkLenRow"><div class="srow"><span id="pkLenLabel">Length</span><span class="pk-len"><input class="pk-num" id="pkLen" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="4" autocomplete="off" enterkeyhint="done" aria-labelledby="pkLenLabel"><span class="pop-sel"><select id="pkUnit" aria-label="Days, weeks or months"><option value="days">days</option><option value="weeks">weeks</option><option value="months">months</option></select><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></span></span></div></li>
+        <li id="pkIncRow"><div class="srow sw-row"><span id="pkIncLabel">Sessions included</span><button type="button" class="ios-switch" id="pkInc" role="switch" aria-labelledby="pkIncLabel" aria-checked="false"></button></div></li>
+        <li id="pkTypeRow"><label class="srow wrap"><span>Session type</span><span class="pop-sel"><select id="pkType"><option value="person">In person</option><option value="virtual">Virtual</option></select><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></span></label></li>
+        <li id="pkDefRow"><div class="srow sw-row"><span id="pkDefLabel">In person by default</span><button type="button" class="ios-switch" id="pkDef" role="switch" aria-labelledby="pkDefLabel" aria-checked="true"></button></div></li>
+        <li id="pkCarryRow"><label class="srow wrap"><span>Unused sessions</span><span class="pop-sel"><select id="pkCarry"><option value="no">Don&rsquo;t carry over</option><option value="yes">Carry over</option></select><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></span></label></li>
+        <li id="pkDoneRow"><label class="srow wrap"><span>When it&rsquo;s done</span><span class="pop-sel"><select id="pkDone"><option value="renew">Renew</option><option value="pause">Pause</option></select><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></span></label></li>
+        <li id="pkDelRow"><button type="button" class="danger-row" id="pkDel"><span>Delete Package</span></button></li>
+      </ul>
+      <p class="list-foot" id="pkFootName"></p><p class="list-foot" id="pkFootSize"></p><p class="list-foot" id="pkFootPrice"></p><p class="list-foot" id="pkFootType"></p><p class="list-foot" id="pkFootDone"></p>
+    </div>
+  </div>
+</div>
 <div class="sheet-bg" id="inboxSheet" hidden>
   <div class="sheet ib-sheet" role="dialog" aria-modal="true" aria-labelledby="inboxTitle">
     <div class="ib-head"><button class="pv-x" id="inboxX" type="button" aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><h3 id="inboxTitle">Notifications</h3><span class="ib-right"><button class="pv-edit" id="inboxClear" type="button" hidden>Clear</button></span></div>
@@ -3002,7 +3061,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=359").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=360").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

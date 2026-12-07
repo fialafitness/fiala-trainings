@@ -10,12 +10,12 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { test, assert } from "./assert.js";
 import { load } from "./load.js";
-import { fmtDate } from "../app/util.js";
+import { fmtDate, daysLater, laToday } from "../app/util.js";
 const app = await load();
 const { fns, maps } = app;
 const $ = (id) => document.getElementById(id);
 const here = path.dirname(fileURLToPath(import.meta.url));
-const day = (n) => fns.localIso(new Date(Date.now() + n * 864e5));
+const day = (n) => daysLater([fns.today(), laToday()].sort()[1], n);   // (v360's round 3, R3-2) from the day the card counts from (the later of this device's and Los Angeles's), at noon: no clock change or far zone moves it
 
 function page(plan, { client = false } = {}) {
   for (const t of maps.timers.values()) clearTimeout(t); maps.timers.clear();

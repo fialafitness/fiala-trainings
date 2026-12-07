@@ -71,7 +71,7 @@ const MAC = {                                                             // wha
   "adds a package": () => macAdds({ id: "p9", name: "5 sessions", kind: "sessions", size: 5, inPerson: false }),
   "edits the other package": () => macEdits("p2", { name: "4-week plan", kind: "monthly", size: null, inPerson: true }),   // 4-week plan, In person on
 };
-const said = (p) => p.id + ": " + p.name + " (" + (p.size == null ? "no size" : p.size) + (p.inPerson ? ", In person" : "") + ")";
+const said = (p) => p.id + ": " + p.name + " (" + (p.size == null ? "no size" : p.size) + (p.inPerson ? ", In person" : "") + (p.length != null ? ", " + p.length + " " + p.unit : "") + ")";   // (v360: a Time package's own length, when it has one)
 const pick = (d) => ({ packages: (d.packages || []).map(said), folders: (d.folders || []).map((f) => f.name), programs: d.rootOrder || null });
 const want = (mine) => ({
   packages: ["p1: 12 sessions (12)", mine === "edits the other package" ? "p2: 4-week plan (no size, In person)" : "p2: 4-week plan (no size)", ...(mine === "adds a package" ? ["p9: 5 sessions (5)"] : [])],
@@ -122,6 +122,7 @@ test("no change for what each device changed on the packages themselves, the Mac
     "the Mac deletes 10 sessions, the iPad edited it": [(sb) => iPadEdits(sb), () => macDeletes("p1"), ["p2: 4-week plan (no size)"]],
     "the iPad deletes 10 sessions, the Mac edited it": [(sb) => onIpad(sb, "ft_clients", TEMPLATES_ID, (d) => { d.packages = d.packages.filter((p) => p.id !== "p1"); }), () => macEdits("p1", { name: "15 sessions", kind: "sessions", size: 15, inPerson: true }), ["p1: 15 sessions (15, In person)", "p2: 4-week plan (no size)"]],
     "both add a package": [(sb) => onIpad(sb, "ft_clients", TEMPLATES_ID, (d) => { d.packages = [...d.packages, { id: "p8", name: "8 sessions", kind: "sessions", size: 8, inPerson: true }]; }), () => macAdds({ id: "p9", name: "5 sessions", kind: "sessions", size: 5, inPerson: false }), ["p1: 10 sessions (10, In person)", "p2: 4-week plan (no size)", "p9: 5 sessions (5)", "p8: 8 sessions (8, In person)"]],
+    "v360 (check round 1, R1-4): the iPad gives 4-week plan 2 months, the Mac gives it 8 sessions": [(sb) => onIpad(sb, "ft_clients", TEMPLATES_ID, (d) => { d.packages = d.packages.map((p) => (p.id === "p2" ? { ...p, length: 2, unit: "months" } : p)); }), () => macEdits("p2", { name: "4-week plan", kind: "monthly", size: 8, inPerson: true }), ["p1: 10 sessions (10, In person)", "p2: 4-week plan (8, In person)"]],   // what a package is (kind, size, length, unit) merges as one: the Mac's, not 8 sessions in the iPad's 2 months
     "the Mac edits 10 sessions, then puts it back as it was": [(sb) => iPadEdits(sb), () => { macEdits("p1", { name: "15 sessions", kind: "sessions", size: 15, inPerson: true }); macEdits("p1", { name: "10 sessions", kind: "sessions", size: 10, inPerson: true }); }, ["p1: 12 sessions (12)", "p2: 4-week plan (no size)"]],
   };
   const got = {}, wanted = {};
@@ -506,17 +507,18 @@ const dates = () => ({ start: day(-30), mStart: day(-24), until: day(4), picked:
 const tenOf = (D, extra = {}) => ({ id: "p1", name: "10 sessions", kind: "sessions", size: 10, startedOn: D.start, ...extra });   // on 10 sessions since a month ago
 const monthOf = (D, extra = {}) => ({ id: "p2", name: "4-week plan", kind: "monthly", size: null, startedOn: D.mStart, until: D.until, ...extra });   // on the 4-week plan, its last day 4 days on
 const PLAN_LINES = [                                                      // main.js's lines this section copies: Save changes on a package (packAdd), the card's Change and Save, Active until (untilPut), + 4 weeks, the Plan pop-up
-  'const name = String($("packName").value || "").trim() || (packKind === "monthly" ? "4-week plan" : size + " sessions");',
-  'const tc = tplClient(); const next = { name, kind: packKind, size: packKind === "sessions" ? size : null, inPerson: packInPerson };',
-  "tc.packages = packagesList().map((pk) => (pk.id === packEdit ? { ...pk, ...next } : pk));",
-  "if (!c.plan || c.plan.id !== packEdit || isTemplateClient(c.id)) continue;",
-  'c.plan = { ...c.plan, name, kind: next.kind, size: next.size }; planTouched.add(c.id); scheduleSave("clients", c.id);',
+  'const name = String($("pkName").value || "").trim().slice(0, 60) || (time ? len + "-" + unit.replace(/s$/, "") + " plan" : size + " sessions");',   // v360: the package sheet (pkRead, pkSave)
+  'const pk = { name, kind: time ? "monthly" : "sessions", size: size || null, inPerson: withSess ? pkSw("pkDef") : false }, done = $("pkDone").value === "pause" ? "pause" : "renew";',
+  "tc.packages = packagesList().map((x) => (x.id === id ? next : x));",   // (v360's check round 1, R1-5: next is the package as it is now with what he changed laid on it; for what these tests type, the same)
+  "if (!c.plan || c.plan.id !== id || isTemplateClient(c.id)) continue;",
+  'c.plan = replan(c.plan, next, clientTrainings(c.id)); planTouched.add(c.id); scheduleSave("clients", c.id);',
   'planTouched.add(tc.id); scheduleSave("clients", tc.id);',
   "planEdit = { clientId: c.id, planKey: planKeyOf(c.plan), adjust: parseInt(c.plan.adjust, 10) || 0 };",
   'planEdit.adjust += step.id === "planPlus" ? 1 : -1;',
   'if (planEdit && planEdit.planKey === planKeyOf(c.plan)) c.plan.adjust = planEdit.adjust; planEdit = null; planTouched.add(c.id); scheduleSave("clients", c.id);',
   'c.plan.until = el.value; el.dataset.shown = el.value; planTouched.add(c.id); scheduleSave("clients", c.id);',
-  'c.plan.until = daysLater(c.plan.until && c.plan.until > today() ? c.plan.until : today(), 28); planTouched.add(c.id); scheduleSave("clients", c.id);',
+  'else c.plan.until = periodLater(c.plan.until && c.plan.until > today() ? c.plan.until : today(), c.plan);',   // v360: + its own length (a plan with none: 4 weeks, as PLAN.plus4), on a package that does not renew (planPlus; v360's check round 6, R6-1)
+  'planPlus(c); if (doneOf(c.plan) === "renew") askEat(e); planTouched.add(c.id); scheduleSave("clients", c.id);',
   "const pk = packagesList().find((x) => x.id === id), sw = planSwitch(c, pk, clientTrainings(c.id), today());",
   "if (sw.planHistory) { if (sw.planHistory.length) c.planHistory = sw.planHistory; else delete c.planHistory; } planEdit = null; c.plan = sw.plan;",
 ];
@@ -530,13 +532,13 @@ const PLAN = {                                                            // a c
 };
 const onMac = (id, how, ...args) => { const c = maps.clients.get(id); PLAN[how](c, ...args, packList()); maps.planTouched.add(c.id); fns.scheduleSave("clients", c.id); };   // the Mac: that change on her card, then its save
 const onIpadCard = (sb, id, how, ...args) => onIpad(sb, "ft_clients", id, (d) => PLAN[how](d, ...args, sb.tables.ft_clients.get(TEMPLATES_ID).data.packages));   // the iPad: that change on her card, its save landed
-const macPack = (packEdit, form) => {                                     // the Mac: Packages, that package tapped, the form as given, Save changes (main.js packAdd, line for line): every client on it, then the Templates record
-  const packKind = form.kind, packInPerson = form.inPerson, size = Math.max(0, Math.min(200, parseInt(form.size, 10) || 0));
-  const name = String(form.name || "").trim() || (packKind === "monthly" ? "4-week plan" : size + " sessions");
+const macPack = (packEdit, form) => {                                     // the Mac: Packages, that package tapped, the form as given, the check (v360: main.js pkRead and pkSave, line for line, for what these tests type: a 4-week plan with no sessions, a Sessions package that renews): every client on it, then the Templates record
+  const time = form.kind === "monthly", size = time ? null : Math.max(0, Math.min(200, parseInt(form.size, 10) || 0));
+  const name = String(form.name || "").trim() || (time ? "4-week plan" : size + " sessions");
   assert.ok(!packList().some((pk) => pk.id !== packEdit && String(pk.name || "").toLowerCase() === name.toLowerCase()), "(the setup: another package has that name, so the form would not save it): " + name);
-  const t = tc(), next = { name, kind: packKind, size: packKind === "sessions" ? size : null, inPerson: packInPerson };
-  t.packages = packList().map((pk) => (pk.id === packEdit ? { ...pk, ...next } : pk));
-  for (const c of maps.clients.values()) { if (!c.plan || c.plan.id !== packEdit || isTemplateClient(c.id)) continue; c.plan = { ...c.plan, name, kind: next.kind, size: next.size }; maps.planTouched.add(c.id); fns.scheduleSave("clients", c.id); }
+  const t = tc(), next = { id: packEdit, name, kind: time ? "monthly" : "sessions", size: size || null, inPerson: time ? false : !!form.inPerson };
+  t.packages = packList().map((pk) => (pk.id === packEdit ? next : pk));
+  for (const c of maps.clients.values()) { if (!c.plan || c.plan.id !== packEdit || isTemplateClient(c.id)) continue; c.plan = fns.replan(c.plan, next, fns.clientTrainings(c.id)); maps.planTouched.add(c.id); fns.scheduleSave("clients", c.id); }
   maps.planTouched.add(t.id); fns.scheduleSave("clients", t.id);
 };
 const iPadPack = (sb, packEdit, next) => {                                // the iPad: Save changes on a package (main.js packAdd): every client on it, then its Templates record, each save landed
@@ -578,7 +580,7 @@ const macRoute = async (sb, r, mac) => {                                  // the
   return was;
 };
 
-for (const r of ROUTES) test("the iPad's Active until and + 4 weeks stay when the Mac, not synced since, saves the package the clients are on (4-week plan, In person on, Save changes), " + r.how + ": the iPad picked Jane's last day a month on and gave Omar 4 more weeks; the server and the Mac hold both new days beside the Mac's In person, and after the next sync both cards say Until that day (the twenty-fourth check round, R24-MRG-1: Save changes rewrote each client on the package from the Mac's old copy and its save kept that whole: both plans ended on the old day, and their phones got no workouts)", async () => {
+for (const r of ROUTES) test("the iPad's Active until and + 4 weeks stay when the Mac, not synced since, saves the package the clients are on (4-week plan renamed Monthly plan, the check; v360: a Time package with no sessions has no In person to turn on), " + r.how + ": the iPad picked Jane's last day a month on and gave Omar 4 more weeks; the server and the Mac hold both new days beside the Mac's new name, and after the next sync both cards say Until that day (the twenty-fourth check round, R24-MRG-1: Save changes rewrote each client on the package from the Mac's old copy and its save kept that whole: both plans ended on the old day, and their phones got no workouts)", async () => {
   linesHeld();
   const sb = makeSupabase(); coach(sb); const D = dates(); let log = {};
   sb.seed("ft_clients", TEMPLATES_ID, TPL3()); sb.seed("ft_clients", C, person(C, "Jane Sample", monthOf(D))); sb.seed("ft_clients", O, person(O, "Omar Sample", monthOf(D)));
@@ -586,18 +588,19 @@ for (const r of ROUTES) test("the iPad's Active until and + 4 weeks stay when th
     await sync();                                                         // the Mac's last sync
     onIpadCard(sb, C, "until", D.picked); onIpadCard(sb, O, "plus4");    // the iPad: a day picked in Jane's Active until; + 4 weeks on Omar's card
     log.iPad = { jane: planOf(srvOf(sb, C)), omar: planOf(srvOf(sb, O)) };
-    log.route = await macRoute(sb, r, () => macPack("p2", { name: "4-week plan", kind: "monthly", size: "", inPerson: true }));   // the Mac: 4-week plan tapped, In person on, Save changes
+    log.route = await macRoute(sb, r, () => macPack("p2", { name: "Monthly plan", kind: "monthly", size: "", inPerson: false }));   // the Mac: 4-week plan tapped, renamed Monthly plan, the check
     log.server = { jane: planOf(srvOf(sb, C)), omar: planOf(srvOf(sb, O)), p2: packOf(srvOf(sb, TEMPLATES_ID), "p2") };
     log.mac = { jane: planOf(maps.clients.get(C)), omar: planOf(maps.clients.get(O)), p2: packOf(tc(), "p2"), waiting: [...maps.dirty.keys()] };
     await sync();                                                         // the Mac's next sync
     log.cards = { jane: cardOf(C), omar: cardOf(O) };
   } finally { done(); }
-  const kept = { jane: { plan: monthOf(D, { until: D.picked }), history: [] }, omar: { plan: monthOf(D, { until: D.plus4 }), history: [] } }, inPerson = "p2: 4-week plan (no size, In person)";
+  const kept = { jane: { plan: monthOf(D, { until: D.picked }), history: [] }, omar: { plan: monthOf(D, { until: D.plus4 }), history: [] } }, inPerson = "p2: Monthly plan (no size)";
+  const keptNamed = { jane: { plan: monthOf(D, { until: D.picked, name: "Monthly plan" }), history: [] }, omar: { plan: monthOf(D, { until: D.plus4, name: "Monthly plan" }), history: [] } };
   assert.deepStrictEqual(log.iPad, kept, "(the setup: the iPad's day picked and its + 4 weeks): " + JSON.stringify(log));
   assert.deepStrictEqual(log.route, r.off ? { offline: true, waiting: ["clients/" + TEMPLATES_ID, "clients/" + C, "clients/" + O].sort() } : { offline: false, waiting: [] }, "(the setup: the Mac's saves " + (r.off ? "wait for the signal" : "land at once") + "): " + JSON.stringify(log));
-  assert.deepStrictEqual(log.server, { ...kept, p2: inPerson }, "the server holds a client's old last day (the iPad's day picked or its + 4 weeks lost), or lost the Mac's In person: " + JSON.stringify(log));
-  assert.deepStrictEqual(log.mac, { ...kept, p2: inPerson, waiting: [] }, "the Mac shows a client's old last day, or lost its own In person (or a save still waits): " + JSON.stringify(log));
-  assert.deepStrictEqual(log.cards, { jane: "4-week plan: Until " + fmtDate(D.picked), omar: "4-week plan: Until " + fmtDate(D.plus4) }, "after the next sync a card shows another last day than the iPad gave: " + JSON.stringify(log));
+  assert.deepStrictEqual(log.server, { ...keptNamed, p2: inPerson }, "the server holds a client's old last day (the iPad's day picked or its + 4 weeks lost), or lost the Mac's new name: " + JSON.stringify(log));
+  assert.deepStrictEqual(log.mac, { ...keptNamed, p2: inPerson, waiting: [] }, "the Mac shows a client's old last day, or lost its own new name (or a save still waits): " + JSON.stringify(log));
+  assert.deepStrictEqual(log.cards, { jane: "Monthly plan: Until " + fmtDate(D.picked), omar: "Monthly plan: Until " + fmtDate(D.plus4) }, "after the next sync a card shows another last day than the iPad gave: " + JSON.stringify(log));
 });
 
 const OVER = [                                                            // a switch or None on the iPad beats a detail the Mac changed on that plan: [what each device did, the plans seeded, the iPad's change, the Mac's change, the server's packages after, the cards after]
@@ -717,7 +720,7 @@ const sessionsOf = (id) => {                                              // tha
   app.set({ view: { name: "client", id }, tab: "profile" }); fns.render(); app.set({ tab: "workouts" });
   return String(document.getElementById("pgSessions").innerHTML).replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "|").replace(/\|+/g, "|");
 };
-const TAP_LINE = 'packEdit = pk.id; packKind = pk.kind === "monthly" ? "monthly" : "sessions"; packInPerson = !!pk.inPerson; $("packName").value = pk.name || ""; $("packSize").value = pk.size || "";';
+const TAP_LINE = '$("pkName").value = pk ? pk.name || "" : ""; $("pkClient").value = pk ? pk.clientName || "" : ""; $("pkSize").value = pk && pk.size ? String(pk.size) : "";';   // v360: the package sheet filled from his copy (pkFill)
 const macTaps = (id, change = {}) => {                                    // the Mac: Packages, that package tapped (main.js fills the form from the Mac's copy), the change typed, Save changes
   assert.ok(src.includes(TAP_LINE), "(the setup: main.js's tap on a package no longer fills the form as this file copies it): " + TAP_LINE);
   const pk = packList().find((x) => x.id === id); macPack(id, { name: pk.name || "", kind: pk.kind === "monthly" ? "monthly" : "sessions", size: String(pk.size || ""), inPerson: !!pk.inPerson, ...change });
