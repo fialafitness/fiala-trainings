@@ -15,7 +15,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(here
 export const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json", ".ico": "image/x-icon", ".ttf": "font/ttf" };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-export async function openPage({ width = 402, height = 874, scale = 3, dark = false } = {}) {
+export async function openPage({ width = 402, height = 874, scale = 3, dark = false, mobile = true, touch = true } = {}) {   // mobile and touch false: a Mac's window (a wheel, no touch screen)
   if (!fs.existsSync(CHROME)) throw new Error("these checks need Google Chrome at " + CHROME + " (or CHROME=<path>)");
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, "http://x").pathname); if (p === "/") p = "/index.html";
@@ -39,8 +39,8 @@ export async function openPage({ width = 402, height = 874, scale = 3, dark = fa
   const send = (method, params = {}) => new Promise((r) => { const i = ++id; wait.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
   const evalJs = async (expr) => { const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }); if (r.result && r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 1200)); return r.result && r.result.result ? r.result.result.value : undefined; };
   await send("Page.enable"); await send("Runtime.enable");
-  await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: scale, mobile: true });
-  await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+  await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: scale, mobile });
+  if (touch) await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
   await send("Emulation.setFocusEmulationEnabled", { enabled: true });   // the page as the window in front: :focus matches the box with the caret
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] });
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), v = (/main\.js\?v=(\d+)/.exec(html) || [])[1];

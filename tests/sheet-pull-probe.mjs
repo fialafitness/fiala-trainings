@@ -39,7 +39,7 @@ function part(box, extra = {}) {                                          // som
   c.closest = (s) => box.closest(s); ALL.push(c); return c;
 }
 const goal = sheet("goalSheet"), ask = sheet("askSheet"), text = sheet("textSheet");
-for (const id of ["datePick", "skipSheet", "postSheet", "earlySheet", "pickSheet", "altSheet", "noteSheet", "repSheet"]) sheet(id);
+for (const id of ["datePick", "skipSheet", "postSheet", "earlySheet", "pickSheet", "altSheet", "noteSheet", "repSheet", "inboxSheet"]) sheet(id);   // (v358: the coach's Notifications)
 const pv = sheet("pvSheet");
 const app = (await import("../app/main.js")).internals();
 const { fns } = app;
