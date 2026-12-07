@@ -102,7 +102,7 @@ await runScene(async (p) => {
         document.getElementById("back").click(); await __wait(600); window.scrollTo(0, 0); await __wait(100);
         if (!R) return { none: SEL + " not on Plan & Access" };
         const pts = []; for (let y = Math.ceil(R.top) + 2; y < R.bottom - 2; y += 4) for (let x = Math.ceil(R.left) + 2; x < R.right - 2; x += 4) {   /* points the control covers on Plan & Access */
-          const h = document.elementFromPoint(x, y); if (h && h.closest("#planCard") && !h.closest("#planChange, .step, .plan-adjust, .plan-actions")) pts.push({ x, y }); }   /* that open the page from her plan card */
+          const h = document.elementFromPoint(x, y); if (h && h.closest("#planCard") && !h.closest("#planMore, .step, .plan-adjust, .plan-actions")) pts.push({ x, y }); }   /* that open the page from her plan card */
         const cx = (R.left + R.right) / 2, cy = (R.top + R.bottom) / 2; pts.sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
         return pts.length ? pts[0] : { none: "no point of the plan card lies under " + SEL }; })()`);
       if (at.none) { r[k] = { error: "the scene no longer holds: " + at.none }; continue; }

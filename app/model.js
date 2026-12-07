@@ -245,9 +245,25 @@ export const correctFrom = (arr, i, value, was, follow) => { const out = [...(ar
 // unless I specifically click on" it; "If client skips, it's always free".
 export const lateCancelled = (t) => !!t && !!t.skippedAt && t.lateCancel === t.skippedAt && !t.completedAt;   /* (round 45: the mark holds the time of the skip it counts, so a later skip is free: no client rule removes the mark, and her finish over it, her Undo of that finish or a v354 Undo left it on the server, where her own next skip then counted) */
 export const countsAsSession = (t) => !!t && ((!!t.inPerson && !!t.completedAt && !t.skippedAt && t.missed !== true) || lateCancelled(t));   // a finished In person workout, or the coach's Late cancel; never a skip or a missed workout alone
-export const planProgress = (plan, list) => {
+/* v361 Time Away (his step 2 of the packages, 6 Dec 2026, his picks after the pictures in .claude/mockups/packages/, Card-button-time-away.jpg and
+   Away-circle-and-line.jpg): the coach sets it on a client's package card ("…", Time Away). plan.away lists her times away, each { from, until?, week? }:
+   her first day away ("YYYY-MM-DD"), her last (none: until he turns it off) and week: true when each week away uses a session of the package (his "I choose
+   each time": Nothing, or 1 session a week). Only the last can be going on, or still to come. A week away that uses a session counts as a session done on the
+   day it begins (from, from + 7, ...), up to today and from the day the package started: the card's count, the workouts' numbers and Pause's hold read it. */
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+export const awayList = (plan) => (plan && Array.isArray(plan.away) ? plan.away.filter((a) => !!a && typeof a === "object" && ISO_DAY.test(String(a.from || "")) && (a.until == null || (ISO_DAY.test(String(a.until)) && a.until >= a.from))) : []);
+export const awayOn = (plan, day) => awayList(plan).find((a) => a.from <= day && (!a.until || a.until >= day)) || null;   // the time away that holds day
+export const awayAhead = (plan, day) => awayList(plan).find((a) => a.from > day) || null;   // one still to come
+const awayLive = (plan, day) => awayList(plan).filter((a) => !a.until || a.until >= day).map((a) => ({ ...a }));   // the time away going on or still to come, a copy
+export function awayWeeks(plan, todayIso) {                          // the days a week away that uses a session began, up to today, from the package's start
+  const out = [], start = String((plan && plan.startedOn) || ""), stop = plan && ISO_DAY.test(String(plan.endedOn || "")) && plan.endedOn <= todayIso ? daysLater(plan.endedOn, -1) : todayIso;   /* (round 1, R1-8) a plan on record, left on endedOn, counts its weeks up to the day before: never on after it */
+  const wk = awayList(plan).filter((a) => a.week === true).sort((x, y) => x.from.localeCompare(y.from));
+  wk.forEach((a, k) => { const end = a.until && a.until < stop ? a.until : stop; for (let d = a.from, i = 0; d <= end && i < 530; d = daysLater(d, 7), i++) if (d >= start && !wk.slice(0, k).some((b) => b.from <= d && (!b.until || d <= b.until))) out.push(d); });   /* (R1-3) a day an earlier time away already holds counts once */
+  return out.sort();
+}
+export const planProgress = (plan, list, todayIso = localIso(new Date())) => {
   if (!plan || plan.kind !== "sessions" || !(plan.size > 0)) return null;
-  const raw = list.filter((t) => countsAsSession(t) && effDate(t) >= (plan.startedOn || "")).length + (parseInt(plan.adjust, 10) || 0), used = Math.max(0, raw);   // the same workouts the session pill counts
+  const raw = list.filter((t) => countsAsSession(t) && effDate(t) >= (plan.startedOn || "")).length + (parseInt(plan.adjust, 10) || 0) + awayWeeks(plan, todayIso).length, used = Math.max(0, raw);   // the same workouts the session pill counts (v361: and the weeks away that use a session)
   const size = plan.size, packNo = used === 0 ? 1 : Math.floor((used - 1) / size) + 1, inPack = used === 0 ? 0 : ((used - 1) % size) + 1;
   return { used, raw, size, packNo, inPack, left: size - inPack, complete: used > 0 && used % size === 0 };   // raw: the count before the clamp at 0 (Sessions, v312)
 };
@@ -255,7 +271,8 @@ export const planProgress = (plan, list) => {
 // moved to another goes on from its open package (carryOver, the audit's #10) and keeps the finished packages it moved out of adjust in carried; anything else starts today.
 export function nextPlan(old, pk, list, todayIso) {
   const carry = !!(pk && old && old.kind === "sessions" && pk.kind === "sessions"), carried = carry ? carryOver(old, list) : 0;
-  return pk ? { id: pk.id, name: pk.name, kind: pk.kind, size: pk.size || null, startedOn: carry ? old.startedOn : todayIso, adjust: carry ? (parseInt(old.adjust, 10) || 0) - carried : 0, ...(carry ? { carried: (parseInt(old.carried, 10) || 0) + carried } : {}), ...planCopy(pk), ...(pk.kind === "monthly" && doneOf(pk) !== "renew" ? { until: periodLater(todayIso, pk) } : {}), ...(pk.kind === "sessions" && doneOf(pk) === "pause" ? { packs: 1 } : {}) } : null;
+  const away = old ? (carry ? awayList(old).map((a) => ({ ...a })) : awayLive(old, todayIso)) : [];   /* v361: Time Away goes on through a switch (her package changed, not her trip); a switch that goes on from the open package keeps every week it used, as it keeps the count */
+  return pk ? { id: pk.id, name: pk.name, kind: pk.kind, size: pk.size || null, startedOn: carry ? old.startedOn : todayIso, adjust: carry ? (parseInt(old.adjust, 10) || 0) - carried : 0, ...(carry ? { carried: (parseInt(old.carried, 10) || 0) + carried } : {}), ...planCopy(pk), ...(pk.kind === "monthly" && doneOf(pk) !== "renew" ? { until: periodLater(todayIso, pk) } : {}), ...(pk.kind === "sessions" && doneOf(pk) === "pause" ? { packs: 1 } : {}), ...(away.length ? { away } : {}) } : null;
 }
 /* v360 (his package builder, 6 Dec 2026, his picks after the pictures in .claude/mockups/packages/): a package says the name its clients see (clientName), whether its
    sessions are In person or Virtual (sessionType "virtual"; none: In person), what happens when it is done (whenDone "renew" | "pause"; none: as before v360, a Sessions
@@ -297,8 +314,9 @@ export function planSwitch(c, pk, list, todayIso) {
   let hist = again ? hist0.filter((h) => h !== again) : hist0;
   if (old && !carry) hist = [...hist, { ...old, endedOn: todayIso }].slice(-20);
   let plan;
-  if (again) { const { endedOn, ...was } = again; plan = was; }
-  else plan = nextPlan(old, pk, list, todayIso);
+  const from = old || [...hist0].reverse().find(isObj) || null;   /* v361 (round 2, R2-6): the time away goes on with her: from the plan left, or with None now, from the newest on record */
+  if (again) { const { endedOn, ...was } = again, live = awayLive(from, todayIso), ended = (a) => a.week === true && !!a.until && a.until < todayIso, mine = awayList(was).filter(ended), since = awayList(from).filter((a) => ended(a) && !mine.some((m) => m.from === a.from) && awayList(was).some((w) => w.from === a.from && (!w.until || w.until >= a.until))); plan = { ...was }; if (mine.length || since.length || live.length) plan.away = [...[...mine, ...since].map((a) => ({ ...a })), ...live]; else delete plan.away; }   /* picked again the same day: its own weeks over, those of its time away ended meanwhile on the plan left ((round 3, R3-2): they count, as they would have here), and the time away as it is now (set or ended since) */
+  else { plan = nextPlan(old, pk, list, todayIso); if (plan && !old) { const live = awayLive(from, todayIso); if (live.length) plan.away = live; } }
   return { plan, planHistory: hist !== hist0 ? hist : null };
 }
 export const carryOver = (plan, list) => { const p = planProgress(plan, list); return p ? p.used - (p.complete ? 0 : p.inPack) : 0; };   // (15 Nov 2026, the audit's #10) the sessions of the packages already finished: a switch to another size goes on from the open one
@@ -309,7 +327,8 @@ export const sessionNo = (plan, list, t) => {                      // "Session 3
   const since = list.filter((x) => takes(x) && effDate(x) >= (plan.startedOn || ""));
   const todayIso = localIso(new Date()), ahead = (x) => lateCancelled(x) && effDate(x) > todayIso;   /* (round 45: a Late cancel of a day still to come takes its place among the planned ones by its day, so a session planned before it keeps its number once done) */
   const done = since.filter((x) => (x.completedAt || lateCancelled(x)) && !ahead(x)).sort(by), planned = since.filter((x) => ahead(x) || (!x.completedAt && !lateCancelled(x) && (x.id === t.id || effDate(x) >= todayIso))).sort(by);   // a planned workout left behind unfiled does not take a number from the ones ahead
-  const p = (t.completedAt || lateCancelled(t)) && !ahead(t) ? done.findIndex((x) => x.id === t.id) + 1 : done.length + planned.findIndex((x) => x.id === t.id) + 1;
+  const wk = awayWeeks(plan, todayIso), fin = (t.completedAt || lateCancelled(t)) && !ahead(t), di = fin ? done.findIndex((x) => x.id === t.id) : -1;   /* v361: a week away that uses a session takes its number on the day it began, as a session done that day */
+  const p = fin ? (di < 0 ? 0 : di + 1 + wk.filter((d) => d <= effDate(t)).length) : done.length + wk.length + planned.findIndex((x) => x.id === t.id) + 1;
   const n = p + (parseInt(plan.adjust, 10) || 0); if (p < 1 || n < 1) return null;
   return { n: ((n - 1) % plan.size) + 1, size: plan.size, packNo: Math.floor((n - 1) / plan.size) + 1 };
 };
@@ -453,7 +472,7 @@ export function validateBackup(d, knownClient) {                  // the whole f
     if (c.notes != null && typeof c.notes !== "string" && !(isObj(c.notes) && optList(c.notes.log, 5000))) throw new Error("bad client");
     if (!optStr(c.birthday) || !(c.sex == null || ["female", "male", "other", ""].includes(c.sex)) || !optMeasure(c.height, "in", "cm") || !optMeasure(c.bodyWeight, "lb", "kg") || !(c.heightUnit == null || c.heightUnit === "in" || c.heightUnit === "cm") || !(c.bodyUnit == null || c.bodyUnit === "lb" || c.bodyUnit === "kg")) throw new Error("bad client");
     if (c.health != null && !(isObj(c.health) && optStr(c.health.limits) && optStr(c.health.conditions) && optStr(c.health.medications) && optStr(c.health.allergies) && optBool(c.health.pregnant) && optStr(c.health.emergency) && optStr(c.health.doctor))) throw new Error("bad client");   // Health & safety (v299): what its page reads as text
-    if (c.plan != null && !(isObj(c.plan) && optStr(c.plan.id) && optStr(c.plan.name) && optStr(c.plan.kind) && optNum(c.plan.size) && optNum(c.plan.adjust) && optNum(c.plan.carried) && optStr(c.plan.startedOn) && optStr(c.plan.until) && optStr(c.plan.clientName) && optStr(c.plan.sessionType) && optStr(c.plan.whenDone) && optNum(c.plan.length) && optStr(c.plan.unit) && optNum(c.plan.packs) && optBool(c.plan.carry))) throw new Error("bad client");
+    if (c.plan != null && !(isObj(c.plan) && optStr(c.plan.id) && optStr(c.plan.name) && optStr(c.plan.kind) && optNum(c.plan.size) && optNum(c.plan.adjust) && optNum(c.plan.carried) && optStr(c.plan.startedOn) && optStr(c.plan.until) && optStr(c.plan.clientName) && optStr(c.plan.sessionType) && optStr(c.plan.whenDone) && optNum(c.plan.length) && optStr(c.plan.unit) && optNum(c.plan.packs) && optBool(c.plan.carry) && (c.plan.away == null || (Array.isArray(c.plan.away) && c.plan.away.length <= 200 && c.plan.away.every((a) => isObj(a) && typeof a.from === "string" && optStr(a.until) && optBool(a.week)))))) throw new Error("bad client");   /* v361: Time Away, a list of { from, until?, week? } (what it took In person off: each workout's awayOff) */
     if (!optList(c.planHistory, LIMIT.history) || (c.planHistory || []).some((h) => !isObj(h))) throw new Error("bad client");
     if (!optList(c.packages, LIMIT.packages) || (c.packages || []).some((pk) => !isObj(pk) || typeof pk.id !== "string" || !pk.id || typeof pk.name !== "string" || !pk.name.trim() || !optStr(pk.kind) || !optNum(pk.size) || !optBool(pk.inPerson) || !optStr(pk.clientName) || !optNum(pk.price) || !optStr(pk.sessionType) || !optStr(pk.whenDone) || !optNum(pk.length) || !optStr(pk.unit) || !optBool(pk.carry) || (pk.kind !== "monthly" && !(Number(pk.size) >= 1)))) throw new Error("bad client");   // a package is shown by its name and counted by its size
     if (!optList(c.folders, LIMIT.folders) || (c.folders || []).some((x) => !isObj(x))) throw new Error("bad client");   // the coach's template folders (12 Nov): a list the Templates pages read with .filter
@@ -466,7 +485,7 @@ export function validateBackup(d, knownClient) {                  // the whole f
     if (t.template != null && !(isObj(t.template) && optStr(t.template.program) && optStr(t.template.phaseName) && optNum(t.template.phase) && optNum(t.template.stage) && optNum(t.template.n) && optStr(t.template.folder))) throw new Error("bad training");
     const gym = t.kind === "gym" && String(t.date || "") === "";   /* v351 check round 29 (R29-DATA-1): a client's gym (Record your gym) has no day; it is checked like the rest, then left out: it holds only her notes and his answers, which a restore never changes */
     if (!gym && !/^\d{4}-\d{2}-\d{2}$/.test(String(t.date || ""))) throw new Error("bad date");   // every workout has a day (the app's own backups always carry one)
-    if (!optStr(t.title) || !optStr(t.createdAt) || !optWhen(t.completedAt) || !optStr(t.completedBy) || !(t.completedZone == null || (isObj(t.completedZone) && typeof t.completedZone.zone === "string" && t.completedZone.zone.length <= 64 && typeof t.completedZone.at === "string" && !isNaN(new Date(t.completedZone.at)))) || !optWhen(t.skippedAt) || !optStr(t.skipReason) || !optBool(t.missed) || !optBool(t.inPerson) || !optWhen(t.lateCancel)) throw new Error("bad training");
+    if (!optStr(t.title) || !optStr(t.createdAt) || !optWhen(t.completedAt) || !optStr(t.completedBy) || !(t.completedZone == null || (isObj(t.completedZone) && typeof t.completedZone.zone === "string" && t.completedZone.zone.length <= 64 && typeof t.completedZone.at === "string" && !isNaN(new Date(t.completedZone.at)))) || !optWhen(t.skippedAt) || !optStr(t.skipReason) || !optBool(t.missed) || !optBool(t.inPerson) || !optBool(t.awayOff) || !optWhen(t.lateCancel)) throw new Error("bad training");
     const orphan = !ids.has(t.clientId) && !knownClient(t.clientId);   // v316 (the eighteenth check round): its client is neither in the file nor in the app (a workout planned on the coach's other device with no signal reached the server after Delete client): checked like the rest, then left out (refused whole, every backup made since said "That file is not a Fiala backup.")
     const rids = new Set();
     for (const r of t.rows) {

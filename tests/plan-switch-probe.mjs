@@ -1,5 +1,5 @@
 // Run by plan-switch.test.js in its own process (v312, the owner's ask, 16 Nov 2026: "fix that as well", Sessions kept through package switches; and the last
-// check's findings). It keeps the real listeners of the card's Plan pop-up (#planSel) and of the plan card (#planCard: Change, +, Save) and drives them as the
+// check's findings). It keeps the real listeners of the card's Plan pop-up (#planSel) and of the plan card (#planCard: Change, +, Save; v361: Change is the "…" menu's Change Count) and drives them as the
 // coach: a mis-pick put right the same day, a bigger package picked as a smaller one and back, and a Change left open while a sync brings another device's switch.
 // Started from the checkers' probe (env.js stand-ins with these two keeping their listeners; the real sync against fake-supabase; real timers).
 const env = await import("./env.js");
@@ -24,6 +24,7 @@ const card = () => ({ big: $("planBig").textContent, right: $("planRight").textC
 const sessions = () => (/\|Sessions\|(?:Package \d+\|)?(\d+)\|/.exec(strip($("pgSessions").innerHTML)) || [])[1] || null;
 const tap = (sel, id) => { for (const fn of planCard.H.click || []) fn({ target: { closest: (s) => (s === sel ? { id: id || "" } : null) }, currentTarget: planCard }); };
 const pick = (v) => { for (const fn of planSel.H.change || []) fn({ target: { value: v } }); };   // the card's Plan pop-up
+const countMenu = () => fns.planMenuItems(maps.clients.get("c1")).find((it) => it.label === "Change Count").onPick({});   // v361: Change is the card's "…" menu's Change Count
 const tick = (ms) => new Promise((r) => setTimeout(r, ms));
 const settle = async () => { const until = Date.now() + 15000; do await tick(5); while ((app.get().inflight > 0 || maps.timers.size) && Date.now() < until); };
 const quiet = () => { for (const t of maps.timers.values()) clearTimeout(t); maps.timers.clear(); };
@@ -49,14 +50,14 @@ const out = {};
 const fresh = (P, adjust) => { const p = { ...P, startedOn: dayAgo(60), adjust }; delete p.inPerson; return p; }, hist = () => maps.clients.get("c1").planHistory;
 // the final checks: None by mistake put back the same day comes back exactly; a session taken off on the package picked stays off when the old one is picked back
 { const p10 = fresh(P10, 8); local(p10); pick(""); pick("p10"); out.viaNone = [card(), sessions(), JSON.stringify(plan()) === JSON.stringify(p10), hist() === undefined]; quiet(); }
-{ local(fresh(P10, 8)); pick("p20"); tap("#planChange", "planChange"); tap(".step", "planMinus"); tap("#planSave", "planSave");
+{ local(fresh(P10, 8)); pick("p20"); countMenu(); tap(".step", "planMinus"); tap("#planSave", "planSave");
   const mid = [card().big, sessions()]; pick("p10"); out.changeKept = [mid, card().big, sessions(), plan().adjust]; quiet();
 }
 { const sb = makeSupabase(), p10 = { ...P10, startedOn: dayAgo(60), adjust: 8 }; delete p10.inPerson;   // the last check's [2]: a Change open across another device's switch
   app.reset(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, view: { name: "client", id: "c1" }, tab: "workouts" });
   sb.seed("ft_clients", TPL, tplRec); sb.seed("ft_clients", "c1", client(p10)); for (const t of marks) sb.seed("ft_trainings", t.id, t);
   await fns.syncDownNow(); await settle();
-  tap("#planChange", "planChange"); tap(".step", "planPlus"); tap(".step", "planPlus");   // Change, +, +: 5 of 10 on the card, not saved
+  countMenu(); tap(".step", "planPlus"); tap(".step", "planPlus");   // Change, +, +: 5 of 10 on the card, not saved
   out.sync = { open: [card(), sessions()] };
   const sw = model.planSwitch(client(p10), P20, marks, fns.today());   // the coach's other device: 20 sessions picked, saved to the server
   sb.seed("ft_clients", "c1", { ...client(p10), plan: sw.plan }); await fns.syncDownNow(); await settle();
@@ -69,7 +70,7 @@ const fresh = (P, adjust) => { const p = { ...P, startedOn: dayAgo(60), adjust }
   app.reset(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, view: { name: "client", id: "c1" }, tab: "workouts" });
   sb.seed("ft_clients", TPL, tplRec); sb.seed("ft_clients", "c1", client(p10)); for (const t of marks) sb.seed("ft_trainings", t.id, t);
   await fns.syncDownNow(); await settle();
-  tap("#planChange", "planChange"); tap(".step", "planPlus");
+  countMenu(); tap(".step", "planPlus");
   const there = model.planSwitch(client(p10), P20, marks, fns.today()), back = model.planSwitch({ ...client(p10), plan: there.plan }, P10, marks, fns.today());
   sb.seed("ft_clients", "c1", { ...client(p10), plan: back.plan }); await fns.syncDownNow(); await settle();
   out.roundTrip = { synced: [card(), sessions()] }; tap("#planSave", "planSave"); await settle();

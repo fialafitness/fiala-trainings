@@ -153,7 +153,7 @@ function card(plan, { client = false, list = [] } = {}) {             // her pag
   maps.clients.set("c1", { id: "c1", name: "Jane Smith", unit: "lb", createdAt: "2026-01-01T10:00:00.000Z", notes: { log: [] }, plan });
   for (const t of list) maps.trainings.set(t.id, t);
   app.set({ view: { name: "client", id: "c1" }, renderedTraining: null }); fns.render();
-  return { name: $("planName").textContent, right: $("planRight").textContent, big: $("planBig").textContent, small: $("planSmall").textContent, renew: !$("planRenew").hidden, change: !$("planChange").hidden, paused: !$("pausedCard").hidden, kicker: $("pausedKicker").hidden ? "" : $("pausedKicker").textContent };
+  return { name: $("planName").textContent, right: $("planRight").textContent, big: $("planBig").textContent, small: $("planSmall").textContent, renew: !$("planRenew").hidden, change: !$("planMore").hidden, paused: !$("pausedCard").hidden, kicker: $("pausedKicker").hidden ? "" : $("pausedKicker").textContent };
 }
 
 test("the card: a Time plan that renews shows its days left and the day it renews; the client reads the name her package has for clients", () => {
@@ -169,7 +169,7 @@ test("the card: a Time plan that renews shows its days left and the day it renew
 test("a Sessions package that pauses: on hold once every session is used (Renew on his card), the next package starts at 0; her app says Package complete", () => {
   const plan = { id: "s", name: "In-home 10", kind: "sessions", size: 10, startedOn: "2026-01-01", adjust: 10, whenDone: "pause", packs: 1 };
   const r = card(plan);
-  assert.deepStrictEqual([r.big, r.small, r.renew, r.change, r.kicker], ["10 of 10", "Complete · On hold", true, false, "Package complete"]);
+  assert.deepStrictEqual([r.big, r.small, r.renew, r.change, r.kicker], ["10 of 10", "Complete · On\u00a0hold", true, false, "Package complete"]);
   const h = card(plan, { client: true });
   assert.deepStrictEqual([h.paused, $("pausedText").textContent], [true, "You’ve used all the sessions in your package. Message Michal to start the next one."]);
   const n = card({ ...plan, packs: 2 });
@@ -237,7 +237,7 @@ test("R1-12: the app's own Time names read as titles on the card, as \"4-Week Pl
 });
 test("R1-13: on hold with a session trained before she paid: his card says the package bought is complete and on hold, never \"1 of 10 \u00b7 9 sessions left\"", () => {
   const r = card({ id: "s", name: "In-home 10", kind: "sessions", size: 10, startedOn: "2026-01-01", adjust: 11, whenDone: "pause", packs: 1 });
-  assert.deepStrictEqual([r.right, r.big, r.small, r.renew], ["", "10 of 10", "Complete \u00b7 On hold", true]);
+  assert.deepStrictEqual([r.right, r.big, r.small, r.renew], ["", "10 of 10", "Complete \u00b7 On\u00a0hold", true]);
 });
 
 // ---------- v360's check round 2 (checks-v316/v360/findings-r2/R2.txt) ----------

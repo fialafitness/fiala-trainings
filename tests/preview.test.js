@@ -219,12 +219,13 @@ test("the day's sheet (sheetList: a day of two workouts, Copy workout to) holds 
   } finally { document.body.children = []; delete pn.addEventListener; }
 });
 
-test("his colour rule in any spelling (every colour one place, one reason, one use): the teal is Preview's capsule alone, Steel blue saved for rest; blank or missing reps read as the page's grey 10, the reps box's own default", () => {
+test("his colour rule in any spelling (every colour one place, one reason, one use): the teal is Preview's capsule alone, Steel blue Away's alone (v361; saved for rest before); blank or missing reps read as the page's grey 10, the reps box's own default", () => {
   const appJs = fs.readdirSync(new URL("../app/", import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => fs.readFileSync(new URL("../app/" + f, import.meta.url), "utf8")).join("\n");
   const all = html + appJs;
   assert.strictEqual((all.match(/var\(--swipe-preview\)/g) || []).length, 1, "one use: Preview's capsule");
   assert.strictEqual((all.match(/#006072|\b0[,\s]+96[,\s]+114\b/gi) || []).length, 1, "the value once, in any spelling");
-  assert.strictEqual((all.match(/#5e8ca7|\b94[,\s]+140[,\s]+167\b/gi) || []).length, 0, "Steel blue nowhere (saved for rest)");
+  const steel = all.split("\n").filter((l) => /#5e8ca7|\b94[,\s]+140[,\s]+167\b/i.test(l));   /* v361 (his pick of 6 Dec 2026, "I do like the circle and maybe blue progress line as well"): Steel blue is Away's, the rest timer gets another colour */
+  assert.ok(steel.length > 0 && steel.every((l) => /\.plan-away\b|\.plan-card\.away\b|\.plan-bar i::after|Away's colour/.test(l)), "Steel blue only in Time Away's look (" + steel.length + " lines)");
   assert.ok(/<input class="reps tab" inputmode="decimal" placeholder="\$\{REPS_DEFAULT\}"/.test(appJs) && /const REPS_DEFAULT = "10";/.test(appJs), "the reps box's grey and the preview's blank reps: one constant");
   for (const reps of [null, undefined]) {
     page(false, [row("a", "1", "Squat", 3, reps)]);
@@ -264,5 +265,5 @@ test("the page: the sheet on the page's grey (in dark Apple's raised pair, so it
   assert.ok(html.includes(".pv-l { flex: none; width: 2rem; font-size: 1.0625rem; font-weight: 500; color: var(--text-tertiary);") && /\.pv-n \{[^}]*font-size: 1\.0625rem;[^}]*font-weight: 600;[^}]*color: var\(--text-primary\);/.test(html) && /\.pv-sum \{[^}]*font-size: 0\.9375rem;[^}]*color: var\(--text-secondary\);/.test(html), "the number quiet in a column that grows with Text Size (\"12b\" stays clear of the name), the name 17 semibold in ink, sets and reps 15 in Steel (what a client acts on is never tertiary)");
   assert.ok(html.includes(".pv-sum .si + .si::before { content: \"\\00b7\"; margin: 0 6px; }"), "sets \u00b7 reps");
   assert.ok(html.includes(".swipe-act.sa-prev .sa-cap { background: var(--swipe-preview); }") && (html.match(/--swipe-preview: [^;]*;/g) || []).join() === "--swipe-preview: #006072;", "Preview's capsule: his peacock teal, one value in both modes, its one job (his pick, 10 Nov)");
-  assert.deepStrictEqual([(html.match(/#006072/gi) || []).length, (html.match(/#5e8ca7/gi) || []).length], [1, 0], "the teal nowhere else, and Steel blue saved (his rule: every colour one place, one reason, one use)");
+  assert.deepStrictEqual([(html.match(/#006072/gi) || []).length, html.split("\n").filter((l) => /#5e8ca7/i.test(l)).every((l) => /\.plan-away\b|\.plan-bar i::after|Away's colour/.test(l))], [1, true], "the teal nowhere else, and Steel blue Away's alone (his rule: every colour one place, one reason, one use; v361)");
 });

@@ -168,7 +168,7 @@ test("v357: the app's own finish and its Undo are workout state: his save takes 
   fns.autoFinishPass(); assert.strictEqual(maps.trainings.get(W).completedAt ?? null, null, "and the app does not finish it again");
   const src = read("app/main.js"), sync = read("app/sync.js");
   assert.ok(/WORKOUT_STATE = \[[^\]]*"autoAt", "autoOff", "lateCancel"\]/.test(src), "restore keeps the app's own finish and its Undo as here");
-  assert.ok(/"lateCancel", "autoAt", "autoOff"\];   \/\/ the fields with their own merge rules/.test(sync) && /"inPerson", "lateCancel", "autoAt", "autoOff"\]\) \{ if \(mine\.has\(f\)\)/.test(sync), "his save merges them as workout state");
+  assert.ok(/"lateCancel", "autoAt", "autoOff", "awayOff"\];   \/\/ the fields with their own merge rules/.test(sync) && /"inPerson", "lateCancel", "autoAt", "autoOff", "awayOff"\]\) \{ if \(mine\.has\(f\)\)/.test(sync), "his save merges them as workout state (v361: and a time away's awayOff beside them)");
   stop(); app.reset();
 });
 

@@ -277,7 +277,7 @@ for (const [name, to, how] of [["r25_switchWheel", "pm2", "touch"], ["r25_switch
 { const sess = mia(OLD); sess.plan = { id: "ps", name: "10 sessions", kind: "sessions", size: 10, startedOn: daysLater(T, -10), adjust: 0 };   // (37) her page, no card open: a session plan; the iPad switches her to Monthly plus; here Change, +1 and Save on her plan card (that save takes the iPad's switch)
   const sb = await open(sess); fns.leaveSettings(); app.set({ view: { name: "client", id: "c1" }, tab: "workouts" }); fns.render(); const s = out.r25_pageAdjust = { before: page25(sb) };
   ipadSaves(sb, ipadPlan("pm2"));
-  fire(planCard, "click", { target: onPart("#planChange") }); fire(planCard, "click", { target: onPart(".step", "planPlus") }); fire(planCard, "click", { target: onPart("#planSave") }); s.pressed = page25(sb);
+  fns.planMenuItems(maps.clients.get("c1")).find((it) => it.label === "Change Count").onPick({}); fire(planCard, "click", { target: onPart(".step", "planPlus") });   /* v361: Change is the card's "…" menu's Change Count */ fire(planCard, "click", { target: onPart("#planSave") }); s.pressed = page25(sb);
   await settle(); s.saved = page25(sb);
 }
 { const sb = await open(mia(ENDED)); fns.leaveSettings(); app.set({ view: { name: "client", id: "c1" }, tab: "notes" }); fns.render(); const s = out.r25_pageNote = { before: page25(sb) };   // (38) her page: her plan ended three days ago; the iPad's +4 weeks on the server; here a note saved on her Notes tab (that save takes the iPad's date)
