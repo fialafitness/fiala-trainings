@@ -1,7 +1,7 @@
 // Fiala Trainings — the app. Loaded by index.html as an ES module; boot() starts it.
 import { NAMES, VIDEOS, ALIASES } from "./catalog.js";
 import { S, resetState, clients, trainings, dirty, deleting, deletedHere, delHow, heldBack, timers, chains, pendingWeightRows, pendingDoneRows, pendingEarlyRows, pendingFinish, pendingSkip, trainerState, pendingMove, pendingMiss, pendingSwap, pendingOrder, seenAt, trainerTouched, trainerNamed, trainerNoted, confirmedAt, deletedNotes, deletedPackages, folderTouched, deletedFolders, fromFile, pendingNoteRows, pendingPostRows, pendingProfile, profileUnder, carriedFrom, withdrawnAt, typedHere, deliv, pendingChoices, heldAgree, settledAnswers, profileTouched, ui, planTouched } from "./state.js";
-import { uid, now, today, laToday, localIso, fmtDate, fmtDay, fmtDayLong, clamp, norm, squash, lsGet, lsSet, daysLater } from "./util.js";
+import { uid, now, today, laToday, localIso, fmtDate, fmtDay, fmtDayLong, clamp, norm, squash, lsGet, lsSet, daysLater, findLinks } from "./util.js";
 import { autoFinishAt, carryOver, tidyLabels, TEMPLATES_ID, isTemplateClient, countsAsSession, periodSessions, periodSessionNo, stretchOf, inAnyStretch, effDate, hereZone, zoneOpt, pickZone, planOver, daysLeft, clientLine, ownLine, zoneCity, zoneName, healthState, healthShown, healthEditable, needsParent, minorBy, birthdayOpen, dropHealth, heldLive, youngRec, zoneState, isMinor, tooYoung, applyChoice, HEALTH_KEYS, freshRow, isEmptyWorkout, setsOf, groupKey, labelKey, cmpLabel, validateBackup, doneCount, timedPlan, measurePlan, weightIn, weightStored, sameWeightText, kgOf, stampUnit, toTimeUnit, heightAs, weightAs, heightUnitOf, bodyUnitOf, fmtHeight, fmtBodyWeight, ageOn, profileGet, profilePut, timeAsWeight, repairTimed, planNumber, followFrom, autoSubtitle, splitName, composeName, perHand, betterSet, topSet, sameSet, setCounts, correctFrom, planProgress, sessionNo, lateCancelled, planActive, weekDays, weekAverage, rangeCounts, mondayOf, weightNumber, attendance, workoutStatus, liftsOf, bestOf, strongerLifts, monthBests, discomforts, inPersonCount, numOf, nextPlan, planSwitch, planLen, planUnit, doneOf, planCopy, periodLater, planPeriod, sessionsHeld, PERIOD_UNITS, sessionsTotal, cardSetsTo, loggedSets, awayList, awayOn, awayAhead } from "./model.js";
 import { noteEntries, packNotes, mergeNotes, keptOf } from "./notes.js";
 import { keepCheck, herNews, queueHeld, headFrame, sameRec, onStorage, forgetDraft, seedBases, gaveUpAt, ownTyped, dropMarks, coachSetPaper, coachWithdraw, seenDoc, moveOut, takenFrom, isNetwork, isOffline, reasonOf, key, markDirty, persistPending, restorePending, queueFresh, scheduleSave, flushAll, flushOne, localBackend, touchState, TABLE, cloudBackend, clientBackend, syncDown, mergeDown, syncDownNow, scheduleSync, withTimeout, fetchAll, shownAgain, deleteRec } from "./sync.js";
@@ -3783,14 +3783,14 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (!t || !g) return; const rows = (g.rows || []).filter((r) => r && r.id != null); if (!rows.length) return;
     if (askOpen) askOpen(false); if (paOpen) paOpen(null); askEat(e);
     const pick = rows.find((r) => cardChat(t, { rows: [r] }).unread) || rows.find((r) => chatOf(r, t).length) || rows.find((r) => postsOf(r).length || r.clientNote) || (!S.clientMode && rows.find((r) => privOf(clients.get(t.clientId), t, r).length)) || rows.find((r) => !r.done) || rows[0];   // v346: the exercise with something new, else one with a chat (round 10 F4: else his private notes)
-    ps = { tid: t.id, rids: rows.map((r) => r.id), rid: pick.id, at: performance.now(), from: document.activeElement, behind: [...document.body.children].filter((el) => el !== $("postSheet") && el !== $("vPlayer") && el !== $("whenBg") && !el.inert && !(el.hidden && el.classList.contains("sheet-bg"))), ta: null, busy: false };
+    ps = { tid: t.id, rids: rows.map((r) => r.id), rid: pick.id, at: performance.now(), from: document.activeElement, behind: [...document.body.children].filter((el) => el !== $("postSheet") && el !== $("vPlayer") && el !== $("whenBg") && el !== $("ctxDim") && el !== $("ctxLift") && !el.inert && !(el.hidden && el.classList.contains("sheet-bg"))), ta: null, busy: false };   /* (v363: nor the touch and hold's dim and lifted copy: a message held in its chat lifts over the sheet, and the dim takes the tap that closes its menu; inert, it let that tap through to the switch under it) */
     for (const el of ps.behind) el.inert = true; S.asking = true; if (!S.clientMode) ps.own = !isGym(t) && (ownSideFor(ps.tid, ps.rid) || (!withDraft(ps.tid + "/" + ps.rid) && !chatOf(pick, t).length && privOf(clients.get(t.clientId), t, pick).length > 0));   /* v351: the gym has no Only you side */   // (v346: his private notes alone on it: their side, as See note promises)
-    paintPosts(); $("postSheet").hidden = false; $("psBody").scrollTop = 0;
+    paintPosts(); $("postSheet").hidden = false; $("psBody").scrollTop = 0; psCompact();   /* v363: the bar's veil as the sheet opens at its top (none), before any scroll event */
     setTimeout(() => { if (ps) $("psX").focus({ preventScroll: true, focusVisible: keysLast }); }, 0);
   }
   $("gymBtn").addEventListener("click", (e) => { const c = clients.get(S.view.id); if (!c || isTemplateClient(c.id) || S.view.name !== "client") return; const g = gymOf(c.id); if (g) openPosts(g, { rows: g.rows }, e); });   // v351: Record your gym: the sheet "Gym & equipment" on the client's gym (made here until its first note or video goes)
   function closePosts() {
-    const was = ps; if (!was) return; keepDraft(); if (was.chatFor) chatKeep(was.chatFor, $("psChatText").value); if (document.activeElement === $("psChatText")) $("psChatText").blur(); ps = null; $("postSheet").hidden = true; S.asking = !!pv; psLift(); psCompact(); if (was.chat || was.chatAt) setTimeout(() => repaintPosts(was.tid), 0);   /* round 10 F1: a chat seen, then another exercise: the dot still turns read */   /* v346: the chat's words stay as its draft; the card's dot shows it read */
+    const was = ps; if (!was) return; if (popClose && popAnchor && $("postSheet").contains(popAnchor)) popClose(); keepDraft();   /* (v363's round 2, R2-3: a link's menu over the sheet goes with it) */ if (was.chatFor) chatKeep(was.chatFor, $("psChatText").value); if (document.activeElement === $("psChatText")) $("psChatText").blur(); ps = null; $("postSheet").hidden = true; S.asking = !!pv; psLift(); psCompact(); if (was.chat || was.chatAt) setTimeout(() => repaintPosts(was.tid), 0);   /* round 10 F1: a chat seen, then another exercise: the dot still turns read */   /* v346: the chat's words stay as its draft; the card's dot shows it read */
     for (const el of was.behind || []) el.inert = false;
     if (was.from && was.from.isConnected && was.from.focus) was.from.focus({ preventScroll: true, focusVisible: keysLast });
     for (const r of was.rids) for (const p of postsOf(((trainings.get(was.tid) || {}).rows || []).find((x) => x && x.id === r))) dropLocal(p.id);
@@ -3807,7 +3807,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const r = rows.find((x) => x.id === ps.rid), body = $("psBody"), had = !!ps.ta && document.activeElement === ps.ta, y = body.scrollTop;
     if (ps.chat && !(!S.clientMode && ps.own)) { const ci = chatOf(r, t); if (ci.length && body.dataset.sig === threadSig(t.id + "/" + r.id, ci) && body.dataset.rows === psRowsKey(rows, r)) { chatSeen(t, r); return; } }   // v346: the chat as it was: nothing drawn again (a touch and hold, a video playing, stay)
     { const first0 = firstOfName(clients.get(t.clientId)); { const gy = isGym(t); $("psLib").accept = $("psCam").accept = gy ? "image/*,video/*" : "video/*"; $("psLibBtn").setAttribute("aria-label", gy ? "Choose pictures or videos" : "Choose videos"); $("psCamBtn").setAttribute("aria-label", gy ? "Take a picture or video" : "Film a video"); }   /* v351: a picture too, for the gym */ $("psTitle").textContent = isGym(t) ? GYM_NAME : S.clientMode ? "Note to your coach" : ps.own ? "Private note" : "Note to " + first0; $("psSeg").hidden = S.clientMode || isGym(t); $("psWithText").textContent = "With " + first0; for (const [id, on] of [["psWith", !ps.own], ["psOwn", !!ps.own]]) { $(id).classList.toggle("on", on); $(id).setAttribute("aria-checked", String(on)); } }   // v339 (his pick): his sheet, With <first> (into the conversation) or Only you (his private notes)
-    body.replaceChildren(); ps.ta = null;
+    if (popClose && popAnchor && body.contains(popAnchor)) popClose(); body.replaceChildren(); ps.ta = null;   /* (v363's round 3, R3-2: a link's menu hung in the chat goes with the chat drawn anew, as the cards' redraw closes theirs) */
     const card = (cls) => { const d = document.createElement("div"); d.className = "ps-card" + (cls ? " " + cls : ""); return d; };
     const div = (cls, text) => { const d = document.createElement("div"); d.className = cls; d.textContent = text; return d; };
     const head = card(); body.appendChild(head);
@@ -4029,9 +4029,10 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   $("psChatSend").addEventListener("touchend", (e) => { if (!e.cancelable) return; e.preventDefault(); const f = e.changedTouches && e.changedTouches[0], far = !!psTap && (psTap.far || (!!f && Math.hypot(f.clientX - psTap.x, f.clientY - psTap.y) > PV_SLOP)); psTap = null; if (!far) sendChat(); }, { passive: false });   // a finger: sent at its lift, with no click after it, so the box keeps the keyboard up for the next line, as Messages (iOS moved the focus at the tap's click)
   $("psChatText").addEventListener("touchend", (e) => { const ta = $("psChatText"); if (document.activeElement === ta || !e.cancelable || kbDragGone) return; e.preventDefault(); ta.focus({ preventScroll: true }); try { const n = ta.value.length; ta.setSelectionRange(n, n); } catch (_) {} }, { passive: false });   // the keyboard comes up under the bar and the sheet stays where it is (iOS would slide the whole page up: the app's one-scroll rule); the bar then sits on the keyboard
   function psCompact() {                                             // v346 (his ask, 5 Dec 2026: "the moment I scroll ... it smoothly shows up and the top becomes note for your coach again"): the chat scrolled past the exercise's name: the title is the name, with its switch; scrolled back to it, the title again (both views)
-    const hd = document.querySelector("#postSheet .ps-head"), body = $("psBody"), ct = $("psCTitle"); if (!hd || !hd.classList) return;
+    const hd = document.querySelector("#postSheet .ps-head"), body = $("psBody"), ct = $("psCTitle"), top = $("psTop"); if (!hd || !hd.classList) return;
+    if (top && top.style && typeof top.style.setProperty === "function") top.style.setProperty("--ps-on", String(Math.min(1, Math.max(0, Number(body.scrollTop) || 0) / 10)));   /* v363 (his ask, 7 Dec 2026: the bar "slightly transparent" as every card's): the preview's veil, from nothing at rest to whole by 10 points of scroll */
     let on = false;
-    if (ps && ps.chat && typeof body.querySelector === "function") { const nm = body.querySelector(".ps-card .ps-pick, .ps-card .ps-name"); if (nm && typeof nm.getBoundingClientRect === "function") { const a = nm.getBoundingClientRect(), b = body.getBoundingClientRect(); on = a.height > 0 && a.bottom < b.top + 4; } }
+    if (ps && ps.chat && typeof body.querySelector === "function") { const nm = body.querySelector(".ps-card .ps-pick, .ps-card .ps-name"); if (nm && typeof nm.getBoundingClientRect === "function") { const a = nm.getBoundingClientRect(), b = body.getBoundingClientRect(); let pt = 0; try { pt = parseFloat(getComputedStyle(body).paddingTop) || 0; } catch (_) {} on = a.height > 0 && a.bottom < b.top + pt + 4; } }   /* (v363: the chat runs on under the bar now, so the edge is where its words start, the body's own padding, as before) */
     hd.classList.toggle("compact", on); ct.setAttribute("aria-hidden", on ? "false" : "true"); ct.inert = !on;
   }
   $("psBody").addEventListener("scroll", () => psCompact(), { passive: true });
@@ -4050,11 +4051,12 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   }
   const kbUnder = (vv) => (vv ? Math.max(0, Math.round((Number(window.innerHeight) || 0) - (Number(vv.height) || 0) - (Number(vv.offsetTop) || 0))) : 0);   // what lies under the visual viewport's foot: the keyboard (and its bar of arrows)
   const kbShown = () => { const vv = typeof visualViewport !== "undefined" ? visualViewport : null; return !!vv && (Number(window.innerHeight) || 0) - (Number(vv.height) || 0) > 80; };   // a phone's on-screen keyboard is up (as psLift and pcLift read it)
+  const keysTop = () => { const vv = typeof visualViewport !== "undefined" ? visualViewport : null, ih = Number(window.innerHeight) || 0, vh = vv ? Number(vv.height) || ih : ih; return vv && ih - vh > 80 ? Math.min(ih, Math.max(0, Number(vv.offsetTop) || 0) + vh) : ih; };   // v363: the foot of what shows: a phone's keyboard's top while it is up, else the window's (a plain menu opened while answering in a chat stays above the keys)
   let kbDragGone = false;                                            // v350: this touch put the keyboard away (the box's own tap, below, does not bring it back at the lift)
   function kbDragAway(parts, bar, box, busy) {                       /* v350 (his pick, 5 Dec 2026: "Keep the keyboard up .. swiping down on the keyboard hides it just like apples"): in Messages the keyboard follows a finger dragged down the conversation into it (UIKit's interactive dismiss); a page can't move the keyboard, so it goes once a finger moving down reaches the answer bar's top, in both chats */
     let k = null;
     const down = (e) => { kbDragGone = false; const ts = (e && e.touches) || []; k = ts.length === 1 && document.activeElement === box && kbShown() && !busy() && !(box.contains(e.target) && (box.scrollTop || 0) > 0) ? { y: ts[0].clientY } : null; };   /* round 21 F2: a long answer scrolled in its box: a drag down there scrolls its words back, as in any text box */
-    const move = (e) => { if (!k) return; const ts = (e && e.touches) || []; if (ts.length !== 1 || busy() || document.activeElement !== box) { k = null; return; } const y = ts[0].clientY; if (y - k.y < PV_SLOP || y < bar.getBoundingClientRect().top) return; k = null; kbDragGone = true; box.blur(); };
+    const move = (e) => { if (!k) return; const ts = (e && e.touches) || []; if (ts.length !== 1 || busy() || (lp && lp.open) || document.activeElement !== box) { k = null; return; }   /* (v363's round 5, R5-1: a hold's menu has the finger: its slide onto the menu's last row, over the answer bar, never puts the keys away; it did, the chat re-flowed and closed the menu, and nothing was picked) */ const y = ts[0].clientY; if (y - k.y < PV_SLOP || y < bar.getBoundingClientRect().top) return; k = null; kbDragGone = true; box.blur(); };
     const up = (e) => { if (!((e && e.touches) || []).length) k = null; };
     for (const el of parts) { el.addEventListener("touchstart", down, { passive: true }); el.addEventListener("touchmove", move, { passive: true }); el.addEventListener("touchend", up, { passive: true }); el.addEventListener("touchcancel", up, { passive: true }); }
   }
@@ -4085,7 +4087,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   $("psLibBtn").addEventListener("click", () => { if (ps && !ps.busy) $("psLib").click(); });
   $("psCamBtn").addEventListener("click", () => { if (ps && !ps.busy) $("psCam").click(); });
   for (const id of ["psLib", "psCam"]) $(id).addEventListener("change", (e) => { const fs = [...((e.target && e.target.files) || [])]; try { e.target.value = ""; } catch (_) {} pickedFiles(fs); });   // (v351: several at once)
-  document.addEventListener("keydown", (e) => { if (ps && e.key === "Escape" && !paOpen && $("askSheet").hidden) closePosts(); });
+  document.addEventListener("keydown", (e) => { if (ps && e.key === "Escape" && !paOpen && $("askSheet").hidden && $("whenBg").hidden) closePosts(); });   /* (v363, round 1, R1-4: a message's or a link's menu up over it: Escape closes the menu alone, as the package sheets') */
   // the coach: a post on its own page (from the card or Coaching), the client's video full width, its days left, Save video
   let postCur = null;                                                // { tid, rid, pid }: the exercise whose conversation is on its page (pid: the post it was opened from, or none)
   const answersOf = (r) => (r && Array.isArray(r.answers) ? r.answers.filter((a) => a && typeof a === "object" && typeof a.id === "string" && (typeof a.text === "string" || (!!a.video && typeof a.video === "object"))) : []);   // v339: his answers on an exercise (rows[].answers), his alone
@@ -4123,12 +4125,46 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     else { const ids = new Set(clientNews(c).notes.map((x) => x.id)); unread = rows.some((r) => postsOf(r).some((p) => ids.has(postKey(t, r, p))) || ids.has(noteId(t, r))); }
     return { has, unread };
   }
-  function holdDel(el, t, r, it, ctx) {                              // v346: one's own message in a chat (v353: on his side, hers too): a touch and hold (or a right-click, or Delete from the keyboard) asks, then deletes it for both, as Messages
-    let tm = 0, x0 = 0, y0 = 0, busy = false; el.classList.add("th-hold"); el.tabIndex = 0;
-    const vid = !!((it.p || it.a || it.n || it.m || {}).video);
-    const go = async () => {
-      if (busy) return; busy = true; clearTimeout(tm); tm = 0;
-      const c = clients.get(t.clientId), ok = await askFirst({ title: vid ? (isPhoto(it.p || it.a || it.n || it.m) ? "Delete this picture?" : "Delete this video?") : "Delete this note?", text: it.own || it.m ? "" : S.clientMode ? "It\u2019s deleted for you and your coach." : "It\u2019s deleted for you and " + firstOfName(c) + "." });
+  // v363 (his asks, 7 Dec 2026, in the chats: "long press on a note gives option to delete but also copy and if it is a link I want you to recognize"; "Clicking on
+  // the link gives me option to open link and long press delete or copy link and open link as well"; "Build" after the pictures in .claude/mockups/note-menus/):
+  // a message held lifts in the app's own touch and hold (the page dims, the note lifts, its menu 16 under it; ctxItemOf takes .th-hold, chatHeld lets it
+  // hold in its open sheet and with the chat's keyboard up): Open Link and Copy Link when its words hold a link, Copy (its words), Delete in red (one's own; on his
+  // side hers too, v353). A link in a message is underlined in the bubble's own colour, as Messages draws one; a tap on it: its address, Open Link, Copy Link.
+  const LINK_MI = {
+    open: '<svg class="mi" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.4"/><path d="M10.9 5.1 9.2 9.2 5.1 10.9 6.8 6.8z" fill="currentColor" stroke-linejoin="round"/></svg>',   // Open Link: Safari's compass, as Apple marks it
+    copy: '<svg class="mi" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.4 9.6l3.2-3.2"/><path d="M7.4 4.6l.9-.9a3 3 0 0 1 4.2 4.2l-.9.9"/><path d="M8.6 11.4l-.9.9a3 3 0 0 1-4.2-4.2l.9-.9"/></svg>',   // Copy Link: a link's two rings, at the weight of the menu's Copy
+  };
+  const chatItem = (el) => !!(el && el.classList && el.classList.contains("th-hold"));   // a chat's message, held through the app's touch and hold
+  const chatHeld = (it) => {                                         // what keeps a chat's message from being held: a menu, a bubble or a question up, a sheet other than its own, a picture full screen, the read after Restore, typing elsewhere than its chat's answer box
+    const wb = $("whenBg"); if (restoreRead || (wb && !wb.hidden) || picClose || document.querySelector(".crop-view, .pa-ask, .hq-ask")) return true;
+    for (const s of document.querySelectorAll(".sheet-bg:not([hidden])")) if (!s.contains(it)) return true;
+    const a = document.activeElement; return typingIn(a) && a !== $("pcText") && a !== $("psChatText");
+  };
+  const linkShown = (url) => String(url || "").replace(/^https?:\/\//i, "").replace(/^www\./i, "");   // the address over its menu, without its https:// and www.
+  function openLink(url) { if (!/^https?:\/\//i.test(String(url || ""))) return false; try { window.open(url, "_blank", "noopener,noreferrer"); return true; } catch (_) { return false; } }   // in Safari, over the app (only http and https, never the app's own page)
+  async function copyWords(s) { try { if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") { await navigator.clipboard.writeText(String(s || "")); return true; } } catch (_) {} return false; }   // as Messages' Copy: nothing said, the words on the clipboard
+  function linkMenu(a, url, e) { showMenu(a, [{ label: "Open Link", icon: LINK_MI.open, onPick: () => openLink(url) }, { label: "Copy Link", icon: LINK_MI.copy, onPick: () => copyWords(url) }], { title: linkShown(url), titleClass: "murl", focus: !!e && e.detail === 0 }); }   // a tap on a link: its address, Open Link, Copy Link (his pick: an option, not a page gone at a touch)
+  function linkNodes(s) {                                             // a message's words with each link in them a link (findLinks, util.js)
+    const text = String(s || ""), out = []; let k = 0;
+    for (const l of findLinks(text)) {
+      if (l.start > k) out.push(text.slice(k, l.start));
+      const a = document.createElement("a"); a.className = "th-link"; a.href = l.url; a.rel = "noopener noreferrer"; a.textContent = text.slice(l.start, l.end); if (a.dataset) a.dataset.url = l.url;
+      a.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); linkMenu(a, l.url, e); });
+      let tx = null;   /* round 1, R1-8: with the chat's keyboard up, a finger's tap on a link opens its menu at its lift with no click: iOS moves the focus at a tap's click (the keys went, the page scrolled back and closed the menu), as the answer's arrow keeps them (pcSend) */
+      a.addEventListener("touchstart", (e) => { const f = e.changedTouches && e.changedTouches[0]; tx = f ? { x: f.clientX, y: f.clientY, at: performance.now() } : null; }, { passive: true });
+      a.addEventListener("touchend", (e) => { const f = e.changedTouches && e.changedTouches[0], t0 = tx; tx = null; if (!t0 || !f || !e.cancelable || lp || !kbShown() || performance.now() - t0.at >= LP_MS || Math.hypot(f.clientX - t0.x, f.clientY - t0.y) > 10) return; e.preventDefault(); linkMenu(a, l.url, null); }, { passive: false });   /* (round 7, R7-2: a touch that lasted a hold's 0.4 s is no tap: a hold's lift that came late, after its menu went, opened the link's menu) */
+      out.push(a); k = l.end;
+    }
+    if (k < text.length) out.push(text.slice(k));
+    return out;
+  }
+  function chatHold(el, t, r, it, ctx, side) {                       // a chat's message (both chats): its menu when held, right-clicked or opened from the keyboard; Delete or Backspace on it asks to delete one's own
+    const words = el.classList.contains("th-b") ? String(it.text || "") : "", canDel = side === "me" || !S.clientMode;   // (v353: on his side every one of hers too; in her app, her own)
+    if (!words.trim() && !canDel) return;                            // (his video in her app: nothing to do with it here)
+    const vid = !!((it.p || it.a || it.n || it.m || {}).video); let busy = false;   /* (round 1, R1-1: its words held too: the post goes whole, video and all, so the question names the video, as v362's) */
+    const del = async () => {                                         // v346: asks, then deletes it for both, as Messages
+      if (busy) return; busy = true;
+      const c = clients.get(t.clientId), ok = await askFirst({ title: vid ? (isPhoto(it.p || it.a || it.n || it.m) ? "Delete this picture?" : "Delete this video?") : "Delete this note?", text: it.own || it.m ? "" : S.clientMode ? "It’s deleted for you and your coach." : "It’s deleted for you and " + firstOfName(c) + "." });
       busy = false; if (ps) S.asking = true; if (!ok) { ctx.refocus(); return; }
       const lt = trainings.get(t.id), lr = lt && (lt.rows || []).find((x) => x && x.id === r.id);
       if (it.m) dropCoachVideo(it.m.id);
@@ -4139,12 +4175,25 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       else if (it.k === "note" && lr.clientNote === it.text) { if (S.clientMode) { delete lr.clientNote; delete lr.clientNoteBy; delete lr.clientNoteAt; if (!pendingNoteRows.has(lt.id)) pendingNoteRows.set(lt.id, new Set()); pendingNoteRows.get(lt.id).add(lr.id); scheduleSave("trainings", lt.id); } else if (c) dropEntries(c, [{ row: lr, training: lt, text: it.text, id: noteId(lt, lr) }]); }
       ctx.redraw(); ctx.refocus();
     };
-    el.addEventListener("pointerdown", (e) => { if (e.button || busy) return; x0 = e.clientX; y0 = e.clientY; clearTimeout(tm); tm = setTimeout(go, 450); });   // (iOS commits a touch and hold at 0.4 s: measured)
-    el.addEventListener("pointermove", (e) => { if (tm && Math.hypot(e.clientX - x0, e.clientY - y0) > 8) { clearTimeout(tm); tm = 0; } });
-    for (const k of ["pointerup", "pointercancel", "pointerleave"]) el.addEventListener(k, () => { clearTimeout(tm); tm = 0; });
-    el.addEventListener("contextmenu", (e) => { e.preventDefault(); go(); });
-    el.addEventListener("keydown", (e) => { if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); go(); } });
-    el.setAttribute("aria-description", "Touch and hold to delete");
+    const items = () => {                                             // its menu, as the pictures: the link's two (the one held, else the first), Copy, Delete
+      const at = el._at && el._at.closest ? el._at.closest(".th-link") : null; el._at = null;
+      const link = (at && at.dataset && at.dataset.url) || (words && (findLinks(words)[0] || {}).url) || "", out = [];
+      if (link) out.push({ label: "Open Link", icon: LINK_MI.open, onPick: () => openLink(link) }, { label: "Copy Link", icon: LINK_MI.copy, onPick: () => copyWords(link) });
+      if (words.trim()) out.push({ label: "Copy", icon: MI.copy, sep: out.length > 0, onPick: () => copyWords(words) });
+      if (canDel) out.push({ label: "Delete", icon: MI.trash, danger: true, sep: out.length > 0, onPick: () => del() });
+      return out;
+    };
+    el.classList.add("th-hold"); el.tabIndex = 0; el._ctx = items; el._ctx.ok = () => !!el.isConnected;
+    let mt = 0, mx = 0, my = 0, mHeld = false;                        // round 1, R1-7: a Mac's click-and-hold (the mouse, 0.45 s, as v346-v362's) opens the menu at the pointer, as its right-click does; a finger's is the app's touch and hold
+    el.addEventListener("pointerdown", (e) => { el._at = e.target; if (e.pointerType !== "mouse" || e.button !== 0) return; mx = e.clientX; my = e.clientY; clearTimeout(mt);
+      mt = setTimeout(() => { mt = 0; if (!el.isConnected || chatHeld(el)) return; const list = items(); if (!list.length) return; mHeld = true; el.classList.add("ctx-on"); showMenu(el, list, { at: { x: mx, y: my }, onClose: () => el.classList.remove("ctx-on") }); const up = (ev) => { document.removeEventListener("pointerup", up, true); document.removeEventListener("pointercancel", up, true); if (!mHeld) return; mHeld = false; const b = ev.type === "pointerup" ? lpRowAt(ev.clientX, ev.clientY) : null; if (b) b.click(); lpEatUntil = performance.now() + 400; }; document.addEventListener("pointerup", up, true); document.addEventListener("pointercancel", up, true); }, 450); });   /* (round 2, R2-2: the release heard wherever it comes, as a Mac's press-slide-let-go: on a row it picks it, then its own click is eaten) */   // (the link a hold or a right-click began on)
+    el.addEventListener("pointermove", (e) => { if (mt && Math.hypot(e.clientX - mx, e.clientY - my) > 8) { clearTimeout(mt); mt = 0; } });
+    for (const k of ["pointerup", "pointercancel", "pointerleave"]) el.addEventListener(k, (e) => { clearTimeout(mt); mt = 0; if (mHeld && k === "pointerup") { mHeld = false; lpEatUntil = performance.now() + 400; } });   /* the release's own click goes nowhere (on a link it opened the link's menu over this one) */
+    if (canDel) el.addEventListener("keydown", (e) => { if (e.target === el && (e.key === "Delete" || e.key === "Backspace")) { e.preventDefault(); del(); } });
+    if (words) { let tq = null;                                       // round 2 (measured on the iOS 27.2 simulator): a finger's tap on a message while its chat's answer box has the keys: no click, so the keys stay (iOS focuses a focusable message at a tap's click, and her keyboard went), as Messages keeps them
+      el.addEventListener("touchstart", (e) => { const f = e.changedTouches && e.changedTouches[0]; tq = f ? { x: f.clientX, y: f.clientY, at: performance.now() } : null; }, { passive: true });
+      el.addEventListener("touchend", (e) => { const f = e.changedTouches && e.changedTouches[0], t0 = tq, a = document.activeElement; tq = null; if (!t0 || !f || !e.cancelable || e.defaultPrevented || lp || !kbShown() || (a !== $("pcText") && a !== $("psChatText")) || performance.now() - t0.at >= LP_MS || Math.hypot(f.clientX - t0.x, f.clientY - t0.y) > 10) return; e.preventDefault(); }, { passive: false }); }   /* (round 7, R7-2: a hold's 0.4 s or more is no tap: its lift, late after its menu went, was prevented and took the next tap's click) */   /* (a link in it has its own, first: linkNodes) */
+    el.setAttribute("aria-description", "Touch and hold for " + [...(words && findLinks(words).length ? ["Open Link", "Copy Link"] : []), ...(words.trim() ? ["Copy"] : []), ...(canDel ? ["Delete"] : [])].join(", "));
   }
   const timeWords = (at) => { const d = new Date(at); if (isNaN(d)) return ""; const day = localIso(d), td = today(), base = new Date(td + "T12:00:00"), ago = (k) => localIso(new Date(base.getTime() - k * 864e5)), tm = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); return "<b>" + (day >= td ? "Today" : day === ago(1) ? "Yesterday" : day >= ago(6) ? d.toLocaleDateString(undefined, { weekday: "long" }) : d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })) + "</b> " + tm; };   // Messages' line over a stretch: the day in bold, then the time
   const LOCK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5a4.5 4.5 0 0 1 4.5 4.5v2.5h.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h.5V7A4.5 4.5 0 0 1 12 2.5zm0 2A2.5 2.5 0 0 0 9.5 7v2.5h5V7A2.5 2.5 0 0 0 12 4.5z"/></svg>';
@@ -4178,16 +4227,16 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       if (at) last = at;
       const vp = it.p || it.a || it.n || it.m, vf = it.n || (it.m && it.m.own) ? ownFolder(t.clientId) : t.clientId;   // v338: whose video, and in which folder
       if (vp && vp.video && !(it.m && it.m.q === "lost")) {
-        if (expired(vp)) { const g = document.createElement("div"); g.className = "vgone conv " + side; g.innerHTML = V_ICONS.clock + goneWords(vp); box.appendChild(g); if (side === "me" || !S.clientMode) holdDel(g, t, r, it, ctx); }
+        if (expired(vp)) { const g = document.createElement("div"); g.className = "vgone conv " + side; g.innerHTML = V_ICONS.clock + goneWords(vp); box.appendChild(g); chatHold(g, t, r, it, ctx, side); }
         else {
-          const v = vThumb(vf, vp, "conv " + side); if (it.m) v.classList.add("sending"); if (vp.video.w > 0 && vp.video.h > 0) v.style.aspectRatio = vp.video.w + " / " + vp.video.h; box.appendChild(v); if (side === "me" || !S.clientMode) holdDel(v, t, r, it, ctx);
+          const v = vThumb(vf, vp, "conv " + side); if (it.m) v.classList.add("sending"); if (vp.video.w > 0 && vp.video.h > 0) v.style.aspectRatio = vp.video.w + " / " + vp.video.h; box.appendChild(v); chatHold(v, t, r, it, ctx, side);
           const cap = document.createElement("div"); cap.className = "th-cap " + side;
           if (it.m) cap.hidden = true;                                 // (on its way: the line under it says so)
           else { const days = Math.max(1, Math.ceil((keptUntil(vp).getTime() - Date.now()) / 864e5)), pv = isPhoto(vp) ? ["opens", "open"] : ["plays", "play"], wait = S.clientMode ? (it.p ? "Deletes 7 days after your coach " + pv[0] + " it" : "Deletes 7 days after you " + pv[1] + " it") : it.p ? "Deletes 7 days after you " + pv[1] + " it" : "Deletes 7 days after " + firstOfName(c) + " " + pv[0] + " it";   /* (v351: a picture is opened) */ cap.innerHTML = "<span>" + V_ICONS.clock + (playedAt(vp) || days <= 7 ? "Deletes in " + days + (days === 1 ? " day" : " days") : wait) + "</span>" + (S.clientMode ? "" : '<button type="button" class="th-save">' + SAVE_ICON + "<span>" + (isPhoto(vp) ? "Save picture" : "Save video") + "</span></button>"); const sb2 = cap.querySelector(".th-save"); if (sb2) sb2.addEventListener("click", (e) => savePostVideo(e, vp, sb2, vf, { t, r })); }   // (his to her: in her app, how long it stays)
           if (!cap.hidden) box.appendChild(cap);
         }
       }
-      if (it.text.trim()) { const b = document.createElement("div"); b.className = "th-b " + side + (it.own ? " own" : ""); const who = document.createElement("span"); who.className = "vh"; who.textContent = (it.by === "coach" ? (S.clientMode ? "Michal" : "You") : S.clientMode ? "You" : firstOfName(c)) + ": "; b.append(who, it.text); box.appendChild(b); if (side === "me" || !S.clientMode) holdDel(b, t, r, it, ctx);   /* (v353: on his side every one of hers too; in her app, her own) */ }
+      if (it.text.trim()) { const b = document.createElement("div"); b.className = "th-b " + side + (it.own ? " own" : ""); const who = document.createElement("span"); who.className = "vh"; who.textContent = (it.by === "coach" ? (S.clientMode ? "Michal" : "You") : S.clientMode ? "You" : firstOfName(c)) + ": "; b.append(who, ...linkNodes(it.text)); box.appendChild(b); chatHold(b, t, r, it, ctx, side);   /* (v353: on his side every one of hers too; in her app, her own) (v363: every message holds, for Copy; its links are links) */ }
       if (it.own) { const oc = document.createElement("div"); oc.className = "th-cap me"; oc.innerHTML = "<span>" + LOCK_ICON + "Only you</span>"; box.appendChild(oc); }
       if ((it.p && it.p.q) || it.m) { const sg = document.createElement("div"); sg.className = "th-cap " + side + (it.m && it.m.q === "lost" ? " bad" : ""); sg.textContent = it.m ? (it.m.q === "lost" ? LOST_WORDS[it.m.why] || LOST_WORDS.prep : it.m.q === "prep" ? "Getting the video ready…" : "Sending…") : "Sending…"; if (it.m && it.m.q === "lost") { const del = document.createElement("button"); del.type = "button"; del.className = "th-save"; del.textContent = "Delete"; const mid = it.m.id; del.addEventListener("click", async (e) => { askEat(e); if (!(await askFirst({ title: "Delete this video?", text: "" }))) return; dropCoachVideo(mid); ctx.redraw(); ctx.refocus(); }); sg.append(" ", del); } box.appendChild(sg); }
     }
@@ -7145,7 +7194,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       if (!it.sep || !i) return [b];
       const line = document.createElement("div"); line.className = "msep"; line.setAttribute("role", "separator"); return [line, b];   // a new group: Apple's line across the menu (Files, measured)
     }));
-    if (opts && opts.title) { const t = document.createElement("p"); t.className = "mtitle"; t.textContent = opts.title; pop.prepend(t); }   // v335: a title over the rows (Photos' "Filter:")
+    if (opts && opts.title) { const t = document.createElement("p"); t.className = "mtitle" + (opts.titleClass ? " " + opts.titleClass : ""); t.textContent = opts.title; pop.prepend(t); }   // v335: a title over the rows (Photos' "Filter:")
     close = openPop(anchor, opts); popRows = menuRows(items);         // (after openPop: it closes the menu before)
     const rs = [...pop.querySelectorAll(".wopt")], ticked = rs.find((b) => b.getAttribute("aria-current") === "true") || null;
     if (opts && opts.long) pop.scrollTop = ticked ? Math.max(0, ticked.offsetTop - (pop.clientHeight - ticked.offsetHeight) / 2) : 0;   // it opens with the row ticked in view, in the middle where the list allows (Safari's own list of 1 to 20, measured: reopened on 18, it opens scrolled to it)
@@ -7254,10 +7303,12 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const want = opts && opts.align === "right" ? r.right - pw : opts && opts.align === "center" ? r.left + r.width / 2 - pw / 2 : r.left;   // hung from the right edge, centred under the anchor, or from its left
     let left = Math.max(minL, Math.min(want, maxL)), top = r.bottom + 8;
     if (lift) {                                                       // the margins: the screen's safe areas (the dim layer is padded with them) and 16 more, as iOS keeps its menu off the home indicator (measured: 17)
-      const dcs = getComputedStyle($("ctxDim")), L = liftPlace(lift.rect, pw, ph, vw, vh, (parseFloat(dcs.paddingTop) || 0) + 16, (parseFloat(dcs.paddingBottom) || 0) + 16, lift.grow);
+      const dcs = getComputedStyle($("ctxDim")), kv = window.visualViewport, kt = kv ? Math.max(0, Number(kv.offsetTop) || 0) : 0, kb = kv && Number(kv.height) ? kt + Number(kv.height) : vh, keys = kb < vh - 80;   /* v363: a chat's message is held with its keyboard up (chatHeld): the menu and the item fit above the keys, what shows */
+      const L = liftPlace(lift.rect, pw, ph, vw, keys ? kb : vh, Math.max((parseFloat(dcs.paddingTop) || 0) + 16, kt + 16), keys ? 16 : (parseFloat(dcs.paddingBottom) || 0) + 16, lift.grow);
       const b0 = typeof lift.box.getBoundingClientRect === "function" ? lift.box.getBoundingClientRect().bottom : NaN;   // the item's foot now, still growing
       ({ left, top } = L); lift.vis = L.vis; lift.box.style.transform = "translateY(" + L.dy + "px) scale(" + L.s + ")";   // the item moves up with its menu where it must, and shrinks only if it is too tall to fit
       pop.style.setProperty("--lift-off", (b0 > L.vis.bottom ? b0 - L.vis.bottom : 0) + "px");   // the menu starts that far lower and rises with it on the item's own curve (liftRise): 16 under it all the way, never over it
+      if (keys) { const t0 = Math.max((parseFloat(dcs.paddingTop) || 0) + 16, kt + 16); if (top < t0) { top = t0; pop.classList.add("long"); pop.style.maxHeight = Math.max(0, kb - 16 - t0) + "px"; pop.scrollTop = 0; } }   /* (round 7, R7-1: it opens at its top, Open Link first; the bubble kept the place the sets' long list was scrolled to) */   /* (v363's round 6, R6-1: a phone turned sideways with its keys up has less room above them than a 4-row menu needs; the menu ran above the screen, Open Link out of reach: it stays in what shows and scrolls there, as the sets' long list does) */
     } else if (at) ({ left, top } = ctxPlace(at.x, at.y, pw, ph, vw, vh));
     else if (opts && opts.over) {                                     // a pop-up button's menu: over the button from its top (Calendar's Repeat, measured: the menu's top at the button's); with no room under it, up from the button's foot (its Alert)
       const dcs = getComputedStyle($("ctxDim")), vv = window.visualViewport, vt = vv ? Math.max(0, Number(vv.offsetTop) || 0) : 0, vb = vv && Number(vv.height) ? vt + Number(vv.height) : vh;   // what shows: the keyboard's top, when it is up (the coach's name being typed keeps it up)
@@ -7265,7 +7316,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       const fit = opts.long && ph > hi - lo ? Math.max(0, hi - lo) : ph; if (fit < ph) pop.style.maxHeight = fit + "px";   // a list longer than what shows (the sets' 1 to 20 on a phone turned sideways, or a short window): it scrolls inside the room there is
       top = Math.max(lo, r.top); if (top + fit > hi) top = Math.max(lo, Math.min(r.bottom, hi) - fit);   // never under the status bar (a name scrolled up under it)
     }
-    else if (top + ph > vh - 8) { const safe = parseFloat(getComputedStyle($("ctxDim")).paddingTop) || 0; if (r.top - 8 - ph >= safe) { top = r.top - 8 - ph; pop.classList.add("above"); } else { top = Math.max(safe + 8, Math.min(top, vh - 8 - ph)); pop.dataset.overAnchor = "1"; } }   // v313 (the second review): one that fits neither under nor over its button (the exercise's "…" with Sets on a phone turned sideways ran off the top) sits on the screen, over its button if it must, as iOS's, its rows then taking no tap in its first 350 ms (the final check: a double tap's second picked Do it today on a sideways phone); over it as v312 whenever that fits under the status bar
+    else if (top + ph > keysTop() - 8) { const safe = parseFloat(getComputedStyle($("ctxDim")).paddingTop) || 0, kt = keysTop(); if (r.top - 8 - ph >= safe) { top = r.top - 8 - ph; pop.classList.add("above"); } else { top = Math.max(safe + 8, Math.min(top, kt - 8 - ph)); pop.dataset.overAnchor = "1"; } }   /* (v363, round 1, R1-8: with a phone's keyboard up, its top is the foot: a link tapped in a chat while answering) */   // v313 (the second review): one that fits neither under nor over its button (the exercise's "…" with Sets on a phone turned sideways ran off the top) sits on the screen, over its button if it must, as iOS's, its rows then taking no tap in its first 350 ms (the final check: a double tap's second picked Do it today on a sideways phone); over it as v312 whenever that fits under the status bar
     pop.style.left = left + "px"; pop.style.top = top + "px"; pop.style.setProperty("--caret", Math.max(12, Math.min(r.left + r.width / 2 - left, pw - 12)) + "px");
     const close = () => {
       if (popClose === close) { popClose = null; popAnchor = null; } const inPop = pop.contains(document.activeElement);
@@ -7315,7 +7366,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   function ctxItemOf(el) {                                           // the item a right-click on el is about (it carries its menu as _ctx), or null
     if (!el || !el.closest || el.closest(CTX_NOT)) return null;
     const a = document.activeElement; if (a && a !== document.body && el.closest("input, textarea") === a) return null;   // the field being typed in: the browser's own menu
-    const it = el.closest("li.swipe-row, .row");
+    const it = el.closest("li.swipe-row, .row, .th-hold");   /* (v363: and a chat's message, chatHold) */
     return it && typeof it._ctx === "function" && it._ctx.ok() ? it : null;
   }
   const ctxPress = (e) => e.pointerType === "mouse" && (e.button === 2 || (e.button === 0 && !!e.ctrlKey && MAC));   // the press a right-click begins with (a Control-click is the Mac's)
@@ -7406,7 +7457,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     for (const n of [c, ...c.querySelectorAll("[id]")]) n.removeAttribute("id");
     c.classList.remove("ctx-on", "rs-ate", "swiped"); c.style.margin = "0"; c.style.width = r.width + "px"; c.style.boxSizing = "border-box";
     const cs = getComputedStyle(it), rad = parseFloat(cs.borderTopLeftRadius) || 0, bt = parseFloat(cs.borderTopWidth) || 0;
-    if (bt > 0) c.style.borderTop = bt + "px solid transparent";      // the hairline above a row that is not its list's first (li + li): kept as room, so its words do not jump up a point as it lifts
+    if (bt > 0 && !chatItem(it)) c.style.borderTop = bt + "px solid transparent";      /* (v363's round 4, R4-2: never a chat message's own border, his Only you note's dashes, which lost their top as it lifted) */ // the hairline above a row that is not its list's first (li + li): kept as room, so its words do not jump up a point as it lifts
     host.appendChild(c);
     box.style.borderRadius = rad > 0 ? cs.borderTopLeftRadius : "";   // a superset's exercise keeps its own panel's corners; a row or a card has the card's
     const card = it.tagName === "LI" ? null : it.closest(".group"), tint = card ? getComputedStyle(card).backgroundColor : "";
@@ -7433,7 +7484,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   function lpOpen() {                                                // 0.4 s: the menu
     const p = lp; if (!p || p.open) return;
     const it = p.it;
-    if (!it.isConnected || !it._ctx.ok() || held() || typingIn(document.activeElement)) { lpDrop(); return; }   // (a row's swipe or the swipe back that takes the finger lets the hold go on that move: lpYield)
+    if (!it.isConnected || !it._ctx.ok() || (chatItem(it) ? chatHeld(it) : held() || typingIn(document.activeElement))) { lpDrop(); return; }   // (a row's swipe or the swipe back that takes the finger lets the hold go on that move: lpYield)
     const items = it._ctx(); if (!items || !items.length) { lpDrop(); return; }
     clearTimeout(p.lift); if (!p.box) lpLift(); if (lp !== p) return;
     p.open = true; p.ox = p.lx; p.oy = p.ly; p.slid = false; rsT = null; dropSw();   // the finger is the menu's now: no row slides and the page does not swipe back under it (ox, oy: where it was as the menu came)
@@ -7456,8 +7507,8 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     lpEatUntil = 0; if (e.touches.length === 1) { lpGone = null; lpHoldAt = 0; lpUnlisten(); }   // a new touch: its own click goes through (one finger alone: no earlier one is still down)
     if (lp && lp.open) return;                                        // a menu up: a tap is its own (a row, or anywhere else to close it)
     lpDrop(); if (!$("ctxLift").hidden) lpCopyOff();                 // (a copy still settling from a closed menu goes at once: not over what this touch opens or scrolls)
-    if (e.touches.length !== 1 || held() || (rs && rs.open) || swipeHolds() || typingIn(document.activeElement)) return;   // (held: a menu, a bubble, a sheet or a question is up; this touch is theirs)
-    const it = lpItemOf(e.target); if (!it) return;
+    if (e.touches.length !== 1 || (rs && rs.open) || swipeHolds()) return;
+    const it = lpItemOf(e.target); if (!it || (chatItem(it) ? chatHeld(it) : held() || typingIn(document.activeElement))) return;   /* (held: a menu, a bubble, a sheet or a question is up; this touch is theirs) (v363: a chat's message holds in its own open sheet and with its keyboard up, as Messages: chatHeld) */
     const t = e.touches[0], tgt = e.target;
     lp = { it, id: t.identifier, x: t.clientX, y: t.clientY, lx: t.clientX, ly: t.clientY, open: false, down: true, box: null, rect: null, slid: false, over: null, track: false };
     lp.lift = setTimeout(lpLift, LP_LIFT); lp.timer = setTimeout(lpOpen, LP_MS);
@@ -7481,17 +7532,18 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const lpTrack = (p) => { if (lp !== p || !p.down) return; lpOver(lpRowAt(p.fx, p.fy)); if (performance.now() - p.openAt < LP_RISE) requestAnimationFrame(() => lpTrack(p)); else p.track = false; };
   document.addEventListener("touchmove", lpMove, { capture: true, passive: false });
   const lpLetGo = () => { lpHoldAt = 0; lpUnlisten(); setTimeout(rsFlush, 400); };   // the hold's finger is up: a sync's redraw that waited comes once its click would have
+  const lpAlone = (e) => !(e && e.touches && e.touches.length);   /* (v363, measured on the iOS 27.2 simulator: while a field has the focus, the keyboard up, iOS keeps a held finger's lift from the page until the next touch, then sends it in the same event as the new finger's start, that finger in e.touches; a preventDefault on it took the new tap's click, so the first tap on Copy or Delete after a hold did nothing): only a lift with no other finger down is the hold's own, whose click goes nowhere */
   const lpUp = (e, cancelled) => {
     const p = lp;
     if (!p) {                                                         // the menu went while this finger was still down (Escape, a turn of the phone): its release is still the hold's, no click
       if (lpGone === null || ![...(e.changedTouches || [])].some((x) => x.identifier === lpGone)) return;
-      lpGone = null; lpLetGo(); if (!cancelled && e.cancelable) e.preventDefault(); lpEatUntil = performance.now() + 400; return;
+      lpGone = null; lpLetGo(); if (!cancelled && e.cancelable && lpAlone(e)) e.preventDefault(); lpEatUntil = performance.now() + 400; return;
     }
     const t = [...(e.changedTouches || [])].find((x) => x.identifier === p.id); if (!t) return;
     if (!p.open) { lpDrop(); return; }                                // let go before the menu: a tap, as ever
     if (!p.down) return; p.down = false; lpLetGo();
     const b = cancelled || !p.slid ? null : p.over; lpOver(null);   // the row that is lit, and no other: never found again here, where the moving menu may have brought the next one under the finger since it was lit
-    if (!cancelled && e.cancelable) e.preventDefault();               // no click on what the hold began on (WebKit sends none for a cancelled touchend)
+    if (!cancelled && e.cancelable && lpAlone(e)) e.preventDefault();   // no click on what the hold began on (WebKit sends none for a cancelled touchend)
     if (b) b.click();                                                 // slid onto a row and let go there: that row (measured on the Home Screen)
     lpEatUntil = performance.now() + 400;                             // and a click that comes anyway (a long press clicks on release) goes nowhere
   };
@@ -7499,7 +7551,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   document.addEventListener("touchcancel", (e) => lpUp(e, true), { capture: true, passive: true });
   document.addEventListener("click", (e) => { if (lpEatUntil && performance.now() <= lpEatUntil) { lpEatUntil = 0; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   window.addEventListener("scroll", () => { if (lp && !lp.open) lpDrop(); }, { capture: true, passive: true });   // the page moved under the finger: a scroll, never a hold
-  { const dim = $("ctxDim"); if (dim && dim.addEventListener) dim.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); if (liftClick) liftClick(e); }); }   // the dimmed page takes the closing tap itself (see openPop)
+  { const dim = $("ctxDim"); if (dim && dim.addEventListener) { dim.addEventListener("mousedown", (e) => e.preventDefault()); dim.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); if (liftClick) liftClick(e); }); } }   /* (v363's round 3, R3-1: the closing tap takes no focus, as a menu row: a message held while answering, its menu closed outside it, kept the keys) */   // the dimmed page takes the closing tap itself (see openPop)
   const followEl = (row, card) => (card && row.closest && row.closest(".block")) || row;   // the exercise itself (3c, not the top of its card at 3a); the whole card only when asked
   function followRow(id, field, card, now) {                             // an exercise that just moved (a new number): the page goes to that exercise, not to the top of its card (his ask, 9 Nov: "if I just added 3c it jumps to 3c and not 3a"), and the keyboard on the field he was heading for
     const row = $("rows").querySelector('.row[data-id="' + id + '"]'); if (!row) return;
@@ -8952,12 +9004,13 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   }, { capture: true, passive: true });
   function shMove(e) {
     const d = shPull; if (!d) return; const ts = pvMine(e, d); if (!ts.length) return;
+    if (lp && lp.open) { if (!d.on) { shPull = null; shUnhear(d); rsFlush(); } return; }   /* v363 (round 1, R1-6): a message held in the note sheet's chat: the finger is its menu's (slide to pick), never the sheet's pull (it slid the sheet away under the menu, and a quick slide closed it, leaving the menu over the workout) */
     if (d.bg.hidden || d.bg.isConnected === false) { shPull = null; shUnhear(d); shClear(d); rsFlush(); return; }   // closed under the finger (a sync, another question)
     const m = pvMid(ts), dx = d.bx + m.x - d.cx, dy = d.by + m.y - d.cy;
     if (!d.on) {
       const ax = Math.abs(dx);
       if ((d.scroller && dy <= -PV_SLOP) || (ax > PV_SLOP && ax > Math.abs(dy))) { shPull = null; shUnhear(d); rsFlush(); return; }   // up, its part scrolls; sideways, nobody's
-      if (dy >= PV_SLOP) d.on = true;
+      if (dy >= PV_SLOP) { d.on = true; if (popClose && popAnchor && d.box.contains(popAnchor)) popClose(); }   /* (v363's round 2, R2-3: a link's menu hung in the sheet goes as the sheet starts to move, as the preview's "…") */
     }
     if (d.on && !d.scroller && e.cancelable) e.preventDefault();      // a part with nothing to scroll: the pull is ours from here (nothing refused before it)
     pvSample(d, e, dy);

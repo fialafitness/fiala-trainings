@@ -270,7 +270,7 @@
   main > section:not([hidden]) { display: flow-root; }   /* a section keeps its first child's top margin inside it (nothing on screen moves): its copy under the swipe then lays out exactly like it, at any depth (the home's title margin made the copy 20 points low, measured 7 Nov) */
   body {
     margin: 0;
-    padding-top: env(safe-area-inset-top, 0px);
+    padding-top: calc(env(safe-area-inset-top, 0px) + 57px);   /* v363: the header's own place (its 56-point bar and 1-point line), now that the header is pinned to the screen (below): the page starts where it did */
     padding-bottom: env(safe-area-inset-bottom, 0px);
     background: var(--surface);
     color: var(--text-primary);
@@ -284,14 +284,18 @@
   .tab { font-variant-numeric: tabular-nums; }
 
   header {
-    position: sticky;
-    top: env(safe-area-inset-top, 0px);
+    position: fixed;                                    /* v363 (his ask, 7 Dec 2026, a screenshot of a conversation with no bar: "if I scroll all the way down the name and the whole top line disappear"):
+                                                           pinned to the screen, as Apple's bar. Sticky, iOS carried it off the top with the page while a finger pulled past the page's
+                                                           end (the rubber band: measured on the iOS 27.2 simulator, a pull of 182 points took the whole bar off, on every page), where
+                                                           the fixed answer box and tab bar stayed; body's padding-top keeps its place in the page */
+    top: env(safe-area-inset-top, 0px); left: 0; right: 0;
     z-index: 5;
-    width: 75%; margin: 0 auto;                         /* the pinned box is ALWAYS narrower than the screen (its look, ::before, and its buttons, .bar, still run edge to edge), so iOS
+    width: 75%; margin: 0 auto;                       /* the pinned box is ALWAYS narrower than the screen (its look, ::before, and its buttons, .bar, still run edge to edge), so iOS
                                                            never takes the header itself for the strip under the clock (v223's full-width header left the strip solid black: WebKit keeps
                                                            the last element's colour while it is on screen) */
     border-bottom: 1px solid transparent;               /* the hairline's place: the line itself is drawn by the bar below, so the page never moves */
   }
+  @media print { header { position: absolute; } }   /* v363 (round 1, R1-3): printed once, at the top of the first page, as the sticky bar was (fixed, the browser repeats it on every page, over its lines) */
   /* THE STRIP UNDER THE CLOCK (iOS 26, the home-screen app; WebKit source, checked 7 Nov). iOS draws that strip itself: nothing pinned in the page can paint
      there (fixed and sticky layers are clipped to the area below it: RenderLayerCompositor::viewportConstrainedSublayers, ClippingAndAnchor). It shows either
      the page scrolling under it with iOS's own blur (which smears the page, the logo and the photo, and never meets the bar without a line: v222-v229, v232's
@@ -833,6 +837,10 @@
   .ib-empty b { display: block; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text-primary); margin-bottom: 8px; }
   .ib-empty span { font-size: 0.9375rem; line-height: 1.4; color: var(--text-secondary); }
   .sheet.post-sheet { display: flex; flex-direction: column; background: var(--pv-bg); padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); height: calc(100% - env(safe-area-inset-top, 0px) - 24px); }
+  .sheet.post-sheet { --disc-fill: var(--glass-sheet-fill); --disc-edge: var(--glass-sheet-edge); position: relative; overflow: hidden; padding-top: 0; }   /* v363 (his ask, 7 Dec 2026, a screenshot of this sheet opened from a workout: "the top line is not transparent like in every other card like that ... make sure design match everywhere and those cards have the top line/ bar slightly transparent"; his rule of 7 Dec: every sheet copies the workout preview's see-through top bar): the preview's bar, as v362 gave Notifications, a package and Time Away: the sheet's glass on its buttons, */
+  .ps-top { position: absolute; top: 0; left: 0; right: 0; z-index: 2; min-height: 70px; padding: 16px 16px 0; box-sizing: border-box; }   /* the bar over the chat, 70 from the sheet's top (Calendar's event sheet, measured, as .pv-bar), its buttons where they were (16 in); his With | Only you under it, in the bar, as a switch under Apple's bar sits in the bar's own frost */
+  .ps-top::before { content: ""; position: absolute; inset: 0; background: var(--pv-strip); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: var(--ps-on, 0); pointer-events: none; }   /* see-through: at rest nothing; the chat scrolled under it blurred and veiled, as .pv-bar::before (main.js psCompact) */
+  .ps-top > * { position: relative; }
   .ps-head { display: flex; align-items: center; gap: 12px; height: 44px; flex: none; }
   .ps-head h3 { flex: 1; margin: 0; text-align: center; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text-primary); }
   .ps-head { position: relative; }
@@ -849,9 +857,11 @@
   .ps-ok:disabled { opacity: 0.35; cursor: default; }
   .ps-ok:focus-visible, .ps-tool:focus-visible, .ps-del:focus-visible, .vthumb:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .ps-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px 16px; }
+  .ps-body { padding-top: 112px; scroll-padding-top: 112px; }   /* the chat starts where it did under the bar and the switch (16 + 44 + 12 + 36 + 4) and scrolls up under both */
+  .ps-top:has(> .ps-seg[hidden]) + .ps-body { padding-top: 76px; scroll-padding-top: 70px; }   /* with no switch (her sheet, the gym's): 16 under the buttons, as v353 placed it */
   .ps-card { background: var(--card); border-radius: 26px; padding: 14px 20px 16px; margin-top: 18px; }
-  .ps-seg[hidden] + .ps-body { margin-top: 16px; }   /* v353 (his ask, 5 Dec 2026, a screenshot: "the buttons on top the x and the go to coaching is almost cut of ... Add slightly more padding so the buttons look centered"; his OK after the picture Sheet-top-padding.jpg): with no With | Only you switch under them (her sheet, the gym's) the chat scrolled up against the buttons; now 16 under them, as above them */
-  .ps-seg[hidden] + .ps-body > .ps-card:first-child { margin-top: 2px; }   /* (the card at rest where it was: 18 under the buttons) */
+  /* (v353's 16 under the buttons with no switch, his ask of 5 Dec 2026 after the picture Sheet-top-padding.jpg ("Add slightly more padding so the buttons look centered"), is now the body's padding under the bar: .ps-top above) */
+  .ps-top:has(> .ps-seg[hidden]) + .ps-body > .ps-card:first-child { margin-top: 2px; }   /* (the card at rest where it was: 18 under the buttons) */
   .ps-name { margin: 0; font-size: 1.75rem; line-height: 2.125rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); }
   .ps-pick { position: relative; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
   .ps-pick .ps-pname { min-width: 0; font-size: 1.75rem; line-height: 2.125rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); overflow-wrap: anywhere; }   /* v346: the exercise's whole name, on two lines when long */
@@ -892,7 +902,14 @@
   .ps-chat { display: flex; flex-direction: column; gap: 3px; padding-top: 6px; }   /* v346: the sheet's chat, bubbles as on the conversation page */
   .ps-hint { margin-top: 6px; font-size: 0.8125rem; line-height: 1.35; color: var(--text-secondary); }
   .ps-full { margin-top: 14px; text-align: center; }
-  .th-hold { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* one's own message: a touch and hold deletes it, never selects its words */
+  .th-hold { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* a message: a touch and hold gives its menu (v363: Copy, Delete, a link's two), never selects its words nor brings iOS's own link preview */
+  .th-link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; cursor: pointer; }   /* v363 (his ask, 7 Dec 2026: "if it is a link I want you to recognize"): a link in a message, as Messages draws one in a bubble, underlined in the bubble's own colour; a tap: its menu (main.js linkMenu) */
+  .th-link:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; border-radius: 4px; }
+  #ctxLift > .th-b, #ctxLift > .vgone { max-width: none; }   /* v363: a message lifted (main.js lpClone): its copy as wide as the message (a bubble is 76% of its chat at most) */
+  #ctxLift:has(> .th-b, > .vthumb, > .vgone) { background: transparent; corner-shape: round; }   /* no card behind a message: its own colour and corners, the lift's shadow round it (round 4: round corners, as the message's own, not the cards' squircle, which left a sliver of page with no shadow at each corner where corner-shape works) */
+  #ctxLift > .th-b.own { background: var(--surface); }   /* (round 1, R1-2: his Only you note has no colour of its own, so its copy takes the ground it lies on, or the original's words and outline showed through it twice) */
+  body:has(> #postSheet:not([hidden])) #ctxLift > .th-b.own { background: var(--pv-bg); }
+  #whenPop.menu .mtitle.murl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* v363: a link's address over its menu, on one line */
   .th-hold:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .ps-head .ps-go { flex: none; }
   .ps-tool { appearance: none; border: 0; padding: 0; margin: 0; width: 52px; height: 52px; border-radius: 50%; background: var(--card); color: var(--text-primary); display: grid; place-items: center; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
@@ -1774,6 +1791,7 @@
   .lift.best .ic, .lift.best b { color: var(--gold); }                       /* the best: gold crown, gold numbers (his call) */
   #whenBg { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 55; }   /* no area of its own: a full-screen layer under a glass bubble made Safari paint the page black behind its bottom bar; the closing tap is caught by the page instead */
   body.pv-up #whenBg { z-index: 61; }   /* the workout preview up: its "…" menu opens over it */
+  body:has(> #postSheet:not([hidden])) #ctxDim, body:has(> #postSheet:not([hidden])) #ctxLift, body:has(> #postSheet:not([hidden])) #whenBg { z-index: 61; }   /* v363: the note sheet up: a message held in its chat lifts over it, the page and the sheet dimmed, its menu (and a link's) over both (the dim, the copy, the menu in that order, as under no sheet) */
   body.pv-up .sheet-bg:not(#pvSheet) { z-index: 62; }   /* and what that menu opens (the days, Skip's reasons, a question, the clients to copy to) comes up over the preview, as one sheet over another */
   #whenBg[hidden] { display: none; }
   #whenPop { position: fixed; isolation: isolate; max-width: calc(100vw - 16px); padding: 10px 14px 11px; border-radius: 16px; background: var(--glass-menu); -webkit-backdrop-filter: var(--glass-menu-filter); backdrop-filter: var(--glass-menu-filter); box-shadow: 0 10px 30px var(--glass-menu-shadow), 0 0 0 0.5px var(--glass-menu-edge); animation: popIn 160ms ease-out; }
@@ -1832,6 +1850,7 @@
   @keyframes liftIn { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
   @keyframes liftRise { from { translate: 0 var(--lift-off, 0px); } to { translate: 0 0; } }
   #whenPop.lift { touch-action: none; }                             /* a finger on a held item's menu never moves the page under it (which would close it) */
+  #whenPop.menu.lift.long { touch-action: pan-y; }                 /* (v363's round 7, R7-1) a held message's menu capped above the keys (a phone turned sideways) scrolls under a finger, as .msub does; overscroll-behavior: contain keeps the page still */
   #whenPop .wopt.lp-over { background: var(--glass-bar-on); }        /* the row under a finger that slid onto the menu: lifting there picks it */
   #whenPop.menu { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* a menu's words are never selected (a bubble of numbers keeps Copy) */
   @media (any-pointer: coarse) {                                    /* a touch screen only: on the Mac its words stay selectable, as ever */
@@ -3091,6 +3110,7 @@
 </div>
 <div class="sheet-bg" id="postSheet" hidden>
   <div class="sheet post-sheet" role="dialog" aria-modal="true" aria-labelledby="psTitle">
+    <div class="ps-top" id="psTop">
     <div class="ps-head">
       <button class="pv-x" id="psX" type="button" aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button>
       <h3 id="psTitle">Note to your coach</h3>
@@ -3098,6 +3118,7 @@
       <button class="ps-ok" id="psOk" type="button" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 12.6l4.6 4.6 9.8-10.4"/></svg></button>
     </div>
     <div class="coach-seg ps-seg" id="psSeg" role="radiogroup" aria-label="Who sees it" hidden><button type="button" role="radio" data-side="with" id="psWith" class="on" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 11.2a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8zm7.6.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 13c-4 0-7 2-7 4.5 0 .9.7 1.5 1.5 1.5h11c.8 0 1.5-.6 1.5-1.5C16 15 13 13 9 13zm7.6.3c-.6 0-1.2.1-1.8.2 1.3 1 2.2 2.4 2.2 4 0 .5-.1 1-.4 1.5h4.3c.8 0 1.4-.6 1.4-1.3 0-2.4-2.5-4.4-5.7-4.4z"/></svg><span id="psWithText">With client</span></button><button type="button" role="radio" data-side="own" id="psOwn" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5a4.5 4.5 0 0 1 4.5 4.5v2.5h.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h.5V7A4.5 4.5 0 0 1 12 2.5zm0 2A2.5 2.5 0 0 0 9.5 7v2.5h5V7A2.5 2.5 0 0 0 12 4.5z"/></svg><span>Only you</span></button></div>
+    </div>
     <div class="ps-body" id="psBody"></div>
     <div class="ps-tools" id="psTools">
       <button class="ps-tool" id="psLibBtn" type="button" aria-label="Choose videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 12.6V18h14v-2.2l-4.2-4.3-3.3 3.3-2.3-2.2zM8.5 7.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/></svg></button>
@@ -3144,7 +3165,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=362").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=363").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

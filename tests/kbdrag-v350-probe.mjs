@@ -23,7 +23,8 @@ await runScene(async (p) => {
     const t = i.maps.trainings.get("t1"); f.openPosts(t, { rows: t.rows }); await __wait(500);
     const ta = document.getElementById("psChatText"), body = document.getElementById("psBody"); if (!ta) return { noBar: true };
     ta.focus(); window.__kbOn = true; visualViewport.dispatchEvent(new Event("resize")); await __wait(800);
-    return { focus: document.activeElement === ta, bar: __box(document.getElementById("psChatBar")), body: __box(body), box: __box(ta), room: body.scrollHeight - body.clientHeight }; })()`);
+    const bb = __box(body); if (bb) bb.y += parseFloat(getComputedStyle(body).paddingTop) || 0;   /* v363: the chat runs on under the see-through bar (#psTop): where its words start, the body's own padding (0 before v363) */
+    return { focus: document.activeElement === ta, bar: __box(document.getElementById("psChatBar")), body: bb, box: __box(ta), room: body.scrollHeight - body.clientHeight }; })()`);
   const state = () => p.evalJs(`({ focus: !!document.activeElement && document.activeElement.id === "psChatText", sheet: !document.getElementById("postSheet").hidden, pulled: document.querySelector("#postSheet .sheet").style.transform || "" })`);
   // a long chat at its newest: a finger dragged down the chat into the bar
   await own("into", async () => { const s = await open(12); if (s.noBar) return s; const x = 200, y0 = s.body.y + 80, y1 = s.bar.y + 20;

@@ -184,7 +184,7 @@ test("the markup: Coaching in the tab bar, the tiles and Unread with Clear All, 
   for (const row of ["Personal Details", "Health Details", "Health &amp; Safety", "Goals", "Units of Measure", "Plan &amp; Access", "Privacy"]) assert.ok(html.includes("<span>" + row + "</span>"), row);
   assert.ok(html.includes('<button type="button" class="danger-row" id="delClient"><span>Delete Client</span></button>'));
   assert.ok(html.includes('<li><button type="button" id="meGoals"><span>Goals</span>'), "the client's Settings");
-  assert.ok(html.includes('import("./app/main.js?v=362")'));
+  assert.ok(html.includes('import("./app/main.js?v=363")'));
 });
 
 // v337 step 2 (the owner's picks of 3 Dec 2026, after the picture Delete-notes-Select.png): "Select, like Photos" (Select in the bar, a circle in front of each note,
@@ -284,6 +284,7 @@ test("v353 (his asks of 5 Dec 2026: \"keep them in the same chat and not as indi
   assert.deepStrictEqual(v.videos, ["Romanian deadlift | Is this deep enough? | Legs · 1 video"], "the chat with a video on Videos too: its newest video's words");
   assert.deepStrictEqual(v.opened, ["vPost"], "a row opens its conversation");
   assert.ok(v.holdable, "her note in his chat takes a touch and hold");
+  assert.deepStrictEqual(v.menu, ["Copy", "Delete"], "v363: its menu, Copy and Delete (his side, hers too)");
   assert.deepStrictEqual(v.ask, { up: true, title: "Delete this note?", text: "It’s deleted for you and Alex." });
   assert.deepStrictEqual(v.gone, { posts: ["avpost00031"], postsGone: ["avpost00030"], answers: ["ans0000030"], dirty: true }, "that one alone, gone for both; her video and his answer stay");
 });

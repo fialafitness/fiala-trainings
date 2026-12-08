@@ -23,16 +23,17 @@ test("v353: with no With | Only you switch (her sheet, his gym's) the note sheet
   near(h.seg.y - h.x.b, 12, "the switch 12 under the buttons, as before"); near(h.body.y - h.seg.b, 4, "the chat 4 under the switch, as before"); near(h.card.y - h.x.b, 70, "its first card where it was");
 });
 
-test("v353 (and v346): a touch and hold on a chat's bubble asks to delete it after 0.45 s, never at 0.3 s nor for a finger that moves; on his side her notes too (gone for both), in her app her own notes only", () => {
+test("v353 (and v346; v363: its menu): a touch and hold on a chat's bubble brings its menu after 0.45 s, never at 0.3 s nor for a finger that moves; Delete in it asks; on his side her notes too (gone for both), in her app his notes only to copy", () => {
   const h = scene("holds_his");
-  assert.deepStrictEqual(h.bubbles, ["Jane: Felt my lower  (hold)", "You: Brace first. (hold)"], "his chat: her note and his answer, both held to delete");
-  const ASKED = { up: true, title: "Delete this note?", text: "It’s deleted for you and Jane." };
-  assert.deepStrictEqual(h.hers, { at300: false, at650: ASKED }, "his hold on her note: nothing at 0.3 s, asked by 0.65 s");
-  assert.deepStrictEqual([h.hersMoved.at300, h.hersMoved.at650.up], [false, false], "a finger that moved 20 points (a scroll): nothing asked");
-  assert.deepStrictEqual(h.mine, { at300: false, at650: ASKED }, "his hold on his own answer: asked");
+  assert.deepStrictEqual(h.bubbles, ["Jane: Felt my lower  (hold)", "You: Brace first. (hold)"], "his chat: her note and his answer, both held");
+  const MENU = { up: true, rows: ["Copy", "Delete"] };
+  assert.deepStrictEqual(h.hers, { at300: false, at650: MENU }, "his hold on her note: nothing at 0.3 s, its menu by 0.65 s: Copy, Delete");
+  assert.deepStrictEqual([h.hersMoved.at300, h.hersMoved.at650.up], [false, false], "a finger that moved 20 points (a scroll): no menu");
+  assert.deepStrictEqual(h.mine, { at300: false, at650: MENU }, "his hold on his own answer: the same menu");
+  assert.deepStrictEqual(h.asked, { up: true, title: "Delete this note?", text: "It\u2019s deleted for you and Jane." }, "Delete in the menu asks first, as before");
   assert.deepStrictEqual(h.del, { posts: [], chat: ["You: Brace first."] }, "Delete: her note gone for both, his answer left");
   const s = scene("holds_her");
-  assert.deepStrictEqual(s.bubbles, ["You: Felt my lower b (hold)", "Michal: Brace first."], "her chat: only her own note is held to delete");
-  assert.deepStrictEqual(s.mine, { at300: false, at650: { up: true, title: "Delete this note?", text: "It’s deleted for you and your coach." } }, "her hold on her own note: asked by 0.65 s");
-  assert.strictEqual(s.his.at650.up, false, "her hold on his answer: nothing asked");
+  assert.deepStrictEqual(s.bubbles, ["You: Felt my lower b (hold)", "Michal: Brace first. (hold)"], "her chat: both held (his answer for Copy)");
+  assert.deepStrictEqual(s.mine, { at300: false, at650: MENU }, "her hold on her own note: Copy, Delete");
+  assert.deepStrictEqual(s.his.at650, { up: true, rows: ["Copy"] }, "her hold on his answer: Copy only (she can't delete his)");
 });

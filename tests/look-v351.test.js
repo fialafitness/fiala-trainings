@@ -57,10 +57,10 @@ test("v351 (check rounds 30 R30-4, R30-5 and 31 R31-2): the gym's words name pic
   assert.strictEqual(scene("full").full, "Your gym holds 300 notes, pictures and videos, the most it can. Delete one to add another.", "a full gym counts pictures too (R31-2)");
   const hp = scene("pic_his"); assert.ok(hp.thumb, "his chat shows her picture");
   assert.deepStrictEqual([hp.label, hp.caption, hp.save], ["Open picture", "Deletes 7 days after you open it", "Save picture"], "his: a picture's words");
-  assert.deepStrictEqual(hp.hold, { up: true, title: "Delete this picture?" }, "his touch and hold on it asks about a picture");
+  assert.deepStrictEqual(hp.hold, { up: true, title: "Delete this picture?" }, "his touch and hold on it: its menu's Delete asks about a picture (v363: Delete in the hold's menu)");
   const sp = scene("pic_her"); assert.ok(sp.thumb, "her chat shows her picture");
   assert.deepStrictEqual([sp.label, sp.caption], ["Open picture", "Deletes 7 days after your coach opens it"], "hers: a picture's words");
-  assert.deepStrictEqual(sp.hold, { up: true, title: "Delete this picture?" }, "her touch and hold on it asks about a picture");
+  assert.deepStrictEqual(sp.hold, { up: true, title: "Delete this picture?" }, "her touch and hold on it: its menu's Delete asks about a picture (v363)");
 });
 
 test("v351 (check round 33, R33-1): the template chooser's rows (From template, for a client) touch as before, each card with its Use right beside it, nothing clipped", () => {

@@ -411,7 +411,7 @@ out.rejected = rejected;
   await tap(findAll($("noteList"), ".co-row").find((b) => txt(find(b, ".co-t")) === "Romanian deadlift")); out.v353.opened = pageUp();
   const hers = findAll($("postThread"), ".th-b").find((b) => b.classList.contains("them"));   // her first words, "Lower back tight." (the stand-in keeps only the "Alex: " part's text)
   out.v353.holdable = !!hers && hers.classList.contains("th-hold");
-  if (hers) { fire(hers, "contextmenu"); await advance(100); out.v353.ask = { up: !$("askSheet").hidden, title: txt($("askTitle")), text: txt($("askText")) }; await askYes(); }
+  if (hers) { const items = typeof hers._ctx === "function" ? hers._ctx() : []; out.v353.menu = items.map((x) => x.label); const del = items.find((x) => x.label === "Delete"); if (del) del.onPick(); await advance(100); out.v353.ask = { up: !$("askSheet").hidden, title: txt($("askTitle")), text: txt($("askText")) }; await askYes(); }   /* v363: a hold (or a right-click) brings its menu, and its Delete asks */
   const r1 = maps.trainings.get("w1").rows[0]; out.v353.gone = { posts: (r1.posts || []).map((p) => p.id), postsGone: r1.postsGone || [], answers: (r1.answers || []).map((a) => a.id), dirty: maps.dirty.has("trainings/w1") };
 }
 { // check round 41: Delete Chat and what its question counted; the words of a chat's row

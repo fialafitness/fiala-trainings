@@ -16,3 +16,26 @@ export const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k)); 
 export const lsSet = (k, v) => { if (winLost()) return false; try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 export const monthLater = (iso) => { const [y, m, d] = String(iso).split("-").map(Number); const last = new Date(y, m + 1, 0).getDate(); return localIso(new Date(y, m, Math.min(d, last), 12)); };   // the same day next month, or its last day (Jan 31 -> Feb 28)
 export const daysLater = (iso, n) => { const [y, m, d] = String(iso).split("-").map(Number); return localIso(new Date(y, m - 1, d + n, 12)); };   // n days on, e.g. a 4-week plan = 28
+// v363 (his ask, 7 Dec 2026: "if it is a link I want you to recognize"): the links in a note's words, as Messages finds them: an address starting
+// http:// or https://, one starting www., or a bare name with a known ending (youtube.com, youtu.be/…, bit.ly/…); a bare name ending in a short
+// ending that is also a word ("Should.be", "Do.it") counts only with a path after it. Never half of an email or of a longer word; the marks that
+// end a sentence or a bracket it sits in stay outside it. Answers [{ start, end, url }] in the order found, url always http:// or https:// (https:// put
+// before a bare one), for opening and copying.
+const LINK_TLD = "com|org|net|edu|gov|io|dev|info|biz|fitness|health|ai|ca|uk|au|fr|nl|cz|sk|pl|eu|ch|se|dk|fi|ie|nz|jp|br|mx|tv";
+const LINK_SHORT = "be|ly|gl|co|me|to|it|us|so|gg|is|im|cc|ws|la|fm|am|tt|at|in|no|de|es|app|fit|page|link|news|shop|store|site|online|blog";   // endings that are also words: only with a path ("youtu.be/…", "bit.ly/…", "t.co/…"); v363's round 1 (R1-5): "ok.No pain", "great.At", "Done.In", "Health.app" were links
+const LINK_C = "[^\\s<>\"\u2013\u2014\u2026\\p{Extended_Pictographic}\\u{1F1E6}-\\u{1F1FF}]";   // a link's own characters: never a space, <, > or ", nor (v363's round 2, R2-1) the iPhone's … and dashes or an emoji typed straight after it (youtu.be/ID… opened an address that is not hers; round 3, R3-3: a flag's two letters too)
+const LINK_RE = new RegExp("(?:https?:\\/\\/|www\\.)" + LINK_C + "+|(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+(?:(?:" + LINK_TLD + ")(?![a-z0-9-])(?:[\\/?#]" + LINK_C + "*)?|(?:" + LINK_SHORT + ")\\/" + LINK_C + "*)", "giu");
+export const findLinks = (s) => {
+  const text = String(s || ""), out = []; LINK_RE.lastIndex = 0; let m;
+  while ((m = LINK_RE.exec(text))) {
+    const start = m.index; let raw = m[0];
+    if (start > 0 && /[\w@.\/\-]/.test(text[start - 1]) && !/^(https?:\/\/|www\.)/i.test(raw)) continue;   // half of an email (name@example.com) or of a longer word
+    for (;;) { const ch = raw.slice(-1); if (!ch) break; if (".,!?;:'\"’”*".includes(ch)) { raw = raw.slice(0, -1); continue; } const open = { ")": "(", "]": "[", "}": "{" }[ch]; if (open && raw.split(open).length < raw.split(ch).length) { raw = raw.slice(0, -1); continue; } break; }   // the full stop, comma or closing bracket after it is the sentence's
+    const host = raw.replace(/^https?:\/\//i, "").split(/[\/?#]/)[0];
+    if (!host || !/[a-z0-9]\.[a-z0-9]/i.test(host) || /\.$/.test(host)) continue;   // "https://" or "www." alone, or no name with a dot
+    if (!/^(https?:\/\/|www\.)/i.test(raw)) { const tld = host.slice(host.lastIndexOf(".") + 1); if (tld !== tld.toLowerCase()) continue; }   // (v363's round 1, R1-5) a bare name's ending in capitals is a sentence's next word typed with no space ("ok.No", "Mr.Fit"): people type a site in lower case
+    if (!/^(https?:\/\/|www\.)/i.test(raw) && /^[\w.+-]*@/.test(text.slice(start + raw.length))) continue;   // (v363's round 4, R4-1) a bare name that is an email's first half ("kate.fitness@example.com", "jane.fitness+coach@…"): the line above the trimming reads only the character before a name, never the @ after it
+    out.push({ start, end: start + raw.length, url: /^https?:\/\//i.test(raw) ? raw : "https://" + raw });
+  }
+  return out;
+};

@@ -57,7 +57,10 @@ await runScene(async (p) => {
     const g = __gym((x) => { x.rows[0].posts = Array.from({ length: 300 }, (_, k) => ({ id: "gympost" + String(k).padStart(5, "0"), at: __at(k), by: "client", text: "Rack " + (k + 1) })); }); if (!g) return { noGym: true };
     f.openPosts(g, { rows: g.rows }); await __wait(600); const full = document.querySelector("#psBody .ps-full"); return { full: full ? full.textContent : null }; })()`));
   const hold = async (box) => { const x = box.x + box.w / 2, y = box.y + box.h / 2; await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y, id: 1 }] }); await sleep(650);
-    const q = await p.evalJs(`({ up: !document.getElementById("askSheet").hidden, title: document.getElementById("askTitle").textContent })`); await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(300);
+    await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(300);   /* v363: the hold brings its menu (a picture: Delete); a finger's tap on Delete asks, as the hold itself did */
+    const d = await p.evalJs(`__box([...document.querySelectorAll("#whenPop .wopt")].find((b) => b.textContent.trim() === "Delete" && !document.getElementById("whenBg").hidden))`);
+    if (d) { await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: d.x + d.w / 2, y: d.y + d.h / 2, id: 3 }] }); await sleep(60); await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(500); }
+    const q = await p.evalJs(`({ up: !document.getElementById("askSheet").hidden, title: document.getElementById("askTitle").textContent })`);
     await p.evalJs(`(async () => { if (!document.getElementById("askSheet").hidden) { await __wait(400); document.getElementById("askNo").click(); } await __wait(300); return true; })()`); return q; };
   for (const who of ["his", "her"]) await own("pic_" + who, async () => {
     const s = await p.evalJs(`(async () => { const i = __i, f = i.fns; f.closePosts(); await __wait(100);

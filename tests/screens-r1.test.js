@@ -13,7 +13,7 @@ const html = fs.readFileSync(path.join(here, "..", "index.html"), "utf8"), src =
 test("S5: a question asked from her post sheet comes up over it and takes taps (the sheet's own questions stay out of the sheet's inert list)", () => {
   assert.ok(html.includes("\n  #askSheet { z-index: 61; }"), "the question above every other sheet (both are .sheet-bg at 60)");
   assert.ok(html.indexOf('id="askSheet"') < html.indexOf('id="postSheet"'), "(why: the question comes first in the page, so at an equal z-index the post sheet would cover it)");
-  assert.ok(src.includes('behind: [...document.body.children].filter((el) => el !== $("postSheet") && el !== $("vPlayer") && el !== $("whenBg") && !el.inert && !(el.hidden && el.classList.contains("sheet-bg")))'), "openPosts never makes a hidden sheet inert, as openPreview does not, nor the full-screen player her videos play in (check round 2, R2S-3), nor the menu layer its chat's + opens (v346)");
+  assert.ok(src.includes('behind: [...document.body.children].filter((el) => el !== $("postSheet") && el !== $("vPlayer") && el !== $("whenBg") && el !== $("ctxDim") && el !== $("ctxLift") && !el.inert && !(el.hidden && el.classList.contains("sheet-bg")))'), "openPosts never makes a hidden sheet inert, as openPreview does not, nor the full-screen player her videos play in (check round 2, R2S-3), nor the menu layer its chat's + opens (v346), nor the touch and hold's dim and lifted copy (v363: a message held in its chat lifts over the sheet)");
 });
 
 test("S2: Select keeps the app's steps in the browser's history (Back ends Select and stays in the app)", () => {

@@ -20,7 +20,7 @@ test("the colour strip: #topEdge pinned full width at the strip, the page's own 
   const te = /#topEdge \{[^}]*\}/.exec(html); assert.ok(te, "#topEdge's rule");
   for (const want of ["position: fixed;", "top: env(safe-area-inset-top, 0px);", "left: 0; right: 0;", "height: 0; padding: 8px 0; box-sizing: content-box;", "background-color: var(--surface); background-clip: content-box;"]) assert.ok(te[0].includes(want), "#topEdge keeps " + want);
   assert.ok(html.includes("#edgeNudge { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }") && html.includes("#edgeNudge[hidden] { display: none; }"));
-  assert.ok(/header \{\s*position: sticky;\s*top: env\(safe-area-inset-top, 0px\);\s*z-index: 5;\s*width: 75%;/.test(html), "the header stays 75% wide");
+  assert.ok(/header \{\s*position: fixed;[^}]*?top: env\(safe-area-inset-top, 0px\); left: 0; right: 0;\s*z-index: 5;\s*width: 75%; margin: 0 auto;/.test(html), "the header stays 75% wide (v363: pinned to the screen, fixed, no longer sticky: still a pinned box, so still narrower than 90%)");
   assert.ok(html.includes("body.ow-on > :not(header):not(#oneWin):not(#topEdge):not(#edgeNudge):not(script)"), "a window that lost Fiala keeps the strip");
 });
 
