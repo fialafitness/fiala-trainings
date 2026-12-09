@@ -57,16 +57,19 @@ await runScene(async (p) => {
     const row = $("pkTypeRow").firstElementChild.getBoundingClientRect(), v = $("pkTypeRow").querySelector(".pop-sel").getBoundingClientRect(), lab = $("pkTypeRow").querySelector(".srow > span").getBoundingClientRect();
     const out = { carryRight: Math.round(row.right - v.right), wrapped: v.top >= lab.bottom - 1 }; document.documentElement.style.fontSize = ""; return out; })()`);
   await p.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });   /* a Mac window: there the second press of a double press landed on Access's Paused (check round 7); before r4, which hands Fiala to another window */
-  const r6 = await p.evalJs(`(async () => {   /* v360's check round 6, R6-1: + on the plan page of a client whose plan had ended, on a package that renews now */
+  const r6 = await p.evalJs(`(async () => {   /* v360's check round 6, R6-1 (v364: Starts' Today, where + was): a client whose plan had ended, on a package that renews now */
     const i = window.__i, f = i.fns, $ = (id) => document.getElementById(id), T = "00000000-0000-4000-8000-0000000000f1";
     __seed({ view: "client", c: { plan: { id: "m", name: "4-week plan", kind: "monthly", startedOn: "2026-01-05", until: "2026-02-01" } } });
     i.maps.clients.set(T, { id: T, name: "Templates", kind: "templates", packages: [{ id: "m", name: "4-week plan", kind: "monthly", whenDone: "renew" }] });
     f.render(); f.showClientCard(); await __wait(100); f.showSub("plan", "card"); await __wait(450);
-    const b = $("planMonth").getBoundingClientRect();
-    return { before: { row: !$("planUntilRow").hidden, label: $("planMonth").textContent }, x: b.left + b.width / 2, y: b.top + b.height / 2 }; })()`);
-  for (const n of [1, 2]) { await p.send("Input.dispatchMouseEvent", { type: "mousePressed", x: r6.x, y: r6.y, button: "left", clickCount: n }); await p.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: r6.x, y: r6.y, button: "left", clickCount: n }); await wait(70); }   /* (check round 7, R7-1) a person's double press on + */
+    const b = $("planStart").getBoundingClientRect();
+    return { before: { row: !$("planStartRow").hidden, ends: /^Sun, Feb 1(,|$)/.test($("planEndV").textContent) }, x: b.left + b.width / 2, y: b.top + b.height / 2 }; })()`);
+  const press2 = async (x, y) => { for (const n of [1, 2]) { await p.send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: n }); await p.send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: n }); await wait(70); } };   /* (check round 7, R7-1) a person's double press */
+  await press2(r6.x, r6.y); await wait(400);
+  const t6 = await p.evalJs(`(() => { const rs = [...document.querySelectorAll("#whenPop .wopt")], r = rs.find((b) => /^Today/.test(b.textContent.trim())); if (!r) return null; const q = r.getBoundingClientRect(); return { rows: rs.map((b) => (b.querySelector(".mtwo span") || b.querySelector("span")).textContent), x: q.left + q.width / 2, y: q.top + q.height / 2 }; })()`);
+  r6.menu = t6 ? t6.rows : null; if (t6) await press2(t6.x, t6.y);
   await wait(250); r6.after = await p.evalJs(`(() => { const i = window.__i, f = i.fns, c = i.maps.clients.get("c1"), pl = c.plan;
-    return { whenDone: pl.whenDone, noEnd: pl.until === undefined, startsToday: pl.startedOn === f.today(), row: !document.getElementById("planUntilRow").hidden, paused: !!c.paused }; })()`); delete r6.x; delete r6.y;
+    return { whenDone: pl.whenDone, noEnd: pl.until === undefined, startsToday: pl.startedOn === [f.today(), new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date())].sort()[1],   /* (R15: Starts' Today is the app's day, appDay(): Los Angeles' when this device is a day behind it) */ row: !document.getElementById("planStartRow").hidden, paused: !!c.paused, menu: !document.getElementById("whenBg").hidden }; })()`); delete r6.x; delete r6.y;
   const v362 = await p.evalJs(`(async () => {   /* v362 (his rule of 7 Dec 2026, "you are not applying my Apple rules and design"): the app's own pop-ups, the pills with their wheel, the + in the bar (a Mac window) */
     const i = window.__i, f = i.fns, $ = (id) => document.getElementById(id), out = {}, T = "00000000-0000-4000-8000-0000000000f1";
     f.closePk(); i.maps.clients.set(T, { id: T, name: "Templates", kind: "templates", packages: [{ id: "c", name: "Concierge Month", kind: "monthly", size: 8, inPerson: true, whenDone: "renew", price: 1200 }] });

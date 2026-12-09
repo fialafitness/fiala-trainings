@@ -95,7 +95,7 @@ await runScene(async (p) => {
   const tap = async (x, y) => { await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] }); await sleep(40); await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); };
   await own("dbl", async () => {
     const r = {};
-    for (const [k, PL, sel] of [["sessions", SESSIONS, '#accessSeg button[data-access="paused"]'], ["monthly", PLAN, "#planMonth"]]) {
+    for (const [k, PL, sel] of [["sessions", SESSIONS, '#accessSeg button[data-access="paused"]'], ["monthly", PLAN, "#planEnd"]]) {   /* (v364: Ends where +4 weeks was) */
       const at = await p.evalJs(`(async () => { const f = window.__i.fns, SEL = ${JSON.stringify(sel)}; __seed({ view: "client", c: ${PL} }); await __wait(300); window.scrollTo(0, 0);
         document.getElementById("planCard").click(); await __wait(400);
         const b = document.querySelector(SEL), R = b && b.getClientRects().length ? b.getBoundingClientRect() : null;
@@ -106,7 +106,7 @@ await runScene(async (p) => {
         const cx = (R.left + R.right) / 2, cy = (R.top + R.bottom) / 2; pts.sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
         return pts.length ? pts[0] : { none: "no point of the plan card lies under " + SEL }; })()`);
       if (at.none) { r[k] = { error: "the scene no longer holds: " + at.none }; continue; }
-      const now = `(() => { const c = window.__i.maps.clients.get("c1"); return { page: window.__i.fns.settingsPage().open, paused: !!c.paused, until: c.plan.until || null }; })()`;
+      const now = `(() => { const c = window.__i.maps.clients.get("c1"); return { page: window.__i.fns.settingsPage().open, paused: !!c.paused, until: c.plan.until || null, menu: !document.getElementById("whenBg").hidden }; })()`;
       const before = await p.evalJs(now);
       await tap(at.x, at.y); await sleep(120); await tap(at.x, at.y); await sleep(700);
       r[k] = { at, before, after: await p.evalJs(now) };

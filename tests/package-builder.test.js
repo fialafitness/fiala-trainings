@@ -127,20 +127,20 @@ test("Delete Package asks first; Cancel opens the package again; Delete takes it
 
 test("a client's plan copies her package's settings, never its price; a Time plan lasts its own length; one that renews has no end day", () => {
   const p = nextPlan(null, { id: "x", name: "N", kind: "monthly", size: 8, inPerson: true, clientName: "C", price: 99, sessionType: "virtual", whenDone: "pause", length: 10, unit: "days", carry: true }, [], "2026-12-06");
-  assert.deepStrictEqual(p, { id: "x", name: "N", kind: "monthly", size: 8, startedOn: "2026-12-06", adjust: 0, clientName: "C", sessionType: "virtual", whenDone: "pause", length: 10, unit: "days", carry: true, until: "2026-12-16" });
+  assert.deepStrictEqual(p, { id: "x", name: "N", kind: "monthly", size: 8, startedOn: "2026-12-06", adjust: 0, clientName: "C", sessionType: "virtual", whenDone: "pause", length: 10, unit: "days", carry: true, until: "2026-12-15" });   /* (v364: its last day, one length on less a day: 10 days from Dec 6 end on Dec 15) */
   assert.strictEqual(nextPlan(null, { id: "y", name: "M", kind: "monthly", length: 1, unit: "months", whenDone: "renew" }, [], "2026-01-31").until, undefined);
-  assert.strictEqual(nextPlan(null, { id: "y", name: "M", kind: "monthly", length: 1, unit: "months" }, [], "2026-01-31").until, "2026-02-28", "a month from Jan 31 is Feb 28");
-  assert.strictEqual(nextPlan(null, { id: "z", name: "Old", kind: "monthly" }, [], "2026-12-06").until, "2027-01-03", "a package made before v360: 4 weeks, as before");
+  assert.strictEqual(nextPlan(null, { id: "y", name: "M", kind: "monthly", length: 1, unit: "months" }, [], "2026-01-31").until, "2026-02-27", "a month from Jan 31 renews on Feb 28: its last day is Feb 27 (v364)");
+  assert.strictEqual(nextPlan(null, { id: "z", name: "Old", kind: "monthly" }, [], "2026-12-06").until, "2027-01-02", "a package made before v360: 4 weeks, as before (v364: from a Sunday, its last day a Saturday)");
   assert.deepStrictEqual([nextPlan(null, { id: "s", name: "S", kind: "sessions", size: 10, whenDone: "pause" }, [], "2026-12-06").packs, nextPlan(null, { id: "s", name: "S", kind: "sessions", size: 10 }, [], "2026-12-06").packs], [1, undefined]);
 });
 
 test("a Time plan's stretch is as long as its package; one that renews rolls on from the day it started", () => {
   const w = { kind: "monthly", startedOn: "2026-11-01", whenDone: "renew", length: 4, unit: "weeks" };
-  assert.deepStrictEqual(planPeriod(w, "2026-11-01"), { start: "2026-11-01", end: "2026-11-29", left: 28, total: 28, renew: true });
-  assert.deepStrictEqual(planPeriod(w, "2026-12-06"), { start: "2026-11-29", end: "2026-12-27", left: 21, total: 28, renew: true });
+  assert.deepStrictEqual(planPeriod(w, "2026-11-01"), { start: "2026-11-01", end: "2026-11-29", left: 28, total: 28, renew: true, reg: "2026-11-29" });   /* (v364's round 1: reg, where its own length ends) */
+  assert.deepStrictEqual(planPeriod(w, "2026-12-06"), { start: "2026-11-29", end: "2026-12-27", left: 21, total: 28, renew: true, reg: "2026-12-27" });
   assert.deepStrictEqual(planPeriod(w, "2027-11-01").start, "2027-10-31", "a year on (52 weeks: 364 days), still on its own rhythm");
   const m = { kind: "monthly", startedOn: "2026-01-31", whenDone: "renew", length: 1, unit: "months" };
-  assert.deepStrictEqual(planPeriod(m, "2026-02-28"), { start: "2026-02-28", end: "2026-03-31", left: 31, total: 31, renew: true });
+  assert.deepStrictEqual(planPeriod(m, "2026-02-28"), { start: "2026-02-28", end: "2026-03-31", left: 31, total: 31, renew: true, reg: "2026-03-31" });
   assert.deepStrictEqual(planPeriod({ kind: "monthly", until: "2026-12-25", length: 4, unit: "weeks" }, "2026-12-06"), { start: "2026-11-27", end: "2026-12-25", left: 19, total: 28, renew: false });
   assert.deepStrictEqual(planPeriod({ kind: "monthly", until: "2026-12-25" }, "2026-12-06").total, 28, "no length of its own: 4 weeks, as before");
   assert.strictEqual(planPeriod({ kind: "sessions", size: 10 }, "2026-12-06"), null);
@@ -202,7 +202,7 @@ test("the sheet on the real page: its two steps, its cards and rows, Save, chang
   assert.deepStrictEqual(out.r1, { pressFromBox: true, wheelRule: "auto", bodyRule: "none", bigCase: "none", switchGrows: "1", cancelKeeps: "In-home 11", incFocus: true, savedFocus: "In-home 10" }, "check round 1: R1-2, R1-3, R1-9, R1-10, R1-11, R1-14, R1-8");
   assert.deepStrictEqual(out.r2, { ring: true, wraps: [true, true], delFocus: true, renewTwice: { packs: 2, steps: false, view: "client", page: false } }, "check round 2: R2-1, R2-4, R2-2, R2-5");
   assert.deepStrictEqual(out.r4, { inert: false, open: false }, "check round 4, R4-1 (round 5's R5-1: what the page does): once Fiala has left this window, Delete's Cancel opens no sheet over the other-window page");
-  assert.deepStrictEqual(out.r6, { before: { row: true, label: "+4 weeks" }, after: { whenDone: "renew", noEnd: true, startsToday: true, row: false, paused: false } }, "check round 6, R6-1: on the real page, + on the plan page of a client whose plan had ended, on a package that renews now, starts her again today, renewing (no end day, so no Active until row); check round 7, R7-1: pressed twice fast, as a person's double press, its second press pauses her not (Access moved up under it)");
+  assert.deepStrictEqual(out.r6, { before: { row: true, ends: true }, menu: ["Today", "Select Date"], after: { whenDone: "renew", noEnd: true, startsToday: true, row: true, paused: false, menu: false } }, "check round 6, R6-1 (v364: Starts' Today, where + was): on the real page, a person's double press on Starts opens its menu and picks nothing, and on Today starts her again today, renewing with the others; nothing else opens (check round 7, R7-1: the second press paused her)");
   assert.ok(out.r3 && out.r3.carryRight <= 24 && out.r3.wrapped, "check round 3, R3-1: on a 320-point phone at a large Text Size, Session type's value wraps and stays at the right (v362: Unused sessions, the row it was measured on, is gone): " + JSON.stringify(out.r3));
   assert.deepStrictEqual(out.v362a, { menu: ["Change Count", "Plan & Access"], steps: true, card: "3 of 8", adjust: [2, true] }, "v362, his pick A: Change Count on a Time package with sessions inside: + + Save put its stretch's count right");
   assert.deepStrictEqual(out.v362, { plus: { shown: true, label: "New Package", row: false }, plusOpens: "New Package", selects: 0, size: "10",
@@ -265,7 +265,7 @@ test("R5-2 (check round 5): a plan that renewed counts its packages again when i
   assert.deepStrictEqual([p.whenDone, p.packs, sessionsHeld(p, [])], ["pause", 3, false]);
 });
 
-test("R6-1 (check round 6): a Time package switched to Renew rolls on the clients on it now; one whose plan had already ended stays ended (no access back for free), and + on her plan page starts her again today, renewing with the others", () => {
+test("R6-1 (check round 6): a Time package switched to Renew rolls on the clients on it now; one whose plan had already ended stays ended (no access back for free), and Starts on her plan page (v364: Today; + before) starts her again today, renewing with the others", async () => {
   fresh([{ id: "m", name: "4-week plan", kind: "monthly", size: null, inPerson: false }],
     { c1: { plan: { id: "m", name: "4-week plan", kind: "monthly", startedOn: day(-10), until: day(18) } },
       c2: { name: "Omar Sample", plan: { id: "m", name: "4-week plan", kind: "monthly", startedOn: day(-120), until: day(-92) } } });
@@ -273,10 +273,10 @@ test("R6-1 (check round 6): a Time package switched to Renew rolls on the client
   const days = [fns.today(), laToday()], c1 = maps.clients.get("c1"), c2 = maps.clients.get("c2");
   assert.deepStrictEqual([c1.plan.whenDone, c1.plan.until, planOver(c1, days)], ["renew", undefined, false], "on it now: she renews");
   assert.deepStrictEqual([c2.plan.whenDone, c2.plan.until, planOver(c2, days), maps.dirty.has("clients/c2")], [undefined, day(-92), true, true], "ended 92 days ago: still ended (her copy of the package saved, as for every client on it)");
-  fns.planPlus(c2);
-  assert.deepStrictEqual([c2.plan.whenDone, c2.plan.until, c2.plan.startedOn, planOver(c2, days)], ["renew", undefined, fns.today(), false], "+ starts her again today, renewing with the others");
+  await fns.startsTo("c2", "m", fns.today());   /* (v364: Starts, Today; ended, so nothing is asked) */
+  assert.deepStrictEqual([c2.plan.whenDone, c2.plan.until, c2.plan.startedOn, planOver(c2, days)], ["renew", undefined, fns.today(), false], "Starts Today starts her again today, renewing with the others");
   fns.openPk("m", tap); form({ pkDone: "pause" }); fns.pkSave(tap);
   assert.strictEqual(c1.plan.until, day(17), "Pause again: the stretch she is in ends");
-  fns.planPlus(c1);
-  assert.deepStrictEqual([c1.plan.whenDone, c1.plan.until], [undefined, day(45)], "on a package that pauses, + adds one more stretch, as before");
+  fns.endsTo("c1", "m", day(-10), day(45));   /* (v364: Ends, a date a stretch on: + is gone) */
+  assert.deepStrictEqual([c1.plan.whenDone, c1.plan.until], [undefined, day(45)], "on a package that pauses, Ends a stretch on gives one more stretch");
 });

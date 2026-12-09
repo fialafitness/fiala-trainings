@@ -50,20 +50,20 @@ test("R1-4: a Late cancel of a day still to come takes its number by its day, af
   assert.deepStrictEqual([n("p"), n("L")], [2, 3]);
 });
 
-test("R1-5: a Pause Time package given more time before it ends (+ on her plan page) keeps counting the stretch she is in", () => {
-  const c = page({ id: "pp", name: "Monthly 8", kind: "monthly", size: 8, startedOn: day(-22), until: day(6), whenDone: "pause" }, [done("a", -20), done("b", -10), done("c", -1), planned("p", 2)]);
-  assert.strictEqual(card(), "3 of 8 | 6 days left");
-  fns.planPlus(c); fns.render();
-  assert.strictEqual(card(), "3 of 8 | 6 days left", "(round 2, R2-9: this month's own days: its sessions end with it)");
+test("R1-5: a Pause Time package given more time before it ends (Ends a length later on her plan page; + before v364) keeps counting the stretch she is in", () => {
+  const c = page({ id: "pp", name: "Monthly 8", kind: "monthly", size: 8, startedOn: day(-22), until: day(5), whenDone: "pause" }, [done("a", -20), done("b", -10), done("c", -1), planned("p", 2)]);   /* (v364: 4 weeks from day -22 end on day 5) */
+  assert.strictEqual(card(), "3 of 8 | 5 days left");
+  fns.endsTo("c1", "pp", day(-22), day(33)); fns.render();
+  assert.strictEqual(card(), "3 of 8 | 5 days left", "(round 2, R2-9: this month's own days: its sessions end with it)");
   assert.strictEqual(periodSessionNo(c.plan, list(), maps.trainings.get("p"), day(0)).n, 4, "her planned one keeps its number");
   assert.deepStrictEqual([fns.packWords(c)], ["3 of 8"]);
   stop();
 });
 
 test("R1-6: a session on a Pause Time package's last day stays in that stretch when he gives it more time that day: counted once", () => {
-  const c = page({ id: "pp", name: "Monthly 8", kind: "monthly", size: 8, startedOn: day(-28), until: day(0), whenDone: "pause" }, [done("a", -20), done("b", 0)]);
+  const c = page({ id: "pp", name: "Monthly 8", kind: "monthly", size: 8, startedOn: day(-27), until: day(0), whenDone: "pause" }, [done("a", -20), done("b", 0)]);   /* (v364: 4 weeks from day -27 end today) */
   assert.strictEqual(card(), "2 of 8 | Ends today");
-  fns.planPlus(c); fns.render();
+  fns.endsTo("c1", "pp", day(-27), day(28)); fns.render();   /* (v364: Ends a length later; + before) */
   assert.strictEqual(card(), "2 of 8 | Ends today", "today's session is the stretch that ends today's (tomorrow the next starts at 0; round 2, R2-9: this month's own days)");
   stop();
 });

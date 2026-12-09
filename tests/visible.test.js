@@ -159,7 +159,7 @@ test("(#6) one Monthly report button; its sheet opens on this month with the not
   assert.ok(!/id="reportNow"|id="reportMonth"|select\.pill/.test(html), "This month, Pick a month and their style are gone");
   assert.deepStrictEqual(r.opened, { open: true, lead: "Jane Smith", notes: "false", foot: "Off: safe to send to Jane. Your private notes stay in the app.", inert: true, focus: true, asking: true });
   const now = ranAt, iso = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
-  assert.strictEqual(r.months.count, 25); assert.strictEqual(r.months.first[0], iso); assert.strictEqual(r.months.value, iso, "this month chosen");
+  assert.strictEqual(r.months.count, 25); assert.strictEqual(r.months.first[0], iso); assert.strictEqual(r.months.value, iso, "this month chosen"); assert.strictEqual(r.months.words, r.months.first[1], "its words on the button (v364)");
   assert.deepStrictEqual(r.early, { ...r.opened, shared: 0 });
 });
 
@@ -199,7 +199,7 @@ test("(#6) the months: this one and the 24 before, the year written only where i
 
 test("(#6) the sheet's markup: Apple's switch for the notes, off, read with its line; the month as the card's Plan pop-up; Share over Cancel; the list the page grey on the sheet", () => {
   assert.ok(html.includes('<button class="ios-switch" id="repNotes" type="button" role="switch" aria-checked="false" aria-labelledby="repNotesLabel" aria-describedby="repFoot"></button>'));
-  assert.ok(html.includes('<span class="pop-sel"><select id="repMonth" aria-label="Month"></select><svg class="pop-chev" viewBox="0 0 9 13"'));
+  assert.ok(html.includes('<span class="pop-sel"><button type="button" class="pop-btn" id="repMonth" value="" aria-haspopup="menu" aria-labelledby="repMonthLabel repMonthV"><span class="pop-v" id="repMonthV"></span><svg class="pop-chev" viewBox="0 0 9 13"'), "(v364: the app's own pop-up button, as the package sheet's)");
   assert.ok(html.includes('<div class="ask-actions"><button class="btn" id="repShare" type="button">Share</button><button class="btn quiet" id="repNo" type="button">Cancel</button></div>'));
   assert.ok(html.includes("  .rep-sheet .settings-list { margin: 14px 0 0; background: var(--sheet-list); border-color: transparent; }"));
   assert.ok(html.includes("  .rep-sheet .settings-list .pop-sel { font-size: 1.0625rem; color: var(--text-secondary); }"), "after .settings-list .pop-sel in weight, wherever it sits");

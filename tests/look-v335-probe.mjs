@@ -18,7 +18,7 @@ await runScene(async (p) => {
     pc.click(); await __wait(400);
     const sel = document.getElementById("planSel");
     return { before, page: f.settingsPage(), shown: ${SHOWN}, title: (document.querySelector("#vPlanAccess .pagetitle") || {}).textContent || null,
-      plan: sel && sel.getClientRects().length ? sel.options[sel.selectedIndex] && sel.options[sel.selectedIndex].textContent : null, back: document.getElementById("back").hidden ? null : document.getElementById("backLabel").textContent }; })()`));
+      plan: sel && sel.getClientRects().length ? document.getElementById("planSelV").textContent : null,   /* (v364: the app's own pop-up button, its words beside the chevrons) */ back: document.getElementById("back").hidden ? null : document.getElementById("backLabel").textContent }; })()`));
   // the words he sees: the tab bar's Coaching, the card's rows as Fitness's Account, Delete Client a red row of its own at the foot
   await own("words", () => p.evalJs(`(async () => { const f = window.__i.fns; __seed({ view: "client" }); await __wait(300);
     const tab = document.querySelector('#tabbar button[data-tab="notes"]'), tabWords = tab ? [...tab.querySelectorAll("span")].filter((s) => s.getClientRects().length).map((s) => s.textContent.trim()).join(" ") : null;

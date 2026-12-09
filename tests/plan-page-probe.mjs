@@ -1,14 +1,13 @@
-// Run by plan-page.test.js in its own process (v335, the check round): do the Plan & Access page's controls repaint when it is the page up?
+// Run by plan-page.test.js in its own process (v335, the check round): do the Plan & Access page's controls repaint when it is the page up? (v364: Ends,
+// where Active until and +4 weeks were.)
 const W = "./";
 const env = await import(W + "env.js");
 const { byId, el } = env;
 const keep = (id, tag) => { const e = el(tag); const H = {}; e.H = H; e.id = id; e.addEventListener = (t, fn) => { (H[t] ||= []).push(fn); }; byId.set(id, e); return e; };
-const box = keep("planUntil", "input"); box.type = "date";
-const plus4 = keep("planMonth", "button");
 const seg = keep("accessSeg", "div");
 const mk = (v) => { const b = el("button"); b.dataset = { access: v }; b.closest = () => b; return b; };
 const bA = mk("active"), bP = mk("paused"); seg.querySelectorAll = () => [bA, bP];
-const sel = keep("planSel", "select");
+const sel = keep("planSel", "button");
 globalThis.fetch = async () => { throw new Error("no network"); };
 const { load } = await import(W + "load.js");
 const model = await import("../app/model.js");
@@ -21,13 +20,15 @@ maps.clients.set("c1", { id: "c1", name: "Mia Torres", email: "mia@example.com",
 app.set({ signedIn: true, clientMode: false, backend: fns.localBackend, view: { name: "client", id: "c1" }, tab: "workouts" });
 fns.render(); fns.showClientCard();
 const out = {};
-out.onCard = { page: fns.settingsPage(), box: box.value, rec: maps.clients.get("c1").plan.until };
+const words = (iso) => { if (iso === T) return "Today"; if (iso === daysLater(T, 1)) return "Tomorrow"; if (iso === daysLater(T, -1)) return "Yesterday"; const d = new Date(iso + "T12:00:00"); return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) }); };   // the row's day, as Time Away's pills write it
+const ends = () => ({ box: document.getElementById("planEndV").textContent, rec: words(maps.clients.get("c1").plan.until) });
+out.onCard = { page: fns.settingsPage(), ...ends() };
 fns.showSub("plan", "card");
-out.planPage = { page: fns.settingsPage(), box: box.value, rec: maps.clients.get("c1").plan.until };
-for (const fn of plus4.H.click || []) fn({ target: plus4, detail: 1 });
-out.afterPlus4 = { box: box.value, rec: maps.clients.get("c1").plan.until };
-for (const fn of plus4.H.click || []) fn({ target: plus4, detail: 1 });
-out.afterPlus4Again = { box: box.value, rec: maps.clients.get("c1").plan.until };
+out.planPage = { page: fns.settingsPage(), ...ends() };
+fns.endsTo("c1", "pm", daysLater(T, -21), daysLater(T, 9));
+out.afterPlus4 = ends();
+fns.endsTo("c1", "pm", daysLater(T, -21), daysLater(T, 12));
+out.afterPlus4Again = ends();
 const onOf = () => ({ active: bA.classList.contains("on"), paused: bP.classList.contains("on") });
 out.segBefore = onOf();
 for (const fn of seg.H.click || []) fn({ target: bP, detail: 1 });

@@ -97,7 +97,7 @@ for (const id of ["askTitle", "askText", "askYes", "askNo", "askInput"]) recorde
 askSheet.appendChild(askBox); askBox.append(byId.get("askTitle"), byId.get("askText"), byId.get("askInput"), byId.get("askYes"), byId.get("askNo")); askSheet.firstElementChild = askBox;
 document.body.children = [main, header, whenBg, altSheet, askSheet];
 const repSheet = recorder("repSheet", { hidden: true }), repBox = recorder("repBox");   // the report's sheet, as the markup holds it
-for (const id of ["repTitle", "repLead", "repMonth", "repNotes", "repFoot", "repShare", "repNo", "reportBtn"]) recorder(id);
+for (const id of ["repTitle", "repLead", "repMonth", "repMonthV", "repNotes", "repFoot", "repShare", "repNo", "reportBtn"]) recorder(id);
 repBox.append(byId.get("repTitle"), byId.get("repLead"), byId.get("repMonth"), byId.get("repNotes"), byId.get("repFoot"), byId.get("repShare"), byId.get("repNo")); repSheet.appendChild(repBox); repSheet.firstElementChild = repBox;
 document.body.children = [main, header, whenBg, altSheet, askSheet, repSheet];
 const shared = []; navigator.canShare = () => true; navigator.share = async (d) => { shared.push(d); };   // the phone's share sheet: what it was handed
@@ -171,15 +171,15 @@ const sheet = () => ({ open: !repSheet.hidden, lead: byId.get("repLead").textCon
 const pdfOf = async (i) => { const f = shared[i] && shared[i].files && shared[i].files[0]; if (!f) return null; const s = Buffer.from(await f.arrayBuffer()).toString("latin1"); return { name: f.name, type: f.type, note: s.includes("Left knee clicked on set 4."), heading: s.includes("(Notes)") }; };
 const openRep = (ev = {}) => fire(byId.get("reportBtn"), "click", ev);
 { seed(); app.set({ view: { name: "client", id: "c1" }, tab: "profile" });
-  openRep(); const sel = byId.get("repMonth"), opts = sel.nodes.map((o) => [o.value, o.text]);
-  out.opened = sheet(); out.months = { count: opts.length, first: opts[0], value: sel.value, twelve: opts[12] };
+  openRep(); const sel = byId.get("repMonth"), opts = fns.repMonths(new Date(fns.today() + "T12:00:00"));   /* (v364: the app's own menu lists them as it opens: v364-probe.mjs on a real page) */
+  out.opened = sheet(); out.months = { count: opts.length, first: opts[0], value: sel.value, twelve: opts[12], words: byId.get("repMonthV").textContent };
   fire(byId.get("repNotes"), "click"); fire(byId.get("repShare"), "click"); await turn();   // a double tap on Monthly report: its second tap lands on the sheet and changes nothing
   out.early = { ...sheet(), shared: shared.length };
   await advance(400); fire(byId.get("repNotes"), "click"); out.on = sheet(); fire(byId.get("repNotes"), "click"); out.off = sheet();
   fire(byId.get("repShare"), "click"); await turn(); out.sharedOff = { ...sheet(), count: shared.length, pdf: await pdfOf(0) };
   openRep(); await advance(400); fire(byId.get("repNotes"), "click"); fire(byId.get("repShare"), "click"); await turn(); out.sharedOn = { count: shared.length, pdf: await pdfOf(1) };
   openRep(); out.reopened = sheet().notes;   // off again, every time
-  const prev = byId.get("repMonth").nodes[1]; byId.get("repMonth").value = prev.value; await advance(400); fire(byId.get("repShare"), "click"); await turn(); out.sharedPrev = { month: prev.text, pdf: await pdfOf(2) };
+  const prev = opts[1]; byId.get("repMonth").value = prev[0]; await advance(400); fire(byId.get("repShare"), "click"); await turn(); out.sharedPrev = { month: prev[1], pdf: await pdfOf(2) };   /* (a month picked in its menu sets the button's value) */
   openRep(); await advance(400); fire(byId.get("repNo"), "click"); await turn(); out.cancel = { ...sheet(), shared: shared.length };
   openRep(); await advance(400); fire(repBox, "pointerdown"); fire(repSheet, "click"); out.dimFromSheet = sheet().open;   // a press begun on the sheet and let go on the dim (words selected past its edge) keeps it
   fire(repSheet, "pointerdown"); fire(repSheet, "click"); out.dim = { ...sheet(), shared: shared.length };

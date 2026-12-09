@@ -39,7 +39,7 @@ test("v356 (the check round; older, from v335): a double tap on the plan card op
   const r = ok("dbl");
   for (const k of ["sessions", "monthly"]) assert.ok(r[k] && !r[k].error, k + ": " + JSON.stringify(r[k]));
   assert.deepStrictEqual([r.sessions.before.paused, r.sessions.after.page, r.sessions.after.paused], [false, "plan", false], "a sessions plan: Plan & Access opens, Access still Active");
-  assert.deepStrictEqual([r.monthly.after.page, r.monthly.after.until], ["plan", r.monthly.before.until], "a monthly plan: Plan & Access opens, Active until as it was");
+  assert.deepStrictEqual([r.monthly.after.page, r.monthly.after.until, r.monthly.after.menu], ["plan", r.monthly.before.until, false], "a monthly plan: Plan & Access opens, its last day as it was, no Ends menu opened under the finger (v364: Ends where +4 weeks was)");
 });
 
 test("v356: from her card's own Plan & Access row, Back still goes to her card (one step, as before)", () => {

@@ -9,7 +9,7 @@ import { test, assert } from "./assert.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const r = JSON.parse(execFileSync(process.execPath, [path.join(here, "plan-page-probe.mjs")], { encoding: "utf8", timeout: 90000, cwd: here }).trim().split("\n").pop());
 
-test("Plan & Access: the page opens over the card; +4 weeks shows the date it saves, every time; Paused moves the switch it saves", () => {
+test("Plan & Access: the page opens over the card; Ends (v364; +4 weeks before) shows the date it saves, every time; Paused moves the switch it saves", () => {
   assert.deepStrictEqual([r.onCard.page, r.planPage.page], [{ open: "card", from: false }, { open: "plan", from: "card" }]);
   for (const k of ["onCard", "planPage", "afterPlus4", "afterPlus4Again"]) assert.strictEqual(r[k].box, r[k].rec, k + ": the box shows the plan's own date");
   assert.notStrictEqual(r.afterPlus4.rec, r.afterPlus4Again.rec, "two taps, two moves");

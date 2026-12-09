@@ -62,10 +62,10 @@ test("the month's 1-point line over each week, across its days only, as Calendar
   assert.ok(html.includes("--cal-line: rgba(0,0,0,0.09);") && (html.match(/--cal-line: rgba\(255,255,255,0\.165\);/g) || []).length === 2);
   assert.ok(html.includes(".cal-panel .cal, .dp-track > .cal { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; }"), "the picker's columns and rows as the month's");
   assert.ok(html.includes(".cal-panel .cal button, .dp-track > .cal button { min-width: 0; border-radius: 0; padding: 6px 0 6px; box-shadow: inset 0 1px 0 var(--cal-line); }"), "the line over each week, in the picker too");
-  const picker = js.slice(js.indexOf("function renderDatePicker"), js.indexOf("function renderDatePicker") + 3000);
+  const picker = js.slice(js.indexOf("function renderDatePicker"), js.indexOf("function renderDatePicker") + 4000);   /* (v364: the day already set and Starts' and Ends' days, a few lines more) */
   assert.ok(picker.includes("b.append(dn, dayChips(dayWorkouts, dp.moving));") && !/dayDots|dayWords/.test(js), "the picker draws the month's chips; its old bars and counts are gone");
   assert.ok(picker.includes('b.setAttribute("aria-label", fmt.format(d) + (dayWorkouts.length ? ": " + dayNames(dayWorkouts) : ""));'), "VoiceOver hears a day's workouts by name, as in the month");
-  assert.ok(!/\.sheet \.cal button\.(today|sel)/.test(html) && !/\.cal \.dots?\b/.test(html), "no purple today or chosen day of its own, and no bars left: today is the month's white circle");
+  assert.ok(!/\.sheet \.cal button\.(today|sel)/.test(html) && !/\.cal \.dots?\b/.test(html), "no purple today or filled chosen day of its own, and no bars left: today is the month's white circle (v364: the day already set wears the month's tint, .cal button.sel: v364.test.js)");
   assert.ok(html.includes("  .day-ev.moving { box-shadow: inset 0 0 0 1.5px var(--brand-text); }"), "the workout being moved: its chip outlined in purple (his pick)");
   assert.strictEqual((js.match(/openDatePicker\(\{ clientId: [^,]+, moving: (?:id|t\.id|fillable \? fillId : null), /g) || []).length, 6, "the six that move a workout say which (a row's Reschedule, the page's two, Move to, Use all's empty workout, which takes the first day picked, and one template's Use while choosing for it, v288); Add to a client moves none");
   assert.ok(html.includes("  .cal button.off { cursor: default; opacity: 0.35; }"), "a day it cannot go to: grey, as the days gone by in the month's drag");

@@ -272,7 +272,7 @@ export const planProgress = (plan, list, todayIso = localIso(new Date())) => {
 export function nextPlan(old, pk, list, todayIso) {   // (v362's round 6, R6-1: a Time package that carries starts its count on its first day: carryFrom)
   const carry = !!(pk && old && old.kind === "sessions" && pk.kind === "sessions"), carried = carry ? carryOver(old, list) : 0;
   const away = old ? (carry ? awayList(old).map((a) => ({ ...a })) : awayLive(old, todayIso)) : [];   /* v361: Time Away goes on through a switch (her package changed, not her trip); a switch that goes on from the open package keeps every week it used, as it keeps the count */
-  return pk ? { id: pk.id, name: pk.name, kind: pk.kind, size: pk.size || null, startedOn: carry ? old.startedOn : todayIso, adjust: carry ? (parseInt(old.adjust, 10) || 0) - carried : 0, ...(carry ? { carried: (parseInt(old.carried, 10) || 0) + carried } : {}), ...planCopy(pk), ...(pk.kind === "monthly" && pk.carry === true && doneOf(pk) === "renew" ? { carryFrom: { start: todayIso, n: 0 } } : {}),   /* ((round 7, R7-2) a package that renews: one that pauses never carries) */ ...(pk.kind === "monthly" && doneOf(pk) !== "renew" ? { until: periodLater(todayIso, pk) } : {}), ...(pk.kind === "sessions" && doneOf(pk) === "pause" ? { packs: 1 } : {}), ...(away.length ? { away } : {}) } : null;
+  return pk ? { id: pk.id, name: pk.name, kind: pk.kind, size: pk.size || null, startedOn: carry ? old.startedOn : todayIso, adjust: carry ? (parseInt(old.adjust, 10) || 0) - carried : 0, ...(carry ? { carried: (parseInt(old.carried, 10) || 0) + carried } : {}), ...planCopy(pk), ...(pk.kind === "monthly" && pk.carry === true && doneOf(pk) === "renew" ? { carryFrom: { start: todayIso, n: 0 } } : {}),   /* ((round 7, R7-2) a package that renews: one that pauses never carries) */ ...(pk.kind === "monthly" && doneOf(pk) !== "renew" ? { until: lastDayOf(todayIso, pk) } : {})   /* (v364: its last day, one length on less a day, as Ends shows it: 4 weeks from a Monday end on a Sunday) */, ...(pk.kind === "sessions" && doneOf(pk) === "pause" ? { packs: 1 } : {}), ...(away.length ? { away } : {}) } : null;
 }
 /* v360 (his package builder, 6 Dec 2026, his picks after the pictures in .claude/mockups/packages/): a package says the name its clients see (clientName), whether its
    sessions are In person or Virtual (sessionType "virtual"; none: In person), what happens when it is done (whenDone "renew" | "pause"; none: as before v360, a Sessions
@@ -290,11 +290,21 @@ const dayGap = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);   
 export function planPeriod(plan, day) {                              // a Time plan's stretch that holds day: { start, end, left, total, renew }; null for a Sessions plan, or a Time plan with no day of its own
   if (!plan || plan.kind !== "monthly" || !day) return null;
   if (doneOf(plan) === "renew") {                                     /* Renew: one stretch after another from the day it started, with no end day; left counts to the next start */
-    const s0 = /^\d{4}-\d{2}-\d{2}$/.test(String(plan.startedOn || "")) ? plan.startedOn : day;
-    let k = day > s0 ? Math.max(0, Math.floor(dayGap(s0, day) / Math.max(1, dayGap(s0, periodLater(s0, plan)))) - 1) : 0, start = periodLater(s0, plan, k), end = periodLater(s0, plan, k + 1);
-    for (let i = 0; end <= day && i < 400; i++) { k++; start = end; end = periodLater(s0, plan, k + 1); }
-    for (let i = 0; start > day && k > 0 && i < 400; i++) { k--; end = start; start = periodLater(s0, plan, k); }   /* (v360's check round 1, R1-1) months of 28 days made the guess run ahead after a year: walk back */
-    return { start, end, left: dayGap(day, end), total: Math.max(1, dayGap(start, end)), renew: true };
+    const s0 = /^\d{4}-\d{2}-\d{2}$/.test(String(plan.startedOn || "")) ? plan.startedOn : day, mk = (start, end) => ({ start, end, left: dayGap(day, end), total: Math.max(1, dayGap(start, end)), renew: true });
+    const regular = (a, d) => {                                       /* the stretch of one length each from a that holds d (each from a itself: months never drift) */
+      let k = d > a ? Math.max(0, Math.floor(dayGap(a, d) / Math.max(1, dayGap(a, periodLater(a, plan)))) - 1) : 0, start = periodLater(a, plan, k), end = periodLater(a, plan, k + 1);
+      for (let i = 0; end <= d && i < 400; i++) { k++; start = end; end = periodLater(a, plan, k + 1); }
+      for (let i = 0; start > d && k > 0 && i < 400; i++) { k--; end = start; start = periodLater(a, plan, k); }   /* (v360's check round 1, R1-1) months of 28 days made the guess run ahead after a year: walk back */
+      return { start, end };
+    };
+    let a = s0, cap = "";
+    for (const x of spansOf(plan, s0)) {                              /* v364 (his ask of 8 Dec 2026, Ends): a stretch whose last day he set runs to it, one stretch however long, and the next starts the day after, one length each from there */
+      if (x.start > day && x.start > a) { cap = x.start; break; }   /* ((v364's round 1, R1a-1) one where the stretches start is the first, before it starts too) */
+      if (day <= x.end) { const g = regular(a, x.start); return { ...mk(x.start, daysLater(x.end, 1)), reg: g.start === x.start ? g.end : periodLater(x.start, plan) }; }   /* ((R1a-2) one stretch: an Ends half a length or more past its length shows, its sessions once; ((round 2, R2-3) its own length from its first day once his Length changed, as the regular stretches no longer begin there) */
+      a = daysLater(x.end, 1);
+    }
+    const r = regular(a, day);
+    return { ...mk(r.start, cap && r.end > cap ? cap : r.end), reg: r.end };   /* (a stretch set by hand comes next: this one stops where it starts) reg: where its own length ends, the next one's first day ((R1a-3) months from the 29th-31st: Nov 30 runs to Dec 30) */
   }
   if (!plan.until) return null;
   const start = periodLater(plan.until, plan, -1);                    /* Pause: the stretch that ends on its day (its last day): as long as the package */
@@ -304,18 +314,73 @@ export function planPeriod(plan, day) {                              // a Time p
 // carry over"): a Time package with sessions inside counts them as a 10-pack does, one stretch at a time: the sessions done in the stretch that holds the day ("3 of 8
 // \u00b7 19 days left"), a Late cancel too; with Carry over unused sessions on (carry), the stretch before's own unused ones are added to the next stretch, once (a
 // renewing package's); a count put right by hand (Change Count) holds for the stretch it was made in (adjustFor: that stretch's first day).
-export function stretchOf(plan, day) {                              // the stretch that holds day: a renewing package's (planPeriod's); a pausing one's ((v362's rounds 1-2) R1-5, R1-6, R2-2, R2-12) counted from the day it started: its first runs to one length on, its last day included (the plan's own Active until), each after it beginning the day after the one before ends, one length each (each from that day: months never drift); the last runs to its last day however long: a few days more stay in it, half a length or more is a stretch of its own; none before it started
+export function stretchOf(plan, day) {                              // the stretch that holds day: a renewing package's (planPeriod's); a pausing one's ((v362's rounds 1-2) R1-5, R1-6, R2-2, R2-12) counted from the day it started, one length each (v364: each begins one length after the one before, each from that day: months never drift; before v364 the first ran to one length on, its last day included, and each after it began the day after the one before ended); the last runs to its last day however long: a few days more stay in it, half a length or more is a stretch of its own; none before it started
   const per = planPeriod(plan, day); if (!per || per.renew) return per;
   const s0 = /^\d{4}-\d{2}-\d{2}$/.test(String(plan.startedOn || "")) ? plan.startedOn : null, until = plan.until;
   if (!s0 || s0 > until) return per;                                 // no day of its own to count from: the stretch that ends on its last day
-  const b = (k) => (k ? localIso(new Date(Date.parse(periodLater(s0, plan, k) + "T12:00:00") + 864e5)) : s0);   // stretch k's first day
+  const q = layout(s0, until, plan, day); return { ...per, start: q.start, end: q.last ? until : q.end, open: !q.last, reg: q.reg };   // open: another stretch follows (its end is the next one's first day); reg: where its own length ends, the next one's first day
+}
+/* v364 (his asks of 8 Dec 2026: Starts and Ends on Plan & Access; "let me edit the end date ... just in case I need to add a day or couple of days"; "if someone
+   starts time pack on Wednesday I want them to be able to finish on Sunday after 5 weeks or whatever ... if it's set on renew then it automatically renews for the
+   set time duration after that"): a stretch is one length from its first day, its last day the day before the next begins (4 weeks from a Monday end on a Sunday,
+   as Ends shows it). Days s0 to until laid out in stretches: one length each from s0 (each from s0 itself: months never drift); the last runs to until however long
+   (a few days more stay in it, half a length or more is a stretch of its own). Before v364 a Pause package's stretches after its first began the day after one
+   length on (its first was a day longer): a correction made in one then still counts (adjOf). */
+function layout(s0, until, plan, day) {
+  const b = (k) => (k ? periodLater(s0, plan, k) : s0);              // stretch k's first day
   let n = 1; for (; n < 400; n++) { const bn = b(n); if (!(bn <= until && (dayGap(bn, until) + 1) * 2 >= dayGap(bn, b(n + 1)))) break; }
   let k = 0; while (k < n - 1 && b(k + 1) <= day) k++;
-  const last = k === n - 1; return { ...per, start: b(k), end: last ? until : b(k + 1), open: !last };   // open: another stretch follows (its end is the next one's first day)
+  const last = k === n - 1; return { start: b(k), end: last ? until : b(k + 1), last, reg: b(k + 1) };
 }
+export const lastDayOf = (start, plan) => daysLater(periodLater(start, plan), -1);   // v364: a stretch's last day when it runs its length (Ends' "After 4 weeks")
+export const spansOf = (plan, s0) => { const out = []; for (const x of (plan && Array.isArray(plan.spans) ? plan.spans : []).filter((x) => !!x && typeof x === "object" && ISO_DAY.test(String(x.start || "")) && ISO_DAY.test(String(x.end || "")) && x.end >= x.start && (!s0 || x.start >= s0)).sort((x, y) => x.start.localeCompare(y.start))) if (!out.length || x.start > out[out.length - 1].end) out.push(x); return out; };   // v364: a renewing package's stretches whose last day he set (Ends), { start, end }, in order, none before it started, none overlapping
+// v364: Plan & Access's Starts and Ends tell the stretch she is in (day: the app's own day): its first day, and its last (a Pause package's own last day,
+// however far on; a renewing one's, the day before it renews). natural: the last day one length gives (Ends' "After 4 weeks").
+export function planDates(plan, day) {
+  if (!plan || plan.kind !== "monthly" || !ISO_DAY.test(String(day || ""))) return null;
+  const per = stretchOf(plan, day);
+  if (!per) { const s = ISO_DAY.test(String(plan.startedOn || "")) ? plan.startedOn : ""; return { start: s, end: "", natural: s ? lastDayOf(s, plan) : "", renew: false }; }   /* a Pause package with no last day (one from before +4 weeks): Active, no end */
+  const start = per.start, end = per.renew ? daysLater(per.end, -1) : String(plan.until || "");
+  return { start, end, natural: per.reg ? daysLater(per.reg, -1) : lastDayOf(start, plan), renew: !!per.renew };   /* ((R1a-3) its own length's last day as its stretches are laid: from the 31st, Nov 30 to Dec 30) */
+}
+export function startPlan(plan, start) {                              // Starts: the package starts over on that day: one length from it, its count from 0 (no correction, nothing carried in, no last day he set)
+  const n = { ...plan, startedOn: start };
+  for (const f of ["adjust", "adjustFor", "adjustBy", "adjustPrev", "adjustPrevFor", "spans", "carryFrom"]) delete n[f];
+  if (doneOf(n) === "renew") { delete n.until; if (n.carry === true) n.carryFrom = { start, n: 0 }; } else n.until = lastDayOf(start, n);
+  return n;
+}
+export function endPlan(plan, day, end) {                             // Ends: the stretch she is in ends on that day; a renewing package's next starts the day after, one length each from there
+  const d = planDates(plan, day); if (!d || !d.start || !ISO_DAY.test(String(end || "")) || end < d.start) return plan;
+  if (!d.renew) { if (plan.startedOn && d.start > plan.startedOn) { const q0 = stretchOf({ ...plan, until: end }, end); if (q0 && q0.start && q0.start < d.start) plan = { ...plan, startedOn: d.start }; }   /* ((v364's round 5, R5-3) a day early in the stretch she is in would fold it into the one before (a last stretch under half a length): hers stays hers, laid from its first day) */
+    const q = stretchOf({ ...plan, until: end }, end), s = q && q.start ? q.start : d.start, own = q && q.reg ? daysLater(q.reg, -1) : lastDayOf(s, plan), keep = spansOf(plan, plan.startedOn).filter((x) => x.start < s).map((x) => (x.end >= s ? { start: x.start, end: daysLater(s, -1) } : x)), spans = end === own ? keep : [...keep, { start: s, end }], n = { ...plan, until: end }; if (spans.length) n.spans = spans.slice(-60); else delete n.spans; return n; }   /* ((v364's round 3, R3-2) a Pause package keeps the day he set too (its stretches are laid by until and never read it): his edit of the package to Renew keeps it, a Sunday that is one length on included; ((round 4, R4-3, R4-5, R4-6) as the stretch that day ends, as Pause lays it (time bought ahead too), an older one running into it cut the day before) */
+  const keep = spansOf(plan, plan.startedOn).filter((x) => x.start < d.start).map((x) => (x.end >= d.start ? { start: x.start, end: daysLater(d.start, -1) } : x));   /* (one that ran into this stretch, after his Length changed: it now ends the day before) */
+  const back = end === d.natural && (() => { const w = planDates({ ...plan, spans: keep }, d.start); return !!w && w.start === d.start && w.end === end; })();   /* ((round 2, R2-3) After N takes the span off only where the stretches then lay the same days: after his Length changed they no longer do) */
+  const spans = back ? keep : [...keep, { start: d.start, end }], n = { ...plan };
+  if (spans.length) n.spans = spans.slice(-60); else delete n.spans;
+  return n;
+}
+export const planRunning = (plan, day) => { const d = planDates(plan, day); return !!d && !!d.start && d.start <= day && (d.renew || !d.end || d.end >= day); };   // started, and not over: a new Starts starts it over (asked first)
+const ONE_MONTH = { length: 1, unit: "months" }, words2 = (a, b) => (a && b ? a + " and " + b : a || b), nWord = (n, u) => n + " " + (n === 1 ? u.replace(/s$/, "") : u);
+export const spanWords = (start, end, unit) => {                      // v364: how long a stretch runs, its first day and its last both counted ("4 weeks and 2 days", "3 weeks and 6 days", "1 month and 3 days", "30 days"), in the package's own unit
+  const next = daysLater(end, 1);
+  if (unit === "months") { let m = 0; while (m < 1200 && periodLater(start, ONE_MONTH, m + 1) <= next) m++; return words2(m ? nWord(m, "months") : "", dayGap(periodLater(start, ONE_MONTH, m), next) ? nWord(dayGap(periodLater(start, ONE_MONTH, m), next), "days") : "") || "0 days"; }
+  const n = Math.max(0, dayGap(start, next)); if (unit === "days") return nWord(n, "days");
+  return words2(Math.floor(n / 7) ? nWord(Math.floor(n / 7), "weeks") : "", n % 7 ? nWord(n % 7, "days") : "") || "0 days";
+};
+export const lengthWords = (plan, start, end, natural) => {          // (v364's round 11, R11-1; round 12, R12-1) a months package's stretch counted in her own months, on the days her months begin (from the 31st: Nov 30, Dec 31, Jan 31, Feb 28 ...): her own length reads its own, a day less a day less, and days added past it count in her months from there; weeks and days as spanWords
+  if (planUnit(plan) !== "months" || !ISO_DAY.test(String(natural || "")) || !ISO_DAY.test(String(start || "")) || !ISO_DAY.test(String(end || ""))) return spanWords(start, end, planUnit(plan));
+  const L = planLen(plan), reg = daysLater(natural, 1), next = daysLater(end, 1), past = doneOf(plan) === "renew" ? spansOf(plan, plan.startedOn).filter((x) => x.end < start).pop() : null, s0 = past ? daysLater(past.end, 1) : ISO_DAY.test(String(plan.startedOn || "")) ? plan.startedOn : start;
+  const k = (Number(start.slice(0, 4)) - Number(s0.slice(0, 4))) * 12 + Number(start.slice(5, 7)) - Number(s0.slice(5, 7)), on = k >= 0 && monthsLater(s0, k) === start && monthsLater(s0, k + L) === reg;   /* her stretch on the days her months begin: from the day it started, or after the last stretch set by hand before hers (Renew) */
+  const at = (i) => (on ? monthsLater(s0, k + i) : i < L ? monthsLater(start, i) : monthsLater(reg, i - L));   /* (else her own length from her first day, then on from where it ends: round 11's reading) */
+  let m = 0; while (m < 1200 && at(m + 1) <= next) m++;
+  const days = dayGap(at(m), next); return words2(m ? nWord(m, "months") : "", days ? nWord(days, "days") : "") || "0 days";
+};
+export const sundayAfter = (iso) => daysLater(iso, (7 - new Date(iso + "T12:00:00").getDay()) % 7);   // v364: the first Sunday on or after a day (Ends' "Sunday after 4 weeks")
 const inStretch = (per, d) => !!d && d >= per.start && (per.renew || per.open ? d < per.end : d <= per.end);
 export const inAnyStretch = (plan, day) => { const per = stretchOf(plan, day); return !!per && inStretch(per, day); };   // (round 2, R2-7) a day a stretch of hers holds
-const adjOf = (plan, start) => { if (plan.adjustFor === start) return parseInt(plan.adjust, 10) || 0; const m = plan.adjustBy; if (m && typeof m === "object" && !Array.isArray(m) && Object.prototype.hasOwnProperty.call(m, start)) return parseInt(m[start], 10) || 0; return plan.adjustPrevFor === start ? parseInt(plan.adjustPrev, 10) || 0 : 0; };   /* ((round 4, R4-8) every stretch's own, kept in adjustBy: the carry walk reads them all) */   // (round 1, R1-7) a stretch's own correction; the stretch before keeps its own once a new one is saved (adjustPrev)
+const adjOne = (plan, start) => { if (plan.adjustFor === start) return parseInt(plan.adjust, 10) || 0; const m = plan.adjustBy; if (m && typeof m === "object" && !Array.isArray(m) && Object.prototype.hasOwnProperty.call(m, start)) return parseInt(m[start], 10) || 0; return plan.adjustPrevFor === start ? parseInt(plan.adjustPrev, 10) || 0 : null; };
+export const stretchAdj = (plan, start) => adjOf(plan, start);   // v364 (round 1, R1a-4): the correction a stretch's count reads, for Change Count to open at
+const adjOf = (plan, start) => { const v = adjOne(plan, start); if (v != null) return v; if (!(planUnit(plan) === "days" && planLen(plan) === 1)) { const w = adjOne(plan, daysLater(start, 1)); if (w != null) return w; } return 0; };   /* (v364: a Pause package's stretch after its first began a day later before v364: a correction made in it then still counts, on a package that renews since too; a day later is never another stretch's first day but for a 1-day package) */   /* ((round 4, R4-8) every stretch's own, kept in adjustBy: the carry walk reads them all) */   // (round 1, R1-7) a stretch's own correction; the stretch before keeps its own once a new one is saved (adjustPrev)
 export function periodSessions(plan, list, todayIso = localIso(new Date())) {   // { used, size, left, complete, per } for the stretch that holds todayIso; null for a package with no sessions inside
   if (!plan || plan.kind !== "monthly" || !(parseInt(plan.size, 10) > 0)) return null;
   const per = stretchOf(plan, todayIso); if (!per) return null;
@@ -513,7 +578,7 @@ export function validateBackup(d, knownClient) {                  // the whole f
     if (c.notes != null && typeof c.notes !== "string" && !(isObj(c.notes) && optList(c.notes.log, 5000))) throw new Error("bad client");
     if (!optStr(c.birthday) || !(c.sex == null || ["female", "male", "other", ""].includes(c.sex)) || !optMeasure(c.height, "in", "cm") || !optMeasure(c.bodyWeight, "lb", "kg") || !(c.heightUnit == null || c.heightUnit === "in" || c.heightUnit === "cm") || !(c.bodyUnit == null || c.bodyUnit === "lb" || c.bodyUnit === "kg")) throw new Error("bad client");
     if (c.health != null && !(isObj(c.health) && optStr(c.health.limits) && optStr(c.health.conditions) && optStr(c.health.medications) && optStr(c.health.allergies) && optBool(c.health.pregnant) && optStr(c.health.emergency) && optStr(c.health.doctor))) throw new Error("bad client");   // Health & safety (v299): what its page reads as text
-    if (c.plan != null && !(isObj(c.plan) && optStr(c.plan.id) && optStr(c.plan.name) && optStr(c.plan.kind) && optNum(c.plan.size) && optNum(c.plan.adjust) && optNum(c.plan.carried) && optStr(c.plan.startedOn) && optStr(c.plan.until) && optStr(c.plan.clientName) && optStr(c.plan.sessionType) && optStr(c.plan.whenDone) && optNum(c.plan.length) && optStr(c.plan.unit) && optNum(c.plan.packs) && optBool(c.plan.carry) && (c.plan.away == null || (Array.isArray(c.plan.away) && c.plan.away.length <= 200 && c.plan.away.every((a) => isObj(a) && typeof a.from === "string" && optStr(a.until) && optBool(a.week)))))) throw new Error("bad client");   /* v361: Time Away, a list of { from, until?, week? } (what it took In person off: each workout's awayOff) */
+    if (c.plan != null && !(isObj(c.plan) && optStr(c.plan.id) && optStr(c.plan.name) && optStr(c.plan.kind) && optNum(c.plan.size) && optNum(c.plan.adjust) && optNum(c.plan.carried) && optStr(c.plan.startedOn) && optStr(c.plan.until) && optStr(c.plan.clientName) && optStr(c.plan.sessionType) && optStr(c.plan.whenDone) && optNum(c.plan.length) && optStr(c.plan.unit) && optNum(c.plan.packs) && optBool(c.plan.carry) && (c.plan.spans == null || (Array.isArray(c.plan.spans) && c.plan.spans.length <= 60 && c.plan.spans.every((x) => isObj(x) && typeof x.start === "string" && typeof x.end === "string"))) && (c.plan.away == null || (Array.isArray(c.plan.away) && c.plan.away.length <= 200 && c.plan.away.every((a) => isObj(a) && typeof a.from === "string" && optStr(a.until) && optBool(a.week)))))) throw new Error("bad client");   /* v361: Time Away, a list of { from, until?, week? } (what it took In person off: each workout's awayOff) */
     if (!optList(c.planHistory, LIMIT.history) || (c.planHistory || []).some((h) => !isObj(h))) throw new Error("bad client");
     if (!optList(c.packages, LIMIT.packages) || (c.packages || []).some((pk) => !isObj(pk) || typeof pk.id !== "string" || !pk.id || typeof pk.name !== "string" || !pk.name.trim() || !optStr(pk.kind) || !optNum(pk.size) || !optBool(pk.inPerson) || !optStr(pk.clientName) || !optNum(pk.price) || !optStr(pk.sessionType) || !optStr(pk.whenDone) || !optNum(pk.length) || !optStr(pk.unit) || !optBool(pk.carry) || (pk.kind !== "monthly" && !(Number(pk.size) >= 1)))) throw new Error("bad client");   // a package is shown by its name and counted by its size
     if (!optList(c.folders, LIMIT.folders) || (c.folders || []).some((x) => !isObj(x))) throw new Error("bad client");   // the coach's template folders (12 Nov): a list the Templates pages read with .filter

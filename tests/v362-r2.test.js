@@ -33,13 +33,12 @@ function page(plan, list = []) {
 const card = () => document.getElementById("planBig").textContent + " | " + document.getElementById("planSmall").textContent;
 const many = (pre, n, from) => Array.from({ length: n }, (_, k) => done(pre + k, from - (k % 3)));
 
-test("R2-1: + on a Pause Time package that has ended starts it again today: a fresh month at 0, today's session its first", () => {
+test("R2-1: Starts Today (v364; + before) on a Pause Time package that has ended starts it again today: a fresh month at 0, today's session its first", async () => {
   const c = page(pause(-30, -2), [...many("o", 8, -5), planned("t", 0)]);
-  fns.planPlus(c); fns.render();
-  const u = (() => { const d = new Date(fns.today() + "T12:00:00"); d.setDate(d.getDate() + 28); return fns.localIso(d); })(), left = Math.round((Date.parse(u) - Date.parse(BASE)) / 864e5);   /* ((round 3, R3-8) it starts on the app's day; + counts its 4 weeks from this computer's: 27 left west of Los Angeles late at night) */
-  assert.deepStrictEqual([c.plan.startedOn, c.plan.until], [day(0), u]);
-  assert.strictEqual(card(), "0 of 8 | " + left + " days left");
-  maps.trainings.set("t", done("t", 0)); fns.render(); assert.strictEqual(card(), "1 of 8 | " + left + " days left");
+  await fns.startsTo("c1", "pp", BASE); fns.render();   /* ((round 3, R3-8) on the app's day; ended, so nothing is asked) */
+  assert.deepStrictEqual([c.plan.startedOn, c.plan.until], [day(0), day(27)], "(v364) its 4 weeks from today: today and the 27 days after");
+  assert.strictEqual(card(), "0 of 8 | 27 days left");
+  maps.trainings.set("t", done("t", 0)); fns.render(); assert.strictEqual(card(), "1 of 8 | 27 days left");
   stop();
 });
 
@@ -77,12 +76,12 @@ test("R2-7: no Late cancel on a workout after a Pause Time package has ended: it
   page(pause(-10, 18), [planned("t", 0)]); assert.strictEqual(fns.lateOn(maps.trainings.get("t")), true, "within its month: offered");
 });
 
-test("R2-9, R2-12: + early shows this month's own days (its sessions end with it); a few more days stay in the same month, nothing dropped", () => {
-  const c = page(pause(-22, 6), [done("a", -20), done("b", -10), done("c", -1)]);
-  fns.planPlus(c); fns.render(); assert.strictEqual(card(), "3 of 8 | 6 days left");
-  const d = page(pause(-10, 18, { adjust: 1, adjustFor: day(-10) }), [done("a", -9), done("b", -6), done("c", -2)]);
-  assert.strictEqual(card(), "4 of 8 | 18 days left");
-  d.plan = { ...d.plan, until: day(25) }; fns.render(); assert.strictEqual(card(), "4 of 8 | 25 days left");
+test("R2-9, R2-12: a month more given early (v364: Ends a length later; + before) shows this month's own days (its sessions end with it); a few more days stay in the same month, nothing dropped", () => {
+  page(pause(-22, 5), [done("a", -20), done("b", -10), done("c", -1)]);
+  fns.endsTo("c1", "pp", day(-22), day(33)); fns.render(); assert.strictEqual(card(), "3 of 8 | 5 days left");
+  page(pause(-10, 17, { adjust: 1, adjustFor: day(-10) }), [done("a", -9), done("b", -6), done("c", -2)]);
+  assert.strictEqual(card(), "4 of 8 | 17 days left");
+  fns.endsTo("c1", "pp", day(-10), day(24)); fns.render(); assert.strictEqual(card(), "4 of 8 | 24 days left");
   stop();
 });
 

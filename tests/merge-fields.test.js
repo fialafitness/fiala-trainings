@@ -33,7 +33,7 @@ import fs from "node:fs";
 import { test, assert, tick } from "./assert.js";
 import { makeSupabase } from "./fake-supabase.js";
 import { load } from "./load.js";
-import { TEMPLATES_ID, tidyLabels, cmpLabel, isTemplateClient, planSwitch, labelKey } from "../app/model.js";
+import { TEMPLATES_ID, tidyLabels, cmpLabel, isTemplateClient, planSwitch, labelKey, endPlan } from "../app/model.js";
 import { daysLater, fmtDate } from "../app/util.js";
 const app = await load();
 const { fns, maps } = app;
@@ -505,28 +505,30 @@ const TPL3 = () => ({ ...TPL(), packages: [...TPL().packages, { id: "p3", name: 
 const person = (id, name, plan) => ({ id, name, unit: "lb", email: name.split(" ")[0].toLowerCase() + "@x.com", phone: "3105550142", notes: { log: [] }, plan });
 const dates = () => ({ start: day(-30), mStart: day(-24), until: day(4), picked: day(30), plus4: day(32), later: day(40), yesterday: day(-1), today: day(0) });   // read once a test: one running past midnight compares the days it wrote (plus4: + 4 weeks on from the last day, 4 days on)
 const tenOf = (D, extra = {}) => ({ id: "p1", name: "10 sessions", kind: "sessions", size: 10, startedOn: D.start, ...extra });   // on 10 sessions since a month ago
-const monthOf = (D, extra = {}) => ({ id: "p2", name: "4-week plan", kind: "monthly", size: null, startedOn: D.mStart, until: D.until, ...extra });   // on the 4-week plan, its last day 4 days on
-const PLAN_LINES = [                                                      // main.js's lines this section copies: Save changes on a package (packAdd), the card's Change and Save, Active until (untilPut), + 4 weeks, the Plan pop-up
+const monthOf = (D, extra = {}) => ({ id: "p2", name: "4-week plan", kind: "monthly", size: null, startedOn: D.mStart, until: D.until, ...(extra.until && extra.until !== D.until ? { spans: [{ start: daysLater(D.mStart, 28), end: extra.until }] } : {}), ...extra });   /* (v364, rounds 3-4: an Ends he set on a Pause package is kept as a span too, from the stretch that day ends as Pause lays it: here the one begun four weeks after her first day) */   // on the 4-week plan, its last day 4 days on
+const PLAN_LINES = [                                                      // main.js's lines this section copies: Save changes on a package (packAdd), the card's Change and Save, Ends (v364: endsTo, where Active until and + 4 weeks were), the Plan pop-up
   'const name = String($("pkName").value || "").trim().slice(0, 60) || (time ? len + "-" + unit.replace(/s$/, "") + " plan" : size + " sessions");',   // v360: the package sheet (pkRead, pkSave)
   'const pk = { name, kind: time ? "monthly" : "sessions", size: size || null, inPerson: withSess ? pkSw("pkDef") : false }, done = $("pkDone").value === "pause" ? "pause" : "renew";',
   "tc.packages = packagesList().map((x) => (x.id === id ? next : x));",   // (v360's check round 1, R1-5: next is the package as it is now with what he changed laid on it; for what these tests type, the same)
   "if (!c.plan || c.plan.id !== id || isTemplateClient(c.id)) continue;",
   'c.plan = replan(c.plan, next, clientTrainings(c.id)); planTouched.add(c.id); scheduleSave("clients", c.id);',
   'planTouched.add(tc.id); scheduleSave("clients", tc.id);',
-  'planEdit = { clientId: c.id, planKey: planKeyOf(c.plan), adjust: c.plan.kind === "monthly" && c.plan.adjustFor !== stretchNow(c.plan) ? 0 : parseInt(c.plan.adjust, 10) || 0 };',   // (v362: a Time package with sessions inside: its stretch's own correction; a Sessions package as before)
+  'planEdit = { clientId: c.id, planKey: planKeyOf(c.plan), adjust: c.plan.kind === "monthly" ? stretchAdj(c.plan, stretchNow(c.plan)) : parseInt(c.plan.adjust, 10) || 0 };',   // (v362: a Time package with sessions inside: its stretch's own correction (v364's round 1: as the card counts it); a Sessions package as before)
   'planEdit.adjust += step.id === "planPlus" ? 1 : -1;',
   'if (planEdit && planEdit.planKey === planKeyOf(c.plan)) { if (c.plan.kind === "monthly") keepPrev(c.plan); c.plan.adjust = planEdit.adjust; if (c.plan.kind === "monthly") c.plan.adjustFor = stretchNow(c.plan); } planEdit = null; planTouched.add(c.id); scheduleSave("clients", c.id);',
-  'c.plan.until = el.value; el.dataset.shown = el.value; planTouched.add(c.id); scheduleSave("clients", c.id);',
-  'else c.plan.until = periodLater(c.plan.until && c.plan.until > today() ? c.plan.until : today(), c.plan);',   // v360: + its own length (a plan with none: 4 weeks, as PLAN.plus4), on a package that does not renew (planPlus; v360's check round 6, R6-1)
-  'planPlus(c); if (doneOf(c.plan) === "renew") askEat(e); planTouched.add(c.id); scheduleSave("clients", c.id);',
-  "const pk = packagesList().find((x) => x.id === id), sw = planSwitch(c, pk, clientTrainings(c.id), today());",
+  'const n = endsPlan(c, id, day); if (n === c.plan || JSON.stringify(n) === JSON.stringify(c.plan)) return;',   // v364: Ends (a day picked, or a length later where + 4 weeks was: PLAN.until, PLAN.plus4)
+  'return endPlan(p, d0, day);',   // (v364's round 2: endsPlan, for a plan still running: endPlan, as PLAN.until does)
+  'c.plan = n; planSaved(c);',
+  'const planSaved = (c) => { planEdit = null; planTouched.add(c.id); scheduleSave("clients", c.id);',
+  "const pk = packagesList().find((x) => x.id === id); if (id && !pk) { if (cardOpen()) paintPlanDetails(c); return; }",   // (v364's round 2, R2-4: a package deleted meanwhile changes nothing)
+  "const sw = planSwitch(c, pk, clientTrainings(c.id), today());",
   "if (sw.planHistory) { if (sw.planHistory.length) c.planHistory = sw.planHistory; else delete c.planHistory; } planEdit = null; c.plan = sw.plan;",
 ];
-const linesHeld = () => { for (const line of PLAN_LINES) assert.ok(src.includes(line), "(the setup: main.js's package form, Change, Active until, + 4 weeks or Plan pop-up no longer reads as this file copies it): " + line); };
+const linesHeld = () => { for (const line of PLAN_LINES) assert.ok(src.includes(line), "(the setup: main.js's package form, Change, Ends or Plan pop-up no longer reads as this file copies it): " + line); };
 const PLAN = {                                                            // a change on a client's card as main.js's own lines make it, on either device's copy of her record (packs: that device's packages)
   change: (c, by) => { c.plan.adjust = (parseInt(c.plan.adjust, 10) || 0) + by; },   // Change, then + or - (by), then Save
-  until: (c, date) => { c.plan.until = date; },                           // Active until: a day picked
-  plus4: (c) => { c.plan.until = daysLater(c.plan.until && c.plan.until > fns.today() ? c.plan.until : fns.today(), 28); },   // + 4 weeks
+  until: (c, date) => { c.plan = endPlan(c.plan, fns.today(), date); },   // Ends: a day picked (v364; Active until before)
+  plus4: (c) => { c.plan = endPlan(c.plan, fns.today(), daysLater(c.plan.until && c.plan.until > fns.today() ? c.plan.until : fns.today(), 28)); },   // Ends a length later (v364; + 4 weeks before)
   pick: (c, pkId, packs) => { const pk = packs.find((x) => x.id === pkId), sw = planSwitch(c, pk, fns.clientTrainings(c.id), fns.today()); if (sw.planHistory) { if (sw.planHistory.length) c.planHistory = sw.planHistory; else delete c.planHistory; } c.plan = sw.plan; },   // the Plan pop-up: another package, or None ("")
   pickOn: (c, pkId, on, packs) => { const pk = packs.find((x) => x.id === pkId), sw = planSwitch(c, pk, fns.clientTrainings(c.id), on); if (sw.planHistory) { if (sw.planHistory.length) c.planHistory = sw.planHistory; else delete c.planHistory; } c.plan = sw.plan; },   // the same, on another day (on)
 };

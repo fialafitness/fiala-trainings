@@ -53,6 +53,7 @@
     --inset: #f2f2f4; --inset-field: #ffffff;   /* a superset: each exercise on a grey panel inside the white card, its boxes white on it */
     --glyph-fill: rgba(120,120,128,0.14); /* the circle behind a small symbol (secondary system fill) */
     --brand-soft: rgba(111,107,153,0.14); --danger-soft: rgba(166,58,70,0.11);   /* tinted capsules: the colour at a breath of opacity behind text in that colour */
+    --dp-sel: rgba(111,107,153,0.16); --rg-tint: rgba(111,107,153,0.17); --rg-more: rgba(111,107,153,0.36);   /* v364 (his picks of 8 Dec 2026, the pictures Month-and-Plan.jpg, Starts-idea.jpg, Ends-editable.jpg): a day picker's day already set; the days a package's Starts or Ends covers, and the days added past its length, darker */
     --glass-bar-rim: rgba(255,255,255,0.9); --glass-bar-edge: rgba(0,0,0,0.07); --glass-bar-on: rgba(0,0,0,0.07);   /* a panel's pressed row and hairline dividers (the glass itself is --glass-menu below) */
     --ctx-dim: rgba(0,0,0,0.2);   /* touch and hold: the page under a lifted item and its menu, 20% darker (measured on iOS 27.2: white 255 to 204) */
     --alert-fill: rgba(255,255,255,0.65); --alert-filter: blur(20px) saturate(1.8); --alert-sub: #878787; --alert-btn: #cecece;   /* v316: Apple's permission alert (iOS 27.2, measured 18 Nov 2026): 65% white glass over the dimmed page (about 35% shows through, blurred, colour lifted); the message's grey and the two capsules as drawn on the glass (135, 206) */
@@ -131,6 +132,7 @@
       --inset: rgba(255,255,255,0.045); --inset-field: rgba(255,255,255,0.10);
       --glyph-fill: rgba(255,255,255,0.12);
       --brand-soft: rgba(111,107,153,0.28); --danger-soft: rgba(224,100,112,0.2);
+      --dp-sel: rgba(111,107,153,0.34); --rg-tint: rgba(111,107,153,0.3); --rg-more: rgba(111,107,153,0.56);
       --glass-bar-rim: rgba(255,255,255,0.24); --glass-bar-edge: rgba(255,255,255,0.1); --glass-bar-on: rgba(255,255,255,0.13);
       --ctx-dim: rgba(0,0,0,0.48);   /* in the dark, 48% (measured: every colour to 0.52 of itself) */
       --alert-fill: #1f1f1f; --alert-filter: none; --alert-sub: #6d6d6d; --alert-btn: #3c3c3c;   /* v316: Apple's permission alert in the dark (measured): 31 over the dimmed black page, the message 109, the capsules 60 */
@@ -205,6 +207,7 @@
     --inset: rgba(255,255,255,0.045); --inset-field: rgba(255,255,255,0.10);
     --glyph-fill: rgba(255,255,255,0.12);
     --brand-soft: rgba(111,107,153,0.28); --danger-soft: rgba(224,100,112,0.2);
+    --dp-sel: rgba(111,107,153,0.34); --rg-tint: rgba(111,107,153,0.3); --rg-more: rgba(111,107,153,0.56);
     --glass-bar-rim: rgba(255,255,255,0.24); --glass-bar-edge: rgba(255,255,255,0.1); --glass-bar-on: rgba(255,255,255,0.13);
     --ctx-dim: rgba(0,0,0,0.48);   /* in the dark, 48% (measured: every colour to 0.52 of itself) */
     --alert-fill: #1f1f1f; --alert-filter: none; --alert-sub: #6d6d6d; --alert-btn: #3c3c3c;   /* v316: Apple's permission alert in the dark (measured): 31 over the dimmed black page, the message 109, the capsules 60 */
@@ -1552,8 +1555,6 @@
   body.client .session-pill { pointer-events: none; cursor: default; }
   body.client .session-pill i { display: none; }
   .details select { width: 100%; max-width: 220px; appearance: none; -webkit-appearance: none; border: 1.5px solid var(--card-border); border-radius: var(--r-field); background: var(--field); color: var(--text-primary); padding: 8px 32px 8px 12px; font: inherit; font-size: 0.9375rem; background-image: linear-gradient(45deg, transparent 50%, var(--text-tertiary) 50%), linear-gradient(135deg, var(--text-tertiary) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
-  .until-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .until-row input { max-width: 170px; }
   /* v360 (his package builder, 6 Dec 2026, his picks after the pictures in .claude/mockups/packages/): the Packages page lists what he sells, each with a grey line saying what it is (Settings' and Screen Time's rows); New Package opens a sheet that asks Sessions or Time first, then that kind's details (Fitness's Create Workout), saved with the purple check */
   #vPackages .pk-list { margin-bottom: 20px; }
   #vPackages .pk-list:empty { display: none; }
@@ -1604,7 +1605,7 @@
   .pk-num.pk-money { max-width: 180px; }   /* ((round 6, R6-2) room for "$120,000" at the largest Text Sizes) */   /* v362 (round 5, R5-1): the price box grows with its commas ($12,000) */
   .pk-money input:focus { outline: none; }
   .pk-sheet .settings-list .pop-sel { font-size: 1.0625rem; color: var(--text-secondary); }
-  .pk-sheet .settings-list .srow.wrap > .pop-sel { margin-left: auto; }   /* (round 3, R3-1) a value that wraps under its label stays at the right, with the others */
+  .pk-sheet .settings-list .srow.wrap > .pop-sel, #vPlanAccess .settings-list .srow.wrap > .pop-sel { margin-left: auto; }   /* (round 3, R3-1) a value that wraps under its label stays at the right, with the others */
   .rm-to .rm-opt { justify-content: flex-start; gap: 12px; }   /* v362: Package Reminders' Send to, a choice of one with the tick on the left (the agreed picture, Calendar's own lists) */
   .rm-to .rm-tick { width: 16px; height: 16px; flex: none; color: var(--brand-text); visibility: hidden; }
   .rm-to .rm-opt[aria-checked="true"] .rm-tick { visibility: visible; }
@@ -1616,7 +1617,10 @@
   .settings-list .pop-sel .pop-btn:hover { opacity: 1; }
   .settings-list .pop-sel .pop-btn:active { opacity: 0.7; }
   .settings-list .pop-sel .pop-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 8px; }   /* the keyboard's place round the value and its chevrons, as the old pop-ups' ring */
-  .settings-list .pop-sel .pop-v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .settings-list .pop-sel .pop-v { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* (v364's round 1, R1b-1: it shrinks, its words end in "…": a long package name ran out over "Plan") */
+  .settings-list .pop-sel .pop-btn::before { content: ""; position: absolute; inset: -14px -16px -14px -8px; }   /* (v364's round 1, R1b-3: the row's height beside the value and its chevrons takes the tap, not 24 points of words) */
+  .settings-list .pop-sel .pop-btn:disabled { opacity: 0.4; cursor: default; }
+  #planStart, #planEnd { max-width: none; }   /* (v364's round 11, R11-3) a day, a year with it, is never cut at 240 at the larger Text Sizes: it takes the room its row has */
   button.pk-num.pk-pill { max-width: none; cursor: pointer; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }   /* v362: how many and how long are Fitness's value pills (the agreed picture), a tap opens the inline wheel of Health details under the row */
   button.pk-num.pk-pill[aria-expanded="true"] { color: var(--brand-text); }   /* the pill whose wheel is open, in the brand's ink (the picture's open pill) */
   body.sheet-menu #whenBg { z-index: 61; }   /* v362: the package sheet or Time Away up: its pop-ups' menu opens over it, as the preview's "…" (body.pv-up) */
@@ -1979,6 +1983,16 @@
   .cal-panel .cal button, .dp-track > .cal button { min-width: 0; border-radius: 0; padding: 6px 0 6px; box-shadow: inset 0 1px 0 var(--cal-line); }   /* a 1-point line over each week, across its days only, as Calendar's; the day picker's months alike (his ask, 12 Nov: every calendar as the month) */
   .cal .dn { font-size: 1.125rem; font-weight: 500; color: var(--text-primary); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
   .cal button.today .dn { background: var(--ink); color: var(--ink-on); }
+  .cal button.sel:not(.today) .dn { background: var(--dp-sel); color: var(--brand-text); font-weight: 600; }   /* v364 (his pick of 8 Dec 2026, Month-and-Plan.jpg): the day already set, in every day picker (Reschedule, Move to, Time Away, Starts, Ends), the purple at a breath behind its number in purple */
+  @media (hover: none) { #datePick.range .cal button:hover { background: transparent; } }   /* v364: Starts and Ends stay up after a tap, and iOS keeps a touch's hover until the next touch: no grey cell under the day picked (its circle and band say it) */
+  .cal button.rg { position: relative; }   /* v364 (his picks of 8 Dec 2026, Starts-idea.jpg, Ends-editable.jpg, Sunday-end.jpg): Starts and Ends colour the days the package covers, only in this picker */
+  .cal button.rg::before { content: ""; position: absolute; z-index: 0; top: 6px; height: 38px; left: 0; right: 0; background: var(--rg-tint); }   /* a band behind the day's circle, from one day to the next across the week */
+  .cal button.rg.more::before { background: var(--rg-more); }   /* the days added past its length, darker */
+  .cal button.rg.rs::before { left: 50%; } .cal button.rg.re::before { right: 50%; }   /* it starts and ends in the middle of its first and last day, under their circles */
+  .cal button.rg.rl::before { border-radius: 19px 0 0 19px; } .cal button.rg.rr::before { border-radius: 0 19px 19px 0; } .cal button.rg.rl.rr::before { border-radius: 19px; }   /* round at a week's ends (Monday, Sunday); square where it runs on into the next month */
+  .cal button.rg.rs.rr::before, .cal button.rg.re.rl::before { display: none; }   /* (v364's round 1, R1b-6: a first day on a Sunday or a last on a Monday has no day beside it to join: no crescent past its circle) */
+  .cal button.rg .dn { position: relative; z-index: 1; }
+  .cal button.rg.rs .dn, .cal button.rg.re .dn { background: var(--brand-fill); color: #ffffff; font-weight: 600; }   /* its first and last day: the purple circle */
   .month { margin-top: 12px; }
   .month > button { appearance: none; border: 1px solid var(--card-edge); background: var(--card); border-radius: var(--r-card); width: 100%; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px 0 20px; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text-primary); }   /* a group's title row is the top of its card */
   .month > button .sub { display: inline-flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; color: var(--text-tertiary); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; }
@@ -2086,6 +2100,8 @@
   #tAdd.solo:not([hidden])::after { width: 44px; }
   #tAdd:not([hidden])::after { content: ""; position: absolute; left: 0; top: 0; width: 103px; height: 44px; border-radius: 22px; background: var(--disc-fill); box-shadow: var(--disc-edge); z-index: -1; pointer-events: none; }   /* the + and the … are one glass capsule, drawn once behind both halves (each half's own edge would draw a line where they meet); on ::after, its ::before being the wider tap area */
   .bar-more { background: var(--disc-fill); color: var(--disc-ink); }   /* the workout's "…" in the bar (the client's view): Apple's 44-point grey circle with the ellipsis, three 3.9-point dots 7.9 apart (measured off his Files screenshot, 8 Nov); its menu is the frosted glass of every other menu */
+  .dp-foot { margin-top: 6px; gap: 12px; }   /* v364: Starts and Ends: what the days picked make, and Done (Cancel changes nothing) */
+  .dp-line { margin: 0; text-align: center; font-size: 0.9375rem; line-height: 1.35; color: var(--text-secondary); text-wrap: balance; }
   .dp-pager { overflow: hidden; touch-action: pan-y; }   /* the day picker's months side by side on a track the finger moves sideways (main.js); up and down still scroll the sheet (a phone on its side), as the client page's month calendar does */
   .dp-track { display: flex; will-change: transform; }
   .dp-track > .cal { flex: 0 0 100%; min-width: 0; align-content: start; }   /* one month a page, all as tall as the tallest */
@@ -2330,9 +2346,6 @@
   #cEmail:not(:focus), #cPhone:not(:focus) { color: var(--text-tertiary); }   /* v300 (the owner's ask, 15 Nov 2026: "make email and number while not editing different color like apple does ... slightly gray"): grey as the card's other values while not typed in, the ink while typing */
   .settings-list .row-field { flex: 1 1 auto; width: auto; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; text-align: right; font-size: 1.0625rem; letter-spacing: -0.01em; color: var(--text-primary); }   /* the card's name, email and phone: a field at the row's end, as Apple's Health details in Edit */
   .settings-list .pop-sel { position: relative; display: inline-flex; align-items: center; min-width: 0; color: var(--text-tertiary); font-size: 0.9375rem; }   /* the plan: a pop-up button, the value and Apple's up-and-down chevrons */
-  .settings-list .pop-sel select { -webkit-appearance: none; appearance: none; width: auto; max-width: 220px; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-align: right; text-align-last: right; cursor: pointer; }
-  .settings-list .pop-sel select:focus { outline: none; }   /* v309 (the owner's screenshot, 15 Nov 2026: "the blue border stays after clicking"): a tap leaves no ring. A tapped select matches :focus-visible on iOS 27.2 (measured on the simulator), so WebKit drew its own blue ring round the plan from the tap until something else took the focus, the menu closed or not */
-  .settings-list .pop-sel.keys { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 8px; }   /* the keyboard's place, round the value and its chevrons, as the exercise name's pop-up (main.js: after Tab, Shift-Tab or Option-Tab, and on a computer a focus no press on its row brought) */
   .settings-list .pop-sel .pop-chev { flex: none; }
   .settings-list li[hidden] { display: none; }
   .card-lists { margin-top: 20px; max-width: 480px; }
@@ -2705,9 +2718,11 @@
   <section id="vPlanAccess" hidden>
     <h1 class="pagetitle">Plan &amp; Access</h1>
     <ul class="list settings-list">
-      <li><label class="srow"><span>Plan</span><span class="pop-sel"><select id="planSel"><option value="">None</option></select><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></span></label></li>
-      <li id="planUntilRow" hidden><div class="srow wrap"><span>Active until</span><div class="until-row"><input id="planUntil" type="date"><button class="btn tint" id="planMonth" type="button">+4 weeks</button></div></div></li>
+      <li><div class="srow wrap"><span id="planSelLabel">Plan</span><span class="pop-sel"><button type="button" class="pop-btn" id="planSel" value="" aria-haspopup="menu" aria-labelledby="planSelLabel planSelV"><span class="pop-v" id="planSelV">None</span><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></button></span></div></li>
+      <li id="planStartRow" hidden><div class="srow wrap"><span id="planStartLabel">Starts</span><span class="pop-sel"><button type="button" class="pop-btn" id="planStart" aria-haspopup="menu" aria-labelledby="planStartLabel planStartV"><span class="pop-v" id="planStartV"></span><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></button></span></div></li>
+      <li id="planEndRow" hidden><div class="srow wrap"><span id="planEndLabel">Ends</span><span class="pop-sel"><button type="button" class="pop-btn" id="planEnd" aria-haspopup="menu" aria-labelledby="planEndLabel planEndV"><span class="pop-v" id="planEndV"></span><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></button></span></div></li>
     </ul>
+    <p class="list-foot" id="planDatesFoot" hidden></p>
     <ul class="list settings-list">
       <li><div class="srow wrap"><span>Access</span><div class="seg" id="accessSeg" role="radiogroup" aria-label="Access"><button type="button" role="radio" data-access="active" class="on">Active</button><button type="button" role="radio" data-access="paused">Paused</button></div></div></li>
     </ul>
@@ -3013,11 +3028,12 @@
   </div>
 </div>
 <div class="sheet-bg" id="datePick" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-label="Pick a day">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dpTitle">
     <div class="sheet-head"><span class="sheet-title" id="dpTitle"></span><button class="btn quiet" id="dpCancel" type="button">Cancel</button></div>
     <div class="cal-head"><button class="mnav" id="dpPrev" type="button" aria-label="Previous month">&lsaquo;</button><span class="cal-title" id="dpMonth"></span><span class="cal-right"><button class="cal-today" id="dpToday" type="button" hidden>Today</button><button class="mnav" id="dpNext" type="button" aria-label="Next month">&rsaquo;</button></span></div>
     <div class="cal-wd" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
     <div class="dp-pager" id="dpGrid"></div>
+    <div class="ask-actions dp-foot" id="dpFoot" hidden><p class="dp-line" id="dpLine" aria-live="polite"></p><button class="btn" id="dpDone" type="button">Done</button></div>
   </div>
 </div>
 <span id="typeProbe" aria-hidden="true">A</span>
@@ -3039,7 +3055,7 @@
 <input type="file" id="photoInput" accept="image/*" hidden>
 <div class="sheet-bg" id="pvSheet" hidden><div class="sheet pv-sheet" id="pvBox" role="dialog" aria-modal="true" aria-labelledby="pvTitle" tabindex="-1"><div class="pv-bar" id="pvBar"><button class="pv-x" id="pvX" type="button" aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><p class="pv-bar-title" id="pvBarTitle" aria-hidden="true"></p><div class="pv-tools"><button class="pv-x pv-more" id="pvMore" type="button" aria-label="More" aria-haspopup="menu"><svg viewBox="0 0 22 22" aria-hidden="true" fill="currentColor"><circle cx="3.13" cy="11" r="1.97"/><circle cx="11" cy="11" r="1.97"/><circle cx="18.87" cy="11" r="1.97"/></svg></button><button class="pv-edit" id="pvEdit" type="button" hidden>Edit</button><div class="pv-pager" role="group" aria-label="Workouts"><button id="pvPrev" type="button" aria-label="Previous workout"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 3.2 5.7 9l5.8 5.8"/></svg></button><button id="pvNext" type="button" aria-label="Next workout"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.2 12.3 9l-5.8 5.8"/></svg></button></div></div></div><div class="pv-scroll" id="pvScroll" tabindex="0" role="group" aria-labelledby="pvTitle"><h3 id="pvTitle"></h3><p class="pv-day" id="pvDay"></p><div class="pv-cards" id="pvCards" role="group" aria-label="Exercises"></div></div><div class="ask-actions"><button class="btn" id="pvGo" type="button">Start workout</button></div><p class="vh" id="pvSay" aria-live="polite"></p></div></div>
 <div class="sheet-bg" id="askSheet" hidden><div class="sheet ask confirm-sheet" role="dialog" aria-modal="true" aria-labelledby="askTitle"><h3 id="askTitle"></h3><p class="lead" id="askText"></p><input class="ask-input" id="askInput" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-labelledby="askTitle" hidden><div class="ask-actions"><button class="btn danger" id="askYes" type="button">Delete</button><button class="btn quiet" id="askNo" type="button">Cancel</button></div></div></div>
-<div class="sheet-bg" id="repSheet" hidden><div class="sheet ask confirm-sheet rep-sheet" role="dialog" aria-modal="true" aria-labelledby="repTitle" aria-describedby="repLead"><h3 id="repTitle">Monthly report</h3><p class="lead" id="repLead"></p><ul class="list settings-list"><li><label class="srow"><span>Month</span><span class="pop-sel"><select id="repMonth" aria-label="Month"></select><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></span></label></li><li><div class="srow sw-row"><span id="repNotesLabel">Include your notes</span><button class="ios-switch" id="repNotes" type="button" role="switch" aria-checked="false" aria-labelledby="repNotesLabel" aria-describedby="repFoot"></button></div></li></ul><p class="rep-foot" id="repFoot"></p><div class="ask-actions"><button class="btn" id="repShare" type="button">Share</button><button class="btn quiet" id="repNo" type="button">Cancel</button></div></div></div>
+<div class="sheet-bg" id="repSheet" hidden><div class="sheet ask confirm-sheet rep-sheet" role="dialog" aria-modal="true" aria-labelledby="repTitle" aria-describedby="repLead"><h3 id="repTitle">Monthly report</h3><p class="lead" id="repLead"></p><ul class="list settings-list"><li><div class="srow"><span id="repMonthLabel">Month</span><span class="pop-sel"><button type="button" class="pop-btn" id="repMonth" value="" aria-haspopup="menu" aria-labelledby="repMonthLabel repMonthV"><span class="pop-v" id="repMonthV"></span><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></button></span></div></li><li><div class="srow sw-row"><span id="repNotesLabel">Include your notes</span><button class="ios-switch" id="repNotes" type="button" role="switch" aria-checked="false" aria-labelledby="repNotesLabel" aria-describedby="repFoot"></button></div></li></ul><p class="rep-foot" id="repFoot"></p><div class="ask-actions"><button class="btn" id="repShare" type="button">Share</button><button class="btn quiet" id="repNo" type="button">Cancel</button></div></div></div>
 <div class="sheet-bg" id="altSheet" hidden><div class="sheet ask confirm-sheet pick-sheet alt-sheet" role="dialog" aria-modal="true" aria-labelledby="altTitle" tabindex="-1"><h3 id="altTitle">Alternatives</h3><p class="lead" id="altLead"></p><ul class="list" id="altRows"></ul><div class="ask-actions"><button class="btn quiet" id="altDone" type="button">Done</button></div></div></div>
 <div class="sheet-bg" id="noteSheet" hidden><div class="sheet ask confirm-sheet note-sheet" role="dialog" aria-modal="true" aria-labelledby="noteTitle"><h3 id="noteTitle">Add instructions</h3><p class="lead" id="noteLead"></p><textarea class="note-input" id="noteField" rows="5" maxlength="500" placeholder="Instructions for the client" autocomplete="off" autocapitalize="sentences" aria-labelledby="noteTitle" aria-describedby="noteLead"></textarea><div class="ask-actions"><button class="btn" id="noteOk" type="button">Add</button><button class="btn quiet" id="noteNo" type="button">Cancel</button></div></div></div>
 <div class="sheet-bg" id="textSheet" hidden><div class="sheet ask confirm-sheet note-sheet" role="dialog" aria-modal="true" aria-labelledby="textTitle"><h3 id="textTitle"></h3><p class="lead" id="textLead"></p><textarea class="note-input" id="textField" rows="5" maxlength="500" autocomplete="off" autocapitalize="sentences" aria-labelledby="textTitle" aria-describedby="textLead"></textarea><div class="ask-actions"><button class="btn" id="textOk" type="button">Save</button><button class="btn quiet" id="textNo" type="button">Cancel</button></div></div></div>
@@ -3165,7 +3181,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=363").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=364").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
