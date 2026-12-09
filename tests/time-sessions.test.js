@@ -45,7 +45,7 @@ test("all used before the stretch ends: \"All used\"; a Late cancel counts as on
 
 test("a Time package that ends on its day (Pause) counts in its own stretch, up to and with that day", () => {
   page({ id: "pc", name: "Concierge Month", kind: "monthly", size: 8, startedOn: day(-20), until: day(8), whenDone: "pause" }, [done("a", -21), done("b", -20), done("c", 0)]);
-  assert.strictEqual(card(), "2 of 8 | 8 days left", "its 4 weeks: the day before they began is not counted");
+  assert.strictEqual(card(), "2 of 8 | 9 days left", "its 4 weeks: the day before they began is not counted (v365: today counted in)");
 });
 
 test("the workout's button in his view, \"In person · 3 of 8\", and her app's \"Session 3 of 8\": its place among its own stretch's sessions", () => {

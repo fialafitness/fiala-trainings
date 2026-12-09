@@ -21,7 +21,7 @@ const app = await load(); const { fns, maps } = app;
 const $ = (id) => document.getElementById(id);
 const cardWords = () => { const sm = $("planSmall").textContent; return sm.startsWith("Until ") ? sm : $("planBig").textContent; };   // the plan card's day: "Until Dec 25", or "Ended" / "Ends"
 
-const T = fns.today(), A = [T, (await import("../app/util.js")).laToday()].sort()[1];   // this device's day, and the app's (the later of it and the server's)
+const T = fns.today(), A = [T, (await import("../app/util.js")).laToday()].sort()[1], LA0 = (await import("../app/util.js")).laToday(), T0 = [T, LA0].sort()[0];   /* (v365: a start made today is Los Angeles's day, LA0 (Starts > Today, rounds 1-2), the Plan pop-up's switch the earlier clock's, T0 (round 1): east of LA before its midnight both are LA's, the device's day ahead) */   // this device's day, and the app's (the later of it and the server's)
 const errors = [];
 const fire = (target, type, extra = {}) => { const ev = { type, target, isTrusted: true, detail: 1, ...extra, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, stopPropagation() {}, stopImmediatePropagation() {} }; for (const fn of [...((target.H || {})[type] || [])]) { try { fn(ev); } catch (e) { errors.push(type + ": " + String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ")); } } return ev; };
 const TPL = model.TEMPLATES_ID, PM = { id: "pm", name: "4-week plan", kind: "monthly", inPerson: true };
@@ -49,11 +49,11 @@ async function open(rec = mia(OLD)) {                                      // th
 }
 const choose = (id) => { planSel.value = id; fire(planSel, "change"); };   // a package picked in the Plan pop-up's menu (its pick is the change the select made)
 const ipadSaves = (sb, change) => { const cur = JSON.parse(JSON.stringify(sb.tables.ft_clients.get("c1").data)); change(cur); sb.seed("ft_clients", "c1", cur); sb.log.length = 0; };   // his iPad's save of her record reached the server (stamped newer); this Mac has not read it yet
-const ipadPlan = (to) => (c) => { const pk = to ? tplRec.packages.find((p) => p.id === to) : null, sw = model.planSwitch(c, pk, [], A); if (sw.planHistory) { if (sw.planHistory.length) c.planHistory = sw.planHistory; else delete c.planHistory; } if (sw.plan) c.plan = sw.plan; else delete c.plan; };
+const ipadPlan = (to) => (c) => { const pk = to ? tplRec.packages.find((p) => p.id === to) : null, sw = model.planSwitch(c, pk, [], T0);   /* (the iPad a v365 device: its switch on T0) */ if (sw.planHistory) { if (sw.planHistory.length) c.planHistory = sw.planHistory; else delete c.planHistory; } if (sw.plan) c.plan = sw.plan; else delete c.plan; };
 const ipadEnds = (to) => (c) => { c.plan = model.endPlan(c.plan, A, to); };   // the iPad's Ends
 const ipadStarts = (day) => (c) => { c.plan = model.startPlan(c.plan, day); };   // the iPad's Starts
-const out = { T, A, S0, OLD, words: (d) => (d ? fmtDay(d) : "") };
-out.days = { natural: model.lastDayOf(A, PM), sunday: model.sundayAfter(OLD), later: daysLater(OLD, 9), ended: daysLater(A, -3), ipad: daysLater(OLD, 4) };
+const out = { T, A, L: LA0, T0, S0, OLD, words: (d) => (d ? fmtDay(d) : "") };
+out.days = { natural: model.lastDayOf(LA0, PM), naturalSw: model.lastDayOf(T0, PM), sunday: model.sundayAfter(OLD), later: daysLater(OLD, 9), ended: daysLater(A, -3), ipad: daysLater(OLD, 4) };
 out.cards = Object.fromEntries(Object.entries(out.days).map(([k, d]) => [k, "Until " + fmtDay(d)]));
 
 { const sb = await open(mia(out.days.ended, daysLater(out.days.ended, -27))); const s = out.restart = { before: state(sb) };   // (1) her 4 weeks ended three days ago: Starts, Today (nothing asked: it had ended), then its save lands
@@ -88,7 +88,7 @@ for (const [name, to] of [["r25_switch", "pm2"], ["r25_none", null]]) {  // (4, 
 }
 { const sb = await open(mia(out.days.ended, daysLater(out.days.ended, -27))); fns.leaveSettings(); app.set({ view: { name: "client", id: "c1" }, tab: "notes" }); fns.render();   // (8) her page: her 4 weeks ended three days ago; the iPad's Starts Today on the server; here a note saved on her Notes tab
   const s = out.r25_pageNote = { before: { kicker: $("pausedKicker").hidden ? "" : $("pausedKicker").textContent } };
-  ipadSaves(sb, ipadStarts(A));
+  ipadSaves(sb, ipadStarts(LA0));   /* (its Starts Today: LA's day) */
   cNotes.value = "Knee felt better today"; fire(noteSave, "click");
   await settle(); s.saved = { kicker: $("pausedKicker").hidden ? "" : $("pausedKicker").textContent, here: dates(planOf(maps.clients.get("c1"))), server: dates(planOf(sb.tables.ft_clients.get("c1").data)) };
 }

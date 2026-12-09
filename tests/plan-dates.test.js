@@ -13,9 +13,9 @@ import { spanWords, lastDayOf } from "../app/model.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const r = JSON.parse(execFileSync(process.execPath, [path.join(here, "plan-dates-probe.mjs")], { encoding: "utf8", timeout: 180000 }).trim().split("\n").pop());
 const T = r.T, D = r.days;
-const words = (iso) => { if (iso === T) return "Today"; if (iso === daysLater(T, 1)) return "Tomorrow"; if (iso === daysLater(T, -1)) return "Yesterday"; const d = new Date(iso + "T12:00:00"); return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) }); };   // the rows' day, as Time Away's pills write it
+const words = (iso) => { if (iso === T || (iso === r.L && r.L < T)) return "Today";   /* (v365's round 2, R2-2: a start on LA's day on a device past it reads Today) */ if (iso === daysLater(T, 1)) return "Tomorrow"; if (iso === daysLater(T, -1)) return "Yesterday"; const d = new Date(iso + "T12:00:00"); return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) }); };   // the rows' day, as Time Away's pills write it
 const page = (s) => ({ sel: s.sel, plan: s.selWords, rows: s.rows, start: s.rows ? s.start : null, end: s.rows ? s.end : null, foot: s.foot });
-const PM = (start, end, set) => ({ id: "pm", startedOn: start, until: end, spans: set ? [{ start: set, end }] : null }),   /* (set: an Ends he set on the stretch begun that day, kept as a span too: v364's round 3) */ PM2 = { id: "pm2", startedOn: r.A, until: D.natural, spans: null }, PM2T = { id: "pm2", startedOn: T, until: lastDayOf(T, { kind: "monthly" }), spans: null },   /* (R15: the Plan pop-up switches on this device's day, today(); Starts Today and the iPad here on the app's, r.A: a day apart west of Los Angeles after its midnight) */ NONE = { id: null, startedOn: null, until: null, spans: null };
+const PM = (start, end, set) => ({ id: "pm", startedOn: start, until: end, spans: set ? [{ start: set, end }] : null }),   /* (set: an Ends he set on the stretch begun that day, kept as a span too: v364's round 3) */ PM2 = { id: "pm2", startedOn: r.T0, until: D.naturalSw, spans: null }, PM2T = { id: "pm2", startedOn: r.T0, until: lastDayOf(r.T0, { kind: "monthly" }), spans: null },   /* (v365: the switch on the earlier clock's day, his own and the iPad's alike) */   /* (R15: the Plan pop-up switches on this device's day, today(); Starts Today and the iPad here on the app's, r.A: a day apart west of Los Angeles after its midnight) */ NONE = { id: null, startedOn: null, until: null, spans: null };
 
 test("v364: no listener threw while the probe drove Plan & Access", () => {
   assert.deepStrictEqual(r.errors, []);
@@ -24,9 +24,9 @@ test("v364: no listener threw while the probe drove Plan & Access", () => {
 test("v364 (R24-HND-2's rule): Starts Today on a 4-week package that ended shows its new days at once, before any sync, then saves once; nothing is asked, it had ended", () => {
   const s = r.restart;
   assert.deepStrictEqual(page(s.before), { sel: "pm", plan: "4-week plan", rows: true, start: words(daysLater(D.ended, -27)), end: words(D.ended), foot: "" }, "her 4 weeks, ended three days ago");
-  assert.deepStrictEqual({ here: s.picked.here, marked: s.picked.touched, queued: s.picked.queued, server: s.picked.server }, { here: PM(r.A, D.natural), marked: true, queued: true, server: PM(daysLater(D.ended, -27), D.ended) }, "picked: hers here at once, the server's as it was until the save goes");
-  assert.deepStrictEqual(page(s.picked), { sel: "pm", plan: "4-week plan", rows: true, start: words(r.A), end: words(D.natural), foot: "" }, "Starts Today, Ends four weeks on (today and 27 days), the page drawn at once");
-  assert.deepStrictEqual({ server: s.saved.server, sent: s.saved.writes }, { server: PM(r.A, D.natural), sent: 1 }, "one save");
+  assert.deepStrictEqual({ here: s.picked.here, marked: s.picked.touched, queued: s.picked.queued, server: s.picked.server }, { here: PM(r.L, D.natural), marked: true, queued: true, server: PM(daysLater(D.ended, -27), D.ended) }, "picked: hers here at once, the server's as it was until the save goes");
+  assert.deepStrictEqual(page(s.picked), { sel: "pm", plan: "4-week plan", rows: true, start: words(r.L), end: words(D.natural), foot: "" }, "Starts Today, Ends four weeks on (today and 27 days), the page drawn at once");
+  assert.deepStrictEqual({ server: s.saved.server, sent: s.saved.writes }, { server: PM(r.L, D.natural), sent: 1 }, "one save");
 });
 
 test("v364: Ends' Sunday after 4 weeks shows at once with its grey line, and After 4 weeks puts it back", () => {
@@ -50,7 +50,7 @@ test("v364 (R25-HND-1's rule): an Ends he picks within the minute after his iPad
   const s = r.r25_switch;
   assert.deepStrictEqual({ here: s.picked.here, end: s.picked.end, server: s.picked.server }, { here: PM(r.S0, D.later, r.S0), end: words(D.later), server: PM2 }, "his Ends shows at once on her 4-week plan; the iPad's switch is on the server, not read here yet");
   assert.deepStrictEqual({ here: s.saved.here, server: s.saved.server }, { here: PM2, server: PM2 }, "once his save lands, the iPad's switch stands");
-  assert.deepStrictEqual(page(s.saved), { sel: "pm2", plan: "Monthly plus", rows: true, start: words(r.A), end: words(D.natural), foot: "" }, "the page shows Monthly plus and its days as soon as the save lands");
+  assert.deepStrictEqual(page(s.saved), { sel: "pm2", plan: "Monthly plus", rows: true, start: words(r.T0), end: words(D.naturalSw), foot: "" }, "the page shows Monthly plus and its days as soon as the save lands");
   const n = r.r25_none;
   assert.deepStrictEqual({ here: n.saved.here, server: n.saved.server, page: page(n.saved) }, { here: NONE, server: NONE, page: { sel: "", plan: "None", rows: false, start: null, end: null, foot: "" } }, "the iPad's None stands, and the page shows None with no dates");
   const o = r.otherClient;
@@ -67,15 +67,15 @@ test("v364 (R25-HND-1's rule): her phone typed on the card within the minute aft
 test("v364 (R25-HND-1's rule): her page, no card open: Change Count's +1 and Save after the iPad switched her to Monthly plus, or a note saved after the iPad's Starts Today on her ended plan: her page shows the plan her record now holds as soon as that save lands", () => {
   const a = r.r25_pageAdjust;
   assert.deepStrictEqual(a.before, { name: "10 sessions", card: "0 of 10" });
-  assert.deepStrictEqual(a.saved, { name: "Monthly plus", card: "Until " + new Date(D.natural + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric", ...(new Date(D.natural + "T12:00:00").getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) }), here: "pm2", server: "pm2" }, "Monthly plus and its last day, four weeks on (v364: today and 27 days)");
+  assert.deepStrictEqual(a.saved, { name: "Monthly plus", card: "Until " + new Date(D.naturalSw + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric", ...(new Date(D.naturalSw + "T12:00:00").getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) }), here: "pm2", server: "pm2" }, "Monthly plus and its last day, four weeks on (v364: today and 27 days)");
   const n = r.r25_pageNote;
   assert.deepStrictEqual(n.before.kicker, "Plan ended");
-  assert.deepStrictEqual(n.saved, { kicker: "", here: PM(r.A, D.natural), server: PM(r.A, D.natural) }, "the iPad's Starts Today stands, and her page has no Plan ended over it");
+  assert.deepStrictEqual(n.saved, { kicker: "", here: PM(r.L, D.natural), server: PM(r.L, D.natural) }, "the iPad's Starts Today stands, and her page has no Plan ended over it");
 });
 
 test("v364 (R25-HND-2's rule): Plan & Access open, nothing touched, while his iPad's Ends, its switch to Monthly plus or its Starts lands by a sync: the page shows her plan as it now is", () => {
   assert.deepStrictEqual(page(r.sync_ends.synced), { sel: "pm", plan: "4-week plan", rows: true, start: words(r.S0), end: words(D.ipad), foot: spanWords(r.S0, D.ipad, "weeks") + "." }, "the iPad's Ends");
-  assert.deepStrictEqual(page(r.sync_switch.synced), { sel: "pm2", plan: "Monthly plus", rows: true, start: words(r.A), end: words(D.natural), foot: "" }, "the iPad's switch");
+  assert.deepStrictEqual(page(r.sync_switch.synced), { sel: "pm2", plan: "Monthly plus", rows: true, start: words(r.T0), end: words(D.naturalSw), foot: "" }, "the iPad's switch");
   const st = daysLater(r.A, 2);
-  assert.deepStrictEqual(page(r.sync_starts.synced), { sel: "pm", plan: "4-week plan", rows: true, start: words(st), end: words(daysLater(st, 27)), foot: "" }, "the iPad's Starts (in two days: Ends four weeks from it)");
+  assert.deepStrictEqual(page(r.sync_starts.synced), { sel: "pm", plan: "4-week plan", rows: true, start: words(st), end: words(daysLater(st, 27)), foot: "Mia sees no workouts until " + words(st) + ", when their package starts." }, "the iPad's Starts (in two days: Ends four weeks from it; v365, his rule of 8 Dec 2026: the grey line says she sees no workouts until then)");
 });

@@ -20,7 +20,7 @@ test("(#10) a package switch goes on from the open package: a finished 10 moved 
     assert.strictEqual(p.inPack, left, used + " used: " + left + " of 20"); assert.strictEqual(p.left, 20 - left);
   }
   const model = fs.readFileSync(new URL("../app/model.js", import.meta.url), "utf8");
-  assert.ok(model.includes("adjust: carry ? (parseInt(old.adjust, 10) || 0) - carried : 0") && src.includes("sw = planSwitch(c, pk, clientTrainings(c.id), today());") && model.includes("else { plan = nextPlan(old, pk, list, todayIso);"), "the switch on the card uses it (v312: through model.js's planSwitch and nextPlan)");
+  assert.ok(model.includes("adjust: carry ? (parseInt(old.adjust, 10) || 0) - carried : 0") && src.includes("sw = planSwitch(c, pk, clientTrainings(c.id), t0);") && model.includes("else { plan = nextPlan(old, pk, list, todayIso);"), "the switch on the card uses it (v312: through model.js's planSwitch and nextPlan)");
 });
 
 test("v312: Sessions is the session package's own count with the finished packages it carried over, through any switch (the owner's ask: \"fix that as well\"); a mis-pick put right the same day comes back exactly as it was", async () => {

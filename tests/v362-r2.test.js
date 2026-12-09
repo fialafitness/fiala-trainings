@@ -12,6 +12,7 @@ const app = await load();
 const { fns, maps } = app;
 const BASE = [fns.today(), laToday()].sort()[1];
 const day = (n) => { const d = new Date(BASE + "T12:00:00"); d.setDate(d.getDate() + n); return fns.localIso(d); };
+const LO = Math.round((Date.parse(laToday() + "T12:00:00") - Date.parse(BASE + "T12:00:00")) / 864e5);   // (v365) a start made today is Los Angeles's day: east of it before its midnight, the app's day (BASE) less one; else 0
 const at = (n) => { const d = new Date(BASE + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString(); };
 const stop = () => { for (const t of maps.timers.values()) clearTimeout(t); maps.timers.clear(); };
 const tap = { detail: 0, isTrusted: false, preventDefault() {}, stopPropagation() {} };
@@ -36,15 +37,15 @@ const many = (pre, n, from) => Array.from({ length: n }, (_, k) => done(pre + k,
 test("R2-1: Starts Today (v364; + before) on a Pause Time package that has ended starts it again today: a fresh month at 0, today's session its first", async () => {
   const c = page(pause(-30, -2), [...many("o", 8, -5), planned("t", 0)]);
   await fns.startsTo("c1", "pp", BASE); fns.render();   /* ((round 3, R3-8) on the app's day; ended, so nothing is asked) */
-  assert.deepStrictEqual([c.plan.startedOn, c.plan.until], [day(0), day(27)], "(v364) its 4 weeks from today: today and the 27 days after");
-  assert.strictEqual(card(), "0 of 8 | 27 days left");
-  maps.trainings.set("t", done("t", 0)); fns.render(); assert.strictEqual(card(), "1 of 8 | 27 days left");
+  assert.deepStrictEqual([c.plan.startedOn, c.plan.until], [day(LO), day(LO + 27)], "(v364) its 4 weeks from today: today and the 27 days after (v365: Los Angeles's today)");
+  assert.strictEqual(card(), "0 of 8 | " + (28 + LO) + " days left");   /* (v365: today counted in, from the app's day) */
+  maps.trainings.set("t", done("t", 0)); fns.render(); assert.strictEqual(card(), "1 of 8 | " + (28 + LO) + " days left");
   stop();
 });
 
 test("R2-2: a Pause Time package whose last day is set closer than its length counts nothing from before it started", () => {
-  page(pause(0, 20), [done("a", -6), done("b", -4), done("c", -2)]);
-  assert.strictEqual(card(), "0 of 8 | 20 days left");
+  page(pause(LO, 20), [done("a", -6), done("b", -4), done("c", -2)]);   /* (v365: begun on Los Angeles's today) */
+  assert.strictEqual(card(), "0 of 8 | 21 days left");   /* (v365: today counted in) */
 });
 
 test("R2-4: Change Count's − + left open as a renewing package's stretch ends close: they were for the stretch now over", () => {
@@ -78,10 +79,10 @@ test("R2-7: no Late cancel on a workout after a Pause Time package has ended: it
 
 test("R2-9, R2-12: a month more given early (v364: Ends a length later; + before) shows this month's own days (its sessions end with it); a few more days stay in the same month, nothing dropped", () => {
   page(pause(-22, 5), [done("a", -20), done("b", -10), done("c", -1)]);
-  fns.endsTo("c1", "pp", day(-22), day(33)); fns.render(); assert.strictEqual(card(), "3 of 8 | 5 days left");
+  fns.endsTo("c1", "pp", day(-22), day(33)); fns.render(); assert.strictEqual(card(), "3 of 8 | 6 days left");   /* (v365: today counted in) */
   page(pause(-10, 17, { adjust: 1, adjustFor: day(-10) }), [done("a", -9), done("b", -6), done("c", -2)]);
-  assert.strictEqual(card(), "4 of 8 | 17 days left");
-  fns.endsTo("c1", "pp", day(-10), day(24)); fns.render(); assert.strictEqual(card(), "4 of 8 | 24 days left");
+  assert.strictEqual(card(), "4 of 8 | 18 days left");
+  fns.endsTo("c1", "pp", day(-10), day(24)); fns.render(); assert.strictEqual(card(), "4 of 8 | 25 days left");
   stop();
 });
 

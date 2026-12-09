@@ -1,5 +1,6 @@
 -- 4-week plans (kind 'monthly' in the data): a client whose plan is past its day gets no workouts, exactly like a paused client,
 -- until the trainer extends the date. Session packages do not touch access (the trainer pauses by hand).
+-- v365 (the owner's rule of 8 Dec 2026): a Time package set to start on a later day sends no workouts until that day (Los Angeles date).
 -- Paste into Supabase: SQL Editor -> New query -> Run. Safe to run more than once.
 -- client-access.sql, client-pause.sql and client-instructions.sql carry the same body; keep them identical.
 
@@ -19,7 +20,10 @@ returns jsonb language sql stable security definer set search_path = public as $
         where coalesce(data ->> 'paused', '') <> 'true'
           and (coalesce(data -> 'plan' ->> 'kind', '') <> 'monthly'                       -- a monthly plan past its day is a pause
                or coalesce(data -> 'plan' ->> 'until', '') = ''
-               or (data -> 'plan' ->> 'until') >= to_char(now() at time zone 'America/Los_Angeles', 'YYYY-MM-DD')))), '[]'::jsonb)
+               or (data -> 'plan' ->> 'until') >= to_char(now() at time zone 'America/Los_Angeles', 'YYYY-MM-DD'))
+          and (coalesce(data -> 'plan' ->> 'kind', '') <> 'monthly'                       -- v365: one set to start on a later day: nothing until that day
+               or coalesce(data -> 'plan' ->> 'startedOn', '') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+               or (data -> 'plan' ->> 'startedOn') <= to_char(now() at time zone 'America/Los_Angeles', 'YYYY-MM-DD')))), '[]'::jsonb)
   );
 $$;
 revoke execute on function client_my_data() from public, anon;

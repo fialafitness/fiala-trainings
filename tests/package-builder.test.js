@@ -163,7 +163,7 @@ test("the card: a Time plan that renews shows its days left and the day it renew
   const h = card(plan, { client: true });
   assert.deepStrictEqual([h.name, h.big, h.paused], ["Monthly Coaching", "21 days left", false], "her app: her name for it, and never on hold");
   const p = card({ id: "m2", name: "Ten days", kind: "monthly", startedOn: day(-3), until: day(6), length: 10, unit: "days", whenDone: "pause" });
-  assert.deepStrictEqual([p.big, p.small], ["6 days left", "Until " + fmtDate(day(6))], "Pause: as before, the end day");
+  assert.deepStrictEqual([p.big, p.small], ["7 days left", "Until " + fmtDate(day(6))], "Pause: the end day; v365 (his rule of 8 Dec 2026): today counted in, 7 with its last day 6 days on");
 });
 
 test("a Sessions package that pauses: on hold once every session is used (Renew on his card), the next package starts at 0; her app says Package complete", () => {
@@ -274,7 +274,7 @@ test("R6-1 (check round 6): a Time package switched to Renew rolls on the client
   assert.deepStrictEqual([c1.plan.whenDone, c1.plan.until, planOver(c1, days)], ["renew", undefined, false], "on it now: she renews");
   assert.deepStrictEqual([c2.plan.whenDone, c2.plan.until, planOver(c2, days), maps.dirty.has("clients/c2")], [undefined, day(-92), true, true], "ended 92 days ago: still ended (her copy of the package saved, as for every client on it)");
   await fns.startsTo("c2", "m", fns.today());   /* (v364: Starts, Today; ended, so nothing is asked) */
-  assert.deepStrictEqual([c2.plan.whenDone, c2.plan.until, c2.plan.startedOn, planOver(c2, days)], ["renew", undefined, fns.today(), false], "Starts Today starts her again today, renewing with the others");
+  assert.deepStrictEqual([c2.plan.whenDone, c2.plan.until, c2.plan.startedOn, planOver(c2, days)], ["renew", undefined, laToday(), false], "Starts Today starts her again today, renewing with the others (v365: Los Angeles's today)");
   fns.openPk("m", tap); form({ pkDone: "pause" }); fns.pkSave(tap);
   assert.strictEqual(c1.plan.until, day(17), "Pause again: the stretch she is in ends");
   fns.endsTo("c1", "m", day(-10), day(45));   /* (v364: Ends, a date a stretch on: + is gone) */

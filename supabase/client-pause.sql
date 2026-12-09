@@ -18,7 +18,10 @@ returns jsonb language sql stable security definer set search_path = public as $
         where coalesce(data ->> 'paused', '') <> 'true'
           and (coalesce(data -> 'plan' ->> 'kind', '') <> 'monthly'                       -- a monthly plan past its day is a pause
                or coalesce(data -> 'plan' ->> 'until', '') = ''
-               or (data -> 'plan' ->> 'until') >= to_char(now() at time zone 'America/Los_Angeles', 'YYYY-MM-DD')))), '[]'::jsonb)
+               or (data -> 'plan' ->> 'until') >= to_char(now() at time zone 'America/Los_Angeles', 'YYYY-MM-DD'))
+          and (coalesce(data -> 'plan' ->> 'kind', '') <> 'monthly'                       -- v365: one set to start on a later day: nothing until that day
+               or coalesce(data -> 'plan' ->> 'startedOn', '') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+               or (data -> 'plan' ->> 'startedOn') <= to_char(now() at time zone 'America/Los_Angeles', 'YYYY-MM-DD')))), '[]'::jsonb)
   );
 $$;
 revoke execute on function client_my_data() from public, anon;

@@ -52,9 +52,9 @@ test("R1-4: a Late cancel of a day still to come takes its number by its day, af
 
 test("R1-5: a Pause Time package given more time before it ends (Ends a length later on her plan page; + before v364) keeps counting the stretch she is in", () => {
   const c = page({ id: "pp", name: "Monthly 8", kind: "monthly", size: 8, startedOn: day(-22), until: day(5), whenDone: "pause" }, [done("a", -20), done("b", -10), done("c", -1), planned("p", 2)]);   /* (v364: 4 weeks from day -22 end on day 5) */
-  assert.strictEqual(card(), "3 of 8 | 5 days left");
+  assert.strictEqual(card(), "3 of 8 | 6 days left");   /* (v365: today counted in) */
   fns.endsTo("c1", "pp", day(-22), day(33)); fns.render();
-  assert.strictEqual(card(), "3 of 8 | 5 days left", "(round 2, R2-9: this month's own days: its sessions end with it)");
+  assert.strictEqual(card(), "3 of 8 | 6 days left", "(round 2, R2-9: this month's own days: its sessions end with it)");
   assert.strictEqual(periodSessionNo(c.plan, list(), maps.trainings.get("p"), day(0)).n, 4, "her planned one keeps its number");
   assert.deepStrictEqual([fns.packWords(c)], ["3 of 8"]);
   stop();

@@ -104,7 +104,7 @@ test("v364 on the real page (headless Chrome): Carry over under When it's done; 
   const s = out.starts;
   assert.deepStrictEqual([s.look.days, s.look.more, s.look.start, /^4 weeks · Ends /.test(s.look.line)], [28, 0, true, true], "Starts' Select Date: a day tapped colours its 4 weeks (Starts-idea.jpg)");
   assert.deepStrictEqual(s.ask && s.ask.yes, "Start Over", "on a package already running Done asks first: it starts over from that day, sessions too");
-  assert.deepStrictEqual([s.saved.startedOn, s.saved.carryFrom, /^Then it renews every 4 weeks, starting /.test(s.saved.foot)], [true, true, true], "Start Over: her package from that day, its count from 0; a renewing package says when it renews");
+  assert.deepStrictEqual([s.saved.startedOn, s.saved.carryFrom, /^Jane sees no workouts until .+, when their package starts\. Then it renews every 4 weeks, starting /.test(s.saved.foot)], [true, true, true], "Start Over: her package from that day, its count from 0; a renewing package says when it renews (v365: started over on a later day, it says first that she sees no workouts until then)");
   assert.deepStrictEqual(out.mark, { sel: true, bg: "rgba(111, 107, 153, 0.16)", color: "rgb(102, 98, 143)", weight: "600", today: "rgb(29, 29, 31)", foot: true }, "a day picker opened on a day already set (Reschedule) marks it: the purple at a breath, its number in purple; today keeps its black; no Done");
   const mo = out.month;
   assert.deepStrictEqual([mo.kind, mo.first, mo.menu.rows, mo.menu.ticked, mo.menu.first, mo.menu.long, mo.menu.scrolls, mo.menu.onTop], ["BUTTON", mo.menu.first, 25, 0, mo.menu.first, true, true, true], "Month: the app's own menu over the sheet, this month ticked, 25 months, twelve in view then it scrolls (Month-and-Plan.jpg)");

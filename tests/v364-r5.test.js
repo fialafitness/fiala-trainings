@@ -113,13 +113,13 @@ test("R5-3: Ends a few days into her second 4 weeks on a package that pauses (sh
   const PK = { ...PKP, id: "pp" };
   const list = [...[-27, -24, -21, -18, -14, -11, -7, -4].map((k, i) => doneOn("a" + i, day(k))), doneOn("b", day(-1)), plannedOn("c", day(2)), plannedOn("d", day(4))];
   const c = page({ ...PK, startedOn: day(-29), until: day(26) }, list, [PK]);   // her second 4 weeks began yesterday (day -1 to day 26), paid ahead to day 26
-  assert.deepStrictEqual([planDates(c.plan, A).start, card()], [day(-1), "1 of 8 | 26 days left"], "before: her second 4 weeks, one session used");
+  assert.deepStrictEqual([planDates(c.plan, A).start, card()], [day(-1), "1 of 8 | 27 days left"], "before: her second 4 weeks, one session used");
   fns.endsTo("c1", "pp", day(-1), day(5));   // Ends > Select Date: she stops on day 5
   const p = maps.clients.get("c1").plan, d = planDates(p, A);
   assert.deepStrictEqual([p.until, d.start, d.end], [day(5), day(-1), day(5)], "Starts stays yesterday, Ends day 5");
   assert.strictEqual(fns.planDatesWords(p, d), "1 week.", "the grey line: her stretch alone");
   fns.render();
-  assert.strictEqual(card(), "1 of 8 | 5 days left", "the card: her own 8");
+  assert.strictEqual(card(), "1 of 8 | 6 days left", "the card: her own 8 (v365: today counted in)");
   assert.deepStrictEqual(["b", "c", "d"].map((id) => pill(p, id)), ["1 of 8", "2 of 8", "3 of 8"], "her pills");
   stop();
 });

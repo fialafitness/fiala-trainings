@@ -36,7 +36,7 @@ test("R4-8: Change Count saved in three stretches keeps each one's correction: t
 
 test("R4-7 (a): Pause -> Renew on her package keeps the stretch she is in (her second), its sessions and its Change Count", () => {
   const c = page({ id: "pp", name: "Monthly 8", kind: "monthly", size: 8, startedOn: day(-40), until: day(16), whenDone: "pause", adjust: 1, adjustFor: day(-11) }, [done("x", -30), done("a", -8), done("b", -5), done("c", -2)]);
-  assert.strictEqual(card(), "4 of 8 | 16 days left");
+  assert.strictEqual(card(), "4 of 8 | 17 days left");   /* (v365: today counted in) */
   c.plan = fns.replan(c.plan, { ...PKS[1], whenDone: "renew" }, [...maps.trainings.values()]); fns.render();
   assert.ok(/^4 of 8 \| /.test(card()), card());
   stop();

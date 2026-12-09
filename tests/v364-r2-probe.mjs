@@ -16,12 +16,12 @@ await runScene(async (p) => {
     document.querySelector('#dpGrid button[data-day="' + to + '"]').click(); await __wait(200);
     const start = (document.querySelector("#dpGrid button.rs") || {}).dataset ? document.querySelector("#dpGrid button.rs").dataset.day : null, line = $("dpLine").textContent;
     $("dpDone").click(); await __wait(400); const foot = $("planDatesFoot").textContent, pl = i.maps.clients.get("c1").plan;
-    const month = { start, line: line.startsWith(foot.replace(/\\.$/, "")), saved: pl.startedOn === day(0) && pl.until === to };
+    const L = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date()), month = { start, line: line.startsWith(foot.replace(/\\.$/, "")), saved: pl.startedOn === L && pl.until === to };   /* (v365's round 8, R8-3: an ended plan starts again on Los Angeles's day since v365's R1-1) */
     await plan(ended); await pickEnds(); const g = day(7); let pg = 0; while (!document.querySelector('#dpGrid .dp-track > .cal:not([inert]) button[data-day="' + g + '"]') && pg++ < 6) { $("dpNext").click(); await __wait(350); }   /* (ended 41 days ago, a week given: under a month's worth, her stretches laid again from her first day) */
     document.querySelector('#dpGrid button[data-day="' + g + '"]').click(); await __wait(200);
     const gs = document.querySelector("#dpGrid button.rs") ? document.querySelector("#dpGrid button.rs").dataset.day : null; $("dpDone").click(); await __wait(400);
     const m = await import("/app/model.js"), laid = m.planDates(i.maps.clients.get("c1").plan, A).start;   /* (the stretch Plan & Access shows once saved) */
-    return { today: day(0), month, grace: { start: gs, laid, same: laid === gs } }; })()`);
+    return { today: L, month, grace: { start: gs, laid, same: laid === gs } }; })()`);
   // R2-4: the Plan menu open; his other device deletes a package; a pick of it changes nothing
   out.r4 = await p.evalJs(`(async () => { ${lib} await plan({ id: "pc", name: "Concierge Month", kind: "monthly", size: 8, startedOn: day(-3), whenDone: "renew" });
     $("planSel").click(); await __wait(450); tpl([PK[0]]); f.render(); await __wait(300); const closed = $("whenBg").hidden; if (!closed) await esc();

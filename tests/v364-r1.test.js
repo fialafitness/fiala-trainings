@@ -11,6 +11,7 @@ const app = await load();
 const { fns, maps } = app;
 const BASE = [fns.today(), laToday()].sort()[1];
 const day = (n) => daysLater(BASE, n);
+const LO = Math.round((Date.parse(laToday() + "T12:00:00") - Date.parse(BASE + "T12:00:00")) / 864e5);   // (v365) a start made today is Los Angeles's day: east of it before its midnight, the app's day (BASE) less one; else 0
 const at = (n) => new Date(day(n) + "T12:00:00").toISOString();
 const stop = () => { for (const t of maps.timers.values()) clearTimeout(t); maps.timers.clear(); };
 const tap = { detail: 0, isTrusted: false, preventDefault() {}, stopPropagation() {} };
@@ -56,20 +57,20 @@ test("R1a-3: a monthly renewing package that started on the 31st: each stretch's
 
 test("R1a-4: Change Count opens at the count the card shows: a correction saved before v364 in a Pause package's later stretch (it began a day later then)", () => {
   page({ id: "pp", name: "Monthly 8", kind: "monthly", size: 8, startedOn: day(-40), until: day(16), whenDone: "pause", adjust: 1, adjustFor: day(-11) }, [done("a", -8), done("b", -5), done("c", -2)]);
-  assert.strictEqual(card(), "4 of 8 | 16 days left");
+  assert.strictEqual(card(), "4 of 8 | 17 days left");   /* (v365: today counted in) */
   fns.countOpen("c1", tap); fns.render();
-  assert.strictEqual(card(), "4 of 8 | 16 days left", "opened: nothing pressed, the same count");
+  assert.strictEqual(card(), "4 of 8 | 17 days left", "opened: nothing pressed, the same count");
   stop();
 });
 
 test("R1a-7: Ends a month's worth on a Pause package that has ended starts it again today (as + and the date box did); a few days' grace keeps her month; on a package that renews now it renews with the others", () => {
   const ended = { id: "pp", name: "Monthly 8", kind: "monthly", size: 8, startedOn: day(-60), until: day(-33), whenDone: "pause" };
   let c = page(ended); fns.endsTo("c1", "pp", day(-60), day(26));
-  assert.deepStrictEqual([c.plan.startedOn, c.plan.until], [day(0), day(26)], "a month's worth: from today");
+  assert.deepStrictEqual([c.plan.startedOn, c.plan.until], [day(LO), day(26)], "a month's worth: from today (v365: Los Angeles's)");
   c = page({ ...ended, startedOn: day(-29), until: day(-2) }); fns.endsTo("c1", "pp", day(-29), day(4));
   assert.deepStrictEqual([c.plan.startedOn, c.plan.until], [day(-29), day(4)], "a few days' grace: her month goes on");
   c = page(ended, [], [PKS[0], { ...PKS[1], whenDone: "renew" }]); fns.endsTo("c1", "pp", day(-60), day(30));
-  assert.deepStrictEqual([c.plan.whenDone, c.plan.startedOn, c.plan.until, c.plan.spans], ["renew", day(0), undefined, [{ start: day(0), end: day(30) }]], "its package renews now: from today, then a length each (v360's R6-1)");
+  assert.deepStrictEqual([c.plan.whenDone, c.plan.startedOn, c.plan.until, c.plan.spans], ["renew", day(LO), undefined, [{ start: day(LO), end: day(30) }]], "its package renews now: from today, then a length each (v360's R6-1)");
   stop();
 });
 

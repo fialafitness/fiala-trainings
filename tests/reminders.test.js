@@ -79,7 +79,11 @@ test("her app: her package card says so while it is within the numbers on her pl
   page(plan10({ remind: { sessions: 2, days: 3 }, whenDone: "pause" }), { client: true, view: "client" });
   assert.strictEqual(document.getElementById("planNoteText").textContent, "Your package is almost used up. Message Michal about the next one.");
   page({ id: "pm", name: "4-Week Program", kind: "monthly", startedOn: day(-25), until: day(2), remind: { sessions: 2, days: 3 } }, { client: true, view: "client" });
-  assert.strictEqual(document.getElementById("planNoteText").textContent, "Your package ends in 2 days. Message Michal about the next one.");
+  assert.strictEqual(document.getElementById("planNoteText").textContent, "Your package ends in 3 days. Message Michal about the next one.", "v365 (his rule of 8 Dec 2026): today counted in, as her card (3 days left)");
+  page({ id: "pm", name: "4-Week Program", kind: "monthly", startedOn: day(-27), until: day(0), remind: { sessions: 2, days: 3 } }, { client: true, view: "client" });
+  assert.strictEqual(document.getElementById("planNoteText").textContent, "Your package ends today. Message Michal about the next one.", "(v365) its last day: ends today, never in 1 day");
+  page({ id: "pm", name: "4-Week Program", kind: "monthly", startedOn: day(-24), until: day(3), remind: { sessions: 2, days: 3 } }, { client: true, view: "client" });
+  assert.strictEqual(document.getElementById("planNote").hidden, true, "(v365) 4 days left on her card: not yet (3 days)");
   page(plan10(), { client: true, view: "client" }); assert.strictEqual(document.getElementById("planNote").hidden, true, "Coach only: her card as before");
   page(plan10({ adjust: 5, remind: { sessions: 2, days: 3 } }), { client: true, view: "client" }); assert.strictEqual(document.getElementById("planNote").hidden, true, "5 left: not yet");
 });
