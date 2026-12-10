@@ -1084,6 +1084,7 @@
   .block:not(.done):not(.ahead) .group.multi .row { margin: 0 10px; padding: 14px 12px; background: var(--inset); border-radius: 16px; border-top: 0; --field: var(--inset-field); }   /* a superset being done: each exercise on its own panel, the boxes a step brighter on it */
   .block:not(.done):not(.ahead) .group.multi .row + .row { margin-top: 8px; }
   .block:not(.done):not(.ahead) .group.multi .tracker { padding-bottom: 12px; }
+  #vTraining.tpl .group.multi { padding-bottom: 10px; }   /* v370 (his "Yes fix both", 10 Dec 2026, after the pictures Template-superset-fix-light.jpg and -dark.jpg): a template has no card foot, so its superset's last panel keeps 10 points to the card's edge, as at its sides (as v369's superset opened for a look); it sat on the edge */
   .block:not(.done):not(.ahead) .card-foot { margin: 6px 16px 0; padding: 6px 0 14px; gap: 2px; }   /* the buttons close under the last exercise, the quiet words close under the button */
   .row .top { display: grid; grid-template-columns: 56px 1fr; gap: 8px; align-items: stretch; }
   .block.done { --ss: var(--done); --ss-ink: var(--done-ink); }   /* finished: the done ink, warm-up included */
@@ -3207,7 +3208,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=369").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=370").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
