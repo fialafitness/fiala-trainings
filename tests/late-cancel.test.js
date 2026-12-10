@@ -23,7 +23,7 @@ const day = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.
 const PLAN = { id: "pk1", name: "10 sessions", kind: "sessions", size: 10, startedOn: day(-30), adjust: 0 };
 const W = (id, d, extra = {}) => ({ id, clientId: "c1", title: "Legs", date: day(d), createdAt: "2026-10-01T10:00:00.000Z", completedAt: null, skippedAt: null, inPerson: true, rows: [], ...extra });
 const doneAt = (d) => day(d) + "T18:00:00.000Z";
-const MENU = ["Reschedule", "Copy workout", "Save as template", "—", "Weights in lb", "Weights in kg", "—", "purple Late cancel", "red Delete workout"];
+const MENU = ["Reschedule", "Add Note", "Copy workout", "Save as template", "—", "Weights in lb", "Weights in kg", "—", "purple Late cancel", "red Delete workout"];
 const NO_LATE = MENU.filter((x) => x !== "purple Late cancel");
 
 test("v355: only a finished In person workout or his Late cancel counts; a missed workout and the client's own skip are always free (his rule)", () => {

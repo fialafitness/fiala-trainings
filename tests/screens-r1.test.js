@@ -41,7 +41,7 @@ test("S4: the green check's ink is the done ink (dark on dark mode's pale green)
 
 test("S6 and S8: VoiceOver's name for her own old note, and the place kept in her sheet after a Delete or the too-long message", () => {
   assert.ok(src.includes('cc.unread ? "See note, new from your coach" : cc.has ? "See note" : "Note or video for your coach"'), "v346: her card's button names the chat and whether something in it is new");
-  assert.strictEqual(src.split("psRefocus();").length - 1, 7, "both Deletes, the too-long message and the can't-use one, and his Delete in his sheet (v338 round 2, ALL-8)");   // v337 check round 2 (R2S-1)
+  assert.strictEqual(src.split("psRefocus();").length - 1, 8, "both Deletes, the too-long message and the can't-use one, and his Delete in his sheet (v338 round 2, ALL-8; v367: his rows' Delete, ownRowsEl, and his video on its way, ownUpRow, round 1's R1-4)");   // v337 check round 2 (R2S-1)
   assert.ok(src.includes('if (ps && !sh.hidden && !sh.contains(document.activeElement)) $("psX").focus({ preventScroll: true });'));
 });
 

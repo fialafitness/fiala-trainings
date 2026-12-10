@@ -98,7 +98,7 @@ test("his card's Note opens the sheet hers does (his ask: \"add note the same wa
   } finally { fns.closePosts(); fns.useCardComposer(true); quiet(); app.reset(); localStorage.clear(); }
 });
 
-test("Only you (his pick, after the picture Toggle-With-Only-you.png): his note on an exercise goes with his private notes, shows outlined in his conversation, never in hers, and never reaches her phone", async () => {
+test("Only you (his pick, after the picture Toggle-With-Only-you.png): his note on an exercise goes with his private notes, never in a conversation (v367: his rows on the sheet's Only you side; before, outlined in his), and never reaches her phone", async () => {
   const sb = server(); await asCoach(sb); fns.useCardComposer(false);
   try {
     const t = maps.trainings.get(W), r = t.rows[0]; fns.openPosts(t, { rows: [r] });
@@ -106,7 +106,7 @@ test("Only you (his pick, after the picture Toggle-With-Only-you.png): his note 
     const c = maps.clients.get(C), n = noteEntries(c).find((x) => x.text === "Check her grip width next session.");
     assert.ok(n && n.ex && n.ex.id === "sq" && n.workout && n.workout.id === W, "with his private notes, on Back squat of Legs");
     assert.strictEqual(fns.answersOf(maps.trainings.get(W).rows[0]).length, 0, "not into the conversation she sees");
-    assert.deepStrictEqual(fns.threadOf(maps.trainings.get(W).rows[0], maps.trainings.get(W)).map((i) => [i.k, !!i.own]), [["post", false], ["own", true]], "his conversation shows it, as his own");
+    assert.deepStrictEqual(fns.threadOf(maps.trainings.get(W).rows[0], maps.trainings.get(W)).map((i) => [i.k, !!i.own]), [["post", false]], "v367 (his picks of 8 Dec 2026: \"when it's only for me obviously there is no need for it to look like chat\"): his conversation holds hers alone; his note is one of his rows");
     const saved = sb.tables.ft_clients.get(C).data.notes; assert.ok(saved && saved.log.some((x) => x.text === "Check her grip width next session." && x.ex && x.ex.id === "sq"), "saved with the client record's private notes");
     assert.ok(!JSON.stringify(sb.tables.ft_trainings.get(W).data).includes("grip width"), "nothing of it in the workout her phone gets");
     await asClient(sb);

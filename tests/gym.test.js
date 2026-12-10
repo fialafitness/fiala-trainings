@@ -146,7 +146,7 @@ test("the markup and the code: the button under the name line, purple and full w
   assert.ok(src.includes('const gymIdOf = (cid) => "67796d00" + String(cid || "").slice(8);'));
   assert.ok(src.includes('$("gymBtn").addEventListener("click", (e) => { const c = clients.get(S.view.id); if (!c || isTemplateClient(c.id) || S.view.name !== "client") return; const g = gymOf(c.id); if (g) openPosts(g, { rows: g.rows }, e); });'), "a tap opens the sheet on her gym");
   assert.ok(src.includes('$("gymBtn").hidden = isTpl || (S.clientMode && effPaused(c));'), "both views, never on Templates, not while she is paused");
-  assert.ok(html.includes('import("./app/main.js?v=366")'));
+  assert.ok(html.includes('import("./app/main.js?v=367")'));
 });
 
 test("check round 29 (screens): under Gym with nothing from her gym the page says so; the swipe back's bar brings the filter on her side only; a tile's tap starts the page at All Items", async () => {
@@ -161,7 +161,7 @@ test("check round 29 (screens): under Gym with nothing from her gym the page say
   fns.leaveSettings();
   await done();
   const fs = await import("node:fs"); const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8"), src = fs.readFileSync(new URL("../app/main.js", import.meta.url), "utf8");
-  assert.ok(src.includes('coachFilter: !S.clientMode && (sub === "cnotes" ? coachFor !== id || coachSide === "with" : sub === "cvideos" ? videoFor !== id || videoSide === "with" : false)'), "his Only you side: no filter in the swipe back's bar");
+  assert.ok(src.includes('coachFilter: !S.clientMode && (sub === "cnotes" ? (landSide("cnotes", id) || (coachFor !== id ? "with" : coachSide)) === "with" : sub === "cvideos" ? (landSide("cvideos", id) || (videoFor !== id ? "with" : videoSide)) === "with" : false)'), "his Only you side: no filter in the swipe back's bar (v367's check round 6, R6-2: the side Back will land on first)");
   assert.ok(src.includes('const openCoachPage = (page, e) => { gymFilterAt = "";'), "a tile's tap: the page starts at All Items (Back from a note keeps the filter)");
   assert.ok(html.includes("#barMsg:not([hidden]) ~ #selBtn { margin-left: 0; }"), "Select 12 from Messages on his Only you side too");
 });

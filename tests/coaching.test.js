@@ -47,7 +47,7 @@ test("Unread: a tap opens the workout and it is read (her note: its conversation
 });
 
 test("the Notes page: the switch there alone, her side's notes as bars, his own with the +; her note opens its conversation, its name the workout, and each Back goes one step (workout, conversation, Notes, tiles); the Videos page", () => {
-  assert.deepStrictEqual(r.notesPage, { up: ["vCoachNotes"], side: "with", withText: "With Alex", heads: ["Today"], rows: ["Back squat | Felt my lower back round. | Legs \u00b7 1 note"], plus: false });   // (v353: one row per chat, its workout and what it holds under it)
+  assert.deepStrictEqual(r.notesPage, { up: ["vCoachNotes"], side: "with", withText: "With Alex", heads: ["Today"], rows: ["Back squat | Felt my lower back round. | Legs \u00b7 1 note"], plus: true });   // (v353: one row per chat, its workout and what it holds under it; v367, his pick of 8 Dec 2026: "anywhere in coaching the plus becomes adding note", so the note button on this side too)
   assert.deepStrictEqual(r.notesOwn, { side: "own", heads: ["Previous 7 Days", "Previous 30 Days"], rows: 2, plus: true, label: "New note" });
   assert.deepStrictEqual(r.fromNotes, { view: "client/c1", up: ["vPost"], name: "Back squat", read: true });
   assert.deepStrictEqual(r.nameToWorkout, { view: "training/w1/post", rid: "r1", up: [], back: "Back squat", noteOpen: true });
@@ -56,7 +56,7 @@ test("the Notes page: the switch there alone, her side's notes as bars, his own 
   assert.deepStrictEqual([r.emptiedBack, r.deletedBack], [{ view: "client", up: ["vCoachNotes"] }, { view: "client", up: ["vCoachNotes"], gone: true }], "v339's check round F1, F2: the conversation emptied, or the workout deleted: Back lands on the Notes page");
   assert.deepStrictEqual(r.backToNotes, { view: "client", up: ["vCoachNotes"], side: "with" });
   assert.deepStrictEqual(r.backToTiles, { view: "client", up: [], tab: "notes", tiles: true });
-  assert.deepStrictEqual(r.videosPage, { up: ["vCoachVideos"], empty: true, text: "Videos Alex sends from a workout, and yours with Alex, show here. Each video is deleted 7 days after it\u2019s played; the words stay.", plus: false });
+  assert.deepStrictEqual(r.videosPage, { up: ["vCoachVideos"], empty: true, text: "Videos Alex sends from a workout, and yours with Alex, show here. Each video is deleted 7 days after it\u2019s played; the words stay.", plus: true });   // (v367: the note button on Videos too)
   assert.deepStrictEqual(r.videosBack, []);
 });
 
@@ -184,7 +184,7 @@ test("the markup: Coaching in the tab bar, the tiles and Unread with Clear All, 
   for (const row of ["Personal Details", "Health Details", "Health &amp; Safety", "Goals", "Units of Measure", "Plan &amp; Access", "Privacy"]) assert.ok(html.includes("<span>" + row + "</span>"), row);
   assert.ok(html.includes('<button type="button" class="danger-row" id="delClient"><span>Delete Client</span></button>'));
   assert.ok(html.includes('<li><button type="button" id="meGoals"><span>Goals</span>'), "the client's Settings");
-  assert.ok(html.includes('import("./app/main.js?v=366")'));
+  assert.ok(html.includes('import("./app/main.js?v=367")'));
 });
 
 // v337 step 2 (the owner's picks of 3 Dec 2026, after the picture Delete-notes-Select.png): "Select, like Photos" (Select in the bar, a circle in front of each note,

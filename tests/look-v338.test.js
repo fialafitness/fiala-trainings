@@ -35,7 +35,7 @@ test("v338 (check round 2, ALL-7): his words left in a conversation's Answer box
 
 test("v338 (check round 3, R3-5; round 2 ALL-8 and round 3 R3-8): his sheet's Only you box is named \"Private note\" for VoiceOver (With Jane's \"Note to Jane\"); after his Delete there, from the keyboard, the place stays in the sheet", () => {
   const r = ok("ownDel");
-  assert.deepStrictEqual(r.open, { up: true, own: true, title: "Private note", del: true }, "his sheet on Only you, his note listed with its Delete");
+  assert.deepStrictEqual(r.open, { up: true, own: true, title: "Private note", row: true }, "his sheet on Only you, his note listed (v367: a row; Delete on it from the keyboard)");
   assert.strictEqual(r.box.name, "Private note", "the box's name on Only you");
   assert.strictEqual(r.asked, "Delete this note?");
   assert.deepStrictEqual(r.after.notes, [], "deleted");
@@ -52,10 +52,10 @@ test("v338 (check round 3, R3-1): Save video in his conversation, with no server
   }
 });
 
-test("v338 (check round 3, R3-7): his Only you note on an exercise since taken out of the workout opens on its own page, its words there; one still on its exercise opens the conversation", () => {
+test("v338 (check round 3, R3-7): his Only you note on an exercise since taken out of the workout opens on its own page, its words there; since v367 one still on its exercise too (never the conversation)", () => {
   const r = ok("exGone");
   assert.deepStrictEqual(r.gone, { row: true, page: "note", words: "Calf raise hurt her Achilles: keep it out" });
-  assert.deepStrictEqual(r.here, { row: true, page: "post", words: null });
+  assert.deepStrictEqual(r.here, { row: true, page: "note", words: "Squat depth is fine now" }, "v367 (his picks of 8 Dec 2026): every note only he sees opens its own page");
 });
 
 test("v338 (check round 4, R4-4): his Only you video whose workout is gone opens on its note page from Videos; its Delete calls it a video and queues its two files for removal from the server", () => {

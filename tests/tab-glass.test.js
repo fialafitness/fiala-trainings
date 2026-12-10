@@ -64,11 +64,16 @@ test("the + sign and the tabs sit above the glass by their own z-index; the laye
   assert.ok(/isolation: isolate;/.test(rule("#tabbar")) && /isolation: isolate;/.test(rule(".dock-add")), "and all of it stays inside the bar and the +");
 });
 
-test("the two round + are one button, and their markup is as it was", () => {
-  const plus = [...html.matchAll(/<button class="dock-add trainer-only" id="(\w+)"[^>]*>(<svg[\s\S]*?<\/svg>)<\/button>/g)];
+test("the two round + are one button, and their markup is as it was (v367: the first also holds Apple's note glyph, shown on Coaching alone)", () => {
+  const plus = [...html.matchAll(/<button class="dock-add trainer-only" id="(\w+)"[^>]*>((?:<svg[\s\S]*?<\/svg>)+)<\/button>/g)];
   assert.deepStrictEqual(plus.map((m) => m[1]), ["addBtn", "addExBtn"], "the + that adds a workout and the + that adds an exercise");
-  assert.strictEqual(plus[0][2], plus[1][2], "the same sign");
-  assert.ok(!/#addExBtn\b[^{]*\{/.test(css) && !/#addBtn\b[^{]*\{/.test(css), "neither has a look of its own");
+  const svgs = (s) => [...s.matchAll(/<svg[\s\S]*?<\/svg>/g)].map((m) => m[0]), a = svgs(plus[0][2]), b = svgs(plus[1][2]);
+  assert.deepStrictEqual([a.length, b.length], [2, 1], "the workout's + and the note glyph; the exercise's +");
+  assert.strictEqual(a[0].replace(' class="dk-plus"', ""), b[0], "the same sign");
+  assert.ok(a[1].startsWith('<svg class="dk-note"'), "then the note glyph (v367, his pick of 8 Dec 2026: \"anywhere in coaching the plus becomes adding note\")");
+  assert.ok(!/#addExBtn\b[^{]*\{/.test(css), "the exercise's + has no look of its own");
+  const own = [...css.matchAll(/([^{}\n]*#addBtn\b[^{]*)\{([^}]*)\}/g)].map((m) => m[1].trim() + " { " + m[2].trim() + " }");
+  assert.deepStrictEqual(own, ["#addBtn .dk-note, #addBtn.note .dk-plus { display: none; }", "#addBtn.note .dk-note { display: block; width: 24px; height: 24px; }"], "the workout's + has none but the swap of its two glyphs");
   assert.ok(/<nav id="tabbar" aria-label="Sections" hidden>\s*<button type="button" data-tab="workouts"/.test(html), "the bar's first child is still its first tab");
 });
 

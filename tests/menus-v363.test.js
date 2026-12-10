@@ -75,7 +75,8 @@ test("with the keyboard up in his chat, a message held still opens its menu, abo
 test("check round 1 (R1-1 to R1-4, R1-6 to R1-8): the words of a video post name the video; his Only you note lifts on its ground; printed, the bar once; Escape over the note sheet closes the menu alone; a hold's slide never pulls the sheet; a Mac's click-and-hold; a link tapped with the keys up", () => {
   const P = probe(), r = P.r1; for (const k of ["r1a", "r1b", "r1c", "r1d", "r1e"]) assert.strictEqual(P[k] && P[k].error, undefined, k + ": " + (P[k] && P[k].error));
   assert.deepStrictEqual(r.vidAsk, { up: true, title: "Delete this video?" }, "R1-1: the words held, Delete asks about the video (the post goes whole), as v362");
-  assert.ok(r.ownGround && r.ownGround[0] === r.ownGround[1], "R1-2: his Only you note's lifted copy on the page's own ground, not see-through (" + JSON.stringify(r.ownGround) + ")");
+  assert.strictEqual(r.ownInChat, false, "v367: his note only he sees is never in the conversation");
+  assert.ok(/^rgb\(/.test(r.ownGround || ""), "R1-2 (v367: his row, held on the sheet's Only you side): its lifted copy on an opaque ground, never see-through (" + JSON.stringify(r.ownGround) + ")");
   assert.strictEqual(r.print, "absolute", "R1-3: printed, the bar is the first page's alone");
   assert.deepStrictEqual(r.escape, { menu: false, sheet: true }, "R1-4: Escape closes the menu and leaves the note sheet");
   assert.deepStrictEqual(r.slideMid, { menu: true, moved: "" }, "R1-6: held, then slid down 360 points: the menu stays, the sheet does not move");
@@ -99,13 +100,13 @@ test("check round 3: a hold's menu closed by a tap outside it while answering ke
   assert.deepStrictEqual(r.sync, { before: true, shown: true, menu: false }, "R3-2: her new note drawn, the link's menu gone with the old chat");
 });
 
-test("check round 4: an email's first half is no link, whatever its ending (R4-1); his Only you note held lifts with its whole dashed outline, in round corners (R4-2)", () => {
+test("check round 4: an email's first half is no link, whatever its ending (R4-1); a message held lifts in round corners (R4-2; its Only you half went with v367)", () => {
   for (const s of ["kate.fitness@example.com", "alex.dev@example.com", "sam.health@example.org", "jane.info@example.net", "mike.ca@example.com", "jane.fitness+coach@example.com", "j.fitness.co@example.com", "My new email is kate.fitness@example.com, send the plan there"]) assert.deepStrictEqual(links(s), [], "R4-1: " + s);
   assert.deepStrictEqual(links("write to kate.fitness@example.com or see kate.fitness"), [["kate.fitness", "https://kate.fitness"]], "R4-1: the same name alone, after the email, is still a link");
   assert.deepStrictEqual(links("equinox.com @ 6pm"), [["equinox.com", "https://equinox.com"]], "R4-1: an @ after a space is no email");
   const P = probe(); assert.strictEqual(P.r4a && P.r4a.error, undefined, "r4a: " + (P.r4a && P.r4a.error)); const r = P.r4, o = r.own || {};
-  assert.ok(r.opened && o.up, "R4-2: the note held, its menu up (" + JSON.stringify(r) + ")");
-  assert.ok(/^dashed /.test(o.ownTop) && o.top === o.ownTop && o.bottom === o.ownTop, "R4-2: the lifted copy's top edge dashed as the note's own, as its foot (" + JSON.stringify(o) + ")");
+  assert.ok(r.opened && o.up, "R4-2: a message held, its menu up (" + JSON.stringify(r) + ")");
+  assert.strictEqual(r.mineInChat, false, "v367: his note only he sees is never in the conversation (its dashed outline, R4-2's first half, went with it)");
   assert.ok(["", "round", "superellipse(1)"].includes(o.corner), "R4-2: the lift's corners round, as the message's (" + o.corner + ": Chrome writes round as superellipse(1), the cards' squircle as superellipse(2); empty where the browser has no corner-shape)");
 });
 

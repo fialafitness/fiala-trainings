@@ -74,7 +74,14 @@ await runScene(async (p) => {
       f.openPost("t1", "a", null, null, false); await __wait(500); return true; })()`);
     const bs = await p.evalJs(`__bubbles()`), words = find(bs, /depth ok/), mine = find(bs, /Only for me/);
     await hold(words); await tapRow("Delete"); r.vidAsk = await p.evalJs(`(async () => { const t = document.getElementById("askTitle").textContent, up = !document.getElementById("askSheet").hidden; if (up) { document.getElementById("askNo").click(); await __wait(400); } return { up, title: t }; })()`);
-    await hold(mine); r.ownGround = await p.evalJs(`(() => { const c = document.querySelector("#ctxLift > .th-b"); return c ? [getComputedStyle(c).backgroundColor, __color("var(--surface)")] : null; })()`); await closeMenu();
+    r.ownInChat = !!mine;   /* v367 (his picks of 8 Dec 2026): his notes only he sees are never in a conversation; R1-2 is now his row's, held on the sheet's Only you side */
+    await p.evalJs(`(async () => { const i = __i, f = i.fns; const at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString(); if (f.leaveSettings) f.leaveSettings(); await __wait(150);
+      __seed({ view: "training", rows: [{ id: "a", label: "1", name: "Back squat" }] });
+      i.maps.clients.get("c1").notes = { log: [{ id: "own00000001", at: at(5), text: "Only for me", workout: { id: "t1", title: "Upper body", date: f.today() }, ex: { id: "a", name: "Back squat" } }] }; await __wait(150);
+      const t = i.maps.trainings.get("t1"); f.openPosts(t, { rows: [t.rows[0]] }); await __wait(400); const b = document.querySelector('#psSeg button[data-side="own"]'); if (b) b.click(); await __wait(400); return true; })()`);
+    const ownRow = await p.evalJs(`__box([...document.querySelectorAll("#psBody .ps-rows li")].find((li) => /Only for me/.test(li.textContent)))`);
+    if (ownRow) { await hold({ box: ownRow }); r.ownGround = await p.evalJs(`(() => { const c = document.getElementById("ctxLift"); return !c || c.hidden ? null : getComputedStyle(c).backgroundColor; })()`); await closeMenu(); }
+    await p.evalJs(`(async () => { __i.fns.closePosts(); await __wait(300); return true; })()`);
     await p.send("Emulation.setEmulatedMedia", { media: "print" }); r.print = await p.evalJs(`getComputedStyle(document.querySelector("header")).position`); await p.send("Emulation.setEmulatedMedia", { media: "" });
     return true; });
   // R1-4 and R1-6 in his note sheet
@@ -164,11 +171,10 @@ await runScene(async (p) => {
       __seed({ view: "client", rows: [{ id: "a", label: "1", name: "Back squat", posts: [{ id: "herpost0019", at: at(1), by: "client", text: "Felt my lower back round." }] }] });
       const c = i.maps.clients.get("c1"); c.notes = { log: [{ id: "own00000019", at: at(5), text: "Only for me", workout: { id: "t1", title: "Upper body", date: f.today() }, ex: { id: "a", name: "Back squat" } }] }; await __wait(150);
       f.openPost("t1", "a", null, null, false); await __wait(500); return true; })()`);
-    const bs = await p.evalJs(`__bubbles()`), mine = find(bs, /Only for me/); const m = await hold(mine);
-    r4.own = await p.evalJs(`(() => { const c = document.querySelector("#ctxLift > .th-b"), o = [...document.querySelectorAll("#postThread .th-b")].find((e) => /Only for me/.test(e.textContent));
-      const b = (e, side) => { const s = getComputedStyle(e); return [s["border" + side + "Style"], s["border" + side + "Width"], s["border" + side + "Color"]].join(" "); };
-      return c && o ? { up: !document.getElementById("whenBg").hidden, top: b(c, "Top"), bottom: b(c, "Bottom"), ownTop: b(o, "Top"), corner: getComputedStyle(document.getElementById("ctxLift")).getPropertyValue("corner-shape") } : null; })()`);
-    r4.opened = m.up; await closeMenu(); return true; });
+    const bs = await p.evalJs(`__bubbles()`), mine = find(bs, /Only for me/), hers = find(bs, /Felt my/); const m = await hold(hers);   /* (v367: his note only he sees is never in the conversation, so its dashed outline went with it: R4-2's corners on a message held) */
+    r4.own = await p.evalJs(`(() => { const c = document.querySelector("#ctxLift > .th-b");
+      return c ? { up: !document.getElementById("whenBg").hidden, corner: getComputedStyle(document.getElementById("ctxLift")).getPropertyValue("corner-shape") } : null; })()`);
+    r4.mineInChat = !!mine; r4.opened = m.up; await closeMenu(); return true; });
   out.r4 = r4;
   // check round 5: R5-1 while answering (the keys up, stood in as iOS: they go when the answer box loses the focus), the newest message of a long
   // conversation held and the finger slid onto its menu's last row, which lies over the answer bar: the keys and the menu stay, and the row is

@@ -599,6 +599,9 @@ test("the coach's round + sits beside the bar on a client's page, on every tab; 
 
 test("the + makes today's workout for the client whose page it is, and leaves the page on Workouts so Back shows it", () => {
   app.reset(); app.set({ signedIn: true, clientMode: false, view: { name: "client", id: "c1" }, tab: "notes" }); maps.clients.set("c1", { id: "c1", name: "Jane", unit: "lb" });
+  const n0 = maps.trainings.size; fns.newWorkoutHere();   // v367 (his pick, 8 Dec 2026: "anywhere in coaching the plus becomes adding note"): on Coaching the button writes a note only he sees, no workout
+  assert.deepStrictEqual([maps.trainings.size, document.getElementById("vNote").hidden, app.get().tab], [n0, false, "notes"], "Coaching: a new note, no workout");
+  app.reset(); app.set({ signedIn: true, clientMode: false, view: { name: "client", id: "c1" }, tab: "progress" }); maps.clients.set("c1", { id: "c1", name: "Jane", unit: "lb" });
   const before = new Set(maps.trainings.keys()); fns.newWorkoutHere();
   const made = [...maps.trainings.values()].filter((t) => !before.has(t.id));
   assert.strictEqual(made.length, 1, "one new workout"); assert.deepStrictEqual([made[0].clientId, made[0].date, made[0].rows.length], ["c1", fns.today(), 0], "hers, today, empty");   // the app's local day, not UTC's (after 4 pm in Los Angeles those differ)

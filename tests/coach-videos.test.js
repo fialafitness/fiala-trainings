@@ -68,7 +68,7 @@ test("his video Only you: its files under coach/<client>/ (a folder her rules ne
     assert.deepStrictEqual(fns.coachEntries(c, "ownvideos").map((x) => x.id), [id], "his Videos page, Only you");
     assert.deepStrictEqual(fns.coachEntries(c, "own").map((x) => x.id), [], "not on his Notes page");
     assert.deepStrictEqual(fns.coachEntries(c, "videos").map((x) => x.id), [], "not on With Avery");
-    assert.deepStrictEqual(fns.threadOf(maps.trainings.get(W).rows[1], maps.trainings.get(W)).map((i) => [i.k, !!i.own, !!(i.n && i.n.video)]), [["own", true, true]], "his conversation: his, marked Only you");
+    assert.deepStrictEqual(fns.threadOf(maps.trainings.get(W).rows[1], maps.trainings.get(W)).map((i) => [i.k, !!i.own, !!(i.n && i.n.video)]), [], "v367 (his picks of 8 Dec 2026): never in a conversation; his rows on the sheet's Only you side and on Videos");
     await asClient(sb);
     assert.ok(!JSON.stringify([...maps.clients.values(), ...maps.trainings.values()]).includes(id), "her phone never has it");
   } finally { await done(); }

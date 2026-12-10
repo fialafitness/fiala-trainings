@@ -797,6 +797,10 @@
   #vNote .note-date { margin: 0 0 12px; text-align: center; font-size: 0.8125rem; color: var(--text-tertiary); }
   #cNotes { display: block; width: 100%; box-sizing: border-box; min-height: 50vh; margin: 0; padding: 0 2px; border: 0; border-radius: 0; background: none; resize: none; font: inherit; font-size: 1.0625rem; line-height: 1.45; letter-spacing: -0.01em; color: var(--text-primary); }
   #cNotes:focus { outline: none; box-shadow: none; }
+  #cNotes[hidden], #noteView[hidden], #noteVid[hidden] { display: none; }
+  .note-view { min-height: 50vh; padding: 0 2px; font-size: 1.0625rem; line-height: 1.45; letter-spacing: -0.01em; color: var(--text-primary); white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; }   /* v367: a note with a link, its words as words and the link a link (the box shows none); a tap writes */
+  .note-view:focus { outline: none; } .note-view:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 6px; }
+  .note-vid { margin: 0 0 14px; }   /* v367: his private video on its own page, above its words */
   #vNote .note-del { margin-top: 16px; }
   /* v335 (the owner's picks, 2 Dec 2026, after the pictures: "settings organized as Apple ones .. personal details -> that opens name email etc"): the client's card as
      Fitness's Account (measured on iOS 27.2): the photo, the name, the sign-in email under it in grey, plain rows in cards that open their own pages, Delete Client a red row of its own. */
@@ -902,6 +906,7 @@
   .ps-cap { margin-top: 14px; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.01em; color: var(--text-secondary); }
   .ps-said { margin-top: 4px; font-size: 1.0625rem; line-height: 1.4; letter-spacing: -0.01em; color: var(--text-primary); white-space: pre-wrap; overflow-wrap: anywhere; }
   .ps-post { margin-top: 14px; }
+  #psBody .ps-rows { margin-top: 14px; } #psBody .ps-rows li.swipe-row > .swipe-acts { background: var(--pv-bg); }   /* v367: his notes only he sees on the sheet, as the Coaching page's rows; a swiped one shows its Delete on the sheet's own ground */
   .ps-post + .ps-post { padding-top: 14px; border-top: 1px solid var(--card-border); }
   .ps-meta { margin-top: 6px; font-size: 0.8125rem; line-height: 1.3; color: var(--text-tertiary); }
   .ps-meta.bad { color: var(--danger); }
@@ -1426,7 +1431,8 @@
   #tabbar::before, .dock-add::before { -webkit-backdrop-filter: var(--tab-frost); backdrop-filter: var(--tab-frost); opacity: var(--tab-frost-on); }   /* the frost, not at full strength: an iPhone blends a filtered backdrop with the sharp one by the layer's opacity (measured), which keeps what is under the glass readable */
   #tabbar::after, .dock-add::after { -webkit-backdrop-filter: var(--tab-tone-bf); backdrop-filter: var(--tab-tone-bf); background: var(--tab-tone); opacity: var(--tab-tone-on); box-shadow: var(--tab-edge); }   /* the tone: it sees the frost under it (a later layer's backdrop takes in the earlier one's result, measured) */
   .dock-add { flex: none; width: 60px; height: 60px; border-radius: 50%; border: 0; padding: 0; margin: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; color: var(--text-primary); background: none; position: relative; isolation: isolate; box-shadow: var(--tab-ring); transition: transform 300ms ease, opacity 300ms ease; }   /* the same glass as the bar (its two layers, above), as tall as the bar: + Workout, as Notes' compose circle; and the + that adds an exercise: the two are one button (his word, 25 Nov 2026: "I want them to be the same"). No fill of its own: a button's own grey face would be all the glass sees */
-  .dock-add svg { position: relative; z-index: 1; width: 26px; height: 26px; }   /* above the glass layers (v320) */
+  .dock-add svg { position: relative; z-index: 1; width: 26px; height: 26px; }
+  #addBtn .dk-note, #addBtn.note .dk-plus { display: none; } #addBtn.note .dk-note { display: block; width: 24px; height: 24px; }   /* v367 (his pick, 8 Dec 2026): on Coaching, its Notes and its Videos the foot button writes a note only he sees, with Apple's note glyph; everywhere else its + adds a workout */   /* above the glass layers (v320) */
   .dock-add:active { transform: scale(0.96); }
   .dock-add[hidden] { display: none; }
   #tabbar[hidden] { display: none; }
@@ -1451,6 +1457,7 @@
      with a tap, the glass more solid and the page behind dimmed, as Apple's opened notification */
   #msgDim { position: fixed; inset: 0; z-index: 64; background: rgba(0,0,0,0.25); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; transition: opacity 0.3s ease; }
   #msgDim.on { opacity: 1; }
+  body:has(#msgBanner.open:not([hidden])) #whenBg { z-index: 66; }   /* v367: a link's menu in the opened message comes up over it */
   #msgDim[hidden], #msgBanner[hidden] { display: none; }
   #msgBanner { position: fixed; z-index: 65; left: 50%; top: max(4px, env(safe-area-inset-top, 0px)); width: min(386px, calc(100% - 16px)); box-sizing: border-box; border-radius: 25px; padding: 12px 16px 12px 13px; color: var(--text-primary); touch-action: none; cursor: pointer; -webkit-user-select: none; user-select: none; transform: translate(-50%, calc(-100% - 60px)); transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1); }   /* v344 (his pick, 4 Dec 2026: "build it from the top"): at the top, as Apple's banner (measured on the iOS 27.2 simulator over this app: 8 from each side, 79 tall), clear of the glass bar and the + */
   #msgBanner.in { transform: translate(-50%, 0); }
@@ -2530,6 +2537,11 @@
   .vthumb.conv .vlen { right: 10px; bottom: 8px; font-size: 0.8125rem; }
   .vgone.conv { width: auto; max-width: 76%; height: auto; padding: 9px 14px; border-radius: 19px; background: var(--card); }   /* a video gone after its 7 days: a small line where it was, as Messages says a message is unavailable */
   #barThread:not([hidden]) ~ #status { display: none; }   /* the bar holds the exercise's pill: no room for Saved beside it (Messages shows none) */
+  #barThread:not([hidden]) ~ #barMsg { margin-left: auto; }   /* v367 check round 1 (R1-1): a note's own page (Back, Messages, Done): Messages beside Done, never in the middle under the pill */
+  .bar:has(> #noteSave:not([hidden])):has(> #barMsg:not([hidden])) > #barThread:not([hidden]) { display: grid; grid-template-columns: 1fr minmax(0, auto) minmax(56px, 1fr); justify-items: center; align-content: center; }   /* and the pill clear of them: centred while it fits, moved left only as far as it must (the home circle's rule, mirrored) */
+  .bar:has(> #noteSave:not([hidden])):has(> #barMsg:not([hidden])) > #barThread:not([hidden]) > * { grid-column: 2; }
+  .bar:has(> #noteSave:not([hidden])):has(> #barMsg:not([hidden])) > .bar-home:not([hidden]) ~ #barThread:not([hidden]) { grid-template-columns: minmax(56px, 1fr) minmax(0, auto) minmax(56px, 1fr); }   /* (v367 check round 2, R2-1: the home circle up too: room kept on both sides, the pill between them, its line cut where it must) */
+  .co-notes .co-l.bad { color: var(--danger); white-space: normal; }   /* v367 check round 1 (R1-4): his video that can't go, as a row; round 2 (R2-3): its reason and what to do, whole */
   .th-cap { display: flex; align-items: center; gap: 14px; margin: 4px 4px 6px; font-size: 0.8125rem; color: var(--text-tertiary); }
   .th-cap.me { align-self: flex-end; }
   .th-cap.bad { color: var(--danger); }   /* rev4 R4-5: his video that can't go, red as in his sheet (.ps-meta.bad) */
@@ -2831,6 +2843,8 @@
   </section>
   <section id="vNote" hidden>
     <p class="note-date" id="noteDate"></p>
+    <div class="note-vid" id="noteVid" hidden></div>
+    <div class="note-view" id="noteView" tabindex="0" hidden></div>
     <textarea id="cNotes" placeholder="Injuries, preferences, anything to remember" aria-label="Note" autocapitalize="sentences"></textarea>
     <ul class="list settings-list note-del" id="noteDelRow" hidden><li><button type="button" class="danger-row" id="noteDel"><span>Delete Note</span></button></li></ul>
   </section>
@@ -3056,7 +3070,7 @@
   <button type="button" data-tab="profile"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M1.79 8.54H4.65Q6.7 8.54 6.7 10.5V19.22Q6.7 21.18 4.65 21.18H1.79Q-0.26 21.18 -0.26 19.22V10.5Q-0.26 8.54 1.79 8.54ZM10.56 5.69H13.44Q15.49 5.69 15.49 7.65V19.22Q15.49 21.18 13.44 21.18H10.56Q8.51 21.18 8.51 19.22V7.65Q8.51 5.69 10.56 5.69ZM19.35 2.82H22.21Q24.26 2.82 24.26 4.78V19.22Q24.26 21.18 22.21 21.18H19.35Q17.3 21.18 17.3 19.22V4.78Q17.3 2.82 19.35 2.82Z"/></svg><span>Progress</span></button>
   <button type="button" data-tab="notes"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4.5 3.5h9.8a2.6 2.6 0 0 1 2.6 2.6v5.6a2.6 2.6 0 0 1-2.6 2.6H9.2l-3.3 2.6c-.5.4-1.2 0-1.2-.6v-2.1a2.5 2.5 0 0 1-2.4-2.5V6.1a2.6 2.6 0 0 1 2.2-2.6zm14 4.6h.9a2.4 2.4 0 0 1 2.4 2.4v5a2.4 2.4 0 0 1-2.2 2.4v1.8c0 .6-.7.9-1.1.5l-2.8-2.3h-4.1a2.4 2.4 0 0 1-2.2-1.4h4.2a4.9 4.9 0 0 0 4.9-4.9z"/></svg><span>Coaching</span><i class="tab-badge" id="notesBadge" hidden></i></button>
 </nav>
-<button class="dock-add trainer-only" id="addBtn" type="button" aria-label="New workout" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5.25v13.5M5.25 12h13.5"/></svg></button>
+<button class="dock-add trainer-only" id="addBtn" type="button" aria-label="New workout" hidden><svg class="dk-plus" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5.25v13.5M5.25 12h13.5"/></svg><svg class="dk-note" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6"/><path d="M18.4 2.6a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></button>
 <button class="dock-add trainer-only" id="addExBtn" type="button" aria-label="Add exercise" title="Add exercise" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5.25v13.5M5.25 12h13.5"/></svg></button>
 </div>
 <div id="selFoot" class="trainer-only" hidden><div class="dock-add sel-count" role="status"><span id="selWords">Select Notes</span></div><button class="dock-add sel-trash" id="selTrash" type="button" aria-label="Delete"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M9.5 6.5V4.8c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2v1.7M6.2 6.5l.9 12.3c.1 1 .9 1.7 1.9 1.7h6c1 0 1.8-.7 1.9-1.7l.9-12.3M10 10v7M14 10v7"/></svg></button></div>
@@ -3194,7 +3208,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=366").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=367").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

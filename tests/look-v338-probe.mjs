@@ -4,7 +4,7 @@
 // accessibility tree. videos.js's own stand-in for the release day (videoHooks.playsFrom) and for making a video smaller (videoHooks.shrink) are used.
 import { runScene } from "./chrome-page.js";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const KEYS = { Enter: { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: "\r" } };
+const KEYS = { Enter: { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: "\r" }, Delete: { key: "Delete", code: "Delete", windowsVirtualKeyCode: 46, nativeVirtualKeyCode: 46 } };
 const press = async (p, name) => { const { text, ...k } = KEYS[name]; await p.send("Input.dispatchKeyEvent", { type: "keyDown", ...k, text, unmodifiedText: text }); await p.send("Input.dispatchKeyEvent", { type: "keyUp", ...k }); await sleep(60); };
 const click = async (p, pt) => { for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) await p.send("Input.dispatchMouseEvent", { type, x: pt.x, y: pt.y, button: "left", clickCount: type === "mouseMoved" ? 0 : 1 }); await sleep(60); };
 const CENTER = (sel) => `(() => { const e = ${sel}; if (!e || !e.getClientRects().length) return null; e.scrollIntoView({ block: "center" }); const b = e.getBoundingClientRect(); return { x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2) }; })()`;
@@ -66,12 +66,12 @@ await runScene(async (p) => {
       __seed({ view: "client", rows: [{ id: "r1", label: "1", name: "Back squat" }], c: { notes: { log: [{ id: "n1", at: ago(3), text: "Left hip tight: check next week", workout: { id: "t1" }, ex: { id: "r1", name: "Back squat" } }] } } }); i.set({ syncedOnce: true }); await __wait(300);
       const t = i.maps.trainings.get("t1"); f.openPosts(t, { rows: t.rows }); await __wait(500);
       if (!(f.psState() || {}).own) { const ob = [...document.querySelectorAll("#psSeg button")].find((b) => /only you/i.test(b.textContent)); if (ob) { ob.click(); await __wait(400); } }   /* (the sheet opens on the side last used on this exercise) */
-      const sh = document.getElementById("postSheet"), del = [...sh.querySelectorAll(".ps-del")].find((d) => d.getClientRects().length && /Left hip/.test(d.parentElement.textContent));
-      const st = f.psState(); return { up: !sh.hidden, own: !!(st && st.own), title: document.getElementById("psTitle").textContent, del: !!del }; })()`);
+      const sh = document.getElementById("postSheet"), row = [...sh.querySelectorAll(".ps-rows .co-row")].find((d) => d.getClientRects().length && /Left hip/.test(d.textContent));   /* (v367: his notes are rows there, no Delete under each) */
+      const st = f.psState(); return { up: !sh.hidden, own: !!(st && st.own), title: document.getElementById("psTitle").textContent, row: !!row }; })()`);
     r.box = await axText("#postSheet .ps-text");
-    if (r.open.del) {
-      await p.evalJs(`(() => { const d = [...document.querySelectorAll("#postSheet .ps-del")].find((d) => d.getClientRects().length && /Left hip/.test(d.parentElement.textContent)); d.focus(); return document.activeElement === d; })()`);
-      await press(p, "Enter"); await sleep(450);
+    if (r.open.row) {
+      await p.evalJs(`(() => { const d = [...document.querySelectorAll("#postSheet .ps-rows .co-row")].find((d) => d.getClientRects().length && /Left hip/.test(d.textContent)); d.focus(); return document.activeElement === d; })()`);
+      await press(p, "Delete"); await sleep(450);   /* (v367: Delete on the focused row asks, as on a chat's message) */
       r.asked = await p.evalJs(`(() => { const y = document.getElementById("askYes"); if (document.getElementById("askSheet").hidden) return null; const t = document.getElementById("askTitle").textContent; y.focus(); return t; })()`);
       if (r.asked) { await press(p, "Enter"); await sleep(500); }
       r.after = await p.evalJs(`(() => { const a = document.activeElement, sh = document.getElementById("postSheet"); return { notes: (window.__i.maps.clients.get("c1").notes.log || []).map((n) => n.id), inSheet: !sh.hidden && sh.contains(a), active: a ? a.id || a.className : null }; })()`);
@@ -99,7 +99,7 @@ await runScene(async (p) => {
     }
     await p.evalJs("window.__i.fns.leaveSettings(), true"); return r;
   });
-  // his Only you notes: one on an exercise since taken out of the workout opens its own page (round 3, R3-7), one still on its exercise its conversation
+  // his Only you notes: one on an exercise since taken out of the workout opens its own page (round 3, R3-7); since v367 one still on its exercise does too, never the conversation
   await own("exGone", () => p.evalJs(`(async () => { const i = window.__i, f = i.fns, ago = (h) => new Date(Date.now() - h * 3600e3).toISOString(), vis = (e) => !!e && !!e.getClientRects().length;
     __seed({ view: "client", rows: [{ id: "r1", label: "1", name: "Back squat" }], c: { notes: { log: [{ id: "nx", at: ago(5), text: "Calf raise hurt her Achilles: keep it out", workout: { id: "t1" }, ex: { id: "r9", name: "Calf raise" } }, { id: "nh", at: ago(4), text: "Squat depth is fine now", workout: { id: "t1" }, ex: { id: "r1", name: "Back squat" } }] } } }); i.set({ syncedOnce: true }); await __wait(300);
     const go = async (re) => { f.showSub("cnotes", false); await __wait(250); const seg = document.querySelector('#coachSeg button[data-side="own"]'); if (seg) seg.click(); await __wait(250);

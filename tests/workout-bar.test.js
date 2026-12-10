@@ -120,7 +120,7 @@ test("the page: + Add exercise in ink beside From template outlined; the + at th
   assert.match(html, /\.start-row #addRow, \.start-row #tplFill \{ flex: 1 1 0;/, "half and half, or one across the row");
   assert.ok(html.includes("  .start-row #addRow, .start-row #tplFill { min-width: 0; white-space: normal; line-height: 1.2; text-align: center; }"), "with the phone's larger Text Size a label wraps inside its half, never past the screen's edge");
   assert.ok(src.includes('$("addRow").addEventListener("click", addExercise);'), "it adds as the bar's + does");
-  const plusOf = (id) => (html.match(new RegExp('<button class="dock-add[^"]*" id="' + id + '"[^>]*>(<svg[\\s\\S]*?<\\/svg>)<\\/button>')) || [])[1];
+  const plusOf = (id) => ((html.match(new RegExp('<button class="dock-add[^"]*" id="' + id + '"[^>]*>(<svg[\\s\\S]*?<\\/svg>)')) || [])[1] || "").replace(' class="dk-plus"', "");   // (v367: the client page's button holds the note glyph after its +, shown on Coaching alone)
   assert.ok(html.includes('<button class="dock-add trainer-only" id="addExBtn" type="button" aria-label="Add exercise" title="Add exercise" hidden>'), "the + says Add exercise to VoiceOver and to a Mac's pointer; never in the client's look (trainer-only); round, no pill");
   assert.ok(plusOf("addExBtn") && plusOf("addExBtn") === plusOf("addBtn"), "the very + of the client page's New workout (his ask, 25 Nov 2026: \"the + exercise button stays in coaches view but it can become the same just + button like in the main view to add a workout\")");
   assert.ok(!/dock-pill/.test(html), "no pill left, no word under the plus");

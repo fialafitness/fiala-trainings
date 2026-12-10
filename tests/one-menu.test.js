@@ -29,8 +29,8 @@ const items = (id = "w1") => fns.moreItems(maps.trainings.get(id));
 const menu = (id) => items(id).map((it) => (it.danger ? "red " : "") + it.label + (it.sep ? " (after a line)" : ""));
 const shown = () => !$("tMore").hidden;
 const agree = (id = "w1") => assert.strictEqual(fns.barFor("training/" + id).tMore, shown(), "the swipe back's bar agrees with the page");
-const FULL = ["Reschedule", "Reorder", "Copy workout", "Save as template", "Weights in lb (after a line)", "Weights in kg", "red Delete workout (after a line)"];
-const DONE_MENU = ["Copy workout", "Save as template", "Weights in lb (after a line)", "Weights in kg", "red Delete workout (after a line)"];
+const FULL = ["Reschedule", "Reorder", "Add Note", "Copy workout", "Save as template", "Weights in lb (after a line)", "Weights in kg", "red Delete workout (after a line)"];
+const DONE_MENU = ["Add Note", "Copy workout", "Save as template", "Weights in lb (after a line)", "Weights in kg", "red Delete workout (after a line)"];
 
 test("v354: his \"…\" on a workout is the same in his Coach view and his Client view, in the order of the picture", () => {
   try {

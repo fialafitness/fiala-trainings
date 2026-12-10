@@ -81,7 +81,7 @@ test("only the month shown takes focus, and the pager never stays scrolled off i
 });
 
 test("the coach's own \"…\" (his ask, 10 Nov), tapped: Reschedule, Copy workout and Save as template (his ask, 12 Nov) and the red Delete workout; a finish takes the open menu away and leaves no Reschedule; a template, Move to and Delete template; his Client view, since v354 the same menu as his Coach view", () => {
-  const MID = ["Copy workout", "Save as template", "\u2014", "Weights in lb", "Weights in kg", "\u2014"];
+  const MID = ["Add Note", "Copy workout", "Save as template", "\u2014", "Weights in lb", "Weights in kg", "\u2014"];   /* v367 (his ask, 8 Dec 2026): Add Note, a note only he sees on the whole workout, right under Reorder (else first) */
   assert.deepStrictEqual(r.coach, { toDo: ["Reschedule", ...MID, "red Delete workout"], finishedClosed: true, finished: [...MID, "red Delete workout"], template: ["Move to", "red Delete template"], preview: ["Reschedule", ...MID, "red Delete workout"] });   /* v354 (his ask, 5 Dec 2026: "no matter what view I am on .. in the ... button can I always have all of the options"): his Client view, his whole menu; the units after a line, Delete after a line, as the picture One-menu-both-views.jpg */
 });
 
