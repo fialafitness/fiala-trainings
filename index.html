@@ -321,7 +321,7 @@
                                                            at any level of the fade; it eases into Apple Mail's frost (74% of the bar's colour, a 2-point blur, a hairline at its edge) over 36
                                                            points on a smoothstep curve: no visible start or end to the fade, where v227-v232's straight 24-point ramp had both (his "make it perfect") */
     content: ""; position: absolute; z-index: -1; pointer-events: none;
-    left: calc(50% - 50vw); right: calc(50% - 50vw); top: 0; bottom: -1px;   /* exactly the screen's width: an overhang would let the page drift sideways */
+    left: calc(50% - 50vw); right: calc(50% - 50vw); top: 0; bottom: calc(-1px - var(--bx0) * var(--bxf, 0));   /* exactly the screen's width: an overhang would let the page drift sideways; v366: on a workout it reaches down over In person's row (--bxf, main.js), the same glass */
     background: linear-gradient(to bottom,
       var(--surface) 0,
       color-mix(in srgb, var(--surface), var(--header) 4.3%) 4.5px,
@@ -341,6 +341,34 @@
                                                             /* the buttons up under the clock, as Apple's: the bar keeps its 56 points and its hairline, its row is the top 44 (12 points of
                                                                padding below), so a 44-point button's top sits right at the bar's top. Measured 7 Nov off his screenshots: his back button's top 66.6
                                                                points from the top of the screen, Apple's (Contacts, Mail) 60.7, same size and left edge: 6 points higher now */
+  /* v366 In person in the top bar (his ask of 8 Dec 2026: "look at how it shows in person or not in person sessions in clients workout and lets see if we can
+     redesign it to be more like apple would do it"; his picks after the pictures in .claude/mockups/session-type/, approved "as it is" on Bar-and-line.jpg). At the
+     top of a workout the bar's own glass (header::before: the same fade, frost and hairline, clear at the top) reaches --bx0 further down (56 points at the standard
+     Text Size, 32 + 24 per rem) and holds a plain row: the package's icon and "In person · 5 of 10" at the left, his switch at the right (her short line there
+     instead). As the page scrolls the row folds away with the page's top (main.js --bxp: it fades by 60% of the fold, rising 10 points, the glass closing up
+     under it), and the bar is back to its own height with only the purple line under its buttons (from 40%). On their own, or nothing counted: no line. The
+     row's words and switch sit 32 points in, under the back arrow and the "…" dots, as on the approved picture (measured there: 32 to 370 on a 402-point phone). */
+  :root { --bx0: calc(32px + 1.5rem); }
+  .bx { position: absolute; left: calc(50% - 50vw); right: calc(50% - 50vw); top: 100%; height: calc(var(--bx0) * (1 - var(--bxp, 0))); overflow: hidden; pointer-events: none; }
+  .bx[hidden], .bar-line[hidden] { display: none; }
+  .bx-row { position: absolute; top: 2px; height: calc(var(--bx0) - 12px); left: max(32px, calc(50% - 308px)); right: max(32px, calc(50% - 308px)); display: flex; align-items: center; opacity: max(0, 1 - var(--bxp, 0) / 0.6); transform: translateY(calc(var(--bxp, 0) * -10px)); }
+  .bx-gone .bx-row { visibility: hidden; }   /* folded: nothing to tap or read there (as iOS hides a bar's search field once it has scrolled away) */
+  .bx-g { flex: none; width: 1.125rem; height: 1.125rem; margin-right: 7px; color: var(--brand); }
+  .bx-g svg { display: block; width: 100%; height: 100%; }
+  .bx-row.off .bx-g { color: var(--text-secondary); }   /* on their own: the icon grey, as the switch is off */
+  .bx-t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text-primary); }   /* a narrow phone or a larger Text Size: the words end in "…" before they reach the switch or her line */
+  .bx-t .d { margin: 0 3px; color: var(--text-secondary); font-weight: 400; }
+  .bx-t .c { color: var(--brand-text); }
+  .bx .ios-switch { margin-left: 12px; pointer-events: auto; }
+  .bx .ios-switch::before { content: ""; position: absolute; inset: -8px -10px; }   /* a 44-point tap */
+  .bx-mini, .bar-line { border-radius: 3px; background: color-mix(in srgb, var(--brand) 16%, transparent); overflow: hidden; pointer-events: none; }   /* the package card's line (.plan-bar): its track */
+  .bx-mini i, .bar-line i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, var(--brand) 50%, #ffffff) 0%, var(--brand) 100%); }   /* and its fill, lilac into the purple */
+  .bx-mini { position: relative; flex: 0 1000 72px; min-width: 40px; height: 6px; margin-left: 12px; }   /* hers, where his switch is: on a narrow phone or a larger Text Size it gives way first (down to 40), and only then do the words end in "…" (v362's R3-7, R4-1) */
+  .bx-mini i { width: 0; transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1); }   /* it fills as she opens the workout, as her package card's line does (main.js) */
+  .bar-line { position: absolute; top: 47px; height: 6px; left: calc(50% - min(340px, 50vw) + 16px); width: calc(min(680px, 100vw) - 32px); opacity: clamp(0, (var(--bxp, 0) - 0.4) / 0.6, 1); }   /* scrolled: the line under the bar's buttons, 3 above its foot, as wide as the bar less 16 a side */
+  main.bxon { padding-top: calc(8px + var(--bx0)); }   /* the page starts under the row (main's own 8 and the row's room: a failed save's banner, above the workout, too) */
+  .bx-dim .bx .ios-switch { pointer-events: none; }   /* (check round 2, R2-3) folded past half its strength the switch takes no tap (it turned In person off under a finger meant for the bar) */
+  @media (prefers-reduced-motion: reduce) { .bx-mini i { transition: none; } }
   .back {                                                   /* Apple's back button: a 44-point circle with the chevron alone (measured off his Contacts screenshot); the place you came from is read by VoiceOver, not shown */
     appearance: none; border: 0; padding: 0; border-radius: 50%; position: relative; flex: none;
     background: var(--disc-fill); color: var(--disc-ink); font: inherit; cursor: pointer;
@@ -1537,23 +1565,6 @@
   .plan-actions[hidden] { display: none; }
   .plan-adjust[hidden] { display: none; }
   .plan-adjust .step { appearance: none; border: 0; background: none; padding: 0; margin: 0; font: inherit; line-height: 0; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--card-border); color: var(--text-secondary); font-size: 1.25rem; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .session-row { margin-top: 10px; }
-  .session-row[hidden] { display: none; }
-  #vTraining.tpl .session-row { display: none; }
-  .session-pill { appearance: none; border: 0; cursor: pointer; border-radius: 50px; min-height: 36px; padding: 0 14px; font-size: 0.875rem; font-weight: 500; white-space: nowrap; background: var(--field); color: var(--text-secondary); display: flex; width: 100%; justify-content: center; align-items: center; gap: 7px; -webkit-tap-highlight-color: transparent; }   /* full width, so the state of the session is obvious at a glance (his ask) */
-  .session-pill[hidden] { display: none; }
-  .session-pill i { display: none; font-style: normal; font-size: 0.75rem; line-height: 1; }           /* the check appears only once it is on */
-  .session-pill.on { background: var(--ink); color: var(--ink-on); font-weight: 600; }             /* on: the ink chip, like a chosen filter in Apple's apps */
-  .session-pill.on i { display: inline; }
-  body.client .session-pill.on { background: var(--field); color: var(--text-primary); border-radius: var(--r-field); min-height: 44px; padding: 0 14px; justify-content: space-between; font-size: 0.9375rem; font-weight: 600; }   /* the client reads it, in a quiet cell: words left, the package as a thin bar right */
-  .mini-bar { display: flex; gap: 3px; width: 132px; flex: none; }
-  body.client .session-pill .mini-bar { flex: 1 1 0; max-width: 132px; min-width: 40px; width: auto; }   /* ((round 4, R4-1) the bar takes the room the words leave) */
-  body.client .session-pill.on { contain: inline-size; }   /* v362 (round 3, R3-7): "Virtual session 5 of 10" on a narrow phone or a larger Text Size: the bar gives way, the words end in "…" before either leaves the cell */
-  body.client .session-pill.on > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .session-pill .mini-bar i, body.client .session-pill .mini-bar i { display: block; flex: 1 1 0; height: 4px; border-radius: 2px; background: var(--glyph-fill); font-size: 0; }   /* the segments are not the check glyph: they show */
-  .session-pill .mini-bar i.on, body.client .session-pill .mini-bar i.on { background: var(--brand); }   /* the sessions done, in the brand purple like the plan card */
-  body.client .session-pill { pointer-events: none; cursor: default; }
-  body.client .session-pill i { display: none; }
   .details select { width: 100%; max-width: 220px; appearance: none; -webkit-appearance: none; border: 1.5px solid var(--card-border); border-radius: var(--r-field); background: var(--field); color: var(--text-primary); padding: 8px 32px 8px 12px; font: inherit; font-size: 0.9375rem; background-image: linear-gradient(45deg, transparent 50%, var(--text-tertiary) 50%), linear-gradient(135deg, var(--text-tertiary) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
   /* v360 (his package builder, 6 Dec 2026, his picks after the pictures in .claude/mockups/packages/): the Packages page lists what he sells, each with a grey line saying what it is (Settings' and Screen Time's rows); New Package opens a sheet that asks Sessions or Time first, then that kind's details (Fitness's Create Workout), saved with the purple check */
   #vPackages .pk-list { margin-bottom: 20px; }
@@ -2047,7 +2058,7 @@
   /* the swipe back (home-screen app): the page follows the finger over a still copy of the page it goes back to */
   main.swiping { position: relative; z-index: 2; background: var(--surface); min-height: 100vh; box-shadow: 0 -3px 24px rgba(0,0,0,0.04); will-change: transform; pointer-events: none; }   /* Apple's card shadow (iOS 26 UIKit: black 4%, radius 12, 3 up; a CSS blur is about twice Core Animation's radius), was 22% and far wider; no taps land on the page while it slides */
   main.swiping { margin-top: calc(-1 * (env(safe-area-inset-top, 0px) + 57px)); border-top: calc(env(safe-area-inset-top, 0px) + 57px) solid var(--surface); min-height: 100vh; margin-bottom: calc(-1 * env(safe-area-inset-bottom, 0px)); border-bottom: env(safe-area-inset-bottom, 0px) solid var(--surface); }   /* the sliding page reaches up under the bar and the clock (the bar is 56 points and its 1-point line) and down to the screen's bottom edge, as Apple's: no band of the page underneath above or below it, and its edge shadow runs the full height; the page's content does not move */
-  header.bar-anim::before { transition: opacity var(--swipe-ms, 250ms) var(--swipe-ease, cubic-bezier(.2,.8,.2,1)); }   /* a swipe let go: the bar settles with the page, on the same spring (main.js sets both) */
+  header.bar-anim::before { transition: opacity var(--swipe-ms, 250ms) var(--swipe-ease, cubic-bezier(.2,.8,.2,1)), bottom var(--swipe-ms, 250ms) var(--swipe-ease, cubic-bezier(.2,.8,.2,1)); }   /* a swipe let go: the bar settles with the page, on the same spring (main.js sets both) */
   @media (min-width: 681px) { main.swiping { max-width: none; padding-left: max(16px, calc(50% - 324px)); padding-right: max(16px, calc(50% - 324px)); } }   /* on a screen wider than the page's 680 points the whole screen slides, as Apple's, the content where it was; on a phone these equal what main already has, and only asking WebKit to compare them would lay the whole page out again as the swipe starts */
   body.swipe-busy header, body.swipe-busy #dock > * { pointer-events: none; }   /* the bar and the tab bar take no taps while the pages slide (main.js) */
   .bar > .back, .bar > .hdr-disc { z-index: 1; }   /* the bar's buttons above the logo of the page coming in under the swipe (main.js), as on iPhone */
@@ -2248,7 +2259,7 @@
   .armed .swipe-act:last-child .sa-lbl { opacity: 0; }
   body.rs-drag, body.rs-drag * { cursor: grabbing !important; }      /* a mouse dragging a row */
   /* Reorder (his ask, 17 Nov 2026: "folded cards for all exercises like in the pictures attached except not green"; his picks after the pictures: grey, the one held in purple as the day picker's moving workout, an exercise moving inside its own card, workouts and templates). The page keeps its title and the cards, nothing else (Apple's Fitness: "Tap Reorder, touch and hold an interval, then reposition it. When you're finished, tap Done") */
-  #vTraining.ro .date-row, #vTraining.ro .session-row, #vTraining.ro #fromTpl, #vTraining.ro #dayMore, #vTraining.ro #limitsNote, #vTraining.ro #startRow, #vTraining.ro #finishWrap, #vTraining.ro #useWrap, #vTraining.ro > .foot { display: none !important; }
+  #vTraining.ro .date-row, #vTraining.ro #fromTpl, #vTraining.ro #dayMore, #vTraining.ro #limitsNote, #vTraining.ro #startRow, #vTraining.ro #finishWrap, #vTraining.ro #useWrap, #vTraining.ro > .foot { display: none !important; }
   body.ro-on #dock { visibility: hidden; }                            /* the + has no part in it (visibility, as the keyboard's: never display); Coach | Client, in the top bar since v317, renderTraining hides */
   .ro-hint { margin: 2px 0 0; font-size: 0.9375rem; line-height: 1.35; color: var(--text-secondary); }
   .ro-hint[hidden] { display: none; }
@@ -2432,12 +2443,12 @@
   .call-disc { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-right: 20px; border-radius: 50%; background: var(--card-disc); color: var(--text-primary); }   /* the coach calls the emergency contact: a round button in the card, Apple's card grey */
   .call-disc svg { width: 17px; height: 17px; }
   .settings-list .srow.sw-row { padding-top: 12px; padding-bottom: 12px; }
-  .settings-list .ios-switch { appearance: none; position: relative; flex: none; width: 63px; height: 28px; min-height: 0; padding: 0; gap: 0; border: 0; border-radius: 14px; background: var(--switch-off); cursor: pointer; transition: background-color 200ms ease; }   /* iOS 27's switch (UISwitch measured in a native probe): a 63 by 28 track, a flat white 37 by 24 knob 2 in */
-  .settings-list .ios-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 37px; height: 24px; border-radius: 12px; background: #ffffff; transition: transform 200ms cubic-bezier(0.3, 0.7, 0.4, 1); }
-  .settings-list .ios-switch[aria-checked="true"] { background: var(--brand-fill); }
-  .settings-list .ios-switch[aria-checked="true"]::after { transform: translateX(22px); }
-  .settings-list .ios-switch:hover { opacity: 1; }
-  .settings-list .ios-switch:focus-visible { outline: 2px solid var(--brand-text); outline-offset: 2px; }
+  .settings-list .ios-switch, .bx .ios-switch { appearance: none; position: relative; flex: none; width: 63px; height: 28px; min-height: 0; padding: 0; gap: 0; border: 0; border-radius: 14px; background: var(--switch-off); cursor: pointer; transition: background-color 200ms ease; }   /* iOS 27's switch (UISwitch measured in a native probe): a 63 by 28 track, a flat white 37 by 24 knob 2 in */
+  .settings-list .ios-switch::after, .bx .ios-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 37px; height: 24px; border-radius: 12px; background: #ffffff; transition: transform 200ms cubic-bezier(0.3, 0.7, 0.4, 1); }
+  .settings-list .ios-switch[aria-checked="true"], .bx .ios-switch[aria-checked="true"] { background: var(--brand-fill); }
+  .settings-list .ios-switch[aria-checked="true"]::after, .bx .ios-switch[aria-checked="true"]::after { transform: translateX(22px); }
+  .settings-list .ios-switch:hover, .bx .ios-switch:hover { opacity: 1; }
+  .settings-list .ios-switch:focus-visible, .bx .ios-switch:focus-visible { outline: 2px solid var(--brand-text); outline-offset: 2px; }
   .settings-list .ios-switch:disabled { opacity: 0.5; cursor: default; }   /* v316 (the check round): a switch that can't be changed (Under 18 set by the date of birth) looks it, as iOS dims a disabled switch */
   .limits-note { appearance: none; display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; cursor: pointer; font: inherit; letter-spacing: 0; min-height: 44px; padding: 11px 14px; font-size: 0.9375rem; line-height: 1.3; color: var(--text-secondary); }   /* the client's injuries and limits at the top of the client's workout, the coach's own look only (v299, the owner's pick after the pictures): .notice's grey, two sizes up */
   .limits-note svg { width: 20px; height: 20px; flex: none; }
@@ -2484,6 +2495,7 @@
   body.ow-on .bar > :not(.brand) { display: none !important; }
   body.ow-on #brand { display: flex !important; }
   body.ow-on header::before { visibility: hidden; }
+  body.ow-on .bx, body.ow-on .bar-line { display: none !important; }
   #askText { white-space: pre-line; overflow-wrap: anywhere; }   /* a note quoted in the question keeps its lines, and a long link wraps inside the sheet (v316, the twenty-fifth check round) */
   /* v338 (his ask, 4 Dec 2026: every sheet closes with a slide down, as the preview): a part of a sheet that scrolls does not bounce at its top while still, so a pull from it moves the sheet alone (shScroller in main.js); once it scrolls it bounces at both ends again (.sh-moved) until it is back at its top and still, as the preview's list; the sheet keeps its layer, so putting it home never stops a scroll inside it */
   .sheet-bg:not(#pvSheet) .sheet, .sheet-bg:not(#pvSheet) .sheet *, .hq-ask .hq-sheet * { overscroll-behavior-y: none; }
@@ -2551,6 +2563,8 @@
     <div class="view-seg" id="viewSeg" role="radiogroup" aria-label="See it as" data-on="coach" hidden><button type="button" role="radio" data-view="coach" class="on" aria-checked="true">Coach</button><button type="button" role="radio" data-view="client" aria-checked="false">Client</button></div><button type="button" class="bar-thread" id="barThread" hidden><span class="ht"><span class="hn" id="btName"></span><span class="chev" aria-hidden="true">&rsaquo;</span></span><span class="hs" id="btSub"></span></button>
     <div id="status" role="status" aria-live="polite"></div><a class="disc hdr-disc bar-msg" id="barMsg" href="#" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.58 2 11c0 2.37 1.28 4.5 3.32 5.97-.1 1.44-.62 2.8-1.52 3.93-.13.17-.01.42.2.4 2.06-.2 3.94-1.05 5.4-2.33.84.18 1.71.28 2.6.28 5.52 0 10-3.58 10-8S17.52 3 12 3z"/></svg><span class="vh" id="barMsgText">Message</span></a><button class="disc hdr-disc bar-more" id="coachFilter" type="button" aria-label="Filter" aria-haspopup="menu" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4.5 7h15M7.5 12h9M10.5 17h3"/></svg><span class="filter-on" aria-hidden="true"></span></button><button class="disc sel-btn" id="selBtn" type="button" hidden><span class="sel-word">Select</span><svg class="sel-x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button><button class="disc hdr-disc bar-more" id="noteSave" type="button" aria-label="Done" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.8l4.4 4.4L19 7.6"/></svg></button><button class="disc hdr-disc bar-more" id="tAdd" type="button" aria-label="Add" aria-haspopup="menu" hidden><svg viewBox="0 0 22 22" aria-hidden="true" fill="currentColor"><path d="M11 3.75a1 1 0 0 1 1 1V10h5.25a1 1 0 0 1 0 2H12v5.25a1 1 0 0 1-2 0V12H4.75a1 1 0 0 1 0-2H10V4.75a1 1 0 0 1 1-1Z"/></svg></button><button class="disc hdr-disc bar-more" id="tMore" type="button" aria-label="More" aria-haspopup="menu" hidden><svg viewBox="0 0 22 22" aria-hidden="true" fill="currentColor"><circle cx="3.13" cy="11" r="1.97"/><circle cx="11" cy="11" r="1.97"/><circle cx="18.87" cy="11" r="1.97"/></svg></button><button class="disc hdr-disc" id="meDisc" type="button" aria-label="Settings" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c1-3.8 4-5.6 7.5-5.6s6.5 1.8 7.5 5.6"/></svg><span class="avatar" aria-hidden="true"></span></button><button class="nav-action" id="navDone" type="button" hidden>Done</button><button class="disc hdr-disc bar-msg bar-inbox" id="barInbox" type="button" aria-label="Notifications" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3.6 13.4 6.2 6.6c.3-.8 1-1.3 1.9-1.3h7.8c.9 0 1.6.5 1.9 1.3l2.6 6.8"/><path d="M3.6 13.4h4.6l1.4 2.3h4.8l1.4-2.3h4.6v4.3a2 2 0 0 1-2 2H5.6a2 2 0 0 1-2-2z"/></svg><b class="bar-badge" id="barInboxN" aria-hidden="true" hidden></b></button>
   </div>
+  <div class="bx" id="bx" hidden><div class="bx-row" id="bxRow"><span class="bx-g" id="bxGlyph" aria-hidden="true"></span><span class="bx-t" id="bxText"></span><button type="button" class="ios-switch" id="bxSwitch" role="switch" aria-labelledby="bxText" aria-checked="false" hidden></button><span class="bx-mini" id="bxMini" aria-hidden="true" hidden><i></i></span></div></div>
+  <span class="bar-line" id="barLine" aria-hidden="true" hidden><i></i></span>
 </header>
 <div id="topEdge" aria-hidden="true"></div>
 <div id="edgeNudge" aria-hidden="true"></div>
@@ -2986,7 +3000,6 @@
       <div class="ttl-row"><textarea id="tTitle" class="title" rows="1" placeholder="Focus, e.g. Bench-press and back" autocapitalize="sentences"></textarea></div>
       <div class="date-row"><button class="datefield" id="tDate" type="button"></button></div>
       <p class="ro-hint" id="roHint" hidden>Hold and drag to move. Swipe left to delete.</p>
-      <div class="session-row" id="sessionRow" hidden><button class="session-pill" id="sessionPill" type="button" hidden></button></div>
       <button class="tpl-pill trainer-only" id="fromTpl" type="button" hidden><span id="fromTplText"></span><span class="chev">&rsaquo;</span></button>
       <button class="tpl-pill" id="dayMore" type="button" hidden><span id="dayMoreText"></span><span class="chev" aria-hidden="true">&rsaquo;</span></button>
     </div>
@@ -3181,7 +3194,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=365").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=366").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

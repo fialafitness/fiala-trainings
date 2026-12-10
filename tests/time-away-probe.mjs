@@ -87,7 +87,7 @@ await runScene(async (p) => {
   const double = await p.evalJs(`({ open: !document.getElementById("awSheet").hidden, steps: !document.getElementById("planSteps").hidden, ends: document.getElementById("awEnds").value, uses: document.getElementById("awUses").value })`);
   const voice = await p.evalJs(`(async () => { const f = window.__i.fns, $ = (id) => document.getElementById(id); f.awSave({ detail: 0 }); await __wait(50); const open = $("planAway").getAttribute("aria-label");
     f.awayEnd("c1", { detail: 0 }); f.openAway("c1", { detail: 0 }); await __wait(400); $("awEnds").value = "1"; f.awPaint(); f.awSave({ detail: 0 }); await __wait(50); return { open, until: $("planAway").getAttribute("aria-label") }; })()`);
-  const pill = await p.evalJs(`(async () => { const i = window.__i, f = i.fns, read = () => document.getElementById("sessionPill").textContent.replace("\u2713", "");
+  const pill = await p.evalJs(`(async () => { const i = window.__i, f = i.fns, read = () => document.getElementById("bxText").textContent;   /* (v366: the words of In person's row in the top bar) */
     const c = i.maps.clients.get("c1"); c.plan = { ...c.plan, away: undefined, sessionType: "virtual" }; i.maps.trainings.get("t1").inPerson = true; f.go({ name: "training", id: "t1" }); await __wait(300); const virtual = read();
     f.go({ name: "client", id: "c1" }); await __wait(100); c.plan = { ...c.plan, sessionType: undefined }; f.go({ name: "training", id: "t1" }); await __wait(300); return { virtual, person: read() }; })()`);
   return { disc, menu, quick, sheet, picker, saved, track, opened, ended, calm, client, dark, double, voice, pill };

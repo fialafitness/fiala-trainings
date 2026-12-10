@@ -16,7 +16,7 @@ pop.querySelector = (sel) => (sel === ".wopt" ? pop.children.find((c) => /\bwopt
 pop.querySelectorAll = (sel) => (sel === ".wopt" ? pop.children.filter((c) => /\bwopt\b/.test(c.className)) : []);
 const bg = recorder("whenBg"), more = recorder("tMore");
 const sheet = recorder("skipSheet"), go = recorder("skGo"), keep = recorder("skKeep"), unskip = recorder("unskipBtn");
-for (const id of ["skTitle", "skLead", "skLate", "skippedText", "sessionPill", "sessionRow", "skippedLine", "skFor"]) recorder(id);
+for (const id of ["skTitle", "skLead", "skLate", "skippedText", "bx", "bxText", "skippedLine", "skFor"]) recorder(id);   /* (v366: In person's row in the top bar, where the pill under the date was) */
 const sick = listens(el("button")); sick.dataset = { reason: "Sick" };
 const reasons = recorder("skReasons"); reasons.querySelectorAll = () => [sick];
 const attrs = (e) => { const A = {}; e.setAttribute = (k, v) => { A[k] = String(v); }; e.getAttribute = (k) => (k in A ? A[k] : null); return e; };
@@ -45,7 +45,7 @@ const used = () => (planProgress(maps.clients.get("c1").plan, [...maps.trainings
 const tap = () => { more.fire("click", { detail: 1, stopPropagation() {} }); return bg.hidden === false ? pop.children.map((r) => (/\bmsep\b/.test(r.className) ? "—" : (/\bdanger\b/.test(r.className) ? "red " : /\bbrand\b/.test(r.className) ? "purple " : "") + (r.children.at(-1) || {}).textContent)) : []; };
 const pick = (label) => { const row = pop.children.find((r) => /\bwopt\b/.test(r.className) && (r.children.at(-1) || {}).textContent === label); if (!row) return false; row.fire("click", { detail: 1, stopPropagation() {}, preventDefault() {} }); return true; };
 const sheetNow = () => ({ up: sheet.hidden === false, title: $("skTitle").textContent, lead: $("skLead").hidden, late: $("skLate").hidden ? null : $("skLate").textContent, go: go.textContent });
-const pageNow = () => ({ line: $("skippedLine").hidden ? null : $("skippedText").textContent, undo: !unskip.hidden, pill: $("sessionPill").hidden ? null : $("sessionPill").textContent });
+const pageNow = () => ({ line: $("skippedLine").hidden ? null : $("skippedText").textContent, undo: !unskip.hidden, pill: $("bx").hidden ? null : String($("bxText").innerHTML).replace(/<[^>]*>/g, "") });
 const out = {};
 
 // the menu, as drawn: his Coach view, his Client view, the client's app

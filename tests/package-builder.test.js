@@ -210,7 +210,7 @@ test("the sheet on the real page: its two steps, its cards and rows, Save, chang
     wheel: { open: true, under: true, expanded: "true" }, turned: ["12", "12"], price: "1,200", len: { pill: "4 weeks", cols: 2 } },
     "v362 (his rule of 7 Dec 2026): New Package is the + in the bar; every choice is the app's own pop-up (its menu over the sheet, the choice ticked, Escape closes the menu alone); Sessions and Length are pills opening Health details' wheel under their row; the price with its comma");
   assert.deepStrictEqual(out.v362bar, { over: [true, true, true], rest: ["0", "0", "Concierge Month"], scrolled: ["1", "1"], back: ["0", "0"] }, "v362 (his rule, 7 Dec 2026): Notifications, a package and Time Away wear the workout preview's bar: over the list, nothing at rest, the list under it blurred and veiled once scrolled, and the package's name in it once its big title has gone under");
-  assert.deepStrictEqual(out.v362w, { hers: "Virtual session 5 of 10", inPerson: "Session 5 of 10", progress: "Virtual 1" }, "v362: a Virtual package says so in her app (the agreed picture) and on Progress's Attendance; an In person package reads as before");
+  assert.deepStrictEqual(out.v362w, { hers: "Virtual \u00b7 Session 5 of 10", inPerson: "In person \u00b7 Session 5 of 10", progress: "Virtual 1" }, "v362: a Virtual package says so in her app (the agreed picture) and on Progress's Attendance; an In person package reads as before (v366: in the top bar's row, the kind first)");
 });
 
 // ---------- v360's check round 1 (checks-v316/v360/findings-r1/R1.txt): each test fails on the build before its fix ----------

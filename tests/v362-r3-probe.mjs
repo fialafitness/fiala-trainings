@@ -15,7 +15,7 @@ await runScene(async (p) => {
   await p.send("Emulation.setDeviceMetricsOverride", { width: 320, height: 640, deviceScaleFactor: 2, mobile: true });
   out.r7 = await p.evalJs(`(async () => { const i = window.__i, $ = (id) => document.getElementById(id);
     __seed({ client: true, view: "training", c: { plan: { id: "pv", name: "Virtual 10", kind: "sessions", size: 10, startedOn: "2026-01-01", adjust: 4, sessionType: "virtual" } }, t: { inPerson: true } }); await __wait(300);
-    const pill = $("sessionPill"), r = pill.getBoundingClientRect(), row = $("sessionRow").getBoundingClientRect(), words = pill.firstElementChild.getBoundingClientRect();
-    return { fits: r.right <= row.right + 0.5 && r.right <= document.documentElement.clientWidth && words.right <= r.right + 0.5 }; })()`);
+    const line = $("bxMini").getBoundingClientRect(), row = $("bxRow").getBoundingClientRect(), words = $("bxText").getBoundingClientRect();   /* (v366: her row in the top bar: the words, then her line) */
+    return { fits: !$("bx").hidden && words.right <= line.left + 0.5 && line.right <= row.right + 0.5 && row.right <= document.documentElement.clientWidth }; })()`);
   return out;
 });

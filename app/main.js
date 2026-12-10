@@ -233,7 +233,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   let inboxTrail = null, ib = null, ibSig = "";                      // v358: the client a notification opened (the round home button's trail), the Notifications sheet when it is up, the rows it last drew
   function hideAllViews() {
     const dy = calFold(); if (dy && backScroll != null) backScroll = Math.max(0, backScroll + dy);   // the card, History or Settings opened over a client's month: the week comes back under it, and Back's place moves with the list
-    navWillChange(); $("meDisc").hidden = true; $("barInbox").hidden = true; $("barHome").hidden = true; $("tMore").hidden = true; $("tAdd").hidden = true; $("tAdd").setAttribute("aria-label", "Add"); $("tAdd").setAttribute("aria-haspopup", "menu"); $("tAdd").classList.remove("solo"); $("barMsg").hidden = true; $("noteSave").hidden = true; closeMoreMenu();
+    navWillChange(); bxHide(); $("meDisc").hidden = true; $("barInbox").hidden = true; $("barHome").hidden = true; $("tMore").hidden = true; $("tAdd").hidden = true; $("tAdd").setAttribute("aria-label", "Add"); $("tAdd").setAttribute("aria-haspopup", "menu"); $("tAdd").classList.remove("solo"); $("barMsg").hidden = true; $("noteSave").hidden = true; closeMoreMenu();
     rememberPage();                                                   // every page change passes here: the device remembers which settings page is up
     $("tabbar").hidden = true; $("addBtn").hidden = true; document.body.classList.remove("tabs", "tplus"); $("dock").classList.remove("tp");
     $("viewSeg").hidden = true; $("addExBtn").hidden = true; document.body.classList.remove("wsdock"); $("dock").classList.remove("ws");   // the workout page's bar too: Coach | Client and its +
@@ -330,6 +330,8 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   // ---- the top bar, as Apple's: none at the top of a page; the frosted bar and its hairline fade in over the first 12 points the page scrolls under it
   const BAR_FADE = 12;
   let barLevel = -1;
+  let bxOn = false, bxLevel = -1, bxOpen = false, bxDrawn = "";      // v366: In person's row in the bar's glass (paintSessionRow): drawn, how far it has folded (0 to 1), a workout just opened forward (her line fills), the workout her line last showed
+  const bxE0 = () => 32 + 1.5 * (parseFloat(document.documentElement.style.fontSize) || 16);   // the extra glass at the top of a workout (index.html --bx0): 32 points and 24 a rem (fitText sets the root's size)
   function paintStrip() {
     for (const m of document.querySelectorAll('meta[name="theme-color"]')) {
       if (m.dataset.media === undefined) m.dataset.media = m.getAttribute("media") || "";
@@ -396,6 +398,11 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const y = Number(window.scrollY) || 0;                          // a pull past the top (Safari's bounce) reads below 0: no bar, as Apple's
     const v = Math.round(Math.min(1, Math.max(0, y / BAR_FADE)) * 100) / 100;
     if (v !== barLevel) { barLevel = v; setBar(v); }
+    if (bxOn) {                                                     // v366: In person's row folds away as the page's top passes under it: the glass closes up with the page, the row fades by 60% of the way and the line under the bar's buttons comes in from 40% (index.html, .bx)
+      const sc = document.scrollingElement || document.documentElement, e0 = bxE0(), max = (Number(sc.scrollHeight) || 0) - (Number(sc.clientHeight) || 0), d = max >= e0 + 6 ? e0 : max >= BAR_FADE ? Math.max(6, max - 6) : 0;   /* (check round 7, R7-2: the 6 points' slack for a page that scrolls 12 to 17 too) */   /* (check rounds 2 to 6) a page that scrolls, but less than the fold, folds over what it has (done 6 points before its end: a card that settles a few points taller after a redraw left Back a few points short), so at its end the row has folded away whole (a short workout rested half folded; room added at its foot fought the browser's own cut of the scroll, round after round); one that scrolls less than the bar's own fade does not fold. The app never moves the page. */
+      const p = d > 0 ? Math.round(Math.min(1, Math.max(0, y / d)) * 1000) / 1000 : 0;
+      if (p !== bxLevel) { bxLevel = p; const h = document.querySelector("header"); if (h && h.style) { h.style.setProperty("--bxp", String(p)); h.style.setProperty("--bxf", String(Math.round((1 - p) * 1000) / 1000)); } if (h && h.classList) { h.classList.toggle("bx-gone", p >= 0.6); h.classList.toggle("bx-dim", p >= 0.3); } }
+    }
   }
   window.addEventListener("scroll", paintBar, { passive: true });
   window.addEventListener("resize", paintBar);
@@ -1595,22 +1602,46 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const wasOn = c.plan.startedOn; c.plan = n; noteWait(c, wasOn); planSaved(c);   /* (v365, his pick B: an ended plan started again today keeps her closed days as they were) */
   }
   // the workout: "In person" counts toward the package; the client reads "Session 3 of 10"
-  function paintSessionPill(t, asClient) {
-    const pill = $("sessionPill"), c = clients.get(t.clientId);
-    const row = $("sessionRow"); const show = (v) => { pill.hidden = !v; row.hidden = !v; };
-    if (isTemplateClient(t.clientId)) { show(false); return; }
-    const plan = c && c.plan && c.plan.id ? c.plan : null, sn = !plan ? null : plan.kind === "sessions" ? sessionNo(plan, clientTrainings(t.clientId), t) : periodSessionNo(plan, clientTrainings(t.clientId), t);   /* (v362: a Time package with sessions inside numbers them in their stretch) */
-    if (asClient) {                                                     // the client reads it: words on the left, the package as a thin bar on the right
-      if (lateCancelled(t)) { show(false); return; }                  /* v355: a Late cancel reads only Skipped for the client (his pick) */
-      show(!!sn); pill.classList.add("on"); if (!sn) return;
-      const bar = sn.size <= 24 ? '<span class="mini-bar">' + Array.from({ length: sn.size }, (_, i) => "<i" + (i < sn.n ? ' class="on"' : "") + "></i>").join("") + "</span>" : "";
-      pill.innerHTML = "<span></span>" + bar; pill.firstChild.textContent = (plan.sessionType === "virtual" ? "Virtual session " : "Session ") + sn.n + " of " + sn.size; return;   /* v362: a Virtual package says so (the agreed picture's "Virtual session 5 of 10") */
-    }
-    show(true); pill.classList.toggle("on", !!t.inPerson);
-    const word = c && c.plan && c.plan.id && c.plan.sessionType === "virtual" ? "Virtual" : "In person";   // v361 (his pick, 6 Dec 2026): one button as before, named by her package ("Virtual · 5 of 10"); off, she trains on her own
-    pill.innerHTML = "<i>\u2713</i><span></span>"; pill.lastChild.textContent = t.inPerson && sn ? word + " \u00b7 " + sn.n + " of " + sn.size : word;
+  // v366 (his ask of 8 Dec 2026: "look at how it shows in person or not in person sessions in clients workout and lets see if we can redesign it to be
+  // more like apple would do it"; his picks after the pictures in .claude/mockups/session-type/, approved "as it is" on Bar-and-line.jpg, the icon kept
+  // in the row, just the line when scrolled): no pill under the date any more. At the top of the workout the top bar's own glass reaches down and holds
+  // one plain row (index.html, .bx): the package's icon and "In person · 5 of 10" at the left, his switch at the right. Scrolled, the row folds away and
+  // the bar keeps only the purple line under its buttons (paintBar). Off (she trains on her own) or nothing counted: no line. A Late cancel reads "Late
+  // cancel · 4 of 10", with its own icon and no switch. Her look (her app, his Client view): "In person · Session 5 of 10" with her short line where his
+  // switch is, filling as she opens the workout (her package card's motion, never on Back); on her own, a Late cancel or nothing counted: nothing, as before.
+  const BX_PEOPLE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8.8" cy="8" r="3.9"/><path d="M1.6 19.4C1.6 15.6 4.8 13 8.8 13s7.2 2.6 7.2 6.4c0 .7-.5 1.1-1.2 1.1H2.8c-.7 0-1.2-.4-1.2-1.1z"/><circle cx="16.7" cy="8.5" r="3.2"/><path d="M15.6 13.3c.4-.1.8-.1 1.2-.1 3.3 0 5.7 2.2 5.7 5.3 0 .6-.4 1-1 1h-3.4c-.2-2.6-1-4.7-2.5-6.2z"/></svg>';   // two people, filled (the approved picture's)
+  const BX_VIDEO = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 8.7c0-1.4 1.1-2.5 2.5-2.5h8.4c1.4 0 2.5 1.1 2.5 2.5v6.6c0 1.4-1.1 2.5-2.5 2.5H4.5C3.1 17.8 2 16.7 2 15.3z"/><path d="M16.7 10.3l3.8-2.6c.7-.5 1.6 0 1.6.9v6.8c0 .9-.9 1.4-1.6.9l-3.8-2.6z"/></svg>';   // a video camera, filled: a Virtual package
+  function bxHide() {                                                 // no row: the bar its own height again, no line, the page from the bar down
+    const h = document.querySelector("header"); if (h && h.style) { h.style.setProperty("--bxf", "0"); h.style.setProperty("--bxp", "0"); } if (h && h.classList) h.classList.remove("bx-gone", "bx-dim");   /* (check round 1, F2: always, the row hidden already or not: a swipe back eased the glass toward a picture with the row, and a workout that no longer counts landed with it reaching 56 points down on every page) */
+    const bx = $("bx"); if (!bxOn && bx.hidden) return;
+    bxOn = false; bxLevel = -1; bx.hidden = true; $("barLine").hidden = true; { const m = document.querySelector("main"); if (m && m.classList) m.classList.remove("bxon"); }
   }
-  $("sessionPill").addEventListener("click", () => inPersonTap(trainings.get(S.view.id)));
+  function paintSessionRow(t, asClient) {
+    const opening = bxOpen; bxOpen = false;
+    if (isTemplateClient(t.clientId) || exOrderOn()) { bxHide(); return; }   // a template, or Reorder (its bar is Done alone)
+    const c = clients.get(t.clientId), plan = c && c.plan && c.plan.id ? c.plan : null, sn = !plan ? null : plan.kind === "sessions" ? sessionNo(plan, clientTrainings(t.clientId), t) : periodSessionNo(plan, clientTrainings(t.clientId), t);   /* (v362: a Time package with sessions inside numbers them in their stretch) */
+    const late = lateCancelled(t), kind = late ? "late" : plan && plan.sessionType === "virtual" ? "virtual" : "person";   // v361: named by her package ("Virtual · 5 of 10")
+    if (asClient && (late || !sn)) { bxHide(); return; }             // her look: only a workout that counts, never a Late cancel (v355, his pick)
+    const on = late || asClient || !!t.inPerson, word = late ? "Late cancel" : kind === "virtual" ? "Virtual" : "In person";
+    const count = sn ? (asClient ? "Session " : "") + sn.n + " of " + sn.size : "", fill = sn ? Math.round(Math.max(0, Math.min(100, 100 * sn.n / sn.size)) * 100) / 100 : 0;
+    const g = $("bxGlyph"); if (g.dataset.kind !== kind) { g.innerHTML = kind === "late" ? MI.lateCancel : kind === "virtual" ? BX_VIDEO : BX_PEOPLE; g.dataset.kind = kind; }
+    $("bxText").innerHTML = "<span>" + word + "</span>" + (count ? '<span class="d"> \u00b7 </span><span class="c">' + count + "</span>" : "");   /* (the app's own words and numbers only) */
+    $("bxRow").classList.toggle("off", !on);                          // on her own: the icon grey with the switch off
+    const sw = $("bxSwitch"); sw.hidden = asClient || late; sw.setAttribute("aria-checked", on ? "true" : "false");
+    const bx = $("bx"); bx.hidden = false; { const m = document.querySelector("main"); if (m && m.classList) m.classList.add("bxon"); }   /* (on main, never the body: the body's classes go with a page's picture, bodyState) */
+    const mini = $("bxMini"); mini.hidden = !asClient; if (asClient) paintBxMini(mini, t.id, fill, opening);
+    const line = $("barLine"); line.hidden = !count; if (count && line.firstElementChild) line.firstElementChild.style.width = fill + "%";
+    bxOn = true; bxLevel = -1; paintBar();
+  }
+  function paintBxMini(mini, id, w, opening) {                        // her line: it slides out from the left as she opens the workout (go(), not Back), as her package card's does (paintPlanLine); otherwise at its length
+    const fill = mini.firstElementChild; if (!fill) return;
+    const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches, other = bxDrawn !== id; bxDrawn = id;
+    if (opening && !still) { fill.style.transition = "none"; fill.style.width = "0%"; void fill.offsetWidth; fill.style.transition = ""; }
+    else if (other) { fill.style.transition = "none"; fill.style.width = w + "%"; void fill.offsetWidth; fill.style.transition = ""; }
+    fill.style.width = w + "%";
+  }
+  $("bxSwitch").addEventListener("click", () => inPersonTap(trainings.get(S.view.id)));
+  try { if (typeof ResizeObserver === "function") new ResizeObserver(() => { if (bxOn) { bxLevel = -1; paintBar(); } }).observe(document.querySelector("main")); } catch (_) {}   // (check rounds 2 to 6) the page grew or shrank under the row (a card opened or folded, a failed save's banner): its fold read again, as the page now is (the browser has put the scroll where it can be)
   function inPersonTap(t) {                                          // his tap on the workout's In person (or Virtual) button
     if (!t || S.clientMode || isTemplateClient(t.clientId)) return; t.inPerson = !t.inPerson; if (!t.inPerson) delete t.inPerson; touchState(t.id, "inPerson"); scheduleSave("trainings", t.id);
     delete t.awayOff; touchState(t.id, "awayOff");   /* (v361's rounds 2-3) his own tap decides it now: never switched back for him, by End Time Away (R3-3) or a move; (round 4, R4-3) claimed whatever this copy holds, so his save takes off a mark made on his other device he had not seen */
@@ -2177,7 +2208,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   }
   function dropWake() { clearTimeout(wakeTimer); wakeTimer = null; const w = wake; wake = null; if (w) w.release().catch(() => {}); }
   const fitText = () => {                                            // the phone's Text Size setting (Settings > Accessibility > Display & Text Size), the way a native app follows it: the hidden probe in the system font tells the factor, the root size carries it to every rem
-    try { const probe = $("typeProbe"); if (!probe) return; const px = parseFloat(getComputedStyle(probe).fontSize) || 17; const f = Math.min(1.5, Math.max(1, px / 17)); const want = f > 1.001 ? (16 * f).toFixed(2) + "px" : ""; if (document.documentElement.style.fontSize !== want) { document.documentElement.style.fontSize = want; setTimeout(() => regrowNames(), 0); } } catch (_) {}   // the name boxes re-measure once the module is whole
+    try { const probe = $("typeProbe"); if (!probe) return; const px = parseFloat(getComputedStyle(probe).fontSize) || 17; const f = Math.min(1.5, Math.max(1, px / 17)); const want = f > 1.001 ? (16 * f).toFixed(2) + "px" : ""; if (document.documentElement.style.fontSize !== want) { document.documentElement.style.fontSize = want; setTimeout(() => regrowNames(), 0); bxLevel = -1; paintBar(); } } catch (_) {}   // the name boxes re-measure once the module is whole
   };
   fitText(); window.addEventListener("resize", fitText);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { holdWake(false); fitText(); } });
@@ -2205,7 +2236,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     }
     if (next.name === "training" && !S.clientMode) { const t = trainings.get(next.id), c = t && clients.get(t.clientId); if (c && !isTemplateClient(c.id)) seeWorkout(c, t); }   // v337: a workout he opens is read, from Unread or from anywhere, as Mail reads a message opened
     for (const f of document.querySelectorAll("#rows .player iframe, #exPlayer iframe")) f.remove();   // a video left playing does not follow to the next page
-    reordering = false; tplOrdering = null; exOrdering = null; planOpen = !back && next.name === "client"; S.view = next; lsSet("fiala.trainings.view", S.view); render(); setStatus(); window.scrollTo(0, back ? (scrollMemo.get(viewKey(next)) || 0) : 0);   // forward: the top; back: where that page was (the header shows this page's save state, not the last page's complaint)
+    reordering = false; tplOrdering = null; exOrdering = null; planOpen = !back && next.name === "client"; bxOpen = !back && next.name === "training"; S.view = next; lsSet("fiala.trainings.view", S.view); render(); setStatus(); window.scrollTo(0, back ? (scrollMemo.get(viewKey(next)) || 0) : 0); paintBar();   // forward: the top; back: where that page was (the header shows this page's save state, not the last page's complaint)
     if (next.name === "training") holdWake(true); else dropWake(); }
   async function runBack() {                                       // where Back goes, from every page: the Back circle, Safari's swipe and the edge swipe all come here
     if (settingsOpen === "exercise") { if (exDirty() && !(await askFirst({ title: "Discard the changes?", text: "The exercise stays as it was.", yes: "Discard" }))) return; showExercises(true); return; }
@@ -2410,6 +2441,15 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     }
     const dock = $("dock"); box._dock = !!dock && [...dock.children].some((k) => !k.hidden); box._dockSig = box._dock ? dockSig(dock) : "";   // the page's bar as it comes back (never typing then: a keyboard up as the page was left leaves it out of the picture no more, v287)
     if (box._dock) { const d = dock.cloneNode(true); d.classList.add("shot-dock"); box.appendChild(d); }   // the page's tab bar too, styled as itself (fixed inside the copy, which holds it in place: will-change): it comes in with the page
+    if (bxOn && !$("bx").hidden) try {                               // v366: In person's row in the bar's glass, where it was (fixed inside the copy, which holds it in place): it comes in with its page
+      const live = $("bx"), r = live.getBoundingClientRect(), k = live.cloneNode(true);
+      for (const e of [k, ...k.querySelectorAll("[id]")]) e.removeAttribute("id");
+      k.style.position = "fixed"; k.style.top = r.top + "px"; k.style.left = r.left + "px"; k.style.right = "auto"; k.style.width = r.width + "px"; k.style.height = r.height + "px";   // (its reach as it was: the copy sits outside the header, whose fold it read)
+      try { const cs = getComputedStyle($("bxRow")), kr = k.firstElementChild; if (kr) { kr.style.opacity = cs.opacity; kr.style.transform = cs.transform; kr.style.visibility = cs.visibility; } } catch (_) {}
+      box.appendChild(k); box.dataset.bxf = String(Math.max(0, 1 - Math.max(0, bxLevel)));   // the glass's reach over it, for the swipe back to it
+      const ln = $("barLine"); let lo = 0; try { lo = Number(getComputedStyle(ln).opacity) || 0; } catch (_) {}
+      if (!ln.hidden && lo > 0 && ln.firstElementChild) { box.dataset.line = ln.firstElementChild.style.width || "0%"; box.dataset.lineOp = String(lo); }   // and the line under the bar's buttons, as it showed
+    } catch (_) {}                                                   // (a picture without it, never a page that cannot be left)
     return box;
   }
   const lookNow = () => (document.body.classList.contains("client") ? "client" : "coach") + "@" + (Number(window.innerWidth) || 0);
@@ -2568,24 +2608,40 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       }
     }
     sw.hdr = document.querySelector("header"); sw.barFrom = Math.max(0, barLevel); sw.barTo = Math.min(1, Math.max(0, shot ? Number(shot.dataset.bar) || 0 : settingsOpen ? sw.barFrom : (scrollMemo.get(String(bk).split("|")[0]) || 0) / BAR_FADE));   // the bar goes from this page's look to the one underneath as the finger moves (no copy of it: where Back will put that page, its top after a relaunch)
+    sw.bx = bxOn && !$("bx").hidden ? $("bx") : null;                // v366: In person's row is this page's own: it goes with the page, as its bar at the foot does
+    sw.rowWin = null; sw.rowCopy = null;                             // (check round 1, B1) the page underneath's row (its picture's, captureScreen) rides in the header for the slide, above the glass as the live row is (in the picture, under the header, the glass veiled it and its edge swept through the words): a window whose right edge rides the leaving page's left edge, the row inside it moving with the page underneath, as its logo does (sw.textWin)
+    if (shot && sw.hdr) try { const rk = shot.querySelector(".bx"); if (rk) { const hr = sw.hdr.getBoundingClientRect(), top = parseFloat(rk.style.top) || 0, win = document.createElement("div");
+      win.className = "bx-win"; win.setAttribute("aria-hidden", "true"); win.style.cssText = "position:absolute;top:" + (top - hr.top) + "px;left:" + (-hr.left) + "px;width:" + sw.w + "px;height:" + (parseFloat(rk.style.height) || 0) + "px;overflow:hidden;pointer-events:none;transform:translate3d(" + (-sw.w) + "px,0,0)";
+      rk.style.position = "absolute"; rk.style.top = "0";   /* (its left and width as the live row's, taken with the picture: round 2, R2-1, a classic scroll bar put the live row half a bar left of the screen's edge, and the copy came in 7.5 points off, then jumped) */
+      win.appendChild(rk); sw.hdr.appendChild(win); sw.rowWin = win; sw.rowCopy = rk; sw.rowHome = shot; sw.rowTop = top; } } catch (_) {}
+    sw.bxFrom = sw.bx ? Math.max(0, 1 - Math.max(0, bxLevel)) : 0; sw.bxTo = shot && shot.dataset.bxf != null ? Math.min(1, Math.max(0, Number(shot.dataset.bxf) || 0)) : 0;   // the glass under it, from this page's reach to the one underneath's (its copy's)
+    { const ln = $("barLine"); sw.lineOut = sw.bx && !ln.hidden && bxLevel > 0.4 ? ln : null; sw.lineIn = null;   // the line under the bar's buttons is the bar's: it goes, or the page underneath's comes, when the finger lets go
+      if (shot && shot.dataset.line) try { const k = ln.cloneNode(true); k.removeAttribute("id"); k.hidden = false; k.style.opacity = shot.dataset.lineOp || "1"; k.style.visibility = "hidden"; if (k.firstElementChild) k.firstElementChild.style.width = shot.dataset.line; sw.hdr.appendChild(k); sw.lineIn = k; } catch (_) { sw.lineIn = null; } }
     sw.main.classList.add("swiping");
   }
   function paintSwipe(ease) {                                       // ease: the release's spring (null while the finger is on the screen)
     const p = Math.min(1, sw.dx / sw.w), tr = (prop) => ease ? prop + " " + ease.ms + "ms " + ease.css : "none", move = "translate3d(" + sw.dx + "px,0,0)", under = -0.3 * sw.w * (1 - p);
     sw.main.style.transition = tr("transform"); sw.main.style.transform = move;
     if (sw.dockSlides && sw.dock) { sw.dock.style.transition = tr("transform"); sw.dock.style.transform = move; }
+    if (sw.bx) { sw.bx.style.transition = tr("transform"); sw.bx.style.transform = move; }   // v366: In person's row with its page
+    if (sw.rowWin && sw.rowCopy) { const at = sw.dx - sw.w; sw.rowWin.style.transition = tr("transform"); sw.rowWin.style.transform = "translate3d(" + at + "px,0,0)"; sw.rowCopy.style.transition = tr("transform"); sw.rowCopy.style.transform = "translate3d(" + (under - at) + "px,0,0)"; }   // the page underneath's row, where that page is, only where the leaving page has uncovered it
     if (sw.shot) { sw.shot.style.transition = tr("transform"); sw.shot.style.transform = "translate3d(" + under + "px,0,0)"; }   // the page underneath comes in from 30% to the left
     sw.dim.style.transition = tr("opacity"); sw.dim.style.opacity = String(1 - p);
     if (sw.textWin && sw.textBar) { const at = sw.dx - sw.w; sw.textWin.style.transition = tr("transform"); sw.textWin.style.transform = "translate3d(" + at + "px,0,0)"; sw.textBar.style.transition = tr("transform"); sw.textBar.style.transform = "translate3d(" + (under - at) + "px,0,0)"; }   // the window's right edge on the leaving page's edge; the logo where the page underneath is
     if (sw.hdr && sw.hdr.style) {
       if (ease) { sw.hdr.style.setProperty("--swipe-ms", ease.ms + "ms"); sw.hdr.style.setProperty("--swipe-ease", ease.css); }
       sw.hdr.classList.toggle("bar-anim", !!ease); setBar(Math.round((sw.barFrom + (sw.barTo - sw.barFrom) * p) * 100) / 100);
+      if (sw.bxFrom || sw.bxTo) sw.hdr.style.setProperty("--bxf", String(Math.round((sw.bxFrom + (sw.bxTo - sw.bxFrom) * p) * 1000) / 1000));   // v366: the glass's reach, as its look (the spring moves its edge too: index.html, header.bar-anim::before)
     }
   }
   function clearSwipe() {
     if (!sw) return; const m = sw.main;
     m.classList.remove("swiping"); m.style.transition = ""; m.style.transform = "";
     if (sw.dock) { sw.dock.style.transition = ""; sw.dock.style.transform = ""; }
+    if (sw.bx) { sw.bx.style.transition = ""; sw.bx.style.transform = ""; }
+    if (sw.lineIn) sw.lineIn.remove();
+    if (sw.rowCopy && sw.rowHome) { const k = sw.rowCopy; k.style.transition = ""; k.style.transform = ""; k.style.position = "fixed"; k.style.top = sw.rowTop + "px"; sw.rowHome.appendChild(k); }   // (the picture is kept for a later swipe to the same page)
+    if (sw.rowWin) sw.rowWin.remove();
     if (sw.shot) { sw.shot.style.transition = ""; sw.shot.style.transform = ""; for (const d of sw.shot.querySelectorAll(".shot-dock")) d.style.visibility = ""; if (sw.shot.parentNode) sw.shot.parentNode.removeChild(sw.shot); }   // the copy is kept for a later swipe to the same page
     if (sw.layer) sw.layer.remove();
     for (const a of sw.anims || []) { try { a.cancel(); } catch (_) {} }
@@ -2593,7 +2649,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (sw.hdr) { sw.hdr.classList.remove("bar-anim"); sw.hdr.style.removeProperty("--swipe-ms"); sw.hdr.style.removeProperty("--swipe-ease"); }
     document.body.classList.remove("swipe-busy");
     if (sw.ac) sw.ac.abort();
-    sw = null; barLevel = -1; paintBar();                            // the bar as the page now under it really is (written even when it matches the old level)
+    sw = null; barLevel = -1; bxLevel = -1; if (!bxOn) bxHide(); paintBar();                            // the bar as the page now under it really is (written even when it matches the old level)
     rsFlush();                                                      // what a sync brought meanwhile (unless a row is still moving: it draws it then)
   }
   async function endSwipe(cancelled, at) {
@@ -2614,7 +2670,9 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const out = calmMotion() ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: "scale(1)", filter: "blur(0px)", opacity: 1 }, { transform: "scale(1.2)", filter: "blur(10px)", opacity: 0 }];   // Reduce Motion: a plain fade
     for (const el of s.glassOut) if (el && el.animate) s.anims.push(el.animate(out, { duration: glass.ms, easing: glass.css, fill: "forwards" }));
     for (const el of s.glassIn) if (el && el.animate) { el.style.visibility = ""; s.anims.push(el.animate([...out].reverse(), { duration: glass.ms, easing: glass.css, fill: "forwards" })); }
-    await new Promise((r) => setTimeout(r, Math.max(ease.ms, s.glassOut.length || s.glassIn.length ? glass.ms : 0) + 20));
+    if (s.lineOut && s.lineOut.animate) s.anims.push(s.lineOut.animate([{ opacity: getComputedStyle(s.lineOut).opacity }, { opacity: 0 }], { duration: glass.ms, easing: glass.css, fill: "forwards" }));   // v366: the line goes or comes plainly (grown by a fifth, as a button does, it would pass the screen's edges)
+    if (s.lineIn && s.lineIn.animate) { const to = s.lineIn.style.opacity || "1"; s.lineIn.style.visibility = ""; s.anims.push(s.lineIn.animate([{ opacity: 0 }, { opacity: to }], { duration: glass.ms, easing: glass.css, fill: "forwards" })); }
+    await new Promise((r) => setTimeout(r, Math.max(ease.ms, s.glassOut.length || s.glassIn.length || s.lineOut || s.lineIn ? glass.ms : 0) + 20));
     if (sw !== s) return;                                           // let go of meanwhile (the safety release below)
     if (s.key0 && screenKey() !== s.key0) { clear(); return; }
     // the swap, all in one go, nothing in between painted: the copy covers the screen, the page underneath becomes the real one at its own
@@ -2625,7 +2683,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (sw !== s) return;
     if (navSig() === before) {                                       // Back was refused: the page comes back in, as the Back circle leaves it
       for (const a of s.anims) { try { a.cancel(); } catch (_) {} } s.anims = [];
-      for (const el of s.glassIn) if (el) el.style.visibility = "hidden";   // and what was coming in with the page underneath (the Templates page's + capsule) goes again
+      for (const el of s.glassIn) if (el) el.style.visibility = "hidden"; if (s.lineIn) s.lineIn.style.visibility = "hidden";   // and what was coming in with the page underneath (the Templates page's + capsule) goes again
       m.classList.add("swiping"); m.style.transform = "translate3d(" + w + "px,0,0)"; s.layer.style.zIndex = "";
       if (s.dockSlides && s.dock) { s.dock.style.transition = "none"; s.dock.style.transform = "translate3d(" + w + "px,0,0)"; }   // its bar went with it and comes back in with it (a template's +, its Unsaved changes asked about)
       void m.offsetWidth;
@@ -5284,7 +5342,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const wsDock = S.view.name === "training" && !S.clientMode;     // the coach's workout page: the + at the foot (his pick, 10 Nov; the round + of the client page since v317, his pick of 25 Nov 2026, Coach | Client then moving to the top bar: renderTraining); the + is not in the client's look
     $("addExBtn").hidden = !wsDock || previewing(); if (!wsDock) $("viewSeg").hidden = true; document.body.classList.toggle("wsdock", wsDock); $("dock").classList.toggle("ws", wsDock);   // its layout marked on the bar itself: a picture's copy of the bar keeps it
     for (const b of $("tabbar").querySelectorAll("button")) { const on = b.dataset.tab === S.tab; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }
-    $("vTraining").hidden = S.view.name !== "training";
+    $("vTraining").hidden = S.view.name !== "training"; if (S.view.name !== "training") bxHide();   // v366: In person's row is the workout page's alone
     $("back").hidden = S.view.name === "clients" || (S.clientMode && S.view.name === "client");
     $("brand").hidden = !(S.view.name === "clients" || (S.clientMode && S.view.name === "client"));
     $("meDisc").hidden = !(S.view.name === "client" && !isTemplateClient(S.view.id));   // the person disc: on a client's page, every tab, nowhere else — Settings for the client, the card for the coach
@@ -6534,7 +6592,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
 
   function renderTraining(t) {
     { const tb = $("tTitle"); if (document.activeElement !== tb || (tb.value === tb.dataset.drawn && tb.value !== (t.title || ""))) { const was = tb.value, a = tb.selectionStart, b = tb.selectionEnd, keep = document.activeElement === tb && !!was && !(a === b && b === was.length); tb.value = t.title || ""; tb.dataset.drawn = tb.value; if (keep && a === 0 && b === was.length) tb.select(); else if (keep && tb.value.slice(0, b) === was.slice(0, b)) tb.setSelectionRange(a, b); requestAnimationFrame(() => { tb.style.height = "auto"; tb.style.height = Math.max(32, tb.scrollHeight) + "px"; }); } }   // v316 (the twenty-fourth check round): a box focused but not typed in takes a new name from another page or a sync (it kept the old one under the cursor, and the next letter wrote it back over the rename)
-    const asClient = S.clientMode || previewClient; paintSessionPill(t, asClient);
+    const asClient = S.clientMode || previewClient; paintSessionRow(t, asClient);
     $("tDate").textContent = (asClient ? fmtDayLong : fmtDay)(t.date || today());
     if (exOrdering === t.id && !roOpen(t)) exOrdering = null;          // finished or skipped (a sync's, or his): Reorder is over, and an Undo does not bring it back by itself (the v314 review)
     const ord = exOrderOn(); $("tTitle").readOnly = asClient || ord; $("tDate").disabled = asClient; $("roHint").hidden = !ord; $("vTraining").classList.toggle("ro", ord);   // v314 Reorder: the title stays as it is, the hint under it
@@ -6844,7 +6902,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     });
     const back = Math.min(keepScroll, Math.max(0, sc.scrollHeight - sc.clientHeight)); if (Math.abs(sc.scrollTop - back) > 1) sc.scrollTop = back;   // a box measured mid-rebuild made the browser clamp the scroll to a page with no cards yet: put it back where he was
     paintedSig = sigOf(); paintedObj = t;
-    requestAnimationFrame(regrowNames);                               // once the cards are in the page, every name box at its true height                                         // what the cards now show, tidied rows included
+    requestAnimationFrame(() => { regrowNames(); if (bxOn) { bxLevel = -1; paintBar(); } });   /* (v366, check round 7, R7-1) and In person's fold read again from the page as finished: WebKit read it from the page half built, and a redraw that left the page as tall as it was never told the observer */   // once the cards are in the page, every name box at its true height                                         // what the cards now show, tidied rows included
   }
 
   // Numbering rule: one exercise on a number is plain (2); two or more share letters (1a, 1b …).
@@ -9268,7 +9326,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (!plan) return;
     if (!plan.cs.length && !plan.ts.length) { if (plan.held) askChoice({ title: "Nothing to restore", texts: [KEPT_WORDS + " Everything else in that backup is already here."], yes: "OK", one: true }); else $("status").textContent = "Everything in that backup is already here"; return; }   // v316 (the check rounds): what differs is only what a restore always keeps as it is now: said in an alert that stays, as the status words were no longer true
     if (!(await askFirst({ title: "Restore this backup?", text: plan.text, yes: "Restore" }))) return;
-    if (S.sb && S.signedIn) { const bar = $("status"), head = bar.closest ? bar.closest("header") : null, was = document.activeElement, behind = [...document.body.children].filter((x) => x !== head && !x.inert).concat(head ? [...head.querySelectorAll(".bar > *")].filter((x) => x !== bar && !x.inert) : []); for (const x of behind) x.inert = true; restoreRead = true; restoreBehind = behind; bar.className = ""; bar.textContent = "Saving\u2026"; let ok = false; try { ok = await freshSync(); } finally { restoreRead = false; if (restoreBehind) for (const x of behind) x.inert = false; restoreBehind = null; if (bar.textContent === "Saving\u2026") setStatus(); if (was && was !== document.body && was.isConnected && typeof was.getClientRects === "function" && was.getClientRects().length && typeof was.focus === "function" && (!document.activeElement || document.activeElement === document.body)) was.focus({ preventScroll: true }); } if (left()) return; if (!ok) { readFailedAt = performance.now(); if (bar.textContent === "Saved") bar.textContent = "Couldn\u2019t sync"; const text = navigator.onLine ? "The server didn\u2019t answer. Try again later." : "Restore needs a connection. Try again when you\u2019re online.", say = () => (held() || paOpen || rowHolds() || keysIn(document.activeElement)) ? setTimeout(say, 400) : left() ? null : askChoice({ title: "Couldn\u2019t restore", texts: [text], yes: "OK", one: true }); say(); return; } }   // v316 (the nineteenth check round): the server's copy once more after the tap, so a client deleted on another device while the question was up stays deleted even when this page synced nothing meanwhile (applyRestore); signed out meanwhile: nothing; the twentieth: a read begun after the tap (freshSync), and with none, no restore and the words said before the question (the sync's answer was thrown away: a client deleted meanwhile came back); the page out of reach meanwhile, Saving… in the bar (a set logged in those seconds was replaced by the file's copy, here and on the server); the twenty-first: the bar itself stays in reach of VoiceOver (its Saving… was silent: the whole page, header and all, was inert), its words stay a failed sync's own, focus goes back where a keyboard left it, and Back, a question, an alert or a new release's reload wait for the read (restoreRead, restoring); the twenty-second: a read that failed with no words of its own leaves "Couldn't sync" in the bar, not Saved beside Couldn't restore, and a date box typed into by keys holds the alert as typing does (keysIn); v321 (R26-HND-3): a sign-in page that comes up during the read gives the page back at once (showLogin, restoreBehind: a session ended elsewhere left the sign-in untappable until the read ended), and its end then touches nothing
+    if (S.sb && S.signedIn) { const bar = $("status"), head = bar.closest ? bar.closest("header") : null, was = document.activeElement, behind = [...document.body.children].filter((x) => x !== head && !x.inert).concat(head ? [...head.querySelectorAll(".bar > *"), ...head.querySelectorAll(".bx")].filter((x) => x !== bar && !x.inert) : []); for (const x of behind) x.inert = true; restoreRead = true; restoreBehind = behind; bar.className = ""; bar.textContent = "Saving\u2026"; let ok = false; try { ok = await freshSync(); } finally { restoreRead = false; if (restoreBehind) for (const x of behind) x.inert = false; restoreBehind = null; if (bar.textContent === "Saving\u2026") setStatus(); if (was && was !== document.body && was.isConnected && typeof was.getClientRects === "function" && was.getClientRects().length && typeof was.focus === "function" && (!document.activeElement || document.activeElement === document.body)) was.focus({ preventScroll: true }); } if (left()) return; if (!ok) { readFailedAt = performance.now(); if (bar.textContent === "Saved") bar.textContent = "Couldn\u2019t sync"; const text = navigator.onLine ? "The server didn\u2019t answer. Try again later." : "Restore needs a connection. Try again when you\u2019re online.", say = () => (held() || paOpen || rowHolds() || keysIn(document.activeElement)) ? setTimeout(say, 400) : left() ? null : askChoice({ title: "Couldn\u2019t restore", texts: [text], yes: "OK", one: true }); say(); return; } }   // v316 (the nineteenth check round): the server's copy once more after the tap, so a client deleted on another device while the question was up stays deleted even when this page synced nothing meanwhile (applyRestore); signed out meanwhile: nothing; the twentieth: a read begun after the tap (freshSync), and with none, no restore and the words said before the question (the sync's answer was thrown away: a client deleted meanwhile came back); the page out of reach meanwhile, Saving… in the bar (a set logged in those seconds was replaced by the file's copy, here and on the server); the twenty-first: the bar itself stays in reach of VoiceOver (its Saving… was silent: the whole page, header and all, was inert), its words stay a failed sync's own, focus goes back where a keyboard left it, and Back, a question, an alert or a new release's reload wait for the read (restoreRead, restoring); the twenty-second: a read that failed with no words of its own leaves "Couldn't sync" in the bar, not Saved beside Couldn't restore, and a date box typed into by keys holds the alert as typing does (keysIn); v321 (R26-HND-3): a sign-in page that comes up during the read gives the page back at once (showLogin, restoreBehind: a session ended elsewhere left the sign-in untappable until the read ended), and its end then touches nothing
     applyRestore(plan); adoptBuiltins("all"); render();   // (built-in templates the file brings back, into their weeks)
   };
   $("restoreFile").addEventListener("change", async (e) => { restoring++; try { await restorePicked(e); } finally { restoring--; } });   // v316 (the twenty-first check round): counted from the pick to the end (watchReleases waits)

@@ -15,7 +15,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(here
 export const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json", ".ico": "image/x-icon", ".ttf": "font/ttf" };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-export async function openPage({ width = 402, height = 874, scale = 3, dark = false, mobile = true, touch = true } = {}) {   // mobile and touch false: a Mac's window (a wheel, no touch screen)
+export async function openPage({ width = 402, height = 874, scale = 3, dark = false, mobile = true, touch = true, scrollbars = false } = {}) {   // scrollbars: a computer's classic scroll bar (a Mac set to show them always, Windows)   // mobile and touch false: a Mac's window (a wheel, no touch screen)
   if (!fs.existsSync(CHROME)) throw new Error("these checks need Google Chrome at " + CHROME + " (or CHROME=<path>)");
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, "http://x").pathname); if (p === "/") p = "/index.html";
@@ -25,7 +25,7 @@ export async function openPage({ width = 402, height = 874, scale = 3, dark = fa
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const port = server.address().port, prof = fs.mkdtempSync(path.join(os.tmpdir(), "fiala-chrome-"));
-  const proc = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + prof, "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "--font-render-hinting=none",
+  const proc = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + prof, "--no-first-run", "--no-default-browser-check", ...(scrollbars ? [] : ["--hide-scrollbars"]), "--font-render-hinting=none",
     "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1", "about:blank"], { stdio: "ignore" });
   const done = () => { try { proc.kill("SIGKILL"); } catch (_) {} try { server.close(); } catch (_) {} try { fs.rmSync(prof, { recursive: true, force: true }); } catch (_) {} };
   let ws = null, id = 0; const wait = new Map();

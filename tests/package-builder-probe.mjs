@@ -93,8 +93,8 @@ await runScene(async (p) => {
     f.closePk(); return out; })()`);
   const v362w = await p.evalJs(`(async () => {   /* v362: a Virtual package's words in her app (the agreed picture: "Virtual session 5 of 10") and on Progress's Attendance */
     const i = window.__i, $ = (id) => document.getElementById(id), out = {}, plan = { id: "pv", name: "Virtual 10", kind: "sessions", size: 10, startedOn: "2026-01-01", adjust: 4, sessionType: "virtual" };
-    __seed({ client: true, view: "training", c: { plan }, t: { inPerson: true } }); await __wait(300); out.hers = $("sessionPill").hidden ? null : $("sessionPill").textContent;
-    __seed({ client: true, view: "training", c: { plan: { ...plan, sessionType: undefined, name: "In-home 10" } }, t: { inPerson: true } }); await __wait(300); out.inPerson = $("sessionPill").hidden ? null : $("sessionPill").textContent;
+    __seed({ client: true, view: "training", c: { plan }, t: { inPerson: true } }); await __wait(300); out.hers = $("bx").hidden ? null : $("bxText").textContent;
+    __seed({ client: true, view: "training", c: { plan: { ...plan, sessionType: undefined, name: "In-home 10" } }, t: { inPerson: true } }); await __wait(300); out.inPerson = $("bx").hidden ? null : $("bxText").textContent;
     const done = (n) => { const d = new Date(Date.now() - n * 864e5); d.setHours(12, 0, 0, 0); return { inPerson: true, date: i.fns.localIso(d), completedAt: d.toISOString(), completedBy: "trainer" }; };
     __seed({ view: "client", c: { plan }, t: done(9) }); i.set({ tab: "profile" }); i.fns.render(); await __wait(300); const at = $("pgAttend"); out.progress = at && !at.hidden ? (at.textContent.match(/(Virtual|In person)[^0-9a-z]?[0-9]+/) || [""])[0].replace(/[^ -~]/g, " ") : null;
     i.set({ tab: "workouts" }); return out; })()`);
