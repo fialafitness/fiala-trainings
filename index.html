@@ -1499,7 +1499,7 @@
   #msgBanner.open .mb-full:not([hidden]) { display: block; margin-top: 10px; font-size: 1.0625rem; line-height: 1.4375rem; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 50vh; overflow-y: auto; }
   #msgBanner.open .mb-vid:not([hidden]) { display: block; margin-top: 10px; font-size: 0.9375rem; color: var(--text-secondary); }
   body.typing #msgBanner:not(.open), body.kb #msgBanner:not(.open) { visibility: hidden; }   /* a phone's keyboard up: the view can slide under it, and the banner waits for it (bnCalm) */
-  #mbSay { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #mbSay { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* (v368's check round 1, R1-3: pinned where it adds no height: at its place under main it made a swipe's page a point too tall, and on a Mac showing classic scroll bars the bar shifted 7.5 points as a swipe began and back as it landed) */
   body.draft #addedNote { bottom: calc(79px + env(safe-area-inset-bottom, 0px)); }   /* above a template's Unsaved changes bar, as the + */
   body.typing #addedNote, body.kb #addedNote, body.ro-on #addedNote { visibility: hidden; }   /* the keyboard has the bottom, as for the + */
   #addedNote::before, #addedNote::after { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; }   /* the tab bar's two glass layers (v319) */
@@ -3208,7 +3208,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=367").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=368").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
