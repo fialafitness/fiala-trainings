@@ -53,7 +53,7 @@ function look(clientMode, finished, preview = false) {                 // the pa
   const peeked = capture(() => tap(cardOf(b4)));                         // a card still to come, tapped: drawn again, opened for a look
   const p4 = peeked.blocks[3] || null, words = p4 ? find(p4, "foot-wait").map((x) => x.textContent) : null;
   const out = { locked: !!$("rows").classes && $("rows").classes.has("locked"), resumeHidden: resume ? !!resume.hidden : null, summary: has(b1, "summary"), noteDisc, swap,
-    ahead: [b3, b4].map((b) => has(b, "ahead")), peek: p4 ? has(p4, "peek") : null, wait: words, start: p4 ? peeked.all.filter((x) => has(x, "start-now")).length : null };   // (Start this exercise goes in after the line, beside it: counted among all made)
+    ahead: [b3, b4].map((b) => has(b, "ahead")), peek: p4 ? has(p4, "peek") : null, wait: words, start: p4 ? find(p4, "start-now").length : null };   // (v369: Start this exercise at the top of the card's foot, in the card drawn)
   fns.setPreview(false); app.set({ renderedTraining: null });
   return out;
 }
@@ -62,8 +62,8 @@ test("a finished workout, the client's view: its done card opens to its sets wit
   assert.deepStrictEqual(look(true, true), { locked: true, resumeHidden: true, summary: true, noteDisc: true, swap: false, ahead: [true, true], peek: true, wait: [], start: 0 }, "its note disc stays (his \"Yes, exactly\": notes stay)");
 });
 
-test("the same workout still to do, the client's view: Resume there, the swap there (its name a pop-up), the first card not done is the one open, a card after it says to finish that one first and offers Start this exercise (what the lock takes away on a finished one)", () => {
-  assert.deepStrictEqual(look(true, false), { locked: false, resumeHidden: false, summary: true, noteDisc: true, swap: true, ahead: [false, true], peek: true, wait: ["Finish Exercise 3 first"], start: 1 });
+test("the same workout still to do, the client's view: Resume there, the swap there (its name a pop-up), the first card not done is the one open, a card after it offers Start this exercise, with no line saying which to finish first (v369, his \"Get rid of it in all views\") (what the lock takes away on a finished one)", () => {
+  assert.deepStrictEqual(look(true, false), { locked: false, resumeHidden: false, summary: true, noteDisc: true, swap: true, ahead: [false, true], peek: true, wait: [], start: 1 });
 });
 
 test("the coach's own view of the finished workout keeps everything: Resume on its done card, its swap, its cards not done open to him (his own view: none folded away)", () => {

@@ -6871,10 +6871,9 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
         const skipping = doneSets === 0;                            // nothing completed on this card yet: finishing it is skipping it, and the word says so
         const early = document.createElement("button"); early.type = "button"; early.className = "finish-early"; early.textContent = skipping ? "Skip " + groupWord(g) : "Finish early";
         early.addEventListener("click", () => openFinishEarly(t, g, selKey(), skipping));
-        waitFoot = (curName, onStart) => {                          // still to come, opened for a look: the one line that says why there is no button, and the one way round it — this one now
-          const wait = document.createElement("div"); wait.className = "foot-wait"; wait.textContent = "Finish " + curName + " first";
-          foot.prepend(wait); early.hidden = true;
-          if (onStart) { const go = document.createElement("button"); go.type = "button"; go.className = "start-now"; go.textContent = "Start this exercise"; go.addEventListener("click", (e) => { e.stopPropagation(); askEat(e); onStart(); }); wait.after(go); }
+        waitFoot = (onStart) => {                                   // still to come, opened for a look: nothing to log, and the one way round it, this one now (none while the warmup is unfinished, nor on a card labelled with a word or not at all)
+          early.hidden = true;   /* v369 (his iPhone, 10 Dec 2026: "Can we remove the line finish exercise 1 first ... I think we don't need it and it will make the card shorter and cleaner", then "Get rid of it in all views"): no "Finish Exercise N first" line on any card, the warmup's case included */
+          if (onStart) { const go = document.createElement("button"); go.type = "button"; go.className = "start-now"; go.textContent = "Start this exercise"; go.addEventListener("click", (e) => { e.stopPropagation(); askEat(e); onStart(); }); foot.prepend(go); } else foot.hidden = true;   /* nothing in its foot (the warmup unfinished, or a card not numbered): the card ends under its boxes, as a folded finished card ends at its status line (a superset's last panel: index.html, R1-1) */
         };
         resume = document.createElement("button"); resume.type = "button"; resume.className = "resume"; resume.hidden = true; resume.textContent = "Resume this " + groupWord(g);
         resume.addEventListener("click", (e) => { askEat(e);  // the remaining sets open again; what was logged stays, the reason goes
@@ -6990,12 +6989,9 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
         chev.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + (peeking ? "M4 10l4-4 4 4" : "M4 6l4 4 4-4") + '"/></svg>';
         if (peeking) { const cap = block.querySelector(".group-cap"); (cap || card).appendChild(chev); } else card.appendChild(chev);   // opened for a look: the fold chevron moves up onto the "Exercise N" heading, and the card keeps its whole width
         const unpeek = () => { peekBlocks.delete(selKey()); S.renderedTraining = null; render(); };
-        if (peeking && waitFoot && !locked) {                                     // "Finish Exercise 1 first" when one unfinished card comes before this one, by the name on its card; "the previous exercises" when more do
-          const gi = groups.indexOf(g), before = groups.filter((x, xi) => xi < gi && !x.rows.every((r) => r.done));
-          const one = before.length === 1 ? before[0] : null;
+        if (peeking && waitFoot && !locked) {                                     // Start this exercise, with no line over it (v369)
           const canStart = /^\d+$/.test(String(g.key)) && unfinished[0] && unfinished[0].key !== "w";   // an exercise can go ahead of the exercises; the warmup stays a warmup, so with it unfinished there is nothing to offer
-          waitFoot(!one ? "the previous exercises" : one.key === "w" ? "the warmup" : /^\d+$/.test(String(one.key)) ? "Exercise " + one.key : "the previous " + groupWord(one),
-            canStart ? () => { const moved = startExerciseNow(t, keyNow()); if (!moved) return; peekBlocks.delete(t.id + "/" + moved.key); S.renderedTraining = null; render(); scrollToCard(moved.key); } : null);   // the machine is taken: this exercise now, ahead of the ones not yet done; they slide down behind it and keep what was logged
+          waitFoot(canStart ? () => { const moved = startExerciseNow(t, keyNow()); if (!moved) return; peekBlocks.delete(t.id + "/" + moved.key); S.renderedTraining = null; render(); scrollToCard(moved.key); } : null);   // the machine is taken: this exercise now, ahead of the ones not yet done; they slide down behind it and keep what was logged
         }
         if (peeking) { block.classList.add("peek"); chev.addEventListener("click", unpeek); for (const top of card.querySelectorAll(".row .top")) top.addEventListener("click", (e) => { if (e.target.closest(".ex-icons")) return; unpeek(); }); }
         else { block.classList.add("ahead"); card.addEventListener("click", () => { peekBlocks.add(selKey()); S.renderedTraining = null; render(); }); }

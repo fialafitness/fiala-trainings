@@ -1181,13 +1181,12 @@
   .card-foot .sum-row .add-note .ico svg { width: 18px; height: 18px; }
   .block.done.open.summary .card-foot .foot-row:not(.sum-row) { display: none; }
   .block.peek .card-foot .complete, #rows:not(.locked) .block.peek .card-foot .add-note, #rows:not(.locked) .block.peek .card-foot .exnote, #rows:not(.locked) .block.peek .card-foot .client-note { display: none !important; }   /* a card still to come, opened for a look: nothing to log, no note here (a finished workout's exercise not done keeps its note: #rows.locked below) */
-  .block.peek .card-foot { padding-top: 4px; gap: 0; }
+  .block.peek .group.multi:has(> .card-foot[hidden]) { padding-bottom: 10px; }   /* v369's check round 1 (R1-1): a superset opened for a look with nothing offered has no foot, so its last exercise's panel keeps 10 points to the card's edge, as at its sides */
   #rows:not(.locked) .block.peek .card-foot .foot-row, #rows.locked .block.peek .card-foot .foot-row.center { display: none; }   /* nothing to tap on a card still to come: it is decided when it is current (on a finished workout only its note's row stays) */
   #rows.locked .block.peek .tracker, #rows.locked .block.peek .row .setlog { display: none; }   /* a finished workout, as the client sees it: an exercise not done opens for a look, with nothing to log on it (no set chips, no weight or reps) */
   #rows.locked .card-foot .complete, #rows.locked .card-foot .finish-early, #rows.locked .card-foot .resume { display: none !important; }   /* and none of its cards offers Complete set, Skip exercise, Finish early, Mark set as not done or Resume (his rule, 11 Nov: only a set's weight and reps fixed, and notes) */
-  .card-foot .start-now { display: block; margin: 0 auto 4px; appearance: none; border: 0; background: none; box-shadow: none; padding: 0 12px; min-height: 40px; font: inherit; font-size: 0.9375rem; font-weight: 500; color: var(--brand-text); cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* under the sentence: the one way round it */
+  .card-foot .start-now { display: block; margin: 0 auto 4px; appearance: none; border: 0; background: none; box-shadow: none; padding: 0 12px; min-height: 40px; font: inherit; font-size: 0.9375rem; font-weight: 500; color: var(--brand-text); cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* a card still to come, opened for a look: the one way round it, at the top of its foot (v369: no sentence over it) */
   .card-foot .start-now:active { opacity: 0.6; }
-  .card-foot .foot-wait { min-height: 34px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 0.9375rem; font-weight: 400; color: var(--text-secondary); }   /* where Complete set would be: the one line that says why it is not here, close over the Skip under it */
   .block.done.open.summary .card-chev { bottom: 18px; }
   .block.done.open.summary .ex-icons { display: none; }   /* a finished exercise: no discs at all — swapping, the video and instructions are for the one still to do */
   .block.done.open.summary .row .cnote { display: none; }   /* the Instructions line goes with it */
@@ -3208,7 +3207,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=368").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=369").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
