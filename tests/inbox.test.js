@@ -172,7 +172,7 @@ test("a workout deleted on his iPad while he is on it from a notification: the p
 });
 
 test("the markup: the tray right of Messages, the home button right of Back, one cross only on the list, Clear at its right, the slide down", () => {
-  assert.match(html, /id="navDone" type="button" hidden>Done<\/button><button class="disc hdr-disc bar-msg bar-inbox" id="barInbox"/, "the tray last in the bar (it shows only on the Clients page, alone at the right: Messages, the filter and Select keep their places right of Messages)");
+  assert.match(html, /id="navDone" type="button" hidden>Done<\/button><div class="bar-pill" id="barPill" role="group" aria-label="Clients" hidden><button class="bp-half bp-more" id="barMore"[^>]*>[\s\S]*?<\/button><button class="bp-half bar-inbox" id="barInbox"/, "the tray last in the bar (it shows only on the Clients page, alone at the right: Messages, the filter and Select keep their places right of Messages); v372: the \u2026 then the tray, one glass pill (his pick, 10 Dec 2026)");
   assert.match(html, /<span id="backLabel"><\/span><\/button>\s*<button class="disc hdr-disc bar-msg bar-home" id="barHome"/, "the home circle right after Back");
   const sheet = html.slice(html.indexOf('id="inboxSheet"'), html.indexOf('id="postSheet"'));
   assert.strictEqual((sheet.match(/class="pv-x"/g) || []).length, 1, "one cross, the close, on the left");

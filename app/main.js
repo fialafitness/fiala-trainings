@@ -200,7 +200,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       if (!(S.view.name === "training" && trainings.has(S.view.id))) S.view = { name: "client", id: S.myClientId };
       render(); setStatus(); return true;
     }
-    $("dataNote").textContent = "Synced to the cloud"; $("myExercises").hidden = false; $("packagesBtn").hidden = false; $("settingsBtn").hidden = false; $("catalogBtn").hidden = false; $("dataBtn").hidden = false; $("localFoot").hidden = false;
+    $("dataNote").textContent = "Synced to the cloud"; $("myExercises").hidden = false; $("packagesBtn").hidden = false; $("settingsBtn").hidden = false; $("catalogBtn").hidden = false; $("dataBtn").hidden = false; $("localFoot").hidden = true;   /* v372: Settings, Catalog and Data are in the Clients page's "…" (his pick B, 10 Dec 2026) */
     render(); setStatus(); return true;
   }
   const onScreenAs = (email) => S.signedIn && norm(S.sessionEmail) === norm(email || "") && (!S.clientMode || !!S.myClientId);   // this account's pages are already up: whatever comes next refreshes them in place, never a blank in between
@@ -231,9 +231,10 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   }
 
   let inboxTrail = null, ib = null, ibSig = "";                      // v358: the client a notification opened (the round home button's trail), the Notifications sheet when it is up, the rows it last drew
+  let drawnDay = "";                                                /* v372 (check round 8, I-2) the day the screen up was drawn: a picture carries it, so a page drawn before midnight and left after it is of its own day */
   function hideAllViews() {
     const dy = calFold(); if (dy && backScroll != null) backScroll = Math.max(0, backScroll + dy);   // the card, History or Settings opened over a client's month: the week comes back under it, and Back's place moves with the list
-    navWillChange(); bxHide(); $("meDisc").hidden = true; $("barInbox").hidden = true; $("barHome").hidden = true; $("tMore").hidden = true; $("tAdd").hidden = true; $("tAdd").setAttribute("aria-label", "Add"); $("tAdd").setAttribute("aria-haspopup", "menu"); $("tAdd").classList.remove("solo"); $("barMsg").hidden = true; $("noteSave").hidden = true; closeMoreMenu();
+    navWillChange(); drawnDay = today(); bxHide(); $("cSearch").hidden = true; csSet(false); $("meDisc").hidden = true; $("barPill").hidden = true; $("barInbox").hidden = true; $("barHome").hidden = true; $("tMore").hidden = true; $("tAdd").hidden = true; $("tAdd").setAttribute("aria-label", "Add"); $("tAdd").setAttribute("aria-haspopup", "menu"); $("tAdd").classList.remove("solo"); $("barMsg").hidden = true; $("noteSave").hidden = true; closeMoreMenu();
     rememberPage();                                                   // every page change passes here: the device remembers which settings page is up
     $("tabbar").hidden = true; $("addBtn").hidden = true; $("addBtn").classList.remove("note"); document.body.classList.remove("tabs", "tplus"); $("dock").classList.remove("tp");
     $("viewSeg").hidden = true; $("addExBtn").hidden = true; document.body.classList.remove("wsdock"); $("dock").classList.remove("ws");   // the workout page's bar too: Coach | Client and its +
@@ -243,9 +244,9 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const clearSignIn = () => { for (const id of ["loginEmail", "loginPassword", "suName", "suEmail", "suPhone", "suPassword", "suPassword2"]) { const el = $(id); if (el) el.value = ""; } };   // v316 (the twenty-sixth check round, R26-PRV-1): every sign-out and the wipe empty the sign-in and Create account boxes (one tap on Sign in opened the last person's account; the policy: "Signing out removes your … sign-in and email address from that phone")
   function showLogin(msg) {
     dropWake(); addedOff(); tplBack = null; inboxTrail = null; if (ib) closeInbox(); if (askOpen) askOpen(false); if (paOpen) paOpen(null); if (es) closeFinishEarly(); for (const close of [() => popClose && popClose(), () => pv && closePreview(), () => sk && closeSkip(), () => dp && closeDatePicker(), () => ps && closePosts(), () => { const b = document.querySelector(".crop-view .crop-cancel"); if (b) b.click(); }, () => picClose && picClose()]) { try { close(); } catch (_) {} }   /* v316 (the check rounds): the early-finish sheet too (a session ended elsewhere wipes the device; its Skip then queued the workout as deleted), and every menu or bubble, the preview, the Skip sheet, the day picker and photo framing (a menu's Delete exercise left over the sign-in deleted the whole workout at the next sign-in) */   // a sheet left up (v299's Health & safety editor, any question) never stays over the sign-in
-    S.signedIn = false; S.clientMode = false; S.myClientId = null; reordering = false; tplOrdering = null; exOrdering = null; document.body.classList.remove("client");
+    S.signedIn = false; S.clientMode = false; S.myClientId = null; reordering = false; tplOrdering = null; exOrdering = null; csQ = ""; pinsScroll = 0; pinsDay = ""; pinsIds = null; $("cSearchIn").value = ""; csSet(false);   /* (v372's check round 1, A3; check round 4, D-1: and Today's row starts at its first circle for the next account; check round 5, F-1: and no picture of the signed-out session's pages outlives it: the swipe back after the same account signed in again drew the home as it was left, its row at the old place, and landed it at its first circle) the search's words never reach the next sign-in */ document.body.classList.remove("client");
     $("localFoot").hidden = true; $("myExercises").hidden = true; $("packagesBtn").hidden = true; $("settingsBtn").hidden = true; $("catalogBtn").hidden = true; $("dataBtn").hidden = true; settingsOpen = false; fromSettings = false;
-    hideAllViews(); $("vLogin").hidden = false;
+    hideAllViews(); shotByKey.clear(); $("vLogin").hidden = false;   /* (v372 check round 6, G-1) the pictures emptied after this page change, which took one of the page left */
     $("back").hidden = true; $("brand").hidden = false; $("status").textContent = ""; saveBanner(false); readFailedAt = 0; loginShown++; if (restoreBehind) { for (const x of restoreBehind) x.inert = false; restoreBehind = null; }   // (a banner left from the account signed out: none on the sign-in page; v316, the twenty-fourth check round: nor a restore's failed read, which held Couldn't sync into the next sign-in); v321 (R26-HND-3): nor the page a restore's read held out of reach (a session ended during it left the sign-in untappable until it ended)
     $("loginMsg").textContent = msg || "";
   }
@@ -477,7 +478,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     $("cardName").textContent = c.name || "Client"; paintHeroes();
     { const em = String(c.email || "").trim(); $("cardEmailLine").hidden = !em; $("cardEmailLine").textContent = em; }   // v335: the sign-in email under the name, as Fitness's Account (the owner's picks, 2 Dec 2026)
     { const n = goalWeekOf(c); $("cardGoalsVal").textContent = n ? n + " a week" : String(c.goals || "").trim() ? "" : "Not set"; $("cardUnitsVal").textContent = c.unit === "kg" ? "kg" : "lb"; }
-    if (document.activeElement !== $("cNameField")) $("cNameField").value = c.name || "";
+    { const [f0, l0] = nameParts(c); if (document.activeElement !== $("cFirst")) $("cFirst").value = f0; if (document.activeElement !== $("cLast")) $("cLast").value = l0; }   // v372: First name and Last name, two boxes (his ask, 10 Dec 2026); a name from before, split at its first space
     if (document.activeElement !== $("cEmail")) $("cEmail").value = c.email || "";
     if (document.activeElement !== $("cPhone")) $("cPhone").value = fmtPhone(c.phone);   // written as Apple writes a US number, "(310) 555-0142" (the record keeps what was typed)
     { const st = healthState(c), shown = healthShown(c), days = DAYS(), minor = isMinor(c, days), waits = needsParent(c, days);   // v316: the client's choices about health details (the server keeps them: client-consent.sql)
@@ -505,7 +506,8 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const GOAL_FIELDS = ["goalWeek", "goals"];                        // v335: the goals, shared with the client (the owner's picks, 2 Dec 2026): workouts a week (1-7) and the goals in words (500 characters, as client-goals.sql)
   const healthId = () => { const id = S.clientMode ? S.myClientId : S.view.name === "training" ? ((trainings.get(S.view.id) || {}).clientId || null) : S.view.id; return id && clients.has(id) && !isTemplateClient(id) ? id : null; };   // whose details the page shows: the client's own (the client), or the client the coach is looking at (the client's card, or the note on the client's workout)
   const fmtPhone = (p) => { const t = String(p || "").trim(), d = t.replace(/\D/g, ""), n = d.length === 11 && d[0] === "1" && !t.startsWith("+") ? d.slice(1) : d; return n.length === 10 && !t.startsWith("+") ? "(" + n.slice(0, 3) + ") " + n.slice(3, 6) + "-" + n.slice(6) : t; };   // v299 (the approved pictures): a US number as Apple writes it; any other stays as typed
-  const firstOf = (c) => String((c && c.name) || "").trim().split(/\s+/)[0] || "your client";
+  const nameParts = (c) => { const n = String((c && c.name) || "").replace(/\s+/g, " ").trim(), f = String((c && c.first) || "").replace(/\s+/g, " ").trim(), l = String((c && c.last) || "").replace(/\s+/g, " ").trim(); if ((f || l) && (l ? f + " " + l : f) === n) return [f, l]; const i = n.indexOf(" "); return i < 0 ? [n, ""] : [n.slice(0, i), n.slice(i + 1)]; };   // v372: [first, last] as the boxes show them; the parts only while they still make the name (check round 1, A1: an older app's rename, or two devices' boxes merged one by one, left parts that disagreed with the name shown everywhere)   // v372: [first, last] as the boxes show them
+  const firstOf = (c) => nameParts(c)[0] || "your client";   /* v372: the first name box when there is one */
   // ---------- the client's own choices (v316) ----------
   // The owner's decisions (18 Nov 2026, after legal research: California, Washington, Nevada, Connecticut, the FTC, the EU): ask every client once before their
   // phone's time zone reaches the coach (Don't Allow | Allow); store health details only after the client agrees in the app (a client under 18: the teen, then a
@@ -657,6 +659,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   function showSub(page, from = fromSettings) {                      // Health details or Health & safety: the client's from the client's Settings, the coach's from the card or from the note on the client's workout; false when there is nobody to show (the record gone) or it is not this role's way in
     if (!SUB_PAGE[page] || !healthId() || (from === "card" && S.clientMode) || (from === "settings" && !S.clientMode) || (CARD_PAGES.has(page) && from !== "card" && from !== "client") || (from === "client" && (S.clientMode || page !== "plan")) || (page === "note" && (S.clientMode || (from && from !== "cnotes" && from !== "cvideos"))) || (page === "post" && ((from && from !== "cnotes" && from !== "cvideos") || !postNow())) || (page === "kept" && (S.clientMode || from !== "cnotes" || !keptNow())) || ((page === "cnotes" || page === "cvideos") && from)) return false;
     closeWheel(false); safetySig = ""; picking = null;               // v337 step 2: a page opened anew starts with Select off
+    if (page === "personal") { const pc = clients.get(healthId()); pdOneWord = pc && !nameParts(pc)[1] ? { id: pc.id } : null; }   // v372 (check round 2, A-2): one word as Personal Details opened
     fromSettings = from; settingsOpen = page; hideAllViews(); paintBarMsg(); $(SUB_PAGE[page]).hidden = false; $("back").hidden = false; $("backLabel").textContent = parentLabel(); $("brand").hidden = true; $("status").textContent = "";
     paintSub(page); if (page === "note") $("noteSave").hidden = false;
     if (S.clientMode && (page === "health" || page === "safety")) { const c = clients.get(healthId()); if (c && !healthEditable(c, DAYS()) && healthState(c) !== "declined") setTimeout(() => { if (settingsOpen === page) askHealth(false, true); }, 250); }   // (v335: the health pages only; Goals asks nothing)   // v316: the first time a client opens their health details, the question (the owner's decision)
@@ -1012,7 +1015,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   // in workout preview and make it a rule to match every time you make card like this") ----------
   // Notifications, a package and Time Away: the bar floats over the list, which scrolls up under it; at rest nothing is there, scrolled 10 points the list
   // under it is blurred and veiled (.ib-head::before, --ib-on, as the preview's --pv-on), and a package's big title gone under it comes back small in the bar.
-  const IB_SHEETS = [["inboxSheet", "inboxBody", null], ["pkSheet", "pkBody", "pkBig"], ["awSheet", "awBody", null]];
+  const IB_SHEETS = [["inboxSheet", "inboxBody", null], ["pkSheet", "pkBody", "pkBig"], ["awSheet", "awBody", null], ["ncSheet", "ncBody", null]];
   function ibVeil(sheetId) {
     const e = IB_SHEETS.find((x) => x[0] === sheetId); if (!e) return; const box = $(sheetId).querySelector(".ib-sheet"), head = box && box.querySelector(".ib-head"), body = $(e[1]); if (!head || !body || !head.style || typeof head.style.setProperty !== "function") return;   /* (a test's stand-in page draws no bar) */
     const s = Math.max(0, Number(body.scrollTop) || 0); head.style.setProperty("--ib-on", String(Math.min(1, s / 10)));
@@ -1319,6 +1322,69 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   let pkDown = false; $("pkSheet").addEventListener("pointerdown", (e) => { pkDown = e.target === $("pkSheet"); });   /* (round 1, R1-2) words selected in a box and let go on the dim: no tap on the dim */
   $("pkSheet").addEventListener("click", (e) => { const down = pkDown; pkDown = false; if (e.target === $("pkSheet") && down && pkSettled(e)) { askEat(e); closePk(); } });
   document.addEventListener("keydown", (e) => { if (pkEd && e.key === "Escape" && !e.defaultPrevented && $("whenBg").hidden) closePk(); });   /* (v362: a pop-up's menu up over it: Escape closes the menu alone, as a Mac's) */
+  // v372 New Client (his asks of 10 Dec 2026: "adding client will be more apple like ... first name last name email and number at least", "first name and last
+  // name 2 different fields and both required", then "I don't need to be adding a picture and the weights I need basic info .. first and last name, number
+  // email and dob ... which only first and last are required ... the rest I can add later in their profile"): the New Package sheet's chrome (✕, the title,
+  // the purple ✓, the see-through bar), Contacts' New Contact rows. The ✓ waits, grey, for both names (Contacts' own waits for any). The date of birth comes
+  // in its own release, once his privacy policy says so (his call: "move date of birth into personal info").
+  let nc = null;                                                      // the sheet while it is up: { at, from, behind, sig }
+  const ncSettled = (e) => !!nc && (performance.now() - nc.at >= 350 || (!!e && e.detail === 0));   // the second tap of a double tap on the menu row changes nothing
+  const ncVal = (id) => String($(id).value || "").replace(/\s+/g, " ").trim();
+  const ncSig = () => JSON.stringify([ncVal("ncFirst"), ncVal("ncLast"), ncVal("ncPhone"), ncVal("ncEmail")]);
+  const ncHolds = () => !!nc && ncSig() !== nc.sig;                   // something typed: a pull down springs back (✕ still closes), as the package sheet
+  const ncAsk = () => ncClose();
+  function ncPaint() {
+    if (!nc) return; const f = ncVal("ncFirst"), l = ncVal("ncLast");
+    $("ncOk").disabled = !(f && l);
+    $("ncFoot").textContent = (f ? f + " signs" : "Your client signs") + " in to the app with this email.";
+  }
+  function ncOpen(e) {
+    if (S.clientMode || nc || winLost() || !$("ncSheet").hidden) return;
+    if (askOpen) askOpen(false); if (paOpen) paOpen(null); if (e) askEat(e);
+    nc = { at: performance.now(), from: document.activeElement, behind: [...document.body.children].filter((el) => el !== $("ncSheet") && !el.inert && !(el.hidden && el.id === "whenBg")) };
+    for (const el of nc.behind) el.inert = true; document.body.classList.add("sheet-menu"); S.asking = true; askOpen = ncAsk;
+    for (const id of ["ncFirst", "ncLast", "ncEmail", "ncPhone"]) $(id).value = "";
+    $("ncErr").hidden = true; $("ncErr").textContent = "";
+    ncPaint(); nc.sig = ncSig(); $("ncSheet").hidden = false; const bd = $("ncBody"); bd.scrollTop = 0; ibVeil("ncSheet");
+    if (bd.classList.contains("sh-moved")) { bd.classList.remove("sh-moved"); shTopAt.set(bd, performance.now()); }
+    ncKb(true); setTimeout(() => { if (nc) $("ncX").focus({ preventScroll: true, focusVisible: keysLast }); }, 0);
+  }
+  function ncClose() {
+    const was = nc; if (popClose) popClose(); nc = null; if (document.activeElement && $("ncSheet").contains(document.activeElement)) document.activeElement.blur();
+    $("ncSheet").hidden = true; document.body.classList.toggle("sheet-menu", !!aw || !!pkEd); ncKb(false); if (askOpen === ncAsk) askOpen = null; S.asking = !!pv;
+    if (was) { for (const el of was.behind || []) el.inert = false; const to = was.from && was.from.isConnected && was.from !== document.body && !$("ncSheet").contains(was.from) ? was.from : $("barMore"); if (to && to.focus) to.focus({ preventScroll: true, focusVisible: keysLast }); }
+  }
+  let ncVv = null;                                                    // the keyboard: the list gets room under the box typed in (the package sheet's own way)
+  function ncKb(on) {
+    const vv = window.visualViewport; if (!vv) return;
+    if (!ncVv) ncVv = () => { const kb = nc ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0; $("ncBody").style.paddingBottom = kb ? kb + 16 + "px" : ""; };
+    if (on) { vv.addEventListener("resize", ncVv); vv.addEventListener("scroll", ncVv); } else { vv.removeEventListener("resize", ncVv); vv.removeEventListener("scroll", ncVv); $("ncBody").style.paddingBottom = ""; }
+  }
+  const emailOk = (t) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t);
+  async function ncSave(e) {
+    if (!nc || $("ncOk").disabled || !ncSettled(e)) return; if (e) askEat(e);
+    const first = ncVal("ncFirst"), last = ncVal("ncLast"), email = ncVal("ncEmail").toLowerCase(), phone = ncVal("ncPhone"), err = $("ncErr");
+    if (!first || !last) return;
+    const why = email && !emailOk(email) ? "That email doesn’t look complete." : email && peopleList().some((c) => String(c.email || "").trim().toLowerCase() === email) ? "Another client already uses this email." : "";   // the server keeps one client to an email: refused here, never lost there
+    if (why) { err.textContent = why; err.hidden = false; $("ncEmail").focus({ preventScroll: true }); return; }
+    const c = { id: uid(), first, last, name: first + " " + last, notes: "", createdAt: now(), trainerPhone: trainerPhone() };
+    if (email) c.email = email; if (phone) c.phone = phone;
+    ncClose();
+    clients.set(c.id, c); scheduleSave("clients", c.id, 0); renderClients();   // v372 (check round 2, B-4): drawn before the page is left, so the swipe back's picture holds the new row
+    setTab("workouts"); go({ name: "client", id: c.id });            // the new client's page, as Add did
+  }
+  $("ncOk").addEventListener("click", (e) => ncSave(e));
+  $("ncX").addEventListener("click", (e) => { if (!ncSettled(e)) return; askEat(e); ncClose(); });
+  function ncReveal(inp) {                                            // a box the keys would cover: the sheet's list scrolls it into view (never the page)
+    setTimeout(() => { const vv = typeof visualViewport !== "undefined" ? visualViewport : null; if (!nc || !vv || document.activeElement !== inp) return; const r = inp.getBoundingClientRect(), room = vv.offsetTop + vv.height - 56; if (r.bottom > room) $("ncBody").scrollTop += Math.ceil(r.bottom - room); }, 380);
+  }
+  for (const id of ["ncFirst", "ncLast", "ncPhone", "ncEmail"]) $(id).addEventListener("touchend", (e) => { const inp = $(id); if (document.activeElement === inp || !tapStill(e)) return; e.preventDefault(); inp.focus({ preventScroll: true }); ncReveal(inp); }, { passive: false });   // iOS slid the whole sheet up 70 points for a box already in sight (measured on the simulator: ✕ and ✓ cut off at the top); the keys come with no scroll of its own
+  for (const id of ["ncFirst", "ncLast", "ncPhone", "ncEmail"]) $(id).addEventListener("input", () => { if (id === "ncEmail" && !$("ncErr").hidden) $("ncErr").hidden = true; ncPaint(); });
+  for (const [id, next] of [["ncFirst", "ncLast"], ["ncLast", "ncPhone"], ["ncPhone", "ncEmail"]]) $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $(next).focus({ preventScroll: true }); ncReveal($(next)); } });
+  $("ncEmail").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("ncEmail").blur(); } });
+  let ncDown = false; $("ncSheet").addEventListener("pointerdown", (e) => { ncDown = e.target === $("ncSheet"); });
+  $("ncSheet").addEventListener("click", (e) => { const down = ncDown; ncDown = false; if (e.target === $("ncSheet") && down && ncSettled(e) && !ncHolds()) { askEat(e); ncClose(); } });   // a tap on the dim closes it when nothing is typed
+  document.addEventListener("keydown", (e) => { if (nc && e.key === "Escape" && !e.defaultPrevented && $("whenBg").hidden) ncClose(); });
   // a client's plan: picked in Details; the card on the page shows where it stands
   const heldNow = (c) => !!c && !c.paused && !!c.plan && sessionsHeld(c.plan, clientTrainings(c.id));   /* v360: a Sessions package that pauses when done, all its sessions used */
   const effPaused = (c) => planOver(c, [today(), laToday()]) || heldNow(c) || notYet(c);   /* (v365: or her package starts on a later day, Los Angeles's, as the server holds her workouts back) */            // paused by hand, or a monthly plan past its day: on this device's clock, or on the server's (Los Angeles; v315: a phone in Hawaii past Los Angeles midnight gets no workouts, so its page says Plan ended, never an empty list)
@@ -1753,7 +1819,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (problem) { exCurrent = { name: cur, key: nk2 }; $("status").textContent = problem; return; }   // the rename stood: the page now shows the new name, the complaint stays in the bar
     keptText.delete("exercise:" + key); exCurrent = { name: cur, key: nk2 }; navWillChange("back"); showExercises(true); setStatus();   // (v321, R26-WAP-7: saved, so the changes kept for this page from the window Fiala left are older than what is saved)
   }
-  $("navDone").addEventListener("click", (e) => { if (settingsOpen === "exercise") saveExercise(); else if (tplOrderOn()) doneTplOrder(); else if (exOrderOn()) doneOrder(!!e && e.detail === 0); });   // (and Done after Reorder folders)
+  $("navDone").addEventListener("click", (e) => { if (settingsOpen === "exercise") saveExercise(); else if (tplOrderOn()) doneTplOrder(); else if (exOrderOn()) doneOrder(!!e && e.detail === 0); else if (reordering && S.view.name === "clients") clientsOrderDone(e); });   // (and Done after Reorder folders)
   $("exDelete").addEventListener("click", async () => {
     if (!exCurrent) return; const { name, key } = exCurrent;
     if (!(await askFirst({ title: "Delete \u201c" + name + "\u201d from the database?", text: (videoForName(name) ? "Its video goes with it. " : "") + "Workouts that use it keep the name.", yes: "Delete" }))) return;
@@ -1879,7 +1945,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       return;
     }
     $("dataNote").textContent = "Synced to the cloud";
-    $("myExercises").hidden = false; $("packagesBtn").hidden = false; $("settingsBtn").hidden = false; $("catalogBtn").hidden = false; $("dataBtn").hidden = false; $("localFoot").hidden = false;
+    $("myExercises").hidden = false; $("packagesBtn").hidden = false; $("settingsBtn").hidden = false; $("catalogBtn").hidden = false; $("dataBtn").hidden = false; $("localFoot").hidden = true;   /* v372: Settings, Catalog and Data are in the Clients page's "…" (his pick B, 10 Dec 2026) */
     if (!quiet) render(); setStatus();
     if (S.syncing) await S.syncing.catch(() => false);   // R27-PRV-3: the same for the coach's pages
     const synced = await syncDown();                          // a success flushes the queue itself
@@ -2120,11 +2186,6 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   async function flushNow() { for (const k of [...timers.keys()]) { const [kind, id] = k.split("/"); clearTimeout(timers.get(k)); await flushOne(kind, id).catch(() => {}); } await Promise.all([...chains.values()]); }   // v316 (the check rounds): and the saves already on their way, so a sign-out checks what is really still unsent
 
   // ---------- data ops ----------
-  function addClient(name) {
-    const c = { id: uid(), name, notes: "", createdAt: now(), trainerPhone: trainerPhone() };
-    clients.set(c.id, c); scheduleSave("clients", c.id, 0);
-    go({ name: "client", id: c.id });
-  }
   // v351, Record your gym (the owner's ask and picks of 5 Dec 2026: "for when clients travel or maybe when I have a new client so they can send me what
   // they have available"; a purple button under the name on the client's page, "Record your gym", opening the sheet "Gym & equipment"; "videos act
   // like any other videos and notes"): each client has one workout of its own for it, in no workout list (kind "gym", one row "gym", its id from the client's: gymIdOf, as
@@ -2262,6 +2323,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     }
     if (next.name === "training" && !S.clientMode) { const t = trainings.get(next.id), c = t && clients.get(t.clientId); if (c && !isTemplateClient(c.id)) seeWorkout(c, t); }   // v337: a workout he opens is read, from Unread or from anywhere, as Mail reads a message opened
     for (const f of document.querySelectorAll("#rows .player iframe, #exPlayer iframe")) f.remove();   // a video left playing does not follow to the next page
+    if (exOrdering && S.view.name === "training" && S.view.id === exOrdering && !(next.name === "training" && next.id === exOrdering)) shotByKey.delete(viewKey(S.view) + "||");   /* (check round 8, I-1: the workout page's own picture, whatever page over it is left) */   /* v372 (check round 7, H-3) a workout left in its Reorder keeps no picture of it: it never comes back in Reorder (her own banner over her workout keeps it, Reorder on) */
     reordering = false; tplOrdering = null; exOrdering = null; planOpen = !back && next.name === "client"; bxOpen = !back && next.name === "training"; S.view = next; lsSet("fiala.trainings.view", S.view); render(); setStatus(); window.scrollTo(0, back ? (scrollMemo.get(viewKey(next)) || 0) : 0); paintBar();   // forward: the top; back: where that page was (the header shows this page's save state, not the last page's complaint)
     if (next.name === "training") holdWake(true); else dropWake(); }
   async function runBack() {                                       // where Back goes, from every page: the Back circle, Safari's swipe and the edge swipe all come here
@@ -2351,7 +2413,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   function navWillChange(kind) {                                    // a screen is about to change: what it was, and (for the edge swipe) a picture of it; kind: "back" or "land" (no new step)
     rsForget(); $("ovSugg").hidden = true;                          // a row out or closing goes back first: the picture shows it as the page will be (v312: and the Look up's list closed, however the tab is left)
     if (nav.pending) { if (kind) nav.pending.kind = nav.pending.kind || kind; return; }
-    if ((swipeOn || deskOn) && seenTouch && !nav.backing && kind !== "back") { const k = nav.curKey || screenKey(), shot = captureScreen(); if (shot) { shotByKey.delete(k); shotByKey.set(k, shot); if (shotByKey.size > 14) shotByKey.delete(shotByKey.keys().next().value); } }   // the first call of a change: the screen is still the old one
+    if ((swipeOn || deskOn) && seenTouch && !nav.backing && kind !== "back") { const k = nav.curKey || screenKey(), shot = captureScreen(); shotByKey.delete(k); /* (v372 check round 6, G-1, G-3: a page left with no picture keeps no older one) */ if (shot) { shotByKey.set(k, shot); if (shotByKey.size > 14) shotByKey.delete(shotByKey.keys().next().value); } }   // the first call of a change: the screen is still the old one
     nav.pending = { sig: navSig(), kind: kind || "" };
     queueMicrotask(navDidChange);                                   // before the new screen is painted: Safari keeps the old one as the page to go back to
   }
@@ -2426,7 +2488,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   let swipeOn = (() => { try { return (typeof matchMedia === "function" && matchMedia("(display-mode: standalone)").matches) || (typeof navigator !== "undefined" && navigator.standalone === true); } catch (_) { return false; } })();
   const deskOn = (() => { try { return typeof matchMedia === "function" && matchMedia("(hover: hover) and (pointer: fine)").matches; } catch (_) { return false; } })();   // a computer (mouse or trackpad): two fingers swipe the page back there too, in a browser tab as in the Dock's web app (the web app's own swipe has no page behind it, and Chrome's is off under overscroll-behavior-x: none)
   const SWIPE_EDGE = 24, SWIPE_GO = 8, NO_SWIPE = "#calView, #week, #weekView, #dpGrid, .tr-chips, .kb-chips, .grip, .sugg, input, textarea, select, [contenteditable], li.swipe-row.swiped, .hd-col, .view-seg";   // things that drag sideways or scroll themselves keep the touch (Apple's rule for its swipe from anywhere)
-  const GLASS_RES = 0.416, GLASS_DAMP = 0.75, GLASS = ["back", "meDisc", "navDone", "tMore", "tAdd", "barMsg", "coachFilter", "selBtn", "noteSave", "viewSeg", "barThread", "barHome", "barInbox"];   // the bar's buttons, and their change on release (v317: the coach's Coach | Client too, in the bar since his pick of 25 Nov 2026)
+  const GLASS_RES = 0.416, GLASS_DAMP = 0.75, GLASS = ["back", "meDisc", "navDone", "tMore", "tAdd", "barMsg", "coachFilter", "selBtn", "noteSave", "viewSeg", "barThread", "barHome", "barPill"];   // the bar's buttons, and their change on release (v317: the coach's Coach | Client too, in the bar since his pick of 25 Nov 2026)
   const easeMemo = new Map();
   const springEase = (v0, response, damping) => {                   // a spring (from rest at 0 to 1, starting at speed v0 in "whole distances per second") as a CSS easing and its length,
     const key = v0.toFixed(2) + "|" + response + "|" + damping; if (easeMemo.has(key)) return easeMemo.get(key);   // ending where it first arrives: past that it only overshoots (0.6% at rest, 1.2% at the fastest start allowed, 2.8% for the buttons) and comes back, which a page underneath shows as a bounce past its place
@@ -2453,6 +2515,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   function captureScreen() {                                        // a still copy of the page as it is, to sit under the swipe later
     const secs = [...document.querySelectorAll("main > section")].filter((s) => !s.hidden && s.getClientRects().length);
     if (!secs.length) return null;
+    if (secs.some((x) => /^v(Login|Signup|Recovery|Waiting)$/.test(x.id)) || (reordering && S.view.name === "clients" && !S.clientMode) || (tplOrdering != null && tplPageOn())) return null;   /* (check round 7, H-3: nor the Templates page in its Reorder) */   /* v372 (check round 6, G-1: no picture of a sign-in page: the sign-in kept one, the email typed in it, under the page signed out from; G-3: none of the Clients page in Reorder, which never comes back in Reorder) */
     if (bannerSig) { const ban = $("saveBanner"); if (ban && !ban.hidden && ban.getClientRects().length) secs.unshift(ban); }   // a failed save's banner over the page (v307): in its picture too, where it was
     const box = document.createElement("div"); box.className = "nav-shot"; box.setAttribute("aria-hidden", "true");
     box.dataset.bar = String(Math.min(1, Math.max(0, (Number(window.scrollY) || 0) / BAR_FADE))); box.dataset.y = String(Number(window.scrollY) || 0); box.dataset.fs = document.documentElement.style.fontSize || ""; box.dataset.sb = String(Math.max(0, (Number(window.innerWidth) || 0) - (document.documentElement.clientWidth || 0)));   /* (v371: the page's scroll, the Text Size and the page's own scroll bar as it was taken, for fitShotBoxes; the bar 0 on a phone) */   // how the top bar looked over this page: the swipe brings it back
@@ -2467,6 +2530,8 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     }
     const dock = $("dock"); box._dock = !!dock && [...dock.children].some((k) => !k.hidden); box._dockSig = box._dock ? dockSig(dock) : "";   // the page's bar as it comes back (never typing then: a keyboard up as the page was left leaves it out of the picture no more, v287)
     if (box._dock) { const d = dock.cloneNode(true); d.classList.add("shot-dock"); box.appendChild(d); }   // the page's tab bar too, styled as itself (fixed inside the copy, which holds it in place: will-change): it comes in with the page
+    if (!$("cSearch").hidden && !$("vClients").hidden) { shotSearch(box); if (csQ.trim()) for (const t of box.querySelectorAll("#clTop")) t.style.display = "none"; box.dataset.pinsX = String($("clPins").scrollLeft || 0); }   // (check round 2, B-7: words typed, as barFor reads it, not the look; B-2b: Today's row where it was scrolled)   // v372 (check round 1, B3, B4): the Clients page's search comes in with its page, its words and its ✕, and a page searching keeps its top hidden in the picture (the rule that hides it is on html, which the copy does not carry)
+    box.dataset.day = drawnDay || today();                                        /* v372 (check round 6, G-2; check round 7, H-2) every picture knows its day: a page pictured yesterday showed yesterday's workout on today's card */
     if (bxOn && !$("bx").hidden) try {                               // v366: In person's row in the bar's glass, where it was (fixed inside the copy, which holds it in place): it comes in with its page
       const live = $("bx"), r = live.getBoundingClientRect(), k = live.cloneNode(true);
       for (const e of [k, ...k.querySelectorAll("[id]")]) e.removeAttribute("id");
@@ -2509,7 +2574,8 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const [vk, sub] = String(key).split("|"), [name, id, prog] = vk.split("/"), home = !sub && (name === "clients" || (S.clientMode && name === "client"));
     const tplMore = !sub && name === "client" && isTemplateClient(id) && !prog && !S.clientMode && !pickFor;   // the Templates page and his folders: his "…" (keep in step with tplPageOn)
     const ord = !sub && name === "training" && exOrdering === id && !S.clientMode && roOpen(trainings.get(id));   // v314: Reorder's bar, Done alone at the right
-    return { back: !home, brand: home, barInbox: !sub && name === "clients" && !S.clientMode, barHome: inboxDeep(name, id, sub), meDisc: !sub && name === "client" && !isTemplateClient(id), navDone: sub === "exercise" || ord, tMore: (!sub && name === "training" && moreOn(trainings.get(id)) && !ord) || tplMore, tAdd: tplMore || (sub === "packages" && !S.clientMode), barMsg: (name === "client" || name === "training") && !!msgTarget(name, id) && !ord && (!sub || MSG_PAGES.has(sub)), noteSave: sub === "note", barThread: sub === "post" || (sub === "note" && (settingsOpen === "note" ? !$("barThread").hidden : S.view.name === "training" && S.view.from === "note")), selBtn: !S.clientMode && (sub === "cnotes" || sub === "cvideos"), coachFilter: !S.clientMode && (sub === "cnotes" ? (landSide("cnotes", id) || (coachFor !== id ? "with" : coachSide)) === "with" : sub === "cvideos" ? (landSide("cvideos", id) || (videoFor !== id ? "with" : videoSide)) === "with" : false), viewSeg: !sub && name === "training" && !S.clientMode && !!trainings.get(id) && !isTemplateClient(trainings.get(id).clientId) && !ord, id };
+    const csLand = name === "clients" && !sub && !S.clientMode && !!csQ.trim();   // (A6) a Clients page still searching lands with no bar
+    return { back: !home, brand: home && !csLand, barPill: !sub && name === "clients" && !S.clientMode && !reordering && !csLand, barHome: inboxDeep(name, id, sub), meDisc: !sub && name === "client" && !isTemplateClient(id), navDone: sub === "exercise" || ord || (!sub && name === "clients" && !S.clientMode && reordering), tMore: (!sub && name === "training" && moreOn(trainings.get(id)) && !ord) || tplMore, tAdd: tplMore || (sub === "packages" && !S.clientMode), barMsg: (name === "client" || name === "training") && !!msgTarget(name, id) && !ord && (!sub || MSG_PAGES.has(sub)), noteSave: sub === "note", barThread: sub === "post" || (sub === "note" && (settingsOpen === "note" ? !$("barThread").hidden : S.view.name === "training" && S.view.from === "note")), selBtn: !S.clientMode && (sub === "cnotes" || sub === "cvideos"), coachFilter: !S.clientMode && (sub === "cnotes" ? (landSide("cnotes", id) || (coachFor !== id ? "with" : coachSide)) === "with" : sub === "cvideos" ? (landSide("cvideos", id) || (videoFor !== id ? "with" : videoSide)) === "with" : false), viewSeg: !sub && name === "training" && !S.clientMode && !!trainings.get(id) && !isTemplateClient(trainings.get(id).clientId) && !ord, id };
   }
   function barCopy(key) {                                           // the bar as the screen Back goes to will show it, when there is no copy of that screen
     const live = document.querySelector("header .bar"); if (!live) return null;
@@ -2521,7 +2587,8 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       else if (t0 && sub0 === "post" && S.view.from === "post") { const r0 = (t0.rows || []).find((x) => x && x.id === S.view.rid); if (r0) pl = postPill(t0, r0, c0); }
       else if (sub0 === "post" && S.view.name === "client" && S.view.from === "banner" && S.view.back && S.view.back.post) { const bp = S.view.back.post, tb = trainings.get(bp.tid), rb = tb && (tb.rows || []).find((x) => x && x.id === bp.rid); if (rb) pl = postPill(tb, rb, clients.get(tb.clientId)); }   /* (check round 5, R5-4: a page the banner opened, whose Back lands on the conversation it left: v341's, the same class) */
       if (pl) { q("btName").textContent = pl.name; q("btSub").textContent = pl.sub; q("barThread").classList.toggle("plain", pl.plain); } }
-    if (f.barInbox && q("barInboxN")) { const n = inboxItems().length, nb = q("barInboxN"); nb.hidden = !n; nb.textContent = n > 99 ? "99+" : String(n); }   // v358 (round 1, A3): the tray's number as it is now, never the one it last showed
+    if (q("barInbox")) q("barInbox").hidden = !f.barPill;   // v372: the tray inside the pill comes and goes with it
+    if (f.barPill && q("barInboxN")) { const n = inboxItems().length, nb = q("barInboxN"); nb.hidden = !n; nb.textContent = n > 99 ? "99+" : String(n); }   // v358 (round 1, A3): the tray's number as it is now, never the one it last showed
     { const st = q("status"), h = q("barHome"), mm = (m) => typeof matchMedia === "function" && matchMedia(m).matches;   /* v358 (rounds 5 and 6, R5-2, R6-1, R6-2) the home circle as that page will show it: aside where index.html puts it aside (beside the switch at 370 and less, at 381 and less beside Messages, and at 384-519 beside a warning), so the swipe fades it out with the other buttons; it stood through the slide, then blinked out */
       if (st && settingsOpen && (S.deviceFull || S.queueFull)) { st.className = "err"; st.textContent = "Not saved on this device \u00b7 free up space"; }   /* a settings page blanked the words, and Back writes them again (R5-1): the copy carries the warning the landing will show (R6-1) */
       if (h && !h.hidden && f.viewSeg && (mm("(max-width: 370px)") || (f.barMsg && mm("(max-width: 381px)")) || (st && st.classList.contains("err") && st.textContent && mm("(min-width: 384px) and (max-width: 519px)")))) h.hidden = true; }
@@ -2539,15 +2606,23 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const below = px(ms, "paddingBottom") + px(ms, "borderBottomWidth") + px(ms, "marginBottom") + px(bs, "paddingBottom");   // what the page has under its section (main's and body's), the same under the home
     const box = document.createElement("div"); box.className = "nav-shot"; box.setAttribute("aria-hidden", "true"); box.dataset.look = "coach@" + (Number(window.innerWidth) || 0); box.dataset.body = bodyState(["client", "tabs", "tplus", "wsdock", "paused"]);   // the coach's home, in his look, with none of a page's own classes
     const c = $("vClients").cloneNode(true); c.hidden = false; c.style.position = "absolute"; c.style.left = cr.left + "px"; c.style.width = cr.width + "px"; c.style.margin = "0"; box.appendChild(c);
-    const put = (at) => { c.style.top = (docTop - at) + "px"; box.dataset.bar = String(Math.min(1, Math.max(0, at / BAR_FADE))); };
+    const lift = csQ.trim() ? px(ms, "paddingTop") - 16 : 0; if (csQ.trim()) for (const t of c.querySelectorAll("#clTop")) t.style.display = "none";   // v372 (check round 2, A-4): words typed: the home lands searching (no top, main's 16 above the list)
+    box.dataset.pinsX = String(pinsScroll);                           // (check round 3, C-4) the row as it was left, never the hidden row's 0
+    box.dataset.day = today();                                        /* (check round 6, G-2) */
+    const put = (at) => { c.style.top = (docTop - lift - at) + "px"; box.dataset.bar = String(Math.min(1, Math.max(0, at / BAR_FADE))); };
     put(y);
     box._land = () => {                                             // once the copy is laid out: where the browser will really put the home (the foot's bottom at the screen's bottom, as scrollIntoView({ block: "end" }) does; never past the page's end)
-      const h = Number(window.innerHeight) || 0, max = Math.max(0, docTop + c.getBoundingClientRect().height + below - h);
+      const h = Number(window.innerHeight) || 0, max = Math.max(0, docTop - lift + c.getBoundingClientRect().height + below - h);
       let at = y; if (toFoot) { const f = c.querySelector("#localFoot"); if (f && f.getClientRects().length) at = f.getBoundingClientRect().bottom - h; }
       put(Math.max(0, Math.min(at, max)));
     };
     box._dock = false;
+    shotSearch(box);                                                  // v372 (B3): its search at the foot too
     return box;
+  }
+  const shotPlace = (shot) => { if (!shot || !shot.querySelectorAll) return; for (const pc of shot.querySelectorAll("#clPins")) { fitPins(pc); if (shot.dataset && shot.dataset.pinsX) pc.scrollLeft = Number(shot.dataset.pinsX) || 0; } };   // (check round 3, C-6: the copy's row fitted as the page lands it)   // once the copy is in the page (a scroll is kept only by a box laid out)
+  function shotSearch(box) {                                          // v372: a copy of the Clients page's search for a picture of that page (fixed inside the copy, which holds it in place, as the dock's)
+    try { const k = $("cSearch").cloneNode(true), q = csQ.trim(); for (const e of [k, ...k.querySelectorAll("[id]")]) e.removeAttribute("id"); k.hidden = false; k.classList.add("shot-search"); const inp = k.querySelector("input"); if (inp) inp.value = q ? csQ : ""; const x = k.querySelector(".cs-x"); if (x) x.hidden = !q; box.appendChild(k); } catch (_) {}
   }
   let sw = null, renderAfterSwipe = false;
   const renderUnlessSwiping = () => { if ((sw && (sw.on || sw.busy)) || rowHolds()) { renderAfterSwipe = true; return; } render(); };   // a sync's redraw waits while the pages slide or a row moves (never the page or row under the finger rebuilt mid-swipe); clearSwipe and the row's settle draw it
@@ -2615,12 +2690,14 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     sw.on = true; sw.w = window.innerWidth; sw.main = document.querySelector("main"); sw.key0 = screenKey();
     const layer = document.createElement("div"); layer.className = "swipe-under"; layer.setAttribute("aria-hidden", "true");
     const bk = backKey(); let shot = shotByKey.get(bk) || null;
+    if (shot && shot.dataset.day && shot.dataset.day !== today()) { shotByKey.delete(bk); shot = null; }   /* (check round 7, H-1: and goes, or the date set back brought it back under the finger, the row at its old place) */   /* v372 (check round 6, G-2) the home pictured on another day (the app open overnight, a time zone moved): drawn fresh, its row where today's lands */
     if (shot && shot.dataset.look !== lookBack(bk)) shot = null;    // taken in another look than the one Back lands in, or at another width: not the page Back will show (a workout shown as the client goes back to the client's page in the coach's own look: its copy, v286)
     if (!shot && bk === viewKey({ name: "clients" }) + "||") shot = freshHomeShot();   // the home has no copy yet (after a relaunch): one drawn now, never the plain page colour
     if (shot) { const under = document.createElement("body"); under.className = shot.dataset.body || ""; under.appendChild(shot); layer.appendChild(under); }   // none known: the plain page colour, never a wrong page. The copy sits in a body of its own with the classes it was taken under, so the live page's (body.client, as the coach shows a workout as the client) restyle nothing in it
     const dim = document.createElement("div"); dim.className = "swipe-dim"; layer.appendChild(dim);
     document.documentElement.appendChild(layer); sw.layer = layer; sw.dim = dim; sw.shot = shot; if (shot) fitShotBoxes(shot);   /* v371: the picture's note or Goals box as the page will land (a Text Size changed since it was taken: its last lines were cut, or a gap left, and the page jumped as it landed) */   // (beside the live body, not in it: the stacking is the same, the last thing on the page under main.swiping)
     if (shot && shot._land) shot._land();                           // a fresh copy placed by its own layout
+    shotPlace(shot);                                                // v372 (check round 2, B-2b): Today's row where it was scrolled (a copy keeps no scroll)
     document.body.classList.add("swipe-busy");                      // no taps on the bar or the tab bar until the pages have settled (UIKit takes none during its transition)
     if (document.body.classList.contains("typing") && !typingIn(document.activeElement)) { clearTimeout(typingT); typingT = 0; document.body.classList.remove("typing"); }   // the keyboard still on its way out (no box has it): the bar is back now and goes with its page (v287)
     const dock = $("dock"), dockOn = dockShows(dock);
@@ -3642,7 +3719,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   }
   const UNREAD_FROM = "2026-12-01";                                  // skipped and missed workouts count as new from the release on (older ones never flood Unread)
   const goalWeekOf = (c) => { const n = parseInt(c && c.goalWeek, 10); return Number.isFinite(n) && n >= 1 && n <= 7 ? n : 0; };
-  const firstOfName = (c) => String((c && c.name) || "").trim().split(/\s+/)[0] || "Client";
+  const firstOfName = (c) => nameParts(c)[0] || "Client";
   const UR_ICONS = {
     note: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4h7.3c.4 0 .8.2 1.1.5l3.1 3.1c.3.3.5.7.5 1.1V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5.5A1.5 1.5 0 0 1 7 4zm1.8 8.6a.7.7 0 0 0 0 1.4h6.4a.7.7 0 0 0 0-1.4zm0 3a.7.7 0 0 0 0 1.4h4.4a.7.7 0 0 0 0-1.4z"/></svg>',
     done: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg>',
@@ -3838,8 +3915,8 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     for (const [id, on] of [["vidWith", !own], ["vidOwn", own]]) { $(id).classList.toggle("on", on); $(id).setAttribute("aria-checked", String(on)); }
     drawCoachList(c, own ? "ownvideos" : "videos"); $("addBtn").setAttribute("aria-label", "New note"); $("addBtn").classList.add("note"); document.body.classList.add("tplus"); $("dock").classList.add("tp"); paintPick();
   }
-  $("videoSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || !b.dataset.side || b.dataset.side === videoSide || S.clientMode) return; videoSide = b.dataset.side; if (picking) picking.ids.clear(); if (settingsOpen === "cvideos") paintCoachVideos(); });
-  $("coachSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || !b.dataset.side || b.dataset.side === coachSide) return; coachSide = b.dataset.side; if (picking) picking.ids.clear(); if (settingsOpen === "cnotes") paintCoachNotes(); });   // (Select stays on, on the other side, nothing ticked)
+  $("videoSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || !b.dataset.side || b.dataset.side === videoSide || S.clientMode) return; videoSide = b.dataset.side; if (picking) picking.ids.clear(); if (settingsOpen === "cvideos") { paintCoachVideos(); drawnDay = today(); } });
+  $("coachSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || !b.dataset.side || b.dataset.side === coachSide) return; coachSide = b.dataset.side; if (picking) picking.ids.clear(); if (settingsOpen === "cnotes") { paintCoachNotes(); drawnDay = today(); } });   // (Select stays on, on the other side, nothing ticked)
   // Goals (v335, the owner's picks of 2 Dec 2026: "just goals .. workouts per week and ... other goals in words", "the clients should see the goals as well ...
   // and should be able to change the goals"): one page, from the client's card, from Coaching and from the client's own Settings. Both fields are the client's
   // record's, shared: the coach saves them with the record, the client through client_set_goal (client-goals.sql), one field at a time (setProfile).
@@ -4019,7 +4096,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (ps.ta) keepDraft();
     if (!rows.some((r) => r.id === ps.rid)) { ps.rid = rows[0].id; if (!S.clientMode) ps.own = sideFor(ps.tid, ps.rid, ps.own); }   /* rev4 R4-1: the exercise on screen left the workout: the next one opens on its own draft's side */
     const r = rows.find((x) => x.id === ps.rid), body = $("psBody"), had = !!ps.ta && document.activeElement === ps.ta, y = body.scrollTop;
-    if (ps.chat && !(!S.clientMode && ps.own)) { const ci = chatOf(r, t); if (ci.length && body.dataset.sig === threadSig(t.id + "/" + r.id, ci) && body.dataset.rows === psRowsKey(rows, r)) { chatSeen(t, r); return; } }   // v346: the chat as it was: nothing drawn again (a touch and hold, a video playing, stay)
+    if (ps.chat && !(!S.clientMode && ps.own)) { const ci = chatOf(r, t); if (ci.length && body.dataset.sig === threadSig(t.id + "/" + r.id, ci) && body.dataset.thDay === today() && body.dataset.rows === psRowsKey(rows, r)) { chatSeen(t, r); return; } }   // v346: the chat as it was: nothing drawn again (a touch and hold, a video playing, stay)
     { const first0 = firstOfName(clients.get(t.clientId)); { const gy = isGym(t); $("psLib").accept = $("psCam").accept = gy ? "image/*,video/*" : "video/*"; $("psLibBtn").setAttribute("aria-label", gy ? "Choose pictures or videos" : "Choose videos"); $("psCamBtn").setAttribute("aria-label", gy ? "Take a picture or video" : "Film a video"); }   /* v351: a picture too, for the gym */ $("psTitle").textContent = isGym(t) ? GYM_NAME : S.clientMode ? "Note to your coach" : ps.own ? "Private note" : "Note to " + first0; $("psSeg").hidden = S.clientMode || isGym(t); $("psWithText").textContent = "With " + first0; for (const [id, on] of [["psWith", !ps.own], ["psOwn", !!ps.own]]) { $(id).classList.toggle("on", on); $(id).setAttribute("aria-checked", String(on)); } }   // v339 (his pick): his sheet, With <first> (into the conversation) or Only you (his private notes)
     if (popClose && popAnchor && body.contains(popAnchor)) popClose(); if (rs && rs.li && body.contains(rs.li)) rsForget(); body.replaceChildren(); ps.ta = null;   /* (v367 check round 1, R1-11: a row left swiped kept the swipe's state, and the next hold gave no menu) */   /* (v363's round 3, R3-2: a link's menu hung in the chat goes with the chat drawn anew, as the cards' redraw closes theirs) */
     const card = (cls) => { const d = document.createElement("div"); d.className = "ps-card" + (cls ? " " + cls : ""); return d; };
@@ -4046,7 +4123,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       ta.placeholder = "Answer " + (S.clientMode ? "Michal" : firstOfName(clients.get(t.clientId)) || "Client"); ta.setAttribute("aria-label", ta.placeholder); $("psPlus").setAttribute("aria-label", isGym(t) ? "Add pictures or videos" : "Add videos"); chatChip($("psChip"), key); $("psChatSend").disabled = !ta.value.trim() && !chatVids.has(key);
       { const ct = $("psCTitle"); ct.replaceChildren(); try { const hp = head.querySelector(".ps-pick"); if (hp) { const cp = hp.cloneNode(true), cs = cp.querySelector("select"); cp.classList.remove("tapped"); cs.value = String(r.id); cs.addEventListener("change", () => { const hs = head.querySelector("select"); if (hs) { hs.value = cs.value; hs.dispatchEvent(new Event("change")); } }); ct.appendChild(cp); } else { const nm = document.createElement("span"); nm.className = "ps-cname"; nm.textContent = String(r.name || "Exercise"); ct.appendChild(nm); } } catch (_) {} }   // v346 (his ask): the title the name becomes once the chat scrolls past it, with the same switch
       const sig = threadSig(key, chatItems); if (!wasChat || body.dataset.sig !== sig || ps.chatAt !== key) { ps.chatAt = key; requestAnimationFrame(() => { if (ps && ps.chat) body.scrollTop = body.scrollHeight; psCompact(); }); } else body.scrollTop = y;   // at its newest, as Messages opens a conversation; a redraw with nothing new stays where it was
-      body.dataset.sig = sig; body.dataset.rows = psRowsKey(rows, r); paintOk(); chatSeen(t, r); return;
+      body.dataset.sig = sig; body.dataset.thDay = today(); /* (v372 check round 10, K-1: the day in its own mark: a new day draws the chat anew but is nothing new, so its place stays) */ body.dataset.rows = psRowsKey(rows, r); paintOk(); chatSeen(t, r); return;
     }
     $("psChatBar").hidden = true; ps.chatFor = ""; body.dataset.sig = ""; $("psCTitle").replaceChildren(); psCompact();
     if (!ownSide) { const k = t.id + "/" + r.id, cw = String(chatDraft(k) || ""), cv = chatVids.get(k), d = postDrafts.get(k) || { text: "", file: null, meta: null, url: "" }, mt = !!cw.trim() && !String(d.text || "").trim(), mv = !!cv && !d.file; if (mt || mv) { postDrafts.set(k, { ...d, text: mt ? cw : d.text, file: mv ? cv.file : d.file, meta: mv ? cv.meta : d.meta, url: mv ? cv.url : d.url, more: mv ? cv.more || [] : d.more }); if (mt) chatKeep(k, ""); if (mv) chatVids.delete(k); } }   /* round 12 H1: the chat emptied (every note deleted): what waited in its box comes back into the first note's box (G2's mirror) */
@@ -4476,7 +4553,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (pcFor !== key) { pcBehind = false; if (pcFor) { const v = ta.value; if (v.trim()) pcDrafts.set(pcFor, v); else pcDrafts.delete(pcFor); } pcFor = key; ta.value = pcDrafts.get(key) || ""; pcGrow(); }
     ta.placeholder = "Answer " + (S.clientMode ? "Michal" : firstOfName(c)); ta.setAttribute("aria-label", ta.placeholder); ta.readOnly = false; $("pcSend").hidden = false; $("pcPlus").setAttribute("aria-label", isGym(trainings.get(String(key).split("/")[0])) ? "Add pictures or videos" : "Add videos"); chatChip($("pcChip"), key);   /* v346 (his plan of 5 Dec 2026): her box answers as his does, words only (her videos go before the chat begins, from the card) */ $("pcSend").disabled = !ta.value.trim() && !chatVids.has(key);
     const box = $("postThread"), sig = threadSig(key, items);
-    if (box.dataset.sig === sig) return; const grew = box.dataset.for === key, ids = items.map((i) => { const v = i.p || i.a || i.n || i.m; return v && v.id ? String(v.id) : i.k + "@" + i.at; }), fresh = grew && ids.some((x) => !pcIds.has(x)); pcIds = new Set(ids); box.dataset.sig = sig; box.dataset.for = key; box.replaceChildren();   /* v351 (his ask, 5 Dec 2026, check round 26 O1: "if a client edits an old note while you're reading further up the conversation, the page jumps to the bottom ... fix that"): it follows only a note or answer it had not shown (an edit, a play, a deletion, a days-left count, his video landing: none) */
+    if (box.dataset.sig === sig && box.dataset.thDay === today()) return; const grew = box.dataset.for === key, ids = items.map((i) => { const v = i.p || i.a || i.n || i.m; return v && v.id ? String(v.id) : i.k + "@" + i.at; }), fresh = grew && ids.some((x) => !pcIds.has(x)); pcIds = new Set(ids); box.dataset.sig = sig; box.dataset.thDay = today(); box.dataset.for = key; box.replaceChildren();   /* v351 (his ask, 5 Dec 2026, check round 26 O1: "if a client edits an old note while you're reading further up the conversation, the page jumps to the bottom ... fix that"): it follows only a note or answer it had not shown (an edit, a play, a deletion, a days-left count, his video landing: none) */
     drawThread(box, t, r, items, { redraw: () => paintPost(), refocus: () => setTimeout(() => { const a = document.activeElement; if (settingsOpen === "post" && (!a || a === document.body || !a.isConnected || !a.getClientRects().length)) $("back").focus({ preventScroll: true }); }, 0) });
     const under = (fresh || pcBehind) && !deskOn && typingIn(document.activeElement) && !pk && kbShown();   /* (check round 27 F1: and while a note waits under the keys, a later redraw that adds nothing leaves it unread) */ /* round 5 F2: under a phone's keyboard: no scroll now, and not read yet; the box's blur brings it (pcCatchUp) (v350: only while its keys are up; a phone typing on a keyboard of its own scrolls as a computer) */
     if (under) pcBehind = true; else if (fresh) toNewest();          // a new answer or note: the conversation follows it, as Messages
@@ -5381,7 +5458,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       if (subs.length) { wrap.appendChild(h2(!f.parent && String(f.id).startsWith("b:") ? "Phases" : "Folders")); const ul = document.createElement("ul"); ul.className = "list"; ul.replaceChildren(...subs.map((x) => folderRow(x, wn(tplIn(tplTree(x.id)).length)))); wrap.appendChild(ul); }   // (a built-in program keeps its word for them: Phases)
       if (slides.length) {
         const seg = document.createElement("div"); seg.className = "seg stages"; seg.setAttribute("role", "tablist"); if (subs.length) seg.style.marginTop = "24px";
-        for (const x of slides) { const b = document.createElement("button"); b.type = "button"; const nm = document.createElement("span"); nm.textContent = x.name; b.appendChild(nm); b.classList.toggle("on", x === cur); b.addEventListener("click", () => { S.view = { ...S.view, slide: x.id }; lsSet("fiala.trainings.view", S.view); renderTemplates(c); nav.curKey = screenKey(); }); seg.appendChild(b); }   // (in place, as a week tab: the screen's picture is filed under this slide)
+        for (const x of slides) { const b = document.createElement("button"); b.type = "button"; const nm = document.createElement("span"); nm.textContent = x.name; b.appendChild(nm); b.classList.toggle("on", x === cur); b.addEventListener("click", () => { S.view = { ...S.view, slide: x.id }; lsSet("fiala.trainings.view", S.view); renderTemplates(c); nav.curKey = screenKey(); drawnDay = today(); }); seg.appendChild(b); }   // (in place, as a week tab: the screen's picture is filed under this slide)
         wrap.appendChild(seg);
       }
       const here = tplHere(f);                                // the slide shown (the first also has what is in the folder itself), or the folder's own, in their order
@@ -5418,7 +5495,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const stages = [...new Set(pitems.map((t) => templateMeta(t).stage))].sort((x, y) => x - y);
     const cur = stages.includes(S.view.stage) ? S.view.stage : stages[0];
     const seg = document.createElement("div"); seg.className = "seg stages"; seg.setAttribute("role", "tablist");
-    for (const s of stages) { const b = document.createElement("button"); b.type = "button"; b.textContent = "Week " + s; b.classList.toggle("on", s === cur); b.addEventListener("click", () => { S.view.stage = s; lsSet("fiala.trainings.view", S.view); renderTemplates(c); nav.curKey = screenKey(); /* the screen changed in place: its picture is filed under this stage */ }); seg.appendChild(b); }
+    for (const s of stages) { const b = document.createElement("button"); b.type = "button"; b.textContent = "Week " + s; b.classList.toggle("on", s === cur); b.addEventListener("click", () => { S.view.stage = s; lsSet("fiala.trainings.view", S.view); renderTemplates(c); nav.curKey = screenKey(); drawnDay = today(); /* the screen changed in place: its picture is filed under this stage (check round 9, J-1: and its day) */ }); seg.appendChild(b); }
     wrap.appendChild(seg);
     const ul = document.createElement("ul"); ul.className = "list"; ul.style.marginTop = "16px";
     ul.replaceChildren(...pitems.filter((t) => templateMeta(t).stage === cur).sort((x, y) => templateMeta(x).n - templateMeta(y).n).map((t) => tplRow(t, !!pickFor)));
@@ -5465,9 +5542,9 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     $("back").hidden = S.view.name === "clients" || (S.clientMode && S.view.name === "client");
     $("brand").hidden = !(S.view.name === "clients" || (S.clientMode && S.view.name === "client"));
     $("meDisc").hidden = !(S.view.name === "client" && !isTemplateClient(S.view.id));   // the person disc: on a client's page, every tab, nowhere else — Settings for the client, the card for the coach
-    const ordOn = exOrderOn(); $("tMore").hidden = !((S.view.name === "training" && moreOn(trainings.get(S.view.id)) && !ordOn) || (tplPageOn() && !tplOrderOn())); $("navDone").hidden = !(tplOrderOn() || ordOn); document.body.classList.toggle("ro-on", ordOn); $("vTraining").classList.toggle("ro", ordOn); $("tAdd").hidden = !(tplPageOn() && !tplOrderOn()); closeMoreMenu();   // the workout's "…": the client's view (and the coach's Client view) of a workout still to do, Reschedule; the coach's own view of any workout or template, Delete (and Reschedule while it is still to do)
+    const ordOn = exOrderOn(); $("tMore").hidden = !((S.view.name === "training" && moreOn(trainings.get(S.view.id)) && !ordOn) || (tplPageOn() && !tplOrderOn())); $("navDone").hidden = !(tplOrderOn() || ordOn || (S.view.name === "clients" && !S.clientMode && reordering)); document.body.classList.toggle("cl-order", S.view.name === "clients" && !S.clientMode && reordering); document.body.classList.toggle("ro-on", ordOn); $("vTraining").classList.toggle("ro", ordOn); $("tAdd").hidden = !(tplPageOn() && !tplOrderOn()); closeMoreMenu();   // the workout's "…": the client's view (and the coach's Client view) of a workout still to do, Reschedule; the coach's own view of any workout or template, Delete (and Reschedule while it is still to do)
     $("meDisc").setAttribute("aria-label", S.clientMode ? "Settings" : "Client card");
-    $("barInbox").hidden = !(S.view.name === "clients" && !S.clientMode); if (!$("barInbox").hidden) paintInbox();   // v358: his Notifications, on the Clients page only
+    { const off = !(S.view.name === "clients" && !S.clientMode) || reordering; $("barPill").hidden = off; $("barInbox").hidden = off; if (!off) paintInbox(); } paintSearch();   // v358: his Notifications, on the Clients page only (v372: in the pill with the "…", his pick of 10 Dec 2026; Reorder's Done takes its place)
     paintMeDisc(); paintBarMsg();
     if (!(S.view.name === "client" && S.tab === "workouts" && !isTemplateClient(S.view.id))) { calOpen = false; weekLand(true); if (!(cd && cd.lifted)) weekOff = 0; }   // the month, and a week paged to, last only while their page is up: another page or tab and it is this week's strip again (go() and the settings pages fold them already, before their picture)
     if (S.view.name === "clients") { S.renderedTraining = null; renderClients(); }
@@ -5476,7 +5553,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     syncRadios();
     paintDraftBar();
     if (dp) renderDatePicker();
-    nav.curKey = screenKey();                                       // the screen just painted, the first one after launch included
+    nav.curKey = screenKey(); drawnDay = today();                                       // the screen just painted, the first one after launch included
   }
 
   // clients keep the order he sets (c.sort); unsorted ones follow alphabetically
@@ -5527,13 +5604,64 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       li.addEventListener("pointermove", move); li.addEventListener("pointerup", end); li.addEventListener("pointercancel", end);
     });
   }
+  // v372 (his asks and picks of 10 Dec 2026, after the pictures in .claude/mockups/clients-top/): the Clients page without its big "Clients", count, New client
+  // box and Templates card. At the top, the day and "Today" with a circle for each client training today (Fitness's Summary title over Messages' pinned circles);
+  // in the bar, one glass pill with "…" (Add Client, Templates, Reorder, Settings, Catalog, Data) and the Inbox; at the foot, Contacts' and Messages' search.
+  const csFold = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();   // "José" is found by "jose"
+  let csQ = "";                                                       // what is typed in the search (kept while a client's page opened from the results is up)
+  const csWords = () => csFold(csQ).split(/\s+/).filter(Boolean);
+  const csMatch = (name, ws) => { const nw = csFold(name).split(/\s+/).filter(Boolean); return ws.every((w) => nw.some((n) => n.startsWith(w))); };   // every word typed starts one of the name's words (Contacts': "jo le" finds Jordan Lee)
+  const csCut = (part, w) => { const cs = [...part]; for (let n = 1; n <= cs.length; n++) { const f = csFold(cs.slice(0, n).join("")); if (f.length >= w.length && f.startsWith(w)) { while (n < cs.length && /[\u0300-\u036f]/.test(cs[n])) n++; return cs.slice(0, n).join("").length; } } return part.length; };   // (check round 1, A10) how much of the name as written the letters typed cover: folding can lengthen a letter (Hangul, a decomposed accent)
+  function csName(el, name, ws) {                                    // the name with the letters typed in bold, as Contacts shows its results
+    el.replaceChildren();
+    for (const part of String(name || "").split(/(\s+)/)) {
+      const f = csFold(part), w = part.trim() ? ws.filter((x) => f.startsWith(x)).sort((a, b) => b.length - a.length)[0] : null;
+      if (!w) { el.append(part); continue; }
+      const n = csCut(part, w), b = document.createElement("b"); b.className = "cs-hit"; b.textContent = part.slice(0, n); el.append(b, part.slice(n));
+    }
+  }
+  const CL_DONE = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg>';
+  const CL_MISS = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/></svg>';   // a missed one: the calendar's red ✕
+  const CL_SKIP = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 6.6c0-.8.9-1.3 1.6-.8l7.2 5.4c.5.4.5 1.2 0 1.6l-7.2 5.4c-.7.5-1.6 0-1.6-.8zM16.8 6h1.4c.5 0 .8.4.8.8v10.4c0 .4-.3.8-.8.8h-1.4c-.5 0-.8-.4-.8-.8V6.8c0-.4.3-.8.8-.8z"/></svg>';
+  function todayOf(c, day) {                                          // where a client's day stands: planned (anything still to do), finished, or skipped; null when nothing is dated today
+    const ts = clientTrainings(c.id).filter((t) => !isEmptyWorkout(t) && effDate(t) === day); if (!ts.length) return null;
+    const byMade = ts.slice().sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || ""))), of = (w) => byMade.find((t) => workoutStatus(t, day) === w);
+    const w = ["planned", "finished", "skipped", "missed"].find((x) => of(x)) || "planned", first = of(w) || byMade[0];   // (check round 1, A9) named by a workout in the state the ring shows: the first made still to do, else finished, else skipped, else missed
+    return { st: w === "planned" ? "plan" : w === "finished" ? "done" : w === "skipped" ? "skip" : "miss", title: String(first.title || "").trim() || "Workout" };
+  }
+  function paintTop(list) {                                           // the day, "Today" and its circles (Reorder: the title says so, nothing else)
+    const day = today(), d = new Date(day + "T12:00:00");
+    $("clDate").textContent = d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+    $("clTitle").textContent = reordering ? "Reorder" : "Today";
+    const pins = reordering ? [] : list.map((c) => ({ c, t: todayOf(c, day) })).filter((x) => x.t);
+    $("clNone").hidden = reordering || pins.length > 0 || (!list.length && !peopleList().some((c) => c.paused));   // v372 (check round 2, B-2d): only paused clients: "No workouts today" too (a bare Today over Inactive)
+    if (!reordering) { if (day !== pinsDay || !pins.length || !pinsIds || !pins.some((x) => pinsIds.has(x.c.id))) pinsScroll = 0; pinsDay = day; pinsIds = new Set(pins.map((x) => x.c.id)); }   /* (check round 4, D-1; check round 5, F-3) the place is kept only for the row it was taken on: a row that emptied, a new day, or a row with none of the same clients (the day's workouts all moved and others planned, in one drawing) starts at its first circle; Reorder draws none, and its Done compares with the row before it */
+    const box = $("clPins"), sx = pinsScroll; box.replaceChildren(...pins.map(({ c, t }) => {   // (check round 3, C-4: where it was scrolled, kept by the app: a hidden row reads 0)
+      const b = document.createElement("button"); b.type = "button"; b.className = "cl-pin " + t.st; b.setAttribute("role", "listitem");
+      const words = t.st === "done" ? "finished" : t.st === "skip" ? "skipped" : t.st === "miss" ? "missed" : "planned";
+      b.setAttribute("aria-label", firstOf(c) + ", " + t.title + ", " + words);
+      b.innerHTML = '<span class="cl-ring"><span class="avatar" aria-hidden="true"></span>' + (t.st === "done" ? '<i class="cl-bdg">' + CL_DONE + "</i>" : t.st === "skip" ? '<i class="cl-bdg">' + CL_SKIP + "</i>" : t.st === "miss" ? '<i class="cl-bdg">' + CL_MISS + "</i>" : "") + '</span><b aria-hidden="true"></b><small aria-hidden="true"></small>';
+      b.querySelector("b").textContent = firstOf(c); b.querySelector("small").textContent = t.title;
+      paintAvatar(b.querySelector(".avatar"), c.id, c.name, true);
+      b.addEventListener("click", () => { setTab("workouts"); go({ name: "client", id: c.id }); });
+      return b;
+    }));
+    box.scrollLeft = sx; fitPins();
+  }
+  function fitPins(box = $("clPins")) {                                // v372 (check round 2, B-1): the gap between Today's circles by the room: all of them when they fit (5 on a 402 phone scrolled 8 for nothing), else a part of the next one in sight (at 390 to 402 the 6th was hidden past the edge, the row's bar hidden: no sign of more)
+    const n = box.children.length; if (!box.clientWidth) return; box.style.removeProperty("gap"); if (n < 2) return;   // (check round 3, C-2) a row the search hides is 0 wide: left as it was fitted
+    const st = getComputedStyle(box), padL = parseFloat(st.paddingLeft) || 0, padR = parseFloat(st.paddingRight) || 0, w = box.clientWidth, R = 66;
+    if (padL + n * R + (n - 1) * 12 + padR <= w) return;               // all fit with the usual 12
+    if (padL + n * R + (n - 1) * 6 + padR <= w) { box.style.gap = Math.floor((w - padL - padR - n * R) / (n - 1)) + "px"; return; }   // all fit a little closer
+    for (let k = Math.floor((w - padL) / (R + 6)); k >= 1; k--) { const g = Math.max(6, Math.min(16, (w - padL - k * R - 30) / k)), peek = w - padL - k * (R + g); if (peek >= 12 && peek <= 50) { box.style.gap = Math.round(g) + "px"; return; } }
+  }
+  addEventListener("resize", () => { if (S.view.name === "clients" && !S.clientMode && !$("vClients").hidden) fitPins(); });
+  let pinsScroll = 0, pinsDay = "", pinsIds = null; $("clPins").addEventListener("scroll", () => { if ($("clPins").clientWidth) pinsScroll = $("clPins").scrollLeft; }, { passive: true });   // (check round 3, C-4) where Today's row was scrolled, for its picture and its next drawing
   function renderClients() {
     if (dragging) return;                                            // a row is under the finger: the list is redrawn once it is put down
-    const list = activeList(), inactive = peopleList().filter((c) => c.paused);
-    const tpl = clients.get(TEMPLATES_ID);
-    $("tplCard").hidden = !tpl || S.clientMode;
-    $("clientCount").textContent = list.length ? list.length + (list.length === 1 ? " client" : " clients") : "";
-    $("reorderBtn").hidden = S.clientMode || list.length < 2; $("reorderBtn").textContent = reordering ? "Done" : "Reorder";
+    const all = activeList(), allOff = peopleList().filter((c) => c.paused), ws = reordering ? [] : csWords();
+    const list = ws.length ? all.filter((c) => csMatch(c.name, ws)) : all, inactive = ws.length ? allOff.filter((c) => csMatch(c.name, ws)) : allOff;
+    paintTop(all);
     const ul = $("clientList"); ul.replaceChildren();
     list.forEach((c, i) => {
       const li = document.createElement("li");
@@ -5542,32 +5670,93 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
         const row = document.createElement("div"); row.className = "rowline";
         const av = document.createElement("span"); av.className = "avatar"; av.setAttribute("aria-hidden", "true");
         const name = document.createElement("span"); name.className = "pn"; name.textContent = c.name;
-        const grip = document.createElement("span"); grip.className = "grip"; grip.textContent = "\u2261"; grip.setAttribute("aria-hidden", "true");
+        const grip = document.createElement("span"); grip.className = "grip"; grip.textContent = "≡"; grip.setAttribute("aria-hidden", "true");
         row.append(av, name, grip); li.appendChild(row); dragRow(li, c.id); li._paint = () => paintAvatar(av, c.id, c.name, true);
       } else {
         const b = document.createElement("button"); b.type = "button";
         const words = packWords(c);                                       // "3 of 10", "20 days left" on the right, where the workout count used to be; the purple dot alone says something new happened
         b.innerHTML = `<span class="avatar" aria-hidden="true"></span><span class="nm"><span></span></span><span class="sub"></span>`;   // the photo (or initials), the name, the package words
-        const av = b.firstChild; av.nextSibling.firstChild.textContent = c.name; b.lastChild.textContent = words;   // no chevron: the row itself is the way in (his call)
+        const av = b.firstChild; csName(av.nextSibling.firstChild, c.name, ws); b.lastChild.textContent = words;   // no chevron: the row itself is the way in (his call)
         li._paint = () => paintAvatar(av, c.id, c.name, true);
         b.classList.toggle("news", !!newsWords(clientNews(c)));
-        b.addEventListener("click", () => { setTab("workouts"); go({ name: "client", id: c.id }); });
+        b.addEventListener("click", () => { if (csOn() && !csQ.trim()) csEnd(); setTab("workouts"); go({ name: "client", id: c.id }); });   // v372 (check round 2, B-7): an empty search ends first, so the page is pictured as Back will land on it
         li.appendChild(b);
       }
       ul.appendChild(li); if (li._paint) li._paint();                  // painted once in the list, so a long list fetches only what scrolls into view
     });
-    $("clientEmpty").hidden = list.length > 0 || inactive.length > 0;
-    $("clientBar").hidden = !list.length && inactive.length > 0; $("clientList").hidden = !list.length;
-    $("inactiveBar").hidden = !inactive.length; $("inactiveList").hidden = !inactive.length;
+    const none = ws.length > 0 && !list.length && !inactive.length; $("csNone").hidden = !none; if (none) $("csNoneT").textContent = "No Results for “" + csQ.trim() + "”";   // Apple's words when nothing matches
+    $("clientEmpty").hidden = ws.length > 0 || all.length > 0 || allOff.length > 0;
+    $("clientList").hidden = !list.length;
+    $("inactiveBar").hidden = !inactive.length || reordering; $("inactiveList").hidden = !inactive.length || reordering;
     $("inactiveList").replaceChildren(...inactive.map((c) => {
       const li = document.createElement("li"); const b = document.createElement("button"); b.type = "button";
-      b.innerHTML = `<span class="avatar" aria-hidden="true"></span><span class="pn"></span><span class="sub">Paused</span>`; b.firstChild.nextSibling.textContent = c.name;
-      b.addEventListener("click", () => { setTab("workouts"); go({ name: "client", id: c.id }); }); li.appendChild(b); li._paint = () => paintAvatar(b.firstChild, c.id, c.name, true); return li;
+      b.innerHTML = `<span class="avatar" aria-hidden="true"></span><span class="pn"></span><span class="sub">Paused</span>`; csName(b.firstChild.nextSibling, c.name, ws);
+      b.addEventListener("click", () => { if (csOn() && !csQ.trim()) csEnd(); setTab("workouts"); go({ name: "client", id: c.id }); }); li.appendChild(b); li._paint = () => paintAvatar(b.firstChild, c.id, c.name, true); return li;
     }));
     for (const li of $("inactiveList").children || []) if (li._paint) li._paint();
+    paintSearch();
   }
-  $("tplCard").addEventListener("click", () => go({ name: "client", id: TEMPLATES_ID, program: null, phase: null, stage: null }));
-  $("reorderBtn").addEventListener("click", () => { reordering = !reordering; renderClients(); });
+  // the "…" in the pill: Apple's menu, hung from the pill's right edge as the bar's other menus
+  const CL_ADD = '<svg class="mi" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M6.4 2.2a2.75 2.75 0 1 1 0 5.5 2.75 2.75 0 0 1 0-5.5zM1.3 13.2c.25-2.6 2.4-4.3 5.1-4.3 1.2 0 2.3.35 3.15.95a3.9 3.9 0 0 0-.75 4.1H2.1c-.5 0-.85-.33-.8-.75z"/><path d="M12.4 9.1c.4 0 .72.32.72.72v1.56h1.56a.72.72 0 0 1 0 1.44h-1.56v1.56a.72.72 0 0 1-1.44 0v-1.56h-1.56a.72.72 0 0 1 0-1.44h1.56V9.82c0-.4.32-.72.72-.72z"/></svg>';
+  const CL_STACK = '<svg class="mi" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><rect x="2.3" y="5.6" width="11.4" height="8.4" rx="2"/><path d="M4 3.6h8M5.6 1.8h4.8"/></svg>';
+  const pillIcon = (id) => { const g = $(id) && $(id).querySelector("svg"); return g ? g.outerHTML.replace("<svg ", '<svg class="mi" ') : ""; };   // the old foot pills' own gear, grid and drum
+  function clientsMenuItems() {
+    const items = [{ label: "Add Client", icon: CL_ADD, onPick: (ev) => ncOpen(ev) }];
+    if (clients.get(TEMPLATES_ID)) items.push({ label: "Templates", icon: CL_STACK, onPick: () => leaveClean(() => go({ name: "client", id: TEMPLATES_ID, program: null, phase: null, stage: null })) });   // (check round 2, B-8: leaveClean, so a phone browser tab's own picture holds no menu)
+    if (activeList().length > 1) items.push({ label: "Reorder", icon: MI.reorder, sep: true, onPick: () => { csEnd(); reordering = true; render(); } });
+    const pages = [["Settings", "settingsBtn"], ["Catalog", "catalogBtn"], ["Data", "dataBtn"]].filter(([, id]) => !$(id).hidden);   // (check round 1, A8) as the foot pills were: each page only where v370 offered it (no catalog without the cloud, none before a sign-in)
+    pages.forEach(([label, id], k) => items.push({ label, icon: pillIcon(id), sep: k === 0, onPick: () => leaveClean(() => $(id).click()) }));
+    return items;
+  }
+  function clientsMenu(e) {
+    if (S.clientMode || S.view.name !== "clients" || reordering || winLost()) return;
+    showMenu($("barPill"), clientsMenuItems(), { align: "right", focus: byKeys(e) });
+  }
+  $("barMore").addEventListener("click", (e) => clientsMenu(e));
+  function clientsOrderDone() { reordering = false; render(); }   // Reorder's Done: the pill, Today and the search come back; the order was saved row by row as it was put down
+  // the search at the foot: Contacts' and Messages' (measured on the iOS 27.2 simulator and his iPhone)
+  const csOn = () => document.documentElement.classList.contains("cs-on");
+  let csBarInert = false;                                             // the search made the bar inert (and gives it back)
+  function csSet(on) {                                                // v372 (check round 2, A-3): the search's look on and off in one place; the bar it hides leaves the Tab order too (its "…" and Inbox, at opacity 0, took Tab and Enter)
+    const de = document.documentElement, h = document.querySelector("header .bar"), was = de.classList.contains("cs-on"); de.classList.toggle("cs-on", !!on); if (!on) de.classList.remove("cs-kb"); $("cSearchX").hidden = !on;   // (check round 3, C-1: the bar inside the header, never the header a question makes inert and gives back: its csSet(false) under a question let Tab reach the hidden "…" and Inbox)
+    if (!on && !$("vClients").hidden) { fitPins(); if (was) $("clPins").scrollLeft = pinsScroll; }   /* (check round 5, F-2: and at the place the app keeps: the row the search hid kept its own offset, the circles drawn meanwhile started at their first, and the next drawing jumped it) */   // (C-2) the top back: Today's row fitted again
+    if (h) { if (on && !h.inert) { h.inert = true; csBarInert = true; } else if (!on && csBarInert) { csBarInert = false; h.inert = false; } }   // only the inert it set itself (a question up sets its own); a flag of its own, never the element's dataset (a stand-in page has none: the full run stopped at bar-msg-probe)
+  }
+  function paintSearch() {                                            // shown on his Clients page only, never in Reorder
+    const on = S.view.name === "clients" && !S.clientMode && !reordering && !$("vClients").hidden;
+    $("cSearch").hidden = !on; if (!on && csOn()) csSet(false);
+    if (on && csQ.trim() && !csOn()) csSet(true);   // back from a client opened from the results: the results, as Contacts keeps them
+    if ($("cSearchIn").value !== csQ && document.activeElement !== $("cSearchIn")) $("cSearchIn").value = csQ;
+  }
+  function csKb() {                                                   // the field rides 7 above the phone's keys: placed from the visible part of the page (iOS 27.2, measured on the simulator: the page keeps its height under the keys, and innerHeight is the visible height, so the keys' top is the visual viewport's foot)
+    const vv = typeof visualViewport !== "undefined" ? visualViewport : null, lay = document.documentElement.clientHeight || window.innerHeight;
+    const up = !!vv && document.activeElement === $("cSearchIn") && lay - vv.height > 120;
+    document.documentElement.classList.toggle("cs-kb", up);
+    if (up) document.documentElement.style.setProperty("--cs-top", Math.round(vv.offsetTop + vv.height - 7 - 48) + "px"); else document.documentElement.style.removeProperty("--cs-top");
+  }
+  function csEnd() {                                                  // ✕ or Escape: nothing typed, the keys away, the whole list and the bar back
+    const was = csQ; csQ = ""; $("cSearchIn").value = ""; csSet(false); document.documentElement.style.removeProperty("--cs-top");
+    if (document.activeElement === $("cSearchIn")) $("cSearchIn").blur();
+    if (was && S.view.name === "clients") renderClients();
+  }
+  let tapAt = null; document.addEventListener("touchstart", (e) => { const t = e.touches && e.touches[0]; tapAt = t && e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null; }, { passive: true, capture: true });   // (check round 1, A7) where a touch began: one that moved is a scroll
+  const tapStill = (e) => { const t = e.changedTouches && e.changedTouches[0]; return !!e.cancelable && !!tapAt && !!t && Math.hypot(t.clientX - tapAt.x, t.clientY - tapAt.y) < 10; };
+  $("cSearch").addEventListener("touchend", (e) => { const inp = $("cSearchIn"); if (document.activeElement === inp || e.target.closest(".cs-x") || !tapStill(e)) return; e.preventDefault(); if (!csOn()) csSet(true); window.scrollTo(0, 0); inp.focus({ preventScroll: true }); }, { passive: false });   // iOS scrolled the whole page to the foot to show a field fixed there (measured: the list's end in view, the results under the keys)
+  $("cSearchIn").addEventListener("focus", () => { if (!csOn()) { csSet(true); window.scrollTo(0, 0); } for (const ms of [0, 120, 360]) setTimeout(csKb, ms); });
+  $("cSearchIn").addEventListener("input", (e) => { csQ = e.target.value; window.scrollTo(0, 0); renderClients(); });
+  $("cSearchIn").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); csEnd(); } else if (e.key === "Enter") { e.preventDefault(); $("cSearchIn").blur(); } });
+  let csPress = false; document.addEventListener("pointerdown", () => { csPress = true; }, true); document.addEventListener("pointerup", () => { setTimeout(() => { csPress = false; }, 0); }, true); document.addEventListener("pointercancel", () => { csPress = false; }, true);
+  $("cSearch").addEventListener("focusout", (e) => { if (e.relatedTarget && $("cSearch").contains(e.relatedTarget)) return; setTimeout(() => {   // nothing typed: the search ends with the keys; words typed stay, with the ✕ (Contacts). v372 (check round 2, A-3): the focus moving to its own ✕ (Tab) keeps it
+    if ($("cSearch").contains(document.activeElement)) return; if (csQ.trim()) { csKb(); return; }
+    if (!csPress) { csEnd(); return; }                                // (check round 1, A4) a press that took the focus off ends it only once it has landed: the page moved under the Mac's pointer, and the row pressed never opened
+    let done = false; const end = () => { if (done) return; done = true; document.removeEventListener("click", end, true); setTimeout(() => { if (!$("cSearch").contains(document.activeElement) && !csQ.trim()) csEnd(); }, 0); };
+    document.addEventListener("click", end, true); const late = () => setTimeout(end, 400); if (csPress) document.addEventListener("pointerup", late, { capture: true, once: true }); else late(); setTimeout(end, 15000);   // (check round 2, A-3) the fallback counts from the finger's or the button's lift, not the blur: a press held 900 ms opened nothing
+  }, 0); });
+  let escHeld = false; document.addEventListener("keydown", (e) => { if (e.key === "Escape") escHeld = held() || !!nc || !!S.asking; }, true);   // v372 (check round 2, A-3): what was up as Escape came, before its own listener closed it
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && csOn() && !e.defaultPrevented && !escHeld && document.activeElement !== $("cSearchIn") && !held() && !nc) csEnd(); });   // (A5) Escape ends it from anywhere on the page, as its ✕   // nothing typed: the search ends with the keys; words typed stay, with the ✕ (Contacts)
+  $("cSearchX").addEventListener("mousedown", (e) => e.preventDefault());
+  $("cSearchX").addEventListener("click", (e) => { askEat(e); csEnd(); });
+  { const vv = typeof visualViewport !== "undefined" ? visualViewport : null; if (vv) { vv.addEventListener("resize", () => { if (csOn()) csKb(); }); vv.addEventListener("scroll", () => { if (csOn()) csKb(); }); } }
   // month calendar under the week strip: Week | Month switch, arrows, Today, finger-follow swipe
   let calOpen = false, calMonth = today().slice(0, 7), calFor = null, calAnchor = calMonth, calSliding = false, calMissed = false;   // calMissed: a redraw came while the months were moving (it runs when they land)   // calOpen: the month, only while its page is up (his ask, 10 Nov: back to the week "every time I leave the page"; a reload opens on the week too)
   let wkSliding = false, wkSide = null, wkDraw = null, wkAnchor = null;   // the week strip under a finger or two (or settling: a redraw meanwhile leaves the strip as it is, drawn anew as it lands); how a week is drawn (either side, as a picture) and the strip itself (set by renderClient); this week's Monday when weekOff was last read
@@ -6464,6 +6653,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (line.live) lineTimer = setTimeout(() => { const now = S.view.name === "client" && clients.get(S.view.id); if (now && now.id === c.id) paintNameLine(now); }, 60000 - (Date.now() % 60000) + 100);   // the client's clock moves on: again at the next minute, while this page is up
   }
   function renderClient() {
+    if (!settingsOpen) drawnDay = today();                           /* v372 (check round 9, J-1) the whole page drawn in place (Up next's fold, the Missed fold, the week and month): its picture is of today (never one drawn under the card) */
     const c = clients.get(S.view.id);
     const isTpl = isTemplateClient(c.id);
     paintNameLine(c); maybeAsk();   // v316: the client's own page drawn: the one-time questions, when nothing else is up
@@ -8358,8 +8548,13 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
 
   // ---------- events ----------
   $("viewSeg").addEventListener("click", (e) => { const sg = $("viewSeg"); let b = e.target.closest("button[data-view]"); if (!b && e.target === sg) { const r = sg.getBoundingClientRect(); b = sg.querySelector('button[data-view="' + (e.clientX < r.left + r.width / 2 ? "coach" : "client") + '"]'); } if (!b) return; previewClient = b.dataset.view === "client"; rememberPreview(); S.renderedTraining = null; render(); });   // v318 (the v317 second pass): a tap on the glass where the halves' round ends leave a notch, at the top or the foot of the join, takes the half it is in (it did nothing)
-  $("clientForm").addEventListener("submit", (e) => { e.preventDefault(); const n = $("clientName").value.trim(); if (!n) return; $("clientName").value = ""; addClient(n); });
-  $("cNameField").addEventListener("input", (e) => { const c = clients.get(S.view.id); if (!c) return; c.name = e.target.value; $("cName").textContent = c.name; paintHeroes(); paintMeDisc(); $("cardName").textContent = c.name || "Client"; scheduleSave("clients", c.id); });
+  let pdOneWord = null;                                              // the client Personal Details opened on held one word (no last name): it may stay one word for this visit
+  function setNameParts() {                                           // v372: both boxes filled, the client's first, last and full name change together (both are needed: an emptied box keeps the name as it was, and comes back on leaving)
+    const c = clients.get(S.view.id); if (!c) return; const f = $("cFirst").value.replace(/\s+/g, " ").trim(), l = $("cLast").value.replace(/\s+/g, " ").trim();
+    if (!f || (!l && !(pdOneWord && pdOneWord.id === c.id))) return;   // (check round 2, A-2: decided as the page opened, so a stray letter typed in Last name can be taken out again)                                    // (check round 1, A2) a client added with one word before v372 keeps one word: the first name alone changes it
+    c.first = f; c.last = l; c.name = l ? f + " " + l : f; $("cName").textContent = c.name; paintHeroes(); paintMeDisc(); $("cardName").textContent = c.name; scheduleSave("clients", c.id);
+  }
+  for (const id of ["cFirst", "cLast"]) { $(id).addEventListener("input", setNameParts); $(id).addEventListener("blur", () => { const c = clients.get(S.view.id); if (!c || $(id).value.trim()) return; const [f0, l0] = nameParts(c); $(id).value = id === "cFirst" ? f0 : l0; }); }
   // the photo at the top of a client's page: the coach on any client, the client on her own (on her Profile tab). Last change wins.
   let photoTarget = null;
   function pickPhoto(id, camera) {                                  // the phone's own camera, or its photo library; a tap inside the menu row is the gesture that opens it
@@ -8438,7 +8633,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   $("bestsList").addEventListener("click", (e) => { const b = e.target.closest("button[data-key]"); if (b) openLift(b.dataset.key, "bests", e, b.dataset.name); });
   $("bestsFind").addEventListener("input", (e) => { $("bestsClear").hidden = !e.target.value; paintBests(); });
   $("bestsClear").addEventListener("click", () => { $("bestsFind").value = ""; $("bestsClear").hidden = true; paintBests(); $("bestsFind").focus(); });
-  $("wkRange").addEventListener("click", (e) => { const b = e.target.closest("button[data-range]"); if (!b || b.dataset.range === pgRange) return; pgRange = b.dataset.range; paintWorkouts(); });
+  $("wkRange").addEventListener("click", (e) => { const b = e.target.closest("button[data-range]"); if (!b || b.dataset.range === pgRange) return; pgRange = b.dataset.range; paintWorkouts(); drawnDay = today(); });
   $("unitSeg").addEventListener("click", (e) => { const b = e.target.closest("button[data-unit]"); if (b && !S.clientMode && clients.has(S.view.id)) setLiftUnit(S.view.id, b.dataset.unit); });   // "Weights in" on the client's card (v299: one setter with the client's own Settings and the client's workout's "…"; what was logged stays what it was)
   $("cEmail").addEventListener("input", (e) => {
     const c = clients.get(S.view.id); if (!c) return; const v = e.target.value.trim().toLowerCase();
@@ -9058,7 +9253,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (dirty.has(key("trainings", id))) await flushOne("trainings", id).catch(() => {});   // his own unsent changes go first, merged with the client's, as any save
     await syncDownNow().catch(() => {});                              // the client's work, drawn now
     S.renderedTraining = null; render();
-    askChoice(keptWords(trainings.get(id) || t, kept, S.view.name === "training" && S.view.id === id)); return true;
+    { const say = () => { if (S.sb && !S.signedIn) return; if (askOpen || paOpen || rowHolds()) { setTimeout(say, 400); return; } askChoice(keptWords(trainings.get(id) || t, kept, S.view.name === "training" && S.view.id === id)); }; say(); } return true;   // v372 (check round 2, A-5): never over a sheet the coach is filling in (it closed New Client and dropped what was typed)
   }
   async function askDelete(id) {                                       // Delete workout (the "…" and the page's foot): asked first, then gone for good; a template's workouts already made from it stay
     const t = trainings.get(id); if (!t) return false; const tpl = isTemplateClient(t.clientId), shown = shownOf(id);
@@ -9211,7 +9406,8 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const pullCloses = new Map();                                       // a sheet's dim → what a tap on it does; the questions add theirs as they open and take it off as they close
   for (const [id, fn] of [["datePick", () => closeDatePicker()], ["skipSheet", () => closeSkip()], ["goalSheet", () => closeGoal()], ["postSheet", () => closePosts()], ["earlySheet", () => esCancel()], ["inboxSheet", () => closeInbox()]]) pullCloses.set($(id), fn);
   pullCloses.set($("pkSheet"), Object.assign(() => { if (pkHolds()) return; closePk(); }, { holds: () => pkHolds() }));   /* v360: the package sheet closes with Apple's slide down; with something changed the pull springs back (✕ still closes) */
-  pullCloses.set($("awSheet"), Object.assign(() => { if (awHolds()) return; closeAway(); }, { holds: () => awHolds() }));   /* v361: Time Away's sheet, the same way */
+  pullCloses.set($("awSheet"), Object.assign(() => { if (awHolds()) return; closeAway(); }, { holds: () => awHolds() }));
+  pullCloses.set($("ncSheet"), Object.assign(() => { if (ncHolds()) return; ncClose(); }, { holds: () => ncHolds() }));   /* v372: New Client, the same way */   /* v361: Time Away's sheet, the same way */
   const shTopAt = new WeakMap();                                      // a part that scrolls: when it last settled at its top (iOS takes up its no-bounce there in a moment)
   let shSettleT = null;
   const shScrolls = (el) => { try { return (el.scrollHeight || 0) > (el.clientHeight || 0) + 1 && /^(auto|scroll)$/.test(getComputedStyle(el).overflowY || ""); } catch (_) { return false; } };
@@ -9539,7 +9735,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     // no library (a first open with the network blocked): the remembered account's pages from the device copy, offline, every change kept for the cloud; a device that never signed in works locally
     const known = lsGet("fiala.trainings.role");
     if (known && known.email) { const shown = paintRemembered(known, true); $("catalogBtn").hidden = true; $("myExercises").hidden = true; if (shown !== false) setStatus(); return; }   // the catalog is edited in the cloud only; a client with no record here sees the login, with a quiet header
-    S.backend = localBackend; $("localFoot").hidden = false; render(); setStatus();
+    S.backend = localBackend; $("localFoot").hidden = true;   /* v372: Settings, Catalog and Data are in the Clients page's "…" (his pick B, 10 Dec 2026) */ render(); setStatus();
     seedTemplates().catch(() => {});
   }
   if (!(window.supabase && window.supabase.createClient)) render();
@@ -9547,7 +9743,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   // ---------- exports: the page calls boot(); the test run (tests/) reaches the internals ----------
   export function internals() {
     return {
-      fns: { openPk, closePk, pkSave, pkDelete, pkStep, pkBuild, pkSummary: packSummary, renderPackages, showPackages, pkState: () => (pkEd ? { id: pkEd.id, step: pkEd.step, kind: pkEd.kind, holds: pkHolds() } : null), pkSw, pkWords, replan, startsTo, endsTo, startsPick, endsPick, planDatesWords, noteWait, inWait, accessSet, planMenuItems, planMenu, countOpen, openAway, closeAway, awSave, awPick, awayEnd, awayQuick, awayKeep, inPersonTap, awayPass, awaySeed, awPaint, remindOf, remindNow, remindPass, remindPut, showRemind, paintRemind, ibVeil, lateLine, lateWords, lateOn, keepPrev, stretchNow, popOpen, pkWheel, pkWheelClose, awState: () => (aw ? { cid: aw.cid, from: aw.from, until: aw.until, ends: $("awEnds").value, uses: $("awUses").value, holds: awHolds() } : null), awSet: (v) => { if (aw) Object.assign(aw, v); awPaint(); }, pkDefaultOn, paintAway, inboxItems, ibWords, barCopy, openInbox, closeInbox, inboxTap, inboxClear, homeTap, homeOn, inboxState: () => ({ trail: inboxTrail, open: !!ib, rows: ib ? ib.items.length : null }), paintInbox, autoFinishPass, keepClientLogs, chipState, chatList, chatKeyOf, chatCounts, deletePicked, edgeBeat, pickedFiles, chatPickedAll, dropDrafts, setChatPick: (k) => { chatPickFor = k; }, draftNow: () => (ps ? draftOf() : null), whyNot: () => whyNot.slice(), askClose: () => { if (paOpen) paOpen(true); }, PICK_MAX, showPicture, heldNow: () => held(), useCardComposer: (v) => { cardComposer = !!v; }, gymIdOf, gymOf, isGym, chatTrainings, gymFilterSet: (k, cid) => { gymFilterAt = settingsOpen + "/" + cid; gymFilter = k; }, cardNotesOf, bnNews, bnState: () => ({ cur: bnCur && bnCur.id, open: bnOpen, known: bnKnown ? bnKnown.size : null }), bnHide, bnExpand, bnGo, bnAnswer, herSeenNow: () => [...herSeen()], exNotesOpen: () => [...openExNotes], openPosts, sendPost, closePosts, psSwitch, postSheetNow: () => ps, sheetPulls: () => [...pullCloses.keys()].map((b) => b.id || b.className), threadOf, answersOf, herUnread, herSaw, coachEntries, dropEntries, openPost, postNow, sendAnswer, renderCoaching, keptShownOf: (id) => keptShown(clients.get(id)).map((k) => k.text), clearUnread, newsWords, markOthersSeen, markNoteSeen, markNotesSeen, keepTyping, takeKept, keptMaps: () => ({ keptText, cardNoteDraft, cardNoteBase, noteDraft, typedSince, postDrafts }), boot, backupData, draftFor, saveDraft, discardDraft, draftBase, relabeled, watchReleases, heldNow: () => held(), restoreFlags: () => ({ restoreRead, restoring }), restoreReady, loadMade, onStorage, cancelPick, wheelCol, clientNews, markWorkoutsSeen, addTraining, newWorkoutHere, dayList, dayNames, byMade, showExercise, saveExercise, leaveSettings, msgTarget, paintBarMsg, go, showClientCard, showSettings, glass: () => GLASS.slice(), startExerciseNow, followEl, exerciseMenu, menuIcons: () => MI, rowMenu, ctxPlace, ctxItemOf, monthLetGo, exerciseCtx, showWhen, liftPlace, calDragState: () => ({ on: !!cd, lifted: !!(cd && cd.lifted), tid: cd ? cd.tid : null, key: cd ? cd.key : null, edge: cd ? cd.edge : 0, weekOff, x: cd ? cd.x : null, y: cd ? cd.y : null }), calState: () => ({ open: calOpen, month: calMonth }), moreOn, moreItems, askDelete, renumber, closeNumbers, markAdded, templatePath, cardSets: () => ({ openBlocks, setSel }), finishTap, copyWorkout, paintFinish, askFirst, barFor, addExercise, followRow, dockGoes, setPreview: (on) => { previewClient = !!on; }, holdState: () => (lp ? { open: lp.open, down: lp.down, lifted: !!lp.box, over: lp.over ? lp.over.textContent : null } : null), navState: () => ({ key: nav.curKey, depth: nav.depth, waits: nav.waits.length, shots: shotByKey.size, state: stateDepth() }), forceSwipe: (on) => { swipeOn = !!on; }, dropShots: () => shotByKey.clear(), shotKeys: () => [...shotByKey.keys()], swipeState: () => (sw ? { on: sw.on, busy: !!sw.busy, held: !!sw.held, shot: !!sw.shot, glassOut: (sw.glassOut || []).map((e) => e && e.id), glassIn: (sw.glassIn || []).map((e) => e && e.id) } : null), goBackNow, backKey, openHistoryPage, openFromHistory, deleteTraining, springEase, canReschedule, applyReschedule, showMenu, editAlts, editNote, openDatePicker, rowDecide, rowArmed, rowReschedule, rowSkip, canSwipeRow, moveWorkout, doToday, missItems, missedOf, skipAllMissed, openPreview, closePreview, previewState: () => (pv ? { id: pv.id } : null), groupsOf, groupSummary, groupCaption, sheetList, pvDecide, previewDrag: () => (pvDrag ? { on: pvDrag.on, off: pvDrag.off, top: pvDrag.top } : null), previewWalk: (cid) => pvWalk(cid).map((t) => t.id), previewNear: pvNear, previewItems: (id) => pvItems(trainings.get(id)).map((it) => (it.danger ? "!" : "") + it.label), previewItemsRaw: (id) => pvItems(trainings.get(id)), previewSlide: () => (pg ? { dir: pg.dir, to: pg.to, x: pg.x, settling: pg.settling } : null), previewGo: pvGo, monthWheel, missState: () => ({ open: missOpen, for: missFor }), missReset: () => { missOpen = false; missFor = null; }, nextFoldTap, sendChat, cardChat, chatDraft, chatKeep, chatVids: () => chatVids, psState: () => (ps ? { tid: ps.tid, rid: ps.rid, chat: !!ps.chat, own: !!ps.own } : null), skipSheet: () => (sk ? { id: sk.t.id, reason: sk.reason } : null), closeSkip, openSkip, undoLeft, paintUndo, fingerX, workoutRow, rowSwipe: () => (rs ? { open: rs.open, busy: rs.busy, x: rs.x, w: rs.w, tid: rs.li.dataset ? rs.li.dataset.tid : "" } : null), closeDatePicker, datePicker: () => dp, initials, photoFor, setPhoto, loadPhoto, crop, flushPhotos, resetPhotos, forgetPhoto, loadPhotoQueue, photoQueue, packageOf, renameExercise, deleteExercise, addCustomName, loadHidden, loadCustomSubs, saveSub, deleteSub, subtitleFor, refreshNames, allNames: () => ALL_NAMES.slice(), knownName, videoForName, exerciseMatches, properName, overviewCounts, loggedExercises, fmtSetFor, syncDownNow, fetchAll, mergeDown, cloudBackend, clientBackend, localBackend, flushOne, scheduleSave, markDirty, persistPending, restorePending, freshRow, isEmptyWorkout, effDate, clientTrainings, lastWeights, setsOf, groupKey, noteEntries, packNotes, mergeNotes: (a, b) => mergeNotes(a, b, deletedNotes), planRestore, applyRestore, validateBackup: (d) => validateBackup(d, (id) => clients.has(id)), buildReport: (kind, fonts, c, opts) => buildReport(kind, fonts, c, clientTrainings(c.id).filter((t) => (opts && opts.notes === true) || !inWait(c, t)), opts), repMonths, repFoot, openReport, saveAgain, bannerOff: () => bannerOff, reportRange, parseTtf, pdfDoc, today, localIso, uid, key, setFinished, setSkipped, touchState, isTemplateClient, addTraining, render, setStatus, tplNodes, tplNode, tplKids, tplTree, tplIn, tplSlide, nextN, placeTemplate, newFolder, newSlide, renameNode, deleteNode, tplPage, tplPageOn, tplMoreItems, pageMoreItems, newTemplateHere, templateHome, templateMeta, saveAsTemplate, viewKey, setPickFor: (v) => { pickFor = v; }, setFillFor: (v) => { fillFor = v; }, choosing: () => ({ pickFor, fillFor }), fromTemplate, canFill, useWeek, weekName, useWeekFor, useAll, tplUse, useForClient, addedOn, addedOff, addedGo, weeksTo, addedState: () => (added ? { ...added, who: $("addedWho").textContent, what: $("addedWhat").textContent, go: $("addedGo").textContent, hidden: $("addedNote").hidden } : null), tplBackState: () => tplBack, openAs, setOpenAs, firstPreview, previewOn: () => previewClient, weekOffNow: () => weekOff, setWeekOff: (v) => { weekOff = v; }, weekWheelNow: () => weekWheel, weekPageNow: () => weekPage, wkMonth, calFold, moveTemplate, moveFolder, folderPlaces, deleteTemplateRow, tplSwipe, tplOrderOn, moveFolderTo, doneTplOrder, tplAddItems, tplRootList, moveRootTo, adoptBuiltins, seedTemplates, setProfile, setLiftUnit, showSub, openSub, paintHealth, paintSafety, healthSummary, safetySummary, healthId, toggleWheel, closeWheel, wheelState: () => wheelOpen, editText, editSafety, unitRows, paintLimits, fmtBirthday, phoneIn, fmtPhone, unitLabel: () => UNIT_LABEL, settingsPage: () => ({ open: settingsOpen, from: fromSettings }), subPlace: () => subY, renderOverview, paintProgressCards, showWorkouts, openWorkouts, paintWorkouts, pgChart, dayRange, monthRange, totalRange, workoutsRange: () => pgRange, paintProgressMore, showBests, openBests, paintBests, showLift, openLift, paintLift, liftChart, fmtTop, fmtSets, strongerWords, liftKey, pgTap, liftPage: () => liftCur, packWords, nameLine: () => nameLineNow, setChoice, askZone, askHealth, paintChoices, cardHealthNote, healthLockLine, dobOpen, maybeAsk, declinedWords, idleDevice, showLogin, deleteRec, keepCheck, keptWords, keptOnTap, deleteClient, ruleRefused, signOut: () => signOutOnce(S.clientMode ? signOutClient : signOutTrainer), exOrderOn, startOrder, doneOrder, canOrder, roCards, roRows, roDelete, roKeys, roKeyItems, roOrdering: () => exOrdering, roState: () => (ro ? { kind: ro.kind, rid: ro.rid, lifted: ro.lifted, landing: ro.landing, i: ro.i, to: ro.to } : null) },
+      fns: { shotOf: (k) => shotByKey.get(k) || null, shotPlace, fitPins, todayOf, csMatch, csFold, csCut, csEnd, captureScreen, freshHomeShot, csSetQ: (q) => { csQ = String(q || ""); }, csState: () => ({ q: csQ, on: csOn(), shown: !$("cSearch").hidden }), nameParts, setNameParts, clientsMenuItems, clientsMenu, clientsOrderDone, ncOpen, ncClose, ncSave, ncHolds, ncState: () => (nc ? { ok: !$("ncOk").disabled } : null), setReordering: (v) => { reordering = !!v; }, openPk, closePk, pkSave, pkDelete, pkStep, pkBuild, pkSummary: packSummary, renderPackages, showPackages, pkState: () => (pkEd ? { id: pkEd.id, step: pkEd.step, kind: pkEd.kind, holds: pkHolds() } : null), pkSw, pkWords, replan, startsTo, endsTo, startsPick, endsPick, planDatesWords, noteWait, inWait, accessSet, planMenuItems, planMenu, countOpen, openAway, closeAway, awSave, awPick, awayEnd, awayQuick, awayKeep, inPersonTap, awayPass, awaySeed, awPaint, remindOf, remindNow, remindPass, remindPut, showRemind, paintRemind, ibVeil, lateLine, lateWords, lateOn, keepPrev, stretchNow, popOpen, pkWheel, pkWheelClose, awState: () => (aw ? { cid: aw.cid, from: aw.from, until: aw.until, ends: $("awEnds").value, uses: $("awUses").value, holds: awHolds() } : null), awSet: (v) => { if (aw) Object.assign(aw, v); awPaint(); }, pkDefaultOn, paintAway, inboxItems, ibWords, barCopy, openInbox, closeInbox, inboxTap, inboxClear, homeTap, homeOn, inboxState: () => ({ trail: inboxTrail, open: !!ib, rows: ib ? ib.items.length : null }), paintInbox, autoFinishPass, keepClientLogs, chipState, chatList, chatKeyOf, chatCounts, deletePicked, edgeBeat, pickedFiles, chatPickedAll, dropDrafts, setChatPick: (k) => { chatPickFor = k; }, draftNow: () => (ps ? draftOf() : null), whyNot: () => whyNot.slice(), askClose: () => { if (paOpen) paOpen(true); }, PICK_MAX, showPicture, heldNow: () => held(), useCardComposer: (v) => { cardComposer = !!v; }, gymIdOf, gymOf, isGym, chatTrainings, gymFilterSet: (k, cid) => { gymFilterAt = settingsOpen + "/" + cid; gymFilter = k; }, cardNotesOf, bnNews, bnState: () => ({ cur: bnCur && bnCur.id, open: bnOpen, known: bnKnown ? bnKnown.size : null }), bnHide, bnExpand, bnGo, bnAnswer, herSeenNow: () => [...herSeen()], exNotesOpen: () => [...openExNotes], openPosts, sendPost, closePosts, psSwitch, postSheetNow: () => ps, sheetPulls: () => [...pullCloses.keys()].map((b) => b.id || b.className), threadOf, answersOf, herUnread, herSaw, coachEntries, dropEntries, openPost, postNow, sendAnswer, renderCoaching, keptShownOf: (id) => keptShown(clients.get(id)).map((k) => k.text), clearUnread, newsWords, markOthersSeen, markNoteSeen, markNotesSeen, keepTyping, takeKept, keptMaps: () => ({ keptText, cardNoteDraft, cardNoteBase, noteDraft, typedSince, postDrafts }), boot, backupData, draftFor, saveDraft, discardDraft, draftBase, relabeled, watchReleases, heldNow: () => held(), restoreFlags: () => ({ restoreRead, restoring }), restoreReady, loadMade, onStorage, cancelPick, wheelCol, clientNews, markWorkoutsSeen, addTraining, newWorkoutHere, dayList, dayNames, byMade, showExercise, saveExercise, leaveSettings, msgTarget, paintBarMsg, go, showClientCard, showSettings, glass: () => GLASS.slice(), startExerciseNow, followEl, exerciseMenu, menuIcons: () => MI, rowMenu, ctxPlace, ctxItemOf, monthLetGo, exerciseCtx, showWhen, liftPlace, calDragState: () => ({ on: !!cd, lifted: !!(cd && cd.lifted), tid: cd ? cd.tid : null, key: cd ? cd.key : null, edge: cd ? cd.edge : 0, weekOff, x: cd ? cd.x : null, y: cd ? cd.y : null }), calState: () => ({ open: calOpen, month: calMonth }), moreOn, moreItems, askDelete, renumber, closeNumbers, markAdded, templatePath, cardSets: () => ({ openBlocks, setSel }), finishTap, copyWorkout, paintFinish, askFirst, barFor, addExercise, followRow, dockGoes, setPreview: (on) => { previewClient = !!on; }, holdState: () => (lp ? { open: lp.open, down: lp.down, lifted: !!lp.box, over: lp.over ? lp.over.textContent : null } : null), navState: () => ({ key: nav.curKey, depth: nav.depth, waits: nav.waits.length, shots: shotByKey.size, state: stateDepth() }), forceSwipe: (on) => { swipeOn = !!on; }, dropShots: () => shotByKey.clear(), shotKeys: () => [...shotByKey.keys()], swipeState: () => (sw ? { on: sw.on, busy: !!sw.busy, held: !!sw.held, shot: !!sw.shot, glassOut: (sw.glassOut || []).map((e) => e && e.id), glassIn: (sw.glassIn || []).map((e) => e && e.id) } : null), goBackNow, backKey, openHistoryPage, openFromHistory, deleteTraining, springEase, canReschedule, applyReschedule, showMenu, editAlts, editNote, openDatePicker, rowDecide, rowArmed, rowReschedule, rowSkip, canSwipeRow, moveWorkout, doToday, missItems, missedOf, skipAllMissed, openPreview, closePreview, previewState: () => (pv ? { id: pv.id } : null), groupsOf, groupSummary, groupCaption, sheetList, pvDecide, previewDrag: () => (pvDrag ? { on: pvDrag.on, off: pvDrag.off, top: pvDrag.top } : null), previewWalk: (cid) => pvWalk(cid).map((t) => t.id), previewNear: pvNear, previewItems: (id) => pvItems(trainings.get(id)).map((it) => (it.danger ? "!" : "") + it.label), previewItemsRaw: (id) => pvItems(trainings.get(id)), previewSlide: () => (pg ? { dir: pg.dir, to: pg.to, x: pg.x, settling: pg.settling } : null), previewGo: pvGo, monthWheel, missState: () => ({ open: missOpen, for: missFor }), missReset: () => { missOpen = false; missFor = null; }, nextFoldTap, sendChat, cardChat, chatDraft, chatKeep, chatVids: () => chatVids, psState: () => (ps ? { tid: ps.tid, rid: ps.rid, chat: !!ps.chat, own: !!ps.own } : null), skipSheet: () => (sk ? { id: sk.t.id, reason: sk.reason } : null), closeSkip, openSkip, undoLeft, paintUndo, fingerX, workoutRow, rowSwipe: () => (rs ? { open: rs.open, busy: rs.busy, x: rs.x, w: rs.w, tid: rs.li.dataset ? rs.li.dataset.tid : "" } : null), closeDatePicker, datePicker: () => dp, initials, photoFor, setPhoto, loadPhoto, crop, flushPhotos, resetPhotos, forgetPhoto, loadPhotoQueue, photoQueue, packageOf, renameExercise, deleteExercise, addCustomName, loadHidden, loadCustomSubs, saveSub, deleteSub, subtitleFor, refreshNames, allNames: () => ALL_NAMES.slice(), knownName, videoForName, exerciseMatches, properName, overviewCounts, loggedExercises, fmtSetFor, syncDownNow, fetchAll, mergeDown, cloudBackend, clientBackend, localBackend, flushOne, scheduleSave, markDirty, persistPending, restorePending, freshRow, isEmptyWorkout, effDate, clientTrainings, lastWeights, setsOf, groupKey, noteEntries, packNotes, mergeNotes: (a, b) => mergeNotes(a, b, deletedNotes), planRestore, applyRestore, validateBackup: (d) => validateBackup(d, (id) => clients.has(id)), buildReport: (kind, fonts, c, opts) => buildReport(kind, fonts, c, clientTrainings(c.id).filter((t) => (opts && opts.notes === true) || !inWait(c, t)), opts), repMonths, repFoot, openReport, saveAgain, bannerOff: () => bannerOff, reportRange, parseTtf, pdfDoc, today, localIso, uid, key, setFinished, setSkipped, touchState, isTemplateClient, addTraining, render, setStatus, tplNodes, tplNode, tplKids, tplTree, tplIn, tplSlide, nextN, placeTemplate, newFolder, newSlide, renameNode, deleteNode, tplPage, tplPageOn, tplMoreItems, pageMoreItems, newTemplateHere, templateHome, templateMeta, saveAsTemplate, viewKey, setPickFor: (v) => { pickFor = v; }, setFillFor: (v) => { fillFor = v; }, choosing: () => ({ pickFor, fillFor }), fromTemplate, canFill, useWeek, weekName, useWeekFor, useAll, tplUse, useForClient, addedOn, addedOff, addedGo, weeksTo, addedState: () => (added ? { ...added, who: $("addedWho").textContent, what: $("addedWhat").textContent, go: $("addedGo").textContent, hidden: $("addedNote").hidden } : null), tplBackState: () => tplBack, openAs, setOpenAs, firstPreview, previewOn: () => previewClient, weekOffNow: () => weekOff, setWeekOff: (v) => { weekOff = v; }, weekWheelNow: () => weekWheel, weekPageNow: () => weekPage, wkMonth, calFold, moveTemplate, moveFolder, folderPlaces, deleteTemplateRow, tplSwipe, tplOrderOn, moveFolderTo, doneTplOrder, tplAddItems, tplRootList, moveRootTo, adoptBuiltins, seedTemplates, setProfile, setLiftUnit, showSub, openSub, paintHealth, paintSafety, healthSummary, safetySummary, healthId, toggleWheel, closeWheel, wheelState: () => wheelOpen, editText, editSafety, unitRows, paintLimits, fmtBirthday, phoneIn, fmtPhone, unitLabel: () => UNIT_LABEL, settingsPage: () => ({ open: settingsOpen, from: fromSettings }), subPlace: () => subY, renderOverview, paintProgressCards, showWorkouts, openWorkouts, paintWorkouts, pgChart, dayRange, monthRange, totalRange, workoutsRange: () => pgRange, paintProgressMore, showBests, openBests, paintBests, showLift, openLift, paintLift, liftChart, fmtTop, fmtSets, strongerWords, liftKey, pgTap, liftPage: () => liftCur, packWords, nameLine: () => nameLineNow, setChoice, askZone, askHealth, paintChoices, cardHealthNote, healthLockLine, dobOpen, maybeAsk, declinedWords, idleDevice, showLogin, deleteRec, keepCheck, keptWords, keptOnTap, deleteClient, ruleRefused, signOut: () => signOutOnce(S.clientMode ? signOutClient : signOutTrainer), exOrderOn, startOrder, doneOrder, canOrder, roCards, roRows, roDelete, roKeys, roKeyItems, roOrdering: () => exOrdering, roState: () => (ro ? { kind: ro.kind, rid: ro.rid, lifted: ro.lifted, landing: ro.landing, i: ro.i, to: ro.to } : null) },
       maps: { hiddenKeys, customNames, customVideos, customSubs, clients, trainings, dirty, deleting, deletedHere, delHow, heldBack, madeHere, seenAt, seenDoc, heldAgree, settledAnswers, confirmedAt, timers, chains, trainerState, trainerTouched, trainerNamed, trainerNoted, folderTouched, deletedFolders, pendingWeightRows, pendingDoneRows, pendingEarlyRows, pendingFinish, pendingSkip, pendingMove, pendingMiss, pendingSwap, pendingOrder, pendingNoteRows, pendingPostRows, pendingProfile, profileUnder, carriedFrom, withdrawnAt, typedHere, deliv, pendingChoices, profileTouched, planTouched, deletedNotes, deletedPackages, fromFile },
       get: () => ({ ...S }),
       set: (o) => { Object.assign(S, o); },
