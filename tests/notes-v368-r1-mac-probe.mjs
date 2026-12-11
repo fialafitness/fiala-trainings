@@ -6,6 +6,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 await runScene(async (p) => {
   const out = {};
   const own = async (k, fn) => { try { out[k] = await fn(); } catch (e) { out[k] = { error: String((e && e.message) || e).slice(0, 500) }; } };
+  await p.evalJs(`(() => { const st = document.createElement("style"); st.textContent = "::-webkit-scrollbar { width: 15px; height: 15px; } ::-webkit-scrollbar-thumb { background: #aaa; }"; document.head.append(st); return true; })()`);   // a classic bar whatever this Mac's own setting (Show scroll bars: Automatically draws overlays, which take no room, on a Mac with no mouse): a styled one always takes its width, as inperson-bar-sb-probe.mjs does
   await own("swipe", async () => {
     await p.evalJs(`(async () => { const at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
       __seed({ view: "client", c: { notes: { log: [{ id: "noten00001", at: at(1), text: "Lower back rounds after rep 6.", workout: { id: "t1", title: "Upper body" }, ex: { id: "a", name: "Back squat" } }] } }, rows: [{ id: "a", label: "1", name: "Back squat" }] }); await __wait(250);
