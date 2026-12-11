@@ -23,8 +23,8 @@ test("the line: age · city · the client's day and time, while their clock diff
   assert.deepStrictEqual(r.parts, ["34 years old", "Tokyo", clock("Asia/Tokyo")]); assert.strictEqual(r.live, true, "a clock: kept current while the page is up");
   assert.deepStrictEqual(r.kinds, ["age", "place", "time"], "v316: the place wears the pin, the time the clock, the age nothing (the owner's picks)");
   const bare = { birthday: "1992-05-10", zone: { zone: "Asia/Tokyo", at: hoursAgo(0.5) } };
-  assert.deepStrictEqual(clientLine(bare, NOW, LA, TODAY).parts, [], "v316: nothing the client has not agreed to: no age, no city, no time");
-  assert.deepStrictEqual(clientLine({ ...bare, choices: { health: { state: "declined" }, zone: { state: "deny" } } }, NOW, LA, TODAY).parts, [], "Don't Allow, both");
+  assert.deepStrictEqual(clientLine(bare, NOW, LA, TODAY).parts, ["34 years old"], "v373: the age comes from the date of birth, the profile's; no city and no time without Allow (v316)");
+  assert.deepStrictEqual(clientLine({ ...bare, choices: { health: { state: "declined" }, zone: { state: "deny" } } }, NOW, LA, TODAY).parts, ["34 years old"], "Don't Allow, both: a date of birth set since v373 stays, so the age does; no city");
   assert.deepStrictEqual(clientLine({ ...bare, choices: { health: { state: "legacy" } } }, NOW, LA, TODAY).parts, ["34 years old"], "details saved before v316 still show while they wait for the answer; no city without Allow");
   assert.deepStrictEqual(clientLine({ ...bare, choices: { health: { state: "paper" }, zone: { state: "allow" } } }, NOW, LA, TODAY).parts, ["34 years old", "Tokyo", clock("Asia/Tokyo")], "a signed paper form counts as agreed");
   assert.ok(/^Tue 3:00\sAM$/.test(clock("Asia/Tokyo")), "(Tuesday 3 am in Tokyo: " + clock("Asia/Tokyo") + ")");
@@ -73,12 +73,12 @@ test("the page: the coach's line under the name (age, the pin and the city, the 
   assert.ok(html.includes("  .name-sub:not([hidden]) { display: flex; flex-wrap: wrap; column-gap: 0.4333em; }") && html.includes("  .name-sub .g { white-space: nowrap; }") && html.includes("  .name-sub svg { width: 0.8667em; height: 0.8667em; vertical-align: -0.0667em; margin-right: 0.2667em; }"), "no dots: each part a group that never splits, 6.5 px apart; the icons as tall as the capitals, on the baseline, 4 px before the words (Apple's, measured), in em so they follow the Text Size");
   assert.ok(/place: '<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path fill-rule="evenodd" d="M3\.73 9\.29/.test(src) && /time: '<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path fill-rule="evenodd" d="M1\.3 8A6\.7/.test(src), "our own filled pin and clock, hidden from VoiceOver (it hears the words, with commas)");
   maps.clients.set("c1", { id: "c1", name: "Jane Doe", unit: "lb", birthday: c.birthday, zone: c.zone }); fns.render();
-  assert.strictEqual($("cSub").hidden, true, "v316: nothing the client agreed to or allowed: no line");
+  assert.strictEqual($("cSub").hidden, false, "v373: the age from the date of birth, the profile's, with nothing agreed or allowed"); assert.deepStrictEqual(fns.nameLine().parts, ["34 years old"], "and nothing else (no city or time without Allow)");
   app.reset(); app.set({ signedIn: true, clientMode: true, myClientId: "c1", view: { name: "client", id: "c1" }, tab: "workouts" }); maps.clients.set("c1", c); fns.render();
   const own = fns.nameLine(), city = zoneCity(here) || own.parts[1];
   assert.strictEqual($("cSub").hidden, false, "the client's own page: their own line"); assert.deepStrictEqual(own, { parts: ["34 years old", city], kinds: ["age", "place"], mine: true }, "their age and the city of the phone's own time zone, no time (the owner's pick: \"Their own line\")");
   maps.clients.set("c1", { id: "c1", name: "Jane Doe", unit: "lb", birthday: c.birthday }); fns.render();
-  assert.deepStrictEqual(fns.nameLine().parts, [city], "no health agreement: the city alone (read on the phone, nothing sent)");
+  assert.deepStrictEqual(fns.nameLine().parts, ["34 years old", city], "no health agreement: v373, the age (the date of birth is the profile's) and the city (read on the phone, nothing sent)");
   const TID = "00000000-0000-4000-8000-0000000000f1";
   app.reset(); app.set({ signedIn: true, clientMode: false, view: { name: "client", id: TID }, tab: "workouts" }); maps.clients.set(TID, { id: TID, name: "Templates", unit: "lb", choices: OK, birthday: "1992-05-10" }); fns.render();
   assert.strictEqual($("cSub").hidden, true, "the templates page: no line");

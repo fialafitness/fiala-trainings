@@ -21,12 +21,13 @@ test("v349: the conversation page's and the opened message banner's answer boxes
 
 test("v349: a client whose date of birth says 5 years old: the coach's card says how to put it right, Date of birth opens, the year turned back asks nothing on the way out of under 13, and once the date says 13 or older it is kept, the under-13 lock lifts and the paper form switch shows", () => {
   assert.ok(!P.error, P.error); const d = P.dob; assert.ok(d && !d.error, d && d.error);
-  assert.ok(/under 13 by the date of birth here\. If it’s wrong, correct it in Health details/.test(d.before.note), "the card says how to put a wrong date right: " + d.before.note);
+  assert.ok(/under 13 by the date of birth here\. If it’s wrong, correct it in Personal Details/.test(d.before.note), "the card says how to put a wrong date right: " + d.before.note);
   assert.strictEqual(d.before.paper, null, "under 13: no paper form switch");
   const y0 = +d.born.slice(0, 4), age = (y) => +d.today.slice(0, 4) - y - (d.today.slice(5) < "06-15" ? 1 : 0);   // her age on the page's own day, born June 15 of year y
-  assert.deepStrictEqual(d.opened, { open: true, year: String(y0), focused: true }, "Date of birth opens its wheel on Health details");
+  assert.deepStrictEqual(d.opened, { open: true, year: String(y0), focused: true }, "Date of birth opens its wheel (v373: in Personal Details)");
   assert.deepStrictEqual(d.steps.map((s) => s.year), Array.from({ length: 9 }, (_, k) => String(y0 - 1 - k)), "the year turned back one at a time");
-  assert.deepStrictEqual(d.steps.map((s) => s.stored), d.steps.map((s) => (age(+s.year) >= 13 ? s.year + "-06-15" : d.born)), "an under-13 date is never kept; 13 and older are");
+  assert.deepStrictEqual(d.steps.map((s) => s.stored), d.steps.map(() => d.born), "while the wheel turns nothing is saved (v373 check round 3: the date is saved when the wheel closes), an under-13 date never");
+  assert.strictEqual(d.afterStored, d.steps[d.steps.length - 1].year + "-06-15", "the wheel closed on 13 or older (leaving the page): that date is kept");
   assert.ok(d.steps.some((s) => age(+s.year) < 13) && d.steps.some((s) => age(+s.year) >= 13), "(the setup) the wheel passed through under 13 and out of it");
   assert.deepStrictEqual(d.asked, [], "nothing asked on the way (" + JSON.stringify(d.asked) + ")");
   assert.ok(!/under 13/.test(d.after.note), "the under-13 lock lifted: " + d.after.note);

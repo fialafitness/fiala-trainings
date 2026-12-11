@@ -8,7 +8,7 @@ function makeSupabase() {
   function from(table) {
     const q = { table, op: "select", filters: [], order: null, limit: null, range: null, single: false, payload: null, wantSelect: false };
     const b = {
-      select(cols, opts) { if (q.op === "select") { q.cols = cols; if (opts && opts.count) q.count = opts.count; } else q.wantSelect = true; return b; },   // v327: { count: "exact" } is kept (answered only by a server told it can count: sb.counts)
+      select(cols, opts) { if (q.op === "select") { q.cols = cols; if (opts && opts.count) q.count = opts.count; } else { q.wantSelect = true; q.back = cols || ""; } return b; },   // v327: { count: "exact" } is kept (answered only by a server told it can count: sb.counts)
       update(row) { q.op = "update"; q.payload = row; return b; }, upsert(row, opts) { q.op = "upsert"; q.payload = row; q.ignore = !!(opts && opts.ignoreDuplicates); return b; },
       delete() { q.op = "delete"; return b; }, insert(row) { q.op = "insert"; q.payload = row; return b; },
       eq(col, v) { q.filters.push(["eq", col, v]); return b; }, gt(col, v) { q.filters.push(["gt", col, v]); return b; }, in(col, vs) { q.filters.push(["in", col, vs]); return b; },
@@ -18,7 +18,7 @@ function makeSupabase() {
     return b;
   }
   function run(q) {
-    log.push({ table: q.table, op: q.op, filters: q.filters.slice(), payload: q.payload && clone(q.payload), cols: q.cols });
+    log.push({ table: q.table, op: q.op, filters: q.filters.slice(), payload: q.payload && clone(q.payload), cols: q.cols, back: q.back });   // back (v373): the columns a write asked to have back
     if (fail && (!fail.table || fail.table === q.table) && (!fail.op || fail.op === q.op) && fail.times > 0) { fail.times--; return { data: null, error: { message: fail.message || "boom", code: fail.code || "XX000" } }; }
     const rows = [...tables[q.table].values()];
     const match = (r) => q.filters.every(([f, col, v]) => f === "eq" ? String(r[col]) === String(v) : f === "gt" ? String(r[col]) > String(v) : f === "in" ? v.map(String).includes(String(r[col])) : true);
@@ -33,9 +33,9 @@ function makeSupabase() {
     }
     if (q.op === "update") {
       const hit = rows.filter(match); for (const r of hit) { Object.assign(r, clone(q.payload)); r.updated_at = nextStamp(); }
-      return { data: q.wantSelect ? hit.map((r) => ({ updated_at: r.updated_at })) : null, error: null };
+      return { data: q.wantSelect ? hit.map((r) => ({ updated_at: r.updated_at, ...(/\bdata\b/.test(q.back || "") ? { data: clone(r.data) } : {}) })) : null, error: null };   // v373 (check round 8): a write that asks for its data back gets the record as stored
     }
-    if (q.op === "upsert") { const p = clone(q.payload); const k = keyOf(p); if (q.ignore && tables[q.table].has(k)) return { data: q.wantSelect ? [] : null, error: null }; const r = tables[q.table].get(k) || { id: k }; Object.assign(r, p); r.updated_at = nextStamp(); tables[q.table].set(k, r); return { data: q.wantSelect ? [{ updated_at: r.updated_at }] : null, error: null }; }
+    if (q.op === "upsert") { const p = clone(q.payload); const k = keyOf(p); if (q.ignore && tables[q.table].has(k)) return { data: q.wantSelect ? [] : null, error: null }; const r = tables[q.table].get(k) || { id: k }; Object.assign(r, p); r.updated_at = nextStamp(); tables[q.table].set(k, r); return { data: q.wantSelect ? [{ updated_at: r.updated_at, ...(/\bdata\b/.test(q.back || "") ? { data: clone(r.data) } : {}) }] : null, error: null }; }
     if (q.op === "delete") { const hit = rows.filter(match); for (const r of hit) tables[q.table].delete(r.id); return { data: q.wantSelect ? hit.map((r) => ({ id: r.id })) : null, error: null }; }   // v329: .select() after a delete answers the rows it removed, as PostgREST does (the guarded delete of a workout reads it)
     return { data: null, error: { message: "unsupported " + q.op } };
   }

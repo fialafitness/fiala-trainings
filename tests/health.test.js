@@ -154,7 +154,7 @@ test("Health details and Health & safety are pages of their own: the client's fr
     assert.strictEqual(fns.showSub("health", "card"), false, "the client has no card"); fns.leaveSettings();
     coachOn(sb, { birthday: "1990-03-14", height: { v: 67, u: "in" }, health: { limits: "Left knee: no lunges" } }); app.set({ view: { name: "client", id: "c1" } });
     $("cardHealthVal").textContent = "stale"; $("cardSafetyVal").textContent = "stale"; fns.showClientCard();
-    assert.deepStrictEqual([$("cardHealthVal").textContent.replace(/^\d+/, "N"), $("cardSafetyVal").textContent], ["N \u00b7 5\u2032 7\u2033", "Left knee"], "the card's two rows say what is there");
+    assert.deepStrictEqual([$("cardHealthVal").textContent, $("cardSafetyVal").textContent], ["5\u2032 7\u2033", "Left knee"], "the card's two rows say what is there (v373: the age left with the date of birth)");
     fns.openSub("safety", "card", {});
     assert.deepStrictEqual([fns.settingsPage(), $("vSafety").hidden, $("backLabel").textContent, fns.backKey()], [{ open: "safety", from: "card" }, false, "Jane Doe", "client/c1/////|card|"]);
     await fns.goBackNow(); assert.deepStrictEqual([fns.settingsPage().open, $("vClientCard").hidden], ["card", false], "Back lands on the client's card");
@@ -166,8 +166,8 @@ test("Health details and Health & safety are pages of their own: the client's fr
 
 test("the card's rows: Health details and Health & safety in a word, what the coach must see at a glance", () => {
   const c = { birthday: day(0).slice(0, 4) - 36 + day(0).slice(4), height: { v: 67, u: "in" }, bodyWeight: { v: 142, u: "lb" }, health: { limits: "Left knee: no deep lunges", conditions: "Asthma, exercise-induced" } };
-  assert.strictEqual(fns.healthSummary(c), "36 · 5′ 7″ · 142 lb");
-  assert.strictEqual(fns.healthSummary({ ...c, bodyUnit: "kg", heightUnit: "cm" }), "36 · 170 cm · 64 kg", "in the client's own units");
+  assert.strictEqual(fns.healthSummary(c), "5′ 7″ · 142 lb", "v373 (check round 1, B-5): height and weight; the age is the profile's (Personal Details)");
+  assert.strictEqual(fns.healthSummary({ ...c, bodyUnit: "kg", heightUnit: "cm" }), "170 cm · 64 kg", "in the client's own units");
   assert.strictEqual(fns.safetySummary(c), "Left knee · Asthma"); assert.strictEqual(fns.safetySummary({ health: { pregnant: true } }), "Pregnant"); assert.strictEqual(fns.safetySummary({}), "");
   assert.strictEqual(fns.healthSummary({}), "", "nothing set: nothing");
   assert.strictEqual(fns.fmtBirthday("1990-03-14").replace(/ \(\d+\)$/, ""), "Mar 14, 1990"); assert.strictEqual(fns.fmtBirthday(""), "");
@@ -212,7 +212,7 @@ test("the markup: Settings in cards (the photo kept on top), \"Weights in\" for 
   assert.ok(html.includes('<li><div class="srow wrap"><span>Weights in</span><div class="seg" id="unitSeg" role="radiogroup" aria-label="Weights in">'), "the card's");
   const settings = html.slice(html.indexOf('<section id="vSettings"'), html.indexOf("</section>", html.indexOf('<section id="vSettings"')));
   assert.ok(settings.indexOf('id="meHero"') < settings.indexOf('id="meHealth"') && settings.indexOf('id="meHealth"') < settings.indexOf('id="meSafety"'), "the photo first, then the client's two pages");
-  assert.strictEqual((settings.match(/<ul class="list settings-list/g) || []).length, 6, "six cards (v316: the client's choices, and the two privacy policies)");
+  assert.strictEqual((settings.match(/<ul class="list settings-list/g) || []).length, 7, "seven cards (v316: the client's choices, and the two privacy policies; v373: the client's date of birth under the photo)");
   assert.ok(settings.indexOf('id="meUnitSeg"') < settings.indexOf('id="meChoices"') && settings.indexOf('id="meChoices"') < settings.indexOf('id="meEmail"') && settings.indexOf('href="privacy.html"') < settings.indexOf('id="signout"'), "v316: the choices after Weights in and Appearance, before Email; the privacy rows before Sign out");
   assert.ok(!html.includes('id="cBirthday"') && !src.includes('$("cBirthday")'), "the Birthday lives in Health details now");
   const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));

@@ -469,20 +469,24 @@ export const needsParent = (c, days) => { const s = healthState(c); return (s ==
 export const healthEditable = (c, days) => { const s = healthState(c); return (s === "agreed" || s === "paper") && !needsParent(c, days); };   // and changed
 export const birthdayOpen = (c, days) => healthEditable(c, days) || (needsParent(c, days) && c.minor !== true);   // the date of birth can still be put right while a parent is awaited (a teen year picked by mistake), unless the coach's switch decides (the server's guard lets the birthday through the same way)
 export const heldLive = (c, h) => { const at = c && c.choices && c.choices.health && c.choices.health.at; return !!h && (!at || (Date.parse(at) || 0) <= (Date.parse(h.at) || 0)); };   // a parent's wait marked on the phone (an Agree refused for one) still stands: no newer health answer on record (a Don't Allow, a parent's Disagree, the coach's withdrawal or paper form) (the check rounds)
+export const shareState = (c, days) => { const s = c && c.choices && typeof c.choices === "object" && c.choices.share; const st = s && typeof s === "object" ? s.state : ""; if (st === "deny") return "deny"; if (st !== "allow") return ""; return isMinor(c, days) && !(s.parent && typeof s.parent === "object") ? "parent" : "allow"; };   // v373 (his pick A, 10 Dec 2026): sharing health details in an emergency, its own yes ("" = never asked; "parent": allowed alone, then known to be under 18, so a parent or guardian answers too)
 export const zoneState = (c) => { const s = c && c.choices && typeof c.choices === "object" && c.choices.zone && c.choices.zone.state; return s === "allow" || s === "deny" ? s : ""; };   // "" = never asked
 export const HEALTH_KEYS = ["birthday", "sex", "height", "bodyWeight", "heightUnit", "bodyUnit", "health"];   // the health details a Don't Allow deletes (the server's guard strips the same)
-export const dropHealth = (rec, days) => { if (ageUnder(rec.birthday, days, 18)) rec.minorUntil = +String(rec.birthday).slice(0, 4) + 18; for (const k of HEALTH_KEYS) delete rec[k]; return rec; };   // as the server's ft_drop_health: the details go, a birthday under 18 leaves the year the client turns 18 (never the date)
+export const keepTeenYear = (rec, was, days) => { if (!rec) return; if (rec.birthday != null && rec.birthday !== "") { delete rec.minorUntil; return; } if (!was || !ageUnder(was, days, 18)) return; const y = +String(was).slice(0, 4) + 18; if (!(Number.isInteger(rec.minorUntil) && rec.minorUntil >= y)) rec.minorUntil = y; };   // v373 (check round 2, E-2): a date of birth under 18 deleted (Delete Date of Birth) leaves the year the client turns 18, as dropHealth and the server's guard do: a parent is still asked, under 13 still refused; (check round 3, Q-2) a date entered again replaces it: the date decides
+export const yearMine = (mine, rec) => !!mine && (mine.has("minorUntil") || (mine.has("birthday") && !!(rec && rec.birthday)));   // v373 (check round 6, T-1): the coach's copy keeps its own year kept, never the server's, only when this device changed it (its Delete of a teen date, Under 18 switched off) or when a date of birth it entered still stands (the date decides: check round 4, R-5); a date entered then deleted, or Under 18 switched on, takes the server's year again
+export const dropHealth = (rec, days) => { if (!rec.dobAt) { if (ageUnder(rec.birthday, days, 18)) rec.minorUntil = +String(rec.birthday).slice(0, 4) + 18; delete rec.birthday; } for (const k of HEALTH_KEYS) if (k !== "birthday") delete rec[k]; return rec; };   // v373: a date of birth set since v373 (dobAt) is the profile's and stays; one set before keeps the old promise and goes with the details   // as the server's ft_drop_health: the details go, a birthday under 18 leaves the year the client turns 18 (never the date)
 export const applyChoice = (rec, kind, answer, parent, at, days, by = "client", id = null) => {    // an answer laid on a client record as the server writes it (client_set_choice): the phone shows it at once, and a sync keeps it while it is on its way
   if (!rec || typeof rec !== "object") return rec;
   const ch = rec.choices && typeof rec.choices === "object" ? { ...rec.choices } : {};
   if (kind === "zone") { ch.zone = { state: answer, at, by }; if (answer === "deny") delete rec.zone; }
+  else if (kind === "share") ch.share = { state: answer, at, by, ...(answer === "allow" && parent ? { parent: { name: parent, at } } : {}), ...(id ? { id } : {}) };   // v373: nothing is deleted either way (it only says whether the coach may pass the details on in an emergency)
   else if (kind === "health") { if (answer === "agree") ch.health = { state: "agreed", at, by, ...(parent ? { parent: { name: parent, at } } : {}), ...(id ? { id } : {}) }; else { ch.health = { state: "declined", at, by, ...(id ? { id } : {}) }; dropHealth(rec, days); } }
   rec.choices = ch; return rec;
 };
 const ageWords = (age) => age + (age === 1 ? " year old" : " years old");
 export const clientLine = (c, nowMs, here, todayIso) => {             // the parts of the line, their kinds (age, place, time: the place and the time wear icons), and whether one of them is a clock to keep current
   const parts = [], kinds = []; let live = false; if (!c) return { parts, kinds, live };
-  const age = healthShown(c) ? ageOn(c.birthday, todayIso) : null, s = zoneState(c) === "allow" ? c.zone : null, z = s && typeof s === "object" && inZone(s.zone) ? s.zone : "", at = z ? Date.parse(s.at) : NaN;
+  const age = ageOn(c.birthday, todayIso), s = zoneState(c) === "allow" ? c.zone : null, z = s && typeof s === "object" && inZone(s.zone) ? s.zone : "", at = z ? Date.parse(s.at) : NaN;
   if (age != null) { parts.push(ageWords(age)); kinds.push("age"); }
   if (z && !isNaN(at)) {
     const place = zoneCity(z) || offsetName(z, nowMs); if (place) { parts.push(place); kinds.push("place"); }
@@ -492,7 +496,7 @@ export const clientLine = (c, nowMs, here, todayIso) => {             // the par
 };
 export const ownLine = (c, nowMs, here, todayIso) => {                // v316 (the owner's pick: "Their own line"): the client's own page, their age and the city of the phone's own time zone, read on the phone (nothing sent), no time
   const parts = [], kinds = []; if (!c) return { parts, kinds };
-  const age = healthShown(c) ? ageOn(c.birthday, todayIso) : null; if (age != null) { parts.push(ageWords(age)); kinds.push("age"); }
+  const age = ageOn(c.birthday, todayIso); if (age != null) { parts.push(ageWords(age)); kinds.push("age"); }
   const place = here && inZone(here) ? zoneCity(here) || offsetName(here, nowMs) : ""; if (place) { parts.push(place); kinds.push("place"); }
   return { parts, kinds };
 };

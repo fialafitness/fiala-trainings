@@ -2496,9 +2496,11 @@
   .sign-privacy .sp-link:first-of-type { margin-top: -10px; padding-top: 10px; }   /* the 13-point links take a taller press than they show */
   .sign-privacy .sp-link:last-of-type { margin-bottom: -10px; padding-bottom: 10px; }
   .sign-privacy .sp-link:focus-visible { outline: 2px solid var(--brand); outline-offset: -8px; border-radius: 6px; }
-  .hd-list .hd-val { flex: none; color: var(--text-tertiary); font-size: 1.0625rem; letter-spacing: -0.01em; white-space: nowrap; }   /* Health details' values: grey, no chevron (Fitness) */
+  .hd-list .hd-val { flex: 0 1 auto; min-width: 0; color: var(--text-tertiary); font-size: 1.0625rem; letter-spacing: -0.01em; white-space: normal; text-align: right; }   /* (v373 check round 1, B-2: a long value wraps on its own side, never past the card) */   /* Health details' values: grey, no chevron (Fitness) */
   .hd-list li.hd-open > button .hd-val { color: var(--text-primary); }
   .hd-wheel-li { padding: 0; }
+  .hd-wheel-li .hd-del { display: block; width: 100%; min-height: 44px; margin: 0; padding: 0 16px 6px; border: 0; background: none; color: var(--danger); font: inherit; font-size: 1.0625rem; letter-spacing: -0.01em; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* v373 (check round 1, A-6, B-16): a date of birth deleted, under its open wheel */
+  .hd-wheel-li .hd-del:active { opacity: 0.6; }
   .hd-unit { display: flex; justify-content: center; padding: 14px 0 2px; }   /* the measure's own unit switch, on top of its wheel (the owner's ask: "switch to cm and feet as they are adding the height") */
   .settings-list .hd-unit .seg button { min-height: 32px; padding: 0 18px; font-size: 0.875rem; }
   .hd-wheel { position: relative; height: 230px; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* Apple's inline wheel (Fitness's Health Details, measured on iOS 27.2): 230 under its row, the band a 32-point capsule centred 108 down */
@@ -2736,6 +2738,7 @@
   <section id="vSettings" hidden>
     <h1>Settings</h1>
     <div class="photo-hero client-only" id="meHero"><button class="avatar-btn" id="mePhotoBtn" type="button" aria-hidden="true" tabindex="-1"><span class="avatar xl" aria-hidden="true"></span></button><button class="hero-edit" id="mePhotoEdit" type="button">Add photo</button><b class="hero-name" id="meHeroName"></b></div>
+    <ul class="list settings-list hd-list client-only" id="meDobList"><li class="hd-row" data-k="dob" id="meDobRow"><button type="button" aria-expanded="false"><span>Date of birth</span><span class="hd-val">Not set</span></button></li></ul>
     <ul class="list settings-list client-only">
       <li><button type="button" id="meHealth"><span>Health details</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li>
       <li><button type="button" id="meSafety"><span>Health &amp; safety</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li>
@@ -2752,10 +2755,11 @@
     </ul>
     <ul class="list settings-list client-only" id="meChoices">
       <li><div class="srow sw-row"><span id="meHealthSwLabel">Store health details</span><button type="button" class="ios-switch" id="meHealthSw" role="switch" aria-labelledby="meHealthSwLabel" aria-describedby="meChoicesFoot" aria-checked="false"></button></div></li>
+      <li id="meShareRow" hidden><div class="srow sw-row"><span id="meShareSwLabel">Share in an emergency</span><button type="button" class="ios-switch" id="meShareSw" role="switch" aria-labelledby="meShareSwLabel" aria-describedby="meChoicesFoot" aria-checked="false"></button></div></li>
       <li><div class="srow sw-row"><span id="meZoneSwLabel">Share time zone with coach</span><button type="button" class="ios-switch" id="meZoneSw" role="switch" aria-labelledby="meZoneSwLabel" aria-describedby="meChoicesFoot" aria-checked="false"></button></div></li>
       <li id="meZoneRow" hidden><div class="srow"><span>Time zone</span><span class="sub"><span class="val" id="meZoneVal"></span></span></div></li>
     </ul>
-    <p class="list-foot client-only" id="meChoicesFoot">Turning off either one deletes what’s saved. Your coach sees your time zone’s main city and your local time, from your phone’s time-zone setting, not GPS. Each finished workout keeps its time zone only to file it under the right day. See the <a href="privacy.html">Privacy Policy</a> and the <a href="health-privacy.html">Consumer Health Data Privacy Policy</a>.</p>
+    <p class="list-foot client-only" id="meChoicesFoot">Turning off Store health details or Share time zone deletes what’s saved.<span id="meOldDob" hidden> Your date of birth goes with your health details too: it was saved before it became part of your profile.</span><span id="meShareWords"> Share in an emergency lets your coach give your health details to emergency services, your emergency contact or your doctor if there’s an emergency during training, to get you help.</span> Your coach sees your time zone’s main city and your local time, from your phone’s time-zone setting, not GPS. Each finished workout keeps its time zone only to file it under the right day. See the <a href="privacy.html">Privacy Policy</a> and the <a href="health-privacy.html">Consumer Health Data Privacy Policy</a>.</p>
     <ul class="list settings-list">
       <li class="client-only"><div class="srow"><span>Email</span><span class="sub"><span class="val" id="meEmail"></span></span></div></li>
       <li><button type="button" id="changePw"><span>Change password</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li>
@@ -2794,10 +2798,11 @@
   </section>
   <section id="vPersonal" hidden>
     <h1 class="pagetitle">Personal Details</h1>
-    <ul class="list settings-list">
+    <ul class="list settings-list hd-list">
       <li><label class="srow"><span>First name</span><input class="row-field" id="cFirst" placeholder="Required" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false"></label></li><li><label class="srow"><span>Last name</span><input class="row-field" id="cLast" placeholder="Required" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false"></label></li>
       <li><label class="srow"><span>Sign-in email</span><input class="row-field" id="cEmail" type="email" placeholder="Add" autocomplete="off" inputmode="email" autocapitalize="none"></label></li>
       <li><label class="srow"><span>Phone</span><input class="row-field" id="cPhone" type="tel" placeholder="Add" autocomplete="off" inputmode="tel"></label></li>
+      <li class="hd-row" data-k="dob" id="cDobRow"><button type="button" aria-expanded="false"><span>Date of birth</span><span class="hd-val">Not set</span></button></li>
     </ul>
     <ul class="list settings-list">
       <li><div class="srow wrap"><span>Messages via</span><div class="seg" id="chatSeg" role="radiogroup" aria-label="Messaging app"><button type="button" role="radio" data-chat="sms" class="on">Messages</button><button type="button" role="radio" data-chat="whatsapp">WhatsApp</button></div></div></li>
@@ -2827,9 +2832,15 @@
     <p class="page-intro" id="privacyIntro"></p>
     <ul class="list settings-list">
       <li id="cardPaperRow"><div class="srow sw-row"><span id="cardPaperLabel">Signed a paper form</span><button type="button" class="ios-switch" id="cardPaper" role="switch" aria-labelledby="cardPaperLabel" aria-describedby="cardHealthNote" aria-checked="false"></button></div></li>
+      <li id="cardSharePaperRow" hidden><div class="srow sw-row"><span id="cardSharePaperLabel">Share in an emergency</span><button type="button" class="ios-switch" id="cardSharePaper" role="switch" aria-labelledby="cardSharePaperLabel" aria-describedby="cardHealthNote" aria-checked="false"></button></div></li>
       <li><div class="srow sw-row"><span id="cardMinorLabel">Under 18</span><button type="button" class="ios-switch" id="cardMinor" role="switch" aria-labelledby="cardMinorLabel" aria-checked="false"></button></div></li>
     </ul>
     <p class="list-foot" id="cardHealthNote"></p>
+    <ul class="list settings-list" id="cardShareList" hidden>
+      <li><div class="srow wrap"><span>Share in an emergency</span><span class="sub"><span class="val" id="cardShareVal"></span></span></div></li>
+      <li id="cardShareStopRow" hidden><button type="button" class="danger-row" id="cardShareStop"><span>Stop sharing in an emergency</span></button></li>
+    </ul>
+    <p class="list-foot" id="cardShareFoot" hidden></p>
     <ul class="list settings-list" id="cardZoneList" hidden>
       <li><div class="srow"><span>Time zone</span><span class="sub"><span class="val" id="cardZoneVal"></span></span></div></li>
       <li><button type="button" class="danger-row" id="cardZoneStop"><span>Stop sharing time zone</span></button></li>
@@ -3213,7 +3224,7 @@
     <div class="ib-head"><button class="pv-x" id="ncX" type="button" aria-label="Cancel"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><h3 id="ncTitle">New Client</h3><span class="ib-right"><button class="pk-ok nc-ok" id="ncOk" type="button" aria-label="Done" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6l4.6 4.6L19.2 7.4"/></svg></button></span></div>
     <div class="ib-body" id="ncBody">
       <ul class="list settings-list nc-list nc-first"><li><input class="nc-in" id="ncFirst" type="text" placeholder="First name" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-label="First name"></li><li><input class="nc-in" id="ncLast" type="text" placeholder="Last name" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-label="Last name"></li></ul>
-      <ul class="list settings-list nc-list"><li><input class="nc-in" id="ncPhone" type="tel" placeholder="Phone" maxlength="30" autocomplete="off" inputmode="tel" enterkeyhint="next" aria-label="Phone"></li><li><input class="nc-in" id="ncEmail" type="email" placeholder="Email" maxlength="120" autocomplete="off" autocapitalize="none" inputmode="email" spellcheck="false" enterkeyhint="done" aria-label="Email" aria-describedby="ncFoot"></li></ul>
+      <ul class="list settings-list nc-list hd-list"><li><input class="nc-in" id="ncPhone" type="tel" placeholder="Phone" maxlength="30" autocomplete="off" inputmode="tel" enterkeyhint="next" aria-label="Phone"></li><li><input class="nc-in" id="ncEmail" type="email" placeholder="Email" maxlength="120" autocomplete="off" autocapitalize="none" inputmode="email" spellcheck="false" enterkeyhint="done" aria-label="Email" aria-describedby="ncFoot"></li><li class="hd-row" data-k="dob" id="ncDobRow"><button type="button" aria-expanded="false"><span>Date of birth</span><span class="hd-val">Not set</span></button></li></ul>
       <p class="list-foot" id="ncFoot">Your client signs in to the app with this email.</p>
       <p class="list-foot nc-err" id="ncErr" role="alert" hidden></p>
     </div>
@@ -3283,7 +3294,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=372").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=373").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

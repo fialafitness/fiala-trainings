@@ -32,20 +32,20 @@ await runScene(async (p) => {
       __seed({ view: "client", c: { birthday: window.__born, sex: "female", choices: { health: { state: "legacy", at: "2026-11-01T10:00:00.000Z" } } } }); await __wait(200);
       i.fns.showClientCard(); await __wait(400); return true; })()`) && await p.evalJs(CARD);
     const opened = await p.evalJs(`(async () => {
-      document.getElementById("cardHealth").click(); await __wait(400);
-      const row = document.querySelector('#healthList li[data-k="dob"] button'); if (!row || row.disabled) return { open: false, disabled: row ? row.disabled : null };
+      document.getElementById("cardPersonal").click(); await __wait(400);   /* v373: the date of birth is in Personal Details */
+      const row = document.querySelector('#cDobRow button'); if (!row || row.disabled) return { open: false, disabled: row ? row.disabled : null };
       row.click(); await __wait(400);
-      const year = document.querySelector('#healthList .hd-col[aria-label="Year"]'); if (!year) return { open: false };
+      const year = document.querySelector('#vPersonal .hd-col[aria-label="Year"]'); if (!year) return { open: false };
       year.focus(); window.__asked = [];
       new MutationObserver(() => { for (const e of document.querySelectorAll("[class*='pa-']")) if (e.getClientRects().length && !window.__asked.includes(e.textContent.trim().slice(0, 80))) window.__asked.push(e.textContent.trim().slice(0, 80)); }).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
       return { open: true, year: year.getAttribute("aria-valuetext"), focused: document.activeElement === year }; })()`);
     const steps = [];
     if (opened.open) for (let k = 0; k < 9; k++) { await key("ArrowUp", "ArrowUp", 38); await sleep(450);
-      steps.push(await p.evalJs(`(() => { const y = document.querySelector('#healthList .hd-col[aria-label="Year"]'); return { year: y && y.getAttribute("aria-valuetext"), stored: __i.maps.clients.get("c1").birthday, asked: window.__asked.length }; })()`)); }
+      steps.push(await p.evalJs(`(() => { const y = document.querySelector('#vPersonal .hd-col[aria-label="Year"]'); return { year: y && y.getAttribute("aria-valuetext"), stored: __i.maps.clients.get("c1").birthday, asked: window.__asked.length }; })()`)); }
     const asked = await p.evalJs(`window.__asked || []`);
     await p.evalJs(`(async () => { __i.fns.goBackNow(); await __wait(400); return true; })()`);
-    const after = await p.evalJs(CARD);
-    return { today: await p.evalJs(`__i.fns.today()`), born: await p.evalJs(`window.__born`), before, opened, steps, asked, after };
+    const after = await p.evalJs(CARD), afterStored = await p.evalJs(`__i.maps.clients.get("c1").birthday || null`);   /* (v373 check round 3) saved as the wheel closes, leaving the page */
+    return { today: await p.evalJs(`__i.fns.today()`), born: await p.evalJs(`window.__born`), before, opened, steps, asked, after, afterStored };
   });
   return out;
 });

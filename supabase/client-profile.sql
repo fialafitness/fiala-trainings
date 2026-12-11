@@ -2,7 +2,7 @@
 -- Fiala Trainings — a client's own health details, health & safety and units (v299)
 -- Paste into Supabase: SQL Editor → New query → Run. Safe to run more than once.
 -- The client changes their own profile one field at a time, from Settings or a workout's "…":
---   birthday                 'YYYY-MM-DD' (Health details: Date of birth)
+--   birthday                 'YYYY-MM-DD' (v373: Personal details' Date of birth, the profile's: no health agreement needed, as the name or phone)
 --   sex                      'female' | 'male' | 'other'
 --   height                   { "v": whole number, "u": "in" | "cm" }   as entered on the wheel (inches in all, or cm)
 --   bodyWeight               { "v": whole number, "u": "lb" | "kg" }   as entered on the wheel
@@ -38,6 +38,12 @@ begin
   -- what each field may hold (the app keeps to the same limits)
   if p_key = 'birthday' then
     if v_val is not null and not (jsonb_typeof(v_val) = 'string' and (v_val #>> '{}') ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$') then raise exception 'bad birthday'; end if;
+    if v_val is not null then   -- v373 (check round 1, A-9): a date under 13 is never stored (the app is for 13 and up; a date of birth no longer waits for an agreement, which refused a child)
+      begin
+        if extract(year from age((now() at time zone 'America/Los_Angeles')::date, (v_val #>> '{}')::date)) < 13 then raise exception 'too young'; end if;
+      exception when datetime_field_overflow or invalid_datetime_format then raise exception 'bad birthday';
+      end;
+    end if;
   elsif p_key = 'sex' then
     if v_val is not null and not (jsonb_typeof(v_val) = 'string' and (v_val #>> '{}') in ('female', 'male', 'other')) then raise exception 'bad sex'; end if;
   elsif p_key = 'height' then
@@ -73,10 +79,15 @@ begin
   if not found then raise exception 'not allowed'; end if;
   v_data := coalesce(v_data, '{}'::jsonb);
   -- v316: health details only once the client agreed in the app, or the coach recorded a signed paper form (client-consent.sql); "Weights in" is no health detail
-  if p_key <> 'unit' and coalesce(v_data #>> '{choices,health,state}', '') not in ('agreed', 'paper') then raise exception 'no agreement'; end if;   -- v316: no agreement on record (yet): the phone keeps the detail until there is one, or drops it once a withdrawal stands
+  if p_key = 'birthday' and v_val is not null and coalesce(v_data ->> 'birthday', '') = '' and jsonb_typeof(v_data -> 'minorUntil') = 'number'
+     and extract(year from (now() at time zone 'America/Los_Angeles'))::int <= (v_data ->> 'minorUntil')::numeric::int - 5
+     and extract(year from (v_val #>> '{}')::date)::int <> (v_data ->> 'minorUntil')::numeric::int - 18 then
+    raise exception 'too young';   -- v373 (check round 5, S-5): under 13 by a year kept, only her own birth year's date (a child never unlocks herself with another)
+  end if;
+  if p_key not in ('unit', 'birthday') and coalesce(v_data #>> '{choices,health,state}', '') not in ('agreed', 'paper') then raise exception 'no agreement'; end if;   -- v373: the date of birth is the profile's   -- v316: no agreement on record (yet): the phone keeps the detail until there is one, or drops it once a withdrawal stands
   if p_key <> 'unit' and v_val is not null and coalesce(v_data ->> 'paused', '') = 'true' then raise exception 'paused'; end if;   -- v316 (the check round): a paused client stores no new health detail (clearing one still goes)
   -- v316 (the check round): a parent still to agree (client-consent.sql's ft_needs_parent, when installed): refused, so the phone keeps it and asks the parent, never answered OK and kept as stored by the guard (a date of birth can still be put right, unless the coach's Under 18 decides)
-  if p_key <> 'unit' and v_val is not null and to_regprocedure('public.ft_needs_parent(jsonb)') is not null and not (p_key = 'birthday' and coalesce(v_data ->> 'minor', '') <> 'true') then
+  if p_key not in ('unit', 'birthday') and v_val is not null and to_regprocedure('public.ft_needs_parent(jsonb)') is not null then   -- v373: the date of birth is the profile's, never held for a parent
     execute 'select public.ft_needs_parent($1)' into v_np using v_data;
     if v_np then raise exception 'parent needed'; end if;
   end if;
