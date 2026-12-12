@@ -145,8 +145,8 @@ test("the markup and the code: the button under the name line, purple and full w
   assert.ok(/id="barMsg"[^]*?<\/a><button class="disc hdr-disc bar-more" id="coachFilter"/.test(html));
   assert.ok(src.includes('const gymIdOf = (cid) => "67796d00" + String(cid || "").slice(8);'));
   assert.ok(src.includes('$("gymBtn").addEventListener("click", (e) => { const c = clients.get(S.view.id); if (!c || isTemplateClient(c.id) || S.view.name !== "client") return; const g = gymOf(c.id); if (g) openPosts(g, { rows: g.rows }, e); });'), "a tap opens the sheet on her gym");
-  assert.ok(src.includes('$("gymBtn").hidden = isTpl || (S.clientMode && effPaused(c));'), "both views, never on Templates, not while she is paused");
-  assert.ok(html.includes('import("./app/main.js?v=373")'));
+  assert.ok(src.includes('$("gymBtn").hidden = isTpl || (S.clientMode && effPaused(c)) || kidLike(c);'), "both views, never on Templates, not while she is paused (v374: nor for a child under 13, nor a record of 13 still shut)");
+  assert.ok(html.includes('import("./app/main.js?v=374")'));
 });
 
 test("check round 29 (screens): under Gym with nothing from her gym the page says so; the swipe back's bar brings the filter on her side only; a tile's tap starts the page at All Items", async () => {

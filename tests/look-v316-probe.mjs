@@ -18,6 +18,8 @@ await runScene(async (p) => {
     return p.evalJs(LINKS + `("vSettings", null)`); });
   await own("clientSettings", async () => { await p.evalJs(`(async () => { __seed({ client: true, view: "client" }); await __wait(100); window.__i.fns.showSettings(); return true; })()`); await p.evalJs("__wait(300)");
     return p.evalJs(LINKS + `("vSettings", null)`); });
+  await own("clientPrivacy", async () => { await p.evalJs(`(async () => { document.getElementById("mePrivacy").click(); await __wait(400); return true; })()`);   // v374 (the match list): the note about what she shares, with its two links, on her own Privacy page
+    return p.evalJs(LINKS + `("vMePrivacy", null)`); });
   // a second window: Fiala stays in the first; the second shows only the empty state
   await own("second", async () => {
     const r = await p.send("Runtime.evaluate", { expression: `(async () => { const w = window.open("/", "_blank"); if (!w) return { opened: false }; window.__w2 = w;

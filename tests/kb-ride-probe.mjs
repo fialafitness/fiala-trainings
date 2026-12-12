@@ -103,8 +103,8 @@ document.body.children = [main, header, whenBg, altSheet, askSheet];
 
 for (const id of ["coachSeg", "coachWith", "coachOwn", "coachWithText", "coachWithDot", "coachEmpty", "notesWrap", "noteList", "cNotes", "noteSave", "noteDel", "noteDelRow", "noteDate", "addBtn", "dock", "back", "backLabel",
   "coachTiles", "tileGoals", "tileNotes", "tileVideos", "tileGoalsN", "tileNotesN", "tileVideosN", "unreadHead", "unreadClear", "unreadList", "unreadEmpty", "vCoachNotes", "vCoachVideos", "videoList", "videoEmpty",
-  "vClientCard", "vPersonal", "vUnits", "vPlanAccess", "vPrivacy", "vGoals", "vNote", "vSettings", "cardName", "cardEmailLine", "cardGoalsVal", "cardUnitsVal", "cardPlanVal", "cardHealthLine", "cardHealthNote", "privacyIntro", "accessFoot",
-  "cardPersonal", "cardUnits", "cardPlanAccess", "cardPrivacy", "cardGoals", "meGoals", "meGoalsVal", "goalsIntro", "goalsWeek", "goalsWeekVal", "goalsText",
+  "vClientCard", "vPersonal", "vPlanAccess", "vPrivacy", "vGoals", "vNote", "vSettings", "cardName", "cardEmailLine", "cardGoalsVal", "cardPlanVal", "cardHealthLine", "cardHealthNote", "privacyIntro", "accessFoot",
+  "cardPersonal", "cardPlanAccess", "cardPrivacy", "cardGoals", "meGoals", "meGoalsVal", "goalsIntro", "goalsWeek", "goalsWeekVal", "goalsText",
   "goalX", "goalIntro", "goalMinus", "goalPlus", "goalNum", "goalUnit", "goalSet", "goalOff", "pgWeekN", "pgWeekUnit", "pgAvg", "pgWeek", "notesBadge",
   "selBtn", "selFoot", "selWords", "selTrash", "vKept", "keptName", "keptSub", "keptText", "keptBy", "keptWhy", "keptDel", "vPost", "postThread", "barThread", "btName", "btSub", "postCompose", "pcText", "pcSend", "msgBanner", "msgDim", "mbAv", "mbName", "mbWhen", "mbWhere", "mbMsg", "mbFull", "mbVid", "mbGo", "mbClose", "mbSay", "vLogin", "mbT1", "mbT2", "mbText", "mbSend", "bnCrumb", "bnCrumbText"]) recorder(id);   // (v341: the message banner)   // (v339: the conversation, its name at the top)   // (v337 step 2: Select, and a note kept from a deleted workout)
 const goalSheet = recorder("goalSheet", { hidden: true });
@@ -139,7 +139,7 @@ const $ = (x) => byId.get(x);
 const txt = (n) => (n ? String(n.textContent || "") : null);
 const heads = () => findAll($("noteList"), ".co-head").map((h) => h.children.length ? String(h.nodes.filter((x) => x && x.nodeType === 3).map((x) => x.textContent).join("")) : txt(h));
 const rows = () => findAll($("noteList"), ".co-row").map((b) => [txt(find(b, ".co-t")), txt(find(b, ".co-l")), txt(find(b, ".co-by"))].filter((x) => x != null).join(" | "));
-const pageUp = () => ["vClientCard", "vPersonal", "vUnits", "vPlanAccess", "vPrivacy", "vGoals", "vNote", "vPost", "vSettings", "vCoachNotes", "vCoachVideos"].filter((x) => !$(x).hidden);   // (v339: the conversation too)
+const pageUp = () => ["vClientCard", "vPersonal", "vPlanAccess", "vPrivacy", "vGoals", "vNote", "vPost", "vSettings", "vCoachNotes", "vCoachVideos"].filter((x) => !$(x).hidden);   // (v339: the conversation too)
 const urRows = () => findAll($("unreadList"), ".co-row").map((b) => { const ic = find(b, ".ur-ic"); return [ic ? String(ic.className).replace("ur-ic ", "") : "vid", txt(find(b, ".co-t")), txt(find(b, ".co-l"))].join(" | "); });
 const tiles = () => ({ goals: txt($("tileGoalsN")), notes: txt($("tileNotesN")), videos: txt($("tileVideosN")), labels: ["tileGoals", "tileNotes", "tileVideos"].map((x) => $(x).attrs["aria-label"]) });
 const NEWS = () => {                                                       // what she did since he last looked: finished yesterday, skipped an hour ago (Sick), missed the day before yesterday; and what is no news

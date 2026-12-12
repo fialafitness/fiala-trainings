@@ -72,9 +72,9 @@ test("Goals from its tile: the words saved as typed, Fitness's goal sheet 1 to 7
 });
 
 test("the client's card as Fitness's Account: the email under the name, rows with their values, each row its own page, Back to the card", () => {
-  assert.deepStrictEqual(r.card, { up: ["vClientCard"], name: "Alex Moreno", email: "alex@example.com", goals: "4 a week", units: "kg", plan: "None", line: "Waiting for Alex to agree in the app." });
-  for (const [row, page] of [["cardPersonal", "vPersonal"], ["cardUnits", "vUnits"], ["cardPlanAccess", "vPlanAccess"], ["cardPrivacy", "vPrivacy"], ["cardGoals", "vGoals"]]) assert.deepStrictEqual(r.cardPages[row], { up: [page], back: "Alex Moreno", after: ["vClientCard"] }, row);
-  assert.deepStrictEqual(r.privacy, { intro: "Alex\u2019s choices about health details and their time zone.", note: "Waiting for Alex to agree in the app." });
+  assert.deepStrictEqual(r.card, { up: ["vClientCard"], name: "Alex Moreno", email: "alex@example.com", goals: "4 a week", plan: "None", line: "Waiting for Alex to agree in the app." });
+  for (const [row, page] of [["cardPersonal", "vPersonal"], ["cardPlanAccess", "vPlanAccess"], ["cardPrivacy", "vPrivacy"], ["cardGoals", "vGoals"]]) assert.deepStrictEqual(r.cardPages[row], { up: [page], back: "Alex Moreno", after: ["vClientCard"] }, row);
+  assert.deepStrictEqual(r.privacy, { intro: "Alex\u2019s choices about health details, sharing in an emergency and their time zone.", note: "Waiting for Alex to agree in the app." });   /* (v374, the match list: the intro names sharing in an emergency) */
   assert.deepStrictEqual([r.planPage.foot, r.paused], ["Paused: Alex sees no workouts until you switch it back.", "Paused"]);
 });
 
@@ -179,12 +179,12 @@ test("the markup: Coaching in the tab bar, the tiles and Unread with Clear All, 
   assert.ok(html.includes('<section id="vCoachVideos" hidden>'));
   assert.ok(!html.includes('id="notifWrap"') && !html.includes('id="coachCount"'), "the Workouts tab's New list is gone");
   assert.ok(/id="barMsg"[^]*?<\/a><button class="disc hdr-disc bar-more" id="coachFilter"/.test(html), "v351 (his ask: \"we already had the filter button once so add it ... right to the message button\"): the filter is back, right of Messages");
-  for (const id of ["vPersonal", "vUnits", "vPlanAccess", "vPrivacy", "vGoals", "vNote"]) assert.ok(html.includes('<section id="' + id + '" hidden>'), id);
+  for (const id of ["vPersonal", "vPlanAccess", "vPrivacy", "vGoals", "vNote"]) assert.ok(html.includes('<section id="' + id + '" hidden>'), id);
   assert.ok(!html.includes('id="vAbout"') && !html.includes('id="vDays"') && !html.includes('id="noteActions"'), "About, Days and the box's Save/Discard are gone");
-  for (const row of ["Personal Details", "Health Details", "Health &amp; Safety", "Goals", "Units of Measure", "Plan &amp; Access", "Privacy"]) assert.ok(html.includes("<span>" + row + "</span>"), row);
+  for (const row of ["Personal Details", "Health Details", "Health &amp; Safety", "Goals", "Weights in", "Plan &amp; Access", "Privacy"]) assert.ok(html.includes("<span>" + row + "</span>"), row);   /* (v374, the match list: Weights in on the card itself, no Units of Measure page) */
   assert.ok(html.includes('<button type="button" class="danger-row" id="delClient"><span>Delete Client</span></button>'));
-  assert.ok(html.includes('<li><button type="button" id="meGoals"><span>Goals</span>'), "the client's Settings");
-  assert.ok(html.includes('import("./app/main.js?v=373")'));
+  assert.ok(html.includes('<li class="client-only"><button type="button" id="meGoals"><span>Goals</span>'), "the client's Settings (v374, the match list: Goals first in the box with Weights in and Appearance)");
+  assert.ok(html.includes('import("./app/main.js?v=374")'));
 });
 
 // v337 step 2 (the owner's picks of 3 Dec 2026, after the picture Delete-notes-Select.png): "Select, like Photos" (Select in the bar, a circle in front of each note,

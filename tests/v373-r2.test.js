@@ -49,7 +49,7 @@ test("v373 (check round 2, E-3, E-9): the server: the share rule over a paper bo
 test("v373 (check round 2, E-1, E-4, E-5, E-8, E-9): in the real page", () => {
   for (const k of ["coachOpen", "meOpen", "ncReopen"]) assert.deepStrictEqual(P[k], { kids: ["hd-wheel", "hd-del"], under: true }, "E-1: " + k + ": Delete Date of Birth under its wheel");
   assert.deepStrictEqual([P.stop_old, P.stop_since], ["Your health details are deleted, with the date of birth saved with them, and your coach won’t see them.", "Your health details are deleted, and your coach won’t see them."], "E-4");
-  assert.deepStrictEqual(P.nc, { err: "Fiala Fitness is for ages 13 and up.", inSight: true, row: P.nc.row }, "E-5: the red line in sight on a 375 x 667 phone");
+  assert.deepStrictEqual(P.nc, { err: null, inSight: false, row: P.nc.row, parent: true }, "E-5 (superseded in v374, his ask of 11 Dec 2026): a date under 13 on a 375 x 667 phone shows no red line: the sheet asks for the parent or guardian");
   assert.deepStrictEqual([P.turn.heights, P.turn.tops, P.turn.dates > 20, P.closedMin], [1, 1, true, ""], "E-8: the row's height and the wheel's place stay as 35 dates turn by (21.65 px); none kept once closed");
   assert.deepStrictEqual([P.stopped, P.boxOff], [{ paperRow: false, list: "Not allowed", foot: "Stopped on request · Dec 2, 2026" }, { paperRow: true, list: false }], "E-9: her request's words stay; the form's own box off keeps the switch");
 });
@@ -58,14 +58,14 @@ test("v373 (his pick B and his question of 11 Dec 2026): Delete Date of Birth as
   assert.deepStrictEqual(P.askCoach, { shown: true, title: "Delete Date of Birth?", text: "Jane\u2019s date of birth is deleted. You can enter it again at any time.", yes: "Delete" }, "the coach is asked first");
   assert.deepStrictEqual([P.afterCancel, P.afterDelete], ["1990-03-14", null], "Cancel keeps it; Delete deletes it");
   assert.deepStrictEqual([P.askClient, P.clientAfter], ["Your date of birth is deleted. You can enter it again at any time.", null], "the client is asked too");
-  assert.deepStrictEqual(P.coachYoung, { birthday: "1990-03-14", row: P.coachYoung.row }, "Personal Details: the wheel turned year by year to a child's year keeps the date it opened on, never a date it rested on along the way");
+  assert.deepStrictEqual(P.coachYoung, { asked: "Jane is under 13", birthday: "1990-03-14", row: P.coachYoung.row, wheel: false }, "Personal Details: the wheel turned year by year to a child's year keeps the date it opened on, never a date it rested on along the way (v374: the question first; its Cancel closes the wheel)");
   assert.ok(/^Mar 14, 1990/.test(P.coachYoung.row), P.coachYoung.row);
-  assert.deepStrictEqual(P.ncYoung, { row: "Not set", del: false, err: "Fiala Fitness is for ages 13 and up." }, "New Client: no date kept (a child is never saved as 13), the red line");
+  assert.deepStrictEqual([P.ncYoung.row !== "Not set" && / \((\d|1[0-2])\)$/.test(P.ncYoung.row), P.ncYoung.del, P.ncYoung.err, P.ncYoung.parent], [true, true, null, true], "New Client (v374): a child's date kept, under 13 (never an in-between 13), Delete Date of Birth under it, no red line, the parent or guardian asked for");
 });
 
 test("v373 (check round 2, E-7, E-10): the words: how to withdraw and delete, the owner's duty for an emergency, and what a restore keeps", () => {
-  assert.ok(pp.includes("- **Withdraw your consent.** Turn off Store health details, Share in an emergency or Share time zone with coach in Settings, or remove your photo."));
-  assert.ok(pp.includes("- **Delete it.** In Settings, delete your date of birth (Delete Date of Birth, under its wheel), clear any Health & safety entry,") && pp.includes("a date of birth saved before then is still deleted with your health details (for example, when you turn off Store health details)."));
+  assert.ok(pp.includes("- **Withdraw your consent.** Turn off Store health details, Share in an emergency or Share time zone with coach in Settings → Privacy, or remove your photo."));
+  assert.ok(pp.includes("- **Delete it.** In Settings → Personal Details, delete your date of birth (Delete Date of Birth, under its wheel). In Settings, clear any Health & Safety entry or set Sex back to") && pp.includes("a date of birth saved before then is still deleted with your health details (for example, when you turn off Store health details)."));
   assert.ok(doc.includes("except in an emergency during training when the client allowed it (Share in an emergency in the app, or the paper form's box; for a client under 18, with a parent or guardian) or when the law requires it,"));
   assert.ok(src.includes('const KEPT_WORDS = "Dates of birth, health details, Health & safety, goals, photos,'));
 });

@@ -86,7 +86,7 @@ test("in the browser: the pill and its menu, Today's circles, the search, Reorde
   assert.deepStrictEqual(r.order, { done: true, pill: false, search: false, title: "Reorder", pins: false, grips: 5 });
   assert.deepStrictEqual(r.orderEnd, { pill: true, done: false, search: true, title: "Today" });
   assert.deepStrictEqual(r.nc0, { open: true, title: "New Client", ok: false, foot: "Your client signs in to the app with this email." });
-  assert.deepStrictEqual([r.ncRows, r.ncExtras], [["ncFirst", "ncLast", "ncPhone", "ncEmail"], []], "the basic details only, phone before email (his ask: no picture, no weights)");
+  assert.deepStrictEqual([r.ncRows, r.ncExtras], [["ncFirst", "ncLast", "ncEmail", "ncPhone"], []], "the basic details only (his ask: no picture, no weights); v374 (the match list): email before phone, as Personal Details");
   assert.deepStrictEqual(r.nc1, { ok: false, foot: "Jamie signs in to the app with this email." }, "one name: the ✓ still waits");
   assert.deepStrictEqual(r.nc2, { ok: true });
   assert.deepStrictEqual(r.dup, { open: true, err: "Another client already uses this email." });

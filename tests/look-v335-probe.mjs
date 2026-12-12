@@ -23,7 +23,7 @@ await runScene(async (p) => {
   await own("words", () => p.evalJs(`(async () => { const f = window.__i.fns; __seed({ view: "client" }); await __wait(300);
     const tab = document.querySelector('#tabbar button[data-tab="notes"]'), tabWords = tab ? [...tab.querySelectorAll("span")].filter((s) => s.getClientRects().length).map((s) => s.textContent.trim()).join(" ") : null;
     f.showClientCard(); await __wait(300);
-    const rows = [...document.querySelectorAll("#vClientCard li button")].filter((b) => b.getClientRects().length).map((b) => { const s = b.querySelector("span") || b; return { id: b.id, text: s.textContent.trim(), color: getComputedStyle(s).color, box: __box(b) }; });
+    const rows = [...document.querySelectorAll("#vClientCard li > button")].filter((b) => b.getClientRects().length).map((b) => { const s = b.querySelector("span") || b; return { id: b.id, text: s.textContent.trim(), color: getComputedStyle(s).color, box: __box(b) }; });
     return { tabWords, shown: ${SHOWN}, rows, danger: __color("var(--danger)"), ink: getComputedStyle(document.body).color }; })()`));
   // the goals in words: cut at 500 code points as the server's rule counts them, never through an emoji
   await own("goals", () => p.evalJs(`(async () => { const i = window.__i, f = i.fns; __seed({ view: "client" }); await __wait(200);

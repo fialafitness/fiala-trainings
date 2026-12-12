@@ -25,8 +25,8 @@ test("v316: the sign-in and Create account show both privacy policies' links (Pr
 
 test("v316: Settings has both policies, in the coach's app and the client's (the client's also in the note about what she shares)", () => {
   assert.ok(!P.error, P.error);
-  both(P.coachSettings, "the coach's Settings"); both(P.clientSettings, "the client's Settings");
-  assert.ok(P.clientSettings.links.length >= 4, "the client's: the note's two and the card's two");
+  both(P.coachSettings, "the coach's Settings"); both(P.clientSettings, "the client's Settings"); both(P.clientPrivacy, "the client's Privacy page (v374: the note about what she shares moved there from Settings)");
+  assert.ok(P.clientSettings.links.length >= 2 && P.clientPrivacy.links.length >= 2, "the client's: the card's two in Settings, the note's two on her Privacy page");
 });
 
 test("v316: a second window of the browser shows only the empty state: the glyph 59 by 48 in the chevron grey, centred; \"Fiala is open in another window\" 22 bold, centred, 17 under it; the grey line; Use here under it; nothing of the account's page", () => {

@@ -17,7 +17,7 @@ const P = JSON.parse(execFileSync(process.execPath, [path.join(here, "v373-r3-pr
 
 test("v373 (check round 3, Q-1, Q-4, Q-6): the date of birth's wheel in the real page", () => {
   assert.deepStrictEqual(P.q1, { birthday: null, minorUntil: null, minor: false }, "Q-1: a child's year reached through teen years: no date, no year kept (an adult never made a child)");
-  assert.strictEqual(P.q4.birthday, P.q4.want, "Q-4: a date under 13 being put right keeps its last good rest (13), never the child's date again");
+  assert.strictEqual(P.q4.birthday, P.q4.want12, "Q-4 (v374): a client whose stored date says under 13 is a child client: the date the wheel was left on (12) is the child's own, kept; a client who isn't a child yet is asked first (v374-child.test.js)");
   assert.deepStrictEqual(P.q6, { asked: true, wheel: false, birthday: null }, "Q-6: the date gone while the question was up: Delete closes the wheel");
 });
 

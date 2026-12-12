@@ -21,7 +21,7 @@ test("v366: his view at the top of a workout: the bar's own glass reaches 56 poi
   assert.deepStrictEqual(x.bx, { x: 0, y: 56, w: 402, h: 56, r: 402, b: 112 }, "the extra glass under the 56-point bar");
   assert.strictEqual(x.frostBottom, "-57px", "the bar's frost reaches down with it (its hairline at the foot)");
   assert.strictEqual(x.frostOp, 0, "clear at the top of the page, as the bar is: the same glass");
-  assert.strictEqual(x.text, "In person · 5 of 10");
+  assert.strictEqual(x.text, "In person · Session 5 of 10");   /* (v374, the match list: "Session" in his look too, as hers) */
   assert.deepStrictEqual([x.glyph.x, x.glyph.w, x.kind, x.glyphColor], [32, 18, "person", x.brand], "the two-people icon, purple, under the back arrow");
   assert.deepStrictEqual(x.sw && [x.sw.box.x, x.sw.box.r, x.sw.box.y, x.sw.box.w, x.sw.box.h, x.sw.on, x.sw.role, x.sw.name], [307, 370, 66, 63, 28, "true", "switch", "bxText"], "the app's own switch, on, named by the words");
   assert.ok(x.bxon && x.title.y > 112, "the page starts under the row");
@@ -44,8 +44,8 @@ test("v366: on their own (his switch off) the row reads just \"In person\", the 
 });
 
 test("v366: a Virtual package names it, with a video camera; a Late cancel reads \"Late cancel\" and its count with its own icon and no switch, the line when scrolled; no package: \"In person\" and the switch, no line", () => {
-  const v = got("virtual"); assert.deepStrictEqual([v.top.text, v.top.kind, v.end.line && v.end.line.op], ["Virtual · 5 of 10", "virtual", 1]);
-  const l = got("late"); assert.deepStrictEqual([l.top.text, l.top.kind, l.top.sw, l.end.line && l.end.line.fill], ["Late cancel · 5 of 10", "late", null, 50]);
+  const v = got("virtual"); assert.deepStrictEqual([v.top.text, v.top.kind, v.end.line && v.end.line.op], ["Virtual · Session 5 of 10", "virtual", 1]);
+  const l = got("late"); assert.deepStrictEqual([l.top.text, l.top.kind, l.top.sw, l.end.line && l.end.line.fill], ["Late cancel · 5 of 10", "late", null, 50]   /* (v374 check round 3, C-4: a Late cancel keeps v366's approved words) */);
   const n = got("noPlan"); assert.deepStrictEqual([n.top.text, n.top.sw && n.top.sw.on, n.end.line], ["In person", "true", null]);
 });
 
@@ -68,9 +68,9 @@ test("v366: her look shows nothing when she trains on her own, on a Late cancel,
 
 test("v366: his switch: one tap and the workout is on her own (no count, no line), another and it counts again", () => {
   const t = got("tap");
-  assert.strictEqual(t.before, "In person · 5 of 10");
+  assert.strictEqual(t.before, "In person · Session 5 of 10");
   assert.deepStrictEqual(t.afterOff, { inPerson: false, text: "In person", sw: "false", line: false, off: true });
-  assert.deepStrictEqual(t.afterOn, { inPerson: true, text: "In person · 5 of 10", sw: "true", line: true });
+  assert.deepStrictEqual(t.afterOn, { inPerson: true, text: "In person · Session 5 of 10", sw: "true", line: true });
 });
 
 test("v366: a failed save's banner at the top of the workout sits under the row, never behind it", () => {
@@ -98,7 +98,7 @@ test("v366: at the largest Text Size (1.5x) on a 320-point phone the glass reach
 
 test("v366: dark mode lays out the same", () => {
   const d = got("dark");
-  assert.deepStrictEqual([d.top.bx.h, d.top.text, d.top.sw && d.top.sw.box.r], [56, "In person · 5 of 10", 370]); assert.deepStrictEqual(d.end.line.box, LINE);
+  assert.deepStrictEqual([d.top.bx.h, d.top.text, d.top.sw && d.top.sw.box.r], [56, "In person · Session 5 of 10", 370]); assert.deepStrictEqual(d.end.line.box, LINE);
 });
 
 test("v366: the swipe back from the workout: its row goes with the page (the same slide), the glass under it easing back as the finger moves; the client's page lands with none", () => {
@@ -111,10 +111,10 @@ test("v366: the swipe back from the workout: its row goes with the page (the sam
 test("v366: the swipe back to the workout (from her Health & safety, opened from its note): the workout's picture carries its row where it was, with no second id on the page, and it lands with the row", () => {
   const s = got("swipeIn");
   assert.deepStrictEqual(s.sub, { bx: false, page: "training", safety: true }, "no row over Health & safety");
-  assert.deepStrictEqual([s.held.copy, s.held.pos, s.held.top, s.held.h, s.held.ids, s.held.text, s.held.underGlass], [true, "absolute", "56px", "56px", 0, "In person \u00b7 5 of 10", false], "it rides in the header, above the glass (check round 1, B1: in the picture under the header the glass veiled it): " + JSON.stringify(s.held));
+  assert.deepStrictEqual([s.held.copy, s.held.pos, s.held.top, s.held.h, s.held.ids, s.held.text, s.held.underGlass], [true, "absolute", "56px", "56px", 0, "In person \u00b7 Session 5 of 10", false], "it rides in the header, above the glass (check round 1, B1: in the picture under the header the glass veiled it): " + JSON.stringify(s.held));
   assert.strictEqual(s.left, 0, "nothing of the slide left in the header");
   const f = Number(s.held.bxf); assert.ok(f > 0 && f < 1, "the glass reaching down as it comes: " + s.held.bxf);
-  assert.deepStrictEqual([s.landed.training, s.landed.text, s.landed.bx && s.landed.bx.h, s.landed.frostBottom], [true, "In person · 5 of 10", 56, "-57px"]);
+  assert.deepStrictEqual([s.landed.training, s.landed.text, s.landed.bx && s.landed.bx.h, s.landed.frostBottom], [true, "In person · Session 5 of 10", 56, "-57px"]);
 });
 
 test("v366, check round 1 (F2): back from a conversation to a workout that stopped counting meanwhile, her look lands with no row and the bar's glass at its own height, there and on her page", () => {

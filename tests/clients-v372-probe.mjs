@@ -51,7 +51,7 @@ await runScene(async (p) => p.evalJs(`(async () => {
   $("barMore").click(); await __wait(200); [...document.querySelectorAll("#whenPop .wopt")].find((b) => T(b) === "Add Client").click(); await __wait(450);
   const val = async (id, t) => { $(id).value = t; $(id).dispatchEvent(new Event("input", { bubbles: true })); await __wait(30); };
   out.nc0 = { open: !$("ncSheet").hidden, title: T($("ncTitle")), ok: !$("ncOk").disabled, foot: T($("ncFoot")) };
-  out.ncRows = [...$("ncBody").querySelectorAll("input")].map((x) => x.id); out.ncExtras = ["ncPhoto", "ncPlan", "ncChat", "ncUnit"].filter((id) => $(id));
+  out.ncRows = [...$("ncBody").querySelectorAll("input")].filter((x) => x.getClientRects().length).map((x) => x.id);   /* (v374: the boxes in sight: a child's parent's boxes come only with a date under 13) */ out.ncExtras = ["ncPhoto", "ncPlan", "ncChat", "ncUnit"].filter((id) => $(id));
   await val("ncFirst", "Jamie"); out.nc1 = { ok: !$("ncOk").disabled, foot: T($("ncFoot")) };
   await val("ncLast", "Santos"); out.nc2 = { ok: !$("ncOk").disabled };
   await val("ncEmail", "Alex@Example.com"); $("ncOk").click(); await __wait(80); out.dup = { open: !$("ncSheet").hidden, err: $("ncErr").hidden ? null : T($("ncErr")) }; out.errRed = getComputedStyle($("ncErr")).color === __color("var(--danger)");

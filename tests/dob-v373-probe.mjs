@@ -24,15 +24,15 @@ await runScene(async (p) => p.evalJs(`(async () => {
   out.healthRows = [...$("healthList").children].map((li) => T(li.querySelector("span")));
   /* the client's own Settings: right under the photo; never answered the health question, still hers to set */
   __seed({ client: true, view: "client" }); await __wait(100); fns.showSettings(); await __wait(200);
-  out.meAfterHero = $("meHero").nextElementSibling === $("meDobList");
+  out.meAfterHero = $("meHero").nextElementSibling === $("mePersonal").closest("ul") && $("mePersonal").closest("ul").firstElementChild === $("mePersonal").closest("li"); $("mePersonal").click(); await __wait(200);   /* v374 (his ask of 11 Dec 2026): her date of birth in her own Personal Details, the first row under the photo */
   $("meDobRow").querySelector("button").click(); await __wait(150);
-  const ml = $("meDobList"); if (ml.querySelector(".hd-wheel-li")) await turn(yearCol(ml));
+  const ml = $("mePdList"); if (ml.querySelector(".hd-wheel-li")) await turn(yearCol(ml));
   $("meDobRow").querySelector("button").click(); await __wait(100);   /* (v373 check round 3) saved as the wheel closes */
   { const c = maps.clients.get("c1"), q = maps.pendingProfile.get("c1"); out.clientSet = { birthday: c.birthday || null, stamped: !!c.dobAt, queued: !!q && q.has("birthday"), health: (c.choices && c.choices.health) || null }; }
   /* a paused client: nothing new stored */
-  __seed({ client: true, view: "client", c: { paused: true } }); await __wait(100); fns.showSettings(); await __wait(200);
+  __seed({ client: true, view: "client", c: { paused: true } }); await __wait(100); fns.showSettings(); await __wait(200); $("mePersonal").click(); await __wait(200);
   $("meDobRow").querySelector("button").click(); await __wait(200);
-  out.paused = { wheel: !!$("meDobList").querySelector(".hd-wheel-li"), alert: T(document.querySelector(".pa-title")) }; document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); await __wait(150);
+  out.paused = { wheel: !!$("mePdList").querySelector(".hd-wheel-li"), alert: T(document.querySelector(".pa-title")) }; document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); await __wait(150);
   /* the question's first line */
   __seed({ client: true, view: "client" }); await __wait(100); fns.showSettings(); await __wait(150); fns.askHealth(true); await __wait(250);
   out.kinds = [...document.querySelectorAll(".hq-kinds li")].map(T); document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); await __wait(150);
@@ -49,7 +49,8 @@ await runScene(async (p) => p.evalJs(`(async () => {
   __seed({ view: "clients" }); await __wait(100); fns.ncOpen(); await __wait(450);
   $("ncDobRow").querySelector("button").click(); await __wait(150);
   { const col = yearCol($("ncDobRow").parentElement); for (let k = 0; k < 25; k++) col.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })); await __wait(250); }
-  out.young = { alert: T(document.querySelector(".pa-title")), err: $("ncErr").hidden ? null : T($("ncErr")), open: !!fns.ncState(), value: T($("ncDobRow").querySelector(".hd-val")) };
+  $("ncDobRow").querySelector("button").click(); await __wait(200);   /* the wheel closed (v374 check round 15, O-1: Email and Phone go once it closes) */
+  out.young = { alert: T(document.querySelector(".pa-title")), err: $("ncErr").hidden ? null : T($("ncErr")), open: !!fns.ncState(), value: T($("ncDobRow").querySelector(".hd-val")), parent: !$("ncParentList").hidden, phone: !$("ncPhone").closest("li").hidden, email: !$("ncEmail").closest("li").hidden };   /* v374: a child client */
   out.year = Y; out.errors = window.__errs || [];
   return out;
 })()`));

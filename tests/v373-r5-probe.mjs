@@ -14,7 +14,7 @@ await runScene(async (p) => p.evalJs(`(async () => {
   const closeAlerts = async () => { for (const s of document.querySelectorAll(".pa-ask")) { const b = s.querySelector("button"); if (b) b.click(); } await __wait(300); };
   const card = () => ({ minor: $("cardMinor").getAttribute("aria-checked"), label: T($("cardMinorLabel")), note: T($("cardHealthNote")), paper: T($("cardPaperLabel")), paperOn: $("cardPaper").getAttribute("aria-checked") });
   const coachWheel = async (c) => { __seed({ view: "client", c }); await __wait(100); $("meDisc").click(); await __wait(200); $("cardPersonal").click(); await __wait(300); $("cDobRow").querySelector("button").click(); await __wait(300); return () => $("vPersonal").querySelectorAll(".hd-wheel-li .hd-col")[2]; };
-  const her = async (c) => { __seed({ client: true, view: "client", c }); fns.resetAsked(); await __wait(150); fns.showSettings(); await __wait(250); };
+  const her = async (c) => { __seed({ client: true, view: "client", c }); fns.resetAsked(); await __wait(150); fns.showSettings(); await __wait(250); $("mePersonal").click(); await __wait(200); };
   /* S-1: the coach turns an adult's date to a teen's and taps Back: the card as a redraw would draw it, at once */
   { const col = await coachWheel({ birthday: (Y - 36) + "-03-14", dobAt: "2026-12-10T10:00:00.000Z", choices: AG }); await turn(col, "ArrowDown", 20);
     $("back").click(); await __wait(600); const atOnce = card(); fns.render(); await __wait(300); o.s1 = { atOnce, redrawn: card(), rec: maps.clients.get("c1").birthday }; await fns.goBackNow(); await __wait(200); }
@@ -23,16 +23,16 @@ await runScene(async (p) => p.evalJs(`(async () => {
     $("back").click(); await __wait(600); const atOnce = card(); fns.render(); await __wait(300); o.s1p = { atOnce, redrawn: card() }; await fns.goBackNow(); await __wait(200); }
   /* S-1: her own Settings, her date turned five years back, Back: the line under her name at once */
   { await her({ birthday: (Y - 36) + "-03-14", dobAt: "2026-12-10T10:00:00.000Z", choices: AG }); const before = T($("cSub")); $("meDobRow").querySelector("button").click(); await __wait(300);
-    await turn(() => $("meDobList").querySelectorAll(".hd-wheel-li .hd-col")[2], "ArrowUp", 5); $("back").click(); await __wait(600); const atOnce = T($("cSub")); fns.render(); await __wait(300); o.s1me = { before, atOnce, redrawn: T($("cSub")) }; }
+    await turn(() => $("mePdList").querySelectorAll(".hd-wheel-li .hd-col")[2], "ArrowUp", 5); $("back").click(); await __wait(600); $("back").click(); await __wait(600); const atOnce = T($("cSub")); fns.render(); await __wait(300); o.s1me = { before, atOnce, redrawn: T($("cSub")) }; }
   /* S-3: her wheel turned two years back, a pause by sync, then the wheel turned once more */
-  { await her({ birthday: (Y - 36) + "-03-14", dobAt: "2026-12-10T10:00:00.000Z", choices: AG }); $("meDobRow").querySelector("button").click(); await __wait(300); const col = () => $("meDobList").querySelectorAll(".hd-wheel-li .hd-col")[2];
+  { await her({ birthday: (Y - 36) + "-03-14", dobAt: "2026-12-10T10:00:00.000Z", choices: AG }); $("meDobRow").querySelector("button").click(); await __wait(300); const col = () => $("mePdList").querySelectorAll(".hd-wheel-li .hd-col")[2];
     await turn(col, "ArrowUp", 2); maps.clients.get("c1").paused = true; fns.render(); await __wait(300); await turn(col, "ArrowUp", 1);
     o.s3 = { wheel: fns.wheelState(), alerts: alerts(), rec: maps.clients.get("c1").birthday, queued: [...(maps.pendingProfile.get("c1") || [])] }; await closeAlerts(); fns.leaveSettings(); await __wait(200); }
   /* S-5: a child known to be under 13 by a year kept (11 now): her row stays shut */
   { await her({ minorUntil: Y + 7, choices: { zone: AG.zone } }); o.s5kid = { off: $("meDobRow").querySelector("button").disabled }; fns.leaveSettings(); await __wait(200); }
   /* S-5: in the year she turns 13 (the year kept): her row opens on her own birth year; another year is refused; her birth year's date is kept */
   { await her({ minorUntil: Y + 5, choices: { zone: AG.zone } }); const off = $("meDobRow").querySelector("button").disabled; $("meDobRow").querySelector("button").click(); await __wait(300);
-    const col = () => $("meDobList").querySelectorAll(".hd-wheel-li .hd-col")[2], start = T($("meDobRow").querySelector(".hd-val"));
+    const col = () => $("mePdList").querySelectorAll(".hd-wheel-li .hd-col")[2], start = T($("meDobRow").querySelector(".hd-val"));
     await turn(col, "ArrowUp", 1); const other = { alerts: alerts(), waiting: fns.dobWaiting(), rec: maps.clients.get("c1").birthday || null }; await closeAlerts();
     if (fns.wheelState() !== "dob") { $("meDobRow").querySelector("button").click(); await __wait(300); }
     await turn(col, "ArrowDown", 1); const w = fns.dobWaiting(); $("meDobRow").querySelector("button").click(); await __wait(400); const c = maps.clients.get("c1");

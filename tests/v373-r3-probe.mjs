@@ -16,7 +16,7 @@ await runScene(async (p) => p.evalJs(`(async () => {
     key(col, "ArrowUp", 1); await __wait(400); key(col, "ArrowDown", 1); await __wait(400);
     for (const s of document.querySelectorAll(".pa-ask")) { const b = s.querySelector("button"); if (b) b.click(); } await __wait(300);
     if ($("vPersonal").querySelector(".hd-wheel-li")) { $("cDobRow").querySelector("button").click(); await __wait(300); }
-    o.q4 = { birthday: maps.clients.get("c1").birthday || null, want: (Y - 13) + "-01-01" }; await fns.goBackNow(); await __wait(150); await fns.goBackNow(); await __wait(150); }
+    o.q4 = { birthday: maps.clients.get("c1").birthday || null, want: (Y - 13) + "-01-01", want12: (Y - 12) + "-01-01" }; await fns.goBackNow(); await __wait(150); await fns.goBackNow(); await __wait(150); }
   /* Q-6: the date deleted on another device while "Delete Date of Birth?" is up: Delete closes the wheel */
   { const wl = await open({ birthday: "1990-03-14", dobAt: "2026-12-10T10:00:00.000Z" }); wl.querySelector(".hd-del").click(); await __wait(450);
     const asked = !$("askSheet").hidden; delete maps.clients.get("c1").birthday; delete maps.clients.get("c1").dobAt; $("askYes").click(); await __wait(400);

@@ -51,7 +51,7 @@ test("v373 (check round 1, A-5, A-7, A-8): restores keep a date's stamp with the
 
 test("v373 (check round 1, A-10, B-4, A-6, B-11, B-18, A-11): in the real page", () => {
   assert.strictEqual(P.ncOpened, "Not set", "New Client: opening the wheel sets no date");
-  assert.deepStrictEqual(P.ncYoung, { open: true, first: "Jamie", err: "Fiala Fitness is for ages 13 and up.", alert: false }, "under 13: said in the sheet, which stays with what was typed");
+  assert.deepStrictEqual(P.ncYoung, { open: true, first: "Jamie", err: null, alert: false, parent: true }, "under 13: the sheet stays with what was typed (A-10), and since v374 asks for the parent or guardian (Child-adding.jpg)");
   assert.deepStrictEqual([P.ncDel, P.ncAfterDel, P.ncSaved], [true, "Not set", { birthday: null }], "New Client: a picked date deleted, none saved");
   assert.deepStrictEqual([P.coachDel, P.coachAfter], [true, { birthday: null, row: "Not set", wheel: false }], "the coach deletes a date of birth (the policy's deletion on request)");
   assert.deepStrictEqual([P.meOpen, P.meBack], [true, false], "the client's Settings: the wheel closed on coming back");

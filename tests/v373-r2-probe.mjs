@@ -11,8 +11,8 @@ await runScene(async (p) => {
     /* E-1: the coach, a date set, opened; the client's Settings; New Client opened again after a pick */
     __seed({ view: "client", c: { birthday: "1990-03-14", dobAt: "2026-12-10T10:00:00.000Z" } }); await __wait(100); $("meDisc").click(); await __wait(150); $("cardPersonal").click(); await __wait(250);
     $("cDobRow").querySelector("button").click(); await __wait(250); o.coachOpen = place($("vPersonal"));
-    __seed({ client: true, view: "client", c: { birthday: "1990-03-14", dobAt: "2026-12-10T10:00:00.000Z" } }); await __wait(100); fns.showSettings(); await __wait(200);
-    $("meDobRow").querySelector("button").click(); await __wait(250); o.meOpen = place($("meDobList")); fns.leaveSettings(); await __wait(100);
+    __seed({ client: true, view: "client", c: { birthday: "1990-03-14", dobAt: "2026-12-10T10:00:00.000Z" } }); await __wait(100); fns.showSettings(); await __wait(200); $("mePersonal").click(); await __wait(200);
+    $("meDobRow").querySelector("button").click(); await __wait(250); o.meOpen = place($("mePdList")); fns.leaveSettings(); await __wait(100);
     __seed({ view: "clients" }); await __wait(100); fns.ncOpen(); await __wait(450);
     $("ncDobRow").querySelector("button").click(); await __wait(250); yearCol($("ncDobRow").parentElement).dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true })); await __wait(250);
     $("ncDobRow").querySelector("button").click(); await __wait(200); $("ncDobRow").querySelector("button").click(); await __wait(250); o.ncReopen = place($("ncDobRow").parentElement); fns.ncClose(); await __wait(300);
@@ -33,15 +33,16 @@ await runScene(async (p) => {
     o.askCoach = { shown: !$("askSheet").hidden, title: T($("askTitle")), text: T($("askText")), yes: T($("askYes")) }; $("askNo").click(); await __wait(400);
     o.afterCancel = maps.clients.get("c1").birthday || null; { const del = $("vPersonal").querySelector(".hd-del"); if (del) { del.click(); await __wait(450); $("askYes").click(); await __wait(400); } } o.afterDelete = maps.clients.get("c1").birthday || null;
     await fns.goBackNow(); await __wait(150);
-    __seed({ client: true, view: "client", c: { birthday: "1990-03-14", dobAt: "2026-12-10T10:00:00.000Z" } }); await __wait(100); fns.showSettings(); await __wait(200);
-    $("meDobRow").querySelector("button").click(); await __wait(250); $("meDobList").querySelector(".hd-del").click(); await __wait(450); o.askClient = T($("askText")); $("askYes").click(); await __wait(400); o.clientAfter = maps.clients.get("c1").birthday || null; fns.leaveSettings(); await __wait(100);
+    __seed({ client: true, view: "client", c: { birthday: "1990-03-14", dobAt: "2026-12-10T10:00:00.000Z" } }); await __wait(100); fns.showSettings(); await __wait(200); $("mePersonal").click(); await __wait(200);
+    $("meDobRow").querySelector("button").click(); await __wait(250); $("mePdList").querySelector(".hd-del").click(); await __wait(450); o.askClient = T($("askText")); $("askYes").click(); await __wait(400); o.clientAfter = maps.clients.get("c1").birthday || null; fns.leaveSettings(); await __wait(100);
     /* his question of 11 Dec 2026 (a client under 13): a date under 13 puts back the date the wheel opened on, never a date it only rested on along the way */
     __seed({ view: "client", c: { birthday: "1990-03-14", dobAt: "2026-12-10T10:00:00.000Z" } }); await __wait(100); $("meDisc").click(); await __wait(150); $("cardPersonal").click(); await __wait(250);
     $("cDobRow").querySelector("button").click(); await __wait(250); { const col = $("vPersonal").querySelectorAll(".hd-wheel-li .hd-col")[2]; for (let k = 0; k < 31; k++) { col.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })); await __wait(30); } } await __wait(500);
-    o.coachYoung = { birthday: maps.clients.get("c1").birthday || null, row: T($("cDobRow").querySelector(".hd-val")) }; document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); await __wait(300); await fns.goBackNow(); await __wait(150);
+    o.coachYoung = { asked: $("askSheet").hidden ? null : T($("askTitle")) }; if (!$("askSheet").hidden) { $("askNo").click(); await __wait(450); }   /* (v374, his ask of 11 Dec 2026: a child's date on an adult's card asks first; Cancel keeps the date as it was) */
+    Object.assign(o.coachYoung, { birthday: maps.clients.get("c1").birthday || null, row: T($("cDobRow").querySelector(".hd-val")), wheel: !!$("vPersonal").querySelector(".hd-wheel-li") }); document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); await __wait(300); await fns.goBackNow(); await __wait(150);
     __seed({ view: "clients" }); await __wait(100); fns.ncOpen(); await __wait(450); $("ncDobRow").querySelector("button").click(); await __wait(250);
     { const col = $("ncDobRow").parentElement.querySelectorAll(".hd-wheel-li .hd-col")[2]; for (let k = 0; k < 25; k++) { col.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })); await __wait(30); } } await __wait(500);
-    o.ncYoung = { row: T($("ncDobRow").querySelector(".hd-val")), del: !!$("ncDobRow").parentElement.querySelector(".hd-del"), err: $("ncErr").hidden ? null : T($("ncErr")) }; fns.ncClose(); await __wait(300);
+    o.ncYoung = { row: T($("ncDobRow").querySelector(".hd-val")), del: !!$("ncDobRow").parentElement.querySelector(".hd-del"), err: $("ncErr").hidden ? null : T($("ncErr")), parent: !$("ncParentList").hidden }; fns.ncClose(); await __wait(300);   /* (v374: a child client) */
     /* E-8: the largest Text Size: the date's row as the month and the day turn */
     document.documentElement.style.fontSize = "21.65px"; window.dispatchEvent(new Event("resize")); await __wait(150);
     __seed({ view: "client", c: { birthday: "1990-05-01", dobAt: "2026-12-10T10:00:00.000Z" } }); await __wait(100); $("meDisc").click(); await __wait(150); $("cardPersonal").click(); await __wait(250);
@@ -64,7 +65,7 @@ await runScene(async (p) => {
     const body = $("ncBody"), wl = $("ncDobRow").parentElement.querySelector(".hd-wheel-li"); { const wr = wl.getBoundingClientRect(), br = body.getBoundingClientRect(); if (wr.bottom > br.bottom) body.scrollTop += wr.bottom - br.bottom; } await __wait(100);
     const col = wl.querySelectorAll(".hd-col")[2]; for (let k = 0; k < 25; k++) { col.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })); await __wait(30); } await __wait(400);
     const er = $("ncErr"), r = er.getBoundingClientRect(), b2 = body.getBoundingClientRect();
-    return { nc: { err: er.hidden ? null : T(er), inSight: !er.hidden && r.top >= b2.top - 0.5 && r.bottom <= Math.min(b2.bottom, innerHeight) + 0.5, row: T($("ncDobRow").querySelector(".hd-val")) } };
+    return { nc: { err: er.hidden ? null : T(er), inSight: !er.hidden && r.top >= b2.top - 0.5 && r.bottom <= Math.min(b2.bottom, innerHeight) + 0.5, row: T($("ncDobRow").querySelector(".hd-val")), parent: !$("ncParentList").hidden } };   /* (v374: a date under 13 makes a child client: no red line) */
   })()`));
   return out;
 });

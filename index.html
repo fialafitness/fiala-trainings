@@ -806,7 +806,7 @@
      Fitness's Account (measured on iOS 27.2): the photo, the name, the sign-in email under it in grey, plain rows in cards that open their own pages, Delete Client a red row of its own. */
   #vClientCard .card-email { margin: -2px 0 0; text-align: center; font-size: 0.9375rem; color: var(--text-secondary); overflow-wrap: anywhere; }
   #vClientCard .card-email[hidden] { display: none; }
-  #vPersonal .settings-list, #vUnits .settings-list, #vRemind .settings-list, #vPlanAccess .settings-list, #vPrivacy .settings-list, #vGoals .settings-list, #vNote .settings-list { margin-bottom: 20px; max-width: 480px; }
+  #vPersonal .settings-list, #vMePersonal .settings-list, #vMePrivacy .settings-list, #vRemind .settings-list, #vPlanAccess .settings-list, #vPrivacy .settings-list, #vGoals .settings-list, #vNote .settings-list { margin-bottom: 20px; max-width: 480px; }
   .card-del { margin-top: 28px; max-width: 480px; border-top: 1px solid var(--card-border); padding-top: 20px; }
   .card-del .settings-list button.danger-row { justify-content: center; }
   .card-del .confirm { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: -8px 4px 0; }
@@ -2049,6 +2049,7 @@
   .name-sub { margin: -10px 0 18px; font-size: 0.9375rem; line-height: 1.25rem; font-weight: 400; letter-spacing: -0.005em; color: var(--text-tertiary); overflow-wrap: anywhere; }   /* v315: the line under a client's name (the coach's view): age · city · their day and time, Apple's subhead size in the app's quiet grey (his pick after the pictures) */
   .name-sub:not([hidden]) { display: flex; flex-wrap: wrap; column-gap: 0.4333em; }   /* v316 (the owner's picks after the pictures, 18 Nov 2026): no dots; each part one group that never splits, 6.5 px apart at 15 px (Apple's Reminders: about two word spaces between groups, measured) */
   .name-sub .g { white-space: nowrap; }
+  .name-sub .g.kid { white-space: normal; }   /* v374 (check round 17, Q-2): a child's "Jane Smith’s child" wraps within itself at the largest Text Size */
   .name-sub svg { width: 0.8667em; height: 0.8667em; vertical-align: -0.0667em; margin-right: 0.2667em; }   /* the pin and the clock: 13 px at 15 px, as tall as the capitals, 4 px before the words, on the baseline (Apple's small inline symbols, measured; em so they follow the Text Size) */
   /* a person's circle: the photo, or Apple Contacts' grey monogram with the initials; the photo fades in over the letters when it arrives */
   .avatar { position: relative; flex: none; width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(180deg, #a7acb9 0%, #868b97 100%); color: #ffffff; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.02em; line-height: 1; -webkit-user-select: none; user-select: none; }
@@ -2419,6 +2420,8 @@
   .settings-list .sub { display: inline-flex; align-items: center; min-width: 0; font-size: 0.9375rem; }
   .settings-list .val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .settings-list .srow.wrap { flex-wrap: wrap; row-gap: 8px; }
+  .settings-list .srow.vwrap .val, #cParentRow .val { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }   /* v374 (check round 18, R-6): a long email under its words wraps, never cut */
+  .settings-list .srow.vwrap, #cParentRow { flex-wrap: wrap; row-gap: 2px; } .settings-list .srow.vwrap > .sub, #cParentRow > .sub { min-width: min(100%, 7em); margin-left: auto; }   /* v374 (check round 17, Q-3): her Personal Details' rows and the parent's: a value with no room goes under its words, never squeezed to nothing */
   .settings-list .seg button { width: auto; min-height: 32px; padding: 0 12px; font-size: 0.8125rem; letter-spacing: 0; display: inline-flex; justify-content: center; color: var(--text-secondary); transition: background-color 150ms ease, color 150ms ease; }
   .settings-list .seg button:hover { opacity: 1; }
   .settings-list .seg button.on { background: var(--seg-on); color: var(--text-primary); box-shadow: 0 1px 3px var(--seg-shadow); }
@@ -2429,6 +2432,9 @@
   body.client .settings-list.client-only, body.client .settings-list li.client-only { display: block; }   /* the client's own card or row: a list as the others, not the row of flex that .client-only gives */
   body.client p.list-foot.client-only { display: block; }   /* v316: the client's own note under a card (the choices' note, with its two links): words, not the row of flex .client-only would make it (its links stood in columns) */
   body:not(.client) .settings-list li.client-only:first-child + li { border-top: 0; }   /* the coach's card that begins with a row of the client's: no line over its first row */
+  body:not(.client) .settings-list li.client-only:first-child + li.client-only + li { border-top: 0; }   /* v374 (the match list): his Settings' box begins with two rows of hers, Goals and Weights in */
+  .settings-list > li:first-child[hidden] + li { border-top: 0; }   /* v374 (check round 3): a list whose first row is hidden (a child's card: Goals) has no line over the row now first (Weights in) */
+  .settings-list > li:first-child[hidden] + li[hidden] + li { border-top: 0; }   /* (check round 4, D-1) two rows hidden first: New Client for a child, Email and Phone */
   #cEmail:not(:focus), #cPhone:not(:focus) { color: var(--text-tertiary); }   /* v300 (the owner's ask, 15 Nov 2026: "make email and number while not editing different color like apple does ... slightly gray"): grey as the card's other values while not typed in, the ink while typing */
   .settings-list .row-field { flex: 1 1 auto; width: auto; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; text-align: right; font-size: 1.0625rem; letter-spacing: -0.01em; color: var(--text-primary); }   /* the card's name, email and phone: a field at the row's end, as Apple's Health details in Edit */
   .settings-list .pop-sel { position: relative; display: inline-flex; align-items: center; min-width: 0; color: var(--text-tertiary); font-size: 0.9375rem; }   /* the plan: a pop-up button, the value and Apple's up-and-down chevrons */
@@ -2477,7 +2483,12 @@
   .hq-btns button { appearance: none; -webkit-appearance: none; margin: 0; padding: 8px; min-width: 0; min-height: 52px; border: 0; border-radius: 26px; background: var(--ask-fill); color: var(--text-primary); font: inherit; font-size: 1.0625rem; line-height: 1.25rem; font-weight: 500; letter-spacing: -0.01em; cursor: pointer; }   /* neither bold nor coloured: both answers weigh the same */
   .hq-btns button:disabled { color: var(--label-off); cursor: default; }   /* the parent's Agree until a name is typed */
   #cardPaperRow .sw-row > span:first-child, #meChoices .sw-row > span:first-child, #cardMinorLabel { flex: 1 1 auto; min-width: 0; line-height: 1.294; }   /* a long first name ("Alexandra signed a paper form") wraps beside the switch, never under it */
-  .settings-list button.danger-row > span:first-child { color: var(--danger); }   /* v316 (the check round): the coach records a withdrawal told by email or in person, a red row as Apple marks a destructive one (Medical ID's Delete) */
+  .settings-list button.danger-row > span:first-child { color: var(--danger); }
+  .list button.brand-row > span:first-child { color: var(--brand-text); }   /* v374: Agree on This Phone, Choose Parent or Guardian, and Someone else in the parent's list: an action in the brand purple (the approved pictures Child-*.jpg), as a red row deletes */
+  .child-card .btn { margin-top: 10px; }   /* v374: a child's page while a parent or guardian still has to agree (Child-adding.jpg): the card's purple button */
+  .child-card .btn.tint.danger { min-height: 50px; font-size: 1.0625rem; font-weight: 600; width: 100%; }   /* a parent said no: Delete Client, red on grey */
+  body:has(> #ncSheet:not([hidden])) #pickSheet { z-index: 62; }   /* v374: New Client's Parent or guardian list comes up over the sheet */
+  .kid-off { opacity: 0.35; }   /* v374: a child's page while a parent or guardian still has to agree: the + off (a tap says why) */   /* v316 (the check round): the coach records a withdrawal told by email or in person, a red row as Apple marks a destructive one (Medical ID's Delete) */
   .hq-sheet { --disc-fill: var(--glass-sheet-fill); --disc-edge: var(--glass-sheet-edge); }   /* its close cross wears the glass as the preview's does */
   .hq-x { position: absolute; top: 16px; left: 16px; z-index: 1; }   /* the preview's close cross (Calendar's, measured: 44 points, 16 in): not now, asked again later */
   .hq-body { padding-top: 72px; }   /* the title under the cross (12 below it) */
@@ -2738,28 +2749,22 @@
   <section id="vSettings" hidden>
     <h1>Settings</h1>
     <div class="photo-hero client-only" id="meHero"><button class="avatar-btn" id="mePhotoBtn" type="button" aria-hidden="true" tabindex="-1"><span class="avatar xl" aria-hidden="true"></span></button><button class="hero-edit" id="mePhotoEdit" type="button">Add photo</button><b class="hero-name" id="meHeroName"></b></div>
-    <ul class="list settings-list hd-list client-only" id="meDobList"><li class="hd-row" data-k="dob" id="meDobRow"><button type="button" aria-expanded="false"><span>Date of birth</span><span class="hd-val">Not set</span></button></li></ul>
     <ul class="list settings-list client-only">
-      <li><button type="button" id="meHealth"><span>Health details</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li>
-      <li><button type="button" id="meSafety"><span>Health &amp; safety</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li>
-      <li><button type="button" id="meGoals"><span>Goals</span><span class="sub"><span class="val" id="meGoalsVal"></span><span class="chev">&rsaquo;</span></span></button></li>
+      <li><button type="button" id="mePersonal"><span>Personal Details</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li>
+      <li><button type="button" id="meHealth"><span>Health Details</span><span class="sub"><span class="val" id="meHealthVal"></span><span class="chev">&rsaquo;</span></span></button></li>
+      <li><button type="button" id="meSafety"><span>Health &amp; Safety</span><span class="sub"><span class="val" id="meSafetyVal"></span><span class="chev">&rsaquo;</span></span></button></li>
     </ul>
     <ul class="list settings-list trainer-only">
       <li><button type="button" id="setNumber"><span>My number</span><span class="sub"><span class="val" id="setNumberVal"></span><span class="chev">&rsaquo;</span></span></button></li>
       <li><div class="srow"><span>Email</span><span class="sub"><span class="val" id="setEmail"></span></span></div></li>
     </ul>
     <ul class="list settings-list">
+      <li class="client-only"><button type="button" id="meGoals"><span>Goals</span><span class="sub"><span class="val" id="meGoalsVal"></span><span class="chev">&rsaquo;</span></span></button></li>
       <li class="client-only"><div class="srow wrap"><span>Weights in</span><div class="seg" id="meUnitSeg" role="radiogroup" aria-label="Weights in"><button type="button" role="radio" data-unit="lb" class="on">lb</button><button type="button" role="radio" data-unit="kg">kg</button></div></div></li>
       <li><div class="srow wrap"><span>Appearance</span><div class="seg" id="themeSeg" role="radiogroup" aria-label="Appearance"><button type="button" role="radio" data-theme="auto" class="on">Auto</button><button type="button" role="radio" data-theme="light">Light</button><button type="button" role="radio" data-theme="dark">Dark</button></div></div></li>
       <li class="trainer-only"><div class="srow wrap"><span>Open workouts in</span><div class="seg" id="openSeg" role="radiogroup" aria-label="Open workouts in"><button type="button" role="radio" data-open="coach" class="on">Coach</button><button type="button" role="radio" data-open="client">Client</button></div></div></li>
     </ul>
-    <ul class="list settings-list client-only" id="meChoices">
-      <li><div class="srow sw-row"><span id="meHealthSwLabel">Store health details</span><button type="button" class="ios-switch" id="meHealthSw" role="switch" aria-labelledby="meHealthSwLabel" aria-describedby="meChoicesFoot" aria-checked="false"></button></div></li>
-      <li id="meShareRow" hidden><div class="srow sw-row"><span id="meShareSwLabel">Share in an emergency</span><button type="button" class="ios-switch" id="meShareSw" role="switch" aria-labelledby="meShareSwLabel" aria-describedby="meChoicesFoot" aria-checked="false"></button></div></li>
-      <li><div class="srow sw-row"><span id="meZoneSwLabel">Share time zone with coach</span><button type="button" class="ios-switch" id="meZoneSw" role="switch" aria-labelledby="meZoneSwLabel" aria-describedby="meChoicesFoot" aria-checked="false"></button></div></li>
-      <li id="meZoneRow" hidden><div class="srow"><span>Time zone</span><span class="sub"><span class="val" id="meZoneVal"></span></span></div></li>
-    </ul>
-    <p class="list-foot client-only" id="meChoicesFoot">Turning off Store health details or Share time zone deletes what’s saved.<span id="meOldDob" hidden> Your date of birth goes with your health details too: it was saved before it became part of your profile.</span><span id="meShareWords"> Share in an emergency lets your coach give your health details to emergency services, your emergency contact or your doctor if there’s an emergency during training, to get you help.</span> Your coach sees your time zone’s main city and your local time, from your phone’s time-zone setting, not GPS. Each finished workout keeps its time zone only to file it under the right day. See the <a href="privacy.html">Privacy Policy</a> and the <a href="health-privacy.html">Consumer Health Data Privacy Policy</a>.</p>
+    <ul class="list settings-list client-only"><li><button type="button" id="mePrivacy"><span>Privacy</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li></ul>
     <ul class="list settings-list">
       <li class="client-only"><div class="srow"><span>Email</span><span class="sub"><span class="val" id="meEmail"></span></span></div></li>
       <li><button type="button" id="changePw"><span>Change password</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li>
@@ -2784,7 +2789,7 @@
       <p class="list-foot" id="cardHealthLine" hidden></p>
       <ul class="list settings-list">
         <li><button type="button" id="cardGoals"><span>Goals</span><span class="sub"><span class="val" id="cardGoalsVal"></span><span class="chev">&rsaquo;</span></span></button></li>
-        <li><button type="button" id="cardUnits"><span>Units of Measure</span><span class="sub"><span class="val" id="cardUnitsVal"></span><span class="chev">&rsaquo;</span></span></button></li>
+        <li><div class="srow wrap"><span>Weights in</span><div class="seg" id="unitSeg" role="radiogroup" aria-label="Weights in"><button type="button" role="radio" data-unit="lb" class="on">lb</button><button type="button" role="radio" data-unit="kg">kg</button></div></div></li>
       </ul>
       <ul class="list settings-list">
         <li><button type="button" id="cardPlanAccess"><span>Plan &amp; Access</span><span class="sub"><span class="val" id="cardPlanVal"></span><span class="chev">&rsaquo;</span></span></button></li>
@@ -2793,7 +2798,7 @@
     </div>
     <div class="card-del" id="delWrap">
       <ul class="list settings-list"><li><button type="button" class="danger-row" id="delClient"><span>Delete Client</span></button></li></ul>
-      <span class="confirm" id="delClientConfirm" hidden>Deletes all their trainings too. <button class="btn tint danger" id="delClientYes">Delete</button> <button class="btn tint" id="delClientNo">Keep</button></span>
+      <span class="confirm" id="delClientConfirm" hidden><span id="delClientWords">Deletes all their trainings too.</span> <button class="btn tint danger" id="delClientYes">Delete</button> <button class="btn tint" id="delClientNo">Keep</button></span>
     </div>
   </section>
   <section id="vPersonal" hidden>
@@ -2804,15 +2809,35 @@
       <li><label class="srow"><span>Phone</span><input class="row-field" id="cPhone" type="tel" placeholder="Add" autocomplete="off" inputmode="tel"></label></li>
       <li class="hd-row" data-k="dob" id="cDobRow"><button type="button" aria-expanded="false"><span>Date of birth</span><span class="hd-val">Not set</span></button></li>
     </ul>
+    <p class="list-foot" id="cTeenFoot" hidden></p>
+    <ul class="list settings-list" id="cParentList" hidden><li><button type="button" id="cParentRow"><span>Parent or guardian</span><span class="sub"><span class="val" id="cParentVal"></span><span class="chev">&rsaquo;</span></span></button></li><li id="cPPhoneLi" hidden><div class="srow vwrap"><span>Phone</span><span class="sub"><span class="val" id="cPPhoneVal"></span></span></div></li><li id="cPEmailLi" hidden><div class="srow vwrap"><span>Email</span><span class="sub"><span class="val" id="cPEmailVal"></span></span></div></li><li id="cPNameLi" hidden><label class="srow"><span>Parent&rsquo;s name</span><input class="row-field" id="cPName" placeholder="Required" maxlength="80" autocomplete="off" autocapitalize="words" spellcheck="false"></label></li><li id="cPPhoneIn" hidden><label class="srow"><span>Parent&rsquo;s phone</span><input class="row-field" id="cPPhone" type="tel" placeholder="Add" maxlength="30" autocomplete="off" inputmode="tel"></label></li><li id="cPEmailIn" hidden><label class="srow"><span>Parent&rsquo;s email</span><input class="row-field" id="cPEmail" type="email" placeholder="Add" maxlength="120" autocomplete="off" inputmode="email" autocapitalize="none"></label></li><li hidden><button type="button" class="brand-row" id="cParentChange"><span>Change Parent or Guardian</span></button></li></ul>
+    <p class="list-foot" id="cParentFoot" hidden></p>
     <ul class="list settings-list">
       <li><div class="srow wrap"><span>Messages via</span><div class="seg" id="chatSeg" role="radiogroup" aria-label="Messaging app"><button type="button" role="radio" data-chat="sms" class="on">Messages</button><button type="button" role="radio" data-chat="whatsapp">WhatsApp</button></div></div></li>
     </ul>
   </section>
-  <section id="vUnits" hidden>
-    <h1 class="pagetitle">Units of Measure</h1>
-    <ul class="list settings-list">
-      <li><div class="srow wrap"><span>Weights in</span><div class="seg" id="unitSeg" role="radiogroup" aria-label="Weights in"><button type="button" role="radio" data-unit="lb" class="on">lb</button><button type="button" role="radio" data-unit="kg">kg</button></div></div></li>
+  <section id="vMePersonal" hidden>
+    <h1 class="pagetitle">Personal Details</h1>
+    <ul class="list settings-list hd-list" id="mePdList">
+      <li><div class="srow vwrap"><span>First name</span><span class="sub"><span class="val" id="mePdFirst"></span></span></div></li>
+      <li><div class="srow vwrap"><span>Last name</span><span class="sub"><span class="val" id="mePdLast"></span></span></div></li>
+      <li><div class="srow vwrap"><span>Sign-in email</span><span class="sub"><span class="val" id="mePdEmail"></span></span></div></li>
+      <li><div class="srow vwrap"><span>Phone</span><span class="sub"><span class="val" id="mePdPhone"></span></span></div></li>
+      <li class="hd-row" data-k="dob" id="meDobRow"><button type="button" aria-expanded="false"><span>Date of birth</span><span class="hd-val">Not set</span></button></li>
     </ul>
+    <p class="list-foot">Your coach changes your name, email and phone. You can change your date of birth.</p>
+  </section>
+  <section id="vMePrivacy" hidden>
+    <h1 class="pagetitle">Privacy</h1>
+    <p class="page-intro">Your choices about health details, sharing in an emergency and your time zone.</p>
+    <ul class="list settings-list client-only" id="meChoices">
+      <li><div class="srow sw-row"><span id="meHealthSwLabel">Store health details</span><button type="button" class="ios-switch" id="meHealthSw" role="switch" aria-labelledby="meHealthSwLabel" aria-describedby="meChoicesFoot" aria-checked="false"></button></div></li>
+      <li id="meShareRow" hidden><div class="srow sw-row"><span id="meShareSwLabel">Share in an emergency</span><button type="button" class="ios-switch" id="meShareSw" role="switch" aria-labelledby="meShareSwLabel" aria-describedby="meChoicesFoot" aria-checked="false"></button></div></li>
+      <li><div class="srow sw-row"><span id="meZoneSwLabel">Share time zone with coach</span><button type="button" class="ios-switch" id="meZoneSw" role="switch" aria-labelledby="meZoneSwLabel" aria-describedby="meChoicesFoot" aria-checked="false"></button></div></li>
+      <li id="meZoneRow" hidden><div class="srow"><span>Time zone</span><span class="sub"><span class="val" id="meZoneVal"></span></span></div></li>
+    </ul>
+    <p class="list-foot client-only" id="meChoicesFoot">Turning off Store health details or Share time zone deletes what’s saved.<span id="meOldDob" hidden> Your date of birth goes with your health details too: it was saved before it became part of your profile.</span><span id="meShareWords"> Share in an emergency lets your coach give your health details to emergency services, your emergency contact or your doctor if there’s an emergency during training, to get you help.</span> Your coach sees your time zone’s main city and your local time, from your phone’s time-zone setting, not GPS. Each finished workout keeps its time zone only to file it under the right day. See the <a href="privacy.html">Privacy Policy</a> and the <a href="health-privacy.html">Consumer Health Data Privacy Policy</a>.</p>
+    <p class="list-foot" id="meHealthNote" hidden></p>
   </section>
   <section id="vPlanAccess" hidden>
     <h1 class="pagetitle">Plan &amp; Access</h1>
@@ -2830,12 +2855,16 @@
   <section id="vPrivacy" hidden>
     <h1 class="pagetitle">Privacy</h1>
     <p class="page-intro" id="privacyIntro"></p>
-    <ul class="list settings-list">
+    <ul class="list settings-list" id="childPrivList" hidden><li><div class="srow wrap"><span>Parent&rsquo;s agreement</span><span class="sub"><span class="val" id="childPrivVal"></span></span></div></li><li id="childAgreeLi" hidden><button type="button" class="brand-row" id="childAgreeBtn"><span>Agree on This Phone</span></button></li><li id="childChooseLi" hidden><button type="button" class="brand-row" id="childChooseBtn"><span>Choose Parent or Guardian</span></button></li><li id="childDelLi" hidden><button type="button" class="danger-row" id="childDelBtn"><span>Delete Client</span></button></li></ul>
+    <p class="list-foot" id="childPrivFoot" hidden></p>
+    <ul class="list settings-list" id="cardPrivList">
+      <li id="cardStoreRow"><div class="srow wrap"><span>Store health details</span><span class="sub"><span class="val" id="cardStoreVal"></span></span></div></li>
       <li id="cardPaperRow"><div class="srow sw-row"><span id="cardPaperLabel">Signed a paper form</span><button type="button" class="ios-switch" id="cardPaper" role="switch" aria-labelledby="cardPaperLabel" aria-describedby="cardHealthNote" aria-checked="false"></button></div></li>
       <li id="cardSharePaperRow" hidden><div class="srow sw-row"><span id="cardSharePaperLabel">Share in an emergency</span><button type="button" class="ios-switch" id="cardSharePaper" role="switch" aria-labelledby="cardSharePaperLabel" aria-describedby="cardHealthNote" aria-checked="false"></button></div></li>
       <li><div class="srow sw-row"><span id="cardMinorLabel">Under 18</span><button type="button" class="ios-switch" id="cardMinor" role="switch" aria-labelledby="cardMinorLabel" aria-checked="false"></button></div></li>
     </ul>
     <p class="list-foot" id="cardHealthNote"></p>
+    <ul class="list settings-list" id="cardHealthDelRow" hidden><li><button type="button" class="danger-row" id="cardHealthDel"><span>Delete health details</span></button></li></ul>
     <ul class="list settings-list" id="cardShareList" hidden>
       <li><div class="srow wrap"><span>Share in an emergency</span><span class="sub"><span class="val" id="cardShareVal"></span></span></div></li>
       <li id="cardShareStopRow" hidden><button type="button" class="danger-row" id="cardShareStop"><span>Stop sharing in an emergency</span></button></li>
@@ -2845,16 +2874,15 @@
       <li><div class="srow"><span>Time zone</span><span class="sub"><span class="val" id="cardZoneVal"></span></span></div></li>
       <li><button type="button" class="danger-row" id="cardZoneStop"><span>Stop sharing time zone</span></button></li>
     </ul>
-    <ul class="list settings-list" id="cardHealthDelRow" hidden><li><button type="button" class="danger-row" id="cardHealthDel"><span>Delete health details</span></button></li></ul>
   </section>
   <section id="vHealth" hidden>
-    <h1>Health details</h1>
+    <h1>Health Details</h1>
     <p class="page-intro" id="healthIntro"></p>
     <ul class="list settings-list hd-list" id="healthList"></ul>
     <p class="list-foot"><a href="health-privacy.html">Consumer Health Data Privacy Policy</a></p>
   </section>
   <section id="vSafety" hidden>
-    <h1>Health &amp; safety</h1>
+    <h1>Health &amp; Safety</h1>
     <p class="page-intro" id="safetyIntro"></p>
     <div class="kicker list-cap">Training</div>
     <ul class="list settings-list" id="safetyTraining"></ul>
@@ -3033,6 +3061,7 @@
     <p class="name-sub" id="cSub" hidden></p>
     <button class="btn wide gym-btn" id="gymBtn" type="button" data-tab="workouts" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4.2 7.2h2.9l1.4-2.1c.3-.4.7-.6 1.2-.6h4.6c.5 0 .9.2 1.2.6l1.4 2.1h2.9c1.2 0 2.2 1 2.2 2.2v8.4c0 1.2-1 2.2-2.2 2.2H4.2c-1.2 0-2.2-1-2.2-2.2V9.4c0-1.2 1-2.2 2.2-2.2zM12 9.3a4.3 4.3 0 1 0 0 8.6 4.3 4.3 0 0 0 0-8.6zm0 1.7a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2z"/></svg><span>Record your gym</span></button>
     <div class="paused-card client-only" id="pausedCard" hidden><b>Access paused</b><span id="pausedText"></span></div>
+    <div class="paused-card child-card trainer-only" id="childCard" hidden><b id="childCardTitle"></b><span id="childCardText"></span><button class="btn wide" id="childCardBtn" type="button"></button></div>
     <div data-tab="workouts" class="plan-card" id="planCard" role="button" tabindex="0" hidden>
       <div class="plan-head"><span class="plan-title"><svg class="plan-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="4" fill="currentColor"/><rect x="6.6" y="2.2" width="2.4" height="5" rx="1.2" fill="currentColor"/><rect x="15" y="2.2" width="2.4" height="5" rx="1.2" fill="currentColor"/><path d="M8 13.6l2.7 2.7 5.4-5.6" fill="none" stroke="var(--card)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="planName"></span><span class="plan-away" id="planAway" role="img" aria-label="Away" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M21.2 15.6v-1.7l-7.6-4.8V4.1c0-.9-.7-1.6-1.6-1.6s-1.6.7-1.6 1.6v5l-7.6 4.8v1.7l7.6-2.4v5.1l-2 1.5v1.5l3.6-1 3.6 1v-1.5l-2-1.5v-5.1z"/></svg></span></span><span id="planRight"></span></div>
       <div class="plan-bar" id="planBar" hidden><i></i></div>
@@ -3224,7 +3253,8 @@
     <div class="ib-head"><button class="pv-x" id="ncX" type="button" aria-label="Cancel"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><h3 id="ncTitle">New Client</h3><span class="ib-right"><button class="pk-ok nc-ok" id="ncOk" type="button" aria-label="Done" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6l4.6 4.6L19.2 7.4"/></svg></button></span></div>
     <div class="ib-body" id="ncBody">
       <ul class="list settings-list nc-list nc-first"><li><input class="nc-in" id="ncFirst" type="text" placeholder="First name" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-label="First name"></li><li><input class="nc-in" id="ncLast" type="text" placeholder="Last name" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-label="Last name"></li></ul>
-      <ul class="list settings-list nc-list hd-list"><li><input class="nc-in" id="ncPhone" type="tel" placeholder="Phone" maxlength="30" autocomplete="off" inputmode="tel" enterkeyhint="next" aria-label="Phone"></li><li><input class="nc-in" id="ncEmail" type="email" placeholder="Email" maxlength="120" autocomplete="off" autocapitalize="none" inputmode="email" spellcheck="false" enterkeyhint="done" aria-label="Email" aria-describedby="ncFoot"></li><li class="hd-row" data-k="dob" id="ncDobRow"><button type="button" aria-expanded="false"><span>Date of birth</span><span class="hd-val">Not set</span></button></li></ul>
+      <ul class="list settings-list nc-list hd-list"><li><input class="nc-in" id="ncEmail" type="email" placeholder="Email" maxlength="120" autocomplete="off" autocapitalize="none" inputmode="email" spellcheck="false" enterkeyhint="next" aria-label="Email" aria-describedby="ncFoot"></li><li><input class="nc-in" id="ncPhone" type="tel" placeholder="Phone" maxlength="30" autocomplete="off" inputmode="tel" enterkeyhint="done" aria-label="Phone"></li><li class="hd-row" data-k="dob" id="ncDobRow"><button type="button" aria-expanded="false"><span>Date of birth</span><span class="hd-val">Not set</span></button></li></ul>
+      <ul class="list settings-list nc-list" id="ncParentList" hidden><li><button type="button" id="ncParentRow"><span>Parent or guardian</span><span class="sub"><span class="val" id="ncParentVal">Choose</span><span class="chev">&rsaquo;</span></span></button></li><li id="ncPPhoneLi" hidden><div class="srow"><span>Phone</span><span class="sub"><span class="val" id="ncPPhoneVal"></span></span></div></li><li id="ncPEmailLi" hidden><div class="srow"><span>Email</span><span class="sub"><span class="val" id="ncPEmailVal"></span></span></div></li><li id="ncPNameLi" hidden><input class="nc-in" id="ncPName" type="text" placeholder="Parent&rsquo;s name" maxlength="80" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-label="Parent&rsquo;s name"></li><li id="ncPPhoneIn" hidden><input class="nc-in" id="ncPPhone" type="tel" placeholder="Parent&rsquo;s phone" maxlength="30" autocomplete="off" inputmode="tel" enterkeyhint="next" aria-label="Parent&rsquo;s phone"></li><li id="ncPEmailIn" hidden><input class="nc-in" id="ncPEmail" type="email" placeholder="Parent&rsquo;s email" maxlength="120" autocomplete="off" autocapitalize="none" inputmode="email" spellcheck="false" enterkeyhint="done" aria-label="Parent&rsquo;s email"></li></ul>
       <p class="list-foot" id="ncFoot">Your client signs in to the app with this email.</p>
       <p class="list-foot nc-err" id="ncErr" role="alert" hidden></p>
     </div>
@@ -3294,7 +3324,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=373").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=374").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

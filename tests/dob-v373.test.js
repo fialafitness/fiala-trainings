@@ -51,7 +51,8 @@ test("v373: the client's own date of birth goes through client_set_profile with 
 test("v373: the markup: the date of birth after Phone in Personal Details, right under the photo in the client's Settings, after Email in New Client; the question's first line", () => {
   const pv = html.slice(html.indexOf('<section id="vPersonal"'), html.indexOf("</section>", html.indexOf('<section id="vPersonal"')));
   assert.ok(pv.indexOf('id="cPhone"') < pv.indexOf('id="cDobRow"') && pv.includes('<ul class="list settings-list hd-list">'), "after Phone, in the same group");
-  assert.ok(/id="meHero">[\s\S]*?<\/div>\n    <ul class="list settings-list hd-list client-only" id="meDobList"><li class="hd-row" data-k="dob" id="meDobRow">/.test(html), "right under the client's photo");
+  assert.ok(/id="meHero">[\s\S]*?<\/div>\n    <ul class="list settings-list client-only">\n      <li><button type="button" id="mePersonal"><span>Personal Details<\/span>/.test(html) && !html.includes('id="meDobList"'), "v374 (his ask of 11 Dec 2026): her Personal Details first under the photo, no box of its own");
+  { const mp = html.slice(html.indexOf('<section id="vMePersonal"'), html.indexOf("</section>", html.indexOf('<section id="vMePersonal"'))); assert.ok(mp.indexOf('id="mePdPhone"') < mp.indexOf('id="meDobRow"') && mp.indexOf('id="meDobRow"') > 0, "v374: after Phone in her own Personal Details"); }
   const nc = html.slice(html.indexOf('id="ncBody"'), html.indexOf('id="ncFoot"'));
   assert.ok(nc.indexOf('id="ncEmail"') < nc.indexOf('id="ncDobRow"'), "New Client: Phone, Email, Date of birth");
   const src = fs.readFileSync(new URL("../app/main.js", import.meta.url), "utf8");
@@ -81,8 +82,8 @@ test("v373: in the real page (dob-v373-probe.mjs, headless Chrome)", () => {
   assert.ok(r.clientSet.birthday && r.clientSet.stamped && r.clientSet.queued && r.clientSet.health === null, JSON.stringify(r.clientSet));
   assert.deepStrictEqual(r.paused, { wheel: false, alert: "Access is paused" });
   assert.strictEqual(r.kinds[0], "Sex, height and weight");
-  assert.deepStrictEqual(r.ncRows, ["Phone", "Email", "Date of birth"]); assert.strictEqual(r.ncWheel, true); assert.notStrictEqual(r.ncValue, "Not set");
+  assert.deepStrictEqual(r.ncRows, ["Email", "Phone", "Date of birth"]);   /* (v374, the match list: email before phone, as Personal Details) */ assert.strictEqual(r.ncWheel, true); assert.notStrictEqual(r.ncValue, "Not set");
   assert.ok(r.ncSaved && r.ncSaved.birthday && r.ncSaved.stamped, JSON.stringify(r.ncSaved));
-  assert.deepStrictEqual([r.young.alert, r.young.err, r.young.open], [null, "Fiala Fitness is for ages 13 and up.", true], "under 13 refused in New Client, in the sheet's own red line (check round 1, A-10: an alert closed the sheet and what was typed)");
-  assert.strictEqual(r.young.value, "Not set", "the row keeps no date (his question of 11 Dec 2026: never a date the wheel only rested on; check round 3, Q-8)");
+  assert.deepStrictEqual([r.young.alert, r.young.err, r.young.open, r.young.parent, r.young.phone, r.young.email], [null, null, true, true, false, false], "v374 (his ask of 11 Dec 2026, Child-adding.jpg): a date under 13 in New Client makes a child client: no alert and no red line (check round 1, A-10: the sheet keeps what was typed), Phone and Email go, Parent or guardian comes");
+  assert.notStrictEqual(r.young.value, "Not set", "v374: the child's date is kept in the sheet (it was refused in v373)");
 });

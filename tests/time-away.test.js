@@ -233,5 +233,5 @@ test("on the real page (headless Chrome): the \"…\" disc, the real menu, the s
   assert.deepStrictEqual(out.dark, { dot: "rgb(94, 140, 167)", track: "rgba(94, 140, 167, 0.18)" }, "dark: the same Steel blue");
   assert.deepStrictEqual(out.double, { open: true, steps: false, ends: "off", uses: "none" }, "a double tap on the menu's Time Away: the sheet, nothing more (its rows take nothing in their first 350 ms)");
   assert.deepStrictEqual(out.voice, { open: "Away", until: "Away until " + fmtDate(day(6)) }, "VoiceOver hears the plane: Away, and until when");
-  assert.deepStrictEqual(out.pill, { virtual: "Virtual · 5 of 10", person: "In person · 5 of 10" }, "the workout's one button, named by her package (his pick)");
+  assert.deepStrictEqual(out.pill, { virtual: "Virtual · Session 5 of 10", person: "In person · Session 5 of 10" }, "the workout's one button, named by her package (his pick)");
 });

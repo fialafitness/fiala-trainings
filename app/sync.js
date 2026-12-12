@@ -46,7 +46,7 @@ const mergeSets = (lr, br, sr) => {                                // (15 Nov 20
   if (String(lr.earlyReason || "") === String(br.earlyReason || "")) { if (sr.earlyReason) lr.earlyReason = String(sr.earlyReason); else delete lr.earlyReason; }
 };
 const isWithdrawal = (a) => !!a && (a.answer === "decline" || a.answer === "deny");
-const undoGuess = (id, k, a) => { const rec = clients.get(id), now = rec && rec.choices && rec.choices[k]; if (now && now.at === a.at) { const ch = { ...rec.choices }; if (a.prev) ch[k] = a.prev; else delete ch[k]; rec.choices = ch; } };   // off the phone's copy at once, the answer it replaced back: a detail saved before the sync never takes it for agreed (the check rounds)
+const undoGuess = (id, k, a) => { const rec = clients.get(id); if (String(k).startsWith("kid:")) { const kid = String(k).slice(4), ks = rec && rec.choices && rec.choices.kids, now = ks && typeof ks === "object" ? ks[kid] : null; if (now && now.at === a.at) { const nk = { ...ks }; if (a.prev) nk[kid] = a.prev; else delete nk[kid]; rec.choices = { ...rec.choices, kids: nk }; } return; }   /* v374: a parent's answer about a child sits in choices.kids */ const now = rec && rec.choices && rec.choices[k]; if (now && now.at === a.at) { const ch = { ...rec.choices }; if (a.prev) ch[k] = a.prev; else delete ch[k]; rec.choices = ch; } };   // off the phone's copy at once, the answer it replaced back: a detail saved before the sync never takes it for agreed (the check rounds)
 const settleFrom = (list) => { for (const e of list || []) { const [sid, o] = Array.isArray(e) ? e : [e, "ok"]; if (typeof sid === "string" && sid && !settledAnswers.has(sid)) settledAnswers.set(sid, o === "stale" || o === "refused" ? o : "ok"); } };   // another page's (or an earlier launch's) replies
 const markLive = heldLive;
 const zoneSent = new Map();                                       // client mode: clientId -> { zone, t }: this phone's last time-zone report that landed, by its own clock (v316, the check rounds)                                         // a parent's wait still stands: no newer answer on record (a Don't Allow, a paper form, the parent's own answer)
@@ -434,6 +434,9 @@ const coachSetPaper = async (cid, on, parent) => { if (!S.sb || S.clientMode) re
 const coachSetShare = async (cid, on) => { if (!S.sb || S.clientMode) return { error: { message: "not signed in" } }; try { return (await rpc("coach_set_share", { p_client: cid, p_on: !!on })) || {}; } catch (e) { return { error: e }; } };   // v373: the paper form's own box for sharing in an emergency (client-consent.sql)
 const coachWithdraw = async (cid, kind) => { if (!S.sb || S.clientMode) return { error: { message: "not signed in" } }; try { return (await rpc("coach_withdraw", { p_client: cid, p_kind: kind })) || {}; } catch (e) { return { error: e }; } };   // v316 (the check round: the policies promise a withdrawal by email or in person is carried out): the coach records it with the client's own rule's effect (client-consent.sql coach_withdraw), at once and with a signal, never through a whole-record save
 
+const coachChildAgree = async (cid, name, answer) => { if (!S.sb || S.clientMode) return { error: { message: "not signed in" } }; try { return (await rpc("coach_child_agree", { p_child: cid, p_name: name, p_answer: answer === "decline" ? "decline" : "agree" })) || {}; } catch (e) { return { error: e }; } };   // v374: Agree on This Phone, a parent or guardian answering on the coach's device (client-child.sql): answers { choices }
+const coachMakeChild = async (cid, birthday, parent) => { if (!S.sb || S.clientMode) return { error: { message: "not signed in" } }; try { return (await rpc("coach_make_child", { p_client: cid, p_birthday: birthday || null, p_parent: parent })) || {}; } catch (e) { return { error: e }; } };   // v374: a client found to be under 13, with the parent or guardian he chose (client-child.sql): answers { data, signIn }
+
 const cloudBackend = {
   async set(kind, id, data, version) {
     const k = key(kind, id), sentBefore = lastSent.get(k);   // round 29: the copy an earlier write of this record sent with no answer back (null once one landed)
@@ -702,18 +705,21 @@ const clientBackend = {
       const cq = pendingChoices.get(id); let refused = false;    // v316: the client's own answers go first (the server refuses health details until it has the Agree)
       if (cq && cq.size && !S.consentMissing) {
         const sent = (k, a) => { const lv = pendingChoices.get(id) || cq; if (lv.get(k) === a) lv.delete(k); };   // off the queue as it is now: an answer folded in from another page while this send was out stays (the check round: it was dropped with the old Map)
-        const send = (k, a, takenBack = false) => rpc("client_set_choice", { p_client: id, p_kind: k, p_answer: a.answer, p_parent: a.parent || null, p_age: Math.max(0, Math.round((Date.now() - (Date.parse(a.at) || Date.now())) / 1000)), p_by: a.by || "client", p_id: a.id || null, p_taken_back: takenBack });   // p_age: how long ago the person answered, by this phone's own clock, so an older answer landing late never overrides a newer one and a clock set wrong never decides (the check round)
+        const send = (k, a, takenBack = false) => String(k).startsWith("kid:") ? rpc("client_set_child", { p_child: String(k).slice(4), p_answer: a.answer, p_name: a.parent || "", p_age: Math.max(0, Math.round((Date.now() - (Date.parse(a.at) || Date.now())) / 1000)), p_id: a.id || null }) : rpc("client_set_choice", { p_client: id, p_kind: k, p_answer: a.answer, p_parent: a.parent || null, p_age: Math.max(0, Math.round((Date.now() - (Date.parse(a.at) || Date.now())) / 1000)), p_by: a.by || "client", p_id: a.id || null, p_taken_back: takenBack });   // p_age: how long ago the person answered, by this phone's own clock, so an older answer landing late never overrides a newer one and a clock set wrong never decides (the check round)
         let gone = false;
         for (const [k, a] of [...cq]) {
+          const kid = String(k).startsWith("kid:"); if (kid && S.childMissing) continue;   /* v374: a parent's answer about a child (client-child.sql); not installed yet: it waits on the phone, the other answers go */
           if (a.id && settledAnswers.has(a.id)) { sent(k, a); if (settledAnswers.get(a.id) !== "ok") { undoGuess(id, k, a); if (k === "health" && a.answer === "agree") refused = true; scheduleSync(); } continue; }   // replied to already (another page sent it): never again; refused or set aside there, its guess comes off here too
           if (a.before && !(a.before.id && settledAnswers.has(a.before.id))) {   // a withdrawal given before this answer, still to go: first, marked as taken back (the check rounds: offline Don't Allow then Agree)
             const r0 = await send(k, a.before, true);
+            if (kid && r0.error && (r0.error.code === "PGRST202" || /client_set_child/.test(r0.error.message || ""))) { S.childMissing = true; continue; }
             if (r0.error && (r0.error.code === "PGRST202" || /client_set_choice/.test(r0.error.message || ""))) { S.consentMissing = true; gone = true; break; }
             if (r0.error && r0.error.code !== "P0001") throw r0.error;
             if (a.before.id) settledAnswers.set(a.before.id, r0.error ? "refused" : r0.data === "stale" ? "stale" : "ok");
           }
           delete a.before;
           const { data: said, error } = await send(k, a);
+          if (kid && error && (error.code === "PGRST202" || /client_set_child/.test(error.message || ""))) { S.childMissing = true; continue; }   /* v374: kept on the phone until client-child.sql is run */
           if (error && (error.code === "PGRST202" || /client_set_choice/.test(error.message || ""))) { S.consentMissing = true; break; }   // rule not installed yet (supabase/client-consent.sql): kept on the phone, sent on a later launch
           if (a.id && (!error || error.code === "P0001")) settledAnswers.set(a.id, error ? "refused" : said === "stale" ? "stale" : "ok");   // replied to: settled for every page, with how it went
           if ((error && error.code === "P0001") || said === "stale") {   // refused for good, or set aside as older than the answer on record: the server's copy comes back with the next sync
@@ -1054,6 +1060,7 @@ async function syncDownNow(routine, counted) {
   }
   S.offline = false;
   if (ui.autoFinish) ui.autoFinish();                                 // v357: a workout whose 24 hours since its last set have passed finishes now (main.js autoFinishPass)
+  if (ui.kidsPass) ui.kidsPass();                                     // v374 (check round 1): every client parent's list of children as the children's own links say (main.js kidsPass)
   ui.render(); ui.setStatus();
   if (ui.photosSynced) ui.photosSynced();                           // a photo taken without signal goes up now
   if (ui.newsIn) ui.newsIn();                                       // v341: a message that came in shows as a banner
@@ -1085,4 +1092,4 @@ async function fetchAll(table) {                                 // every row, p
   }
 }
 
-export { kvGet, kvPut, kvDel, kvKeys, headFrame, sameRec, onStorage, forgetDraft, seedBases, gaveUpAt, deleteRec, keepCheck, herNews, queueHeld, shownAgain, ownTyped, adoptQueue, dropMarks, coachSetPaper, coachWithdraw, coachSetShare, seenDoc, moveOut, takenFrom, isNetwork, isOffline, reasonOf, key, markDirty, persistPending, restorePending, queueFresh, scheduleSave, flushAll, flushOne, localBackend, touchState, TABLE, cloudBackend, clientBackend, syncDown, mergeDown, syncDownNow, scheduleSync, withTimeout, fetchAll };
+export { coachChildAgree, coachMakeChild, kvGet, kvPut, kvDel, kvKeys, headFrame, sameRec, onStorage, forgetDraft, seedBases, gaveUpAt, deleteRec, keepCheck, herNews, queueHeld, shownAgain, ownTyped, adoptQueue, dropMarks, coachSetPaper, coachWithdraw, coachSetShare, seenDoc, moveOut, takenFrom, isNetwork, isOffline, reasonOf, key, markDirty, persistPending, restorePending, queueFresh, scheduleSave, flushAll, flushOne, localBackend, touchState, TABLE, cloudBackend, clientBackend, syncDown, mergeDown, syncDownNow, scheduleSync, withTimeout, fetchAll };

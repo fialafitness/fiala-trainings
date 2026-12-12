@@ -22,7 +22,7 @@ test("v335: the plan card on her page (\"Tap to change the date\") opens Plan & 
 test("v335: the words he sees: Coaching in the tab bar; her card's rows as Fitness's Account (Personal Details to Privacy); Delete Client a red row of its own at the foot", () => {
   const r = ok("words");
   assert.strictEqual(r.tabWords, "Coaching", "the Notes tab renamed");
-  assert.deepStrictEqual(r.rows.map((x) => x.text), ["Personal Details", "Health Details", "Health & Safety", "Goals", "Units of Measure", "Plan & Access", "Privacy", "Delete Client"]);
+  assert.deepStrictEqual(r.rows.map((x) => x.text), ["Personal Details", "Health Details", "Health & Safety", "Goals", "Plan & Access", "Privacy", "Delete Client"]);   /* (v374, the match list: Weights in, lb | kg, on the card itself in place of Units of Measure: v374-match.test.js) */
   const del = r.rows[r.rows.length - 1], others = r.rows.slice(0, -1);
   assert.strictEqual(del.color, r.danger, "Delete Client in the app's red");
   for (const x of others) assert.notStrictEqual(x.color, r.danger, x.text + ": not red");
