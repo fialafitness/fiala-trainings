@@ -7199,12 +7199,13 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (finished) {
       const count = clientTrainings(t.clientId).filter((x) => x.completedAt).length;
       const pc = clients.get(t.clientId), sn = pc && pc.plan ? sessNo(pc.plan, clientTrainings(t.clientId), t) : null;
-      $("celeText").textContent = (sn ? "Session " + sn.n + " of " + sn.size + ". " : "") + "That\u2019s your " + ordinal(count) + " workout. Nice work.";
-      const canMsg = !S.clientMode && fillMsg($("celeMsg"), $("celeMsgText"), pc); $("celeMsg").hidden = !canMsg;   // the coach can text the client right from here, from either view; a real client never sees it
+      const sess = sn ? "Session " + sn.n + " of " + sn.size : "", first = pc ? nameParts(pc)[0] : "", whose = S.clientMode ? "your" : first ? first + "\u2019s" : "their";   /* v375 (his asks and picks, 10 Dec 2026, after the pictures in .claude/mockups/session-text/): the count on its own line, then the client's finished workouts, every one in the app (in person or on their own): "Session 5 of 10" / "That's Alex's 17th workout" in his app (either view: the client's first name, not "your"), "That's your 17th workout" in hers; no session, the second line alone */
+      $("celeText").textContent = (sess ? sess + "\n" : "") + "That\u2019s " + whose + " " + ordinal(count) + " workout";
+      const canMsg = !S.clientMode && fillMsg($("celeMsg"), $("celeMsgText"), pc, sess); $("celeMsg").hidden = !canMsg;   // the coach can text the client right from here, from either view; a real client never sees it (v375: Messages or WhatsApp opens with "Session 5 of 10" typed in, his pick; nothing when the workout is no session)
       celebrating = true; render();
       window.scrollTo(0, 0);
       clearTimeout(celeTimer);
-      celeTimer = setTimeout(() => { if (celebrating) $("celeBack").click(); }, 4000);   // 4 s, then back to the client page by itself (his call: the timer stays even with Message up)
+      celeTimer = setTimeout(() => { if (celebrating) $("celeBack").click(); }, S.clientMode ? 4000 : 10000);   // then back to the client page by itself (his call: the timer stays even with Message up); v375 (his ask, 10 Dec 2026): 10 s in his app, either view, time to read it and tap Message; 4 s in hers, as before
     }
   }
   function finishZone(t) {                                             // v315: the time zone a finish is stamped with: a client's phone, its own; the coach's, by pickZone (model.js)
@@ -8988,11 +8989,12 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const phoneDigits = (p) => { let d = String(p || "").replace(/\D/g, ""); if (!d) return ""; if (String(p).trim().startsWith("+")) return d; if (d.length === 10) return "1" + d; if (d.length === 11 && d[0] === "1") return d; return d.length >= 7 ? d : ""; };
 
   // the coach's "Message <first name>" link: sms: or WhatsApp, by the client's chat setting. Returns false when there is no number to reach.
-  function fillMsg(a, textEl, c) {
+  function fillMsg(a, textEl, c, words) {
     const kid = !!c && viaParent(c), tel = c ? phoneDigits(kid ? parentPhone(c) : c.phone) : ""; if (!tel) return false;   // v374: a child's texts go to the parent's phone
     const wa = (c.chat || "sms") === "whatsapp";
-    textEl.textContent = "Message " + ((kid ? parentName(c) : c.name || "").trim().split(/\s+/)[0] || "client");
-    a.href = wa ? "https://wa.me/" + tel : "sms:+" + tel;
+    textEl.textContent = "Message " + ((kid ? (parentName(c) || "").trim().split(/\s+/)[0] : nameParts(c)[0]) || "client");   /* v375 (check round 1, F2): the client's first name as the card has it (two first names too), the same as the line above it */
+    const w = words && !kid && (wa || appleTouch()) ? encodeURIComponent(words) : "";   /* v375: words typed in already ("Session 5 of 10"): Messages takes &body= (measured on the iOS 27.2 simulator, from a WebKit link too), WhatsApp ?text= (its own click-to-chat form); check round 1: none for a text to a parent (F3: whose count it is is the owner's call), and Messages' only on an iPhone or iPad (F4: the Mac's Messages app not checked; there the link stays v374's) */
+    a.href = wa ? "https://wa.me/" + tel + (w ? "?text=" + w : "") : "sms:+" + tel + (w ? "&body=" + w : "");
     if (wa) { a.target = "_blank"; a.rel = "noopener"; } else { a.removeAttribute("target"); a.removeAttribute("rel"); }
     return true;
   }  function msgTarget(name, id) {                                     // the bar's Messages disc on a client's page and on a workout: the coach messages the client (her number), a client the trainer (his number on her record), by her chat setting (sms: or WhatsApp); none on a template or without a number
@@ -9000,7 +9002,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (!c || isTemplateClient(c.id)) return null;
     const kid = !S.clientMode && viaParent(c), tel = phoneDigits(S.clientMode ? c.trainerPhone : kid ? parentPhone(c) : c.phone); if (!tel) return null;   // v374: a child's Messages circle texts the parent (Child-under-13.jpg 4)
     const wa = (c.chat || "sms") === "whatsapp";
-    return { href: wa ? "https://wa.me/" + tel : "sms:+" + tel, wa, label: S.clientMode ? "Message Michal" : "Message " + ((kid ? parentName(c) : c.name || "").trim().split(/\s+/)[0] || "client") };
+    return { href: wa ? "https://wa.me/" + tel : "sms:+" + tel, wa, label: S.clientMode ? "Message Michal" : "Message " + ((kid ? (parentName(c) || "").trim().split(/\s+/)[0] : nameParts(c)[0]) || "client") };   /* v375: the first name as the Congratulations screen's button has it */
   }
   function paintBarMsg() {                                           // up in the bar beside the photo, and beside the workout's "…" (his pick, 10 Nov: as Apple's Fitness, two separate circles); the client's view the same
     paintHome();
