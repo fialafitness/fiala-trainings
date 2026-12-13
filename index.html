@@ -867,6 +867,18 @@
   .ib-msg { font-size: 0.9375rem; line-height: 1.33; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
   .ib-msg b { font-weight: 500; color: var(--text-primary); }
   .ib-row .chev { flex: none; color: var(--text-tertiary); font-size: 1.4rem; line-height: 1; }
+  .ib-list li.swipe-row { position: relative; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* v376 (his pick B of 12 Dec 2026): a notification swiped to the left, Read behind it, as the workout rows (.list li.swipe-row) */
+  .ib-list li.swipe-row > :not(.swipe-acts) { position: relative; z-index: 1; }   /* the row over its action; clear at rest (the sheet's card shows), its grey once out */
+  .ib-list li.swipe-row.swiped > :not(.swipe-acts) { background: var(--swipe-row); }
+  .ib-list li.swipe-row > .swipe-acts { position: absolute; inset: 0; z-index: 0; display: none; align-items: center; justify-content: flex-end; gap: 10.33px; padding-right: 10.67px; background: var(--pv-bg); }   /* on the sheet's own ground, as his notes on the note sheet */
+  .ib-list li.swipe-row.swiped > .swipe-acts { display: flex; }
+  .ib-list li.swiped .ib-row, .ib-list li.swiped + li .ib-row { box-shadow: none; }   /* the hairlines beside a swiped row go, as Apple's */
+  .ib-list .swipe-act { appearance: none; border: 0; background: none; width: auto; min-height: 0; padding: 0; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: none; }
+  .ib-list li.swipe-row.ctx-on::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border: 2px solid var(--brand); }   /* (over its row, after it; under the sheet's bar: check round 9, R9-3) */   /* right-clicked: the Mac's ring while its menu is open */
+  .ib-list li.swipe-row.ctx-on:first-child::after { border-top-left-radius: var(--r-card); border-top-right-radius: var(--r-card); }
+  .ib-list li.swipe-row.ctx-on:last-child::after { border-bottom-left-radius: var(--r-card); border-bottom-right-radius: var(--r-card); }
+  body:has(> #inboxSheet:not([hidden])) #ctxDim, body:has(> #inboxSheet:not([hidden])) #ctxLift, body:has(> #inboxSheet:not([hidden])) #whenBg { z-index: 61; }   /* a notification held or right-clicked: it lifts over the sheet, its menu over both (as the note sheet's) */
+  body:has(> #inboxSheet:not([hidden])) #ctxLift { background: var(--pv-card); }   /* the lifted row on its own card's colour */
   .ib-empty { text-align: center; padding: 90px 24px 0; }
   .ib-empty[hidden] { display: none; }
   .ib-empty b { display: block; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text-primary); margin-bottom: 8px; }
@@ -2329,6 +2341,7 @@
   .swipe-act .sa-cap .mi { position: absolute; top: 50%; left: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; transition: left 200ms ease, margin-left 200ms ease; }
   .swipe-act.sa-skip .sa-cap { background: var(--swipe-skip); }
   .swipe-act.sa-prev .sa-cap { background: var(--swipe-preview); }           /* Preview: his peacock teal, beside Skip's grey and Reschedule's purple */
+  .swipe-act.sa-read .sa-cap { background: var(--swipe-skip); }        /* v376: Read, a notification's, in Skip's grey (his pick B) */
   .swipe-act.sa-del .sa-cap { background: var(--danger); }            /* Delete: the app's one red, as every Delete (Move to keeps Reschedule's purple, his pick, 12 Nov) */
   .armed .swipe-act:last-child .sa-cap .mi { left: 20px; margin-left: 0; }      /* armed (the row's edge within 81 points of its start): the outer icon at its capsule's leading edge, as Apple's */
   .swipe-act .sa-lbl { margin: 0 -5.5px; font-size: 0.8125rem; line-height: 1.2; letter-spacing: 0; color: var(--swipe-label); white-space: nowrap; transition: opacity 150ms ease; }   /* "Reschedule" is 72 px to the capsule's 61: it overhangs it by 5.5 px a side, so the action is the capsule's width and the gaps are measured from the capsule (a larger Text Size widens the action instead, the title always clear of the row) */
@@ -3326,7 +3339,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=375").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=376").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
