@@ -2442,7 +2442,7 @@
   .settings-list .seg button.on { background: var(--seg-on); color: var(--text-primary); box-shadow: 0 1px 3px var(--seg-shadow); }
   body.client .settings-list li.trainer-only:first-child + li { border-top: 0; }
   /* v299 (the owner's asks, 15 Nov 2026: Settings "more professional .. Apple like" in both views, the photo kept on top): the rows in rounded cards 20 apart, as Fitness's Account page (measured on iOS 27.2: 52-point rows, 20 between cards) */
-  #vSettings .settings-list, #vClientCard .settings-list, #vHealth .settings-list, #vSafety .settings-list { margin-bottom: 20px; }
+  #vSettings .settings-list, #vClientCard .settings-list, #vHealth .settings-list, #vSafety .settings-list, #vAbout .settings-list { margin-bottom: 20px; }   /* (v377: About's lists, as Health & Safety's) */
   .settings-list li > button { min-height: 52px; }
   body.client .settings-list.client-only, body.client .settings-list li.client-only { display: block; }   /* the client's own card or row: a list as the others, not the row of flex that .client-only gives */
   body.client p.list-foot.client-only { display: block; }   /* v316: the client's own note under a card (the choices' note, with its two links): words, not the row of flex .client-only would make it (its links stood in columns) */
@@ -2541,6 +2541,28 @@
   .settings-list button.two-row > .two { flex: 1 1 auto; min-width: 0; }   /* a long entry wraps to two lines and ends in "…", the chevron and the call button stay in place (the v299 review's catch: .settings-list button > span:first-child keeps the label from shrinking) */
   .two-row .two > span:first-child { line-height: 20px; }
   .two-row .two .two-sub { font-size: 0.9375rem; line-height: 18px; color: var(--text-secondary); white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* v377 (his picks of 12 Dec 2026, after the pictures in .claude/mockups/client-brief/: "like icons", About-icons-rest.jpg): the About page, Coaching's first tile: the goals and Health & Safety on one page, the Settings list he likes with the Coaching tiles' purple circle on every row, every line shown */
+  .ab-list li > button.ab-row { display: flex; align-items: flex-start; gap: 13px; width: 100%; min-height: 52px; padding: 13px 16px 13px 14px; text-align: left; }
+  .ab-list li > button.ab-row.one { align-items: center; padding-top: 11px; padding-bottom: 11px; }
+  .ab-list li + li { border-top: 0; background-image: linear-gradient(var(--card-border), var(--card-border)); background-size: calc(100% - 57px) 1px; background-position: right top; background-repeat: no-repeat; }   /* the line starts at the words, as Settings' rows with an icon */
+  .ab-ic { flex: none; width: 30px; height: 30px; margin-top: calc((1.0625rem * 1.25 - 30px) / 2); border-radius: 50%; background: var(--brand-fill); color: #ffffff; display: grid; place-items: center; }   /* the Coaching tiles' circle, centred on the row's first line */
+  .ab-row.one .ab-ic { margin-top: 0; }
+  .ab-ic svg { width: 17px; height: 17px; }
+  .ab-two { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+  .ab-two > span:first-child { font-size: 1.0625rem; line-height: 1.25; letter-spacing: -0.01em; }   /* (check round 1) lines that grow with the Text Size: fixed 20 px ones squeezed together at the largest (seen on the iOS 27.2 simulator) */
+  .ab-sub { margin-top: 3px; font-size: 0.9375rem; line-height: 1.35; color: var(--text-secondary); white-space: pre-line; overflow-wrap: anywhere; }   /* every line in full, never cut with "…" */
+  .ab-val { flex: none; margin-left: auto; padding-left: 8px; font-size: 1.0625rem; color: var(--text-secondary); }
+  .ab-row .chev { flex: none; align-self: center; margin-left: 6px; }
+  .ab-list li.ab-call { display: flex; align-items: center; }
+  .ab-list li.ab-call > button.ab-row { flex: 1 1 auto; min-width: 0; }
+  .ab-list li.ab-call .call-disc { margin-right: 16px; }
+  .ab-list li .srow.ab-sw { padding: 11px 16px 11px 14px; min-height: 52px; gap: 13px; }
+  .ab-sw .ab-ic { margin-top: 0; }
+  .ab-sw > span:nth-child(2) { flex: 1 1 auto; font-size: 1.0625rem; letter-spacing: -0.01em; }
+  .ab-list.ab-off .ab-row, .ab-list.ab-off .srow { opacity: 0.45; }   /* nothing may be shown yet (the client hasn't agreed): the health rows greyed, the line under Training says why */
+  .ab-list.ab-ro .ab-row .chev { display: none; }   /* (v377 check round 3, R3-3) details he can see but not change (saved before v316, a parent awaited): read, not tapped, as the card's locked rows */
+  .ab-list.ab-ro .ab-two > span:first-child, .ab-list.ab-ro .ab-sw > span:nth-child(2) { color: var(--label-off); }   /* (check round 4, R4-1) Pregnant's name too */
+  .ab-list.ab-off .ios-switch:disabled { opacity: 1; }   /* (v377 check round 1, F6) the Pregnant switch takes only its row's grey: dimmed again as a disabled switch, it nearly vanished (0.225) */
   .settings-list li.call-row { display: flex; align-items: center; }
   .settings-list li.call-row > button.two-row { flex: 1 1 auto; min-width: 0; }
   .call-disc { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-right: 20px; border-radius: 50%; background: var(--card-disc); color: var(--text-primary); }   /* the coach calls the emergency contact: a round button in the card, Apple's card grey */
@@ -2938,6 +2960,20 @@
     <h2 class="list-head" id="goalsTextHead">Other goals</h2>
     <ul class="list settings-list"><li><label class="goals-box"><textarea id="goalsText" rows="3" maxlength="500" placeholder="Add goals in your own words" aria-labelledby="goalsTextHead" autocomplete="off" autocapitalize="sentences"></textarea></label></li></ul>
   </section>
+  <section id="vAbout" hidden>
+    <h1 class="pagetitle" id="aboutTitle">About</h1>
+    <p class="page-intro" id="aboutIntro"></p>
+    <div class="kicker list-cap">Goals</div>
+    <ul class="list settings-list ab-list" id="aboutGoals"></ul>
+    <div class="kicker list-cap">Training</div>
+    <ul class="list settings-list ab-list" id="aboutTraining"></ul>
+    <p class="list-foot" id="aboutFoot"></p>
+    <div class="kicker list-cap">Medical</div>
+    <ul class="list settings-list ab-list" id="aboutMedical"></ul>
+    <div class="kicker list-cap">In an emergency</div>
+    <ul class="list settings-list ab-list" id="aboutEmergency"></ul>
+    <p class="list-foot"><a href="health-privacy.html">Consumer Health Data Privacy Policy</a></p>
+  </section>
   <section id="vCoachNotes" hidden>
     <h1 class="pagetitle">Notes</h1>
     <div class="coach-seg trainer-only" id="coachSeg" role="radiogroup" aria-label="Show"><button type="button" role="radio" data-side="with" id="coachWith" class="on" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 11.2a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8zm7.6.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 13c-4 0-7 2-7 4.5 0 .9.7 1.5 1.5 1.5h11c.8 0 1.5-.6 1.5-1.5C16 15 13 13 9 13zm7.6.3c-.6 0-1.2.1-1.8.2 1.3 1 2.2 2.4 2.2 4 0 .5-.1 1-.4 1.5h4.3c.8 0 1.4-.6 1.4-1.3 0-2.4-2.5-4.4-5.7-4.4z"/></svg><span id="coachWithText">With client</span><i class="seg-dot" id="coachWithDot" hidden></i></button><button type="button" role="radio" data-side="own" id="coachOwn" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5a4.5 4.5 0 0 1 4.5 4.5v2.5h.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h.5V7A4.5 4.5 0 0 1 12 2.5zm0 2A2.5 2.5 0 0 0 9.5 7v2.5h5V7A2.5 2.5 0 0 0 12 4.5z"/></svg><span>Only you</span></button></div>
@@ -3120,7 +3156,7 @@
     <div data-tab="workouts" class="empty" id="trainingEmpty" hidden>No workouts yet.</div>
     <div data-tab="profile" class="foot-pills reports trainer-only" id="reportWrap"><span class="rep-cap">Report PDF</span><button class="pill" type="button" id="reportBtn" aria-haspopup="dialog">Monthly report</button></div>
     <div data-tab="notes" id="notesWrap">
-      <div class="co-tiles" id="coachTiles"><button type="button" class="co-tile" id="tileGoals"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span><span class="tn" id="tileGoalsN"></span><span class="tw">Goals</span></button><button type="button" class="co-tile" id="tileNotes"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6.5 3h8.1c.5 0 1 .2 1.4.6l3.4 3.4c.4.4.6.9.6 1.4V19a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1.6 9.1a.8.8 0 0 0 0 1.6h7.8a.8.8 0 0 0 0-1.6zm0 3.6a.8.8 0 0 0 0 1.6h5.4a.8.8 0 0 0 0-1.6z"/></svg></span><span class="tn" id="tileNotesN"></span><span class="tw">Notes</span></button><button type="button" class="co-tile" id="tileVideos"><span class="ti"><svg viewBox="0 0 24 22" aria-hidden="true" fill="currentColor"><rect x="2.4" y="5.4" width="13.4" height="11.2" rx="3"/><path d="M16.6 9.2l3.8-2.3c.5-.3 1.1.1 1.1.6v7c0 .5-.6.9-1.1.6l-3.8-2.3z"/></svg></span><span class="tn" id="tileVideosN"></span><span class="tw">Videos</span></button></div>
+      <div class="co-tiles" id="coachTiles"><button type="button" class="co-tile" id="tileGoals"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.4" y="4.6" width="19.2" height="14.8" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="8.5" cy="10.3" r="2.2" fill="currentColor"/><path fill="currentColor" d="M4.9 16.3c.5-1.9 1.9-3 3.6-3s3.1 1.1 3.6 3z"/><path d="M14.2 10h4.4M14.2 13.6h3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span><span class="tn" id="tileGoalsN"></span><span class="tw">About</span></button><button type="button" class="co-tile" id="tileNotes"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6.5 3h8.1c.5 0 1 .2 1.4.6l3.4 3.4c.4.4.6.9.6 1.4V19a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1.6 9.1a.8.8 0 0 0 0 1.6h7.8a.8.8 0 0 0 0-1.6zm0 3.6a.8.8 0 0 0 0 1.6h5.4a.8.8 0 0 0 0-1.6z"/></svg></span><span class="tn" id="tileNotesN"></span><span class="tw">Notes</span></button><button type="button" class="co-tile" id="tileVideos"><span class="ti"><svg viewBox="0 0 24 22" aria-hidden="true" fill="currentColor"><rect x="2.4" y="5.4" width="13.4" height="11.2" rx="3"/><path d="M16.6 9.2l3.8-2.3c.5-.3 1.1.1 1.1.6v7c0 .5-.6.9-1.1.6l-3.8-2.3z"/></svg></span><span class="tn" id="tileVideosN"></span><span class="tw">Videos</span></button></div>
       <h2 class="co-head ur-head" id="unreadHead">Unread<button type="button" class="ur-clear" id="unreadClear" hidden>Clear All</button></h2>
       <div class="co-bars" id="unreadList"></div>
       <p class="coach-empty" id="unreadEmpty" hidden></p>
@@ -3339,7 +3375,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=376").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=377").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

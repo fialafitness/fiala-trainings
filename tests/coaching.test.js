@@ -23,8 +23,8 @@ const access = fs.readFileSync(path.join(here, "..", "supabase", "client-access.
 // as three tiles, each its own page (the switch With <first> | Only you on the Notes page alone); under them Unread, everything new from the client, newest
 // first: her notes and videos, the workouts she finished, skipped (with the reason) or missed; a tap opens one and it is read; Clear All reads them all and
 // deletes nothing; a workout opened anywhere is read; the dot on the Clients list for any of it; Unread replaces the Workouts tab's New list.
-test("Coaching: three tiles (Goals with no number), then Unread newest first: her note, a skip with its reason, a finish, a miss; nothing from before the release or planned after its day", () => {
-  assert.deepStrictEqual(r.tiles, { goals: "", notes: "3", videos: "", labels: ["Goals", "Notes, 3", "Videos"] }, "Notes counts her card note and his two");
+test("Coaching: three tiles (About with no number; v377, Goals before), then Unread newest first: her note, a skip with its reason, a finish, a miss; nothing from before the release or planned after its day", () => {
+  assert.deepStrictEqual(r.tiles, { goals: "", notes: "3", videos: "", labels: ["About", "Notes, 3", "Videos"] }, "Notes counts her card note and his two");
   assert.deepStrictEqual(r.unread.rows.slice(0, 3), ["note | Back squat | Felt my lower back round.", "skip | Upper body | Skipped \u00b7 Sick", "done | Done yesterday | Finished \u00b7 1 of 3 exercises"]);
   assert.ok(r.unread.rows[3].startsWith("miss | Pull | Missed \u00b7 planned for ") && r.unread.rows.length === 4, "the miss, with its day: " + r.unread.rows[3]);
   assert.deepStrictEqual([r.unread.clear, r.unread.empty], [true, false]);
@@ -60,15 +60,17 @@ test("the Notes page: the switch there alone, her side's notes as bars, his own 
   assert.deepStrictEqual(r.videosBack, []);
 });
 
-test("Goals from its tile: the words saved as typed, Fitness's goal sheet 1 to 7, Remove Goal; Back to the tiles", () => {
-  assert.deepStrictEqual(r.goalsPage, { up: ["vGoals"], intro: "Alex sees these too, on their Settings and Progress, and can change them.", week: "Not set", back: "Back" });
+test("v377: the first tile opens About, Back to the tiles; the Goals page, from the card: the words saved as typed, Fitness's goal sheet 1 to 7, Remove Goal", () => {
+  assert.deepStrictEqual(r.aboutPage, { up: ["vAbout"], title: "About Alex", intro: "Only you and Alex can see this. Alex can change it too.", back: "Back" });
+  assert.deepStrictEqual(r.aboutBack, { up: [], tab: "notes", tiles: true });
+  assert.deepStrictEqual(r.goalsPage, { up: ["vGoals"], intro: "Alex sees these too, on their Settings and Progress, and can change them.", week: "Not set", back: "Alex Moreno" });
   assert.deepStrictEqual(r.goalsTyped, { goals: "Squat 100 kg\nRun a 5K", dirty: true });
   assert.deepStrictEqual(r.goalOpen, { up: true, num: "3", unit: "Workouts a week", off: false, intro: "How many times a week Alex wants to train. Their Progress counts toward it." });
   assert.deepStrictEqual(r.goalMax, { num: "7", plusOff: true });
   assert.deepStrictEqual(r.goalMin, { num: "1", unit: "Workout a week", minusOff: true });
   assert.deepStrictEqual(r.goalSet, { up: false, goalWeek: 3, week: "3" });
   assert.deepStrictEqual(r.goalOff, { goalWeek: null, week: "Not set" });
-  assert.deepStrictEqual(r.backToCoaching, { up: [], tab: "notes", tiles: true });
+  assert.deepStrictEqual(r.backToCoaching, { up: ["vClientCard"], tab: "notes", tiles: true });   /* (v377: opened from the card, Back goes to the card) */
 });
 
 test("the client's card as Fitness's Account: the email under the name, rows with their values, each row its own page, Back to the card", () => {
@@ -180,11 +182,11 @@ test("the markup: Coaching in the tab bar, the tiles and Unread with Clear All, 
   assert.ok(!html.includes('id="notifWrap"') && !html.includes('id="coachCount"'), "the Workouts tab's New list is gone");
   assert.ok(/id="barMsg"[^]*?<\/a><button class="disc hdr-disc bar-more" id="coachFilter"/.test(html), "v351 (his ask: \"we already had the filter button once so add it ... right to the message button\"): the filter is back, right of Messages");
   for (const id of ["vPersonal", "vPlanAccess", "vPrivacy", "vGoals", "vNote"]) assert.ok(html.includes('<section id="' + id + '" hidden>'), id);
-  assert.ok(!html.includes('id="vAbout"') && !html.includes('id="vDays"') && !html.includes('id="noteActions"'), "About, Days and the box's Save/Discard are gone");
+  assert.ok(!html.includes('id="vDays"') && !html.includes('id="noteActions"') && !html.includes('id="aboutRow"'), "v335's About row, Days and the box's Save/Discard are gone");   /* (v377: a page named About is back, Coaching's first tile's: about-v377.test.js) */
   for (const row of ["Personal Details", "Health Details", "Health &amp; Safety", "Goals", "Weights in", "Plan &amp; Access", "Privacy"]) assert.ok(html.includes("<span>" + row + "</span>"), row);   /* (v374, the match list: Weights in on the card itself, no Units of Measure page) */
   assert.ok(html.includes('<button type="button" class="danger-row" id="delClient"><span>Delete Client</span></button>'));
   assert.ok(html.includes('<li class="client-only"><button type="button" id="meGoals"><span>Goals</span>'), "the client's Settings (v374, the match list: Goals first in the box with Weights in and Appearance)");
-  assert.ok(html.includes('import("./app/main.js?v=376")'));
+  assert.ok(html.includes('import("./app/main.js?v=377")'));
 });
 
 // v337 step 2 (the owner's picks of 3 Dec 2026, after the picture Delete-notes-Select.png): "Select, like Photos" (Select in the bar, a circle in front of each note,

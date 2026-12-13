@@ -130,7 +130,7 @@ const $ = (x) => byId.get(x);
 const txt = (n) => (n ? String(n.textContent || "") : null);
 const heads = () => findAll($("noteList"), ".co-head").map((h) => h.children.length ? String(h.nodes.filter((x) => x && x.nodeType === 3).map((x) => x.textContent).join("")) : txt(h));
 const rows = () => findAll($("noteList"), ".co-row").map((b) => [txt(find(b, ".co-t")), txt(find(b, ".co-l")), txt(find(b, ".co-by"))].filter((x) => x != null).join(" | "));
-const pageUp = () => ["vClientCard", "vPersonal", "vPlanAccess", "vPrivacy", "vGoals", "vNote", "vPost", "vSettings", "vCoachNotes", "vCoachVideos"].filter((x) => !$(x).hidden);   // (v339: the conversation too)
+const pageUp = () => ["vClientCard", "vPersonal", "vPlanAccess", "vPrivacy", "vGoals", "vAbout", "vNote", "vPost", "vSettings", "vCoachNotes", "vCoachVideos"].filter((x) => !$(x).hidden);   // (v339: the conversation too)
 const urRows = () => findAll($("unreadList"), ".co-row").map((b) => { const ic = find(b, ".ur-ic"); return [ic ? String(ic.className).replace("ur-ic ", "") : "vid", txt(find(b, ".co-t")), txt(find(b, ".co-l"))].join(" | "); });
 const tiles = () => ({ goals: txt($("tileGoalsN")), notes: txt($("tileNotesN")), videos: txt($("tileVideosN")), labels: ["tileGoals", "tileNotes", "tileVideos"].map((x) => $(x).attrs["aria-label"]) });
 const NEWS = () => {                                                       // what she did since he last looked: finished yesterday, skipped an hour ago (Sick), missed the day before yesterday; and what is no news
@@ -191,8 +191,11 @@ const out = {};
   seed(); await tap($("tileNotes")); await tap(findAll($("noteList"), ".co-row")[0]); await tap($("barThread")); await advance(100);
   fns.deleteTraining("w1"); await advance(100); out.deletedBack = { view: app.get().view.name, up: pageUp(), gone: !maps.trainings.has("w1") };
 }
-// 3. Goals from its tile: the page, the words saved as typed, the goal sheet; Back to Coaching
+// 3. v377: the first tile opens About (the goals and Health & Safety on one page), Back to Coaching; the Goals page, from the card: the words saved as typed, the goal sheet
 { seed(); await tap($("tileGoals"));
+  out.aboutPage = { up: pageUp(), title: txt($("aboutTitle")), intro: txt($("aboutIntro")), back: txt($("backLabel")) };
+  await tap($("back")); await advance(100); out.aboutBack = { up: pageUp(), tab: app.get().tab, tiles: !$("coachTiles").hidden };
+  seed(); fns.showClientCard(); await tap($("cardGoals"));
   out.goalsPage = { up: pageUp(), intro: txt($("goalsIntro")), week: txt($("goalsWeekVal")), back: txt($("backLabel")) };
   $("goalsText").value = "Squat 100 kg\nRun a 5K"; fire($("goalsText"), "input", { target: $("goalsText") }); await advance(50);
   out.goalsTyped = { goals: maps.clients.get("c1").goals, dirty: maps.dirty.has("clients/c1") };
@@ -201,7 +204,7 @@ const out = {};
   for (let k = 0; k < 8; k++) await tap($("goalMinus")); out.goalMin = { num: txt($("goalNum")), unit: txt($("goalUnit")), minusOff: $("goalMinus").disabled };
   await tap($("goalPlus")); await tap($("goalPlus")); await tap($("goalSet")); out.goalSet = { up: !goalSheet.hidden, goalWeek: maps.clients.get("c1").goalWeek, week: txt($("goalsWeekVal")) };
   await tap($("goalsWeek")); await tap($("goalOff")); out.goalOff = { goalWeek: maps.clients.get("c1").goalWeek ?? null, week: txt($("goalsWeekVal")) };
-  await tap($("back")); await advance(100); out.backToCoaching = { up: pageUp(), tab: app.get().tab, tiles: !$("coachTiles").hidden };
+  await tap($("back")); await advance(100); out.backToCoaching = { up: pageUp(), tab: app.get().tab, tiles: !$("coachTiles").hidden };   /* (v377: Back from the card's Goals page goes to the card) */
 }
 // 4. the client's card: its rows' values and each row's own page
 { seed({ tab: "workouts", c: { goalWeek: 4, unit: "kg" } }); fns.showClientCard();
