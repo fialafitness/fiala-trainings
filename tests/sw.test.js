@@ -67,13 +67,16 @@ test("install keeps the whole release on the device, and an offline open runs on
   const page = await w.open(); assert.strictEqual(page.text, PAGE(1)); await page.settle();
   assert.strictEqual((await w.script()).text, "/app/main.js v1");
 });
-test("a quick open after a deploy serves the new page and the scripts that came with it, with no second trip for the scripts", async () => {
+test("v379: an open after a deploy runs at once on the device's release and brings the new one meanwhile; the next open runs on it, page and scripts from that one release, with no second trip for the scripts", async () => {
   const w = makeWorker(); await w.install(); w.server.version = 2; w.server.hits.length = 0;
-  assert.strictEqual((await w.open()).text, PAGE(2));
-  assert.strictEqual((await w.script()).text, "/app/main.js v2");
-  assert.strictEqual((await w.util()).text, "/app/util.js v2");
-  assert.strictEqual(w.hits("/app/main.js"), 1, "the script must come from the release the open fetched, not a second request");
-  assert.strictEqual(await w.current(), 2); assert.deepStrictEqual(w.releases(), [1, 2], "the release before stays for pages still running on it");
+  const first = await w.open(); assert.strictEqual(first.text, PAGE(1), "at once, from the device"); assert.strictEqual((await w.script()).text, "/app/main.js v1", "with its own scripts");
+  await first.settle();
+  assert.strictEqual(await w.current(), 2, "the new release is on the device"); assert.deepStrictEqual(w.releases(), [1, 2], "the release before stays for pages still running on it");
+  const hits = w.hits("/app/main.js");
+  assert.strictEqual((await w.open("page2")).text, PAGE(2));
+  assert.strictEqual((await w.script("page2")).text, "/app/main.js v2");
+  assert.strictEqual((await w.request("./app/util.js", { clientId: "page2" })).text, "/app/util.js v2");
+  assert.strictEqual(w.hits("/app/main.js"), hits, "the scripts come from the release the device took, not a second request");
 });
 test("a slow server: the open runs on the device release, and the late release serves the next open, even offline", async () => {
   const w = makeWorker(); await w.install(); w.server.version = 2; w.server.delay = 150;
@@ -89,9 +92,10 @@ test("a slow server: the open runs on the device release, and the late release s
 test("a page keeps its own release for as long as it runs, even after another page brought a newer one", async () => {
   const w = makeWorker(); await w.install();
   assert.strictEqual((await w.open("pageA")).text, PAGE(1));
-  w.server.version = 2; assert.strictEqual((await w.open("pageB")).text, PAGE(2));
+  w.server.version = 2; const b = await w.open("pageB"); await b.settle();   // v379: it brings release 2 for the next open
+  assert.strictEqual((await w.open("pageC")).text, PAGE(2));
   assert.strictEqual((await w.script("pageA")).text, "/app/main.js v1", "page A: still release 1");
-  assert.strictEqual((await w.script("pageB")).text, "/app/main.js v2", "page B: release 2");
+  assert.strictEqual((await w.script("pageC")).text, "/app/main.js v2", "page C: release 2");
   assert.strictEqual((await w.request("./app/util.js", { clientId: "pageA" })).text, "/app/util.js v1");
 });
 test("headers arrive in time but one download dies half-way: the open runs on the device release, which stays untouched", async () => {
@@ -112,17 +116,22 @@ test("headers arrive in time but the downloads are slow: the open still falls ba
 });
 test("the same release again: the open writes nothing to the device; a deploy writes the whole release", async () => {
   const w = makeWorker(); await w.install(); w.device.writes = 0;
-  assert.strictEqual((await w.open()).text, PAGE(1)); assert.strictEqual(w.device.writes, 0);
+  const a = await w.open(); assert.strictEqual(a.text, PAGE(1)); await a.settle(); assert.strictEqual(w.device.writes, 0);
   w.server.version = 2;
-  assert.strictEqual((await w.open()).text, PAGE(2)); assert.strictEqual(w.device.writes, 13);
+  const b = await w.open(); assert.strictEqual(b.text, PAGE(1), "v379: at once, from the device"); await b.settle(); assert.strictEqual(w.device.writes, 13, "the deploy, written whole meanwhile");
+  assert.strictEqual((await w.open("page2")).text, PAGE(2));
 });
-test("the device refuses a file of the new release: the fresh page is served with its scripts from the server, and the release before is still whole for an offline open", async () => {
-  const w = makeWorker(); await w.install(); w.server.version = 2; w.device.failPut = "/app/state.js"; w.server.hits.length = 0;
-  assert.strictEqual((await w.open()).text, PAGE(2));
+test("the device refuses a file of the new release: the next open waits for the server and runs on its release, its scripts from the server; the release before is still whole for an offline open; once the device can take it, opens are at once again", async () => {
+  const w = makeWorker(); await w.install(); w.server.version = 2; w.device.failPut = "/app/state.js";
+  const first = await w.open(); assert.strictEqual(first.text, PAGE(1), "v379: at once, from the device"); await first.settle();
   assert.ok(!w.rel(2), "a release that could not be stored whole is not stored at all"); assert.strictEqual(await w.current(), 1, "the newest pointer does not move to a release the device does not hold");
-  assert.strictEqual((await w.script()).text, "/app/main.js v2"); assert.strictEqual(w.hits("/app/main.js"), 2, "from the server, never a mix");
+  w.server.hits.length = 0;
+  assert.strictEqual((await w.open("page2")).text, PAGE(2), "the device could not take it: this open waits for the server, as every open did before v379");
+  assert.strictEqual((await w.script("page2")).text, "/app/main.js v2"); assert.strictEqual(w.hits("/app/main.js"), 2, "from the server, never a mix");
   w.device.failPut = null; w.server.down = true;
-  assert.strictEqual((await w.open()).text, PAGE(1), "offline: the release before, untouched"); assert.strictEqual((await w.script()).text, "/app/main.js v1");
+  assert.strictEqual((await w.open("page3")).text, PAGE(1), "offline: the release before, untouched"); assert.strictEqual((await w.script("page3")).text, "/app/main.js v1");
+  w.server.down = false; const p4 = await w.open("page4"); assert.strictEqual(p4.text, PAGE(2)); await p4.settle(); assert.ok(w.rel(2), "the device took it this time");
+  w.server.delay = 400; const t0 = Date.now(); const p5 = await w.open("page5"); assert.strictEqual(p5.text, PAGE(2)); assert.ok(Date.now() - t0 < 150, "and opens are at once again"); await p5.settle();
 });
 test("a deploy landing in the middle of a download never mixes: the device release is served and nothing is kept", async () => {
   const w = makeWorker(); await w.install(); w.server.version = 2; w.server.missing.add("/app/state.js");
@@ -143,12 +152,13 @@ test("a half-stored release on the device is not served; the newest whole one is
 });
 test("a late release never undoes a fresher one a later open already brought", async () => {
   const w = makeWorker(); await w.install(); w.server.version = 2; w.server.delay = 150;
-  const first = w.open(); await sleep(10);                                   // its requests are out, slow
+  const first = await w.open(); assert.strictEqual(first.text, PAGE(1), "v379: at once, from the device, whatever the server's pace");   // its look at the server is out, slow, at release 2
   w.server.delay = 0; w.server.version = 3;
-  assert.strictEqual((await w.open()).text, PAGE(3), "a second, quick open brings deploy 3");
-  const page = await first; assert.strictEqual(page.text, PAGE(3), "the slow open falls back to what the device holds by then"); await page.settle();
+  const second = await w.open("page2"); assert.strictEqual(second.text, PAGE(1)); await second.settle();
+  assert.strictEqual(await w.current(), 3, "the second, quick look brought deploy 3");
+  await first.settle();
   assert.strictEqual(await w.current(), 3, "the late deploy-2 release does not move the pointer back");
-  w.server.down = true; assert.strictEqual((await w.open()).text, PAGE(3));
+  w.server.down = true; assert.strictEqual((await w.open("page3")).text, PAGE(3));
 });
 test("a newer worker with the same release writes nothing; activate keeps the two newest releases and drops the old single-cache shell", async () => {
   const w = makeWorker(); await w.install(); w.device.writes = 0; await w.install(); assert.strictEqual(w.device.writes, 0);
@@ -202,20 +212,22 @@ test("a check during a deploy (the page says one release, a script another) keep
 test("a release a page still runs on is never pruned from under it, however many newer ones land; it goes once that page is closed", async () => {
   const w = makeWorker(); await w.install(); await w.activate();
   assert.strictEqual((await w.open("pageA")).text, PAGE(1)); w.live.add("pageA");       // page A is open on release 1
-  w.server.version = 2; assert.strictEqual((await w.open("pageB")).text, PAGE(2));
-  w.server.version = 3; assert.strictEqual((await w.open("pageC")).text, PAGE(3));
+  const bring = async (v, id) => { w.server.version = v; const p = await w.open(id); await p.settle(); return p.text; };   // v379: a deploy's open runs on what the device has, and brings the deploy for the next
+  assert.strictEqual(await bring(2, "pageB"), PAGE(1));
+  assert.strictEqual(await bring(3, "pageC"), PAGE(2));
   assert.deepStrictEqual(w.releases(), [1, 2, 3], "release 1 stays for page A");
   const before = w.hits("/app/main.js"); assert.strictEqual((await w.script("pageA")).text, "/app/main.js v1", "page A still gets its own scripts"); assert.strictEqual(w.hits("/app/main.js"), before, "from the device, not the server");
   w.server.down = true; assert.strictEqual((await w.request("./app/util.js", { clientId: "pageA" })).text, "/app/util.js v1", "and offline too");
-  w.live.delete("pageA"); w.server.down = false; w.server.version = 4; assert.strictEqual((await w.open("pageD")).text, PAGE(4));
+  w.live.delete("pageA"); w.server.down = false; assert.strictEqual(await bring(4, "pageD"), PAGE(3));
   assert.deepStrictEqual(w.releases(), [3, 4], "page A closed: its release goes with the next prune");
 });
-test("the newest pointer cannot be written: the open is served from the new release anyway, and an offline open from the newest whole release", async () => {
+test("the newest pointer cannot be written: the release goes onto the device anyway, and the next open, online or offline, runs on the newest whole release", async () => {
   const w = makeWorker(); await w.install(); w.server.version = 2; w.device.failPut = "/current";
-  assert.strictEqual((await w.open()).text, PAGE(2)); assert.strictEqual((await w.script()).text, "/app/main.js v2");
+  const first = await w.open(); assert.strictEqual(first.text, PAGE(1), "v379: at once, from the device"); await first.settle();
   assert.ok(w.rel(2), "the release is whole on the device"); assert.strictEqual(await w.current(), 1, "only the pointer is stale");
-  w.server.down = true; assert.strictEqual((await w.open("page2")).text, PAGE(2), "offline: the newest whole release, not the stale pointer's");
-  assert.strictEqual((await w.script("page2")).text, "/app/main.js v2");
+  assert.strictEqual((await w.open("page2")).text, PAGE(2), "the newest whole release, not the stale pointer's"); assert.strictEqual((await w.script("page2")).text, "/app/main.js v2");
+  w.server.down = true; assert.strictEqual((await w.open("page3")).text, PAGE(2), "offline too");
+  assert.strictEqual((await w.script("page3")).text, "/app/main.js v2");
 });
 test("a page pin cannot be written: the open is still served, from the newest whole release on the device, with its scripts", async () => {
   const w = makeWorker(); await w.install(); w.server.version = 2; w.device.failPut = "/client/page";
@@ -223,7 +235,7 @@ test("a page pin cannot be written: the open is still served, from the newest wh
   w.server.down = true; assert.strictEqual((await w.open()).text, PAGE(2)); assert.strictEqual((await w.script()).text, "/app/main.js v2");
 });
 test("the pointer cache cannot even be opened: an offline open and its scripts still come from the newest whole release", async () => {
-  const w = makeWorker(); await w.install(); w.server.version = 2; assert.strictEqual((await w.open()).text, PAGE(2));
+  const w = makeWorker(); await w.install(); w.server.version = 2; const a = await w.open(); assert.strictEqual(a.text, PAGE(1)); await a.settle(); assert.ok(w.rel(2));
   w.device.failOpen = META; w.server.down = true;
   assert.strictEqual((await w.open("page2")).text, PAGE(2)); assert.strictEqual((await w.script("page2")).text, "/app/main.js v2");
 });
@@ -243,8 +255,9 @@ test("the pointer and the pin both refused (one full phone): the page and its sc
 });
 test("a release the device refused leaves no empty cache behind, and a new worker arriving offline keeps the one whole release through its own pruning", async () => {
   const w = makeWorker(); await w.install(); await w.activate();
-  w.server.version = 2; w.device.failPut = "/app/state.js"; assert.strictEqual((await w.open("pageA")).text, PAGE(2)); w.live.add("pageA"); assert.strictEqual((await w.script("pageA")).text, "/app/main.js v2");
-  w.server.version = 3; assert.strictEqual((await w.open("pageB")).text, PAGE(3)); w.live.add("pageB"); assert.strictEqual((await w.script("pageB")).text, "/app/main.js v3");
+  w.server.version = 2; w.device.failPut = "/app/state.js";
+  const a = await w.open("pageA"); assert.strictEqual(a.text, PAGE(1), "v379: at once, from the device"); await a.settle(); w.live.add("pageA"); assert.strictEqual((await w.script("pageA")).text, "/app/main.js v1");
+  w.server.version = 3; assert.strictEqual((await w.open("pageB")).text, PAGE(3), "the device could not take release 2: this open waits for the server"); w.live.add("pageB"); assert.strictEqual((await w.script("pageB")).text, "/app/main.js v3");
   assert.deepStrictEqual(w.releases(), [1], "no empty release caches from the pages' script requests");
   w.device.failPut = null; w.server.down = true; await w.install(); await w.activate();   // a newer worker, offline
   assert.deepStrictEqual(w.releases(), [1], "the only whole release survives the new worker's pruning"); assert.strictEqual((await w.open("pageC")).text, PAGE(1), "and serves the next offline open");
@@ -274,24 +287,24 @@ test("v378: an open with nothing new does not wait on a file it does not need: i
   assert.strictEqual(w.hits("/app/main.js"), 0, "never asked for");
 });
 test("v378: the server still on the release before (an edge after a deploy): the device's newer release serves, and nothing is downloaded", async () => {
-  const w = makeWorker(); await w.install(); w.server.version = 2; assert.strictEqual((await w.open()).text, PAGE(2));
+  const w = makeWorker(); await w.install(); w.server.version = 2; const a = await w.open(); await a.settle(); assert.strictEqual(await w.current(), 2);
   w.server.version = 1; w.server.hits.length = 0;
   const page = await w.open("page2"); assert.strictEqual(page.text, PAGE(2)); await page.settle();
   assert.deepStrictEqual(w.server.hits, ["/index.html"]); assert.strictEqual(await w.current(), 2, "the pointer never moves back");
   assert.strictEqual((await w.script("page2")).text, "/app/main.js v2");
 });
-test("v378: a release on the device that lost a file is downloaded again by the next open, as every open did before", async () => {
-  const w = makeWorker(); await w.install(); w.server.version = 2; assert.strictEqual((await w.open()).text, PAGE(2));
+test("v378: a release on the device that lost a file is downloaded again by the next open, as every open did before; meanwhile the newest whole release serves", async () => {
+  const w = makeWorker(); await w.install(); w.server.version = 2; const a = await w.open(); await a.settle(); assert.ok(w.rel(2));
   w.rel(2).delete(ORIGIN + "/app/state.js"); w.server.hits.length = 0;
-  const page = await w.open("page2"); assert.strictEqual(page.text, PAGE(2)); await page.settle();
+  const page = await w.open("page2"); assert.strictEqual(page.text, PAGE(1), "v379: the newest WHOLE release, at once: never one with a file missing"); await page.settle();
+  assert.strictEqual((await w.script("page2")).text, "/app/main.js v1", "its scripts with it");
   assert.strictEqual(w.hits("/app/state.js"), 1, "the whole release fetched again"); assert.ok(w.rel(2).has(ORIGIN + "/app/state.js"), "and whole on the device again");
-  assert.strictEqual((await w.script("page2")).text, "/app/main.js v2");
+  assert.strictEqual((await w.open("page3")).text, PAGE(2)); assert.strictEqual((await w.script("page3")).text, "/app/main.js v2");
 });
 test("v378: an open with nothing new still tidies the device: a release that only a closed page ran on goes", async () => {
   const w = makeWorker(); await w.install(); await w.activate();
   assert.strictEqual((await w.open("pageA")).text, PAGE(1)); w.live.add("pageA");
-  w.server.version = 2; assert.strictEqual((await w.open("pageB")).text, PAGE(2));
-  w.server.version = 3; assert.strictEqual((await w.open("pageC")).text, PAGE(3));
+  for (const [v, id] of [[2, "pageB"], [3, "pageC"]]) { w.server.version = v; const p = await w.open(id); await p.settle(); }   // v379: each brings its deploy for the next open
   assert.deepStrictEqual(w.releases(), [1, 2, 3], "release 1 stays while page A runs on it");
   w.live.delete("pageA");
   const page = await w.open("pageD"); assert.strictEqual(page.text, PAGE(3)); await page.settle();
@@ -301,6 +314,22 @@ test("v378: an open with nothing new and the server away, or answering with an e
   const w = makeWorker(); await w.install();
   w.server.missing.add("/index.html"); assert.strictEqual((await w.open()).text, PAGE(1), "a 404 for the page");
   w.server.missing.clear(); w.server.down = true; assert.strictEqual((await w.open("page2")).text, PAGE(1), "no network");
+});
+
+// v379 (the owner's report, 13 Dec 2026: "the app seems to be randomly freezing ... opening the app"; his iPhone showed his last screen, frozen, while
+// every open waited for the server: 3.5 s on a weak signal). An open with a whole release on the device is served from it at once.
+test("v379: an open with a whole release on the device never waits for the server: a slow one, or none", async () => {
+  const w = makeWorker(); await w.install(); w.server.delay = 400;
+  const t0 = Date.now(); const page = await w.open(); const took = Date.now() - t0;
+  assert.strictEqual(page.text, PAGE(1)); assert.ok(took < 40, "served in " + took + " ms, while the server takes 400");
+  w.server.delay = 0; w.server.down = true; const t1 = Date.now(); assert.strictEqual((await w.open("page2")).text, PAGE(1)); assert.ok(Date.now() - t1 < 40, "and with no network");
+  w.server.down = false; await page.settle();
+});
+test("v379: an open on a device with no whole release still waits for the server, and runs on the release it brings", async () => {
+  const w = makeWorker(); w.server.down = true; try { await w.install(); } catch (_) {}
+  assert.deepStrictEqual(w.releases(), [], "nothing on the device");
+  w.server.down = false; assert.strictEqual((await w.open()).text, PAGE(1)); assert.ok(w.rel(1), "taken onto the device as it opened");
+  assert.strictEqual((await w.script()).text, "/app/main.js v1");
 });
 
 test("v316: the privacy policies open with no signal: the server's page when it answers (kept for later), the copy kept when it doesn't", async () => {

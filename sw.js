@@ -5,10 +5,12 @@
 // meanwhile (another page, a later open). The newest complete release on the device is what an open gets when the
 // server is slow or away, and "newest" only ever moves forward: a slow download of an older deploy never replaces
 // a newer one. A deploy landing in the middle of a download is caught (the page is checked again at the end) and
-// the open falls back to the device. An open asks the server for the page alone first and downloads the release
-// only when that page is newer than the newest whole release on the device (v378): with nothing new, the device's
-// release serves after that one answer. Fonts, icons and the library are kept apart and refreshed quietly. API
-// calls are never cached.
+// the open falls back to the device. Since v379 an open with a whole release on the device is served from it at once
+// (the owner's report of 13 Dec 2026: the app froze as it opened, mostly on the iPhone: every open waited for the
+// server, 3.5 s on a weak signal, showing his last screen frozen); the server is asked meanwhile, the page alone first
+// (v378), and a newer release it brings serves the next open. Only an open with no whole release on the device, or
+// one whose device could not store the newest release, still waits for the server. Fonts, icons and the library are
+// kept apart and refreshed quietly. API calls are never cached.
 const META = "fiala-meta", ASSETS = "fiala-assets", REL = "fiala-rel-";
 const PAGE = "./index.html";
 const BUNDLE = [PAGE, "./app/main.js", "./app/catalog.js", "./app/util.js", "./app/model.js", "./app/notes.js", "./app/pdf.js", "./app/report.js", "./app/state.js", "./app/sync.js", "./app/photos.js", "./app/win.js", "./app/videos.js"];
@@ -108,7 +110,19 @@ const isShellPage = (url) => url.origin === self.location.origin && (url.pathnam
 const isBundleFile = (url) => BUNDLE_URLS.has(url.origin + url.pathname);   // whatever ?v= the page asked for: one copy per file per release
 const isAsset = (url) => url.origin === self.location.origin || url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com" || url.href === LIB;
 
+async function later() {                                           // v379: the server, asked once the open has been served: a newer release goes onto the device for the next open; one the device refuses to store is noted, so the next open waits for the server again and runs on its release with the server's scripts, as before v379
+  const g = await newer();
+  if (!g) return prune();
+  await takeIn(g);
+  if (!(await hasRelease(g.n))) await metaSet("/refused", g.n);
+}
 async function openShell(event) {
+  let n0 = 0; try { n0 = await newestComplete(); } catch (_) { n0 = 0; }
+  const refused = await metaGet("/refused").catch(() => 0);
+  if (n0 && !(refused > n0)) {                                       // v379 (the owner's report, 13 Dec 2026: "the app seems to be randomly freezing ... opening the app"): a whole release on the device opens at once, never waiting for the server (3.5 s on a weak signal, his last screen frozen meanwhile; measured in headless Chrome at a phone's speed, a weak signal's open went from 3.67 s to 0.16 s)
+    let page = null; try { page = await relMatch(n0, PAGE); } catch (_) { page = null; }
+    if (page && (await pin(event, n0))) { event.waitUntil(later().catch(() => {})); return page; }   // pinned to its release; a pin the device refuses goes the way below (the device's scripts must follow the page's release)
+  }
   const got = newer();                                               // null: nothing newer on the server, so the device's release below serves without waiting on WAIT
   const fresh = await Promise.race([got.catch(() => null), new Promise((r) => setTimeout(() => r(null), WAIT))]);
   if (fresh && fresh.n >= (await deviceNewest())) {                  // the server's release, at least as new as the device's: the page and everything it loads, one deploy

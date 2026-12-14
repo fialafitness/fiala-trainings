@@ -61,7 +61,7 @@ A single-page PWA: a personal trainer (the coach) plans workouts, and clients lo
 
 ### The release number
 
-- N is the number in `main.js?v=N` in `index.html`'s module script (`oneWindow(() => import("./app/main.js?v=N").then((m) => { if (!winLost()) return m.boot(); }))`, 378 at the time of writing).
+- N is the number in `main.js?v=N` in `index.html`'s module script (`oneWindow(() => import("./app/main.js?v=N").then((m) => { if (!winLost()) return m.boot(); }))`, 379 at the time of writing).
 - Any change to `index.html` or an `app/*.js` file raises N by one. No test checks the bump, but four pin the number: `tests/coaching.test.js`, `gym.test.js` and `sheet-pull.test.js` (twice) check `import("./app/main.js?v=N")`, so change them with it.
 - Never reuse or lower N:
   - A phone that holds release N never stores it again, so it keeps serving N's old scripts, even online.
@@ -71,7 +71,7 @@ A single-page PWA: a personal trainer (the coach) plans workouts, and clients lo
 
 ### The service worker
 
-- `sw.js` has no VERSION constant. An open asks for the page alone, with `no-cache`, and fetches its BUNDLE (the page and the 12 `app/*.js`) whole only when that page's release is newer than the newest whole release on the device (`newer()`; a page back on screen asks the same way, `check()`). With nothing newer, the device's release serves at once and the open prunes as before. Until v378 every open fetched the whole BUNDLE and the page again before the app could start (the owner's ask of 13 Dec 2026, "as efficient as possible ... without breaking any functionality": measured from his Mac, about a quarter of a second; up to the 3.5 s `WAIT` on a weak signal; the whole 767 KB whenever the browser's own cache had let the files go). It keeps each release whole in a cache `fiala-rel-N`, so a phone never mixes two deploys.
+- `sw.js` has no VERSION constant. Since v379 an open with a whole release on the device is served from the newest one at once (pinned to it, `pin`), and the server is asked meanwhile (`later()`): the page alone, with `no-cache`, then its BUNDLE (the page and the 12 `app/*.js`) whole only when that page's release is newer than the newest whole release on the device (`newer()`, v378; a page back on screen asks the same way, `check()`); a newer release goes onto the device for the next open, and with nothing newer the open prunes as before. The owner's report of 13 Dec 2026 ("the app seems to be randomly freezing ... opening the app", mostly on his iPhone: his last screen showed, frozen, for a few seconds) came from every open waiting for the server first: 3.5 s (`WAIT`) on a weak signal, the whole download right after a release, and, before v378, all thirteen files and the page again each time. Measured in headless Chrome at a phone's speed with made-up data (`tests/` has none of this: scratch tools), the open to the Clients page drawn: weak signal 3.67 s (v377 and v378) to 0.16 s, mobile data 0.79 s (v377) and 0.32 s (v378) to 0.16 s, just after a release 0.83 to 0.99 s to 0.16 s; the app's own start was about 0.16 s each time. Still waiting for the server: an open with no whole release on the device (the first), one whose pin the device refuses, and one whose device could not store the newest release the server had (`/refused` in the pointer cache, written by `later()`: that open runs on the server's release with the server's scripts, as before v379, until the device holds one as new). So the first open after a deploy runs the release before, and the next (or the page's own reload on coming back, below) the new one. It keeps each release whole in a cache `fiala-rel-N`, so a phone never mixes two deploys.
 - The two policy pages (v316) are EXTRAS, kept in the assets cache at install; a navigation to one is answered by the server's page (kept again for later) or, with no signal, by the copy kept (`POLICIES`): the home-screen app has no Back to leave an error page. Any other page on the origin stays the network's.
 - A new `app/X.js` goes into three places:
   - BUNDLE in `sw.js`;
@@ -111,7 +111,7 @@ if [ $rc -eq 0 ]; then git add <changed files> && git commit -q -F <message file
 - If it stalls, watch `gh run list` or `gh api repos/fialafitness/fiala-trainings/pages/builds/latest`. Never POST `pages/builds` while a build runs: that cancels it.
 - Then tell the owner to:
   1. wait a minute;
-  2. open the app twice (the first open after a deploy can still run the old release);
+  2. open the app twice (since v379 the first open after a deploy runs the old release, at once, and brings the new one for the next);
   3. read "Version N" at the bottom of Settings.
 - A page left open reloads into a new release by itself: when it comes back on screen (if the worker answers within 0.8 s), or else when it is next left. An open sheet, typing, an unsaved draft or a backup being restored (from the pick to the end: `restoring`; the twenty-first check round, a reload during the read after the tap dropped the restore he had confirmed) puts the reload off until the next leave or return.
 
