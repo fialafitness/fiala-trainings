@@ -5,8 +5,10 @@
 // meanwhile (another page, a later open). The newest complete release on the device is what an open gets when the
 // server is slow or away, and "newest" only ever moves forward: a slow download of an older deploy never replaces
 // a newer one. A deploy landing in the middle of a download is caught (the page is checked again at the end) and
-// the open falls back to the device. Fonts, icons and the library are kept apart and refreshed quietly. API calls
-// are never cached.
+// the open falls back to the device. An open asks the server for the page alone first and downloads the release
+// only when that page is newer than the newest whole release on the device (v378): with nothing new, the device's
+// release serves after that one answer. Fonts, icons and the library are kept apart and refreshed quietly. API
+// calls are never cached.
 const META = "fiala-meta", ASSETS = "fiala-assets", REL = "fiala-rel-";
 const PAGE = "./index.html";
 const BUNDLE = [PAGE, "./app/main.js", "./app/catalog.js", "./app/util.js", "./app/model.js", "./app/notes.js", "./app/pdf.js", "./app/report.js", "./app/state.js", "./app/sync.js", "./app/photos.js", "./app/win.js", "./app/videos.js"];
@@ -74,6 +76,12 @@ async function check() {                                           // a page ask
   const page = await fetch(new Request(PAGE, { cache: "no-cache" }));
   if (page.ok && (await releaseOf(page)) > (await deviceNewest())) await takeIn(await fetchBundle());
 }
+async function newer() {                                           // an open asks the same way (v378, the owner's ask, 13 Dec 2026: "as efficient as possible ... without breaking any functionality"): before, every open checked all thirteen files and then the page again before the app could start (about a quarter of a second on the owner's Mac, measured; up to WAIT on a weak signal; the whole 767 KB once the browser's own cache had let the files go)
+  const page = await fetch(new Request(PAGE, { cache: "no-cache" }));
+  if (!page.ok) throw new Error("no page");
+  if ((await releaseOf(page)) <= (await newestComplete())) return null;   // nothing newer (an edge still serving the release before included): the device's own release serves at once. Measured against the newest WHOLE release, not the pointer: a release the device no longer holds whole is still downloaded again, as every open did
+  return fetchBundle();
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
@@ -101,13 +109,13 @@ const isBundleFile = (url) => BUNDLE_URLS.has(url.origin + url.pathname);   // w
 const isAsset = (url) => url.origin === self.location.origin || url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com" || url.href === LIB;
 
 async function openShell(event) {
-  const got = fetchBundle();
+  const got = newer();                                               // null: nothing newer on the server, so the device's release below serves without waiting on WAIT
   const fresh = await Promise.race([got.catch(() => null), new Promise((r) => setTimeout(() => r(null), WAIT))]);
   if (fresh && fresh.n >= (await deviceNewest())) {                  // the server's release, at least as new as the device's: the page and everything it loads, one deploy
     await takeIn(fresh);                                             // onto the device if it can be (a refused write still leaves this open consistent: its scripts come from the server too)
     if (await pin(event, fresh.n)) return fresh.bundle.get(PAGE);    // pinned to its release; a pin the device refuses would hand this page the older scripts, so the device's release serves instead, whole
   }
-  event.waitUntil(got.then(takeIn).catch(() => {}));                 // too late for this open (or older than what the device holds): kept for the next, never moving the newest pointer back
+  event.waitUntil(got.then((g) => (g ? takeIn(g) : prune())).catch(() => {}));   // too late for this open (or older than what the device holds): kept for the next, never moving the newest pointer back; nothing newer: the pruning every open did (v378: takeIn did it), so a release only a closed page still ran on goes as before
   const n = await newestComplete();                                   // the newest whole release on the device, whatever the pointer says: a pointer the device could not write or read never costs an open
   if (n) { try { const page = await relMatch(n, PAGE); if (page) { await pin(event, n); return page; } } catch {} }
   return Response.error();

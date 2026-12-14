@@ -9,7 +9,7 @@
 import { lsGet, lsSet, uid, now } from "./util.js";
 import { winLost } from "./win.js";
 import { S, ui, clients, trainings, pendingPostRows } from "./state.js";
-import { scheduleSave, localBackend, kvGet, kvPut, kvDel, kvKeys, isOffline, withTimeout } from "./sync.js";
+import { scheduleSave, localBackend, kvGet, kvPut, kvDel, kvKeys, isOffline, withTimeout, forgetStamp } from "./sync.js";
 import { noteEntries } from "./notes.js";
 
 export const MAX_SECS = 120, KEEP_DAYS = 7, UNPLAYED_DAYS = 30, PLAYS_FROM = "2026-12-04T22:10:00.000Z", MAX_POSTS = 20, MAX_TEXT = 500, BUCKET = "videos";
@@ -305,7 +305,7 @@ export function flushPlays() {                        // her plays still to reac
     const ep = epoch;
     while (loadPlays().length && S.sb && S.signedIn && !S.playedMissing && ep === epoch) {
       const x = playQ[0];
-      let res; try { res = await withTimeout(S.sb.rpc("client_video_played", { p_training: x.tid, p_row: x.rid, p_id: x.id }), 15000); } catch (_) { break; }
+      let res; forgetStamp(); try { res = await withTimeout(S.sb.rpc("client_video_played", { p_training: x.tid, p_row: x.rid, p_id: x.id }), 15000); } catch (_) { break; }
       if (ep !== epoch) break;
       const err = res && res.error;
       if (err && err.code === "PGRST202") { S.playedMissing = true; break; }   // the rule is not there yet: kept on the phone

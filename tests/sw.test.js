@@ -11,7 +11,7 @@ const FILES = ["/index.html", "/app/main.js", "/app/catalog.js", "/app/util.js",
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function makeWorker() {
-  const server = { version: 1, delay: 0, bodyDelay: 0, down: false, missing: new Set(), dieBody: null, etag: false, hits: [] };   // what app.test answers
+  const server = { version: 1, delay: 0, bodyDelay: 0, down: false, missing: new Set(), dieBody: null, etag: false, hits: [], slow: {} };   // what app.test answers; slow (v378): extra ms for one path
   const device = { failPut: null, writes: 0, failOpen: null };                                                                   // what the phone's storage does; failOpen: a cache that cannot even be opened
   class Req extends Request { constructor(input, init) { super(typeof input === "string" ? new URL(input, SW_URL).href : input, init); } }
   const keyOf = (k) => new URL(typeof k === "string" ? k : k.url, SW_URL).href;          // exact, like the real Cache API: a query is another key
@@ -28,6 +28,7 @@ function makeWorker() {
     const { version, delay, bodyDelay, down, dieBody, etag } = server;                   // what the server was when the request left
     if (url.origin !== ORIGIN) return new Response("lib " + url.hostname, { status: 200 });
     if (delay) await sleep(delay);
+    if (server.slow[url.pathname]) await sleep(server.slow[url.pathname]);
     if (down) throw new TypeError("Failed to fetch");
     if (server.missing.has(url.pathname) || !FILES.includes(url.pathname)) return new Response("nope", { status: 404 });
     const text = url.pathname + " v" + version + (url.pathname === "/index.html" ? " main.js?v=" + version : "");   // the page names its release, like the real one
@@ -128,10 +129,11 @@ test("a deploy landing in the middle of a download never mixes: the device relea
   const page = await w.open(); assert.strictEqual(page.text, PAGE(1));
   assert.strictEqual((await w.script()).text, "/app/main.js v1");
   await page.settle(); assert.ok(!w.rel(2)); assert.strictEqual(await w.relText(1, "/index.html"), PAGE(1));
-  // the page changes release between the first file and the final check
-  const w2 = makeWorker(); await w2.install(); w2.server.version = 2; w2.server.delay = 20;
-  const page2 = w2.open(); await sleep(5); w2.server.version = 3;   // deploy 3 lands while the release-2 files are on their way: the final check of the page sees it
-  const got = await page2; assert.strictEqual(got.text, PAGE(1), "never release 2's page with release 3's scripts: the device release instead"); await got.settle();
+  // the page changes release between the first file and the final check. v378: counted by request, not timed (the open now looks at the page alone first, so a deploy timed to land 5 ms in raced the open's wait)
+  const w2 = makeWorker(); await w2.install();
+  let calls = 0; Object.defineProperty(w2.server, "version", { get: () => (++calls <= 14 ? 2 : 3), configurable: true });   // call 1: the open's look at the page says 2; calls 2-14: the thirteen files of release 2; call 15: the page again, and deploy 3 has landed
+  const got = await w2.open(); assert.strictEqual(got.text, PAGE(1), "never release 2's page with release 3's scripts: the device release instead"); await got.settle();
+  assert.strictEqual(calls, 15, "the open looked at the page, fetched release 2 whole, then saw deploy 3 in the final check");
   assert.ok(!w2.rel(2), "the half-and-half download is not kept");
 });
 test("a half-stored release on the device is not served; the newest whole one is", async () => {
@@ -253,6 +255,52 @@ test("a page kept alive hears the newest whole release even when the pointer is 
   w.server.version = 2; w.device.failPut = "/current";
   assert.deepStrictEqual(await w.check(), [{ type: "release", current: 2 }], "release 2 is whole on the device: the page is told, pointer or no pointer");
   assert.deepStrictEqual(await w.check(), [{ type: "release", current: 2 }]);
+});
+
+// v378 (the owner's ask, 13 Dec 2026: "as efficient as possible ... without breaking any functionality"): every open checked all thirteen files and then
+// the page again before the app could start. An open now asks for the page alone, as a page back on screen does, and downloads the release only when it is newer.
+test("v378: an open with nothing new asks the server for the page alone, and serves the device's own release with its scripts", async () => {
+  const w = makeWorker(); await w.install(); await w.activate(); w.server.hits.length = 0; w.device.writes = 0;
+  const page = await w.open(); assert.strictEqual(page.text, PAGE(1)); await page.settle();
+  assert.deepStrictEqual(w.server.hits, ["/index.html"], "one question, where there were fourteen");
+  assert.strictEqual(w.device.writes, 0, "nothing written");
+  assert.strictEqual((await w.script()).text, "/app/main.js v1"); assert.strictEqual((await w.util()).text, "/app/util.js v1");
+  assert.deepStrictEqual(w.server.hits, ["/index.html"], "the scripts from the device");
+});
+test("v378: an open with nothing new does not wait on a file it does not need: it serves as soon as the page has answered", async () => {
+  const w = makeWorker(); await w.install(); w.server.hits.length = 0; w.server.slow = { "/app/main.js": 400 };   // before v378 the open waited on it, here until the open's wait (60 ms in this test) ran out
+  const t0 = Date.now(); const page = await w.open(); const took = Date.now() - t0;
+  assert.strictEqual(page.text, PAGE(1)); assert.ok(took < 40, "served after the page's own answer (" + took + " ms)"); await page.settle();
+  assert.strictEqual(w.hits("/app/main.js"), 0, "never asked for");
+});
+test("v378: the server still on the release before (an edge after a deploy): the device's newer release serves, and nothing is downloaded", async () => {
+  const w = makeWorker(); await w.install(); w.server.version = 2; assert.strictEqual((await w.open()).text, PAGE(2));
+  w.server.version = 1; w.server.hits.length = 0;
+  const page = await w.open("page2"); assert.strictEqual(page.text, PAGE(2)); await page.settle();
+  assert.deepStrictEqual(w.server.hits, ["/index.html"]); assert.strictEqual(await w.current(), 2, "the pointer never moves back");
+  assert.strictEqual((await w.script("page2")).text, "/app/main.js v2");
+});
+test("v378: a release on the device that lost a file is downloaded again by the next open, as every open did before", async () => {
+  const w = makeWorker(); await w.install(); w.server.version = 2; assert.strictEqual((await w.open()).text, PAGE(2));
+  w.rel(2).delete(ORIGIN + "/app/state.js"); w.server.hits.length = 0;
+  const page = await w.open("page2"); assert.strictEqual(page.text, PAGE(2)); await page.settle();
+  assert.strictEqual(w.hits("/app/state.js"), 1, "the whole release fetched again"); assert.ok(w.rel(2).has(ORIGIN + "/app/state.js"), "and whole on the device again");
+  assert.strictEqual((await w.script("page2")).text, "/app/main.js v2");
+});
+test("v378: an open with nothing new still tidies the device: a release that only a closed page ran on goes", async () => {
+  const w = makeWorker(); await w.install(); await w.activate();
+  assert.strictEqual((await w.open("pageA")).text, PAGE(1)); w.live.add("pageA");
+  w.server.version = 2; assert.strictEqual((await w.open("pageB")).text, PAGE(2));
+  w.server.version = 3; assert.strictEqual((await w.open("pageC")).text, PAGE(3));
+  assert.deepStrictEqual(w.releases(), [1, 2, 3], "release 1 stays while page A runs on it");
+  w.live.delete("pageA");
+  const page = await w.open("pageD"); assert.strictEqual(page.text, PAGE(3)); await page.settle();
+  assert.deepStrictEqual(w.releases(), [2, 3], "page A closed: its release goes at the next open, new release or not");
+});
+test("v378: an open with nothing new and the server away, or answering with an error page, still serves the device's release", async () => {
+  const w = makeWorker(); await w.install();
+  w.server.missing.add("/index.html"); assert.strictEqual((await w.open()).text, PAGE(1), "a 404 for the page");
+  w.server.missing.clear(); w.server.down = true; assert.strictEqual((await w.open("page2")).text, PAGE(1), "no network");
 });
 
 test("v316: the privacy policies open with no signal: the server's page when it answers (kept for later), the copy kept when it doesn't", async () => {

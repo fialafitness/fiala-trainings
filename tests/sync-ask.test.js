@@ -260,3 +260,89 @@ test("(v331) with 200 made-up workouts, a minute in which one changed on another
   console.log("  measured: a full read " + full.chars + " characters, the changed minute " + r.chars + " (" + (100 * r.chars / full.chars).toFixed(2) + "%)");
   quiet();
 });
+
+// v378 (the owner's ask, 13 Dec 2026: "if all the fixes are beneficial lets do them"). A client's phone downloaded its workouts (client_my_data) and the
+// four exercise lists every minute it was open. A minute's tick now first asks client_my_stamp (client-stamp.sql) for a fingerprint of all of that, and
+// downloads only when it differs from the one asked right before the last full read, 15 minutes after that read, or after anything asked for a sync.
+// Anything the phone sends forgets the fingerprint, so a change the server refused is replaced by its copy at the next tick, as before.
+const soon = () => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + 2); return fns.localIso(d); };   // a workout still to come: one more than 7 days past is filed as missed on the phone, a change of its own that waits to send
+const CW = (id, title) => ({ id, data: { ...W(id, title), date: soon() } });
+const clientStart = async (opts = {}) => {                             // a client's phone, launched: its first sync is asked for by name, a full read as before
+  quiet(); app.reset(); const sb = makeSupabase(); const me = { name: "Jane Testperson", unit: "lb", email: "jane@x.com", ...(opts.me || {}) };
+  app.set({ sb, signedIn: true, clientMode: true, myClientId: "c1", backend: fns.clientBackend, sessionEmail: "jane@x.com", view: { name: "client", id: "c1" } });
+  const srv = { stamp: "fp-1", data: { clients: [{ id: "c1", data: me }], trainings: [CW("w1"), CW("w2")] }, asked: 0, read: 0 };
+  sb.rpcs.client_my_data = async () => { srv.read++; return JSON.parse(JSON.stringify(srv.data)); };
+  if (opts.rule !== false) sb.rpcs.client_my_stamp = async () => { srv.asked++; return srv.stamp; };
+  Object.assign(sb.rpcs, opts.rpcs || {});
+  assert.strictEqual(await fns.syncDownNow(), true); await settle();
+  return { sb, srv };
+};
+const tickC = async ({ sb, srv }) => {                                 // one minute's tick on the client's phone, and what it asked the server
+  const read = srv.read, asked = srv.asked, at = sb.log.length, synced = app.get().syncedAt; await tick(3);
+  const ok = await fns.syncDownNow(true); await settle();
+  return { ok, read: srv.read - read, asked: srv.asked - asked, lists: sb.log.slice(at).filter((l) => l.op === "select" && CATS.includes(l.table)).length, fresher: app.get().syncedAt > synced };
+};
+
+test("(v378) a client's minute tick with nothing changed asks for the fingerprint alone: no workouts, none of the four exercise lists; it still counts as a sync", async () => {
+  const c = await clientStart();
+  const first = await tickC(c);
+  assert.deepStrictEqual([first.ok, first.asked, first.read, first.lists], [true, 1, 1, 4], "the first tick after the launch: the fingerprint, then everything once (the launch's own read asked for none)");
+  const r = await tickC(c);
+  assert.deepStrictEqual([r.ok, r.asked, r.read, r.lists, r.fresher], [true, 1, 0, 0, true], "then the fingerprint alone, and the copy is as fresh as its answer");
+  const again = await tickC(c); assert.deepStrictEqual([again.read, again.lists], [0, 0], "and the next minute's the same");
+  assert.strictEqual(maps.trainings.size, 2, "nothing here changed");
+  quiet();
+});
+test("(v378) the coach changed a client's workout: the fingerprint differs, so the tick downloads everything and takes the change; the tick after is small again", async () => {
+  const c = await clientStart(); await tickC(c);
+  c.srv.data.trainings[0].data.title = "Upper"; c.srv.stamp = "fp-2";
+  const r = await tickC(c); assert.deepStrictEqual([r.read, r.lists], [1, 4]); assert.strictEqual(maps.trainings.get("w1").title, "Upper");
+  const next = await tickC(c); assert.deepStrictEqual([next.asked, next.read, next.lists], [1, 0, 0]);
+  quiet();
+});
+test("(v378) client-stamp.sql not run yet: every tick downloads everything, as before, and the rule is asked no more until a reload", async () => {
+  const c = await clientStart({ rule: false });
+  const a = await tickC(c), b = await tickC(c);
+  assert.deepStrictEqual([a.read, b.read, a.lists, b.lists], [1, 1, 4, 4]);
+  assert.strictEqual(c.sb.log.filter((l) => l.rpc === "client_my_stamp").length, 1, "asked once, then known to be missing");
+  assert.strictEqual(app.get().stampMissing, true);
+  quiet();
+});
+test("(v378) fifteen minutes after the last full read, a client's tick downloads everything though the fingerprint matches", async () => {
+  const c = await clientStart(); await tickC(c);
+  const real = performance.now.bind(performance); let ahead = 0;
+  try {
+    performance.now = () => real() + ahead;
+    assert.strictEqual((await tickC(c)).read, 0);
+    ahead = 15 * 60 * 1000 + 1000; const full = await tickC(c); assert.deepStrictEqual([full.read, full.lists], [1, 4], "past 15 minutes: everything");
+    assert.strictEqual((await tickC(c)).read, 0, "and small again after it");
+  } finally { performance.now = real; quiet(); }
+});
+test("(v378) a sync asked for by name reads everything, and the tick after it reads everything once more, taking a fingerprint with it", async () => {
+  const c = await clientStart(); await tickC(c); await tickC(c);
+  const before = c.srv.read; assert.strictEqual(await fns.syncDownNow(), true); await settle(); assert.strictEqual(c.srv.read - before, 1, "asked for: everything");
+  const a = await tickC(c); assert.deepStrictEqual([a.asked, a.read], [1, 1], "a read with no fingerprint taken right before it is never matched against one");
+  const b = await tickC(c); assert.deepStrictEqual([b.asked, b.read], [1, 0]);
+  quiet();
+});
+test("(v378) anything the phone sends forgets the fingerprint: a set the server refused is replaced by the server's copy at the next tick, as before", async () => {
+  const c = await clientStart(); await tickC(c); assert.strictEqual((await tickC(c)).read, 0);
+  const refuse = async () => { const e = new Error("row gone"); e.code = "P0001"; throw e; };
+  c.sb.rpcs.client_log_set = refuse; c.sb.rpcs.client_set_weights = refuse;
+  const w = maps.trainings.get("w1"); w.rows[0].weights = ["135"]; w.rows[0].repsDone = ["8"]; maps.pendingWeightRows.set("w1", new Set(["sq"])); maps.dirty.set("trainings/w1", 1);
+  fns.flushOne("trainings", "w1"); await settle();
+  assert.ok(c.sb.log.some((l) => l.rpc === "client_log_set" || l.rpc === "client_set_weights"), "the set went to the server, which refused it");
+  const r = await tickC(c); assert.strictEqual(r.read, 1, "the tick after a send downloads everything, though the fingerprint is the same");
+  assert.deepStrictEqual(maps.trainings.get("w1").rows[0].weights || [], [], "the server's copy came back");
+  assert.strictEqual((await tickC(c)).read, 0, "and the tick after that is small again");
+  quiet();
+});
+test("(v378) the phone's time zone is still reported on a minute that downloads nothing", async () => {
+  const old = new Date(Date.now() - 2 * 3600e3).toISOString();      // Lisbon: none of the nine zones the suite runs in, so the report is always due
+  const sent = [], c = await clientStart({ me: { choices: { zone: { state: "allow", at: old, by: "client" } }, zone: { zone: "Europe/Lisbon", at: old } }, rpcs: { client_set_zone: async (a) => { sent.push(a.p_zone); return null; } } });
+  await tickC(c);                                                      // a full read: its report, as always
+  const n = sent.length, r = await tickC(c);
+  assert.strictEqual(r.read, 0, "a minute with nothing to download");
+  assert.strictEqual(sent.length, n + 1, "the report still went (before v378 it went from the full read every minute did)");
+  quiet();
+});

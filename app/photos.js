@@ -7,7 +7,7 @@
 import { lsGet, lsSet } from "./util.js";
 import { winLost } from "./win.js";   // v316 (one window at a time): no photo pass once Fiala is in another window
 import { S, ui, clients, dirty, confirmedAt, profileTouched } from "./state.js";
-import { scheduleSave, flushOne, localBackend, withTimeout, isOffline } from "./sync.js";
+import { scheduleSave, flushOne, localBackend, withTimeout, isOffline, forgetStamp } from "./sync.js";
 
 const BUCKET = "photos", QKEY = "fiala.photos.pending", CACHE = "fiala-photos";
 const queue = new Map();                  // clientId -> { v, data: data URL | null (removed), old, up, gone: [versions uploaded and replaced] }
@@ -275,7 +275,7 @@ async function mark(cid, v) {             // the record learns the new version (
     localBackend.save(); scheduleSave("clients", cid);                // the device copy knows the new photo before the old file is removed
     return true;
   }
-  const { error } = await withTimeout(S.sb.rpc("client_set_photo", { p_client: cid, p_photo: v || null }), 15000);
+  forgetStamp(); const { error } = await withTimeout(S.sb.rpc("client_set_photo", { p_client: cid, p_photo: v || null }), 15000);
   if (error) {
     if (error.code === "PGRST202" || /client_set_photo/.test(error.message || "")) return "missing";
     if (error.code === "P0001") return "gone";
