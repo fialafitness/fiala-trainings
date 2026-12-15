@@ -402,7 +402,7 @@ const out = {};
 }
 out.rejected = rejected;
 { // v353 (his asks of 5 Dec 2026: "keep them in the same chat and not as individual ones"; "organized by the specific exercise in the specific workout"; "Ok show in both ... also in the chat, let me delete individual notes")
-  seed(); const w = maps.trainings.get("w1"), nowMs = Date.now(), iso = (m) => new Date(nowMs - m * 6e4).toISOString();
+  seed(); const w = maps.trainings.get("w1"), nowMs = Date.now(), step = Math.max(1, Math.min(6e4, Math.floor((nowMs - new Date(nowMs).setHours(0, 0, 0, 0)) / 60))), iso = (m) => new Date(nowMs - m * step).toISOString();   /* m minutes ago, or less in the first hour after midnight so every one stays today (the list heads them "Today": a full run at 12:30 am, 15 Dec 2026, read "Yesterday") */
   w.rows = [ROW({ id: "s1", label: "1a", name: "Romanian deadlift", posts: [{ id: "avpost00030", at: iso(50), by: "client", text: "Lower back tight." }, { id: "avpost00031", at: iso(40), by: "client", text: "Is this deep enough?", video: { secs: 12, w: 406, h: 720, type: "mp4" } }], answers: [{ id: "ans0000030", at: iso(30), text: "Yes, stop there." }] }),
     ROW({ id: "s2", label: "1b", name: "Walking lunge", posts: [{ id: "avpost00032", at: iso(20), by: "client", text: "Knee clicked." }] })];
   fns.render(); await tap($("tileNotes"));
