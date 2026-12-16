@@ -7428,7 +7428,9 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     for (const id of ids) awayKeep(clients.get(id), { seen: awaySeen }); awaySeen = now;
   }   /* (v361's round 2, R2-1) after each sync: a workout a time away took In person off, moved out of its days by her or his other device, or a time away run out */
   let celeTimer = null, celebrating = false;   // the "Nice work" screen is a state, not just a visible panel: a sync's redraw can't knock it off
-  $("celeBack").addEventListener("click", () => { clearTimeout(celeTimer); celebrating = false; const t = trainings.get(S.view.id); go({ name: "client", id: t ? t.clientId : S.myClientId }); });
+  function leaveCele(e) { askEat(e); clearTimeout(celeTimer); celebrating = false; const t = trainings.get(S.view.id); setTab("workouts"); go({ name: "client", id: t ? t.clientId : S.myClientId }); }   // Back to workouts: the client's page on its Workouts tab (v381: the tab too, as its words say; and, check round 1, a double press's second eaten for 350 ms, askEat: the client's page is under the finger at once, and the second tap opened her next workout, a double click on a Mac the preview of a workout in her week; the timer's click is no press, so it eats nothing)
+  $("celeBack").addEventListener("click", leaveCele);
+  $("celeMsg").addEventListener("click", (e) => { if (celebrating) leaveCele(e); });   /* v381 (his ask of 15 Dec 2026: "after I click message "client" .. the app lands in the clients finished workout ... it need to end up in the workout tab .. the workout overview"): Message leaves for Messages (or WhatsApp) with the app already on the client's Workouts tab, as Back to workouts does, so coming back finds it there, the page resumed or opened anew (an iPhone often reopens a home-screen app on the page it kept, and that was the finished workout); the link still opens (its own click's default, the screen only hidden) */
 
   function renderTraining(t) {
     { const tb = $("tTitle"); if (document.activeElement !== tb || (tb.value === tb.dataset.drawn && tb.value !== (t.title || ""))) { const was = tb.value, a = tb.selectionStart, b = tb.selectionEnd, keep = document.activeElement === tb && !!was && !(a === b && b === was.length); tb.value = t.title || ""; tb.dataset.drawn = tb.value; if (keep && a === 0 && b === was.length) tb.select(); else if (keep && tb.value.slice(0, b) === was.slice(0, b)) tb.setSelectionRange(a, b); requestAnimationFrame(() => { tb.style.height = "auto"; tb.style.height = Math.max(32, tb.scrollHeight) + "px"; }); } }   // v316 (the twenty-fourth check round): a box focused but not typed in takes a new name from another page or a sync (it kept the old one under the cursor, and the next letter wrote it back over the rename)
@@ -9887,14 +9889,14 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   });
   $("skipBtn").addEventListener("click", () => openSkip());
   $("unskipBtn").addEventListener("click", undoTap(() => { const t = trainings.get(S.view.id); if (t && lateCancelled(t)) undoLate(t.id); else setSkipped(false); }));   /* (v355: a Late cancel's Undo) */
-  async function finishTap() {                                         // Finish workout; with an exercise still open it is Finish early, which asks first in either view (his ask, 12 Nov: "finish early will ask for are you sure"), worded as the exercise's own question (his pick)
+  async function finishTap(e) {                                        // Finish workout; with an exercise still open it is Finish early, which asks first in either view (his ask, 12 Nov: "finish early will ask for are you sure"), worded as the exercise's own question (his pick)
     const t = trainings.get(S.view.id); if (!t || t.completedAt || t.skippedAt) return;
     const cards = groupsOf(t.rows), total = cards.length, did = cards.filter((g) => g.rows.every((r) => r.done)).length, left = total - did;   // counted as the page shows them: a superset is one card, its "Exercise 2 · Superset" (a review's catch)
     if (left > 0) {
       const id = t.id, text = (did > 0 ? did + " of " + total + " exercises completed." : "No exercises completed yet.") + " The remaining " + (left === 1 ? "one" : left) + " will stay incomplete.";
       if (!(await askFirst({ title: "Finish this workout early?", text, yes: "Finish early", red: false }))) return;
       const cur = trainings.get(id); if (!(S.view.name === "training" && S.view.id === id) || !cur || cur.completedAt || cur.skippedAt) return;   // still this page, still open: the answer finishes nothing else (setFinished takes the page's workout) and nothing finished or skipped meanwhile
-    }
+    } else askEat(e);   /* v381 (check round 2, older, since v375): finished at once, the Congratulations screen comes up under the finger, so a double press's second is eaten for 350 ms (its Message opened Messages unasked, its Back to workouts took the screen away before it was seen); Finish early's question arms its own */
     setFinished(true);
   }
   $("finishBtn").addEventListener("click", finishTap);
