@@ -308,8 +308,15 @@
      (v227-v232 changed it with the bar, and iOS lagged or skipped it while a fast flick bounced past the top). The bar starts in that same colour at its top
      edge, whatever its level as it fades in, and eases into Apple Mail's frost (header::before): the strip and the bar meet with no line at any moment. */
   #topEdge {                                            /* the carrier of the strip's colour: 16 points tall (more than WebKit's 10-point "thin" limit) but all padding, its background clipped to the
-                                                           empty content box, so nothing is painted; WebKit reads its background-color all the same */
-    position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; height: 0; padding: 8px 0; box-sizing: content-box; z-index: 6; pointer-events: none;
+                                                           empty content box, so nothing is painted; WebKit reads its background-color all the same.
+                                                           v383 (his report of 15 Dec 2026, "blurry top like .. that happens every once in a while"): above everything (the highest z-index there is).
+                                                           WebKit (LocalFrameView::fixedContainerEdges, Page::updateFixedContainerEdges) reads the strip by hit-testing ONE point, the middle of the
+                                                           screen 4 points under the strip, and takes the first pinned box there; finding none it keeps the box it found last, and if that box has
+                                                           gone (a sheet, a menu's dim, the banner, closed since) it keeps nothing: the blur, until something pinned comes or goes again. At z-index 6
+                                                           every sheet, dim, menu, banner and picture lay over that point and became "the box found last"; on the top it is the only box ever found
+                                                           there. Measured in Apple's web view on the iOS 27.2 simulator (the clock's strip an obscured inset, as the home-screen app has it):
+                                                           a menu opened and closed during the Clients search left the blur for the rest of the search, which the 2-second reads could not mend */
+    position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; height: 0; padding: 8px 0; box-sizing: content-box; z-index: 2147483647; pointer-events: none;
     background-color: var(--surface); background-clip: content-box;
   }
   #edgeNudge { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }   /* main.js shows or hides it when the theme changes (the strip's colour with it):
@@ -2175,7 +2182,7 @@
   .cs-x:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }   /* (check round 2, B-3) the app's own ring, never the browser's blue */
   .cs-x svg { position: relative; z-index: 1; width: 16px; height: 16px; }
   html.cs-kb .csearch { left: max(8px, calc((100% - 680px) / 2 + 8px)); right: max(8px, calc((100% - 680px) / 2 + 8px)); top: var(--cs-top); bottom: auto; }   /* (check round 2, B-5: an iPad's keys up keep the page's column) */   /* searching with the keys up: the field rides 7 above them, 8 from the edges, the ✕ beside it (Contacts, measured); keys down, it rests at the foot with its ✕ */
-  html.cs-on header, html.cs-on #topEdge { opacity: 0; pointer-events: none; }   /* the bar goes while searching, as Contacts' */
+  html.cs-on header { opacity: 0; pointer-events: none; }   /* the bar goes while searching, as Contacts'. v383: never #topEdge (it paints nothing to hide): at opacity 0 WebKit passes over it, finds no pinned box at its point and, once the box it found last has gone, draws its blur under the clock over the results */
   html.cs-on #clTop { display: none; }
   html.cs-on main { padding-top: 16px; }
   .nc-first { margin-top: 8px; }   /* v372: New Client (his asks of 10 Dec 2026): Contacts' New Contact rows, the basic details only ("I don't need to be adding a picture and the weights") */
@@ -3375,7 +3382,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=382").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=383").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, scripts, fonts, icons, templates and the Supabase library on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
