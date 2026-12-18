@@ -43,7 +43,7 @@ We don't sell consumer health data, and we have no affiliates. Supabase stores i
 
 ## Tracking across other websites
 
-No third party collects health data about you through our app, over time or across other websites or apps: the app has no advertising or analytics tools. The companies that deliver the app's files, typeface and code (GitHub, Google Fonts and jsDelivr), and YouTube when you open an exercise video, receive your device's internet address and browser details (YouTube also learns which video it is), but not your account, your workouts or your health details.
+No third party collects health data about you through our app, over time or across other websites or apps: the app has no advertising or analytics tools. The companies that deliver the app's files and typeface (GitHub and Google Fonts), and YouTube when you open an exercise video, receive your device's internet address and browser details (YouTube also learns which video it is), but not your account, your workouts or your health details.
 
 ## Your rights, and how to use them
 

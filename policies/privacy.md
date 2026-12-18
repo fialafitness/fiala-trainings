@@ -114,7 +114,7 @@ A few companies run parts of the app for us:
 
 - **Supabase** (database, sign-in, and photo, picture and video storage) stores everything in the app: your account, profile, health details, workouts, notes, videos, pictures, photo, time zone and privacy choices. It also sends the emails that confirm your address and reset your password. Your information is stored in the United States.
 - **GitHub** (GitHub Pages) hosts the app's files. When your phone loads the app, GitHub receives your device's internet address and browser details, but not your account or workouts.
-- **Google Fonts** delivers the app's typeface, and **jsDelivr** delivers a piece of code the app uses to talk to the database. Your phone fetches these when you open the app, so both receive your device's internet address and browser details.
+- **Google Fonts** delivers the app's typeface. Your phone fetches it when you open the app, so Google Fonts receives your device's internet address and browser details.
 - **YouTube** (part of Google) plays exercise videos. Nothing loads from YouTube until you tap an exercise's play button. The video player then opens in YouTube's privacy-enhanced mode, and YouTube receives your device's internet address, browser details and which video it is. Once you play the video, YouTube may keep its own cookies or similar data in your browser.
 - **Messages or WhatsApp.** The Message button opens Messages, or WhatsApp through its own wa.me link. Your conversation happens there, under that app's privacy terms. Our app doesn't see or store it.
 
@@ -158,7 +158,7 @@ We answer within 30 days, free of charge, and we won't treat you differently for
 - You sign in with your email address and a password of at least 8 characters, and you must confirm your email address before you can see anything.
 - Photos, pictures and videos are kept in private storage folders that only you and your coach can open. A video your coach keeps for themselves is in a folder only your coach can open.
 - Your information travels to and from the database over encrypted connections (HTTPS).
-- The database code downloaded from jsDelivr is checked against a fixed fingerprint, so a changed copy won't run.
+- The database code comes with the app's own files and is checked against a fixed fingerprint, so a changed copy won't run.
 
 No system is perfectly secure. If a breach ever affects your information, we'll tell you promptly, as the law requires.
 
@@ -166,7 +166,7 @@ No system is perfectly secure. If a breach ever affects your information, we'll 
 
 Some browsers can send a "Do Not Track" signal. The app doesn't track you across other websites or apps and has no advertising or analytics tools, so it works the same whether or not your browser sends that signal.
 
-Google (Fonts and YouTube), jsDelivr and GitHub serve many websites, so they may see your device's internet address on other sites too. Their own privacy policies cover what they do with it. Apart from the companies named in this policy, no one collects information through the app.
+Google (Fonts and YouTube) and GitHub serve many websites, so they may see your device's internet address on other sites too. Their own privacy policies cover what they do with it. Apart from the companies named in this policy, no one collects information through the app.
 
 ## Where we coach
 
