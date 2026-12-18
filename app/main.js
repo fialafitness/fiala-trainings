@@ -10231,7 +10231,28 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     });
   }
   const pageRelease = () => { for (const s of document.querySelectorAll("script[type=module]")) { const m = /main\.js\?v=(\d+)/.exec(s.textContent || ""); if (m) return Number(m[1]); } return 0; };   // the release this page runs, off its own import line (import.meta.url loses the ?v= when the worker serves the script from a release cache)
+  // ---------- the first screen in Inter (v385) ----------
+  // His ask of 18 Dec 2026, "Can you build C but fully fixed without the downside": since v385 Google's font stylesheet holds up nothing (index.html
+  // asks for it at once with a preload and keeps it media="print" until it has loaded or failed; its onload asks for Inter at once), and the first
+  // screen is still drawn in Inter: boot waits for Inter's four weights before it draws anything, at most LETTERS_WAIT from its start (main.js in),
+  // so a slow or blocked font server never holds the app up for longer. Measured 18 Dec 2026: without the wait, a first open with a good signal
+  // drew the sign-in page in the phone's own letters for 0.2 s (Google's stylesheet, at the lowest priority, came only once main.js had); on a first
+  // open Inter is normally in long before main.js, and with the font on the device (the worker's assets cache) at once. A stylesheet that failed
+  // reads media "all" too (its onerror): Inter then has no face to wait for. Tests: first-open-v385.test.js.
+  const LETTERS_WAIT = 1000;
+  const lettersIn = () => new Promise((done) => {
+    let t = null;
+    const end = () => { clearTimeout(t); done(); };
+    try {
+      const fonts = document.fonts, link = document.querySelector('link[rel="stylesheet"]');
+      if (!fonts || typeof fonts.load !== "function" || !link || typeof link.addEventListener !== "function") { done(); return; }
+      t = setTimeout(end, LETTERS_WAIT);
+      const load = () => Promise.all(["400", "500", "600", "700"].map((w) => fonts.load(w + " 1em Inter"))).then(end, end);
+      if (link.media === "print") { link.addEventListener("load", load, { once: true }); link.addEventListener("error", end, { once: true }); } else load();
+    } catch (_) { end(); }
+  });
   async function boot() {
+    const letters = lettersIn();
     try { const v = pageRelease(); if (v) { $("appVersion").textContent = "Version " + v; watchReleases(v); } } catch (_) {}   // the build this phone runs, at the bottom of Settings
     const saved = lsGet("fiala.trainings.view"); if (saved && saved.name) S.view = saved;
     const page = lsGet("fiala.trainings.page"); if (page && page.open) pendingPage = page;   // read before any screen change clears it
@@ -10245,6 +10266,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     awaySeed();                                // v361 (round 5, R5-1): the time away marks the device copy holds count as seen
     try { previewClient = firstPreview(sessionStorage.getItem(PREVIEW_KEY), S.view); } catch (_) {}   // the workout page it opens on, in the view he set
     holdWake(true);                            // opened straight onto a workout: keep the screen on from the first moment
+    await letters;                             // v385: nothing is drawn before Inter is in, or LETTERS_WAIT has gone (lettersIn)
     if (window.supabase && window.supabase.createClient) {
       videoInit(SUPABASE_URL, SUPABASE_KEY);   // v337: form videos go up with their progress (app/videos.js)
       S.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit" } });

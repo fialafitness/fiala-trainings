@@ -9,9 +9,23 @@
 <meta name="apple-mobile-web-app-title" content="Fiala">
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="modulepreload" href="./app/win.js">
+<link rel="modulepreload" href="./app/main.js?v=385">
+<link rel="modulepreload" href="./app/sync.js">
+<link rel="modulepreload" href="./app/model.js">
+<link rel="modulepreload" href="./app/catalog.js">
+<link rel="modulepreload" href="./app/videos.js">
+<link rel="modulepreload" href="./app/photos.js">
+<link rel="modulepreload" href="./app/state.js">
+<link rel="modulepreload" href="./app/util.js">
+<link rel="modulepreload" href="./app/notes.js">
+<link rel="modulepreload" href="./app/pdf.js">
+<link rel="modulepreload" href="./app/report.js">
+<link rel="preconnect" href="https://umurkxqswcjmubeucrzw.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all';if(document.fonts)document.fonts.load('1em Inter').catch(function(){})" onerror="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
 <script src="vendor/supabase-js-2.117.2.min.js" integrity="sha384-WgXwGL6fUsYJWNaKJgVbrJKGRQwc1vieh2oy4kw9nXqpNDz3tdSsqEYUgeHD/NuF"></script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -3382,7 +3396,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=384").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=385").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

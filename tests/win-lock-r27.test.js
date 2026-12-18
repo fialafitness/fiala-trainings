@@ -45,7 +45,9 @@ test("(v321, R26-TW-7) index.html starts main.js only through app/win.js, bootin
   const mod = moduleScript();
   assert.ok(/import \{ oneWindow, winLost \} from "\.\/app\/win\.js";\s*oneWindow\(\(\) => import\("\.\/app\/main\.js\?v=\d+"\)\.then\(\(m\) => \{ if \(!winLost\(\)\) return m\.boot\(\); \}\)\);/.test(mod), "the module script: " + mod.slice(0, 400));
   assert.ok(!/(^|[^.\w])boot\(\)/.test(mod), "the module script calls boot() itself");
-  assert.strictEqual((html.match(/main\.js\?v=\d+/g) || []).length, 1, "the page names its release once (sw.js and pageRelease read the first)");
+  const named = html.match(/main\.js\?v=\d+/g) || [];   // v385: the early-download link in the head names it too (first-open-v385.test.js)
+  assert.strictEqual(named.length, 2, "the page names its release in its modulepreload link and its import, nowhere else: " + named.join(", "));
+  assert.strictEqual(new Set(named).size, 1, "one release (sw.js reads the first, pageRelease the import): " + named.join(", "));
   for (const id of ["oneWin", "owTitle", "owUse", "owMoving", "typeProbe"]) assert.strictEqual(html.split('id="' + id + '"').length - 1, 1, "#" + id + " must be in index.html once");
   for (const [, id] of winJs.matchAll(/getElementById\("([^"]+)"\)/g)) assert.ok(html.includes('id="' + id + '"'), "win.js reads #" + id + ", missing from index.html");
   assert.ok(/<section id="oneWin" hidden/.test(html), "#oneWin must start hidden");
