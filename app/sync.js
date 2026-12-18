@@ -429,7 +429,7 @@ const withTimeout = (p, ms) => {
   return Promise.race([answer, new Promise((r) => setTimeout(() => { if (ac && !over) { try { ac.abort(); } catch (_) {} } r({ data: null, error: { message: "network timeout" } }); }, ms))]);
 };
 const saveDeadline = () => S.saveWait || 15000;                       // a save that never answers must not block every later save of the record: it times out like a read, and is retried
-const rpc = (name, args) => (winLost() ? Promise.resolve({ data: null, error: { message: "Failed to fetch: Fiala is in another window" } }) : (cfp = null, withTimeout(S.sb.rpc(name, args), saveDeadline())));   // v316 (the twenty-sixth check round, R26-WAP-1): a window that lost Fiala sends no client rule (a retry put her older set back over the one corrected in the window now in use)   // v378: anything a client's phone sends forgets its fingerprint (cfp), so the next minute downloads everything: a change the server refused is replaced by its copy then, as before
+const rpc = (name, args) => (winLost() ? Promise.resolve({ data: null, error: { message: "Failed to fetch: Fiala is in another window" } }) : (name === "client_set_zone" ? (cfp = null) : forgetStamp(), withTimeout(S.sb.rpc(name, args), saveDeadline())));   // v316 (the twenty-sixth check round, R26-WAP-1): a window that lost Fiala sends no client rule (a retry put her older set back over the one corrected in the window now in use)   // v378: anything a client's phone sends forgets its fingerprint (cfp), so the next minute downloads everything: a change the server refused is replaced by its copy then, as before   /* v384: every send but the time-zone report counts against a fingerprint asked before it (sentGen, keepFp); her zone report changes nothing on her phone (the zone kept there is the server's), and the server's fingerprint changes with it */
 const coachSetPaper = async (cid, on, parent) => { if (!S.sb || S.clientMode) return { error: { message: "not signed in" } }; try { return (await rpc("coach_set_paper", { p_client: cid, p_on: !!on, p_parent: !!parent })) || {}; } catch (e) { return { error: e }; } };   // v316: the coach's "signed a paper form" (client-consent.sql): a rule, not a whole-record save, because only the server writes a client's choices
 const coachSetShare = async (cid, on) => { if (!S.sb || S.clientMode) return { error: { message: "not signed in" } }; try { return (await rpc("coach_set_share", { p_client: cid, p_on: !!on })) || {}; } catch (e) { return { error: e }; } };   // v373: the paper form's own box for sharing in an emergency (client-consent.sql)
 const coachWithdraw = async (cid, kind) => { if (!S.sb || S.clientMode) return { error: { message: "not signed in" } }; try { return (await rpc("coach_withdraw", { p_client: cid, p_kind: kind })) || {}; } catch (e) { return { error: e }; } };   // v316 (the check round: the policies promise a withdrawal by email or in person is carried out): the coach records it with the client's own rule's effect (client-consent.sql coach_withdraw), at once and with a signal, never through a whole-record save
@@ -833,7 +833,7 @@ const clientBackend = {
       if (out) { if (!out.again) { out.again = true; out.back.then(() => scheduleSave("trainings", id, 0)); } }   // the move before this one timed out here but can still reach the server (the rule writes any day it is given): this one goes once that one is back, so the server takes the two in the order they were picked
       else {
         const date = String(data.date || "").slice(0, 10);
-        if (winLost()) throw new Error("Failed to fetch: Fiala is in another window"); cfp = null; const call = Promise.resolve(S.sb.rpc("client_move_training", { p_training: id, p_date: date }));
+        if (winLost()) throw new Error("Failed to fetch: Fiala is in another window"); forgetStamp(); const call = Promise.resolve(S.sb.rpc("client_move_training", { p_training: id, p_date: date }));
         const entry = { again: false }; let stop = null;
         entry.back = new Promise((r) => { stop = setTimeout(r, 60000); call.then(r, r); }).then(() => { clearTimeout(stop); if (moveOut.get(id) === entry) moveOut.delete(id); });   // back with an answer or an error, or a minute gone (a request that old is taken as lost)
         moveOut.set(id, entry);
@@ -914,8 +914,8 @@ const clientBackend = {
 // that read left a record untaken (passed over while it was being edited, or waiting to send: its stamp here is not the server's), when any code asked for a sync since
 // (fullAsked: every sync but a routine tick is a full read, as before), or 15 minutes after the last full read (FULL_EVERY: a write whose transaction began before the newest
 // stamp's and ended after the read carries an older stamp, and only a full read finds it). A client's phone is unchanged: it reads its own workouts through client_my_data.
-let syncFp = null, fullAsked = 1, fullDone = 0, fullPerf = 0, fullAt = 0, cfp = null;
-const forgetStamp = () => { cfp = null; };                       // v378: a client's own send outside rpc (her photo, a video played) forgets the fingerprint too   // v378: cfp, a client's fingerprint (client_my_stamp) asked right before its last full read, with the account that read it
+let syncFp = null, fullAsked = 1, fullDone = 0, fullPerf = 0, fullAt = 0, cfp = null, sentGen = 0;   // sentGen (v384): counts the client's sends, so a fingerprint asked before one is never kept after it
+const forgetStamp = () => { cfp = null; sentGen++; };                       // v378: a client's own send outside rpc (her photo, a video played) forgets the fingerprint too   // v378: cfp, a client's fingerprint (client_my_stamp) asked right before its last full read, with the account that read it
 const FULL_EVERY = 15 * 60 * 1000;
 const stampKey = (v) => { const m = /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d:\d\d)(?:\.(\d+))?/.exec(String(v || "")); return m ? m[1] + "T" + m[2] + "." + ((m[3] || "") + "000000").slice(0, 6) : ""; };   // a stamp as text that sorts by time (the server drops a fraction's last zeros)
 const newest = (rows, max) => { let top = stampKey(max); for (const r of rows) { const k = stampKey(r.updated_at); if (k > top) { top = k; max = String(r.updated_at); } } return max || ""; };
@@ -995,7 +995,7 @@ async function syncDownNow(routine, counted) {
     if (ans && !same) { try { const nc = await newsOf("ft_clients", "clients", fp0.c, ans.c), nt = nc && await newsOf("ft_trainings", "trainings", fp0.t, ans.t); news = nc && nt ? { c: nc, t: nt } : null; } catch (_) { news = null; } if (left()) return false; }   // v331: an answer differs: what changed, or null (read everything)
     if (fullAsked !== mark) { same = false; news = null; mark = fullAsked; }   // a sync asked for by name while the questions (v331: or the read of what changed) were out (a restore, a sign-in, a rule's answer: it is handed this tick): the tick reads everything, as that sync would have, and the read begins after the request, so it settles it
   }
-  let stampNow = null;                                              // v378 (the owner's ask, 13 Dec 2026: "if all the fixes are beneficial lets do them"): a client's phone downloaded its workouts and the four lists at every minute's tick; the tick now asks for a fingerprint of all of it first (client_my_stamp, client-stamp.sql)
+  let stampNow = null; const gen0 = sentGen;                        // v384: the sends counted before the fingerprint is asked (keepFp)   // v378 (the owner's ask, 13 Dec 2026: "if all the fixes are beneficial lets do them"): a client's phone downloaded its workouts and the four lists at every minute's tick; the tick now asks for a fingerprint of all of it first (client_my_stamp, client-stamp.sql)
   if (routine === true && S.clientMode && !S.stampMissing) {
     const r = await withTimeout(S.sb.rpc("client_my_stamp"), 4000); if (left()) return false;
     if (r && !r.error && typeof r.data === "string" && r.data) stampNow = r.data;
@@ -1003,13 +1003,15 @@ async function syncDownNow(routine, counted) {
     same = !!stampNow && !!cfp && cfp.owner === as && cfp.s === stampNow && fullDone === fullAsked && performance.now() - fullPerf < FULL_EVERY && Date.now() - fullAt >= 0 && Date.now() - fullAt < FULL_EVERY;   // the fingerprint asked right before the last full read, under 15 minutes old by either clock, nothing asked for since: nothing to download
     if (fullAsked !== mark) { same = false; mark = fullAsked; }   // a sync asked for by name while the question was out: this tick reads everything, as the coach's does
   }
+  let lists = null, keepFp = null;                                  // v384 (step 7 of the review's program, "workouts before the optional lists"): a full read's four exercise lists are awaited only once its records are taken in and drawn (listsAfter); keepFp takes the read's fingerprint then, as before only when all four came in
+  const listsAfter = async (redraw) => { if (!lists) return true; const cv = S.catalogVer; const listsIn = (await lists).every((x) => x === true); if (left()) return false; if (keepFp) keepFp(listsIn); if (redraw && S.catalogVer !== cv) ui.render(); return true; };   // a list that landed after the drawing and changed what it shows (a name, a subtitle, a video) draws the pages again (main.js catalogBump counts S.catalogVer); one still out after its deadline lands later, as before
   if (news) {                                                       // v331: only what changed elsewhere; nothing is inferred deleted, and the 15 minutes are not moved
     dropStaleMarks(); mergeDown(clients, "clients", news.c.rows, false, startedAt); mergeDown(trainings, "trainings", news.t.rows, false, startedAt);
     syncFp = !untaken("clients", news.c.rows) && !untaken("trainings", news.t.rows) ? { owner: as, c: news.c.fp, t: news.t.fp } : null;   // a record passed over: the next tick reads everything, as after a full read
   } else if (!same) {                                                      // everything, as every sync did (the lines below keep their indent, so this function's history still reads line by line)
-  const lists = Promise.all([ui.loadCustomVideos(), ui.loadHidden(), ui.loadCustomNames(), ui.loadCustomSubs()].map((p) => withTimeout(p.catch(() => {}), S.catalogWait || 8000)));   // each catalog gets a deadline: one that never answers cannot hold the workouts back (its data still lands when it does)   // the exercise list and page paint from loaded names, videos and subtitles
+  lists = Promise.all([ui.loadCustomVideos(), ui.loadHidden(), ui.loadCustomNames(), ui.loadCustomSubs()].map((p) => withTimeout(p.catch(() => {}), S.catalogWait || 8000)));   // each catalog gets a deadline: one that never answers cannot hold the workouts back (its data still lands when it does)   // the exercise list and page paint from loaded names, videos and subtitles
   const asClient = S.clientMode, main = asClient ? withTimeout(S.sb.rpc("client_my_data"), 8000) : Promise.all([fetchAll("ft_clients"), fetchAll("ft_trainings")]); main.catch(() => {});   // v378 (the owner's ask, 13 Dec 2026: "as efficient as possible ... without breaking any functionality"): the records are asked for together with the four lists, one trip to the server where there were two, one after the other, at every full read (at launch, an asked-for sync, every 15 minutes on the coach's devices, every minute on a client's phone); they are still taken in only once the lists are in or past their deadline, as before. The catch only marks it handled while the lists are awaited: the await below still meets any failure
-  const listsIn = (await lists).every((x) => x === true); if (left()) return false;
+  // v384: the lists are no longer awaited here: the records are taken in the moment they come (a stalled list held a first launch's workouts back up to 8 s); listsAfter awaits them once the pages are drawn
   let c, t;
   if (asClient) {
     const res = await main; if (left()) return false;
@@ -1062,15 +1064,17 @@ async function syncDownNow(routine, counted) {
       }
     }
   }
+  keepFp = (listsIn) => {                                           // v384: run by listsAfter, once the four lists are in or past their deadline; a client's fingerprint only if she sent nothing since it was asked (a send while the read was out set cfp to null, and the read's end put it back: a set the server refused then stayed on her phone for up to 15 minutes, since v378; the read stays open longer now, after her workouts show)
   { syncFp = !S.clientMode && listsIn && c.complete !== false && t.complete !== false && !untaken("clients", c.data) && !untaken("trainings", t.data) ? { owner: as, c: fpOf(c.data), t: fpOf(t.data) } : null;   /* listsIn: an exercise list that failed or ran out of time is read again at the next tick, as it always was (its loader answers true only once its rows are in) */
     if (syncFp) { fullDone = mark; fullPerf = startedPerf; fullAt = startedAt; } }   // v327 (the review of 26 Nov 2026): both clocks, as syncedNow in main.js: the steady one stands still while the device sleeps (a page woken hours later believed minutes had passed and asked the small questions for hours more), the wall clock can be set by hand
-  if (asClient) { cfp = stampNow && listsIn ? { owner: as, s: stampNow } : null; if (cfp) { fullDone = mark; fullPerf = startedPerf; fullAt = startedAt; } }   // v378: a client's fingerprint is kept only with the read it was asked right before, and only when the four lists came in too: a read with none (the launch, a sync asked for by name) leaves none, so the next tick reads again and takes one
+  if (asClient) { cfp = stampNow && listsIn && sentGen === gen0 ? { owner: as, s: stampNow } : null; if (cfp) { fullDone = mark; fullPerf = startedPerf; fullAt = startedAt; } }   // v378: a client's fingerprint is kept only with the read it was asked right before, and only when the four lists came in too: a read with none (the launch, a sync asked for by name) leaves none, so the next tick reads again and takes one
+  };
   } else { dropStaleMarks(); if (S.clientMode && S.myClientId && clients.has(S.myClientId)) zoneReport({ id: S.myClientId, data: clients.get(S.myClientId) }); }   // v378: a client's minute that downloads nothing still reports the phone's time zone, when it changed or every 30 minutes, as the full read every minute did
   lsSet("fiala.trainings.migrated", true); S.syncedOnce = true; S.syncedOn = today(); S.syncedAt = startedAt; S.syncedPerf = startedPerf;   // v316 (the seventeenth check round): as old as its read (an answer read before the Mac slept, landing as it woke three hours later, made a three-hour-old copy fresh)
   if (!same && !(news && !news.c.rows.length && !news.t.rows.length)) localBackend.save();   // v327: nothing was taken in: nothing to write
   if (S.clientMode) {
     S.myClientId = clients.size ? [...clients.keys()][0] : null;
-    if (!S.myClientId) { ui.showWaiting(); return; }
+    if (!S.myClientId) { ui.showWaiting(); await listsAfter(false); return; }   // v384: the fingerprint is still taken (or not) as the lists say; the waiting page is not drawn again
     if (S.view.name === "clients" || (S.view.name === "client" && S.view.id !== S.myClientId)) S.view = { name: "client", id: S.myClientId };
   }
   S.offline = false;
@@ -1081,6 +1085,7 @@ async function syncDownNow(routine, counted) {
   if (ui.newsIn) ui.newsIn();                                       // v341: a message that came in shows as a banner
   for (const k of dirty.keys()) if (!timers.has(k)) { const [kind, id] = k.split("/"); flushOne(kind, id); }
   if (!S.clientMode && ui.seedTemplates) ui.seedTemplates().catch(() => {});   // the built-in templates, once the server's copy is in (a first sync that failed gets its turn later)
+  if (!(await listsAfter(true))) return false;                      // v384: the four exercise lists after the drawing (a sign-out meanwhile: false, as a read whose account left)
   return true;
 }
 function scheduleSync(routine) { clearTimeout(S.syncTimer); if (winLost()) return; if (routine !== true) fullAsked++; S.syncTimer = setTimeout(() => { (S.offline ? ui.resumeOnline() : syncDown(true)).catch(() => {}); }, 300); }   // v327: routine: the minute's timer, the window's focus, the page back on screen (they may ask the small questions); anything else is a full read

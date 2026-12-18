@@ -2,7 +2,8 @@
 // which CSS rule really wins on an element. Used by the layout probes (layout-probe.mjs), each in its own process. A stand-in file server on
 // 127.0.0.1 serves this copy of the repo (the folder above tests/), so a run on an older copy measures that copy's own page. Nothing leaves the
 // computer: every name but 127.0.0.1 is refused (no Google Fonts, no Supabase library, never the live server), so the app runs as a device that
-// never signed in (localBackend), with made-up people seeded through internals(). sw.js answers 404 (no service worker in the way).
+// never signed in (localBackend), with made-up people seeded through internals(). sw.js answers 404 (no service worker in the way). Since v384 the
+// library is the app's own file (vendor/): it answers 404 too, as jsDelivr's was refused, unless a probe asks for it (`lib: true`).
 // Chrome is Blink, not WebKit: these checks measure boxes (layout), never the iPhone's own drawing (glass, blur, the keyboard), which only
 // the simulator or the iPhone shows.
 import http from "node:http";
@@ -15,12 +16,12 @@ const here = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(here
 export const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json", ".ico": "image/x-icon", ".ttf": "font/ttf" };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-export async function openPage({ width = 402, height = 874, scale = 3, dark = false, mobile = true, touch = true, scrollbars = false } = {}) {   // scrollbars: a computer's classic scroll bar (a Mac set to show them always, Windows)   // mobile and touch false: a Mac's window (a wheel, no touch screen)
+export async function openPage({ width = 402, height = 874, scale = 3, dark = false, mobile = true, touch = true, scrollbars = false, lib = false, init = "" } = {}) {   // init (v384): a script run before the page's own (a stand-in for the server)   // scrollbars: a computer's classic scroll bar (a Mac set to show them always, Windows)   // mobile and touch false: a Mac's window (a wheel, no touch screen)
   if (!fs.existsSync(CHROME)) throw new Error("these checks need Google Chrome at " + CHROME + " (or CHROME=<path>)");
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, "http://x").pathname); if (p === "/") p = "/index.html";
     const f = path.join(ROOT, p);
-    if (p === "/sw.js" || !f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+    if (p === "/sw.js" || (!lib && p.startsWith("/vendor/")) || !f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream", "Cache-Control": "no-store" }); fs.createReadStream(f).pipe(res);
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
@@ -44,6 +45,7 @@ export async function openPage({ width = 402, height = 874, scale = 3, dark = fa
   await send("Emulation.setFocusEmulationEnabled", { enabled: true });   // the page as the window in front: :focus matches the box with the caret
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] });
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), v = (/main\.js\?v=(\d+)/.exec(html) || [])[1];
+  if (init) await send("Page.addScriptToEvaluateOnNewDocument", { source: init });
   await send("Page.navigate", { url: "http://127.0.0.1:" + port + "/" });
   let ok = false; for (let i = 0; i < 200 && !ok; i++) { await sleep(100); try { ok = await evalJs("document.readyState === 'complete'"); } catch (_) {} }
   // the app's own module (the page imported it by this very address: one instance), its internals for seeding made-up people

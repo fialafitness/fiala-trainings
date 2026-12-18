@@ -2,7 +2,10 @@
 // hidden) draws no line over Date of birth; D-8: a 13-year-old with no phone of her own: the Messages circle texts her parent, as it did the day
 // before; D-4: an adult made a child by a wrong date, put right: no parent box, and the words to give her the app name no parent.
 import { runScene } from "./chrome-page.js";
-await runScene(async (p) => p.evalJs(`(async () => {
+/* The page on the coach's Mac's clock (Los Angeles), as look-v315-probe.mjs: D-8's "13 today" is 12 by Los Angeles's day on a computer whose day
+   is ahead of it (Kiritimati most of the day), and the app counts the stricter day (DAYS(): never less strict than the server); the suite failed
+   there on 17 Dec 2026. */
+await runScene(async (p) => { await p.send("Emulation.setTimezoneOverride", { timezoneId: "America/Los_Angeles" }); return p.evalJs(`(async () => {
   const i = window.__i, { fns, maps } = i, $ = (id) => document.getElementById(id), o = {}, T = (el) => (el ? el.textContent.replace(/\\s+/g, " ").trim() : null);
   const errs = []; window.addEventListener("error", (e) => errs.push(String(e.message))); window.addEventListener("unhandledrejection", (e) => errs.push(String((e.reason && e.reason.message) || e.reason)));
   const vis = (el) => !!el && !el.hidden && el.getClientRects().length > 0, Y = new Date().getFullYear();
@@ -19,4 +22,4 @@ await runScene(async (p) => p.evalJs(`(async () => {
   __seed({ view: "client", c: { name: "Dana Example", first: "Dana", last: "Example", email: undefined, phone: undefined, birthday: "1991-04-02", dobAt: "2026-12-01T10:00:00.000Z", parent: { id: "c2" }, choices: { log: [] } } }); jane(); fns.render(); await __wait(300);
   $("meDisc").click(); await __wait(300); $("cardPersonal").click(); await __wait(300);
   o.d4 = { parentBox: vis($("cParentList")), foot: vis($("cTeenFoot")) ? T($("cTeenFoot")) : null, email: vis($("cEmail")) };
-  o.errs = errs; return o; })()`), { width: 402, height: 874 });
+  o.errs = errs; return o; })()`); }, { width: 402, height: 874 });

@@ -9,15 +9,14 @@
 // (the owner's report of 13 Dec 2026: the app froze as it opened, mostly on the iPhone: every open waited for the
 // server, 3.5 s on a weak signal, showing his last screen frozen); the server is asked meanwhile, the page alone first
 // (v378), and a newer release it brings serves the next open. Only an open with no whole release on the device, or
-// one whose device could not store the newest release, still waits for the server. Fonts, icons and the library are
-// kept apart and refreshed quietly. API calls are never cached.
+// one whose device could not store the newest release, still waits for the server. Fonts and icons are kept apart and
+// refreshed quietly. API calls are never cached. Since v384 the Supabase library is the app's own file, part of each release
+// (a first open that could not reach jsDelivr had no sign-in; an open with no signal now always has it).
 const META = "fiala-meta", ASSETS = "fiala-assets", REL = "fiala-rel-";
 const PAGE = "./index.html";
-const BUNDLE = [PAGE, "./app/main.js", "./app/catalog.js", "./app/util.js", "./app/model.js", "./app/notes.js", "./app/pdf.js", "./app/report.js", "./app/state.js", "./app/sync.js", "./app/photos.js", "./app/win.js", "./app/videos.js"];
+const BUNDLE = [PAGE, "./app/main.js", "./app/catalog.js", "./app/util.js", "./app/model.js", "./app/notes.js", "./app/pdf.js", "./app/report.js", "./app/state.js", "./app/sync.js", "./app/photos.js", "./app/win.js", "./app/videos.js", "./vendor/supabase-js-2.117.2.min.js"];   // v384: the library, the <script src> in index.html (its integrity hash there checks it)
 const EXTRAS = ["./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./favicon.ico", "./fonts/Inter-Regular.ttf", "./fonts/Inter-Bold.ttf", "./privacy.html", "./health-privacy.html"];
 const POLICIES = new Set(["./privacy.html", "./health-privacy.html"].map((rel) => new URL(rel, self.location.href).href));   // v316: the two privacy policies open with no signal too (the policy says "at any time"; the home-screen app has no Back to leave an error page)
-// keep LIB identical to the <script src> in index.html
-const LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js";
 const FONTS = "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap";   // keep identical to the stylesheet link in index.html
 const WAIT = 3500;                                                // how long an open waits for the whole release before the device copy stands in
 const KEEP = 2;                                                   // releases kept on the device: the newest, the one before it, and any a page still open runs on
@@ -90,7 +89,7 @@ self.addEventListener("install", (event) => {
     try { await takeIn(await fetchBundle()); } catch {}               // the app itself, whole, or nothing changes on the device
     if (!(await newestComplete())) throw new Error("no whole release on the device");   // nothing to serve offline: this worker does not take over; the one before it (or the network) keeps serving until a download succeeds
     const a = await caches.open(ASSETS);
-    await Promise.allSettled([...EXTRAS, LIB, FONTS].map(async (url) => { if (!(await a.match(url))) await a.add(new Request(url, { cache: "reload" })); }));   // nice to have offline; what is there already is refreshed quietly at use
+    await Promise.allSettled([...EXTRAS, FONTS].map(async (url) => { if (!(await a.match(url))) await a.add(new Request(url, { cache: "reload" })); }));   // nice to have offline; what is there already is refreshed quietly at use
     await self.skipWaiting();
   })());
 });
@@ -108,7 +107,7 @@ const BUNDLE_URLS = new Set(BUNDLE.map((rel) => new URL(rel, self.location.href)
 const isApi = (url) => /\.supabase\.co$/.test(url.hostname);
 const isShellPage = (url) => url.origin === self.location.origin && (url.pathname.endsWith("/") || url.pathname.endsWith("/index.html"));
 const isBundleFile = (url) => BUNDLE_URLS.has(url.origin + url.pathname);   // whatever ?v= the page asked for: one copy per file per release
-const isAsset = (url) => url.origin === self.location.origin || url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com" || url.href === LIB;
+const isAsset = (url) => url.origin === self.location.origin || url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
 
 async function later() {                                           // v379: the server, asked once the open has been served: a newer release goes onto the device for the next open; one the device refuses to store is noted, so the next open waits for the server again and runs on its release with the server's scripts, as before v379
   const g = await newer();
@@ -162,7 +161,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (isAsset(url)) {                                       // fonts, icons, the manifest, the library: cached copy now, refreshed in the background
+  if (isAsset(url)) {                                       // fonts, icons, the manifest: cached copy now, refreshed in the background
     event.respondWith((async () => {
       const cache = await caches.open(ASSETS);
       const cached = await cache.match(req);

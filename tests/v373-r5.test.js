@@ -29,15 +29,15 @@ test("v373 (check round 5, S-1): the page Back lands on shows the date the wheel
 });
 
 test("v373 (check round 5, S-3): a pause that came while her wheel was open: turned again, it closes, says Access is paused, and the date she had turned to waits on the phone", () => {
-  assert.deepStrictEqual([P.s3.wheel === "dob", P.s3.alerts.some((a) => /Access is paused/.test(a)), P.s3.rec, P.s3.queued], [false, true, (Y - 38) + "-03-14", ["birthday"]], JSON.stringify(P.s3));
+  assert.deepStrictEqual([P.s3.wheel === "dob", P.s3.alerts.some((a) => /Access is paused/.test(a)), P.s3.rec, P.s3.queued], [false, true, (P.y - 38) + "-03-14", ["birthday"]], JSON.stringify(P.s3));
 });
 
 test("v373 (check round 5, S-5): a child under 13 by a year kept opens her own row only in the year she turns 13, on her own birth year, and keeps only a date in it", () => {
   assert.strictEqual(P.s5kid.off, true, "11 by the year kept: her row stays shut");
   assert.strictEqual(P.s5.off, false, "13 this year by the year kept: her row opens");
-  assert.ok(P.s5.start.includes(String(Y - 13)), "on her own birth year: " + P.s5.start);
+  assert.ok(P.s5.start.includes(String(P.y - 13)), "on her own birth year: " + P.s5.start);
   assert.deepStrictEqual([P.s5.other.alerts.some((a) => /13 and up/.test(a)), P.s5.other.waiting, P.s5.other.rec], [true, null, null], "another year: refused, nothing kept");
-  assert.deepStrictEqual([String(P.s5.kept.birthday).slice(0, 4), P.s5.kept.minorUntil], [String(Y - 13), null], "her birth year's date: kept, the year it replaces gone: " + JSON.stringify(P.s5));
+  assert.deepStrictEqual([String(P.s5.kept.birthday).slice(0, 4), P.s5.kept.minorUntil], [String(P.y - 13), null], "her birth year's date: kept, the year it replaces gone: " + JSON.stringify(P.s5));
   assert.ok(/p_key = 'birthday' and v_val is not null and coalesce\(v_data ->> 'birthday', ''\) = '' and jsonb_typeof\(v_data -> 'minorUntil'\) = 'number'/.test(sql), "client_set_profile refuses another year while the year kept says she may be under 13 (checked on PGlite)");
 });
 

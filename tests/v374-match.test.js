@@ -21,6 +21,9 @@ const src = fs.readFileSync(new URL("../app/main.js", import.meta.url), "utf8");
 const pol = fs.readFileSync(new URL("../policies/privacy.md", import.meta.url), "utf8"), hpol = fs.readFileSync(new URL("../policies/health-privacy.md", import.meta.url), "utf8");
 const sec = (id) => html.slice(html.indexOf('<section id="' + id + '"'), html.indexOf("</section>", html.indexOf('<section id="' + id + '"')));
 const AT = "2026-11-30T18:00:00.000Z";
+/* A moment is read on the reader's clock (main.js's longDate): AT is Nov 30 in Los Angeles and Dec 1 from UTC+6 on, so the day is worked out here as
+   the app does, never written as Los Angeles's (the whole suite failed in Tokyo, Sydney and Kiritimati, 17 Dec 2026; no test may depend on the zone). */
+const ON = new Date(AT).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 const her = (sb, extra) => { app.reset(); fns.leaveSettings(); app.set({ sb, signedIn: true, clientMode: true, myClientId: "c1", backend: fns.clientBackend, sessionEmail: "sam@example.com", view: { name: "client", id: "c1" } }); maps.clients.set("c1", { id: "c1", name: "Sam Rivera", first: "Sam", last: "Rivera", unit: "lb", choices: { health: { state: "agreed", at: AT, by: "client" } }, ...(extra || {}) }); };
 const quiet = () => { for (const t of maps.timers.values()) clearTimeout(t); maps.timers.clear(); fns.setPreview(false); };
 
@@ -67,7 +70,7 @@ test("v374 match list: his Privacy page's first row in his Share row's words; he
     fns.meHealthNote(c({ health: { state: "declined", at: AT, by: "coach" } })),
     fns.meHealthNote(c({})),
     fns.meHealthNote(c({ health: { state: "agreed", at: AT, by: "client" } }, { birthday: (Y - 15) + "-01-01", paused: true }))],
-    ["You agreed in the app · Nov 30, 2026", "You and Jane Smith (parent) agreed · Nov 30, 2026", "You signed a paper form · Nov 30, 2026", "You chose not to store health details.", "A parent or guardian chose not to store your health details.", "Your health details were deleted on request · Nov 30, 2026", "You haven’t answered yet.", "Waiting for a parent or guardian to agree. Access is paused, so the app doesn’t ask."]);
+    ["You agreed in the app · " + ON, "You and Jane Smith (parent) agreed · " + ON, "You signed a paper form · " + ON, "You chose not to store health details.", "A parent or guardian chose not to store your health details.", "Your health details were deleted on request · " + ON, "You haven’t answered yet.", "Waiting for a parent or guardian to agree. Access is paused, so the app doesn’t ask."]);
 });
 
 test("v374 match list: the words send her to Settings → Privacy, in the app and in both policies", () => {
@@ -89,7 +92,7 @@ const P = JSON.parse(execFileSync(process.execPath, [path.join(here, "v374-match
 test("v374 match list in the real page (v374-match-probe.mjs): her Settings and Privacy page, his Settings, his card's Weights in, his Privacy page, his workout's date and row, New Client", () => {
   assert.ok(!P.error, P.error);
   assert.deepStrictEqual(P.settings, { box1: [["Personal Details", null], ["Health Details", "5′ 10″ · 172 lb"], ["Health & Safety", "Left knee"]], box2: ["Goals", "Weights in", "Appearance"], goalsVal: "3 a week", box3: [["Privacy", null]], order: true, choicesHere: false, msg: true }, "her Settings: " + JSON.stringify(P.settings));
-  assert.deepStrictEqual({ ...P.priv, links: null }, { shown: true, title: "Privacy", back: "Settings", intro: "Your choices about health details, sharing in an emergency and your time zone.", sw: [[true, "true"], [true, "true"], [true, "false"]], foot: true, links: null, note: "You agreed in the app · Nov 30, 2026", msg: true, stored: { open: "mepriv", from: "settings" }, backKey: "client/c1/////|settings|", zoneOn: "true", noteBelow: true, after: { settings: true, page: false } }, "her Privacy page: " + JSON.stringify(P.priv));
+  assert.deepStrictEqual({ ...P.priv, links: null }, { shown: true, title: "Privacy", back: "Settings", intro: "Your choices about health details, sharing in an emergency and your time zone.", sw: [[true, "true"], [true, "true"], [true, "false"]], foot: true, links: null, note: "You agreed in the app · " + ON, msg: true, stored: { open: "mepriv", from: "settings" }, backKey: "client/c1/////|settings|", zoneOn: "true", noteBelow: true, after: { settings: true, page: false } }, "her Privacy page: " + JSON.stringify(P.priv));
   assert.deepStrictEqual(P.priv.links, ["privacy.html", "health-privacy.html"], "the foot's two policies");
   assert.deepStrictEqual(P.notStored, ["", ""], "no values while nothing is stored");
   assert.deepStrictEqual(P.his, { first: true, line: "0px" }, "his Settings: Appearance first, no line over it");

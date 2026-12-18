@@ -1,8 +1,9 @@
 // v378 (the owner's ask, 13 Dec 2026: "as efficient as possible ... without breaking any functionality"). A full read asked the server for the four
 // exercise lists, waited for their answers, and only then asked for the records (the coach's two tables, a client's client_my_data): two trips, one
 // after the other, at every full read (at launch, after a change, every 15 minutes on the coach's devices, every minute on a client's phone). Both are
-// now asked for together. The records are still taken in only once the lists are in (or past their deadline), as before: the page paints from loaded
-// names, videos and subtitles.
+// now asked for together. The records were still taken in only once the lists were in (or past their deadline); since v384 (step 7 of the outside
+// review's program, "workouts before the optional lists") they are taken in and drawn the moment they come, and the lists are awaited after the drawing
+// (lists-after.test.js).
 import { test, assert, tick } from "./assert.js";
 import { makeSupabase } from "./fake-supabase.js";
 import { load } from "./load.js";
@@ -19,7 +20,7 @@ const holdLists = (sb) => {                                            // the fo
   return { sent, release: () => letGo(), restore: () => { sb.from = from; } };
 };
 
-test("(v378) a full read on the coach's device asks for the clients and the workouts while the four exercise lists are still on their way: one trip, not two; the records are taken in once the lists are in", async () => {
+test("(v378) a full read on the coach's device asks for the clients and the workouts while the four exercise lists are still on their way: one trip, not two; (v384) the records are taken in without waiting for the lists", async () => {
   const sb = makeSupabase(); app.reset(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: "coach@x.com" });
   sb.seed("ft_clients", "c1", { id: "c1", name: "Jane Testperson", unit: "lb", email: "jane@x.com" });
   sb.seed("ft_trainings", "w1", W("w1"), { client_id: "c1" });
@@ -28,13 +29,12 @@ test("(v378) a full read on the coach's device asks for the clients and the work
     const done = fns.syncDownNow(); await tick(30);
     assert.ok(CATS.every((x) => h.sent.includes(x)), "the four lists were asked for");
     assert.ok(h.sent.includes("ft_clients") && h.sent.includes("ft_trainings"), "and the records too, while no list had answered (before v378 they waited for the lists)");
-    assert.ok(!maps.trainings.has("w1"), "the records wait for the lists, as before");
-    h.release(); assert.strictEqual(await done, true);
-    assert.ok(maps.trainings.has("w1") && maps.clients.has("c1"), "then they are taken in");
+    assert.ok(maps.trainings.has("w1") && maps.clients.has("c1"), "v384: the records are in while the lists are still out (until v384 they waited for them)");
+    h.release(); assert.strictEqual(await done, true, "and the read ends once the lists are in");
   } finally { h.release(); h.restore(); await settle(); }
 });
 
-test("(v378) a client's phone asks for its own workouts (client_my_data) while the four exercise lists are still on their way; they are taken in once the lists are in", async () => {
+test("(v378) a client's phone asks for its own workouts (client_my_data) while the four exercise lists are still on their way; (v384) they are taken in without waiting for the lists", async () => {
   const sb = makeSupabase(); app.reset(); app.set({ sb, signedIn: true, clientMode: true, myClientId: "c1", backend: fns.clientBackend, sessionEmail: "jane@x.com" });
   let asked = 0;
   sb.rpcs.client_my_data = async () => { asked++; return { clients: [{ id: "c1", data: { name: "Jane Testperson", unit: "lb", email: "jane@x.com" } }], trainings: [{ id: "w1", data: W("w1") }] }; };
@@ -43,9 +43,8 @@ test("(v378) a client's phone asks for its own workouts (client_my_data) while t
     const done = fns.syncDownNow(); await tick(30);
     assert.ok(CATS.every((x) => h.sent.includes(x)), "the four lists were asked for");
     assert.strictEqual(asked, 1, "and the workouts too, while no list had answered");
-    assert.ok(!maps.trainings.has("w1"), "the workouts wait for the lists, as before");
-    h.release(); await done;
-    assert.ok(maps.trainings.has("w1"), "then they are taken in");
+    assert.ok(maps.trainings.has("w1"), "v384: her workouts are in while the lists are still out (until v384 they waited for them)");
+    h.release(); assert.strictEqual(await done, true, "and the read ends once the lists are in");
   } finally { h.release(); h.restore(); await settle(); }
 });
 

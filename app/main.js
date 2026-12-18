@@ -36,7 +36,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const knownName = (n) => { const k = squash(properName(n)); return !!k && ((builtinKeys.has(k) && !hiddenKeys.has(k)) || customNames.has(k)); };
   let lastDbError = "";                   // the last Supabase message, so a screen can say "run the script" instead of "try again"
   const missingTable = () => /ft_exercise_hidden|ft_exercises|ft_exercise_videos|ft_exercise_subtitles/.test(lastDbError) && /not find|does not exist|schema cache/i.test(lastDbError);
-  const catalogDigest = new Map(), catalogBump = (name, m) => { const d = JSON.stringify([...m]); if (catalogDigest.get(name) !== d) { catalogDigest.set(name, d); S.renderedTraining = null; } };   // names, videos, subtitles or hidden entries changed: the cards on screen are built again once
+  const catalogDigest = new Map(), catalogBump = (name, m) => { const d = JSON.stringify([...m]); if (catalogDigest.get(name) !== d) { catalogDigest.set(name, d); S.catalogVer++; } };   // names, videos, subtitles or hidden entries changed: the cards on screen are built again once (v384: by their picture, paintSigOf, so never under a typing finger or a question, and the workout on screen stays known to a sync's merge: forgetting it lifted the merge's guard on the card being typed in)
   const catalogSeq = {};                                               // per catalog: the number of the latest load, so a late answer from an earlier one is dropped
   async function loadHidden() {
     if (!S.sb || !S.signedIn) return;
@@ -8649,7 +8649,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const peekBlocks = new Set();   // client: exercises still to come that were tapped open to have a look
   let paintedSig = "";              // what the cards on screen were built from: a redraw with the same picture is skipped
   let paintedObj = null;            // (15 Nov 2026, the audit's #3) the very record the cards were built from: a sync that replaced it (an Undo, a rename) draws them again even with the same picture, or the next set typed would go into the old copy
-  const paintSigOf = (t) => JSON.stringify([t.rows, t.completedAt, t.skippedAt, t.date, t.inPerson, t.missed, (clients.get(t.clientId) || {}).unit, S.clientMode || previewClient, [...openBlocks], [...fullBlocks], [...peekBlocks], [...setSel], [...openExNotes], [...openNotes], S.histVer]);
+  const paintSigOf = (t) => JSON.stringify([t.rows, t.completedAt, t.skippedAt, t.date, t.inPerson, t.missed, (clients.get(t.clientId) || {}).unit, S.clientMode || previewClient, [...openBlocks], [...fullBlocks], [...peekBlocks], [...setSel], [...openExNotes], [...openNotes], S.histVer, S.catalogVer]);
   const cardNoteBase = new Map();   // v316 (the twenty-fourth check round, the owner's pick "Ask first", 25 Nov 2026): selKey -> the note its box was opened on (none for Add note): Save note asks before it replaces one written meanwhile
   const cardNoteDraft = new Map();  // selKey -> a card note being written: it survives a rebuild of the cards (a sync, a set logged elsewhere)
   const typedNums = new Map();      // (R27-CRD-3) "<workout>/<exercise>" -> the number its card state follows while his number box holds a number typed and not left yet (relabeled reads it; cleared as the cards are drawn again)

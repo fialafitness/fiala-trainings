@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { test, assert } from "./assert.js";
 import { load } from "./load.js";
+import { laToday } from "../app/util.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const app = await load();
 const { fns, maps } = app;
@@ -16,7 +17,10 @@ const Y = new Date().getFullYear(), pad = (n) => String(n).padStart(2, "0"), now
 const coach = () => { app.reset(); fns.leaveSettings(); app.set({ signedIn: true, clientMode: false, sessionEmail: "coach@example.com", backend: fns.cloudBackend }); };
 const quiet = () => { for (const t of maps.timers.values()) clearTimeout(t); maps.timers.clear(); };
 const purges = () => ({ photos: (JSON.parse(localStorage.getItem("fiala.photos.pending") || "null") || {}).purge || [], videos: (JSON.parse(localStorage.getItem("fiala.videos.v1") || "null") || {}).purge || [] });
-const bday = (yrs, dd = 0) => { const d = new Date(now.getFullYear() - yrs, now.getMonth(), now.getDate() + dd, 12); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+// A birthday counted from the earlier of this computer's day and Los Angeles's, as the app counts an age (DAYS in main.js: the stricter day):
+// from the computer's own day, "13 today" east of Los Angeles was 12 there until midnight in Los Angeles (failed in Kiritimati, on v382 too).
+const early = [fns.today(), laToday()].sort()[0].split("-").map(Number);
+const bday = (yrs, dd = 0) => { const d = new Date(early[0] - yrs, early[1] - 1, early[2] + dd, 12); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
 const iso = (h) => new Date(Date.now() - h * 3600e3).toISOString();
 const dayAgo = (h) => { const d = new Date(Date.now() - h * 3600e3); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
 const JANE = { id: "r2p", name: "Jane Smith", first: "Jane", last: "Smith", email: "jane@example.com", unit: "lb" };

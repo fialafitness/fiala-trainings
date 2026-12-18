@@ -1,5 +1,6 @@
 // Guards on what the server and the service worker hand a phone — things no browser stand-in can exercise.
 import fs from "node:fs";
+import crypto from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test, assert } from "./assert.js";
@@ -41,8 +42,20 @@ test("every file the service worker installs is on disk, or no phone ever gets t
   const refs = [...new Set([...sw.matchAll(/"(\.\/[^"]+)"/g)].map((m) => m[1]))];
   assert.ok(refs.length >= 18, "expected the shell list, found " + refs.length);
   for (const u of refs) assert.ok(fs.existsSync(path.join(root, u)), u + " is listed in sw.js but not on disk");
-  const lib = sw.match(/const LIB = "([^"]+)"/)[1];
-  assert.ok(fs.readFileSync(path.join(root, "index.html"), "utf8").includes(lib), "LIB in sw.js must match the <script src> in index.html");
+});
+test("(v384) the sign-in library is the app's own file, part of each release, and is the very file its integrity hash names: a first launch that could not reach jsDelivr had no sign-in", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8"), sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  const srcs = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/g)].map((m) => m[0]);
+  assert.ok(srcs.every((tag) => !/src="(https?:)?\/\//.test(tag)), "no script from another address: " + srcs.join(" "));
+  const tag = srcs.find((t) => /supabase/.test(t)); assert.ok(tag, "the library's <script> is in index.html");
+  const src = tag.match(/src="([^"]+)"/)[1], sri = (tag.match(/integrity="([^"]+)"/) || [])[1];
+  assert.ok(sri && /^sha384-/.test(sri), "it keeps its integrity hash: " + tag);
+  const bytes = fs.readFileSync(path.join(root, src)), sha = "sha384-" + crypto.createHash("sha384").update(bytes).digest("base64");
+  assert.strictEqual(sha, sri, "the file on disk is the one the hash names (" + bytes.length + " bytes)");
+  const bundle = sw.match(/const BUNDLE = \[([^\]]+)\]/)[1];
+  assert.ok(bundle.includes('"./' + src + '"'), "sw.js keeps it with each release (BUNDLE), so an open with no signal has it");
+  assert.ok(!/jsdelivr/.test(sw + html), "jsDelivr is named nowhere");
+  assert.ok(fs.existsSync(path.join(root, "vendor", "supabase-js-LICENSE.txt")), "its MIT licence ships beside it");
 });
 
 test("no IF or ELSIF in the server's rules has a CASE in its condition outside brackets: PL/pgSQL reads the condition up to its first THEN, the CASE's own, and the file then fails in Supabase's SQL editor with \"syntax error at end of input\" (v316: client-consent.sql did, on release day, though every test passed: the stand-in server never runs the SQL)", () => {

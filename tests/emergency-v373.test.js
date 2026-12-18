@@ -18,6 +18,9 @@ const app = await load();
 const { fns, maps } = app;
 const settle = async () => { const until = Date.now() + 15000; do await tick(5); while ((app.get().inflight > 0 || maps.timers.size) && Date.now() < until); };
 const AT = "2026-12-10T18:00:00.000Z", Y = new Date().getFullYear();
+/* A moment is read on the reader's clock (main.js's longDate): the probe's 18:00 and 20:00 UTC are the next day from UTC+4 or +6 on, so its days are
+   worked out here as the app does (the whole suite failed east of Kolkata, 17 Dec 2026; no test may depend on the computer's zone). */
+const onDay = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
 test("v373: the answer's states: never asked, allowed, not allowed; allowed alone by a client known to be under 18 since waits for a parent; laid on the record as the server writes it, nothing deleted", () => {
   const rec = (share, extra) => ({ choices: { health: { state: "agreed", at: AT }, ...(share ? { share } : {}) }, ...(extra || {}) });
@@ -78,10 +81,10 @@ test("v373: as the client meets it and as the coach sees it (emergency-v373-prob
   assert.deepStrictEqual(r.legacyFirst, { alert: false, sheet: "Keep your health details?" }, "details saved before v316: the health question first");
   assert.deepStrictEqual([r.teenNext.title, r.teenNext.field, r.teenNextAnswer], ["Share Jane’s health details in an emergency?", "Your name", { share: { answer: "allow", parent: "Ana Rivera" }, parent: "Ana Rivera" }], "a teen at the next open: a parent or guardian answers, typing their name");
   assert.deepStrictEqual([r.swShown, r.swOn, r.swOff, r.swHiddenDeclined, r.swHiddenLegacy], [{ hidden: false, on: "false" }, { share: { answer: "allow", parent: null }, on: "true" }, { share: { answer: "deny", parent: null }, on: "false" }, true, true], "the Settings switch, only while details are stored");
-  assert.deepStrictEqual(r.cardApp, { list: true, val: "Allowed", stop: true, foot: "Jane allowed it in the app · Nov 30, 2026", paperRow: false });
+  assert.deepStrictEqual(r.cardApp, { list: true, val: "Allowed", stop: true, foot: "Jane allowed it in the app · " + onDay("2026-11-30T18:00:00.000Z"), paperRow: false });
   assert.deepStrictEqual(r.askedStop, { title: "Stop sharing in an emergency?", yes: "Stop sharing" }, "asks first");
-  assert.deepStrictEqual(r.stopped, { calls: ["withdraw:share"], val: "Not allowed", foot: "Stopped on request · Dec 10, 2026", stop: false });
-  assert.deepStrictEqual(r.cardPaper, { list: false, paperRow: true, on: "false", note: "Signed on Dec 2, 2026. Turn on Share in an emergency only if Jane ticked its box on the form." });
+  assert.deepStrictEqual(r.stopped, { calls: ["withdraw:share"], val: "Not allowed", foot: "Stopped on request · " + onDay("2026-12-10T20:00:00.000Z"), stop: false });
+  assert.deepStrictEqual(r.cardPaper, { list: false, paperRow: true, on: "false", note: "Signed on " + onDay("2026-12-02T18:00:00.000Z") + ". Turn on Share in an emergency only if Jane ticked its box on the form." });
   assert.deepStrictEqual([r.paperOn.calls.slice(-1), r.paperOn.on, r.paperOn.state], [["share:true"], "true", "allow"], "the paper form's box: the coach's rule, laid on the card");
   assert.deepStrictEqual(r.parentNo, { answer: "deny", by: "parent" }, "(check round 1, B-1) a teen's parent taps Don't Allow: recorded as the parent's");
   assert.deepStrictEqual(r.paperOwn, { list: true, paperRow: false, val: "Not allowed" }, "(check round 1, A-2) a paper client who answered in the app: her answer on the card, never the form's switch over it");

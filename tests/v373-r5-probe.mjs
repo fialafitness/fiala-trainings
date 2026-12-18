@@ -3,7 +3,10 @@
 // turns it again, and says why (S-3); a child under 13 by a year kept opens her row only in the year she turns 13, on her own birth year, and keeps
 // only a date in it (S-5); a sync's redraw of her Settings repaints her date of birth's row (S-6). Made-up people only.
 import { runScene } from "./chrome-page.js";
-await runScene(async (p) => p.evalJs(`(async () => {
+/* The page on the coach's Mac's clock (Los Angeles), as look-v315-probe.mjs: S-5's wheel opens on today's date in her birth year, which a phone
+   whose day is ahead of Los Angeles's (Kiritimati most of the day) refuses as under 13 by the server's day (DAYS(): never less strict than the
+   server); the suite failed there on 17 Dec 2026. Its year goes back to the test (o.y): Los Angeles's year, not the computer's. */
+await runScene(async (p) => { await p.send("Emulation.setTimezoneOverride", { timezoneId: "America/Los_Angeles" }); return p.evalJs(`(async () => {
   const i = window.__i, { fns, maps } = i, $ = (id) => document.getElementById(id), o = {}, Y = +fns.today().slice(0, 4), T = (el) => (el ? el.textContent.replace(/\\s+/g, " ").trim() : null);
   const errs = []; window.addEventListener("error", (e) => errs.push(String(e.message))); window.addEventListener("unhandledrejection", (e) => errs.push(String((e.reason && e.reason.message) || e.reason)));
   const AG = { zone: { state: "deny", at: "2026-11-18T08:00:00.000Z", by: "client" }, health: { state: "agreed", at: "2026-11-30T18:00:00.000Z", by: "client" } };
@@ -42,4 +45,4 @@ await runScene(async (p) => p.evalJs(`(async () => {
     maps.clients.set("c1", { ...maps.clients.get("c1"), birthday: "1985-07-01" }); fns.render(); await __wait(300); const adult = T($("meDobRow").querySelector(".hd-val"));
     maps.clients.set("c1", { ...maps.clients.get("c1"), birthday: (Y - 11) + "-06-05" }); fns.render(); await __wait(300);
     o.s6 = { before, adult, kidOff: $("meDobRow").querySelector("button").disabled }; fns.leaveSettings(); await __wait(200); }
-  o.errs = errs; return o; })()`));
+  o.errs = errs; o.y = Y; return o; })()`); });

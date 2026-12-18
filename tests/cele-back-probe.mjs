@@ -7,6 +7,8 @@
 // Prints where the app is, what it keeps for a reopen (the page and the tab it would open on) and, for a double press, what each press did.
 // "finish" (check round 2) double presses Finish workout instead (all five exercises done, so it finishes at once), the page scrolled so the press
 // lands where Message (a phone) or Back to workouts (a Mac) then comes up; then the same spot once more, past the 350 ms.
+// (v384) In a Mac window the week strip (Monday first) has this week's Thursday under the screen's buttons, so a double click's seed keeps a
+// workout on that day: with none there, the later click made a new workout and the test failed on Fridays, Saturdays and Mondays (v382 too).
 // Made-up people only.
 import { runScene } from "./chrome-page.js";
 const HOW = process.argv[2] || "msg", TAB = process.argv[3] || "workouts", MODE = process.argv[4] || "one", MOUSE = MODE === "dbl-mouse", DBL = MODE !== "one";
@@ -42,7 +44,8 @@ await runScene(async (p) => {
     __seed({ view: "training", c: { phone: "+1 555 0100", ...(${MOUSE} ? { plan: { id: "pk", name: "10 sessions", kind: "sessions", size: 10, startedOn: day(-30) } } : {}) }, t: { inPerson: true } });
     if (${DBL}) { const R = (id) => ({ id, label: "1", name: "Squat", sets: 3, reps: "8", rest: "", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] });
       for (let n = 0; n < 4; n++) { const d = day(-3 * (n + 1)); maps.trainings.set("p" + n, { id: "p" + n, clientId: "c1", title: "Past " + n, date: d, createdAt: day(-40) + "T10:00:00.000Z", completedAt: new Date(d + "T10:00:00").toISOString(), skippedAt: null, inPerson: true, rows: [{ ...R("rp" + n), setsDone: 3, done: true }] }); }
-      for (const [id, k, title] of [["u1", 1, "Lower body"], ["u2", 2, "Upper body B"], ["u3", 4, "Full body"], ["u4", 6, "Conditioning"], ["u5", 8, "Lower body B"]]) maps.trainings.set(id, { id, clientId: "c1", title, date: day(k), createdAt: day(-1) + "T10:00:00.000Z", completedAt: null, skippedAt: null, inPerson: true, rows: [R("r" + id)] }); }
+      for (const [id, k, title] of [["u1", 1, "Lower body"], ["u2", 2, "Upper body B"], ["u3", 4, "Full body"], ["u4", 6, "Conditioning"], ["u5", 8, "Lower body B"]]) maps.trainings.set(id, { id, clientId: "c1", title, date: day(k), createdAt: day(-1) + "T10:00:00.000Z", completedAt: null, skippedAt: null, inPerson: true, rows: [R("r" + id)] });
+      if (${MOUSE}) { const thu = day(3 - (new Date().getDay() + 6) % 7), at = [...maps.trainings.values()].some((t) => t.clientId === "c1" && t.date === thu); if (!at) { const t = maps.trainings.get(thu < day(0) ? "p0" : "u3"); t.date = thu; if (t.completedAt) t.completedAt = new Date(thu + "T10:00:00").toISOString(); } } }
     i.set({ tab: ${JSON.stringify(TAB)}, renderedTraining: null }); localStorage.setItem("fiala.trainings.tab", JSON.stringify(${JSON.stringify(TAB)})); fns.render(); return true; })()`;
   await p.evalJs(seed);
   await sleep(400);

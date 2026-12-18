@@ -22,6 +22,7 @@ export const initial = () => ({
   sessionEmail: "", entering: false,
   renderedTraining: null,                // the workout whose rows are on screen
   histVer: 0,                            // (15 Nov 2026, the audit's #11) bumped when a sync changes another workout of the client on screen: the open one's Last time and Best are drawn again once no field or question owns the page
+  catalogVer: 0,                         // v384: bumped when an exercise list (names, hidden, videos, subtitles) changes what the pages show: the sync draws them again, and a workout's cards are built again once no field or question owns them
   tab: "workouts",                       // the client page's tab: "workouts" | "profile"
   asking: false,                         // a confirm sheet is up: no sync may swap the workout under it, no redraw may rebuild its rows
   seeding: false,                        // a sync must not run while the templates are being written

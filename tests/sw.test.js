@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { test, assert } from "./assert.js";
 const src = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "sw.js"), "utf8");
 const ORIGIN = "https://app.test", SW_URL = ORIGIN + "/sw.js", META = "fiala-meta", ASSETS = "fiala-assets", REL = "fiala-rel-";
-const FILES = ["/index.html", "/app/main.js", "/app/catalog.js", "/app/util.js", "/app/model.js", "/app/notes.js", "/app/pdf.js", "/app/report.js", "/app/state.js", "/app/sync.js", "/app/photos.js", "/app/win.js", "/app/videos.js", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/favicon.ico", "/fonts/Inter-Regular.ttf", "/fonts/Inter-Bold.ttf", "/privacy.html", "/health-privacy.html"];
+const FILES = ["/index.html", "/app/main.js", "/app/catalog.js", "/app/util.js", "/app/model.js", "/app/notes.js", "/app/pdf.js", "/app/report.js", "/app/state.js", "/app/sync.js", "/app/photos.js", "/app/win.js", "/app/videos.js", "/vendor/supabase-js-2.117.2.min.js", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/favicon.ico", "/fonts/Inter-Regular.ttf", "/fonts/Inter-Bold.ttf", "/privacy.html", "/health-privacy.html"];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function makeWorker() {
@@ -61,8 +61,8 @@ const PAGE = (n) => "/index.html v" + n + " main.js?v=" + n;
 
 test("install keeps the whole release on the device, and an offline open runs on it", async () => {
   const w = makeWorker(); await w.install(); await w.activate();
-  for (const f of FILES.slice(0, 13)) assert.ok(w.rel(1).has(ORIGIN + f), f + " not stored"); assert.strictEqual(await w.current(), 1);
-  for (const f of FILES.slice(13)) assert.ok(w.stores.get(ASSETS).has(ORIGIN + f), f + " not kept");
+  for (const f of FILES.slice(0, 14)) assert.ok(w.rel(1).has(ORIGIN + f), f + " not stored"); assert.strictEqual(await w.current(), 1);
+  for (const f of FILES.slice(14)) assert.ok(w.stores.get(ASSETS).has(ORIGIN + f), f + " not kept");
   w.server.down = true;
   const page = await w.open(); assert.strictEqual(page.text, PAGE(1)); await page.settle();
   assert.strictEqual((await w.script()).text, "/app/main.js v1");
@@ -118,7 +118,7 @@ test("the same release again: the open writes nothing to the device; a deploy wr
   const w = makeWorker(); await w.install(); w.device.writes = 0;
   const a = await w.open(); assert.strictEqual(a.text, PAGE(1)); await a.settle(); assert.strictEqual(w.device.writes, 0);
   w.server.version = 2;
-  const b = await w.open(); assert.strictEqual(b.text, PAGE(1), "v379: at once, from the device"); await b.settle(); assert.strictEqual(w.device.writes, 13, "the deploy, written whole meanwhile");
+  const b = await w.open(); assert.strictEqual(b.text, PAGE(1), "v379: at once, from the device"); await b.settle(); assert.strictEqual(w.device.writes, 14, "the deploy, written whole meanwhile");
   assert.strictEqual((await w.open("page2")).text, PAGE(2));
 });
 test("the device refuses a file of the new release: the next open waits for the server and runs on its release, its scripts from the server; the release before is still whole for an offline open; once the device can take it, opens are at once again", async () => {
@@ -140,9 +140,9 @@ test("a deploy landing in the middle of a download never mixes: the device relea
   await page.settle(); assert.ok(!w.rel(2)); assert.strictEqual(await w.relText(1, "/index.html"), PAGE(1));
   // the page changes release between the first file and the final check. v378: counted by request, not timed (the open now looks at the page alone first, so a deploy timed to land 5 ms in raced the open's wait)
   const w2 = makeWorker(); await w2.install();
-  let calls = 0; Object.defineProperty(w2.server, "version", { get: () => (++calls <= 14 ? 2 : 3), configurable: true });   // call 1: the open's look at the page says 2; calls 2-14: the thirteen files of release 2; call 15: the page again, and deploy 3 has landed
+  let calls = 0; Object.defineProperty(w2.server, "version", { get: () => (++calls <= 15 ? 2 : 3), configurable: true });   // call 1: the open's look at the page says 2; calls 2-15: the fourteen files of release 2 (v384: the library is one); call 16: the page again, and deploy 3 has landed
   const got = await w2.open(); assert.strictEqual(got.text, PAGE(1), "never release 2's page with release 3's scripts: the device release instead"); await got.settle();
-  assert.strictEqual(calls, 15, "the open looked at the page, fetched release 2 whole, then saw deploy 3 in the final check");
+  assert.strictEqual(calls, 16, "the open looked at the page, fetched release 2 whole, then saw deploy 3 in the final check");
   assert.ok(!w2.rel(2), "the half-and-half download is not kept");
 });
 test("a half-stored release on the device is not served; the newest whole one is", async () => {
@@ -172,11 +172,13 @@ test("scripts asked for by another page on this origin (a test copy) come from t
   assert.strictEqual((await w.script("copy")).text, "/app/main.js v3");
   assert.strictEqual((await w.request("./_test.html", { mode: "navigate" })).handled, false);
 });
-test("icons and the library come from the device and are refreshed quietly; other sites and the API are left alone", async () => {
+test("icons come from the device and are refreshed quietly; the library (v384) comes from the page's release; other sites, jsDelivr included, and the API are left alone", async () => {
   const w = makeWorker(); await w.install(); w.server.version = 2;
   const icon = await w.request("./icon-192.png"); assert.strictEqual(icon.text, "/icon-192.png v1"); await icon.settle();
   const a = w.stores.get(ASSETS); assert.strictEqual(await a.get(ORIGIN + "/icon-192.png").clone().text(), "/icon-192.png v2", "refreshed for the next time");
-  assert.strictEqual((await w.request("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js")).handled, true);
+  const lib = await w.request("./vendor/supabase-js-2.117.2.min.js", { clientId: "page" }); assert.strictEqual(lib.text, "/vendor/supabase-js-2.117.2.min.js v1", "the library of the release the page runs on (v384)");
+  w.server.down = true; const off = await w.request("./vendor/supabase-js-2.117.2.min.js", { clientId: "page" }); assert.strictEqual(off.ok, true, "and with no signal too: a launch offline always has it"); w.server.down = false;
+  assert.strictEqual((await w.request("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js")).handled, false, "jsDelivr is no longer asked");
   assert.strictEqual((await w.request("https://other.example/x.js")).handled, false);
   assert.strictEqual((await w.request("https://x.supabase.co/rest/v1/ft_trainings")).handled, false);
   assert.strictEqual((await w.request("./index.html", { method: "POST" })).handled, false);
@@ -203,7 +205,7 @@ test("a check with nothing new fetches the page only, and a check with the serve
 test("a check during a deploy (the page says one release, a script another) keeps the device as it was and says so", async () => {
   const w = makeWorker(); await w.install(); await w.activate();
   let calls = 0; const real = w.server; const orig = Object.getOwnPropertyDescriptor(real, "version");
-  Object.defineProperty(real, "version", { get: () => (++calls <= 13 ? 2 : 3), configurable: true });   // call 1: the page says 2; calls 2-13: the twelve files of release 2; call 14: the page again, and 3 has landed
+  Object.defineProperty(real, "version", { get: () => (++calls <= 14 ? 2 : 3), configurable: true });   // call 1: the page says 2; calls 2-14: the thirteen files of release 2 (v384: the library is one); call 15: the page again, and 3 has landed
   assert.deepStrictEqual(await w.check(), [{ type: "release", current: 1 }]);
   assert.deepStrictEqual(w.releases(), [1], "nothing half-way lands");
   Object.defineProperty(real, "version", orig || { value: 3, writable: true, configurable: true });
