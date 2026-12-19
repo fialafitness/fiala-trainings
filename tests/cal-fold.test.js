@@ -104,7 +104,7 @@ test("the app's own reload for a new version, with the month open 600 down: the 
   for (const p of ["visible", "hidden"]) {
     const a = run("cal-fold-reload-probe.mjs", ["release", p]);
     assert.deepStrictEqual({ ...look(a.before), y: a.before.y }, { ...MONTH, y: 600 }, p + ": the month, 600 down");
-    if (p === "hidden") assert.strictEqual(a.whileUp, 0, "known while he looks: no reload under him");
+    assert.strictEqual(a.whileUp, 0, p === "hidden" ? "known while he looks: no reload under him" : "v386: he came back and the worker answered at once: still no reload under him (it comes as he leaves)");
     assert.strictEqual(a.reloadCount, 1, p + ": one reload");
     assert.deepStrictEqual({ ...look(a.atReload), y: a.atReload.y }, { ...WEEK, y: 380 }, p + ": as the reload is asked for: the week, the list where it was");
   }

@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="modulepreload" href="./app/win.js">
-<link rel="modulepreload" href="./app/main.js?v=385">
+<link rel="modulepreload" href="./app/main.js?v=386">
 <link rel="modulepreload" href="./app/sync.js">
 <link rel="modulepreload" href="./app/model.js">
 <link rel="modulepreload" href="./app/catalog.js">
@@ -898,8 +898,17 @@
   .ib-list li.swipe-row.ctx-on::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border: 2px solid var(--brand); }   /* (over its row, after it; under the sheet's bar: check round 9, R9-3) */   /* right-clicked: the Mac's ring while its menu is open */
   .ib-list li.swipe-row.ctx-on:first-child::after { border-top-left-radius: var(--r-card); border-top-right-radius: var(--r-card); }
   .ib-list li.swipe-row.ctx-on:last-child::after { border-bottom-left-radius: var(--r-card); border-bottom-right-radius: var(--r-card); }
-  body:has(> #inboxSheet:not([hidden])) #ctxDim, body:has(> #inboxSheet:not([hidden])) #ctxLift, body:has(> #inboxSheet:not([hidden])) #whenBg { z-index: 61; }   /* a notification held or right-clicked: it lifts over the sheet, its menu over both (as the note sheet's) */
-  body:has(> #inboxSheet:not([hidden])) #ctxLift { background: var(--pv-card); }   /* the lifted row on its own card's colour */
+  /* v386 (the owner's report of 18 Dec 2026: "everyonce in a while the app randomly freezes"; measured the same day in Safari on the iOS 27.2 simulator,
+     the made-up coach's pages with 16,000 elements in the document, as after a long day's use): ten rules that had a :has() on an element OTHER than the
+     one they style (body:has(> #inboxSheet:not([hidden])) #ctxDim, .ps-top:has(> .ps-seg[hidden]) + .ps-body, …) made WebKit walk the whole document at
+     every change of a hidden attribute anywhere: 11 ms for each change on a child of the page (every sheet, the dim, #edgeNudge every 2 seconds and
+     four times after each touch), 6 ms deep in a page (some twenty of them at each change of page), against 0.05 and 0.13 ms without them; the more
+     had been drawn since the launch, the longer every tap took, and a relaunch made it quick again. Each of the ten now says the same with a class
+     main.js keeps (body.ib-up, body.ps-up, body.nc-up: upMarks; .ps-top.noseg), a following-sibling rule, or no condition at all, at the very
+     weight it had (a class named twice, or :not(#_), which no element has, stands in for the :has()'s own weight). The eighteen :has() rules
+     left were measured free there. A new :has() rule is measured the same way first: tests/has-rules-v386.test.js lists the ones allowed. */
+  body.ib-up:not(#_) #ctxDim, body.ib-up:not(#_) #ctxLift, body.ib-up:not(#_) #whenBg { z-index: 61; }   /* a notification held or right-clicked: it lifts over the sheet, its menu over both (as the note sheet's); v386: body.ib-up while #inboxSheet is up (main.js upMarks), where a :has() stood */
+  body.ib-up:not(#_) #ctxLift { background: var(--pv-card); }   /* the lifted row on its own card's colour */
   .ib-empty { text-align: center; padding: 90px 24px 0; }
   .ib-empty[hidden] { display: none; }
   .ib-empty b { display: block; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text-primary); margin-bottom: 8px; }
@@ -926,10 +935,10 @@
   .ps-ok:focus-visible, .ps-tool:focus-visible, .ps-del:focus-visible, .vthumb:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .ps-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px 16px; }
   .ps-body { padding-top: 112px; scroll-padding-top: 112px; }   /* the chat starts where it did under the bar and the switch (16 + 44 + 12 + 36 + 4) and scrolls up under both */
-  .ps-top:has(> .ps-seg[hidden]) + .ps-body { padding-top: 76px; scroll-padding-top: 70px; }   /* with no switch (her sheet, the gym's): 16 under the buttons, as v353 placed it */
+  .ps-top.ps-top.noseg + .ps-body { padding-top: 76px; scroll-padding-top: 70px; }   /* with no switch (her sheet, the gym's): 16 under the buttons, as v353 placed it */
   .ps-card { background: var(--card); border-radius: 26px; padding: 14px 20px 16px; margin-top: 18px; }
   /* (v353's 16 under the buttons with no switch, his ask of 5 Dec 2026 after the picture Sheet-top-padding.jpg ("Add slightly more padding so the buttons look centered"), is now the body's padding under the bar: .ps-top above) */
-  .ps-top:has(> .ps-seg[hidden]) + .ps-body > .ps-card:first-child { margin-top: 2px; }   /* (the card at rest where it was: 18 under the buttons) */
+  .ps-top.ps-top.noseg + .ps-body > .ps-card:first-child { margin-top: 2px; }   /* (the card at rest where it was: 18 under the buttons) */   /* v386: .noseg while #psSeg is hidden (paintPosts; the markup starts with it), where :has(> .ps-seg[hidden]) stood */
   .ps-name { margin: 0; font-size: 1.75rem; line-height: 2.125rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); }
   .ps-pick { position: relative; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
   .ps-pick .ps-pname { min-width: 0; font-size: 1.75rem; line-height: 2.125rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); overflow-wrap: anywhere; }   /* v346: the exercise's whole name, on two lines when long */
@@ -955,7 +964,7 @@
   .ps-chatbar[hidden] { display: none; }
   .ps-chatbar .pc-field { flex: 1 1 auto; }
   .pc-field:has(> .pc-chip:not([hidden])) { flex-wrap: wrap; }   /* v346 (his ask, 5 Dec 2026): a video picked with the + waits in the box, as Messages: its picture over the words */
-  .pc-field:has(> .pc-chip:not([hidden])) textarea { flex: 1 1 0; width: 0; }
+  .pc-field > .pc-chip:not([hidden]) ~ textarea { flex: 1 1 0; width: 0; }   /* v386: the box follows its chip in the field: a sibling rule, where a :has() on the field stood */
   .pc-chip { flex: 0 0 100%; display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding: 17px 17px 2px 0; margin-top: -9px; }   /* v351 (his ask, 5 Dec 2026: "more than one video and picture at the time"): several wait side by side, each with its ✕ (room above and right for it) */   /* check round 33 (R33-3): room for the ✕'s whole 44-point tap (it reaches 17 out), the box's place kept (-9) */
   .pc-chip::-webkit-scrollbar { display: none; }
   .pc-chip > .pc-vid { flex: none; }
@@ -977,7 +986,7 @@
   #ctxLift > .th-b, #ctxLift > .vgone { max-width: none; }   /* v363: a message lifted (main.js lpClone): its copy as wide as the message (a bubble is 76% of its chat at most) */
   #ctxLift:has(> .th-b, > .vthumb, > .vgone) { background: transparent; corner-shape: round; }   /* no card behind a message: its own colour and corners, the lift's shadow round it (round 4: round corners, as the message's own, not the cards' squircle, which left a sliver of page with no shadow at each corner where corner-shape works) */
   #ctxLift > .th-b.own { background: var(--surface); }   /* (round 1, R1-2: his Only you note has no colour of its own, so its copy takes the ground it lies on, or the original's words and outline showed through it twice) */
-  body:has(> #postSheet:not([hidden])) #ctxLift > .th-b.own { background: var(--pv-bg); }
+  body.ps-up:not(#_) #ctxLift > .th-b.own { background: var(--pv-bg); }   /* v386: body.ps-up while #postSheet is up (main.js upMarks) */
   #whenPop.menu .mtitle.murl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* v363: a link's address over its menu, on one line */
   .th-hold:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .ps-head .ps-go { flex: none; }
@@ -1490,7 +1499,7 @@
      with a tap, the glass more solid and the page behind dimmed, as Apple's opened notification */
   #msgDim { position: fixed; inset: 0; z-index: 64; background: rgba(0,0,0,0.25); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; transition: opacity 0.3s ease; }
   #msgDim.on { opacity: 1; }
-  body:has(#msgBanner.open:not([hidden])) #whenBg { z-index: 66; }   /* v367: a link's menu in the opened message comes up over it */
+  body > #msgBanner.open:not([hidden]) ~ #whenBg { z-index: 66; }   /* v367: a link's menu in the opened message comes up over it */   /* v386: the menu's layer follows the banner in the page: a sibling rule, where body:has(…) stood */
   #msgDim[hidden], #msgBanner[hidden] { display: none; }
   #msgBanner { position: fixed; z-index: 65; left: 50%; top: max(4px, env(safe-area-inset-top, 0px)); width: min(386px, calc(100% - 16px)); box-sizing: border-box; border-radius: 25px; padding: 12px 16px 12px 13px; color: var(--text-primary); touch-action: none; cursor: pointer; -webkit-user-select: none; user-select: none; transform: translate(-50%, calc(-100% - 60px)); transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1); }   /* v344 (his pick, 4 Dec 2026: "build it from the top"): at the top, as Apple's banner (measured on the iOS 27.2 simulator over this app: 8 from each side, 79 tall), clear of the glass bar and the + */
   #msgBanner.in { transform: translate(-50%, 0); }
@@ -1846,7 +1855,7 @@
   .lift.best .ic, .lift.best b { color: var(--gold); }                       /* the best: gold crown, gold numbers (his call) */
   #whenBg { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 55; }   /* no area of its own: a full-screen layer under a glass bubble made Safari paint the page black behind its bottom bar; the closing tap is caught by the page instead */
   body.pv-up #whenBg { z-index: 61; }   /* the workout preview up: its "…" menu opens over it */
-  body:has(> #postSheet:not([hidden])) #ctxDim, body:has(> #postSheet:not([hidden])) #ctxLift, body:has(> #postSheet:not([hidden])) #whenBg { z-index: 61; }   /* v363: the note sheet up: a message held in its chat lifts over it, the page and the sheet dimmed, its menu (and a link's) over both (the dim, the copy, the menu in that order, as under no sheet) */
+  body.ps-up:not(#_) #ctxDim, body.ps-up:not(#_) #ctxLift, body.ps-up:not(#_) #whenBg { z-index: 61; }   /* v363: the note sheet up: a message held in its chat lifts over it, the page and the sheet dimmed, its menu (and a link's) over both (the dim, the copy, the menu in that order, as under no sheet) */
   body.pv-up .sheet-bg:not(#pvSheet) { z-index: 62; }   /* and what that menu opens (the days, Skip's reasons, a question, the clients to copy to) comes up over the preview, as one sheet over another */
   #whenBg[hidden] { display: none; }
   #whenPop { position: fixed; isolation: isolate; max-width: calc(100vw - 16px); padding: 10px 14px 11px; border-radius: 16px; background: var(--glass-menu); -webkit-backdrop-filter: var(--glass-menu-filter); backdrop-filter: var(--glass-menu-filter); box-shadow: 0 10px 30px var(--glass-menu-shadow), 0 0 0 0.5px var(--glass-menu-edge); animation: popIn 160ms ease-out; }
@@ -2523,7 +2532,7 @@
   .list button.brand-row > span:first-child { color: var(--brand-text); }   /* v374: Agree on This Phone, Choose Parent or Guardian, and Someone else in the parent's list: an action in the brand purple (the approved pictures Child-*.jpg), as a red row deletes */
   .child-card .btn { margin-top: 10px; }   /* v374: a child's page while a parent or guardian still has to agree (Child-adding.jpg): the card's purple button */
   .child-card .btn.tint.danger { min-height: 50px; font-size: 1.0625rem; font-weight: 600; width: 100%; }   /* a parent said no: Delete Client, red on grey */
-  body:has(> #ncSheet:not([hidden])) #pickSheet { z-index: 62; }   /* v374: New Client's Parent or guardian list comes up over the sheet */
+  body.nc-up:not(#_) #pickSheet { z-index: 62; }   /* v374: New Client's Parent or guardian list comes up over the sheet */   /* v386: body.nc-up while #ncSheet is up (main.js upMarks) */
   .kid-off { opacity: 0.35; }   /* v374: a child's page while a parent or guardian still has to agree: the + off (a tap says why) */   /* v316 (the check round): the coach records a withdrawal told by email or in person, a red row as Apple marks a destructive one (Medical ID's Delete) */
   .hq-sheet { --disc-fill: var(--glass-sheet-fill); --disc-edge: var(--glass-sheet-edge); }   /* its close cross wears the glass as the preview's does */
   .hq-x { position: absolute; top: 16px; left: 16px; z-index: 1; }   /* the preview's close cross (Calendar's, measured: 44 points, 16 in): not now, asked again later */
@@ -2678,7 +2687,7 @@
   #barThread:not([hidden]) ~ #status { display: none; }   /* the bar holds the exercise's pill: no room for Saved beside it (Messages shows none) */
   #barThread:not([hidden]) ~ #barMsg { margin-left: auto; }   /* v367 check round 1 (R1-1): a note's own page (Back, Messages, Done): Messages beside Done, never in the middle under the pill */
   .bar:has(> #noteSave:not([hidden])):has(> #barMsg:not([hidden])) > #barThread:not([hidden]) { display: grid; grid-template-columns: 1fr minmax(0, auto) minmax(56px, 1fr); justify-items: center; align-content: center; }   /* and the pill clear of them: centred while it fits, moved left only as far as it must (the home circle's rule, mirrored) */
-  .bar:has(> #noteSave:not([hidden])):has(> #barMsg:not([hidden])) > #barThread:not([hidden]) > * { grid-column: 2; }
+  #barThread > * { grid-column: 2; }   /* v386: always (it places nothing unless the pill's box is a grid, which only the rule above and .bar-home's make it), where the rule above's two :has() stood again */
   .bar:has(> #noteSave:not([hidden])):has(> #barMsg:not([hidden])) > .bar-home:not([hidden]) ~ #barThread:not([hidden]) { grid-template-columns: minmax(56px, 1fr) minmax(0, auto) minmax(56px, 1fr); }   /* (v367 check round 2, R2-1: the home circle up too: room kept on both sides, the pill between them, its line cut where it must) */
   .co-notes .co-l.bad { color: var(--danger); white-space: normal; }   /* v367 check round 1 (R1-4): his video that can't go, as a row; round 2 (R2-3): its reason and what to do, whole */
   .th-cap { display: flex; align-items: center; gap: 14px; margin: 4px 4px 6px; font-size: 0.8125rem; color: var(--text-tertiary); }
@@ -3341,7 +3350,7 @@
 </div>
 <div class="sheet-bg" id="postSheet" hidden>
   <div class="sheet post-sheet" role="dialog" aria-modal="true" aria-labelledby="psTitle">
-    <div class="ps-top" id="psTop">
+    <div class="ps-top noseg" id="psTop">
     <div class="ps-head">
       <button class="pv-x" id="psX" type="button" aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button>
       <h3 id="psTitle">Note to your coach</h3>
@@ -3396,7 +3405,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=385").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=386").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

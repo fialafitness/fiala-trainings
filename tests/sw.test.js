@@ -20,7 +20,7 @@ function makeWorker() {
   const keep = async (m, key, r, name) => { const body = await r.arrayBuffer(); if (refused(key)) throw new Error("QuotaExceededError"); if (String(name).startsWith(REL)) device.writes++; m.set(key, new Response(body, { status: r.status, headers: r.headers })); };   // writes: release files only
   const cacheFor = (name) => { if (!stores.has(name)) stores.set(name, new Map()); const m = stores.get(name); return {
     put: (k, r) => keep(m, keyOf(k), r, name), match: async (k) => { const r = m.get(keyOf(k)); return r ? r.clone() : undefined; }, delete: async (k) => m.delete(keyOf(k)),
-    add: async (req) => { const r = await fetchImpl(req); if (!r.ok) throw new Error("add failed " + keyOf(req)); await keep(m, keyOf(req), r, name); }, keys: async () => [...m.keys()] }; };
+    add: async (req) => { const r = await fetchImpl(req); if (!r.ok) throw new Error("add failed " + keyOf(req)); await keep(m, keyOf(req), r, name); }, keys: async () => { if (name === META) device.metaLists = (device.metaLists || 0) + 1; return [...m.keys()]; } }; };   // metaLists (v386): how often the pointer cache's entries were all listed
   const caches = { open: async (n) => { if (device.failOpen === n) throw new Error("storage error"); return cacheFor(n); }, has: async (n) => stores.has(n), keys: async () => [...stores.keys()], delete: async (n) => stores.delete(n) };
   const body = (text, delay, die) => new ReadableStream({ start(c) { setTimeout(() => { const enc = new TextEncoder(); if (die) { c.enqueue(enc.encode(text.slice(0, 3))); c.error(new TypeError("network dropped")); } else { c.enqueue(enc.encode(text)); c.close(); } }, delay); } });
   async function fetchImpl(input) {
@@ -36,8 +36,11 @@ function makeWorker() {
   }
   const clientsById = { page: { url: ORIGIN + "/" }, pageA: { url: ORIGIN + "/" }, pageB: { url: ORIGIN + "/" }, copy: { url: ORIGIN + "/_test.html" } }; const listeners = {};
   const live = new Set();                                                                  // pages open right now, as the worker sees them
-  const self = { addEventListener: (t, fn) => { listeners[t] = fn; }, skipWaiting: async () => {}, clients: { claim: async () => {}, get: async (id) => clientsById[id], matchAll: async () => [...live].map((id) => ({ id, url: clientsById[id].url })) }, location: { origin: ORIGIN, href: SW_URL } };
-  const timer = (fn, ms) => setTimeout(fn, ms >= 1000 ? 60 : ms);        // the open's patience, shortened for the test
+  const told = [];                                                                         // v386: what the worker said to each of them, unasked ({ to, m })
+  const self = { addEventListener: (t, fn) => { listeners[t] = fn; }, skipWaiting: async () => {}, clients: { claim: async () => {}, get: async (id) => clientsById[id], matchAll: async () => [...live].map((id) => ({ id, url: clientsById[id].url, postMessage: (m) => told.push({ to: id, m }) })) }, location: { origin: ORIGIN, href: SW_URL } };
+  const asked = [], held = [];                                                             // v386: the long waits the worker asked for (their ms), and those a test holds back (device.holdWaits) until it lets them go (letGo)
+  const timer = (fn, ms) => { if (ms >= 1000) { asked.push(ms); if (device.holdWaits) { held.push(fn); return 0; } } return setTimeout(fn, ms >= 5000 ? 5 : ms >= 1000 ? 60 : ms); };   // the open's patience, shortened for the test (and v386's wait before an open's tidying, 5 s, to 5 ms)
+  const letGo = () => { device.holdWaits = false; for (const fn of held.splice(0)) fn(); };
   new Function("self", "caches", "fetch", "Request", "Response", "URL", "setTimeout", src)(self, caches, fetchImpl, Req, Response, URL, timer);
   const run = async (type) => { const w = []; listeners[type]({ waitUntil: (p) => w.push(p) }); await Promise.all(w); };   // rejects as the browser would: an install whose work fails does not take over
   async function request(url, opts = {}) {
@@ -51,7 +54,7 @@ function makeWorker() {
   const relText = async (n, p) => { const r = rel(n) && rel(n).get(ORIGIN + p); return r ? r.clone().text() : null; };
   const current = async () => { const m = stores.get(META); const r = m && m.get(ORIGIN + "/current"); return r ? Number(await r.clone().text()) : 0; };
   const releases = () => [...stores.keys()].filter((k) => k.startsWith(REL)).map((k) => Number(k.slice(REL.length))).sort();
-  return { server, device, stores, live, rel, relText, current, releases, install: () => run("install"), activate: () => run("activate"), request,
+  return { server, device, stores, live, told, asked, letGo, rel, relText, current, releases, install: () => run("install"), activate: () => run("activate"), request,
     open: (resultingClientId = "page") => request("./", { mode: "navigate", resultingClientId }), script: (clientId = "page") => request("./app/main.js?v=99", { clientId }), util: () => request("./app/util.js", { clientId: "page" }),
     hits: (p) => server.hits.filter((x) => x === p).length,
     check: async (clientId = "page") => { const replies = [], w = []; listeners.message({ data: { type: "check" }, source: { id: clientId, postMessage: (m) => replies.push(m) }, waitUntil: (p) => w.push(p) }); await Promise.allSettled(w); return replies; } };   // a page, back on screen, asking for news
@@ -346,4 +349,92 @@ test("v316: the privacy policies open with no signal: the server's page when it 
   assert.deepStrictEqual([off.ok, off.text], [true, "/privacy.html v2"], "offline: the copy kept");
   const other = await w.request("./elsewhere.html", { mode: "navigate" });
   assert.strictEqual(other.handled, false, "any other page on this origin is still the network's");
+});
+
+// v386 (the owner's report of 18 Dec 2026: "everyonce in a while the app randomly freezes"): the page no longer reloads into a newer release as it
+// comes back on screen (the screen stood still meanwhile), only as it leaves it. So that an update still takes two opens, the worker tells
+// the pages open as soon as an open's own download has put a newer release on the device.
+test("v386: an open that brought a newer release tells the pages open which release the device now holds; an open with nothing newer says nothing", async () => {
+  const w = makeWorker(); await w.install(); await w.activate(); w.live.add("page");
+  const quiet = await w.open(); await quiet.settle();
+  assert.deepStrictEqual(w.told, [], "nothing newer on the server: no word");
+  w.server.version = 2;
+  const first = await w.open(); assert.strictEqual(first.text, PAGE(1), "this open still runs on the device's release, at once");
+  assert.deepStrictEqual(w.told, [], "nothing said before the download is on the device");
+  await first.settle();
+  assert.deepStrictEqual(w.told, [{ to: "page", m: { type: "release", current: 2 } }], "told once release 2 is whole on the device");
+  assert.strictEqual((await w.open()).text, PAGE(2), "and the next open (the page's own reload as it left the screen) runs on it");
+});
+test("v386: a release the device could not store is not announced as on the device", async () => {
+  const w = makeWorker(); await w.install(); await w.activate(); w.live.add("page");
+  w.server.version = 2; w.device.failPut = "/app/sync.js";
+  const first = await w.open(); await first.settle();
+  assert.deepStrictEqual(w.told.map((x) => x.m.current), [1], "the newest the device holds is still release 1: a page on it reloads nothing");
+});
+test("v386: a release that came too late for a waiting open is announced too", async () => {
+  const w = makeWorker(); await w.install(); await w.activate(); w.live.add("page");
+  w.device.failPut = "/client/page";                                 // the pin cannot be written: this open waits for the server (the way before v379)
+  w.server.version = 2; w.server.delay = 150;                        // which answers after the open's patience (60 ms here)
+  const first = await w.open(); assert.strictEqual(first.text, PAGE(1), "the device's release stands in");
+  w.device.failPut = null; await first.settle();
+  assert.deepStrictEqual(w.told.map((x) => x.m.current), [2], "release 2 landed after the open: the page is told");
+});
+
+// v386 (his reports of 13 and 18 Dec 2026: the app freezing as it opens, mostly on the iPhone): every open left one more "/client/<page id>" entry in
+// the pointer cache, and none was ever removed; WebKit reads every entry of the site's caches at a launch's first cache call, which is the
+// worker's first step of an open (measured: 0.07 to 0.3 ms an entry; 4,000 entries 0.27 s on a quiet Mac, over a second on a busy one).
+const pins = (w) => [...(w.stores.get(META) || new Map()).keys()].filter((k) => k.includes("/client/")).map((k) => k.slice(k.lastIndexOf("/") + 1)).sort();
+test("v386: the pointer cache no longer grows with every open: after 200 opens, each a new page with the one before it gone, it holds the last pages' entries only (v385: all 200)", async () => {
+  const w = makeWorker(); await w.install(); await w.activate();
+  const now0 = Date.now; let clock = now0();
+  try {
+    Date.now = () => clock;
+    for (let i = 0; i < 200; i++) { const id = "p" + i; w.live.clear(); w.live.add(id); const o = await w.open(id); assert.strictEqual(o.text, PAGE(1)); await o.settle(); clock += 5 * 60000; }   // five minutes between opens
+  } finally { Date.now = now0; }
+  assert.deepStrictEqual(pins(w), ["p199"], "only the page open now");
+  assert.strictEqual(await w.current(), 1); assert.strictEqual((await w.open("p199")).text, PAGE(1), "and the app opens as before");
+});
+test("v386: a page still open keeps its entry, and so its own release's scripts, through later opens and a newer release", async () => {
+  const w = makeWorker(); await w.install(); await w.activate(); w.live.add("pageA");
+  const a = await w.open("pageA"); await a.settle();
+  w.server.version = 2; w.live.add("pageB"); const b = await w.open("pageB"); await b.settle();
+  const now0 = Date.now; try { const t = now0() + 3600000; Date.now = () => t; w.live.add("page"); const c = await w.open("page"); assert.strictEqual(c.text, PAGE(2)); await c.settle(); } finally { Date.now = now0; }   // an hour on: another page opens, on release 2
+  assert.deepStrictEqual(pins(w), ["page", "pageA", "pageB"], "all three are open: all three stay");
+  assert.strictEqual((await w.script("pageA")).text, "/app/main.js v1", "page A still runs on its own release");
+  assert.strictEqual((await w.script("page")).text, "/app/main.js v2");
+});
+test("v386: the page being opened is not yet among the pages the browser lists: its entry stays through its own open's tidying, and for a minute through another's", async () => {
+  const w = makeWorker(); await w.install(); await w.activate();
+  const a = await w.open("pageA"); await a.settle();                                  // never listed as live during its open
+  assert.deepStrictEqual(pins(w), ["pageA"], "its own open keeps it");
+  const b = await w.open("pageB"); await b.settle();                                  // a second page opens seconds later, the first still loading
+  assert.deepStrictEqual(pins(w), ["pageA", "pageB"], "pinned under a minute ago: kept");
+  const now0 = Date.now; try { const t = now0() + 120000; Date.now = () => t; const c = await w.open("page"); await c.settle(); } finally { Date.now = now0; }
+  assert.deepStrictEqual(pins(w), ["page"], "two minutes on, neither listed as open: gone");
+});
+test("v386: thousands of entries left by the releases before are cleared by one open, which is served before the tidying (never waiting for it)", async () => {
+  const w = makeWorker(); await w.install(); await w.activate();
+  const meta = w.stores.get(META); for (let i = 0; i < 3000; i++) meta.set(ORIGIN + "/client/old-" + i, new Response("1"));
+  w.device.holdWaits = true;                                         // the worker's long waits stay put until this test lets them go: the same on a busy Mac
+  w.live.add("page"); const o = await w.open("page"); assert.strictEqual(o.text, PAGE(1), "the page is handed over first");
+  assert.strictEqual(pins(w).length, 3001, "every old entry is still there as the page is handed over (the tidying has not begun)");
+  w.letGo(); await o.settle(); assert.deepStrictEqual(pins(w), ["page"]);
+});
+// v386 (the last read before the release, 19 Dec 2026): the tidying as first built began the moment the open was answered, and listing the pointer
+// cache's entries holds up every other cache read meanwhile. Measured in Safari on the iOS 27.2 simulator with 4,000 old entries: the page's 14
+// script reads took 1,200 ms beside it instead of 9 to 16, once, on the first open after the update. It now begins TIDY_AFTER (5 s) after the
+// open was answered, when the page has long read its scripts.
+test("v386: an open's tidying begins only 5 seconds after the open was answered: the pointer cache is not listed, and nothing is removed, while the page reads its scripts", async () => {
+  const w = makeWorker(); await w.install(); await w.activate();
+  const meta = w.stores.get(META); for (let i = 0; i < 3000; i++) meta.set(ORIGIN + "/client/old-" + i, new Response("1"));
+  w.device.holdWaits = true; w.device.metaLists = 0;
+  w.live.add("page"); const o = await w.open("page"); assert.strictEqual(o.text, PAGE(1));
+  for (const p of FILES.slice(1, 14)) assert.ok((await w.request("." + p, { clientId: "page" })).ok, "the page's own " + p);   // its thirteen scripts, from its release
+  await sleep(30);
+  assert.strictEqual(w.device.metaLists, 0, "the pointer cache's entries were not listed meanwhile");
+  assert.strictEqual(pins(w).length, 3001, "and none was removed");
+  assert.deepStrictEqual(w.asked, [5000], "the tidying waits five seconds");
+  w.letGo(); await o.settle();
+  assert.deepStrictEqual(pins(w), ["page"], "then the old entries go");
+  assert.strictEqual(w.device.metaLists, 1, "listed once");
 });

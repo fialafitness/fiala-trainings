@@ -34,7 +34,27 @@ const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && 
 // ((round 2, R2-4) the other device's list is taken over this device's switch only when that device did not switch too: its own switch trims the list).
 const awaySub = (m, b) => { const had = new Set((Array.isArray(b) ? b : []).map((x) => canon(x))); return (Array.isArray(m) ? m : []).every((x) => had.has(canon(x))); };   // this device's list holds nothing the copy last read did not (a switch here only carried it)
 const awayOnto = (plan, away) => { const p = { ...plan }; if (Array.isArray(away) && away.length) p.away = JSON.parse(JSON.stringify(away)); else delete p.away; return p; };
-const sameRec = (a, b) => JSON.stringify(a) === JSON.stringify(b) || (!!a && !!b && canon(Array.isArray(a.rows) ? { ...a, rows: a.rows.map(normRow) } : a) === canon(Array.isArray(b.rows) ? { ...b, rows: b.rows.map(normRow) } : b));   // (15 Nov 2026, the audit's #11) a copy that says the same is the same: the open workout is not swapped and drawn anew at every sync
+// v386 (the owner's report of 18 Dec 2026: "everyonce in a while the app randomly freezes"): a full read (every launch, a return after 15 minutes, every 15
+// minutes) asks sameRec for every record of the account in one go, and a record this device wrote keeps this device's order of keys while the
+// server sends its own (shortest first): the plain comparison then never matched, and both copies were written out with their keys sorted
+// (canon) at every read, six times the work (measured in Node, 1,426 workouts: 84 ms against 14; four times that on a phone). sameJson walks
+// the two copies side by side instead and says true only when they hold the very same JSON whatever the order of their keys: then the
+// comparisons below would say true too (normRow reads only what a row holds). Anything it is not sure of (a value JSON would leave out or
+// rewrite, an object that is no plain one) answers false, and the comparisons below decide as before.
+const sameJson = (a, b) => {
+  if (a === b) return a === null || typeof a === "string" || typeof a === "boolean" || (typeof a === "number" && Number.isFinite(a));
+  if (a === null || b === null || typeof a !== "object" || typeof b !== "object") return false;
+  const arr = Array.isArray(a);
+  if (arr !== Array.isArray(b)) return false;
+  if (arr) { if (a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (!sameJson(a[i], b[i])) return false; return true; }
+  const pa = Object.getPrototypeOf(a), pb = Object.getPrototypeOf(b);
+  if ((pa !== Object.prototype && pa !== null) || (pb !== Object.prototype && pb !== null) || typeof a.toJSON === "function" || typeof b.toJSON === "function") return false;
+  let n = 0;
+  for (const k of Object.keys(a)) { const va = a[k]; if (va === undefined) continue; const vb = b[k]; if (vb === undefined || !Object.prototype.hasOwnProperty.call(b, k) || !sameJson(va, vb)) return false; n++; }
+  for (const k of Object.keys(b)) if (b[k] !== undefined) n--;
+  return n === 0;
+};
+const sameRec = (a, b) => sameJson(a, b) || JSON.stringify(a) === JSON.stringify(b) || (!!a && !!b && canon(Array.isArray(a.rows) ? { ...a, rows: a.rows.map(normRow) } : a) === canon(Array.isArray(b.rows) ? { ...b, rows: b.rows.map(normRow) } : b));   // (15 Nov 2026, the audit's #11) a copy that says the same is the same: the open workout is not swapped and drawn anew at every sync
 const mergeSets = (lr, br, sr) => {                                // (15 Nov 2026, the audit's #2) one exercise's log, set by set, three ways: what this device changed since it read br stands, the server's (the client's sets) fills the rest
   const pick = (mine, base, srv) => { const a = mine || [], b = base || [], s = srv || [], out = []; for (let i = 0; i < Math.max(a.length, s.length); i++) { const m = a[i] == null ? "" : String(a[i]); out.push(m !== (b[i] == null ? "" : String(b[i])) ? m : s[i] == null ? "" : String(s[i])); } return trimEnd(out); };
   const n = clamp(parseInt(lr.sets, 10) || 0, 0, 20);
@@ -341,6 +361,7 @@ function idbOpen() {                                               // the databa
     } catch (_) { clearTimeout(late); end(null); }
   });
 }
+const READ_HUNG = Symbol("read never answered");   // v386: the device copy's read at a launch, past its deadline (loadDb)
 const READ_FAIL = Symbol("read failed");   // round 29: a read of the device copy that errored, told apart from "no copy"
 const idbTx = (mode, fn) => new Promise((ok) => { try { const tx = idbDb.transaction(IDB_STORE, mode), r = fn(tx.objectStore(IDB_STORE)); if (mode === "readonly") { r.onsuccess = () => ok(r.result); r.onerror = () => ok(READ_FAIL); } else { tx.oncomplete = () => ok(true); tx.onerror = () => ok(false); tx.onabort = () => ok(false); } } catch (_) { ok(mode === "readonly" ? READ_FAIL : false); } });
 const kvGet = async (k) => { if (!(await idbOpen())) return null; const v = await idbTx("readonly", (st) => st.get(k)); return v === READ_FAIL ? null : v; };   // v337 (form videos): a video made smaller waits here (key "vid:<post id>") until it is up; nothing when the browser has no database (it then waits in memory)
@@ -353,7 +374,9 @@ const localBackend = {
   load() { takeCopy(lsGet(COPY)); },                                // at once, from localStorage (the copy of a release before v306, or of a browser with no database)
   async loadDb() {                                                  // (v306) then the copy in the browser's database: newer than any in localStorage, it replaces what load() put in; one found only in localStorage moves over, and leaves localStorage its room
     if (!(await idbOpen())) return false;
-    const got = await idbTx("readonly", (st) => st.get(COPY)), ls = lsGet(COPY);
+    let slim0 = false; try { const q0 = lsGet("fiala.pending.v1"); slim0 = !!(q0 && q0.slim === true); } catch (_) {}
+    let hung = null; const got = await Promise.race([idbTx("readonly", (st) => st.get(COPY)), new Promise((r) => { hung = setTimeout(() => r(READ_HUNG), S.dbWait || (slim0 ? 15000 : 6000)); if (hung && hung.unref) hung.unref(); })]), ls = lsGet(COPY); clearTimeout(hung);
+    if (got === READ_HUNG) { idbDb = null; return false; }   // v386 (found by reading every line for a wait with no end, 18 Dec 2026): boot draws nothing until this read answers, and nothing timed it: a database that opens and then never answers (WebKit has had such faults in home-screen apps) left the bare header on screen until the app was started again. Past the deadline this launch is one with no database, as when the open itself never answers (idbOpen): the copy stays in localStorage, the unsent queue is put back over it, and the server fills the rest
     if (got === READ_FAIL) { let slim = false; try { const q = lsGet("fiala.pending.v1"); slim = !!(q && q.slim === true); } catch (_) {} if (slim) { idbDb = null; return false; } }   // round 29: the copy could not be read and a short queue's records are in it: this launch is one with no database (restorePending holds the short queue), never one that takes "no copy" and writes the server's over it
     if (got && typeof got === "object" && !(ls && ls.wiped === true) && (!ls || (Number(got.savedAt) || 0) >= (Number(ls && ls.savedAt) || 0))) { clients.clear(); trainings.clear(); takeCopy(got); }   // v327: never the database's copy over a sign-out's mark (wipe, below)
     if (ls && (await idbTx("readwrite", (st) => st.put(copyOf(), COPY)))) { try { localStorage.removeItem(COPY); } catch (_) {} }

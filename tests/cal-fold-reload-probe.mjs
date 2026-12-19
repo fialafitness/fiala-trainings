@@ -4,8 +4,9 @@
 //   after                               a new page from that storage (stdin), with the Supabase library on the page as in a browser (so
 //                                       nothing is drawn while the script loads) and boot() opening straight on the saved page
 //   release <visible|hidden>            the app's own reload for a newer release with the month open and the window 600 down (he comes
-//                                       back and the worker answers; or a newer release is known and he leaves the app): the page as the
-//                                       reload is asked for, which is what the browser keeps for its put-back of the scroll
+//                                       back and the worker answers, then leaves, v386: the reload comes only as he leaves; or a newer
+//                                       release is known and he leaves the app): the page as the reload is asked for, which is what the
+//                                       browser keeps for its put-back of the scroll
 import fs from "node:fs";
 import { byId, el, storage } from "./env.js";
 const [phase, arg] = process.argv.slice(2);
@@ -100,7 +101,7 @@ if (phase === "before") {
   const say = out.say; delete out.say;
   await app.fns.boot(); await advance(50);
   janesPage(); toggle.fire("click", {}); scrollTo(0, 600); out.before = seen();
-  if (arg === "visible") { document.visibilityState = "visible"; fireDoc("visibilitychange"); await advance(200); }   // he comes back: the page asks, the worker answers at once
+  if (arg === "visible") { document.visibilityState = "visible"; fireDoc("visibilitychange"); await advance(200); out.whileUp = out.reloads.length; document.visibilityState = "hidden"; fireDoc("visibilitychange"); await advance(50); }   // he comes back: the page asks, the worker answers at once (v386: no reload under him: the page stays); then he leaves the app
   else { say(); await advance(50); out.whileUp = out.reloads.length; document.visibilityState = "hidden"; fireDoc("visibilitychange"); await advance(50); }   // known while he looks (no reload under him), then he leaves the app
   out.atReload = out.reloads[0] || null; out.reloadCount = out.reloads.length; delete out.reloads;
 }

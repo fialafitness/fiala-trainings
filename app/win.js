@@ -181,9 +181,14 @@ function cover() { try { coverNow(); } catch (_) {} }                  // the pa
 function fitRoot(d) {                                                    // (v321, R26-WIN-3) the phone's Text Size, as main.js's fitText follows it (the same arithmetic: the hidden probe's system font over 17, kept between 1 and 1.5): a window that never ran main.js has only this, and its page stayed at the standard size
   try { const p = d.getElementById && d.getElementById("typeProbe"), cs = E.win && E.win.getComputedStyle; if (!p || !cs) return; const f = Math.min(1.5, Math.max(1, (parseFloat(cs.call(E.win, p).fontSize) || 17) / 17)), want = f > 1.001 ? (16 * f).toFixed(2) + "px" : ""; if (d.documentElement.style.fontSize !== want) d.documentElement.style.fontSize = want; } catch (_) {}
 }
+// v386 (found by reading every line for a way the page can stop taking touches, 18 Dec 2026; proved with two real windows): a sheet of main.js
+// that is up makes every other child of the page inert, #oneWin among them (hidden then). A window that lost Fiala with the note sheet still
+// open, or whose own timer asked a question after the loss, showed this page with "Use here" taking no click for as long as the other window
+// kept Fiala. The page is never left out of reach: as it is shown, and again at each of its 2-second looks.
+function reach() { try { const el = E && E.doc && E.doc.getElementById && E.doc.getElementById("oneWin"); if (el && el.inert) el.inert = false; } catch (_) {} }
 function coverNow() {
   if (!E || !E.doc) return; covered = true;
-  const d = E.doc, el = d.getElementById && d.getElementById("oneWin"); startPoll(); if (!el) return; fitRoot(d);
+  const d = E.doc, el = d.getElementById && d.getElementById("oneWin"); startPoll(); if (!el) return; fitRoot(d); reach();
   if (d.body && d.body.classList) d.body.classList.add("ow-on");
   if (el.hidden) { el.hidden = false; for (const c of (d.body && d.body.children) || []) if (c !== el && c.tagName !== "HEADER") c.inert = true; }
   if (!moving) showMoving(false);
@@ -199,7 +204,7 @@ function showMovingNow(yes) {
   const d = E && E.doc, b = d && d.getElementById && d.getElementById("owUse"), m = d && d.getElementById && d.getElementById("owMoving");
   if (b) b.disabled = !!yes; if (m) m.textContent = yes ? "Moving here…" : "";
 }
-function startPoll() { if (!poll && !running()) poll = E.setI(() => { coverCheck().catch(() => {}); }, POLL); }
+function startPoll() { if (!poll && !running()) poll = E.setI(() => { reach(); coverCheck().catch(() => {}); }, POLL); }
 function stopPoll() { if (poll) { E.clearI(poll); poll = 0; } }
 
 // Opens Fiala in this window once it holds the lock (start: main.js's boot). Returns at once; start runs now or later. Anything unforeseen here

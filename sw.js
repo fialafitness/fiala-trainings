@@ -72,7 +72,30 @@ async function fetchBundle() {                                      // every fil
   if (!again.ok || (await releaseOf(again)) !== n) throw new Error("deploy in progress");
   return { n, bundle };
 }
-async function pin(event, n) { try { if (event.resultingClientId) await metaSet("/client/" + event.resultingClientId, n); return true; } catch { return false; } }   // this page runs on release n for as long as it is open; false: the pin could not be written
+const pinnedAt = new Map();                                        // v386: the pages this worker pinned in the last minute (id -> when): never unpinned by an open's tidying (a page still loading is not yet among the pages the browser lists)
+async function pin(event, n) { try { if (event.resultingClientId) { await metaSet("/client/" + event.resultingClientId, n); pinnedAt.set(event.resultingClientId, Date.now()); } return true; } catch { return false; } }   // this page runs on release n for as long as it is open; false: the pin could not be written
+// v386 (the owner's report of 18 Dec 2026: "everyonce in a while the app randomly freezes"; his of 13 Dec: "opening the app", his last screen frozen): every
+// open and every reload wrote one "/client/<page id>" entry into the pointer cache, and nothing ever took one out: one more for each time the
+// app had been opened on that device, since 22 Oct 2026. WebKit reads every entry of the site's caches at the first cache call a launch makes,
+// which is this worker's first step of an open, before it can hand the page over: measured in Safari on the iOS 27.2 simulator and in the
+// Mac's WebKit, about 0.07 to 0.3 ms an entry (4,000 entries: 0.27 s on a quiet Mac, 1.3 to 2.1 s on a busy one; a phone's storage is
+// slower), so each cold open showed the last screen, dead, a little longer than the one before. Once an open has been served, the entries
+// of pages no longer open go: the page just pinned stays (keep, and pinnedAt for a minute), and so does every page the browser lists.
+// It begins TIDY_AFTER after the open was answered, never beside it (the last read before the release, 19 Dec 2026): listing the entries holds
+// up every other cache read meanwhile, the page's own scripts first of all. Measured in Safari on the iOS 27.2 simulator with 4,000 old
+// entries: beside the tidying the page's 14 script reads took 1,200 ms instead of 9 to 16 (the listing 1,178 ms, the 4,002 removals 572 ms
+// in 81 lots, 13 ms the longest), once, on the first open after the update; the open after it made its first cache call in 80 ms (1,064 to
+// 1,421 with the entries there).
+const TIDY_AFTER = 5000;
+async function unpin(keep) {
+  try {
+    const live = new Set(await liveIds()), now = Date.now(); if (keep) live.add(keep);
+    for (const [id, at] of [...pinnedAt]) { if (now - at < 60000 && now >= at) live.add(id); else pinnedAt.delete(id); }
+    const c = await caches.open(META), gone = [];
+    for (const req of await c.keys()) { let path = ""; try { path = new URL(typeof req === "string" ? req : req.url).pathname; } catch (_) { continue; } const m = /\/client\/([^/?#]+)$/.exec(path); if (m && !live.has(m[1])) gone.push(req); }
+    for (let i = 0; i < gone.length; i += 50) await Promise.all(gone.slice(i, i + 50).map((req) => c.delete(req).catch(() => false)));   // fifty at a time: a device with thousands is tidied over a few opens' spare moments at worst, never holding an open up
+  } catch (_) {}
+}
 async function check() {                                           // a page asks on resume: the server's page first (cheap, usually unchanged), the whole release only when it is newer than the device's
   const page = await fetch(new Request(PAGE, { cache: "no-cache" }));
   if (page.ok && (await releaseOf(page)) > (await deviceNewest())) await takeIn(await fetchBundle());
@@ -109,18 +132,25 @@ const isShellPage = (url) => url.origin === self.location.origin && (url.pathnam
 const isBundleFile = (url) => BUNDLE_URLS.has(url.origin + url.pathname);   // whatever ?v= the page asked for: one copy per file per release
 const isAsset = (url) => url.origin === self.location.origin || url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
 
-async function later() {                                           // v379: the server, asked once the open has been served: a newer release goes onto the device for the next open; one the device refuses to store is noted, so the next open waits for the server again and runs on its release with the server's scripts, as before v379
-  const g = await newer();
-  if (!g) return prune();
-  await takeIn(g);
-  if (!(await hasRelease(g.n))) await metaSet("/refused", g.n);
+async function tell() {                                            // v386: the pages open now are told the newest release the device holds (the answer a page's own "check" gets): a page running an older one reloads into it as it next leaves the screen (main.js watchReleases), never under a finger
+  try { const n = await deviceNewest(); for (const c of await self.clients.matchAll({ type: "window" })) { try { c.postMessage({ type: "release", current: n }); } catch (_) {} } } catch (_) {}
+}
+async function later(keep) {                                       // v379: the server, asked once the open has been served: a newer release goes onto the device for the next open; one the device refuses to store is noted, so the next open waits for the server again and runs on its release with the server's scripts, as before v379
+  const tidy = new Promise((r) => setTimeout(r, TIDY_AFTER)).then(() => unpin(keep));   // v386: the entries of pages long closed go once the page has long read its scripts (this open's own page, keep, stays)
+  try {
+    const g = await newer();
+    if (!g) return await prune();
+    await takeIn(g);
+    if (!(await hasRelease(g.n))) await metaSet("/refused", g.n);
+    await tell();                                                   // v386: the page this open served runs the release before; told now, it is new the next time he opens the app without a reload on his return (before, the page learned of it only by asking as it came back, and reloaded there: the screen stood still meanwhile)
+  } finally { await tidy; }
 }
 async function openShell(event) {
   let n0 = 0; try { n0 = await newestComplete(); } catch (_) { n0 = 0; }
   const refused = await metaGet("/refused").catch(() => 0);
   if (n0 && !(refused > n0)) {                                       // v379 (the owner's report, 13 Dec 2026: "the app seems to be randomly freezing ... opening the app"): a whole release on the device opens at once, never waiting for the server (3.5 s on a weak signal, his last screen frozen meanwhile; measured in headless Chrome at a phone's speed, a weak signal's open went from 3.67 s to 0.16 s)
     let page = null; try { page = await relMatch(n0, PAGE); } catch (_) { page = null; }
-    if (page && (await pin(event, n0))) { event.waitUntil(later().catch(() => {})); return page; }   // pinned to its release; a pin the device refuses goes the way below (the device's scripts must follow the page's release)
+    if (page && (await pin(event, n0))) { event.waitUntil(later(event.resultingClientId).catch(() => {})); return page; }   // pinned to its release; a pin the device refuses goes the way below (the device's scripts must follow the page's release)
   }
   const got = newer();                                               // null: nothing newer on the server, so the device's release below serves without waiting on WAIT
   const fresh = await Promise.race([got.catch(() => null), new Promise((r) => setTimeout(() => r(null), WAIT))]);
@@ -128,7 +158,7 @@ async function openShell(event) {
     await takeIn(fresh);                                             // onto the device if it can be (a refused write still leaves this open consistent: its scripts come from the server too)
     if (await pin(event, fresh.n)) return fresh.bundle.get(PAGE);    // pinned to its release; a pin the device refuses would hand this page the older scripts, so the device's release serves instead, whole
   }
-  event.waitUntil(got.then((g) => (g ? takeIn(g) : prune())).catch(() => {}));   // too late for this open (or older than what the device holds): kept for the next, never moving the newest pointer back; nothing newer: the pruning every open did (v378: takeIn did it), so a release only a closed page still ran on goes as before
+  event.waitUntil(got.then((g) => (g ? takeIn(g).then(() => tell()) : prune())).catch(() => {}));   // too late for this open (or older than what the device holds): kept for the next, never moving the newest pointer back (v386: and the pages open are told, as later() tells them); nothing newer: the pruning every open did (v378: takeIn did it), so a release only a closed page still ran on goes as before
   const n = await newestComplete();                                   // the newest whole release on the device, whatever the pointer says: a pointer the device could not write or read never costs an open
   if (n) { try { const page = await relMatch(n, PAGE); if (page) { await pin(event, n); return page; } } catch {} }
   return Response.error();

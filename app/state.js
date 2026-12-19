@@ -17,6 +17,8 @@ export const initial = () => ({
   logSetMissing: false, earlyMissing: false, moveMissing: false, missMissing: false, noteMissing: false, orderMissing: false, zoneMissing: false, autoMissing: false, logAgeMissing: false, zoneSetMissing: false, consentMissing: false, photoMissing: false, profileMissing: false, goalMissing: false, postMissing: false, videoMissing: false, childMissing: false, stampMissing: false,   /* v374: client-child.sql not run yet (a parent's answer about a child waits on the phone); v378: client-stamp.sql not run yet (a client's minute downloads everything, as before) */
   catalogWait: 0,                     // tests shorten the catalogs' deadline (0 = the usual 8 s)
   saveWait: 0,                        // tests shorten a save's deadline (0 = the usual 15 s)   // server rules not installed yet (supabase/*.sql)
+  dbWait: 0,                          // v386: tests shorten the wait for the device copy's read at a launch (0 = the usual 6 s; 15 s with a short queue)
+  sessionWait: 0,                     // v386: tests shorten the wait for the sign-in's answer as an offline start goes online again (0 = the usual 8 s)
   syncing: null,                         // the sync in flight, if any
   offlineEntry: null, resuming: false, signingOut: null,
   sessionEmail: "", entering: false,
@@ -33,6 +35,11 @@ export function resetState() { Object.assign(S, initial()); for (const m of [cli
 
 export const clients = new Map();            // id -> { id, name, notes, createdAt, … }
 export const trainings = new Map();          // id -> { id, clientId, title, date, createdAt, rows: [...] }
+// v386: a count that moves whenever a workout joins the map, leaves it or is replaced in it (set, delete, clear), so a list kept by client (main.js
+// clientTrainings) knows when to be built again: every draw asked for each client's workouts by scanning the whole account, about nine times a client.
+let trainingsCount = 0;
+export const trainingsVer = () => trainingsCount;
+for (const m of ["set", "delete", "clear"]) { const own = Map.prototype[m]; Object.defineProperty(trainings, m, { value: function (...a) { trainingsCount++; return own.apply(this, a); }, writable: true, configurable: true, enumerable: false }); }
 export const dirty = new Map();              // "kind/id" -> local version counter (unconfirmed edits)
 export const deleting = new Set();           // v316 (the check rounds): "kind/id" deleted here on purpose (deleteRec): only these are ever sent as deletions
 export const deletedHere = new Map();        // v316 (the check rounds): "kind/id" -> the server stamp of the copy whose deletion this page saw land: another page's queue never hands that same deletion back (two windows sent one Delete back and forth), while a later Delete of a copy restored since still goes

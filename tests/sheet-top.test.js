@@ -12,8 +12,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const html = fs.readFileSync(path.join(here, "..", "index.html"), "utf8");
 
 test("v353: under the note sheet's buttons, 16 points before the chat when no switch is there; the first card where it was", () => {
-  assert.ok(html.includes("  .ps-top:has(> .ps-seg[hidden]) + .ps-body { padding-top: 76px;"), "16 under the buttons (16 + 44 + 16), only where the switch is hidden (v363: the chat's own padding under the see-through bar)");
-  assert.ok(html.includes("  .ps-top:has(> .ps-seg[hidden]) + .ps-body > .ps-card:first-child { margin-top: 2px; }"), "the first card at rest 18 under the buttons, as before");
+  assert.ok(html.includes("  .ps-top.ps-top.noseg + .ps-body { padding-top: 76px;"), "16 under the buttons (16 + 44 + 16), only where the switch is hidden (v363: the chat's own padding under the see-through bar; v386: .noseg, kept by paintPosts, where :has(> .ps-seg[hidden]) stood: has-rules-v386.test.js)");
+  assert.ok(html.includes("  .ps-top.ps-top.noseg + .ps-body > .ps-card:first-child { margin-top: 2px; }"), "the first card at rest 18 under the buttons, as before");
   assert.ok(html.includes(".ps-head { display: flex; align-items: center; gap: 12px; height: 44px; flex: none; }"), "the buttons' row: 44 tall");
   assert.ok(html.includes(".ps-top { position: absolute; top: 0; left: 0; right: 0; z-index: 2; min-height: 70px; padding: 16px 16px 0;"), "16 above the buttons (v363: the bar over the chat, as the preview's)");
   assert.ok(html.includes(".ps-card { background: var(--card); border-radius: 26px; padding: 14px 20px 16px; margin-top: 18px; }"), "a card elsewhere: 18 above it");

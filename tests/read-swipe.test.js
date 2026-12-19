@@ -109,7 +109,7 @@ test("the rows: Read behind each, the full swipe's too, and the same Read in its
   assert.ok(/urSwipe\(herUnreadEl\(c, it\), c\.id, it\.id\)/.test(src) && /urSwipe\(unreadEl\(c, it\), c\.id, ibKey\(\{ \.\.\.it, c \}\)\)/.test(src), "his and her Unread");
   assert.ok(html.includes(".swipe-act.sa-read .sa-cap { background: var(--swipe-skip); }"), "in Skip's grey, as the picture he picked");
   assert.ok(html.includes(".ib-list li.swipe-row > .swipe-acts { position: absolute; inset: 0;") && html.includes("background: var(--pv-bg); }"), "on the sheet's own ground");
-  assert.ok(/body:has\(> #inboxSheet:not\(\[hidden\]\)\) #ctxDim, body:has\(> #inboxSheet:not\(\[hidden\]\)\) #ctxLift, body:has\(> #inboxSheet:not\(\[hidden\]\)\) #whenBg \{ z-index: 61; \}/.test(html), "held or right-clicked: lifted and its menu over the sheet");
+  assert.ok(html.includes("body.ib-up:not(#_) #ctxDim, body.ib-up:not(#_) #ctxLift, body.ib-up:not(#_) #whenBg { z-index: 61; }"), "held or right-clicked: lifted and its menu over the sheet (v386: body.ib-up, kept by main.js upMarks while Notifications are up, where body:has(> #inboxSheet:not([hidden])) stood: has-rules-v386.test.js)");
 });
 
 const probe = path.join(here, "read-swipe-probe.mjs");
