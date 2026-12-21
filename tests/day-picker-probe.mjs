@@ -19,7 +19,8 @@ const listens = (e) => {                                                 // and 
 };
 const recorder = (id, extra = {}) => { const e = listens(kids(el("div"))); Object.assign(e, extra); byId.set(id, e); return e; };
 const g = recorder("dpGrid", { clientWidth: W, setPointerCapture() {} });
-recorder("dpPrev"); const next = recorder("dpNext"); recorder("dpToday"); const pickBg = recorder("datePick"), pickCancel = recorder("dpCancel");
+recorder("dpPrev"); const next = recorder("dpNext");   // (v387, check round 19, AL-1) the arrows wait for the days to settle unless pressed from the keyboard (detail 0): its clicks right after opening are a keyboard's
+ recorder("dpToday"); const pickBg = recorder("datePick"), pickCancel = recorder("dpCancel");
 const pop = recorder("whenPop"); pop.querySelector = (sel) => (sel === ".wopt" ? pop.children.find((c) => /\bwopt\b/.test(c.className)) || null : null); pop.contains = (x) => !!x && pop.children.includes(x);
 const bg = recorder("whenBg"); const more = recorder("tMore"); const tDate = recorder("tDate");   // (the workout page's date: Move to)
 const attrs = (e) => { const A = {}; e.setAttribute = (k, v) => { A[k] = String(v); }; e.getAttribute = (k) => (k in A ? A[k] : null); return e; };   // a row keeps its aria-current (v299: the "…" with a ticked choice in it)
@@ -86,7 +87,7 @@ setup(); g.fire("pointerdown", ev(300, 300, 0, "mouse")); g.fire("pointermove", 
 g.fire("pointerup", ev(280, 300, 400, "mouse"));
 
 // the pager scrolled by a focus: put back as the months move
-setup(); g.scrollLeft = 255; next.fire("click", {}); out.scrollLeft = g.scrollLeft; out.afterNext = state();
+setup(); g.scrollLeft = 255; next.fire("click", { detail: 0 }); out.scrollLeft = g.scrollLeft; out.afterNext = state();
 
 // the click a slide leaves behind (iPhone sends it a moment later) picks no day; the next plain tap does; a keyboard's Enter always does
 setup(); await wait(360); slide(0); await wait(30);
@@ -121,7 +122,7 @@ g.fire("pointermove", ev(178, 300, 200)); out.secondFinger.after = at(); g.fire(
 // a sync's redraw (render) waits for a settle, an arrow's slide and a finger that is down, and then comes
 setup(); slide(0); let held = track(); fns.render(); out.redrawSettle = { kept: track() === held, moving: /transform \d/.test(held.style.transition) };
 await wait(450); out.redrawSettle.after = track() !== held;
-setup(); next.fire("click", {}); held = track(); fns.render(); out.redrawArrow = { kept: track() === held }; await wait(300); out.redrawArrow.after = track() !== held;
+setup(); next.fire("click", { detail: 0 }); held = track(); fns.render(); out.redrawArrow = { kept: track() === held }; await wait(300); out.redrawArrow.after = track() !== held;
 setup(); g.fire("pointerdown", ev(200, 300, 0)); held = track(); fns.render(); out.redrawFinger = { kept: track() === held };
 g.fire("pointerup", ev(200, 300, 50)); out.redrawFinger.lift = track() === held; await wait(450); out.redrawFinger.after = track() !== held;
 

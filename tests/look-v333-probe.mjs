@@ -4,7 +4,7 @@
 import { runScene } from "./chrome-page.js";
 await runScene(async (p) => {
   await p.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 62, bottom: 34, left: 0, right: 0 } });
-  return p.evalJs(`(async () => { const i = window.__i, { TEMPLATES_ID } = await import("/app/model.js"); __seed({ view: "clients" });
+  return p.evalJs(`(async () => { const i = window.__i, { TEMPLATES_ID } = await import("/app/model.js"); __seed({ view: "clients" }); i.maps.clients.set(TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates", unit: "lb" });   /* (v387, check round 6) the Templates record, as the app always has it: its page draws the + the note sits beside (with none, a note with no + beside it sits in the middle since v387, L-4) */
     i.set({ view: { name: "client", id: TEMPLATES_ID } }); i.fns.render(); await __wait(300);
     if (!i.fns.addedOn) return { note: false };
     i.fns.addedOn({ cid: "c1", line: "Workout 3 · Wed, Dec 9", id: "t1" }); await __wait(200);

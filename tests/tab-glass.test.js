@@ -151,5 +151,5 @@ test("the lit edge thins to nothing round the ends, and the ring is outside", ()
 test("the bar sits as low as Apple's and keeps his height", () => {
   assert.ok(/\n {2}#dock \{ position: fixed; left: 0; right: 0; bottom: max\(8px, calc\(env\(safe-area-inset-bottom, 0px\) - 13px\)\); z-index: 45;/.test(css), "21 points from the foot of an iPhone (its inset is 34), 8 where there is none");
   assert.ok(/\n {2}\.dock-add \{ flex: none; width: 60px; height: 60px;/.test(css), "the + is as tall as the bar: 60");
-  assert.ok(css.includes("\n  body.draft #dock { bottom: calc(79px + env(safe-area-inset-bottom, 0px)); }"), "over a template's Unsaved changes bar it floats where it did");
+  assert.ok(css.includes("\n  body.draft #dock { bottom: calc(var(--draft-h, calc(65px + env(safe-area-inset-bottom, 0px))) + 14px); }"), "over a template's Unsaved changes bar it floats where it did");
 });

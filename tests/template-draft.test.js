@@ -1126,7 +1126,7 @@ async function useHeldProbe(dir) {                                      // run i
   const listens = (e) => { const L = {}; e.addEventListener = (type, fn) => { (L[type] ||= []).push(fn); }; e.fire = (type, ev) => { for (const fn of [...(L[type] || [])]) fn(ev); }; e.focus = () => { document.activeElement = e; }; return e; };
   const attrs = (e) => { const A = {}; e.setAttribute = (k, v) => { A[k] = String(v); }; e.getAttribute = (k) => (k in A ? A[k] : null); return e; };
   const recorder = (id, extra = {}) => { const e = attrs(listens(kids(el("div")))); Object.assign(e, extra); byId.set(id, e); return e; };
-  for (const id of ["useBtn", "dpPrev", "dpNext", "dpToday", "dpCancel", "whenPop"]) recorder(id);
+  for (const id of ["useBtn", "dpPrev", "dpNext", "dpToday", "dpCancel", "dpDone", "whenPop"]) recorder(id);
   const pick = recorder("usePick", { hidden: true }), grid = recorder("dpGrid", { clientWidth: 350, setPointerCapture() {} }), days = recorder("datePick", { hidden: true }); recorder("whenBg", { hidden: true });
   const make = document.createElement; document.createElement = (t) => attrs(listens(kids(make(t))));
   document.contains = (x) => !!x;
@@ -1155,7 +1155,7 @@ async function useHeldProbe(dir) {                                      // run i
     if (how !== "a finger, nothing deleted") { sb.tables.ft_trainings.delete(TP); await sync(); }   // meanwhile the iPad's Delete template, and the sync that finds it gone
     const v = app.get().view; log.during = { view: [v.name, v.folder || null], picker: !!fns.datePicker() };
     grid.fire("pointerup", ev("pointerup"));                               // the lift, then its click on the day (the grid's capture listener first)
-    const c = ev("click"); if (b) { grid.fire("click", c); if (!c.stopped) b.fire("click", c); }
+    const c = ev("click"); if (b) { grid.fire("click", c); if (!c.stopped) b.fire("click", c); const d = fns.datePicker(); if (d && d.multi) byId.get("dpDone").fire("click", { detail: 0 }); }   /* (v387: Use takes several days: the day ticked, then its button, Add workout) */
     await settle(); await tick(50); await settle();
     const w = app.get().view, now = w.name === "training" ? maps.trainings.get(w.id) : null; log.after = { view: [w.name, w.folder || null], picker: !!fns.datePicker(), on: now ? (now.clientId === ALEX ? "Alex's " : "") + now.title : null };   // on: the workout whose page is up
     log.made = [...maps.trainings.values()].filter((t) => t.clientId === ALEX).map((t) => t.title);

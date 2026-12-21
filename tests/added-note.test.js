@@ -15,7 +15,8 @@ test("v333: the note goes by itself after 5 seconds (still there at 4.9), and at
   assert.ok(!T.missing, "the note after a template is used");
   assert.deepStrictEqual(T.timer, { shown: true, at4900: true, at5100: false });
   assert.deepStrictEqual(T.touchElse, { shown: true, after: false }, "a touch elsewhere");
-  assert.deepStrictEqual(T.touchNote, { shown: true, after: true, later: false }, "a touch on it: it stays (then goes on time)");
+  assert.deepStrictEqual(T.touchNote, { shown: true, after: true, later: false }, "a touch on it: it stays while the finger is down (v387, check round 21, AO-1: past its 5 seconds), then goes on time from the lift");
+  assert.deepStrictEqual(T.lostLift, { shown: true, held: true, later: false }, "a lift the page never hears (the app put away with the finger down): it goes on time once the page is out of sight");
 });
 
 test("v333: it waits while a mouse rests on it or the keyboard's place is in it, and goes 5 seconds after they leave; a finger passing over it is no rest", () => {

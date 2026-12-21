@@ -22,8 +22,9 @@ out.timer = { shown: on() }; await advance(4900); out.timer.at4900 = note.hidden
 out.mouse = { shown: on() }; fire(H, "pointerenter", { pointerType: "mouse" }); await advance(10000); out.mouse.resting10s = note.hidden === false;
 fire(H, "pointerleave", { pointerType: "mouse" }); await advance(4900); out.mouse.after4900 = note.hidden === false; await advance(200); out.mouse.after5100 = note.hidden === false;
 out.finger = { shown: on() }; fire(H, "pointerenter", { pointerType: "touch" }); await advance(5100); out.finger.at5100 = note.hidden === false;   // a finger passing over is no mouse resting: it goes on time
-out.keys = { shown: on() }; fire(H, "focusin", {}); await advance(10000); out.keys.focused10s = note.hidden === false; fire(H, "focusout", {}); await advance(5100); out.keys.after = note.hidden === false;
+out.keys = { shown: on() }; fire(D, "keydown", { key: "Tab" }); fire(H, "focusin", {});   /* (v387, check round 22, AQ-2) the keyboard's place: a key brought it */ await advance(10000); out.keys.focused10s = note.hidden === false; fire(H, "focusout", {}); await advance(5100); out.keys.after = note.hidden === false;
 out.touchElse = { shown: on() }; fire(D, "pointerdown", { target: other }); out.touchElse.after = note.hidden === false;
-out.touchNote = { shown: on() }; fire(D, "pointerdown", { target: go }); out.touchNote.after = note.hidden === false; await advance(5100); out.touchNote.later = note.hidden === false;
+out.touchNote = { shown: on() }; fire(D, "pointerdown", { target: go, pointerId: 7, pointerType: "touch" }); await advance(5100); out.touchNote.after = note.hidden === false; fire(D, "pointerup", { target: go, pointerId: 7, pointerType: "touch" }); await advance(5100); out.touchNote.later = note.hidden === false;   // (v387, check round 21, AO-1) held while the finger is down, past its 5 seconds; then on time from the lift
+out.lostLift = { shown: on() }; fire(D, "pointerdown", { target: go, pointerId: 8, pointerType: "touch" }); await advance(5100); out.lostLift.held = note.hidden === false; document.hidden = true; fire(D, "visibilitychange", {}); document.hidden = false; await advance(5100); out.lostLift.later = note.hidden === false;   // a lift never heard (the app put away with the finger down): it goes on time again
 console.log(JSON.stringify(out));
 process.exit(0);

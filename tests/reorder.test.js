@@ -233,7 +233,7 @@ test("the look: grey cards (his pick), the held one in purple as the day picker'
   assert.ok(html.includes("body.ro-on #dock { visibility: hidden; }"), "the bar at the foot by visibility, as the keyboard's (v287)");
   assert.ok(html.includes(".list.ro-card li.swipe-row:not(.swiped):not(.ro-lifted) > :not(.swipe-acts) { background: transparent; }"), "a held exercise keeps its own solid card (the v314 review: it was see-through over the rows it passed)");
   assert.ok(/\|\| pvHolds\(\) \|\| cdHolds\(\) \|\| roHolds\(\)( \|\| shHolds\(\))?;/.test(src), "rowHolds waits for a held card");
-  assert.ok(src.includes('"cal-drag", "ro-drag"]'), "a page's picture never keeps the drag's cursor");
+  assert.ok(src.includes('"cal-drag", "ro-drag", "an-up"]'), "a page's picture never keeps the drag's cursor");   /* (v387, check round 5, I-1: the note's hidden tab bar, an-up, after it) */
 });
 
 // ---- the gestures, in their own process (reorder-probe.mjs)

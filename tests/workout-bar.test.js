@@ -168,7 +168,7 @@ test("the bar's place: the round + at the trailing edge, 21 in, kept to the page
   assert.ok(html.includes("#dock.tp { justify-content: flex-end; padding: 0 21px; max-width: 680px; margin: 0 auto; }"), "where the Templates pages have theirs");
   assert.ok(!/body\.[\w-]+ #(dock|addExBtn)[^{]*\{[^}]*(justify-content|padding|max-width|margin)/.test(html), "no page class lays the bar out: during a swipe that class is the other page's");
   assert.ok(html.includes("body.wsdock:not(.client) #vTraining { padding-bottom: 100px; }"), "the last thing on the page clears the +, in his own look only: his Client view has nothing at its foot (the v317 check round: 100 points of nothing)");
-  assert.ok(html.includes("body.draft #dock { bottom: calc(79px + env(safe-area-inset-bottom, 0px)); }"), "14 above the Unsaved changes bar");
+  assert.ok(html.includes("body.draft #dock { bottom: calc(var(--draft-h, calc(65px + env(safe-area-inset-bottom, 0px))) + 14px); }"), "14 above the Unsaved changes bar");
   assert.match(html, /\.dock-add \{ flex: none;/, "the + never gives way");
 });
 
