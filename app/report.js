@@ -1,5 +1,5 @@
 // The monthly client report: overview, progress, sessions, notes, laid out on US Letter.
-import { today, localIso, fmtDay, clamp } from "./util.js";
+import { today, localIso, fmtDay, clamp, hc } from "./util.js";
 import { effDate, isEmptyWorkout, measurePlan, topSet as modelTop, setCounts, setsOf, toTimeUnit, weightIn, betterSet, sameSet, kgOf } from "./model.js";
 import { noteEntries } from "./notes.js";
 import { pdfDoc } from "./pdf.js";
@@ -79,7 +79,7 @@ export function buildReport(kind, fonts, c, allTrainings, opts) {               
     if (!notes.length) doc.text("No notes this month.", { size: 10.5, color: grey });
     notes.forEach((n, i) => {
       const d = new Date(n.at); doc.keep(44);                                // a note's heading stays with its first lines
-      doc.row([{ x: M, text: d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + ", " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }), bold: true, color: grey }, ...(n.workout ? [{ x: M + 150, text: n.workout.title || "Workout", color: grey, maxW: 300 }] : [])], { size: 9, gap: 3 });
+      doc.row([{ x: M, text: d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + ", " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...hc() }), bold: true, color: grey }, ...(n.workout ? [{ x: M + 150, text: n.workout.title || "Workout", color: grey, maxW: 300 }] : [])], { size: 9, gap: 3 });
       doc.text(n.text, { size: 10.5, gap: 4 });
       if (i < notes.length - 1) { doc.space(2); doc.rule(); }
     });

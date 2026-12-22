@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="modulepreload" href="./app/win.js">
-<link rel="modulepreload" href="./app/main.js?v=390">
+<link rel="modulepreload" href="./app/main.js?v=391">
 <link rel="modulepreload" href="./app/sync.js">
 <link rel="modulepreload" href="./app/model.js">
 <link rel="modulepreload" href="./app/catalog.js">
@@ -1706,6 +1706,9 @@
   .rm-to .rm-opt { justify-content: flex-start; gap: 12px; }   /* v362: Package Reminders' Send to, a choice of one with the tick on the left (the agreed picture, Calendar's own lists) */
   .rm-to .rm-tick { width: 16px; height: 16px; flex: none; color: var(--brand-text); visibility: hidden; }
   .rm-to .rm-opt[aria-checked="true"] .rm-tick { visibility: visible; }
+  .ut-list .rm-opt > .sub { margin-left: auto; }   /* v391 (his pick A, Units & Time): the example or the unit at the right, as Settings' values */
+  body.client .client-only.ut-w { display: block; }   /* her Weights: a heading over its list, not the row of flex .client-only makes */
+  #vUnitsTime .settings-list { margin-bottom: 20px; }   /* 20 between the cards, as Settings' own (the reminders' tick list has none); his line under Time then 8 under its card, by .list-foot's own -12 */
   .plan-note { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; padding-top: 11px; border-top: 1px solid var(--card-border); font-size: 0.9375rem; line-height: 1.35; color: var(--text-secondary); }   /* v362: her heads-up as her package nears its end (Package Reminders, Coach and client) */
   .plan-note[hidden] { display: none; }
   .plan-note svg { width: 17px; height: 17px; flex: none; margin-top: 1px; color: var(--brand-text); }
@@ -2890,8 +2893,9 @@
     </ul>
     <ul class="list settings-list">
       <li class="client-only"><button type="button" id="meGoals"><span>Goals</span><span class="sub"><span class="val" id="meGoalsVal"></span><span class="chev">&rsaquo;</span></span></button></li>
-      <li class="client-only"><div class="srow wrap"><span>Weights in</span><div class="seg" id="meUnitSeg" role="radiogroup" aria-label="Weights in"><button type="button" role="radio" data-unit="lb" class="on">lb</button><button type="button" role="radio" data-unit="kg">kg</button></div></div></li>
+      <li class="client-only"><button type="button" id="meUnits"><span>Units &amp; Time</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li>
       <li><div class="srow wrap"><span>Appearance</span><div class="seg" id="themeSeg" role="radiogroup" aria-label="Appearance"><button type="button" role="radio" data-theme="auto" class="on">Auto</button><button type="button" role="radio" data-theme="light">Light</button><button type="button" role="radio" data-theme="dark">Dark</button></div></div></li>
+      <li class="trainer-only"><button type="button" id="setUnits"><span>Units &amp; Time</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li>
       <li class="trainer-only"><div class="srow wrap"><span>Open workouts in</span><div class="seg" id="openSeg" role="radiogroup" aria-label="Open workouts in"><button type="button" role="radio" data-open="coach" class="on">Coach</button><button type="button" role="radio" data-open="client">Client</button></div></div></li>
     </ul>
     <ul class="list settings-list client-only"><li><button type="button" id="mePrivacy"><span>Privacy</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li></ul>
@@ -2946,6 +2950,15 @@
       <li><div class="srow wrap"><span>Messages via</span><div class="seg" id="chatSeg" role="radiogroup" aria-label="Messaging app"><button type="button" role="radio" data-chat="sms" class="on">Messages</button><button type="button" role="radio" data-chat="whatsapp">WhatsApp</button></div></div></li>
     </ul>
   </section>
+  <section id="vUnitsTime" hidden>
+    <h1>Units &amp; Time</h1>
+    <div class="client-only ut-w"><h2 class="list-head" id="utWeightsHead">Weights</h2>
+    <ul class="list settings-list rm-to ut-list" id="meUnitSeg" role="radiogroup" aria-labelledby="utWeightsHead"><li><button type="button" class="rm-opt" role="radio" data-unit="lb" aria-checked="true"><svg class="rm-tick" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.6 6.2 12.2 13.6 3.9"/></svg><span>Pounds</span><span class="sub"><span class="val">lb</span></span></button></li><li><button type="button" class="rm-opt" role="radio" data-unit="kg" aria-checked="false"><svg class="rm-tick" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.6 6.2 12.2 13.6 3.9"/></svg><span>Kilograms</span><span class="sub"><span class="val">kg</span></span></button></li></ul></div>
+    <h2 class="list-head" id="utClockHead">Time</h2>
+    <ul class="list settings-list rm-to ut-list" id="clockSeg" role="radiogroup" aria-labelledby="utClockHead"><li><button type="button" class="rm-opt" role="radio" data-clock="12" aria-checked="true"><svg class="rm-tick" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.6 6.2 12.2 13.6 3.9"/></svg><span>12-Hour</span><span class="sub"><span class="val" id="clockEx12">5:30 PM</span></span></button></li><li><button type="button" class="rm-opt" role="radio" data-clock="24" aria-checked="false"><svg class="rm-tick" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.6 6.2 12.2 13.6 3.9"/></svg><span>24-Hour</span><span class="sub"><span class="val" id="clockEx24">17:30</span></span></button></li></ul>
+    <p class="list-foot trainer-only ut-note">Each client&rsquo;s weights are set on their card.</p>
+  </section>
+
   <section id="vMePersonal" hidden>
     <h1 class="pagetitle">Personal Details</h1>
     <ul class="list settings-list hd-list" id="mePdList">
@@ -3469,7 +3482,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=390").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=391").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

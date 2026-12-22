@@ -14,9 +14,9 @@ await runScene(async (p) => ({ fits, ...(await p.evalJs(`(async () => {
   const rows = (ul) => [...ul.children].filter(vis).map((li) => [T(li.querySelector("span")), T(li.querySelector(".val"))]);
   const AG = { zone: { state: "deny", at: "2026-11-18T08:00:00.000Z", by: "client" }, health: { state: "agreed", at: "2026-11-30T18:00:00.000Z", by: "client" }, share: { state: "allow", at: "2026-11-30T18:00:00.000Z", by: "client" } };
   const SAM = { name: "Sam Rivera", first: "Sam", last: "Rivera", email: "c3@example.com", phone: "3105550142", trainerPhone: "3105550100", birthday: "1991-03-14", dobAt: "2026-12-10T10:00:00.000Z", sex: "male", height: { v: 70, u: "in" }, bodyWeight: { v: 172, u: "lb" }, health: { limits: "Left knee" }, goalWeek: 3, choices: AG };
-  /* her Settings: Personal Details, Health Details and Health & Safety with his card's values; Goals with Weights in and Appearance; Privacy in a box of its own */
+  /* her Settings: Personal Details, Health Details and Health & Safety with his card's values; Goals with Weights in (since v391 the Units & Time row) and Appearance; Privacy in a box of its own */
   __seed({ client: true, view: "client", c: SAM }); fns.resetAsked(); await __wait(150); fns.showSettings(); await __wait(300);
-  { const box1 = $("meHealth").closest("ul"), box2 = $("meUnitSeg").closest("ul"), box3 = $("mePrivacy").closest("ul");
+  { const box1 = $("meHealth").closest("ul"), box2 = $("meUnits").closest("ul"), box3 = $("mePrivacy").closest("ul");
     o.settings = { box1: rows(box1), box2: [...box2.children].filter(vis).map((li) => T(li.querySelector("span"))), goalsVal: T($("meGoalsVal")), box3: rows(box3), order: box1.compareDocumentPosition(box2) === 4 && box2.nextElementSibling === box3, choicesHere: !!$("vSettings").querySelector("#meChoices"), msg: vis($("barMsg")) }; }
   /* her Privacy page: the intro, her switches and their foot, her own line; a switch works there; Back, Settings */
   $("mePrivacy").click(); await __wait(300);

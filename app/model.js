@@ -1,5 +1,5 @@
 // The workout model: what a training, a row and the templates entry are, with no app state.
-import { uid, clamp, localIso, daysLater } from "./util.js";
+import { uid, clamp, localIso, daysLater, hc } from "./util.js";
 
 export const TEMPLATES_ID = "00000000-0000-4000-8000-0000000000f1";
 export const isTemplateClient = (id) => id === TEMPLATES_ID;
@@ -504,7 +504,7 @@ export const clientLine = (c, nowMs, here, todayIso) => {             // the par
   if (age != null) { parts.push(ageWords(age)); kinds.push("age"); }
   if (z && !isNaN(at)) {
     const place = zoneCity(z) || offsetName(z, nowMs); if (place) { parts.push(place); kinds.push("place"); }
-    if (!(here && sameClock(z, here, nowMs))) { if (nowMs - at > 864e5) parts.push(agoWords(at, todayIso)); else { parts.push(new Date(nowMs).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: z })); live = true; } kinds.push("time"); }
+    if (!(here && sameClock(z, here, nowMs))) { if (nowMs - at > 864e5) parts.push(agoWords(at, todayIso)); else { parts.push(new Date(nowMs).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: z, ...hc() })); live = true; } kinds.push("time"); }
   }
   return { parts, kinds, live };
 };

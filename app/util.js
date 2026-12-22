@@ -14,6 +14,16 @@ export const norm = (s) => String(s || "").trim().toLowerCase();
 export const squash = (s) => norm(s).replace(/[^a-z0-9]+/g, "");   // "Push-up", "push up" and "pushup" all become "pushup"
 export const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 export const lsSet = (k, v) => { if (winLost()) return false; try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+// v391 (his ask of 22 Dec 2026, "switch between am/pm and 24 military time"; his pick A, Units & Time): how this device writes a clock time,
+// 12-hour ("5:30 PM") or 24-hour ("17:30"). Kept on the device ("fiala.clock": "12" | "24"), as Appearance is and as Apple's own 24-Hour
+// Time switch is; none chosen, the device's region decides, as before v391 (US English 12-hour). A web page never sees the iPhone's own
+// switch (measured on the iOS 27.2 simulator: 24-Hour Time on, Safari still wrote "5:30 PM"). The one value every time the app writes reads.
+let clockPick = null, regionClock = null;
+export const setClockPick = (v) => { clockPick = v === "12" || v === "24" ? v : null; };
+export const clockPickNow = () => clockPick;
+export const regionClock12 = () => { if (regionClock == null) { try { const o = new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions(); regionClock = o.hourCycle ? /h1[12]/.test(o.hourCycle) : o.hour12 !== false; } catch (_) { regionClock = true; } } return regionClock; };   // the region's own clock: 1-12 with AM/PM, or 0-23
+export const clock12 = () => (clockPick ? clockPick === "12" : regionClock12());
+export const hc = () => ({ hourCycle: clock12() ? "h12" : "h23" });   // spread into every time's format options: { hour: "numeric", minute: "2-digit", ...hc() }
 export const monthLater = (iso) => { const [y, m, d] = String(iso).split("-").map(Number); const last = new Date(y, m + 1, 0).getDate(); return localIso(new Date(y, m, Math.min(d, last), 12)); };   // the same day next month, or its last day (Jan 31 -> Feb 28)
 export const daysLater = (iso, n) => { const [y, m, d] = String(iso).split("-").map(Number); return localIso(new Date(y, m - 1, d + n, 12)); };   // n days on, e.g. a 4-week plan = 28
 // v363 (his ask, 7 Dec 2026: "if it is a link I want you to recognize"): the links in a note's words, as Messages finds them: an address starting
