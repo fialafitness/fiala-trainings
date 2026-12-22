@@ -238,7 +238,7 @@ test("last time's weights come as logged, with the unit they were logged in (v30
   quiet();
 });
 
-test("the Health & safety sheet: Add waits for words, Save takes them (trimmed, 500 at most), Save emptied takes them away, Cancel keeps what was there", async () => {
+test("the Health & safety sheet: Add waits for words, Save takes them (trimmed, 500 at most), Save emptied takes them away, the X (Cancel) keeps what was there, asking first since v389 when the words changed", async () => {
   const H = {};
   for (const id of ["textOk", "textNo"]) { const b = el("button"); b.addEventListener = (t, fn) => { (H[id + t] ||= []).push(fn); }; b.removeEventListener = (t, fn) => { H[id + t] = (H[id + t] || []).filter((f) => f !== fn); }; byId.set(id, b); }
   const press = (id) => { for (const fn of [...(H[id + "click"] || [])]) fn({}); };
@@ -253,7 +253,9 @@ test("the Health & safety sheet: Add waits for words, Save takes them (trimmed, 
     fns.editText({ title: "Allergies", value: "Latex", max: 500, onSave: (v) => saved.push(v) }); assert.strictEqual($("textOk").textContent, "Save");
     f.value = ""; await tick(400); press("textOk"); assert.strictEqual(saved.at(-1), "", "Save with the box emptied takes it away");
     fns.editText({ title: "Allergies", value: "Latex", max: 500, onSave: (v) => saved.push(v) }); f.value = "Nuts"; await tick(400); press("textNo");
-    assert.deepStrictEqual([saved.length, $("textSheet").hidden], [2, true], "Cancel: nothing saved");
+    assert.deepStrictEqual([saved.length, $("textSheet").hidden, fns.dqAsked()], [2, false, true], "v389: the words changed, the X asks first (Apple's Discard Changes?), nothing saved");
+    assert.strictEqual(fns.dqAnswer(true), true);
+    assert.deepStrictEqual([saved.length, $("textSheet").hidden, fns.dqAsked()], [2, true, false], "Discard Changes: closed, nothing saved");
   } finally { byId.delete("textOk"); byId.delete("textNo"); app.set({ asking: false }); }
 });
 

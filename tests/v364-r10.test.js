@@ -28,5 +28,5 @@ test("R10-5 to R10-8: a double tap on Unread's row, the preview's Start workout,
   assert.deepStrictEqual(o.pvGo, { seen: 1, view: view("t1"), logged: 2 }, "R10-6: the preview's Start workout (her two sets before stay two)");
   assert.deepStrictEqual(o.lift, { seen: 1, view: view("t1"), logged: 0 }, "R10-7: the lifted row");
   assert.deepStrictEqual(o.alts, { seen: 1, sheet: false, logged: 0, marks: "I I I I" }, "R10-8: Alternatives' Done");
-  assert.deepStrictEqual(o.note, { seen: 1, sheet: false, logged: 0, marks: "I I I I" }, "R10-8: Instructions' Cancel");
+  assert.deepStrictEqual(o.note, { seen: 1, sheet: false, logged: 0, marks: "I I I I" }, "R10-8: Instructions' Cancel (since v389 the X at its top: nothing typed, it closes at once)");
 });

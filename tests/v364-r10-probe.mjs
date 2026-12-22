@@ -62,10 +62,10 @@ await runScene(async (p) => {
   // R10-7: her app, today's row held until its menu shows, then the lifted row
   await run("lift", `await __base("her", { plan: null, only: true, ahead: true });`, `return [...document.querySelectorAll("#todayList li > button, #nextList li > button")].find((x) => x.getClientRects().length && /Upper body/.test(x.textContent));`,
     `return { view: JSON.stringify(window.__i.get().view), logged: window.__logged() };`, { noScroll: true, hold: 700, pre: `return [...document.querySelectorAll("#todayList li > button, #nextList li > button")].find((x) => x.getClientRects().length && /Upper body/.test(x.textContent));` });
-  // R10-8: his view, the Alternatives sheet's Done; the Instructions sheet's Cancel
+  // R10-8: his view, the Alternatives sheet's Done; the Instructions sheet's Cancel (since v389 the X at its top, Cancel's id)
   await run("alts", `await __base("his", { view: "training" }); window.__i.fns.editAlts("t1", "a"); await __wait(600);`, vis("#altDone"),
     `return { sheet: !document.getElementById("altSheet").hidden, logged: window.__logged(), marks: window.__marks() };`, { noScroll: true });
-  await run("note", `await __base("his", { view: "training" }); window.__i.fns.editNote("t1", "a"); await __wait(600);`, `return [...document.querySelectorAll("#noteSheet .ask-actions button")].find((b) => b.getClientRects().length && /Cancel/.test(b.textContent));`,
+  await run("note", `await __base("his", { view: "training" }); window.__i.fns.editNote("t1", "a"); await __wait(600);`, `return document.getElementById("noteNo");`,
     `return { sheet: !document.getElementById("noteSheet").hidden, logged: window.__logged(), marks: window.__marks() };`, { noScroll: true });
   return out;
 });

@@ -22,7 +22,10 @@ await runScene(async (p) => {
   const edit = await p.evalJs(`(async () => { document.querySelector("#packList .pk-row").click(); await __wait(450);
     return { open: !document.getElementById("pkSheet").hidden, big: document.getElementById("pkBig").textContent, back: document.getElementById("pkX").classList.contains("back"), del: !!document.querySelector("#pkForm #pkDel"), size: document.getElementById("pkSize").value }; })()`);
   const pull = await p.evalJs(`(async () => { const st = () => window.__i.fns.pkState(); const before = st().holds; const n = document.getElementById("pkName"); n.value = "In-home 12"; n.dispatchEvent(new Event("input", { bubbles: true })); const after = st().holds;
-    const dim = document.getElementById("pkSheet"); dim.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); dim.click(); await __wait(50); return { registered: before === false && document.getElementById("pkSheet").hidden, holdsWhenTyped: after }; })()`);
+    const dim = document.getElementById("pkSheet"); dim.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); dim.click(); await __wait(50);
+    const q = document.querySelector("#whenPop .mtitle.mq"), asked = !document.getElementById("pkSheet").hidden && !!q ? q.textContent : null;   /* v389 (the owner's pick, "Yes ask if Apple asks"): with a change, the dim asks first */
+    await __wait(400); const row = [...document.querySelectorAll("#whenPop .wopt")].find((x) => x.textContent.trim() === "Discard Changes"); if (row) row.click(); await __wait(100);
+    return { registered: before === false && asked === "Discard your changes?" && document.getElementById("pkSheet").hidden, holdsWhenTyped: after }; })()`);
   const r1 = await p.evalJs(`(async () => {   /* v360's check round 1 */
     const f = window.__i.fns, $ = (id) => document.getElementById(id), sh = $("pkSheet"), out = {};
     f.showPackages(); await __wait(50); $("packList").querySelector(".pk-row").click(); await __wait(450);

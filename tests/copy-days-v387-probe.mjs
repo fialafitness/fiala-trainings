@@ -210,7 +210,7 @@ await runScene(async (p) => {
     out.focused = await st();
     if (process.argv[5] === "wheel") {
       out.wheel = {};
-      for (const id of ["dpLine", "dpRep", "dpDone"]) {   // (round 13, Z-1) the button too
+      for (const id of ["dpRep", "dpDone"]) {   // (round 13, Z-1) the button too (v389: no line under the month, the owner's pick B)
         await ev(`document.querySelector("#datePick .sheet").scrollTop = 0; document.activeElement && document.activeElement.blur(); return true;`); await sleep(150);
         const box = await ev(`const e = $(` + JSON.stringify(id) + `).getBoundingClientRect(); return { x: e.left + 30, y: e.top + e.height / 2 };`);
         for (let k = 0; k < 6; k++) { await p.send("Input.dispatchMouseEvent", { type: "mouseWheel", x: box.x, y: box.y, deltaX: 0, deltaY: 40 }); await sleep(60); }
@@ -280,7 +280,7 @@ await runScene(async (p) => {
     out.after = await ev(`const t = $("tabbar"); return { note: !$("addedNote").hidden, visibility: getComputedStyle(t).visibility };`);
   } else if (SCENE === "r5") {   // check round 5: J-1 the note in her tab bar's own box; J-2 a keyboard's Copy from the preview gives its place back; I-1 a press begun in the eaten window takes the note away when its click opens a page; I-2 a Repeat change forgets an exception no tick reaches; I-3 the workout copied deleted as Show is pressed
     await ev(`i.set({ view: { name: "client", id: "c1" } }); fns.render(); await __wait(400); return true;`);
-    const box = (sel) => ev(`const e = document.querySelector(${JSON.stringify("X")}.replace("X", ${JSON.stringify(sel)})); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right) };`);
+    const box = (sel) => ev(`const e = document.querySelector(${JSON.stringify("X")}.replace("X", ${JSON.stringify(sel)})); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom) };`);
     // J-1 and J-2: the preview opened from the keyboard (Enter on today's day in her week), its "…", Copy workout, Bob, two days, Copy by the keyboard (Enter on the button)
     const enter = async () => { await p.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: "\r", unmodifiedText: "\r" }); await p.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 }); };
     out.chip = await ev(`const b = document.querySelector('.week button[data-day="' + fns.today() + '"]'); if (!b) return false; b.focus(); return document.activeElement === b;`);
@@ -288,7 +288,7 @@ await runScene(async (p) => {
     await tap("#pvMore"); await pickMenu("Copy workout"); await pickClient("c2");
     await tapDay(await dayOf(9)); await tapDay(await dayOf(16));
     await ev(`$("dpDone").focus(); return true;`); await p.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: "\r", unmodifiedText: "\r" }); await p.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 }); await sleep(700);
-    out.j = { note: await box("#addedNote"), tabbar: await box("#tabbar"), focus: await ev(`const a = document.activeElement; return a === document.body ? "body" : a && a.dataset && a.dataset.day === fns.today() ? "today" : (a && a.id) || "other";`) };
+    out.j = { note: await box("#addedNote"), tabbar: await box("#tabbar"), add: await box("#addBtn"), focus: await ev(`const a = document.activeElement; return a === document.body ? "body" : a && a.dataset && a.dataset.day === fns.today() ? "today" : (a && a.id) || "other";`) };
     // I-1: a press begun inside the eaten window after a tap's Copy, its click after it, on her client card's disc
     await ev(`fns.addedOff(); return true;`);
     await ev(`fns.openPreview("t1"); await __wait(600); return true;`);
@@ -313,7 +313,7 @@ await runScene(async (p) => {
   } else if (SCENE === "r6" || SCENE === "r6-sb") {   // check round 6: K-2 the note on a child's page (two tabs) keeps a whole bar's width; K-1 a press begun on the note and let go off it leaves it; L-3 it goes with its page however the page is left, and follows the tab bar; L-4 in the middle with no round + at the foot; L-2 the day or count alone too long ends in "…", and the name goes rather than show a sliver
     const root = /^\d/.test(process.argv[3] || "") ? process.argv[3] : "";
     if (root) await ev(`document.documentElement.style.fontSize = ${JSON.stringify(root + "px")}; return true;`);
-    const nm = () => ev(`const b = (el) => { if (!el || !el.getClientRects().length) return null; const r = el.getBoundingClientRect(); return { l: +r.left.toFixed(1), r: +r.right.toFixed(1), w: +r.width.toFixed(1) }; };
+    const nm = () => ev(`const b = (el) => { if (!el || !el.getClientRects().length) return null; const r = el.getBoundingClientRect(); return { l: +r.left.toFixed(1), r: +r.right.toFixed(1), w: +r.width.toFixed(1), t: +r.top.toFixed(1), b: +r.bottom.toFixed(1) }; };
       const n = $("addedNote"), what = $("addedWhat"), who = $("addedWho"), ne = what.querySelector(".an-n"), tl = what.querySelector(".an-t");
       return { up: !n.hidden, note: b(n), tabbar: b($("tabbar")), add: b($("addBtn")), vw: document.documentElement.clientWidth, who: [...who.childNodes].filter((x) => x.nodeType === 3 || x.getAttribute("aria-hidden") !== "true").map((x) => x.textContent).join(""), whoCut: who.scrollWidth > who.clientWidth + 1, what: what.textContent, tight: what.classList.contains("an-tight"), em: parseFloat(getComputedStyle(what).fontSize),
         name: ne && getComputedStyle(ne).position !== "absolute" ? { w: +ne.getBoundingClientRect().width.toFixed(1), cut: ne.scrollWidth > ne.clientWidth + 1 } : null, read: ne ? getComputedStyle(ne).display !== "none" && getComputedStyle(ne).visibility !== "hidden" && ne.textContent.length > 0 : null,
@@ -561,13 +561,17 @@ await runScene(async (p) => {
     await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: sheet.x, y: sheet.y, id: 7 }] });
     for (let k = 1; k <= 16; k++) { await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: sheet.x, y: sheet.y + k * 30, id: 7 }] }); await sleep(16); }
     await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(900);
-    out.x1 = { pulled: await ev(`const dp = fns.datePicker(); return { up: !$("datePick").hidden && !!dp, picks: dp && dp.multi ? dp.multi.picks.size : null };`) };
+    const x1st = () => ev(`const dp = fns.datePicker(), q = !$("whenBg").hidden ? $("whenPop").querySelector(".mtitle") : null; return { up: !$("datePick").hidden && !!dp, picks: dp && dp.multi ? dp.multi.picks.size : null, asked: q ? q.textContent : null };`);   /* (v389: Apple's question, "Yes ask if Apple asks") */
+    out.x1 = { pulled: await x1st() };
     const dim = await ev(`const r = document.querySelector("#datePick .sheet").getBoundingClientRect(); return { x: r.left + r.width / 2, y: Math.max(8, r.top - 40) };`);
     await sleep(500); await tapAt(dim); await sleep(600);
-    out.x1.dimmed = await ev(`const dp = fns.datePicker(); return { up: !$("datePick").hidden && !!dp, picks: dp && dp.multi ? dp.multi.picks.size : null };`);
+    out.x1.dimmed = await x1st();   // the tap only closes the question, the days kept
+    await tapAt(dim); await sleep(600); out.x1.dimAsks = await x1st();   // a tap on the dim asks too
+    await tapAt(dim); await sleep(600);
     // X-2: a day of last year in the months drawn
     out.x2 = await ev(`const y = new Date().getFullYear() + 1, b = document.querySelector('#dpGrid button[data-day^="' + y + '-"]');   /* next year's (last year's months are closed since his answer of 20 Dec 2026) */ return b ? { day: b.dataset.day, label: b.getAttribute("aria-label"), y } : null;`);
-    await ev(`$("dpCancel") ? $("dpCancel").click() : fns.closeDatePicker(); await __wait(400); return true;`);
+    await tap("#dpCancel"); await sleep(500); out.x1.xAsks = await x1st();   // the X asks
+    await pickMenu("Discard Changes"); await sleep(500);
     out.x1.cancelled = await ev(`return { up: !$("datePick").hidden && !!fns.datePicker() };`);
     // W-2: a child's workout copied to Bob, Show, her record shut meanwhile, Back
     await ev(`const Y = +fns.today().slice(0, 4); maps.clients.set("k1", { id: "k1", name: "Leo Lee", first: "Leo", last: "Lee", unit: "lb", notes: { log: [] }, birthday: (Y - 8) + "-05-02", dobAt: "2026-12-11T10:00:00.000Z", parent: { id: "c1" }, choices: { child: { state: "agreed", at: "2026-12-11T10:00:00.000Z", by: "parent", name: "Jane Smith", via: "coach" } } });
@@ -779,7 +783,7 @@ await runScene(async (p) => {
     const noteUp = async () => { await ev(`fns.addedOff(); i.set({ view: { name: "client", id: "c1" }, tab: "workouts" }); fns.render(); await __wait(300); fns.addedOn({ cid: "c2", line: "Upper body", tail: " · 2 days", date: fns.today(), home: "c1" }); window.__t0 = performance.now(); await __wait(50); return true;`); };
     const until = async (ms) => { const el = await ev(`return performance.now() - window.__t0;`); if (ms > el) await sleep(ms - el); };
     await ev(`maps.clients.set("c2", { id: "c2", name: "Bob Stone", unit: "lb", notes: { log: [] } }); i.set({ view: { name: "client", id: "c1" }, tab: "workouts" }); fns.render(); await __wait(300); return true;`);
-    const bar = await mid("#tabbar");   // where the note comes up over her page: it takes her tab bar's box
+    await noteUp(); await sleep(200); const bar = await mid("#addedNote"); await ev(`fns.addedOff(); return true;`); await sleep(300);   // where the note comes up over her page (v389: just above her tab bar, the owner's idea; it took the tab bar's own box)
     await mouse("mouseMoved", bar); await sleep(100);   // the pointer resting there as it comes up (where Copy was clicked), then a drift of a point
     await noteUp(); await sleep(300); await mouse("mouseMoved", { x: bar.x + 1, y: bar.y }); await sleep(200);
     out.rest = { up: await state() }; await until(5400); out.rest.later = await state();
@@ -935,9 +939,9 @@ await runScene(async (p) => {
       await press(pt, 1); await sleep(480); await press(pt, 2); await sleep(400); out.be1.after = await state();
       await p.send("Input.dispatchKeyEvent", { type: "keyDown", key: " ", code: "Space", windowsVirtualKeyCode: 32, text: " " }); await p.send("Input.dispatchKeyEvent", { type: "keyUp", key: " ", code: "Space", windowsVirtualKeyCode: 32 }); await sleep(500);
       out.be1.space = await state(); }
-    { const d = await copyTwo(), pt = { x: show.x, y: d.y }; await press(pt, 1);
+    { const d = await copyTwo(); await press({ x: d.x, y: d.y }, 1);   /* (v389: the note above her tab bar, no longer under Copy: the press aimed at Show where it is) */
       await ev(`for (let k = 0; k < 100 && !window.__shown; k++) await __wait(20); const w = window.__shown + 5070 - performance.now(); if (w > 0) await __wait(w); return true;`);
-      await press(pt, 1); await sleep(500); out.be2 = await state(); }
+      await press({ x: show.x, y: show.y }, 1); await sleep(500); out.be2 = await state(); }
   } else if (SCENE === "r30-mac") {   // check round 29, BF-1 on his Mac: the several days opened and ticked with the mouse, a Return changes no tick (Chrome took the last day clicked off; Safari ticked today)
     const click = async (pt) => { await p.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: pt.x, y: pt.y }); await p.send("Input.dispatchMouseEvent", { type: "mousePressed", x: pt.x, y: pt.y, button: "left", clickCount: 1 }); await sleep(40); await p.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: pt.x, y: pt.y, button: "left", clickCount: 1 }); };
     await ev(`fns.addedOff(); i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(300); return true;`);
@@ -1591,10 +1595,10 @@ await runScene(async (p) => {
       const mo = await ev(`return fns.datePicker().month;`), dayAt = (k) => ev(`const b = document.querySelector('#dpGrid .dp-track > .cal[data-month="${mo}"] button[data-day="${k}"]'); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`);
       await click(await dayAt(mo + "-10")); await sleep(400);
       await click(await mid("#dpRepBtn")); await sleep(600); out.menuUp = await ev(`return !$("whenBg").hidden;`);
-      const p12 = await dayAt(mo + "-12"), line = await mid("#dpLine");
+      const p12 = await dayAt(mo + "-12"), line = await mid("#dpRepLabel");   /* (v389: no line under the month; Repeat's label, off the days too) */
       await p.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: p12.x, y: p12.y }); await p.send("Input.dispatchMouseEvent", { type: "mousePressed", x: p12.x, y: p12.y, button: "left", buttons: 1, clickCount: 1 }); await sleep(120);
       for (let k = 1; k <= 6; k++) { await p.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: p12.x + (line.x - p12.x) * k / 6, y: p12.y + (line.y - p12.y) * k / 6, button: "left", buttons: 1 }); await sleep(30); }
-      await p.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: line.x, y: line.y, button: "left", buttons: 0, clickCount: 1 }); await sleep(500);   // let go on the line under the month, off the days
+      await p.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: line.x, y: line.y, button: "left", buttons: 0, clickCount: 1 }); await sleep(500);   // let go on Repeat's label under the month, off the days
       out.redraw = await ev(`const old = document.querySelector('#dpGrid .dp-track > .cal[data-month="${mo}"] button[data-day="${mo}-14"]'); const t = maps.trainings.get("t1"); maps.trainings.set("tb", { ...t, id: "tb", clientId: "c2", date: ${JSON.stringify(mo + "-14")}, title: "Legs" }); const { ui } = await import("/app/state.js"); ui.render(); await __wait(1500); return { oldConnected: !!old && old.isConnected, legs: /Legs/.test((document.querySelector('#dpGrid .dp-track > .cal[data-month="${mo}"] button[data-day="${mo}-14"]') || {}).textContent || "") };`);
       const p15 = await dayAt(mo + "-15"); await click(p15); await sleep(300);
       const tx = () => ev(`return getComputedStyle(document.querySelector("#dpGrid .dp-track")).transform;`);
@@ -1651,6 +1655,219 @@ await runScene(async (p) => {
       out.during = await ev(`return { menu: !$("whenBg").hidden, v: $("dpEndV").textContent };`);
       await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(600);
       out.after = await ev(`return { menu: !$("whenBg").hidden, v: $("dpEndV").textContent, every: $("dpRepV").textContent };`);
+    }
+  } else if (SCENE.startsWith("v389-")) {   // v389 (the owner's asks and picks of 21 Dec 2026: B, "the x everywhere", "Yes ask if Apple asks", the note "above the glass bar"): see sheets-v389.test.js
+    const asked = () => ev(`const q = !$("whenBg").hidden ? $("whenPop").querySelector(".mtitle") : null; if (!q) return null; const row = [...$("whenPop").querySelectorAll(".wopt")].find((b) => b.textContent.trim() === "Discard Changes"); if (!row) return { words: q.textContent, onTop: false }; const r = row.getBoundingClientRect(), el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { words: q.textContent, onTop: !!el && row.contains(el) };`);
+    const esc = async () => { await p.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }); await p.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }); };
+    const pull = async (sel) => { const s = await ev(`const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 14 };`); await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: s.x, y: s.y, id: 9 }] }); for (let k = 1; k <= 16; k++) { await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: s.x, y: s.y + k * 30, id: 9 }] }); await sleep(16); } await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(1000); };
+    const head = (bgId, xId) => ev(`const bg = $(${JSON.stringify(bgId)}), sh = bg.querySelector(".sheet"), s = sh.getBoundingClientRect(), x = $(${JSON.stringify(xId)}), h = sh.querySelector("h3, .sheet-title"), xr = x && x.getClientRects().length ? x.getBoundingClientRect() : null, hr = h.getBoundingClientRect();
+      return { up: !bg.hidden, x: xr ? { l: Math.round(xr.left - s.left), t: Math.round(xr.top - s.top), w: Math.round(xr.width), pvx: x.classList.contains("pv-x"), label: x.getAttribute("aria-label"), inHead: !!x.closest(".x-head") } : null, title: { align: getComputedStyle(h).textAlign, size: getComputedStyle(h).fontSize, mid: Math.round(hr.left + hr.width / 2 - (s.left + s.width / 2)) }, cancels: [...sh.querySelectorAll("button")].filter((b) => /^Cancel$/.test(b.textContent.trim())).length };`);
+    if (SCENE === "v389-top") {   // the date sheets' top and month: the copy sheet (several days) and a one-day sheet (Reschedule), on the owner's iPhone home-screen size (402 x 812, a finger)
+      const more = () => ev(`const dn = document.querySelector("#dpGrid .dp-track > .cal button:not(.out) .dn"); return { circle: dn ? Math.round(dn.getBoundingClientRect().width) : null, line: { hidden: $("dpLine").hidden, text: $("dpLine").textContent }, coarse: matchMedia("(pointer: coarse)").matches };`);
+      await toBob(`fns.copyWorkout("t1"); return true;`); await tapDay(await dayOf(10)); await sleep(300);
+      out.copy = { ...(await head("datePick", "dpCancel")), ...(await more()) };
+      await ev(`fns.closeDatePicker(); await __wait(300); fns.openDatePicker({ clientId: "c1", moving: "t1", title: "Reschedule", selected: fns.today(), ok: () => true, onPick: () => {} }); await __wait(600); return true;`);
+      out.one = { ...(await head("datePick", "dpCancel")), ...(await more()) };
+    } else if (SCENE === "v389-esc") {   // the copy sheet with a date picked: Escape asks (it closed the dates unasked); Escape again closes the question only; the X asks; Discard Changes closes
+      const st = async () => ({ up: await ev(`return !$("datePick").hidden && !!fns.datePicker();`), picks: await ev(`const dp = fns.datePicker(); return dp && dp.multi ? dp.multi.picks.size : null;`), asked: await asked() });
+      await toBob(`fns.copyWorkout("t1"); return true;`); await tapDay(await dayOf(10)); await sleep(400);
+      await esc(); await sleep(500); out.first = await st();
+      await esc(); await sleep(500); out.second = await st();
+      await tap("#dpCancel"); await sleep(500); out.x = await st();
+      await pickMenu("Discard Changes"); await sleep(500); out.after = await st();
+      await toBob(`fns.copyWorkout("t1"); return true;`); await sleep(400); await tap("#dpCancel"); await sleep(500); out.none = await st();   // nothing picked: the X closes at once
+    } else if (SCENE === "v389-gone") {   // the question goes with the days, however they close: the X asked with a date picked, then a sync closes the days under it (the workout deleted on the coach's other device; Bob shut)
+      const st = async () => ({ up: await ev(`return !$("datePick").hidden && !!fns.datePicker();`), asked: await asked(), layer: await ev(`return { dq: document.body.classList.contains("dq-up"), dim: !$("whenBg").hidden, mainInert: !!document.querySelector("main").inert };`) });
+      await toBob(`fns.copyWorkout("t1"); return true;`); await tapDay(await dayOf(10)); await sleep(400);
+      await tap("#dpCancel"); await sleep(500); out.asked = await st();
+      await ev(`window.__t1 = JSON.parse(JSON.stringify(maps.trainings.get("t1"))); maps.trainings.delete("t1"); fns.render(); await __wait(400); return true;`); await sleep(400); out.deleted = await st();
+      await ev(`maps.trainings.set("t1", JSON.parse(JSON.stringify(window.__t1))); i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(400); return true;`);
+      await toBob(`fns.copyWorkout("t1"); return true;`); { const k = await dayOf(11); if (!k) { out.dbg = await ev(`const v = i.get().view; return { view: v.name + "/" + (v.id || ""), sheets: [...document.querySelectorAll(".sheet-bg")].filter((x) => !x.hidden).map((x) => x.id), dim: !$("whenBg").hidden, t1: maps.trainings.has("t1"), body: document.body.className };`); throw new Error("no days: " + JSON.stringify(out.dbg) + " first: " + JSON.stringify([out.asked, out.deleted])); } await tapDay(k); } await sleep(400);
+      await tap("#dpCancel"); await sleep(500); out.asked2 = await st();
+      await ev(`const b = maps.clients.get("c2"); maps.clients.set("c2", { ...b, birthday: "2018-05-05", parent: { name: "Ann Stone", phone: "+1 555 0101" } }); fns.render(); await __wait(400); return true;`); await sleep(400); out.shut = await st();
+    } else if (SCENE === "v389-r1") {   // check round 1: SA-1 a second ask keeps the one question on top (a Mac's Return on the X a click focused; a finger's tap on the dim before the pull's own ask); SA-2 a press on Discard Changes as a sync closes the days goes nowhere; SA-3 Alternatives' dim asks
+      const st = async () => ({ asked: await asked(), layer: await ev(`const a = document.activeElement; return { dq: document.body.classList.contains("dq-up"), inert: !!$("whenBg").inert, active: a && a.classList && a.classList.contains("wopt") ? "row:" + a.textContent.trim() : a ? (a.id || a.tagName) : null };`) });
+      const clickAt = async (pt) => { await p.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: pt.x, y: pt.y }); await p.send("Input.dispatchMouseEvent", { type: "mousePressed", x: pt.x, y: pt.y, button: "left", buttons: 1, clickCount: 1 }); await sleep(50); await p.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: pt.x, y: pt.y, button: "left", buttons: 0, clickCount: 1 }); await sleep(150); };
+      const enter = async () => { await p.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: "\r", unmodifiedText: "\r" }); await p.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 }); };
+      const dimOf = (bgId) => ev(`const s = $(${JSON.stringify(bgId)}).querySelector(".sheet").getBoundingClientRect(); return { x: Math.round(s.left + s.width / 2), y: Math.max(4, Math.round(s.top / 2)) };`);
+      const rid = await ev(`return maps.trainings.get("t1").rows[0].id;`);
+      // SA-1, a Mac: words typed in Add instructions, the X clicked (the question up, Chrome's place on the X), then Return on it
+      await ev(`i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(300); fns.editNote("t1", ${JSON.stringify(rid)}, false); await __wait(800); const f = $("noteField"); f.value = "Keep elbows tucked"; f.dispatchEvent(new Event("input", { bubbles: true })); f.blur(); return true;`); await sleep(300);
+      await clickAt(await mid("#noteNo")); await sleep(500); out.mac1 = await st();
+      await enter(); await sleep(600); out.mac2 = await st();
+      await esc(); await sleep(500); out.macEsc = { ...(await st()), up: await ev(`return !$("noteSheet").hidden && $("noteField").value;`) };
+      await ev(`fns.closeAll && fns.closeAll(); return true;`); await tap("#noteNo"); await sleep(500); if (await asked()) { await pickMenu("Discard Changes"); await sleep(500); }
+      // SA-1, a finger: words typed in Goals, a slide down that springs back, and a tap on the dim before the slide's own question comes
+      await ev(`i.set({ view: { name: "client", id: "c1" }, tab: "workouts" }); fns.render(); await __wait(300); fns.editText({ keep: "goals:c1", title: "Goals", lead: "Jane sees these too and can change them.", value: "", placeholder: "Add goals in your own words", max: 500, onSave: () => {} }); await __wait(800); const f = $("textField"); f.value = "Run a 5k"; f.dispatchEvent(new Event("input", { bubbles: true })); f.blur(); return true;`); await sleep(300);
+      { const dim = await dimOf("textSheet"), s = await ev(`const r = document.querySelector("#textSheet .sheet").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 14 };`);
+        await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: s.x, y: s.y, id: 31 }] }); for (let k = 1; k <= 16; k++) { await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: s.x, y: s.y + k * 30, id: 31 }] }); await sleep(16); } await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await sleep(140); await tapAt(dim); await sleep(1200); out.spring = { ...(await st()), up: await ev(`return !$("textSheet").hidden && $("textField").value;`) }; }
+      if (await asked()) { await pickMenu("Discard Changes"); await sleep(600); }
+      // SA-2: the X's question over the days, a tap on Discard Changes in WebKit's order (pointerdown, a sync during the press that shuts Bob, pointerup, the click 10 ms later, hit-tested then): it lands on nothing
+      await ev(`i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(300); return true;`);
+      await toBob(`fns.copyWorkout("t1"); return true;`); await tapDay(await dayOf(10)); await sleep(400);
+      await tap("#dpCancel"); await sleep(600); out.q = await asked();
+      { const pt = await ev(`const b = [...$("whenPop").querySelectorAll(".wopt")].find((x) => x.textContent.trim() === "Discard Changes"); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, inBg: $("whenBg").contains(b) };`);
+        out.rowInBg = pt.inBg;
+        out.clicked = await ev(`const x = ${pt.x}, y = ${pt.y}; window.__through = []; window.addEventListener("click", (e) => { const t = e.target; if (!(t.closest && t.closest("#whenBg, #datePick, #dpShield"))) window.__through.push(t.id || t.className || t.tagName); }, true);
+          const P = (type, el) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, pointerId: 71, pointerType: "touch", isPrimary: true, button: 0, buttons: type === "pointerdown" ? 1 : 0, clientX: x, clientY: y, view: window }));
+          const M = (type, el) => el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, composed: true, button: 0, buttons: type === "mousedown" ? 1 : 0, detail: 1, clientX: x, clientY: y, view: window }));
+          P("pointerdown", document.elementFromPoint(x, y)); await __wait(20);
+          const b = maps.clients.get("c2"); window.__bob = JSON.parse(JSON.stringify(b)); maps.clients.set("c2", { ...b, birthday: "2018-05-05", parent: { name: "Ann Stone", phone: "+1 555 0101" } }); const { ui } = await import("/app/state.js"); ui.render(); await __wait(40);
+          P("pointerup", document.elementFromPoint(x, y)); await new Promise((r) => setTimeout(r, 10));
+          const el = document.elementFromPoint(x, y); M("mousedown", el); M("mouseup", el); M("click", el); return el ? (el.id || el.className || el.tagName) : null;`); await sleep(700);
+        out.sync = await ev(`const a = document.activeElement, v = i.get().view; return { days: !!fns.datePicker() && !$("datePick").hidden, q: !$("whenBg").hidden, through: window.__through, active: a && /^(INPUT|TEXTAREA)$/.test(a.tagName) ? a.tagName : null, view: v.name + "/" + (v.id || "") };`); }
+      await ev(`maps.clients.set("c2", window.__bob); fns.render(); await __wait(300); const s = $("dpShield"); if (s) s.hidden = true; return true;`); await sleep(300);
+      // SA-3: Alternatives, a name typed, then a tap on the dim
+      await ev(`i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(300); maps.trainings.get("t1").rows[0].alts = []; fns.editAlts("t1", ${JSON.stringify(rid)}, false); await __wait(800); const b = document.querySelector("#altSheet .alt-addb"); if (b) b.click(); await __wait(400); const f = document.querySelector("#altSheet .alt-field"); if (f) { f.value = "Push-up"; f.dispatchEvent(new Event("input", { bubbles: true })); f.blur(); } return !!f;`); await sleep(500);
+      await tapAt(await dimOf("altSheet")); await sleep(600);
+      out.altDim = { asked: await asked(), up: await ev(`return !$("altSheet").hidden;`), alts: await ev(`return maps.trainings.get("t1").rows[0].alts || [];`) };
+      if (out.altDim.asked) { await pickMenu("Discard Changes"); await sleep(600); }
+      out.altAfter = { up: await ev(`return !$("altSheet").hidden;`), alts: await ev(`return maps.trainings.get("t1").rows[0].alts || [];`) };
+    } else if (SCENE === "v389-up") {   // check round 1, SA-4: Move to's list a level down (a template in a folder), as Files' Move sheet: the round back button in the X's place, the X at the right; at the top the X at the left
+      const lay = () => ev(`const sh = document.querySelector("#pickSheet .sheet"), s = sh.getBoundingClientRect(), b = (el) => { if (!el || el.hidden || !el.getClientRects().length) return null; const r = el.getBoundingClientRect(); return { l: Math.round(r.left - s.left), t: Math.round(r.top - s.top), r: Math.round(s.right - r.right), w: Math.round(r.width) }; }, h = $("pickTitle").getBoundingClientRect();
+        return { up: b($("pickUp")), round: $("pickUp").classList.contains("pv-x"), name: $("pickUpName") ? $("pickUpName").textContent : null, x: b($("pickNo")), mid: Math.round(h.left + h.width / 2 - (s.left + s.width / 2)), order: [...$("pickSheet").querySelectorAll("#pickUp, #pickTitle, #pickNo")].filter((e) => !e.hidden).map((e) => e.id) };`);
+      const mk = `const mk = (id, t) => { const li = document.createElement("li"), b = document.createElement("button"); b.type = "button"; b.dataset.id = id; b.textContent = t; li.append(b); return li; };`;
+      await ev(`${mk} window.__pick = fns.sheetList({ title: "Fat Burn", rows: [mk("a", "Week 1"), mk("b", "Week 2")], up: "Templates" }); await __wait(700); return true;`);
+      out.deep = await lay();
+      await tap("#pickUp"); await sleep(500); out.res = await ev(`return await Promise.race([window.__pick, new Promise((r) => setTimeout(() => r("pending"), 300))]);`);
+      await ev(`${mk} window.__pick = fns.sheetList({ title: "Move “Push day” to", rows: [mk("a", "My templates"), mk("b", "Fat Burn")] }); await __wait(700); return true;`);
+      out.top = await lay();
+      await tap("#pickNo"); await sleep(500); out.res2 = await ev(`return await Promise.race([window.__pick, new Promise((r) => setTimeout(() => r("pending"), 300))]);`);
+    } else if (SCENE === "v389-follow") {   // a phone's keyboard going down as the X is tapped slides the sheet to the foot (measured on the iOS 27.2 simulator): the question follows its X; played here by a window 174 points shorter, which moves the sheet and its X up as well
+      const rid = await ev(`return maps.trainings.get("t1").rows[0].id;`);
+      const rel = () => ev(`const x = $("noteNo").getBoundingClientRect(), pop = $("whenPop").getBoundingClientRect(); return { up: !$("whenBg").hidden, xBottom: Math.round(x.bottom), xTop: Math.round(x.top), popTop: Math.round(pop.top), popBottom: Math.round(pop.bottom), popLeft: Math.round(pop.left), xLeft: Math.round(x.left) };`);
+      await ev(`i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(300); fns.editNote("t1", ${JSON.stringify(rid)}, false); await __wait(800); const f = $("noteField"); f.value = "Keep elbows tucked"; f.dispatchEvent(new Event("input", { bubbles: true })); f.blur(); return true;`); await sleep(300);
+      await tap("#noteNo"); await sleep(600); out.before = await rel();
+      await p.send("Emulation.setDeviceMetricsOverride", { width: 402, height: 700, deviceScaleFactor: 3, mobile: true }); await sleep(900); out.after = await rel();
+      await p.send("Emulation.setDeviceMetricsOverride", { width: 402, height: 874, deviceScaleFactor: 3, mobile: true }); await sleep(900); out.back = await rel();
+    } else if (SCENE === "v389-r2") {   // check round 2: SB-1 the days scrolled to their last week, a phone on its side: Escape's question in sight; SB-2 a tap on the dim as a slide springs home waits for the slide's own question, hung from the X at rest; SB-3 the X in the sheet's glass; SB-4 a held Return presses no row; SB-5 the second Escape gives the box its place back
+      const enterKey = (rep) => p.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: "\r", unmodifiedText: "\r", autoRepeat: !!rep });
+      const enterUp = () => p.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 });
+      const rel = (x) => ev(`const a = $(${JSON.stringify(x)}).getBoundingClientRect(), pop = $("whenPop").getBoundingClientRect(); return { up: !$("whenBg").hidden, dy: Math.round(pop.top - a.bottom), dx: Math.round(pop.left - a.left), popTop: Math.round(pop.top), xTop: Math.round(a.top) };`);
+      const fill = (x) => ev(`const b = $(${JSON.stringify(x)}); return getComputedStyle(b).backgroundColor;`);
+      // SB-1: a phone on its side, the days scrolled to their last week, a day ticked, Escape
+      await p.send("Emulation.setDeviceMetricsOverride", { width: 874, height: 402, deviceScaleFactor: 3, mobile: true }); await sleep(500);
+      await toBob(`fns.copyWorkout("t1"); return true;`); await sleep(300);
+      out.side = await ev(`const sh = $("datePick").querySelector(".sheet"); sh.scrollTop = 99999; await __wait(300); const m = fns.datePicker().month, s = sh.getBoundingClientRect(), days = [...document.querySelectorAll('#dpGrid .dp-track > .cal[data-month="' + m + '"] button[data-day]:not([disabled])')].filter((b) => { const r = b.getBoundingClientRect(); return r.top > Math.max(40, s.top) && r.bottom < Math.min(innerHeight, s.bottom) - 4 && r.left >= s.left && r.right <= s.right; }); const b = days[days.length - 1]; if (!b) return null; const r = b.getBoundingClientRect(); return { scrolled: sh.scrollTop, x: r.left + r.width / 2, y: r.top + r.height / 2 };`);
+      out.sideOpen = await ev(`const dp = fns.datePicker(); return { open: !!dp && !$("datePick").hidden, multi: !!(dp && dp.multi), hit: (() => { const el = document.elementFromPoint(${out.side ? out.side.x : 0}, ${out.side ? out.side.y : 0}); return el ? (el.id || el.className || el.tagName) + "|" + (el.closest("button") ? el.closest("button").getAttribute("data-day") : "") : null; })() };`);
+      if (out.side) { await tapAt(out.side); await sleep(400); }
+      out.sidePicks = await ev(`const dp = fns.datePicker(); return dp && dp.multi ? dp.multi.picks.size : null;`);
+      await esc(); await sleep(600); out.sideQ = { ...(await rel("dpCancel")), asked: await asked() };
+      await esc(); await sleep(400); await ev(`fns.closeDatePicker(); return true;`); await sleep(300);
+      await p.send("Emulation.setDeviceMetricsOverride", { width: 402, height: 874, deviceScaleFactor: 3, mobile: true }); await sleep(500);
+      // SB-2: words in Goals, a slide down that springs back, the X tapped as it springs
+      await ev(`i.set({ view: { name: "client", id: "c1" }, tab: "workouts" }); fns.render(); await __wait(300); fns.editText({ keep: "goals:c1", title: "Goals", lead: "Jane sees these too and can change them.", value: "", placeholder: "Add goals in your own words", max: 500, onSave: () => {} }); await __wait(800); const f = $("textField"); f.value = "Run a 5k"; f.dispatchEvent(new Event("input", { bubbles: true })); f.blur(); return true;`); await sleep(300);
+      { const s = await ev(`const r = document.querySelector("#textSheet .sheet").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 14, dimY: Math.max(4, Math.round(r.top / 2)) };`);
+        await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: s.x, y: s.y, id: 41 }] }); for (let k = 1; k <= 16; k++) { await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: s.x, y: s.y + k * 30, id: 41 }] }); await sleep(16); } await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await sleep(120); await tapAt({ x: s.x, y: s.dimY }); out.during = await ev(`return !$("whenBg").hidden;`); await sleep(1200); out.spring = { ...(await rel("textNo")), asked: await asked() }; }
+      if (await asked()) { await pickMenu("Discard Changes"); await sleep(600); }
+      // SB-3: the X and Move to's back button in the sheet's glass, light and dark
+      await ev(`fns.editText({ keep: "goals:c1", title: "Goals", lead: "x", value: "", placeholder: "", max: 500, onSave: () => {} }); await __wait(700); return true;`);
+      out.glassLight = await fill("textNo");
+      await p.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] }); await sleep(400);
+      out.glassDark = await fill("textNo"); await tap("#textNo"); await sleep(500);
+      await ev(`const mk = (id, t) => { const li = document.createElement("li"), b = document.createElement("button"); b.type = "button"; b.dataset.id = id; b.textContent = t; li.append(b); return li; }; window.__pick = fns.sheetList({ title: "Fat Burn", rows: [mk("a", "Week 1")], up: "Templates" }); await __wait(700); return true;`);
+      out.upDark = await fill("pickUp"); out.sheetDark = await ev(`return getComputedStyle(document.querySelector("#pickSheet .sheet")).backgroundColor;`); await tap("#pickNo"); await sleep(500);
+      await p.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] }); await sleep(400);
+      // SB-4: Mac keys: words in Add instructions, the keyboard's place on the X, Return held
+      const rid = await ev(`return maps.trainings.get("t1").rows[0].id;`);
+      await ev(`i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(300); fns.editNote("t1", ${JSON.stringify(rid)}, false); await __wait(800); const f = $("noteField"); f.value = "Keep elbows tucked"; f.dispatchEvent(new Event("input", { bubbles: true })); $("noteNo").focus(); return true;`); await sleep(300);
+      await enterKey(false); await sleep(120); for (let k = 0; k < 4; k++) { await enterKey(true); await sleep(40); } await enterUp(); await sleep(600);
+      out.held = { asked: await asked(), up: await ev(`return !$("noteSheet").hidden && $("noteField").value;`), active: await ev(`const a = document.activeElement; return a && a.classList.contains("wopt") ? "row" : a ? a.id || a.tagName : null;`) };
+      await esc(); await sleep(400); if (!(await ev(`return $("noteSheet").hidden;`))) { await tap("#noteNo"); await sleep(500); if (await asked()) { await pickMenu("Discard Changes"); await sleep(500); } }
+      // SB-5: Mac keys: words typed in Goals, Escape, Escape
+      await ev(`i.set({ view: { name: "client", id: "c1" }, tab: "workouts" }); fns.render(); await __wait(300); fns.editText({ keep: "goals:c1", title: "Goals", lead: "x", value: "", placeholder: "", max: 500, onSave: () => {} }); await __wait(800); const f = $("textField"); f.focus(); f.value = "Run a 5k"; f.dispatchEvent(new Event("input", { bubbles: true })); return true;`); await sleep(300);
+      await esc(); await sleep(500); out.esc1 = { asked: await asked(), active: await ev(`const a = document.activeElement; return a && a.classList.contains("wopt") ? "row" : a ? a.id || a.tagName : null;`) };
+      await esc(); await sleep(500); out.esc2 = { asked: await asked(), active: await ev(`const a = document.activeElement; return a ? a.id || a.tagName : null;`), words: await ev(`return $("textField").value;`) };
+    } else if (SCENE === "v389-r3") {   // check round 3: SC-1 a scroll by hand takes the X out of sight: the question goes with it; SC-2 a box scrolled back under the question (the keys going down) keeps it; SC-3 a touch on the days with the question up only closes it
+      const qUp = () => ev(`return { up: !$("whenBg").hidden && !!$("whenPop").querySelector(".mtitle"), dq: document.body.classList.contains("dq-up") };`);
+      // SC-1: a phone on its side, Dec 1 picked, the X, then the days scrolled to their foot
+      await p.send("Emulation.setDeviceMetricsOverride", { width: 874, height: 402, deviceScaleFactor: 3, mobile: true }); await sleep(500);
+      await toBob(`fns.copyWorkout("t1"); return true;`); await sleep(300);
+      await tapDay(await dayOf(1)); await sleep(400); await tap("#dpCancel"); await sleep(600); out.side0 = await qUp();
+      await ev(`const sh = $("datePick").querySelector(".sheet"); sh.scrollTop = 120; await __wait(250); return true;`); await sleep(500); out.sideSome = { ...(await qUp()), x: await ev(`return Math.round($("dpCancel").getBoundingClientRect().top);`) };
+      await ev(`const sh = $("datePick").querySelector(".sheet"); sh.scrollTop = 99999; await __wait(250); return true;`); await sleep(600); out.sideFoot = { ...(await qUp()), x: await ev(`return Math.round($("dpCancel").getBoundingClientRect().bottom);`), picks: await ev(`const dp = fns.datePicker(); return dp && dp.multi ? dp.multi.picks.size : null;`) };
+      await ev(`fns.closeDatePicker(); return true;`); await sleep(300);
+      await p.send("Emulation.setDeviceMetricsOverride", { width: 402, height: 874, deviceScaleFactor: 3, mobile: true }); await sleep(500);
+      // SC-2: Add instructions holding ten lines, its box scrolled to its foot, the X, then the box scrolled back (as the keys' room goes)
+      const rid = await ev(`return maps.trainings.get("t1").rows[0].id;`);
+      await ev(`i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(300); fns.editNote("t1", ${JSON.stringify(rid)}, false); await __wait(800); const f = $("noteField"); f.value = Array.from({ length: 10 }, (_, k) => "Cue " + (k + 1)).join("\\n"); f.dispatchEvent(new Event("input", { bubbles: true })); f.blur(); f.scrollTop = 9999; await __wait(200); return f.scrollTop;`).then((v) => { out.boxScrolled = v; });
+      await tap("#noteNo"); await sleep(600); out.box0 = await qUp();
+      await ev(`$("noteField").scrollTop = 0; await __wait(300); return true;`); await sleep(500); out.boxBack = await qUp();
+      if (out.boxBack.up) { await pickMenu("Discard Changes"); await sleep(500); }
+      // SC-3: a day picked and Repeat Every Week, the X: a sideways slide on the days, then End After's + held, under the question
+      await ev(`i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(300); return true;`);
+      await toBob(`fns.copyWorkout("t1"); return true;`); await tapDay(await dayOf(10)); await sleep(300); await repeatTo("Every Week"); await sleep(400);
+      const st = () => ev(`const dp = fns.datePicker(); return { month: dp && dp.month, times: $("dpEndV").textContent, q: !$("whenBg").hidden && !!$("whenPop").querySelector(".mtitle") };`);
+      await tap("#dpCancel"); await sleep(600); out.daysQ = await st();
+      { const g = await ev(`const r = $("dpGrid").getBoundingClientRect(); return { x: r.left + r.width * 0.75, y: r.top + r.height / 2 };`);
+        await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: g.x, y: g.y, id: 51 }] }); for (let k = 1; k <= 10; k++) { await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: g.x - k * 22, y: g.y, id: 51 }] }); await sleep(16); } await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(800); }
+      out.slid = await st();
+      await tap("#dpCancel"); await sleep(600); out.daysQ2 = await st();
+      { const pr = await mid("#dpEndPlus"); await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: pr.x, y: pr.y, id: 52 }] }); await sleep(1500); await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(600); }
+      out.held = await st();
+    } else if (SCENE === "v389-r4") {   // check round 4: SD-1 a sync's redraw under the question gives the keyboard's place back to the day it was on; SD-2 the sheet grown with no resize (a larger Text Size) moves the question with its X; SD-3 the X scrolled behind its own sheet's edge closes the question
+      const key = (k, code, vk) => p.send("Input.dispatchKeyEvent", { type: "keyDown", key: k, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, ...(k === "Enter" ? { text: "\r", unmodifiedText: "\r" } : {}) }).then(() => p.send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }));
+      const rel = (x) => ev(`const a = $(${JSON.stringify(x)}).getBoundingClientRect(), pop = $("whenPop").getBoundingClientRect(); return { up: !$("whenBg").hidden, dy: Math.round(pop.top - a.bottom), dx: Math.round(pop.left - a.left), xTop: Math.round(a.top) };`);
+      // SD-1: a Mac: the days, the keyboard's place on day 10, Enter, Escape (the question, its place in Discard Changes), a sync's redraw, Escape
+      await p.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 2, mobile: false }); await p.send("Emulation.setTouchEmulationEnabled", { enabled: false }); await sleep(500);
+      await ev(`i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(300); return true;`);
+      await toBob(`fns.copyWorkout("t1"); return true;`); await sleep(300);
+      const d10 = await dayOf(10); out.d10 = d10;
+      await ev(`const b = [...document.querySelectorAll('#dpGrid button[data-day="${d10}"]')].find((x) => x.getClientRects().length); b.focus(); return true;`); await sleep(200);
+      await key("Enter", "Enter", 13); await sleep(400); out.picked = await ev(`const dp = fns.datePicker(); return dp && dp.multi ? dp.multi.picks.size : null;`);
+      await key("Escape", "Escape", 27); await sleep(500); out.k1 = await ev(`const a = document.activeElement; return { q: !$("whenBg").hidden, active: a && a.classList.contains("wopt") ? "row" : a ? (a.dataset && a.dataset.day) || a.id || a.tagName : null };`);
+      await ev(`const { ui } = await import("/app/state.js"); ui.render(); await __wait(300); return true;`); await sleep(300);
+      await key("Escape", "Escape", 27); await sleep(500); out.k2 = await ev(`const a = document.activeElement; return { q: !$("whenBg").hidden, active: a ? (a.dataset && a.dataset.day) || a.id || a.tagName : null, picks: (fns.datePicker() && fns.datePicker().multi) ? fns.datePicker().multi.picks.size : null };`);
+      await ev(`fns.closeDatePicker(); return true;`); await sleep(300);
+      await p.send("Emulation.setDeviceMetricsOverride", { width: 402, height: 812, deviceScaleFactor: 3, mobile: true }); await p.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 }); await sleep(500);
+      // SD-2: words in Goals, the X, then a larger Text Size (the root's size as fitText sets it)
+      await ev(`i.set({ view: { name: "client", id: "c1" }, tab: "workouts" }); fns.render(); await __wait(300); fns.editText({ keep: "goals:c1", title: "Goals", lead: "Jane sees these too and can change them.", value: "", placeholder: "Add goals in your own words", max: 500, onSave: () => {} }); await __wait(800); const f = $("textField"); f.value = "Run a 5k"; f.dispatchEvent(new Event("input", { bubbles: true })); f.blur(); return true;`); await sleep(300);
+      await tap("#textNo"); await sleep(600); out.big0 = await rel("textNo");
+      await ev(`document.documentElement.style.fontSize = "21.65px"; await __wait(500); return true;`); await sleep(600); out.big1 = await rel("textNo");
+      await ev(`document.documentElement.style.fontSize = ""; await __wait(300); return true;`); await sleep(400);
+      if (await asked()) { await pickMenu("Discard Changes"); await sleep(500); }
+      // SD-3: a phone on its side, a day, the X, the days scrolled 70: the X behind the sheet's own top edge, still on the screen
+      await p.send("Emulation.setDeviceMetricsOverride", { width: 874, height: 402, deviceScaleFactor: 3, mobile: true }); await sleep(500);
+      await ev(`i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(300); return true;`);
+      await toBob(`fns.copyWorkout("t1"); return true;`); await sleep(300); await tapDay(await dayOf(1)); await sleep(400);
+      await tap("#dpCancel"); await sleep(600); out.edge0 = await rel("dpCancel");
+      out.edge1 = await ev(`const sh = $("datePick").querySelector(".sheet"); sh.scrollTop = 70; await __wait(400); const x = $("dpCancel").getBoundingClientRect(), s = sh.getBoundingClientRect(); return { q: !$("whenBg").hidden, xBottom: Math.round(x.bottom), sheetTop: Math.round(s.top), onScreen: x.bottom > 4 };`); await sleep(300);
+    } else if (SCENE === "v389-aw" || SCENE === "v389-nc") {   // Time Away and New Client: their X closes at once with nothing changed, and asks with a change; Discard Changes closes
+      const aw = SCENE === "v389-aw", bg = aw ? "awSheet" : "ncSheet", x = aw ? "#awX" : "#ncX";
+      const open = () => aw ? ev(`maps.clients.get("c1").plan = { id: "pa", name: "In-home 10", kind: "sessions", size: 10, startedOn: "2026-01-01", adjust: 0 }; i.set({ view: { name: "client", id: "c1" }, tab: "workouts" }); fns.render(); await __wait(300); fns.openAway("c1", { detail: 0 }); await __wait(700); return true;`) : ev(`i.set({ view: { name: "clients" } }); fns.render(); await __wait(300); fns.ncOpen(); await __wait(700); return true;`);
+      const st = async () => ({ up: await ev(`return !$(${JSON.stringify(bg)}).hidden;`), asked: await asked() });
+      await open(); await tap(x); await sleep(600); out.none = await st();
+      await open();
+      if (aw) await ev(`const s = fns.awState(); fns.awSet({ until: s.until ? fns.today() : fns.today() }); $("awEnds").value = "date"; fns.awSet({ until: fns.today() }); return true;`);
+      else await ev(`const f = $("ncFirst"); f.value = "Casey"; f.dispatchEvent(new Event("input", { bubbles: true })); f.blur(); return true;`);
+      await sleep(300); out.holds = await ev(aw ? `return !!fns.awState() && fns.awState().holds;` : `return !!fns.ncHolds && fns.ncHolds();`);
+      await tap(x); await sleep(600); out.x = await st();
+      await pickMenu("Discard Changes"); await sleep(600); out.after = await st();
+    } else if (SCENE === "v389-five") {   // the five other sheets: the X at the top (Cancel's place), the title in the middle, the main button kept; typed words ask first
+      await ev(`i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(300); return true;`);
+      ev(`fns.copyWorkout("t1"); return true;`); await sleep(800);
+      out.pick = await head("pickSheet", "pickNo"); await tap("#pickNo"); await sleep(600); out.pick.closed = await ev(`return $("pickSheet").hidden;`);
+      const rid = await ev(`return maps.trainings.get("t1").rows[0].id;`);
+      await ev(`fns.editNote("t1", ${JSON.stringify(rid)}, false); await __wait(800); return true;`);
+      out.note = await head("noteSheet", "noteNo");
+      await ev(`const f = $("noteField"); f.value = "Keep elbows tucked"; f.dispatchEvent(new Event("input", { bubbles: true })); f.blur(); return true;`); await sleep(300);
+      await tap("#noteNo"); await sleep(600); out.note.asked = await asked(); await pickMenu("Discard Changes"); await sleep(600); out.note.closed = await ev(`return $("noteSheet").hidden;`);
+      await ev(`i.set({ view: { name: "client", id: "c1" }, tab: "workouts" }); fns.render(); await __wait(300); fns.editText({ keep: "goals:c1", title: "Goals", lead: "Jane sees these too and can change them.", value: "", placeholder: "Add goals in your own words", max: 500, onSave: () => {} }); await __wait(800); return true;`);
+      out.text = await head("textSheet", "textNo");
+      await ev(`const f = $("textField"); f.value = "Run a 5k"; f.dispatchEvent(new Event("input", { bubbles: true })); f.blur(); return true;`); await sleep(300);
+      await esc(); await sleep(500); out.text.escAsked = await asked();   // Escape asks, as the X
+      await esc(); await sleep(500); out.text.escKept = { asked: await asked(), up: await ev(`return !$("textSheet").hidden;`) };   // and again closes the question alone
+      await pull("#textSheet .sheet"); out.text.pullAsked = await asked(); out.text.afterPull = await ev(`return !$("textSheet").hidden;`);
+      await esc(); await sleep(400);
+      await tap("#textNo"); await sleep(600); out.text.asked = await asked(); await pickMenu("Discard Changes"); await sleep(600); out.text.closed = await ev(`return $("textSheet").hidden;`);
+      await ev(`i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(300); fns.editAlts("t1", ${JSON.stringify(rid)}, false); await __wait(800); return true;`);
+      out.alt = await head("altSheet", "altX");
+      await ev(`const b = document.querySelector("#altSheet .alt-addb"); if (b) b.click(); await __wait(400); const f = document.querySelector("#altSheet .alt-field"); if (f) { f.value = "Push-up"; f.dispatchEvent(new Event("input", { bubbles: true })); f.blur(); } return !!f;`); await sleep(300);
+      await tap("#altX"); await sleep(600); out.alt.asked = await asked(); await pickMenu("Discard Changes"); await sleep(600); out.alt.closed = await ev(`return $("altSheet").hidden;`);
+      await ev(`i.set({ view: { name: "client", id: "c1" }, tab: "workouts" }); fns.render(); await __wait(300); fns.openReport({ detail: 0 }); await __wait(1000); return true;`);
+      out.rep = await head("repSheet", "repNo"); await tap("#repNo"); await sleep(600); out.rep.closed = await ev(`return $("repSheet").hidden;`);
     }
   } else if (SCENE === "r1-draft") {   // check round 1, A-3: a template's own page with unsaved changes, two days two weeks on: Show waits for Save template, then lands on their week
     await ev(`const { TEMPLATES_ID } = await import("/app/model.js"); maps.clients.set(TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates", unit: "lb" });

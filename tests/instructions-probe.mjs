@@ -112,6 +112,9 @@ const ok = byId.get("noteOk"), no = byId.get("noteNo");
 const look = () => ({ open: !noteSheet.hidden, title: byId.get("noteTitle").textContent, lead: byId.get("noteLead").textContent, button: ok.textContent, value: noteField.value, off: !!ok.disabled, asking: !!app.get().asking, behind: main.inert === true && header.inert === true, focus: document.activeElement === noteField });
 const type = (v) => { noteField.value = v; fire(noteField, "input"); };
 const pick = (id, label, ev = {}) => { const items = rowOf(id)._ctx(); const it = items.find((x) => x.label === label); if (!it) return "no row " + label; it.onPick({ detail: 1, isTrusted: false, ...ev }); return it.label; };
+const qRow = () => made.filter((x) => !x.removed && x.parent === byId.get("whenPop") && classesOf(x).has("wopt") && x.textContent === "Discard Changes").pop() || null;   // v389: Apple's question from the X (askDiscard), its one red row
+const asked = () => !whenBg.hidden && !!qRow();
+const discard = () => { const b = qRow(); if (!b || whenBg.hidden) return false; fire(b, "click", { detail: 0 }); return true; };
 const out = {};
 { seed();   // a new one from the "…": the sheet asks for words, Add waits for them, and nothing is saved before Add
   out.menu = rowOf("a")._ctx().map((x) => x.label);
@@ -129,9 +132,9 @@ const out = {};
 }
 { seed();   // some there: Edit, Save; Cancel keeps them as they were
   out.picked2 = pick("b", "Edit instructions"); out.editOpen = look(); await advance(400); out.editArmed = { off: !!ok.disabled };
-  type("Elbows still, slow down"); fire(no, "click"); out.cancelled = { open: !noteSheet.hidden, note: noteNow("t1", "b"), saved: maps.dirty.has("trainings/t1"), asking: !!app.get().asking, behind: main.inert === true };
-  pick("b", "Edit instructions"); await advance(400); type("Elbows still, slow down"); fire(noteSheet, "pointerdown"); fire(noteSheet, "click"); out.dimmed = { open: !noteSheet.hidden, note: noteNow("t1", "b"), saved: maps.dirty.has("trainings/t1") };
-  pick("b", "Edit instructions"); await advance(400); type("Changed"); fire(noteField, "keydown", { key: "Escape" }); out.escaped = { open: !noteSheet.hidden, note: noteNow("t1", "b"), saved: maps.dirty.has("trainings/t1") };
+  type("Elbows still, slow down"); fire(no, "click"); out.cancelAsked = asked() && !noteSheet.hidden; discard(); out.cancelled = { open: !noteSheet.hidden, note: noteNow("t1", "b"), saved: maps.dirty.has("trainings/t1"), asking: !!app.get().asking, behind: main.inert === true };
+  pick("b", "Edit instructions"); await advance(400); type("Elbows still, slow down"); fire(noteSheet, "pointerdown"); fire(noteSheet, "click"); out.dimAsked = asked() && !noteSheet.hidden; discard(); out.dimmed = { open: !noteSheet.hidden, note: noteNow("t1", "b"), saved: maps.dirty.has("trainings/t1") };
+  pick("b", "Edit instructions"); await advance(400); type("Changed"); fire(noteField, "keydown", { key: "Escape" }); out.escAsked = asked() && !noteSheet.hidden; discard(); out.escaped = { open: !noteSheet.hidden, note: noteNow("t1", "b"), saved: maps.dirty.has("trainings/t1") };
   pick("b", "Edit instructions"); await advance(400); type("Elbows still, slow down"); fire(ok, "click"); out.saved = { open: !noteSheet.hidden, note: noteNow("t1", "b"), saved: maps.dirty.has("trainings/t1") };
   maps.dirty.clear(); pick("b", "Edit instructions"); await advance(400); fire(ok, "click"); out.unchanged = { open: !noteSheet.hidden, saved: maps.dirty.has("trainings/t1") };
   pick("b", "Edit instructions"); await advance(400); type(""); out.emptyOff = { off: !!ok.disabled }; fire(ok, "click"); out.removed = { open: !noteSheet.hidden, note: noteNow("t1", "b"), saved: maps.dirty.has("trainings/t1") };
@@ -169,7 +172,7 @@ const out = {};
 { seed();   // words selected with the mouse and let go past the sheet's edge: the click lands on the dim, and must not throw them away
   pick("b", "Edit instructions"); await advance(400); type("Elbows still, hips down");
   fire(noteField, "pointerdown"); fire(noteSheet, "click"); out.dragOut = { open: !noteSheet.hidden, value: noteField.value, note: noteNow("t1", "b") };
-  fire(noteSheet, "pointerdown"); fire(noteSheet, "click"); out.tapDim = { open: !noteSheet.hidden, note: noteNow("t1", "b") };
+  fire(noteSheet, "pointerdown"); fire(noteSheet, "click"); out.tapDimAsked = asked() && !noteSheet.hidden; discard(); out.tapDim = { open: !noteSheet.hidden, note: noteNow("t1", "b") };
 }
 { seed();   // every way of closing takes away all it put up: nothing of an earlier sheet acts later
   const kids = () => ({ key: (L.keydown || []).length, resize: (VV.H.resize || []).length, scroll: (VV.H.scroll || []).length, input: (noteField.H.input || []).length, ok: (ok.H.click || []).length, no: (no.H.click || []).length, dim: (noteSheet.H.click || []).length, press: (noteSheet.H.pointerdown || []).length });
@@ -178,7 +181,7 @@ const out = {};
   for (const [k, close] of Object.entries(ways)) { maps.trainings.get("t1").rows[0].note = ""; pick("a", "Add instructions"); await advance(400); close(); left[k] = noteSheet.hidden && JSON.stringify(kids()) === base; }
   out.cleanup = left;
   maps.trainings.get("t1").rows[0].note = ""; maps.dirty.clear();
-  pick("a", "Add instructions"); await advance(400); type("Leg press words"); fire(no, "click");
+  pick("a", "Add instructions"); await advance(400); type("Leg press words"); fire(no, "click"); out.othersAsked = asked(); discard();
   pick("b", "Edit instructions"); await advance(400); type("Curl words"); fire(noteField, "keydown", { key: "Enter", metaKey: true });
   out.others = { a: noteNow("t1", "a"), b: noteNow("t1", "b") };
   maps.dirty.clear(); fire(document.body, "keydown", { key: "Enter", metaKey: true }); fire(document.body, "keydown", { key: "Escape" });

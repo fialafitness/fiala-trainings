@@ -219,14 +219,14 @@ await runScene(async (p) => {
     out.afterGlide = { gliding: pt.gliding, tap: await tap(pt) };
     await ev(`if (document.activeElement) document.activeElement.blur(); await __wait(900); const ta = document.querySelector("#psBody .ps-text"); ta.value = ""; ta.dispatchEvent(new Event("input", { bubbles: true })); fns.closePosts(); await __wait(400); return true;`);
   }
-  // check round 2: a 5-line instructions text, line 5 tapped, then the sheet measured again by a second resize (G4); letters typed in the note re-read no top strip (G5); Only you to With while typing (G6)
+  // check round 2: a 5-line instructions text, line 5 tapped (since v389 with 380 above the keys, a smaller phone's: the sheet lost its Cancel at the foot, and at the iPhone 17's 416 the whole box now fits, never capped), then the sheet measured again by a second resize (G4); letters typed in the note re-read no top strip (G5); Only you to With while typing (G6)
   {
     await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded glute walk", sets: 3, note: Array.from({ length: 5 }, (_, k) => "Step " + (k + 1) + " of the cue").join("\\n") }] }); await __wait(300); fns.editNote("t1", "a"); await __wait(500); const f = $("noteField"); f.blur(); f.scrollTop = 0; return true;`);
     const p5 = await ev(`const f = $("noteField"), r = f.getBoundingClientRect(), cs = getComputedStyle(f), lh = parseFloat(cs.lineHeight); return { x: r.left + 40, y: r.top + parseFloat(cs.paddingTop) + lh * 4.5 };`);
     const r = { tap: await tap(p5) };
-    await ev(`__keys(true); return true;`); await sleep(600);
+    await ev(`__keys(380); return true;`); await sleep(600);
     const look = `const f = $("noteField"), cs = getComputedStyle(f), lh = parseFloat(cs.lineHeight), cb = (fns.caretBottom || (() => NaN))(f); return { line: f.value.slice(0, f.selectionStart).split("\\n").length, cb: Math.round(cb), top: Math.round(cb - lh), h: f.clientHeight, pt: parseFloat(cs.paddingTop), pb: parseFloat(cs.paddingBottom), capped: f.scrollHeight > f.clientHeight };`;
-    r.first = await ev(look); await ev(`__keys(true); await __wait(200); __keys(true); await __wait(200); return true;`); r.again = await ev(look);
+    r.first = await ev(look); await ev(`__keys(380); await __wait(200); __keys(380); await __wait(200); return true;`); r.again = await ev(look);
     await ev(`document.activeElement.blur(); __keys(false); await __wait(300); document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); await __wait(450); return true;`);
     out.relift = r;
   }

@@ -77,7 +77,7 @@ test("v307 (#25): while the banner is scrolled up out of sight the bar says \"Co
   assert.strictEqual(B.tapped.barAfter, "", "the bar quiet once the banner shows");
 });
 
-test("v307 (#6): the Monthly report sheet: Apple's switch (63 by 28, its knob 37 by 24) off by default, the month as a pop-up in Apple's grey with its chevron, the list in the sheet's grey, Share above Cancel, each full width", () => {
+test("v307 (#6): the Monthly report sheet: Apple's switch (63 by 28, its knob 37 by 24) off by default, the month as a pop-up in Apple's grey with its chevron, the list in the sheet's grey, Share full width (since v389 Cancel is the X at the top)", () => {
   assert.ok(!P.error, P.error);
   const R = P.report; assert.ok(R && R.open, "the sheet opens from the client's page");
   assert.deepStrictEqual([R.sw.box.w, R.sw.box.h, R.sw.role, R.sw.checked], [63, 28, "switch", "false"]);
@@ -85,6 +85,6 @@ test("v307 (#6): the Monthly report sheet: Apple's switch (63 by 28, its knob 37
   assert.deepStrictEqual(R.sw.knob, { w: "37px", h: "24px", bg: "rgb(255, 255, 255)" });
   assert.ok(R.month && R.month.chev && R.month.color === R.month.grey, "the month: Apple's value grey, with the pop-up's chevron");
   assert.ok(R.list && R.list.bg === R.list.want && R.list.bg !== R.list.page, "the list in the sheet's grey, on the white sheet");
-  assert.deepStrictEqual([R.shareText, R.cancelText], ["Share", "Cancel"]);
-  assert.ok(R.share.b <= R.cancel.y && Math.abs(R.share.w - R.cancel.w) < 0.5 && R.share.w > 300, "Share above Cancel, both full width");
+  assert.deepStrictEqual([R.shareText, R.cancelText.trim(), R.cancelLabel], ["Share", "", "Cancel"], "v389 (the owner's ask of 21 Dec 2026, 'the x everywhere'): Cancel is the X at the sheet's top, read as Cancel");
+  assert.ok(R.share.w > 300 && R.cancel.w === 44 && R.cancel.b <= R.share.y && Math.round(R.cancel.x - R.sheetBox.x) === 16, "Share full width at the foot; the X 44 points round, 16 in at the top left, above it (" + JSON.stringify([R.share, R.cancel, R.sheetBox]) + ")");
 });

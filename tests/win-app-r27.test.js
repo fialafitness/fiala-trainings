@@ -124,7 +124,7 @@ test("the twenty-sixth check round (R26-PRV-5): the same after a password-reset 
 // R26-TW-4
 test("the twenty-sixth check round (R26-TW-4): the drafts add-on's other sheets, an exercise's instructions, New folder, New slide and Rename, keep their words and give them back the next time they open in the window Fiala moves to; a sheet left with Cancel keeps nothing; words given back to the coach's page are gone when Jane signs in on it", () => {
   const x = ok("sheets");
-  assert.deepStrictEqual(x, { noteKept: "Keep the back straight", noteBack: "Keep the back straight", folderKept: "Strength block", folderBack: "Strength block", slideKept: "Week 1", slideBack: "Week 1", renameKept: "Strength 2026", renameBack: "Strength 2026", noteCancel: null, askCancel: null, textCancel: null, jane: { client: true, keptText: [] } });
+  assert.deepStrictEqual(x, { noteKept: "Keep the back straight", noteBack: "Keep the back straight", folderKept: "Strength block", folderBack: "Strength block", slideKept: "Week 1", slideBack: "Week 1", renameKept: "Strength 2026", renameBack: "Strength 2026", noteAsked: true, noteCancel: null, askCancel: null, textAsked: true, textCancel: null, jane: { client: true, keptText: [] } });   // (v389: the X asks first when words were typed; left with Discard Changes, nothing kept)
 });
 // R26-TW-8
 test("the twenty-sixth check round (R26-TW-8): Jane's Sign out started in a window that lost Fiala wipes nothing of the device the window in use needs (her remembered role, the queue, the workouts made, the kept words)", () => {

@@ -389,9 +389,9 @@ const modes = {
     moved(); fns.newSlide("f1"); out.slideBack = $("askInput").value; $("askNo").click();
     clear(); fns.renameNode("f1"); $("askInput").value = "Strength 2026"; fns.keepTyping(); out.renameKept = keptNow("name:rename:f1"); $("askNo").click();
     moved(); fns.renameNode("f1"); out.renameBack = $("askInput").value; $("askNo").click();
-    clear(); fns.editNote(WK, "sq"); $("noteField").value = "words left with Cancel"; $("noteNo").click(); W.winHooks.hidden(); out.noteCancel = keptNow("note:" + WK + "/sq");
+    clear(); fns.editNote(WK, "sq"); $("noteField").value = "words left with Cancel"; $("noteNo").click(); out.noteAsked = fns.dqAsked(); fns.dqAnswer(true); W.winHooks.hidden(); out.noteCancel = keptNow("note:" + WK + "/sq");   // (v389: the X asks first; Discard Changes)
     clear(); fns.newFolder(null); $("askInput").value = "a name left with Cancel"; $("askNo").click(); W.winHooks.hidden(); out.askCancel = keptNow("name:folder:");
-    clear(); fns.editSafety(C, "limits"); $("textField").value = "words left with Cancel"; $("textNo").click(); W.winHooks.hidden(); out.textCancel = keptNow("safety:" + C + "/limits");
+    clear(); fns.editSafety(C, "limits"); $("textField").value = "words left with Cancel"; $("textNo").click(); out.textAsked = fns.dqAsked(); fns.dqAnswer(true); W.winHooks.hidden(); out.textCancel = keptNow("safety:" + C + "/limits");   // (v389: the X asks first; Discard Changes)
     clear(); await wait(20);
     // the coach's page holds words given back to it, not used yet, when Jane signs in on it (his work waiting)
     k.keptText.set("safety:" + C + "/limits", "his words about her knee"); app.set({ pendingOwner: COACH }); sb.as(JANE);

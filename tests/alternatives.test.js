@@ -76,10 +76,11 @@ test("the sheet closes by Done, by a tap on the dim (not the second tap of a dou
   assert.deepStrictEqual([r.done, r.otherAsk, r.rowGone], [{ open: false, asking: false }, { open: false }, { open: false, asking: false }]);
 });
 
-test("after the review: Done and the dim keep a name typed and not entered; closing draws only the exercise's chevrons, not the page (an open video plays on); the minus turns in place; from the keyboard Delete and Escape keep its place; a workout gone under it closes the sheet; a script's pick is not the keyboard's", () => {
+test("after the review: Done keeps a name typed and not entered (the dim asks first since v389, check round 1, SA-3: Discard Changes drops it, as the X and a slide down); closing draws only the exercise's chevrons, not the page (an open video plays on); the minus turns in place; from the keyboard Delete and Escape keep its place; a workout gone under it closes the sheet; a script's pick is not the keyboard's", () => {
   assert.deepStrictEqual(r.doneKeeps, { alts: ["Goblet squat", "Sled push"], open: false, redrawn: false, pop: true, measured: true }, "the name boxes measured again: the chevrons' room changes a name's lines");
   assert.deepStrictEqual(r.syncAfter, { redrawn: false }, "the next sync with nothing new keeps the cards (the recheck: the old picture made it rebuild them, stopping a video)");
-  assert.deepStrictEqual(r.dimKeeps, { alts: ["Goblet squat", "Sled push"], open: false });
+  assert.deepStrictEqual(r.dimAsks, { asked: true, alts: ["Goblet squat"], open: true }, "v389: the dim asks, nothing saved yet");
+  assert.deepStrictEqual(r.dimKeeps, { alts: ["Goblet squat"], open: false }, "Discard Changes: the name typed goes");
   assert.strictEqual(r.twoNoAdd, true);
   assert.deepStrictEqual(r.inPlace, { same: true, rows: ["Hack squat [Delete] (open)", "Goblet squat"], cls: true });
   assert.deepStrictEqual(r.inPlaceBack, { same: true, cls: false, rows: ["Hack squat", "Goblet squat"] });
@@ -161,5 +162,5 @@ test("where the chevrons go: the client's are hidden wherever the swap disc neve
   const peekAuto = html.indexOf("  body.client .block.peek .row .top .name-pop { pointer-events: auto; }"), peekNone = html.indexOf("body.client .block.peek .row .top .name, body.client .block.peek .row .top input.label { pointer-events: none; }");
   assert.ok(peekNone > 0 && peekAuto > peekNone, "a card opened for a look: its name still opens the menu (after the rule that turns the name off, of the same weight)");
   for (const gone of ["alt-btn", "Swap exercise", ".alt-menu .cur", ".alt-menu .item", ".alt-menu .alt-input"]) assert.ok(!html.includes(gone) && !src.includes(gone), gone);
-  assert.ok(html.includes('<div class="sheet-bg" id="altSheet" hidden><div class="sheet ask confirm-sheet pick-sheet alt-sheet" role="dialog" aria-modal="true" aria-labelledby="altTitle" tabindex="-1"><h3 id="altTitle">Alternatives</h3><p class="lead" id="altLead"></p><ul class="list" id="altRows"></ul><div class="ask-actions"><button class="btn quiet" id="altDone" type="button">Done</button></div></div></div>'));
+  assert.ok(html.includes('<div class="sheet-bg" id="altSheet" hidden><div class="sheet ask confirm-sheet pick-sheet alt-sheet" role="dialog" aria-modal="true" aria-labelledby="altTitle" tabindex="-1"><div class="sheet-head x-head"><button class="pv-x" id="altX" type="button" aria-label="Cancel"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><h3 id="altTitle">Alternatives</h3><span class="x-head-sp" aria-hidden="true"></span></div><p class="lead" id="altLead"></p><ul class="list" id="altRows"></ul><div class="ask-actions"><button class="btn quiet" id="altDone" type="button">Done</button></div></div></div>'), "v389: Apple's sheet top, the X at the left and the title in the middle; Done kept (it saves a name being typed)");
 });

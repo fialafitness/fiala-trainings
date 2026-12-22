@@ -33,11 +33,12 @@ test("the second tap of a double tap neither adds nor closes", () => {
   assert.deepStrictEqual([r.early, r.earlyDim, r.late], [{ open: true, note: "" }, { open: true }, { open: false, note: "Quick" }]);
 });
 
-test("some there: Edit instructions, the words in the box, Save; Cancel, the dim and Escape keep them as they were", () => {
+test("some there: Edit instructions, the words in the box, Save; the X (Cancel), the dim and Escape keep them as they were, asking first since v389 when the words changed (Apple's Discard Changes?, the owner's pick of 21 Dec 2026)", () => {
   assert.strictEqual(r.picked2, "Edit instructions");
   assert.deepStrictEqual(r.editOpen, sheet({ title: "Edit instructions", lead: "Your client sees these under Curl.", button: "Save", value: "Elbows still", off: true }));
   assert.deepStrictEqual(r.editArmed, { off: false });
   const kept = { open: false, note: "Elbows still", saved: false };
+  assert.deepStrictEqual([r.cancelAsked, r.dimAsked, r.escAsked], [true, true, true], "v389: the words changed, each asks first, the sheet up; then Discard Changes");
   assert.deepStrictEqual(r.cancelled, { ...kept, asking: false, behind: false });
   assert.deepStrictEqual([r.dimmed, r.escaped], [kept, kept]);
   assert.deepStrictEqual(r.saved, { open: false, note: "Elbows still, slow down", saved: true });
@@ -68,8 +69,8 @@ test("a template's change waits in its draft; an exercise gone under the sheet (
   assert.strictEqual(r.noRow, false, "no sheet for an exercise that is not there");
 });
 
-test("the sheet is New folder's: the same shell, the name field's look in five lines, Add over Cancel; the floating panel is gone", () => {
-  assert.ok(html.includes('<div class="sheet-bg" id="noteSheet" hidden><div class="sheet ask confirm-sheet note-sheet" role="dialog" aria-modal="true" aria-labelledby="noteTitle"><h3 id="noteTitle">Add instructions</h3><p class="lead" id="noteLead"></p><textarea class="note-input" id="noteField" rows="5" maxlength="500" placeholder="Instructions for the client" autocomplete="off" autocapitalize="sentences" aria-labelledby="noteTitle" aria-describedby="noteLead"></textarea><div class="ask-actions"><button class="btn" id="noteOk" type="button">Add</button><button class="btn quiet" id="noteNo" type="button">Cancel</button></div></div></div>'));
+test("the sheet is New folder's: the same shell, the name field's look in five lines, Add (since v389 the X at the top in Cancel's place); the floating panel is gone", () => {
+  assert.ok(html.includes('<div class="sheet-bg" id="noteSheet" hidden><div class="sheet ask confirm-sheet note-sheet" role="dialog" aria-modal="true" aria-labelledby="noteTitle"><div class="sheet-head x-head"><button class="pv-x" id="noteNo" type="button" aria-label="Cancel"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><h3 id="noteTitle">Add instructions</h3><span class="x-head-sp" aria-hidden="true"></span></div><p class="lead" id="noteLead"></p><textarea class="note-input" id="noteField" rows="5" maxlength="500" placeholder="Instructions for the client" autocomplete="off" autocapitalize="sentences" aria-labelledby="noteTitle" aria-describedby="noteLead"></textarea><div class="ask-actions"><button class="btn" id="noteOk" type="button">Add</button></div></div></div>'), "v389 (the owner's ask of 21 Dec 2026, 'the x everywhere'): Apple's sheet top, the X (Cancel's id) at the left and the title in the middle; Add alone at the foot");
   assert.ok(html.includes("  .sheet.confirm-sheet .note-input { display: block; width: 100%; box-sizing: border-box; margin: 4px 0 0; height: calc(7em + 24px); min-height: 0; padding: 12px 14px; border: 0; border-radius: var(--r-field); background: var(--field); color: var(--text-primary); font: inherit; font-size: 1.0625rem; line-height: 1.4; letter-spacing: 0; resize: none; overflow-y: auto; }"), "the name field's look (17 px, so the phone does not zoom in), five lines, a longer text scrolls");
   assert.ok(src.includes('note: (e) => { letGo(); editNote(t.id, r.id, byKeys(e)); }'), "the row opens the sheet itself, as Alternatives' row does");
   for (const gone of ["alt-menu", "note-pop", "note-field", "alt-foot", "closeOpenAlt"]) assert.ok(!html.includes(gone) && !src.includes(gone), gone);
@@ -77,13 +78,15 @@ test("the sheet is New folder's: the same shell, the name field's look in five l
   assert.ok(!/(^|[^\w-])\.?note-btn\b/.test(html + src), "the hidden button the row clicked");
 });
 
-test("a press that began in the box and let go on the dim (words selected with the mouse past the sheet's edge) keeps the sheet and the words; a tap on the dim closes it", () => {
+test("a press that began in the box and let go on the dim (words selected with the mouse past the sheet's edge) keeps the sheet and the words; a tap on the dim closes it (asking first since v389, the words changed)", () => {
   assert.deepStrictEqual(r.dragOut, { open: true, value: "Elbows still, hips down", note: "Elbows still" });
+  assert.strictEqual(r.tapDimAsked, true, "v389: the words changed, the dim asks first");
   assert.deepStrictEqual(r.tapDim, { open: false, note: "Elbows still" });
 });
 
 test("every way of closing takes away all it put up (keys, keyboard, field, buttons, dim): an earlier sheet's Command-Return never writes into another exercise, and none acts with no sheet up", () => {
   assert.deepStrictEqual(r.cleanup, { cancel: true, dim: true, escape: true, add: true, command: true });
+  assert.strictEqual(r.othersAsked, true, "v389: the X asks for Leg press's words; Discard Changes");
   assert.deepStrictEqual(r.others, { a: "", b: "Curl words" }, "Leg press's cancelled words stay out of it");
   assert.deepStrictEqual(r.stray, { a: "", b: "Curl words", saved: false });
 });

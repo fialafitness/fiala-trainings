@@ -244,12 +244,13 @@ const openSheet = async (keys = false) => { seed(); const r = rowOf("a"), p = r.
 }
 { await openSheet(); fns.askFirst({ title: "Something else?" }); out.otherAsk = { open: !altSheet.hidden }; }
 { await openSheet(); maps.trainings.get("t1").rows = maps.trainings.get("t1").rows.filter((r) => r.id !== "a"); fire(minusOf("Hack squat"), "click"); out.rowGone = { open: !altSheet.hidden, asking: !!app.get().asking }; }   // the exercise gone while it is up (a sync, another device): the sheet goes
-// ---------- after the review: what is typed is kept by Done and the dim; Delete and Escape from the keyboard keep its place; the minus turns in place; a gone workout closes the sheet ----------
+// ---------- after the review: what is typed is kept by Done (the dim asks first since v389); Delete and Escape from the keyboard keep its place; the minus turns in place; a gone workout closes the sheet ----------
 { const r0 = await openSheet(); QSA.length = 0; fire(minusOf("Hack squat"), "click"); fire(delOf("Hack squat"), "click"); fire(addBtn(), "click"); field().value = "sled  push"; fire(byId.get("altDone"), "click");
   out.doneKeeps = { alts: altsOf("a"), open: !altSheet.hidden, redrawn: rowOf("a") !== r0, pop: !r0.qs[".alt-pop"].hidden, measured: QSA.includes("#rows textarea.name, #tTitle") };
   fns.render(); out.syncAfter = { redrawn: rowOf("a") !== r0 }; }   // the next sync with nothing new: the cards kept (the picture they stand for is the new one)   // kept, tidied; the row's chevrons as they are, the page not drawn again
 { await openSheet(); fire(minusOf("Hack squat"), "click"); fire(delOf("Hack squat"), "click"); fire(addBtn(), "click"); field().value = "Sled push"; await advance(400); fire(altSheet, "click");
-  out.dimKeeps = { alts: altsOf("a"), open: !altSheet.hidden }; }
+  out.dimAsks = { asked: fns.dqAsked(), alts: altsOf("a"), open: !altSheet.hidden };   // v389 (check round 1, SA-3): the dim as the X and a slide down, asking while a new name is typed
+  fns.dqAnswer(true); out.dimKeeps = { alts: altsOf("a"), open: !altSheet.hidden }; }
 { await openSheet(); fire(addBtn() || altBox, "click"); out.twoNoAdd = !addBtn();
   const li0 = altRows.children[0], m = minusOf("Hack squat"); fire(m, "click"); out.inPlace = { same: altRows.children[0] === li0 && minusOf("Hack squat") === m, rows: sheet().rows, cls: li0.classList.contains("del") };
   fire(m, "click"); out.inPlaceBack = { same: altRows.children[0] === li0, cls: li0.classList.contains("del"), rows: sheet().rows };

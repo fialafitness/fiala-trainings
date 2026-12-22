@@ -900,9 +900,9 @@ test("Move to, step by step: My templates and his top folders; a folder opens to
     let p = fns.moveTemplate("t1");
     assert.deepStrictEqual([$("pickTitle").textContent, $("pickUp").hidden, sh.list()], ["Move “Workout 1” to", true, ["to: My templates", "to:H Rehab", "in:A Summer block"]], "the top: My templates, his folders in his order (Rehab has neither weeks nor folders: it takes it as it is)");
     await tick(400); sh.tap("in:A"); await tick(0);
-    assert.deepStrictEqual([$("pickTitle").textContent, $("pickUp").hidden, $("pickUp").textContent, sh.list()], ["Summer block", false, "‹ Templates", ["to:A Summer block (This folder)", "in:B Phase 1"]], "a folder with folders and no weeks: its own templates' place, and its folders");
+    assert.deepStrictEqual([$("pickTitle").textContent, $("pickUp").hidden, $("pickUpName").textContent, sh.list()], ["Summer block", false, "Templates", ["to:A Summer block (This folder)", "in:B Phase 1"]], "a folder with folders and no weeks: its own templates' place, and its folders");
     await tick(400); sh.tap("in:B"); await tick(0);
-    assert.deepStrictEqual([$("pickTitle").textContent, $("pickUp").textContent, sh.list()], ["Phase 1", "‹ Summer block", ["~to:S1 Week 1 (Current)", "to:S2 Week 2"]], "its weeks; the one it is on now greyed");
+    assert.deepStrictEqual([$("pickTitle").textContent, $("pickUpName").textContent, sh.list()], ["Phase 1", "Summer block", ["~to:S1 Week 1 (Current)", "to:S2 Week 2"]], "its weeks; the one it is on now greyed");
     await tick(400); sh.onUp(); await tick(0);
     assert.strictEqual($("pickTitle").textContent, "Summer block", "a step back");
     await tick(400); sh.tap("in:B"); await tick(400); sh.tap("to:S2");
