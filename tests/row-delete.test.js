@@ -21,7 +21,7 @@ const r = JSON.parse(execFileSync(process.execPath, [path.join(here, "row-delete
 const DEL = { label: "Delete", danger: true, sep: true, trash: true };
 
 test("the coach's touch and hold (and right-click) on a workout in Today, Up next and the Missed card ends in Delete: red, the trash, after a line; the Missed card's \"…\" too", () => {
-  assert.deepStrictEqual(r.coach, { today: ["Reschedule", "Skip", "Preview", "Delete"], next: ["Reschedule", "Skip", "Preview", "Delete"], missed: ["Do it today", "Reschedule", "Skip", "Preview", "Delete"], item: DEL, missedItem: DEL });
+  assert.deepStrictEqual(r.coach, { today: ["Reschedule", "Add Time", "Skip", "Preview", "Delete"], next: ["Reschedule", "Add Time", "Skip", "Preview", "Delete"], missed: ["Do it today", "Reschedule", "Skip", "Preview", "Delete"], item: DEL, missedItem: DEL });
   assert.deepStrictEqual(r.drawn, { missed: ["late"], today: ["now"], next: ["next"] });
 });
 
@@ -89,7 +89,7 @@ test("the question's Cancel and the Skip sheet's Skip take the keyboard's ring o
 });
 
 test("the client's own app: no Delete in any row's menu", () => {
-  assert.deepStrictEqual(r.client, { today: ["Reschedule", "Skip", "Preview"], missed: ["Do it today", "Reschedule", "Skip", "Preview"] });
+  assert.deepStrictEqual(r.client, { today: ["Reschedule", "Add Time", "Skip", "Preview"], missed: ["Do it today", "Reschedule", "Skip", "Preview"] });
 });
 
 test("a template folder's row is as tall as a template's two-line row (the owner's pick A): the same padding and lines, so it stays so at any text size", () => {

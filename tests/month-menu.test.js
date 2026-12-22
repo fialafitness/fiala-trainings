@@ -93,7 +93,7 @@ test("two fingers over the day picker's months: they follow, settle on the neare
 test("a right-click on a workout row: Reschedule and Skip at the pointer, the row ringed while it is open, in the client's view and the coach's (the coach's own Delete last, since v298)", () => {
   for (const k of ["client", "coach"]) {
     const m = r.row[k];
-    assert.deepStrictEqual({ press: m.pressKept, menu: m.menuKept, open: m.open, labels: m.labels, seps: m.seps }, { press: true, menu: true, open: true, labels: ["Reschedule", "Skip", "Preview", ...(k === "coach" ? ["Delete"] : [])], seps: k === "coach" ? 1 : 0 }, k + " (the coach's Delete after a line)");
+    assert.deepStrictEqual({ press: m.pressKept, menu: m.menuKept, open: m.open, labels: m.labels, seps: m.seps }, { press: true, menu: true, open: true, labels: ["Reschedule", "Add Time", "Skip", "Preview", ...(k === "coach" ? ["Delete"] : [])], seps: k === "coach" ? 1 : 0 }, k + " (the coach's Delete after a line)");
   }
   assert.deepStrictEqual([r.row.client.left, r.row.client.top], ["300px", "200px"], "its corner at the pointer");
   assert.deepStrictEqual([r.row.coach.left, r.row.coach.top], ["657px", "550px"], "near the window's corner it opens to the left of the pointer and above it");

@@ -30,17 +30,17 @@ test("a name from before v372 shows as two boxes split at its first space; the b
 });
 
 test("Today: one circle a client, planned while anything is still to do, else finished, else skipped; empty workouts and other days are no circle", () => {
-  const day = fns.today(), c = { id: "x1", name: "Pat Doe" };
+  const day = fns.today(), c = { id: "x1", name: "Pat Doe" }, T0 = (x) => x && { st: x.st, title: x.title };   // (v390 adds its time and when it was done: tests/workout-time-v390.test.js)
   maps.clients.set("x1", c);
   const W = (id, extra) => maps.trainings.set(id, Object.assign({ id, clientId: "x1", title: "Legs", date: day, createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: id + "r", label: "1", name: "Squat", sets: 3 }] }, extra || {}));
   try {
     assert.strictEqual(fns.todayOf(c, day), null, "nothing dated today");
     W("y1", { rows: [], title: "" }); assert.strictEqual(fns.todayOf(c, day), null, "an empty workout");
-    W("y2", { completedAt: new Date().toISOString(), completedBy: "client" }); assert.deepStrictEqual(fns.todayOf(c, day), { st: "done", title: "Legs" });
-    W("y3", { title: "Pull", createdAt: "2026-11-02T10:00:00.000Z" }); assert.deepStrictEqual(fns.todayOf(c, day), { st: "plan", title: "Pull" }, "(check round 1, A9) one still to do: planned, named by it, never by the finished one");
-    maps.trainings.get("y3").skippedAt = new Date().toISOString(); assert.deepStrictEqual(fns.todayOf(c, day), { st: "done", title: "Legs" }, "finished beats skipped, named by the finished one");
-    maps.trainings.delete("y2"); assert.deepStrictEqual(fns.todayOf(c, day), { st: "skip", title: "Pull" });
-    maps.trainings.get("y3").missed = true; assert.deepStrictEqual(fns.todayOf(c, day), { st: "miss", title: "Pull" }, "missed reads missed (the calendar's red ✕)");
+    W("y2", { completedAt: new Date().toISOString(), completedBy: "client" }); assert.deepStrictEqual(T0(fns.todayOf(c, day)), { st: "done", title: "Legs" });
+    W("y3", { title: "Pull", createdAt: "2026-11-02T10:00:00.000Z" }); assert.deepStrictEqual(T0(fns.todayOf(c, day)), { st: "plan", title: "Pull" }, "(check round 1, A9) one still to do: planned, named by it, never by the finished one");
+    maps.trainings.get("y3").skippedAt = new Date().toISOString(); assert.deepStrictEqual(T0(fns.todayOf(c, day)), { st: "done", title: "Legs" }, "finished beats skipped, named by the finished one");
+    maps.trainings.delete("y2"); assert.deepStrictEqual(T0(fns.todayOf(c, day)), { st: "skip", title: "Pull" });
+    maps.trainings.get("y3").missed = true; assert.deepStrictEqual(T0(fns.todayOf(c, day)), { st: "miss", title: "Pull" }, "missed reads missed (the calendar's red ✕)");
   } finally { for (const k of ["y1", "y2", "y3"]) maps.trainings.delete(k); maps.clients.delete("x1"); }
 });
 

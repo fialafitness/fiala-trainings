@@ -241,7 +241,7 @@ out.row = {};
 { const r = workoutRowOnPage(true); out.row.client = right(r.pri, 300, 200); out.row.client.ring = r.li.classList.contains("ctx-on");
   menuOff(); out.row.client.closed = bg.hidden === true; out.row.client.ringOff = !r.li.classList.contains("ctx-on"); }
 { const r = workoutRowOnPage(false); out.row.coach = right(r.pri, 900, 700);   // the trainer's view: the same two; near the window's corner the menu turns left and up
-  pop.children[1].fire("click", { stopPropagation() {} }); out.row.coach.skip = { asking: app.get().asking, sheet: sheet.hidden === false, skipped: !!maps.trainings.get("w1").skippedAt, closed: bg.hidden === true, ringOff: !r.li.classList.contains("ctx-on") };
+  pop.children[2].fire("click", { stopPropagation() {} }); out.row.coach.skip = { asking: app.get().asking, sheet: sheet.hidden === false, skipped: !!maps.trainings.get("w1").skippedAt, closed: bg.hidden === true, ringOff: !r.li.classList.contains("ctx-on") };   /* (v390: Add Time under Reschedule, Skip the third row) */
   sheet.hidden = true; app.set({ asking: false }); }
 { const r = workoutRowOnPage(false); right(r.pri); pop.children[0].fire("click", { stopPropagation() {} });
   const dp = fns.datePicker(); out.row.reschedule = { picker: !!dp, title: dp && dp.title }; fns.closeDatePicker(); }

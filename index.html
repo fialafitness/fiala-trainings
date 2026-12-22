@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="modulepreload" href="./app/win.js">
-<link rel="modulepreload" href="./app/main.js?v=389">
+<link rel="modulepreload" href="./app/main.js?v=390">
 <link rel="modulepreload" href="./app/sync.js">
 <link rel="modulepreload" href="./app/model.js">
 <link rel="modulepreload" href="./app/catalog.js">
@@ -583,6 +583,23 @@
   .datefield:hover { opacity: 0.85; }
   .datefield:disabled { cursor: default; opacity: 1; }
   body.client .datefield:disabled { background: none; padding: 0; min-height: 0; border-radius: 0; font-size: 1.0625rem; line-height: 1.375rem; color: var(--text-secondary); }   /* the client's date: a quiet line under the title, nothing to tap */
+  .ttl .date-row.when-row { justify-content: flex-start; gap: 4px 20px; flex-wrap: wrap; }   /* v390 (his pick "3 · One line, icons", 21 Dec 2026, both views): the day and the time under the title, each after its glyph, no box (Calendar's event page shows them as plain words) */
+  .when-b { position: relative; appearance: none; border: 0; background: none; margin: 0; padding: 6px 0; min-height: 32px; width: auto; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 0.9375rem; line-height: 1.25rem; letter-spacing: -0.01em; color: var(--text-primary); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity 300ms ease; }
+  .when-b::before { content: ""; position: absolute; inset: -6px -6px; }   /* a 44-point tap */
+  .when-b .when-i { width: 17px; height: 17px; flex: none; color: var(--text-secondary); }
+  #tTimeText { display: inline-block; font-variant-numeric: tabular-nums; text-align: left; }
+  #tTime.tp-on #tTimeText { white-space: nowrap; overflow: visible; }   /* (check rounds 2, 5 and 6, D-3, H-2, J-1) while its wheel is up its box keeps the width it opened with (openTimePick) and a longer time runs on past it, so the line never wraps or moves; with the wheel down the box is its words', so the keyboard's ring hugs them */
+  .when-b:hover:not(:disabled) { opacity: 0.85; }
+  .when-b:disabled { cursor: default; opacity: 1; color: var(--text-primary); }
+  .when-b.no-time, .when-b.no-time .when-i, .when-b.tp-on { color: var(--brand-text); }   /* "Add Time" in purple; the time in purple while its wheel is up (Calendar's pill) */
+  .when-b:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
+  #whenPop.tpick { display: block; width: 300px; padding: 4px 0 0; background: var(--sheet); -webkit-backdrop-filter: none; backdrop-filter: none; overflow: hidden; }   /* v390: the time's wheel (the Health details' own) in the app's pop-up, on the sheet's solid ground so its numbers read over any page */
+  #whenPop.tpick::after, #whenPop.tpick.above::after { clip-path: none; }   /* (check round 5, H-1) no pointer: an unbroken rim (its gap showed in dark) */
+  #whenPop.tpick .tp-del { display: block; width: 100%; min-height: 46px; margin: 0; padding: 0 16px; border: 0; border-top: 0.5px solid var(--menu-sep); border-radius: 0; background: none; color: var(--danger); font: inherit; font-size: 1.0625rem; letter-spacing: -0.01em; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  #whenPop.tpick .tp-del:active { opacity: 0.6; }
+  #dpRep .dp-time { appearance: none; border: 0; background: none; margin: 0 0 0 auto; padding: 0; min-height: 0; width: auto; display: inline-flex; flex: none; font: inherit; font-size: 1.0625rem; letter-spacing: -0.01em; color: var(--text-secondary); cursor: pointer; }   /* v390: the copies' time, at the right as Repeat's value */
+  #dpRep .dp-time.no-time, #dpRep .dp-time.tp-on { color: var(--brand-text); }
+  #dpRep .dp-time { position: relative; } #dpRep .dp-time::before { content: ""; position: absolute; inset: -14px -16px -14px -40px; }   /* (check round 1, B-4) the row's height beside the value takes the tap, as Repeat's (v364's R1b-3): its 26 points of words alone took it */
   body.client .ttl { gap: 4px; }
   .sheet-bg { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.45); display: flex; align-items: flex-end; justify-content: center; touch-action: none; overscroll-behavior: contain; }
   .sheet-bg[hidden] { display: none; }
@@ -2373,6 +2390,7 @@
   .list .wt { flex: 1 1 auto; min-width: 0; }
   .list li.w .pri { font-weight: 600; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .list li.w .sec { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list li.w .sec.timed { white-space: normal; }   /* v390 (check round 2, D-4): a line with a time wraps after its dot where it has no room, never inside a part */
   .list li.w .sec .missed { color: var(--danger); }                           /* a missed session: the one red word (Missed, or on the Missed card how long ago) */
   /* the Missed card (his pick B, 10 Nov): one card above Today, its newest workout and Up next's own "2 more" fold; Skip all at the end of its
      title; each missed workout a plain row with its day in red and a "…" where the chevron would be (Do it today, Reschedule, Skip) */
@@ -3241,7 +3259,7 @@
   <section id="vTraining" hidden>
     <div class="ttl">
       <div class="ttl-row"><textarea id="tTitle" class="title" rows="1" placeholder="Focus, e.g. Bench-press and back" autocapitalize="sentences"></textarea></div>
-      <div class="date-row"><button class="datefield" id="tDate" type="button"></button></div>
+      <div class="date-row when-row"><button class="when-b" id="tDate" type="button"><svg class="when-i" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.9" width="12" height="11.2" rx="2.2"/><path d="M2 6.5h12M5.2 1.6v2.6M10.8 1.6v2.6"/></svg><span id="tDateText"></span></button><button class="when-b" id="tTime" type="button" hidden><svg class="when-i" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.6V8l2.4 1.5"/></svg><span id="tTimeText"></span></button></div>
       <p class="ro-hint" id="roHint" hidden>Hold and drag to move. Swipe left to delete.</p>
       <button class="tpl-pill trainer-only" id="fromTpl" type="button" hidden><span id="fromTplText"></span><span class="chev">&rsaquo;</span></button>
       <button class="tpl-pill" id="dayMore" type="button" hidden><span id="dayMoreText"></span><span class="chev" aria-hidden="true">&rsaquo;</span></button>
@@ -3290,7 +3308,7 @@
     <div class="cal-head"><button class="mnav" id="dpPrev" type="button" aria-label="Previous month">&lsaquo;</button><span class="cal-title" id="dpMonth"></span><span class="cal-right"><button class="cal-today" id="dpToday" type="button" hidden>Today</button><button class="mnav" id="dpNext" type="button" aria-label="Next month">&rsaquo;</button></span></div>
     <div class="cal-wd" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
     <div class="dp-pager" id="dpGrid"></div>
-    <div class="ask-actions dp-foot" id="dpFoot" hidden><ul class="list settings-list" id="dpRep" hidden><li><div class="srow wrap"><span id="dpRepLabel">Repeat</span><span class="pop-sel"><button type="button" class="pop-btn" id="dpRepBtn" aria-haspopup="menu" aria-labelledby="dpRepLabel dpRepV"><span class="pop-v" id="dpRepV">Never</span><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></button></span></div></li><li id="dpEndRow" hidden><div class="srow wrap"><span id="dpEndLabel">End After</span><span class="dp-step" role="group" aria-labelledby="dpEndLabel"><button type="button" class="dp-step-b" id="dpEndMinus" aria-label="Fewer times"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10"/></svg></button><span class="dp-step-v" id="dpEndV" aria-live="polite">4 times</span><button type="button" class="dp-step-b" id="dpEndPlus" aria-label="More times"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6 1v10"/></svg></button></span></div></li></ul><p class="dp-line" id="dpLine" aria-live="polite"></p><button class="btn" id="dpDone" type="button">Done</button><p class="dp-hint" id="dpHint" hidden></p></div>
+    <div class="ask-actions dp-foot" id="dpFoot" hidden><ul class="list settings-list" id="dpRep" hidden><li><div class="srow wrap"><span id="dpRepLabel">Repeat</span><span class="pop-sel"><button type="button" class="pop-btn" id="dpRepBtn" aria-haspopup="menu" aria-labelledby="dpRepLabel dpRepV"><span class="pop-v" id="dpRepV">Never</span><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></button></span></div></li><li id="dpEndRow" hidden><div class="srow wrap"><span id="dpEndLabel">End After</span><span class="dp-step" role="group" aria-labelledby="dpEndLabel"><button type="button" class="dp-step-b" id="dpEndMinus" aria-label="Fewer times"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10"/></svg></button><span class="dp-step-v" id="dpEndV" aria-live="polite">4 times</span><button type="button" class="dp-step-b" id="dpEndPlus" aria-label="More times"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6 1v10"/></svg></button></span></div></li><li id="dpTimeRow"><div class="srow"><span id="dpTimeLabel">Time</span><button type="button" class="dp-time" id="dpTimeBtn" aria-labelledby="dpTimeLabel dpTimeBtn">Add Time</button></div></li></ul><p class="dp-line" id="dpLine" aria-live="polite"></p><button class="btn" id="dpDone" type="button">Done</button><p class="dp-hint" id="dpHint" hidden></p></div>
   </div>
 </div>
 <span id="typeProbe" aria-hidden="true">A</span>
@@ -3451,7 +3469,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=389").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=390").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

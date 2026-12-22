@@ -532,7 +532,8 @@ await runScene(async (p) => {
     await ev(`const b = document.querySelector('#dpGrid .dp-track > .cal[data-month="${mo}"] button[data-day="${last}"]'); if (b) b.scrollIntoView({ block: "nearest" }); await __wait(200); return true;`);
     out.t3.push(await m());
     await tapDay(last); out.t3.push(await m());
-    await tapDay(await dayOf(1)); await tapDay(await dayOf(2)); await repeatWeeks(8); out.t3.push(await m());
+    const tapKept = async (key) => { const st = await ev(`const sh = document.querySelector("#datePick .sheet"), st = sh.scrollTop, b = document.querySelector('#dpGrid .dp-track > .cal[data-month="${key.slice(0, 7)}"] button[data-day="${key}"]'); if (b) b.scrollIntoView({ block: "nearest" }); await __wait(150); return st;`); await tapDay(key); await ev(`document.querySelector("#datePick .sheet").scrollTop = ${st}; await __wait(150); return true;`); };   /* (v390: the Time row makes the pinned foot taller; a day under it, or above the sheet's top, is scrolled to, as a finger would, and the sheet put back where it was for the measures) */
+    await tapKept(await dayOf(1)); await tapKept(await dayOf(2)); await repeatWeeks(8); out.t3.push(await m());
     await tap("#dpDone"); await sleep(600);   // (round 11, U-1) Copy 24 tapped: the copies, the note; then a package's Starts picker
     await ev(`fns.addedOff(); const c = maps.clients.get("c1"); c.plan = { id: "pk1", name: "10 Sessions", kind: "sessions", size: 10, startedOn: fns.today() }; fns.openDatePicker({ clientId: "c1", title: "Starts", selected: fns.today(), range: { mode: "start", plan: c.plan, was: "" }, ok: () => true, onPick() {} }); await __wait(500); return true;`);
     out.u1 = await ev(`const d = $("dpDone"); return { up: !$("datePick").hidden, text: d.textContent, label: d.getAttribute("aria-label"), shown: !d.hidden };`);

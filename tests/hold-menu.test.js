@@ -13,7 +13,7 @@ import { load } from "./load.js";
 const { fns } = await load();
 const probe = path.join(path.dirname(fileURLToPath(import.meta.url)), "hold-menu-probe.mjs");
 const r = JSON.parse(execFileSync(process.execPath, [probe], { encoding: "utf8", timeout: 60000 }).trim().split("\n").pop());
-const ROW = ["Reschedule", "Skip", "Preview"], EX = ["Add alternatives", "Add instructions", "Delete exercise"];
+const ROW = ["Reschedule", "Add Time", "Skip", "Preview"], EX = ["Add alternatives", "Add instructions", "Delete exercise"];
 const none = { open: false, menu: false, lifted: false, dim: false };
 const brief = (s) => ({ open: !!(s.hold && s.hold.open), menu: s.menu, lifted: s.lifted, dim: s.dim });
 const tf = (s) => { const m = /^translateY\(([-\d.e]+)px\) scale\(([\d.e]+)\)$/.exec(s || ""); return m ? { dy: +(+m[1]).toFixed(2), s: +(+m[2]).toFixed(4) } : s; };   // the lifted copy's move and scale, rounded
@@ -172,8 +172,8 @@ test("a touchcancel after the menu came (the system took the finger: a call, Sir
 });
 
 test("the menu still rising into its place under a finger that slid onto it: the row under the finger lights frame by frame, and letting go picks the row that is lit", () => {
-  assert.deepStrictEqual(r.row.rise.settled, { atSlide: "Reschedule", lit: "Skip", under: "Skip", picked: "Skip" }, "the finger rests while the rows rise under it: the row now under it is lit, and that is the one picked (never a lit row and another picked)");
-  assert.deepStrictEqual(r.row.rise.between, { atSlide: "Reschedule", lit: "Reschedule", under: "Skip", picked: "Reschedule" }, "let go just after the next row came under the finger, before a frame showed it: the row it saw lit");
+  assert.deepStrictEqual(r.row.rise.settled, { atSlide: "Reschedule", lit: "Add Time", under: "Add Time", picked: "Add Time" }, "the finger rests while the rows rise under it: the row now under it is lit, and that is the one picked (never a lit row and another picked)");
+  assert.deepStrictEqual(r.row.rise.between, { atSlide: "Reschedule", lit: "Reschedule", under: "Add Time", picked: "Reschedule" }, "let go just after the next row came under the finger, before a frame showed it: the row it saw lit");
   const riseMs = +(/liftRise\s+(\d+)ms/.exec(css) || [])[1], lpRise = +(/LP_RISE = (\d+)/.exec(src) || [])[1];
   assert.ok(riseMs > 0 && lpRise >= riseMs + 16, "the rows are followed for as long as the menu rises (liftRise), and a frame more");
 });

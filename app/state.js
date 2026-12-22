@@ -14,7 +14,7 @@ export const initial = () => ({
   syncedOn: "",                          // the day of its latest one: the week's filing of missed workouts waits for one from today
   syncedAt: 0,                           // v316 (the check rounds): when this page's latest full sync began (its read: an answer that lands late is as old as its read): the tidying of empty workouts trusts only a copy that fresh
   syncedPerf: 0,                         // v316 (the eighteenth check round): the same moment on the page's steady clock (performance.now), which a clock set by hand never moves
-  logSetMissing: false, earlyMissing: false, moveMissing: false, missMissing: false, noteMissing: false, orderMissing: false, zoneMissing: false, autoMissing: false, logAgeMissing: false, zoneSetMissing: false, consentMissing: false, photoMissing: false, profileMissing: false, goalMissing: false, postMissing: false, videoMissing: false, childMissing: false, stampMissing: false,   /* v374: client-child.sql not run yet (a parent's answer about a child waits on the phone); v378: client-stamp.sql not run yet (a client's minute downloads everything, as before) */
+  logSetMissing: false, earlyMissing: false, moveMissing: false, timeMissing: false, missMissing: false, noteMissing: false, orderMissing: false, zoneMissing: false, autoMissing: false, logAgeMissing: false, zoneSetMissing: false, consentMissing: false, photoMissing: false, profileMissing: false, goalMissing: false, postMissing: false, videoMissing: false, childMissing: false, stampMissing: false,   /* v374: client-child.sql not run yet (a parent's answer about a child waits on the phone); v378: client-stamp.sql not run yet (a client's minute downloads everything, as before) */
   catalogWait: 0,                     // tests shorten the catalogs' deadline (0 = the usual 8 s)
   saveWait: 0,                        // tests shorten a save's deadline (0 = the usual 15 s)   // server rules not installed yet (supabase/*.sql)
   dbWait: 0,                          // v386: tests shorten the wait for the device copy's read at a launch (0 = the usual 6 s; 15 s with a short queue)
@@ -31,7 +31,7 @@ export const initial = () => ({
 });
 export const S = initial();
 export const ui = {};                       // the screen functions the sync layer may call ($, setStatus, render, showProblem, …), filled in by main.js
-export function resetState() { Object.assign(S, initial()); for (const m of [clients, trainings, dirty, deleting, deletedHere, delHow, heldBack, timers, chains, pendingWeightRows, pendingDoneRows, pendingEarlyRows, pendingFinish, pendingSkip, trainerState, pendingMove, pendingMiss, pendingSwap, pendingOrder, pendingNoteRows, pendingPostRows, pendingProfile, pendingChoices, heldAgree, settledAnswers, profileTouched, profileUnder, carriedFrom, withdrawnAt, typedHere, deliv, seenAt, trainerTouched, trainerNamed, trainerNoted, confirmedAt, planTouched, deletedNotes, deletedPackages, folderTouched, deletedFolders, fromFile]) m.clear(); }
+export function resetState() { Object.assign(S, initial()); for (const m of [clients, trainings, dirty, deleting, deletedHere, delHow, heldBack, timers, chains, pendingWeightRows, pendingDoneRows, pendingEarlyRows, pendingFinish, pendingSkip, trainerState, pendingMove, pendingTime, pendingMiss, pendingSwap, pendingOrder, pendingNoteRows, pendingPostRows, pendingProfile, pendingChoices, heldAgree, settledAnswers, profileTouched, profileUnder, carriedFrom, withdrawnAt, typedHere, deliv, seenAt, trainerTouched, trainerNamed, trainerNoted, confirmedAt, planTouched, deletedNotes, deletedPackages, folderTouched, deletedFolders, fromFile]) m.clear(); }
 
 export const clients = new Map();            // id -> { id, name, notes, createdAt, … }
 export const trainings = new Map();          // id -> { id, clientId, title, date, createdAt, rows: [...] }
@@ -60,6 +60,7 @@ export const pendingEarlyRows = new Map();   // client mode: trainingId -> Set(r
 export const pendingFinish = new Set();      // client mode: trainings finished / unfinished to send
 export const pendingSkip = new Set();        // client mode: trainings skipped / unskipped to send
 export const pendingMove = new Set();        // client mode: "Do it today" to send
+export const pendingTime = new Set();        // client mode: v390, a workout's time set or removed, to send (client_set_time)
 export const pendingMiss = new Set();        // client mode: filed as missed (or decided) to send
 export const pendingSwap = new Map();        // client mode: trainingId -> Map(rowId -> alternative tapped) to send
 export const pendingOrder = new Set();       // client mode: trainings whose exercise order the client changed ("Start this exercise") to send

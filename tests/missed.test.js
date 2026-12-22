@@ -111,7 +111,7 @@ test("a missed workout's row: its day in red, how long ago; a \"…\" where the 
   drawing(() => {
     const li = fns.workoutRow(maps.trainings.get("u1"), "next", true);
     assert.deepStrictEqual(li.kids.find((k) => k.className === "swipe-acts").kids.map((a) => a.className), ["swipe-act sa-prev", "swipe-act sa-skip", "swipe-act sa-resched"], "a workout still ahead: its two and Preview (no Today: that is a missed one's, his rule 10 Nov)");
-    assert.deepStrictEqual(li._ctx().map((it) => it.label), ["Reschedule", "Skip", "Preview", "Delete"], "(the coach's own Delete last, v298)");
+    assert.deepStrictEqual(li._ctx().map((it) => it.label), ["Reschedule", "Add Time", "Skip", "Preview", "Delete"], "(the coach's own Delete last, v298; v390: Add Time under Reschedule)");
     assert.ok(!li.kids.some((k) => k.className === "miss-more") && !/\bmiss\b/.test(li.className) && li.kids[0].kids.some((k) => k.className === "chev"), "and its chevron");
     for (const mode of ["today", "past"]) assert.ok(fns.workoutRow(maps.trainings.get("u1"), mode, true).kids[0].kids.some((k) => k.className === "chev"), mode + ": its chevron");
     li._full(); assert.strictEqual(fns.datePicker() && fns.datePicker().title, "Reschedule", "its full swipe: the days"); fns.closeDatePicker();

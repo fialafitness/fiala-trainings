@@ -128,12 +128,12 @@ await answer("askNo", { isTrusted: true, detail: 1 }); out.eatPress = { at0: eat
 await answer("askYes", { isTrusted: true, detail: 1 }); out.eatDelete = eaten();
 await advance(400); await answer("askNo", { isTrusted: true, detail: 0 }); out.eatKey = eaten();
 await advance(400); await answer("askNo", { isTrusted: false, detail: 1 }); out.eatScript = eaten();
-await advance(400); seed(); fns.rowMenu("now")[1].onPick(); await advance(400); out.skipOpen = !byId.get("skipSheet").hidden; byId.get("skKeep").fire("click", { isTrusted: true, detail: 1 }); out.eatSkipKeep = { closed: byId.get("skipSheet").hidden, eaten: eaten() };
-await advance(400); seed(); fns.rowMenu("now")[1].onPick(); await advance(400); byId.get("skGo").fire("click", { isTrusted: true, detail: 1 }); out.eatSkipGo = { skipped: !!(maps.trainings.get("now") || {}).skippedAt, eaten: eaten() };
-await advance(400); seed(); fns.rowMenu("now")[1].onPick(); await advance(400); byId.get("skipSheet").fire("click", { isTrusted: true, detail: 1 }); out.eatSkipDim = { closed: byId.get("skipSheet").hidden, eaten: eaten() };
+await advance(400); seed(); fns.rowMenu("now").find((x) => x.label === "Skip").onPick(); await advance(400); out.skipOpen = !byId.get("skipSheet").hidden; byId.get("skKeep").fire("click", { isTrusted: true, detail: 1 }); out.eatSkipKeep = { closed: byId.get("skipSheet").hidden, eaten: eaten() };
+await advance(400); seed(); fns.rowMenu("now").find((x) => x.label === "Skip").onPick(); await advance(400); byId.get("skGo").fire("click", { isTrusted: true, detail: 1 }); out.eatSkipGo = { skipped: !!(maps.trainings.get("now") || {}).skippedAt, eaten: eaten() };
+await advance(400); seed(); fns.rowMenu("now").find((x) => x.label === "Skip").onPick(); await advance(400); byId.get("skipSheet").fire("click", { isTrusted: true, detail: 1 }); out.eatSkipDim = { closed: byId.get("skipSheet").hidden, eaten: eaten() };
 await advance(400); seed(); { const p = fns.rowMenu("now").at(-1).onPick(); await advance(400); byId.get("askSheet").fire("click", { isTrusted: true, detail: 1 }); out.eatAskDim = { done: await p, closed: byId.get("askSheet").hidden, eaten: eaten() }; }
 const ringAfter = async (type) => { await advance(400); seed(); docEvent(type, type === "keydown" ? { key: "Tab" } : { pointerType: "touch" }); const p = fns.rowMenu("now").at(-1).onPick(); await advance(400); const o = byId.get("askNo").focusOpts; byId.get("askNo").fire("click"); await p;
-  docEvent(type, type === "keydown" ? { key: "Tab" } : { pointerType: "touch" }); fns.rowMenu("now")[1].onPick(); await advance(400); const k = byId.get("skGo").focusOpts; byId.get("skKeep").fire("click", { detail: 0 }); return { cancel: o, skip: k }; };
+  docEvent(type, type === "keydown" ? { key: "Tab" } : { pointerType: "touch" }); fns.rowMenu("now").find((x) => x.label === "Skip").onPick(); await advance(400); const k = byId.get("skGo").focusOpts; byId.get("skKeep").fire("click", { detail: 0 }); return { cancel: o, skip: k }; };
 out.ringKey = await ringAfter("keydown"); out.ringPress = await ringAfter("pointerdown");
 // the client's own app: no Delete anywhere
 seed(true);

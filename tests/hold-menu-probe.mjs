@@ -193,7 +193,7 @@ out.row = {};
   out.row.sideways = { swipe: fns.rowSwipe(), menu: bg.hidden === false }; up(r.pri, 90, 540); await reset(); }
 // the finger slides onto a row of the menu and lets go there: that row, as the Home Screen's menu takes it
 { const r = rowOnPage(); down(r.pri); await advance(500);
-  const skip = pop.children[1]; pointAt = (x, y) => (y > 640 ? skip : elsewhere);
+  const skip = pop.children[2];   /* (v390: Add Time under Reschedule) */ pointAt = (x, y) => (y > 640 ? skip : elsewhere);
   const m1 = move(r.pri, 120, 600); const over1 = skip.classList.contains("lp-over"); const m2 = move(r.pri, 120, 700); const over2 = skip.classList.contains("lp-over");
   const u = up(r.pri, 120, 700); const liftedAtPick = box.hidden === false, dimAtPick = dim.hidden === false; await advance(400);
   out.row.slide = { over1, over2, movesKept: [m1.defaultPrevented, m2.defaultPrevented], kept: u.defaultPrevented, liftedAtPick, dimAtPick, sheet: sheet.hidden === false, asking: !!app.get().asking, overOff: !skip.classList.contains("lp-over"), ...state() }; fns.closeSkip(); await reset(); }
@@ -227,10 +227,10 @@ const menuAt = (x, y) => { const top = parseFloat(pop.style.top), left = parseFl
 { const r = rowOnPage(680); pointAt = menuAt; down(r.pri, 200, 718); await advance(500);   // held near the bottom: the row and its menu move up, and the menu comes to lie under the still finger
   const under = menuAt(200, 718), lit = under !== elsewhere && under.classList.contains("lp-over"); out.row.jitterKept = move(r.pri, 202, 721).defaultPrevented; const litJitter = under !== elsewhere && under.classList.contains("lp-over");
   const u = up(r.pri, 202, 721); await advance(400);
-  out.row.stillUnder = { underMenu: under !== elsewhere, lit, litJitter, kept: u.defaultPrevented, picked: !!fns.datePicker() || !!app.get().asking, ...state() }; fns.closeSkip(); fns.closeDatePicker(); await reset(); }
+  out.row.stillUnder = { underMenu: under !== elsewhere, lit, litJitter, kept: u.defaultPrevented, picked: !!fns.datePicker() || !!app.get().asking || !!fns.tpKeyNow(), ...state() }; fns.closeSkip(); fns.closeDatePicker(); await reset(); }
 { const r = rowOnPage(680); pointAt = menuAt; down(r.pri, 200, 718); await advance(500);   // the same finger, slid off and back onto a row: now it picks
   move(r.pri, 200, 640); move(r.pri, 120, 718); const u = up(r.pri, 120, 718); await advance(400);
-  out.row.slidBack = { kept: u.defaultPrevented, picked: !!fns.datePicker() || !!app.get().asking }; fns.closeSkip(); fns.closeDatePicker(); await reset(); }
+  out.row.slidBack = { kept: u.defaultPrevented, picked: !!fns.datePicker() || !!app.get().asking || !!fns.tpKeyNow() }; if (fns.tpKeyNow()) fire("keydown", { key: "Escape" });   /* (v390: the second row is Add Time, its wheel) */ fns.closeSkip(); fns.closeDatePicker(); await reset(); }
 { const r = rowOnPage(); down(r.pri); await advance(500); fire("keydown", { key: "Escape" }); await advance(300);   // the menu closed while the finger is still down (Escape, a turn of the phone): its release still clicks nothing
   const u = up(r.pri); const c = fire("click", { target: r.pri }); out.row.closedUnder = { kept: u.defaultPrevented, clickEaten: c.defaultPrevented, ...state() }; await reset(); }
 { const r = rowOnPage(); down(r.pri); await advance(200); move(r.pri, 191, 538); await advance(250);   // the row's swipe takes the finger (9 points to the left) just before 0.4 s: no menu, the swipe keeps it
@@ -332,7 +332,7 @@ out.row.settleDraw = { waited: await settleDraw(false), during: await settleDraw
   out.row.quickDim = { menu: bg.hidden === false, view: app.get().view.name, eaten: !!(c && c.stoppedAll) }; await reset(); }
 { const r = rowOnPage(); down(r.pri); await advance(500); up(r.pri); await advance(150); tap2(dim, 200, 530); await advance(50);
   out.row.quickLift = { view: app.get().view.name }; await reset(); }
-{ const r = rowOnPage(); down(r.pri); await advance(500); up(r.pri); await advance(150); tap2(pop.children[1], 120, 640);
+{ const r = rowOnPage(); down(r.pri); await advance(500); up(r.pri); await advance(150); tap2(pop.children[2], 120, 640);   /* (v390: Skip is the third row) */
   out.row.quickSkip = { asking: !!app.get().asking, sheet: sheet.hidden === false, menu: bg.hidden === false, lifted: box.hidden === false }; fns.closeSkip(); await reset(); }
 // the moved-up copy is where a tap opens the workout; where the row was, a tap only closes
 const lowTap = async (y) => { const r = rowOnPage(740); down(r.pri, 200, 778); await advance(500); up(r.pri, 200, 778); await advance(450); tap2(dim, 200, y); await advance(50); const v = app.get().view.name; await reset(); return v; };
@@ -345,7 +345,7 @@ out.row.lowTap = { onCopy: await lowTap(598), wasThere: await lowTap(778) };
   out.row.cancelOpen = { drawn: drawn - d0, listening: r.pri.listening(), down: (fns.holdState() || {}).down, menu: bg.hidden === false }; await reset(); }
 { const r = rowOnPage(); const d0 = drawn; down(r.pri); await advance(500); fire("keydown", { key: "Escape" }); ui.render(); await advance(300); cancel(r.pri, 200, 538); await advance(401);
   out.row.cancelGone = { drawn: drawn - d0, listening: r.pri.listening() }; await reset(); }
-const slidCancel = async (detach) => { const r = rowOnPage(); down(r.pri); await advance(500); const skip = pop.children[1]; pointAt = (x, y) => (y > 640 ? skip : elsewhere);
+const slidCancel = async (detach) => { const r = rowOnPage(); down(r.pri); await advance(500); const skip = pop.children[2]; pointAt = (x, y) => (y > 640 ? skip : elsewhere);
   move(r.pri, 120, 600); move(r.pri, 120, 700); const lit = skip.classList.contains("lp-over");
   if (detach) { r.list.parentElement = null; own(r.pri, "touchcancel", { target: r.pri, touches: [], changedTouches: [T(120, 700)], cancelable: false }); } else cancel(r.pri, 120, 700);
   const s = { lit, litAfter: skip.classList.contains("lp-over"), down: (fns.holdState() || {}).down, listening: r.pri.listening() }; await advance(400);
@@ -361,7 +361,7 @@ const riseHold = async (slideAt, y, releaseAt) => {
   const label = (b) => (b && b !== elsewhere ? b.children.at(-1).textContent : null), litNow = () => label(pop.children.find((c) => c.classList.contains("lp-over")));
   await advance(slideAt); move(r.pri, 120, y); const atSlide = litNow();
   await advance(releaseAt - slideAt); const lit = litNow(), under = label(menuAt(120, y - off()));
-  up(r.pri, 120, y); await advance(400); const picked = fns.datePicker() ? "Reschedule" : app.get().asking ? "Skip" : null;
+  up(r.pri, 120, y); await advance(400); const picked = fns.datePicker() ? "Reschedule" : app.get().asking ? "Skip" : fns.tpKeyNow() ? "Add Time" : null; if (fns.tpKeyNow()) fire("keydown", { key: "Escape" });
   fns.closeSkip(); fns.closeDatePicker(); await reset(); return { atSlide, lit, under, picked }; };
 out.row.rise = { settled: await riseHold(300, 720, 600), between: await riseHold(300, 720, 406) };   // let go once it is in its place; and 6 ms after the next row came under the finger, before a frame showed it
 
