@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="modulepreload" href="./app/win.js">
-<link rel="modulepreload" href="./app/main.js?v=391">
+<link rel="modulepreload" href="./app/main.js?v=392">
 <link rel="modulepreload" href="./app/sync.js">
 <link rel="modulepreload" href="./app/model.js">
 <link rel="modulepreload" href="./app/catalog.js">
@@ -2675,7 +2675,7 @@
   .limits-note svg { width: 20px; height: 20px; flex: none; }
   .limits-note .lim-text { flex: 1 1 auto; min-width: 0; white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .limits-note .chev { flex: none; color: var(--text-tertiary); font-size: 1.0625rem; line-height: 1; }
-  @supports (corner-shape: squircle) { #ctxLift, .list, .list li.swipe-row > :not(.swipe-acts), .list li.swipe-row.ctx-on::after, .group, .paused-card, .sheet, .card-head, .month > button, .btn, .pill, .msg-pill, .seg, input, textarea, .datefield, .numpick, .sugg { corner-shape: squircle; } }
+  /* v392 (his report of 22 Dec 2026 that the buttons and lists had turned squarer after a software update; "I want it round again"): every corner is a plain border-radius. The rule that stood here since 5 Oct 2026, @supports (corner-shape: squircle) on the lists, cards, sheets, buttons, pills, segmented switches and boxes, is gone: see CLAUDE.md, Design, "Corners are plain round". Never ask for corner-shape squircle or superellipse without his pick; corner-shape: round where it is written (#ctxLift, the missed rows' disc) is the default and stays. */
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   @media (max-width: 400px) {
@@ -3482,7 +3482,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=391").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=392").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

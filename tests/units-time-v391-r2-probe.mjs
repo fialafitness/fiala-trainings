@@ -131,14 +131,14 @@ await runScene(async (p) => {
     await ev(`${CLR} __seed({ client: false, view: "clients" }); await __wait(400); fns.showSettings(); await __wait(300); window.scrollTo(0, 0); await __wait(200); return true;`);
     { await click(await ptOf("#setUnits"), 1); await sleep(700); await click(await ptOf("#utClockHead"), 1); await sleep(300); await click(await ptOf('#clockSeg [data-clock="24"]'), 2); await sleep(400);
       out.miss = await ev(`return localStorage.getItem("fiala.clock");`); }
-    /* (check round 7, AA-1) a press 12 points beside his row, then two on its left edge (counted 1, 2, 3): nothing */
+    /* (check round 7, AA-1) a press 12 points beside his row, then two near its left edge (counted 1, 2, 3): nothing. v392: 12 points in from the edge, not 2: the 24-Hour row under it is its list's last, and with round corners 2 points in, 8 above its foot, lies in the list's corner, outside the row (the squircle corners of v391 and before covered it) */
     const aim = (client, sel) => ev(`localStorage.removeItem("fiala.clock"); (await import("/app/util.js")).setClockPick(null); __seed({ client: ${client}, view: ${client ? '"client"' : '"clients"'}, t: { time: "17:30" } }); await __wait(400);
       fns.showUnitsTime(); await __wait(300); window.scrollTo(0, 0); const tr = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(), ty = tr.top + tr.height / 2;
       fns.showSettings(); await __wait(300); window.scrollTo(0, 0); await __wait(50); const rr = $(${client ? '"meUnits"' : '"setUnits"'}).getBoundingClientRect(); window.scrollTo(0, Math.max(0, rr.top + rr.height / 2 - ty)); await __wait(200);
       const r = $(${client ? '"meUnits"' : '"setUnits"'}).getBoundingClientRect(); return { l: Math.round(r.left), x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), sy: scrollY };`);   /* Settings scrolled so the row lies over that tick row of the page it opens */
     { const r = await aim(false, '#clockSeg [data-clock="24"]');
-      await click({ x: r.l - 12, y: r.y }, 1); await sleep(150); await click({ x: r.l + 2, y: r.y }, 2); await sleep(250); await click({ x: r.l + 2, y: r.y }, 3); await sleep(500);
-      out.beside = await ev(`const el = document.elementFromPoint(${r.l + 2}, ${r.y}), u = el && el.closest("[data-unit],[data-clock]"); return { under: u ? (u.dataset.unit || u.dataset.clock) : null, clock: localStorage.getItem("fiala.clock") };`); }
+      await click({ x: r.l - 12, y: r.y }, 1); await sleep(150); await click({ x: r.l + 12, y: r.y }, 2); await sleep(250); await click({ x: r.l + 12, y: r.y }, 3); await sleep(500);
+      out.beside = await ev(`const el = document.elementFromPoint(${r.l + 12}, ${r.y}), u = el && el.closest("[data-unit],[data-clock]"); return { under: u ? (u.dataset.unit || u.dataset.clock) : null, clock: localStorage.getItem("fiala.clock") };`); }
     /* (check round 8, AB-1) a missed click just below 24-Hour after a 1.2 s pause, then 24-Hour counted 2: ticks */
     { const r = await aim(false, '#clockSeg [data-clock="24"]'); await click(r, 1); await sleep(1200);
       const t = await ev(`const r = $("clockSeg").querySelector('[data-clock="24"]').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), b: Math.round(r.bottom) };`);
