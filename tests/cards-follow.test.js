@@ -319,14 +319,14 @@ test("her Start this exercise on Leg curl (2 Leg curl, 3 Leg press), on the serv
   assert.ok(o && !o.error, "the case did not run: " + (o && o.error));
   assert.deepStrictEqual(o.landed.here, ["1 Back squat", "2 Leg curl", "3 Leg press"], "(setup) his save landed with her numbers in it: " + JSON.stringify(o.landed));
   assert.deepStrictEqual(o.landed.page.map((c) => c.key + " " + c.names), ["1 Back squat", "2 Leg curl", "3 Leg press"], "as his save landed the cards were not drawn again in her order: " + JSON.stringify(o.landed.page));
-  assert.deepStrictEqual(drawn(o.tapped.page), ["Back squat Set 3 of 3", "Leg curl Set 1 of 3", "Leg press Set 2 of 3"], "Set 2 tapped on Leg press's card did not put Leg press on Set 2: " + JSON.stringify(o.tapped));
+  assert.deepStrictEqual(drawn(o.tapped.page), ["Back squat 3 of 3", "Leg curl 1 of 3", "Leg press 2 of 3"], "Set 2 tapped on Leg press's card did not put Leg press on Set 2: " + JSON.stringify(o.tapped));
 });
 
 test("a set picked on a card still drawn under the coach's typing finger, after his save (a weight typed into that card) merged her Start this exercise, goes to that card's own exercise: Set 2 on Leg press's card when Leg curl went ahead, Set 4 on Back squat's when Romanian deadlift went ahead (the twenty-third check round: the set went to the exercise that took the card's old number, and Leg curl showed Set 2 of 3, Romanian deadlift Set 3 of 3)", () => {
   const r = probe();
   for (const [name, here0, still, after, sel] of [
-    ["leg press", ["1 Back squat", "2 Leg curl", "3 Leg press"], ["Back squat", "Leg press", "Leg curl"], ["Back squat Set 3 of 3", "Leg curl Set 1 of 3", "Leg press Set 2 of 3"], { 3: 1 }],
-    ["back squat", ["1 Romanian deadlift", "2 Back squat", "3 Walking lunge"], ["Back squat", "Romanian deadlift", "Walking lunge"], ["Romanian deadlift Set 1 of 3", "Back squat Set 4 of 4", "Walking lunge Set 1 of 3"], { 2: 3 }]]) {
+    ["leg press", ["1 Back squat", "2 Leg curl", "3 Leg press"], ["Back squat", "Leg press", "Leg curl"], ["Back squat 3 of 3", "Leg curl 1 of 3", "Leg press 2 of 3"], { 3: 1 }],
+    ["back squat", ["1 Romanian deadlift", "2 Back squat", "3 Walking lunge"], ["Back squat", "Romanian deadlift", "Walking lunge"], ["Romanian deadlift 1 of 3", "Back squat 4 of 4", "Walking lunge 1 of 3"], { 2: 3 }]]) {
     const o = r.live["set " + name], at = "(" + name + ") ";
     assert.ok(o && !o.error, at + "the case did not run: " + (o && o.error));
     assert.deepStrictEqual([o.typed, o.landed.here, o.landed.page.map((c) => c.names)], ["100", here0, still], at + "(setup) his weight typed, his save landed with her numbers, and the cards still drawn as before under his finger: " + JSON.stringify(o.landed));
@@ -338,7 +338,7 @@ test("Complete set on Leg press's card still drawn under the coach's finger, aft
   const o = probe().live.complete;
   assert.ok(o && !o.error, "the case did not run: " + (o && o.error));
   assert.deepStrictEqual([o.landed.state.sel, o.landed.page.map((c) => c.names)], [{ 2: 1 }, ["Back squat", "Leg press", "Leg curl"]], "(setup) Leg curl's Set 2 under its new number, the cards still drawn as before: " + JSON.stringify(o.landed));
-  assert.deepStrictEqual([drawn(o.after.page), o.after.state.sel], [["Back squat Set 3 of 3", "Leg curl Set 2 of 3", "Leg press Set 2 of 3"], { 2: 1 }], "Complete set on Leg press's card took Leg curl's Set 2 away, or did not move Leg press on: " + JSON.stringify(o.after));
+  assert.deepStrictEqual([drawn(o.after.page), o.after.state.sel], [["Back squat 3 of 3", "Leg curl 2 of 3", "Leg press 2 of 3"], { 2: 1 }], "Complete set on Leg press's card took Leg curl's Set 2 away, or did not move Leg press on: " + JSON.stringify(o.after));
   assert.deepStrictEqual([o.after.legPress.setsDone, o.after.legPress.weights[0]], [1, "100"], "Leg press's first set was not logged with his weight: " + JSON.stringify(o.after.legPress));
 });
 
@@ -399,7 +399,7 @@ test("Complete set on Leg press's card, still drawn as 2 under the coach's finge
   const o = probe().atTap.complete;
   assert.ok(o && !o.error, "the case did not run: " + (o && o.error));
   assert.deepStrictEqual([o.typed, o.landed.here, stale(o.landed.page), o.completed], ["100", ["1 Back squat", "2 Leg curl", "3 Leg press"], ["1 Back squat", "2 Leg press", "3 Leg curl"], true], "(setup) his weight typed into Leg press, his save landed with her numbers, and the cards still drawn as before: " + JSON.stringify(o.landed));
-  assert.deepStrictEqual([drawn(o.after.page), o.after.sets["Leg press"].done], [["Back squat Set 3 of 3", "Leg curl Set 1 of 3", "Leg press Set 2 of 3"], 1], "Complete set did not log Leg press's first set, or the cards were not drawn again in her order: " + JSON.stringify(o.after));
+  assert.deepStrictEqual([drawn(o.after.page), o.after.sets["Leg press"].done], [["Back squat 3 of 3", "Leg curl 1 of 3", "Leg press 2 of 3"], 1], "Complete set did not log Leg press's first set, or the cards were not drawn again in her order: " + JSON.stringify(o.after));
   assert.strictEqual(o.glide.card, "Leg press", "after Complete set the page glided to another card than Leg press's: " + JSON.stringify(o.glide));
 });
 
@@ -416,7 +416,7 @@ test("from the keyboard, 4 sets picked from the sets count's list on Leg curl's 
   const o = probe().atTap.count;
   assert.ok(o && !o.error, "the case did not run: " + (o && o.error));
   assert.deepStrictEqual([o.typed, o.landed.here, stale(o.landed.page), o.menu], ["100", ["1 Back squat", "2 Leg press", "3 Calf raise", "4 Leg curl"], ["1 Back squat", "2 Leg press", "3 Leg curl", "4 Calf raise"], { open: true, at: "3 sets", row: true }], "(setup) his save landed with the iPad's order, the cards still drawn as before, and Leg curl's list of sets opened from the keyboard on 3 sets: " + JSON.stringify([o.landed, o.menu]));
-  assert.deepStrictEqual([o.after.sets["Leg curl"].sets, o.after.sets["Calf raise"].sets, drawn(o.after.page)], [4, 3, ["Back squat Set 3 of 3", "Leg press Set 1 of 3", "Calf raise Set 1 of 3", "Leg curl Set 1 of 4"]], "4 sets did not go to Leg curl alone, or the cards were not drawn again in the iPad's order: " + JSON.stringify(o.after));
+  assert.deepStrictEqual([o.after.sets["Leg curl"].sets, o.after.sets["Calf raise"].sets, drawn(o.after.page)], [4, 3, ["Back squat 3 of 3", "Leg press 1 of 3", "Calf raise 1 of 3", "Leg curl 1 of 4"]], "4 sets did not go to Leg curl alone, or the cards were not drawn again in the iPad's order: " + JSON.stringify(o.after));
   assert.deepStrictEqual(o.after.focus, { card: "Leg curl", on: "tr-count", drawn: true }, "after the pick the keyboard's place is not on Leg curl's count: " + JSON.stringify(o.after.focus));
 });
 
@@ -461,7 +461,7 @@ test("a save landing while the Finish early sheet is up: Leg curl on Set 2, the 
   assert.ok(o && !o.error, "the case did not run: " + (o && o.error));
   assert.deepStrictEqual([o.typed, o.sheet.up, o.sheet.sent, o.sheet.here, o.sheet.state.sel, o.sheet.server], ["100", true, false, drawnBefore, { 3: 1 }, curlFirst], "(setup) Finish early's sheet came up before his save went: his weight not on the server yet, the copy here still in the old order with Leg curl on Set 2 as 3, her numbers waiting on the server: " + JSON.stringify(o.sheet));
   assert.deepStrictEqual([o.landed.up, o.landed.sent, o.landed.here, o.landed.server, o.landed.state.sel, o.landed.same, o.went], [true, true, curlFirst, curlFirst, { 2: 1 }, true, true], "(setup) his save landed while the sheet was up, her numbers merged into the same copy here, and Leg curl's Set 2 followed it to 2: " + JSON.stringify(o.landed));
-  assert.deepStrictEqual([o.after.sets["Leg press"], o.after.sets["Leg curl"], o.after.state.sel, cardOf(o.after.page, "Leg curl").set, o.after.page.map((c) => c.names)], [{ sets: 3, done: 1, finished: true }, { sets: 3, done: 0, finished: false }, { 2: 1 }, "Set 2 of 3", ["Back squat", "Leg curl", "Leg press", "Calf raise"]], "Finish & move on cleared Leg curl's Set 2 (Leg curl took Leg press's old number), or did not finish Leg press: " + JSON.stringify(o.after));
+  assert.deepStrictEqual([o.after.sets["Leg press"], o.after.sets["Leg curl"], o.after.state.sel, cardOf(o.after.page, "Leg curl").set, o.after.page.map((c) => c.names)], [{ sets: 3, done: 1, finished: true }, { sets: 3, done: 0, finished: false }, { 2: 1 }, "2 of 3", ["Back squat", "Leg curl", "Leg press", "Calf raise"]], "Finish & move on cleared Leg curl's Set 2 (Leg curl took Leg press's old number), or did not finish Leg press: " + JSON.stringify(o.after));
   assert.strictEqual(o.glide.card, "Calf raise", "after Finish & move on the page did not move on to Calf raise's card, the one after Leg press's: " + JSON.stringify(o.glide));
 });
 
@@ -546,32 +546,32 @@ test("two windows of one browser on Legs: window B, its caret in Romanian deadli
 test("two windows of one browser on Legs: window B has Set 3 picked on Romanian deadlift (card 2) and its caret in that card; window A deletes Back squat (the numbers close up) and B takes A's waiting copy: drawn again, B shows Set 3 on Romanian deadlift, card 1 now, and Walking lunge, card 2 now, on its own Set 1 (the twenty-fourth check round: the set stayed on number 2, and Walking lunge showed Set 3 of 3)", () => {
   const o = r24().tabs.deleted;
   ran(o);
-  assert.deepStrictEqual([drawn(o.before.page), o.before.state.sel, o.taken.here], [["Back squat Set 1 of 4", "Romanian deadlift Set 3 of 3", "Walking lunge Set 1 of 3"], { 2: 2 }, ["1 Romanian deadlift", "2 Walking lunge"]], "(setup) Set 3 on Romanian deadlift's card, then A's copy without Back squat taken: " + JSON.stringify([o.before, o.taken]));
-  assert.deepStrictEqual([drawn(o.after.page), o.after.state.sel], [["Romanian deadlift Set 3 of 3", "Walking lunge Set 1 of 3"], { 1: 2 }], "the set picked on Romanian deadlift did not follow it to card 1 (Walking lunge took it): " + JSON.stringify(o.after));
+  assert.deepStrictEqual([drawn(o.before.page), o.before.state.sel, o.taken.here], [["Back squat 1 of 4", "Romanian deadlift 3 of 3", "Walking lunge 1 of 3"], { 2: 2 }, ["1 Romanian deadlift", "2 Walking lunge"]], "(setup) Set 3 on Romanian deadlift's card, then A's copy without Back squat taken: " + JSON.stringify([o.before, o.taken]));
+  assert.deepStrictEqual([drawn(o.after.page), o.after.state.sel], [["Romanian deadlift 3 of 3", "Walking lunge 1 of 3"], { 1: 2 }], "the set picked on Romanian deadlift did not follow it to card 1 (Walking lunge took it): " + JSON.stringify(o.after));
 });
 
 test("a card still drawn under the coach's finger after his save merged the iPad's deletion of its exercise (Leg press, 2; Leg curl, a set logged, takes number 2) sets nothing on the card that took its number: Set 3 tapped on Leg press's card leaves Leg curl on its Set 2, and Complete set there leaves Leg curl's Set 3, picked ahead, as it was; with a superset's first exercise deleted, Set 2 tapped on the card still drawn goes to the exercise left on it (the twenty-fourth check round: the tap read the number 2, and Leg curl went to Set 3 of 3, or lost its Set 3 to Set 2)", () => {
   const g = r24().gone, merged = ["1 Back squat", "2 Leg curl", "3 Calf raise"];
-  for (const [what, set, sel] of [["set", "Set 2 of 3", 1], ["complete", "Set 3 of 3", 2]]) {
+  for (const [what, set, sel] of [["set", "2 of 3", 1], ["complete", "3 of 3", 2]]) {
     const o = g[what], at = what === "set" ? "(Set 3 tapped) " : "(Complete set) ";
     ran(o, at);
     assert.deepStrictEqual([o.typed, o.landed.here, o.landed.drawn, cardOf(o.landed.page, "Leg curl").set, o.landed.state.sel], ["40", merged, true, set, { 2: sel }], at + "(setup) his save landed with the iPad's deletion, Leg press's card still drawn, and Leg curl's pick moved with it to 2: " + JSON.stringify(o.landed));
-    assert.deepStrictEqual([o.tapped, drawn(o.after.page), o.after.state.sel["2"]], [true, ["Back squat Set 3 of 3", "Leg curl " + set, "Calf raise Set 1 of 3"], sel], at + "the tap on Leg press's card changed the set of Leg curl, the card that took Leg press's number: " + JSON.stringify(o.after));
+    assert.deepStrictEqual([o.tapped, drawn(o.after.page), o.after.state.sel["2"]], [true, ["Back squat 3 of 3", "Leg curl " + set, "Calf raise 1 of 3"], sel], at + "the tap on Leg press's card changed the set of Leg curl, the card that took Leg press's number: " + JSON.stringify(o.after));
   }
   const s = g.superset, at = "(the superset's first deleted) ";
   ran(s, at);
-  assert.deepStrictEqual([s.landed.here, s.tapped, drawn(s.after.page), s.after.state.sel], [merged, true, ["Back squat Set 3 of 3", "Leg curl Set 2 of 3", "Calf raise Set 1 of 3"], { 2: 1 }], at + "Set 2 tapped on the card still drawn did not go to Leg curl, the exercise left on it: " + JSON.stringify(s.after));
+  assert.deepStrictEqual([s.landed.here, s.tapped, drawn(s.after.page), s.after.state.sel], [merged, true, ["Back squat 3 of 3", "Leg curl 2 of 3", "Calf raise 1 of 3"], { 2: 1 }], at + "Set 2 tapped on the card still drawn did not go to Leg curl, the exercise left on it: " + JSON.stringify(s.after));
 });
 
 // R24-TW-2: each of the card's other taps on a card still drawn under his finger after his save merged new numbers reads the card's number at the
 // tap. In each case the card that took the tapped card's old number has state of its own (a set picked, a finished card opened, a card opened for a
 // look, a note unfolded), so a tap that used the number as drawn shows there. The iPad deletes Back squat (the others move up one) unless it says otherwise.
 for (const [name, what, got, want, wrong] of [
-  ["count", "4 sets from the sets count's list on Leg curl's card, drawn as 3 (now 2): its own Set 3 pick goes, and Calf raise, now 3, keeps its Set 3", (o) => [o.picked, o.row, o.after.lc, o.after.cr], [{ lc: "Set 3 of 3", cr: "Set 3 of 3" }, true, "Set 2 of 4", "Set 3 of 3"], "the pick cleared Calf raise's Set 3, or kept Leg curl's"],
-  ["undo", "Mark set 1 as not done on Leg curl's card, drawn as 3 (now 2), answered: Leg curl is on Set 1, and Calf raise, now 3, keeps its Set 3", (o) => [o.picked, o.button, o.asked, o.after.lc, o.after.cr], [{ lc: "Set 1 of 3", cr: "Set 3 of 3" }, "Mark not done", { open: true, title: "Mark sets 1 and 2 as not done?" }, "Set 1 of 3", "Set 3 of 3"], "Calf raise was put on Set 1"],
-  ["back", "Back to set 2 on Leg curl's card, drawn as 3 (now 2) and on Set 3 ahead: Leg curl goes back to Set 2, and Calf raise, now 3, keeps its Set 3", (o) => [o.button, o.tapped, o.after.lc, o.after.cr], ["Back to set 2", true, "Set 2 of 3", "Set 3 of 3"], "Calf raise lost its Set 3, or Leg curl did not go back to Set 2"],
+  ["count", "4 sets from the sets count's list on Leg curl's card, drawn as 3 (now 2): its own Set 3 pick goes, and Calf raise, now 3, keeps its Set 3", (o) => [o.picked, o.row, o.after.lc, o.after.cr], [{ lc: "3 of 3", cr: "3 of 3" }, true, "2 of 4", "3 of 3"], "the pick cleared Calf raise's Set 3, or kept Leg curl's"],
+  ["undo", "Mark set 1 as not done on Leg curl's card, drawn as 3 (now 2), answered: Leg curl is on Set 1, and Calf raise, now 3, keeps its Set 3", (o) => [o.picked, o.button, o.asked, o.after.lc, o.after.cr], [{ lc: "1 of 3", cr: "3 of 3" }, "Mark not done", { open: true, title: "Mark sets 1 and 2 as not done?" }, "1 of 3", "3 of 3"], "Calf raise was put on Set 1"],
+  ["back", "Back to set 2 on Leg curl's card, drawn as 3 (now 2) and on Set 3 ahead: Leg curl goes back to Set 2, and Calf raise, now 3, keeps its Set 3", (o) => [o.button, o.tapped, o.after.lc, o.after.cr], ["Back to set 2", true, "2 of 3", "3 of 3"], "Calf raise lost its Set 3, or Leg curl did not go back to Set 2"],
   ["finish", "Complete last set on Leg curl's card, drawn as 3 (the iPad put Leg curl before Leg press: Leg curl 2, Leg press 3): Leg press, finished and opened, now 3, stays open", (o) => [o.opened.open, o.landed.lp.open, o.button, o.tapped, o.after.lp.open], [true, true, "Complete last set →", true, true], "Leg press's opened card folded"],
-  ["resume", "Resume this exercise on Leg press's finished-early card, drawn as 2 (now 1): Leg press's sets open again, and Leg curl, now 2, keeps its Set 3", (o) => [o.picked, o.button, o.resumed, o.after.lc, o.after.sets["Leg press"]], ["Set 3 of 3", "Resume this exercise", true, "Set 3 of 3", { sets: 3, done: 1, finished: false }], "Leg curl lost its Set 3, or Leg press was not resumed"],
+  ["resume", "Resume this exercise on Leg press's finished-early card, drawn as 2 (now 1): Leg press's sets open again, and Leg curl, now 2, keeps its Set 3", (o) => [o.picked, o.button, o.resumed, o.after.lc, o.after.sets["Leg press"]], ["3 of 3", "Resume this exercise", true, "3 of 3", { sets: 3, done: 1, finished: false }], "Leg curl lost its Set 3, or Leg press was not resumed"],
   ["full", "Resume this exercise on Leg press's finished card, drawn as 2 (now 1): its working card opens", (o) => [o.opened, o.button, o.after.lp], [{ open: true, summary: true, peek: false }, "Resume this exercise", { open: true, summary: false, peek: false }], "the summary stayed up, and the tap did nothing"],
   ["chev", "the chevron on Leg press's finished card, drawn as 2 (now 1): it opens, and is still open after the next sync draws the page again", (o) => [o.tapped, o.at.open, o.after.lp.open, o.after.state.open], [true, true, true, ["1"]], "the card folded again at the next drawing"],
   ["peek", "in his Client view, a tap on Calf raise's card still to come, drawn as 4 (now 3): Calf raise opens for a look, and no other card does", (o) => [o.after.client, o.after.cr.peek, o.after.lc.peek, o.after.ca.peek], [true, true, false, false], "another card opened for a look"],
@@ -716,7 +716,7 @@ test("another account signing in on this page takes none of the last account's c
   assert.deepStrictEqual([o.out.signedIn, o.out.kept, o.out.state], [false, true, his], "(setup) his session ended elsewhere, and the page kept his work and his card state: " + JSON.stringify(o.out));
   assert.deepStrictEqual([o.in.signedIn, o.in.clientMode, o.in.view, o.look], [true, true, "training", "client"], "(setup) Mia signed in on that page and is on Legs, in her own look: " + JSON.stringify([o.in, o.look]));
   assert.deepStrictEqual(o.in.state, { open: [], sel: {}, notesOpen: [], drafts: {} }, "Mia's page keeps the coach's card state (a card he opened, a note he unfolded, a set he picked, his half-written card note): " + JSON.stringify(o.in.state));
-  assert.deepStrictEqual(o.page.map((c) => [c.names, c.set, c.open, c.button, c.composer]), [["Back squat", "Set 3 of 3", false, "See note", null], ["Leg press", "Set 1 of 3", false, "Note or video", null], ["Leg curl", "Set 1 of 3", false, "Note or video", null]]   /* (v337: on her phone a card with no note says Note or video) */, "Mia's Legs shows something of the coach's: Back squat opened, her note unfolded, Leg curl on his Set 2, or his words in Leg press's box: " + JSON.stringify(o.page));
+  assert.deepStrictEqual(o.page.map((c) => [c.names, c.set, c.open, c.button, c.composer]), [["Back squat", "3 of 3", false, "See note", null], ["Leg press", "1 of 3", false, "Note or video", null], ["Leg curl", "1 of 3", false, "Note or video", null]]   /* (v337: on her phone a card with no note says Note or video) */, "Mia's Legs shows something of the coach's: Back squat opened, her note unfolded, Leg curl on his Set 2, or his words in Leg press's box: " + JSON.stringify(o.page));
   assert.deepStrictEqual([o.saved.card, o.saved.sent], [null, []], "the coach's half-written card note waited in a box on Mia's page, and her Save note sent it as her note: " + JSON.stringify(o.saved));
 });
 
@@ -805,8 +805,8 @@ test("Skip exercise (then Skip), or Finish early (then Finish & move on), on Leg
   for (const [name, button, go] of [["skip", "Skip exercise", "Skip"], ["finish", "Finish early", "Finish & move on"]]) {
     const o = e[name], at = "(" + name + ") ";
     ran(o, at);
-    assert.deepStrictEqual([o.typed, o.landed.here, o.landed.drawn, cardOf(o.landed.page, "Leg curl").set, o.landed.state.sel, o.button, o.sheet], ["40", ["1 Back squat", "2 Leg curl", "3 Calf raise"], true, "Set 3 of 3", { 2: 2 }, button, { up: true, go }], at + "(setup) the iPad's deletion merged by his save, Leg press's card still drawn, Leg curl's Set 3 moved with it to 2, and the sheet up: " + JSON.stringify([o.typed, o.landed, o.button, o.sheet]));
-    assert.deepStrictEqual([o.went, drawn(o.after.page), o.after.state.sel, o.scrolled], [true, ["Back squat Set 3 of 3", "Leg curl Set 3 of 3", "Calf raise Set 1 of 3"], { 2: 2 }, 0], at + "Leg curl, the card that took Leg press's number, lost its Set 3, or the page glided to it: " + JSON.stringify([o.went, o.after, o.glide, o.scrolled]));
+    assert.deepStrictEqual([o.typed, o.landed.here, o.landed.drawn, cardOf(o.landed.page, "Leg curl").set, o.landed.state.sel, o.button, o.sheet], ["40", ["1 Back squat", "2 Leg curl", "3 Calf raise"], true, "3 of 3", { 2: 2 }, button, { up: true, go }], at + "(setup) the iPad's deletion merged by his save, Leg press's card still drawn, Leg curl's Set 3 moved with it to 2, and the sheet up: " + JSON.stringify([o.typed, o.landed, o.button, o.sheet]));
+    assert.deepStrictEqual([o.went, drawn(o.after.page), o.after.state.sel, o.scrolled], [true, ["Back squat 3 of 3", "Leg curl 3 of 3", "Calf raise 1 of 3"], { 2: 2 }, 0], at + "Leg curl, the card that took Leg press's number, lost its Set 3, or the page glided to it: " + JSON.stringify([o.went, o.after, o.glide, o.scrolled]));
   }
 });
 

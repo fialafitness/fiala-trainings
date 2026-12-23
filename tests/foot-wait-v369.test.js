@@ -28,9 +28,9 @@ test("the warmup not done yet (nothing to offer): no line either, and no empty f
   assert.ok(r.under >= 15 && r.under <= 18, "the card ends under its boxes: " + r.under);
 });
 
-test("the same with a superset (check round 1, R1-1): no foot, and its last exercise's panel ends 10 points from the card's edge, as at its sides (it ran into the edge)", () => {
+test("the same with a superset (check round 1, R1-1): no foot, and its last exercise ends as far from the card's edge as at its sides (it ran into the edge; v369: its panel 10 points from the edge; v393, no panels: its words and boxes 16)", () => {
   const r = ok(P(), "superset");
   assert.deepStrictEqual([r.client, r.folded, r.peek, r.lines, r.starts, r.foot], [true, true, true, 0, [], false], JSON.stringify(r));
-  assert.ok(r.panel && r.panel.n === 2, "two exercises, each on its panel: " + JSON.stringify(r.panel));
+  assert.ok(r.panel && r.panel.n === 2, "two exercises (each on its panel until v393, on the card since): " + JSON.stringify(r.panel));
   assert.ok(Math.abs(r.panel.below - r.panel.side) <= 1 && r.panel.side >= 8, "the last panel as far from the card's edge as from its sides: " + JSON.stringify(r.panel));
 });

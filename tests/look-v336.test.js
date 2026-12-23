@@ -13,9 +13,9 @@ const LINE = "Finished early · 1 of 3 sets · Discomfort";
 
 test("v336 (check round 2, R2-4): Resume tapped while looking back at set 2: the look-back goes, the card is back on its set 3, and the exercise joins there, its reason gone", () => {
   const r = ok("tap");
-  assert.deepStrictEqual([r.start.resume, r.start.label, r.start.line, r.start.chips], [true, "Resume Walking lunge", LINE, "1,2,*Set 3 of 3"], "the stopped exercise's line ends in Resume");
-  assert.deepStrictEqual([r.back.lookingBack, r.back.pair, r.back.chips, r.back.resume], [true, true, "1,*Set 2 of 3,3", true], "set 2 looked back at: Mark not done | Back to set 3, Resume still on the line");
-  assert.deepStrictEqual([r.after.lookingBack, r.after.pair, r.after.chips, r.after.complete], [false, false, "1,2,*Set 3 of 3", "Complete last set →"], "after Resume: the card on its set, no look-back left");
+  assert.deepStrictEqual([r.start.resume, r.start.label, r.start.line, r.start.chips], [true, "Resume Walking lunge", LINE, "1,2,*3 of 3"], "the stopped exercise's line ends in Resume");
+  assert.deepStrictEqual([r.back.lookingBack, r.back.pair, r.back.chips, r.back.resume], [true, true, "1,*2 of 3,3", true], "set 2 looked back at: Mark not done | Back to set 3, Resume still on the line");
+  assert.deepStrictEqual([r.after.lookingBack, r.after.pair, r.after.chips, r.after.complete], [false, false, "1,2,*3 of 3", "Complete last set →"], "after Resume: the card on its set, no look-back left");
   assert.deepStrictEqual([r.after.resume, r.after.line], [false, null], "the exercise back in play: its stopped line gone");
   assert.deepStrictEqual(r.rowA, { setsDone: 2, done: false, reason: "" }, "it joins at the card's set (set 2 missed counts as passed), Discomfort gone");
 });

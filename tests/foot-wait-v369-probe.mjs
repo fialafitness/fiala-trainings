@@ -29,7 +29,7 @@ await runScene(async (p) => {
         under: group && log ? Math.round((group.getBoundingClientRect().bottom - log.getBoundingClientRect().bottom) * 10) / 10 : null,
         height: group ? Math.round(group.getBoundingClientRect().height * 10) / 10 : null,
         panel: (() => { const rows = [...b.querySelectorAll(".row")], last = rows[rows.length - 1]; if (!group || !last) return null; const g = group.getBoundingClientRect(), cs = getComputedStyle(group), q = last.getBoundingClientRect();
-          return { n: rows.length, below: Math.round((g.bottom - parseFloat(cs.borderBottomWidth) - q.bottom) * 10) / 10, side: Math.round((q.left - g.left - parseFloat(cs.borderLeftWidth)) * 10) / 10 }; })() }; })()`);
+          const qs = getComputedStyle(last); return { n: rows.length, below: Math.round((g.bottom - parseFloat(cs.borderBottomWidth) - q.bottom + parseFloat(qs.paddingBottom)) * 10) / 10, side: Math.round((q.left - g.left - parseFloat(cs.borderLeftWidth) + parseFloat(qs.paddingLeft)) * 10) / 10 }; })() }; })()`);   /* v393: the exercise's own room counts (no panel any more) */
     return { folded: folded.ahead, ...r };
   };
   await own("his", () => look("his"));                       // his screenshot: Exercise 1 done, Exercise 2 under way, Exercise 3 opened for a look

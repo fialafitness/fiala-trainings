@@ -13,8 +13,8 @@ const src = fs.readFileSync(new URL("../app/main.js", import.meta.url), "utf8");
 const r = JSON.parse(execFileSync(process.execPath, [path.join(here, "sets-count-probe.mjs")], { encoding: "utf8", timeout: 90000 }).trim().split("\n").pop());
 const LIST = Array.from({ length: 20 }, (_, i) => i + 1 + (i ? " sets" : " set"));
 
-test("the coach's set bar is as it was, \"Set 1 of 5\" and its five sets, with the count at its end: the number alone in a disc (his ask: \"circled button\"), a pop-up button for VoiceOver; no − / +", () => {
-  assert.deepStrictEqual(r.closed, { sets: 5, cur: "Set 1 of 5", text: "5", label: "5 sets", popup: "menu", chevrons: 0, last: true, steps: 0, pos: 0 });
+test("the coach's set bar is as it was, \"1 of 5\" (v393; \"Set 1 of 5\" before) and its five sets, with the count at its end: the number alone in a disc (his ask: \"circled button\"), a pop-up button for VoiceOver; no − / +", () => {
+  assert.deepStrictEqual(r.closed, { sets: 5, cur: "1 of 5", text: "5", label: "5 sets", popup: "menu", chevrons: 0, last: true, steps: 0, pos: 0 });
 });
 
 test("a tap opens Apple's list of 1 to 20 sets, the one in effect ticked, twelve in view and the rest a scroll away; hung from the count's right edge, over it", () => {
@@ -98,12 +98,12 @@ test("a template: the same disc with its number; the change waits in its draft",
 });
 
 test("the client, and the coach's Client view, see the set bar as before, with no count to change", () => {
-  assert.deepStrictEqual([r.client, r.preview], [{ count: false, cur: "Set 1 of 5" }, { count: false, cur: "Set 1 of 5" }]);
+  assert.deepStrictEqual([r.client, r.preview], [{ count: false, cur: "1 of 5" }, { count: false, cur: "1 of 5" }]);
 });
 
 test("the count is a disc as tall as the set bar, in the play disc's ink; the − / + and their styles are gone; the long list has its rim on itself", () => {
   assert.ok(html.includes("  .tracker:has(> .tr-count) { flex-wrap: nowrap; }"), "one line always: the count never takes a line of its own");
-  assert.ok(html.includes("  .tracker .tr-count { position: relative; display: flex; align-items: center; justify-content: center; flex: none; align-self: center; width: 48px; min-width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: var(--ink-on); font-size: 1.0625rem; font-weight: 600; letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; -webkit-tap-highlight-color: transparent; }"), "48 across, as tall as the bar; white on his dark phone, black in light; 17 semibold, 99 fits");
+  assert.ok(html.includes("  .tracker .tr-count { position: relative; display: flex; align-items: center; justify-content: center; flex: none; align-self: center; width: 40px; min-width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: var(--ink-on); font-size: 1.0625rem; font-weight: 600; letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; -webkit-tap-highlight-color: transparent; }"), "40 across (v393; 48 before), as tall as the bar; white on his dark phone, black in light; 17 semibold, 99 fits");
   const hoverAt = html.indexOf("  @media (hover: none) { .tracker .tr-count:hover { opacity: 1; } }"), activeAt = html.indexOf("  .tracker .tr-count:active { opacity: 0.6; }");
   assert.ok(hoverAt > 0 && activeAt > hoverAt, "no hover dim kept on a phone, and the press dim after it so it wins");
   assert.ok(html.includes("  #whenPop.menu.long { max-height: 528px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; box-shadow: 0 10px 30px var(--glass-menu-shadow), 0 0 0 0.5px var(--glass-menu-edge), inset 0 0.5px 0 var(--glass-menu-rim), inset 0 -0.5px 0 var(--glass-menu-rim-b); }"), "twelve rows of 42 and its padding; the rim on the bubble itself");

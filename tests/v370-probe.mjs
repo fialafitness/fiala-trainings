@@ -37,7 +37,7 @@ await runScene(async (p) => {
         ${preview ? "__i.fns.setPreview(true);" : ""} __i.set({ renderedTraining: null }); __i.fns.render(); await __wait(500); return true; })()`);
       res[preview ? "clientLook" : "coach"] = await p.evalJs(`(() => { const row = document.querySelector('#rows .row[data-id="e"]'); if (!row) return null; const b = row.closest(".block"), g = b.querySelector(".group"), cs = getComputedStyle(g), bw = parseFloat(cs.borderBottomWidth), gr = g.getBoundingClientRect(), rr = row.getBoundingClientRect(), f = (v) => Math.round(v * 10) / 10;
         const one = document.querySelector('#rows .block[data-key="3"] .group'), oneRow = one && one.querySelector(".row");
-        return { tpl: document.getElementById("vTraining").classList.contains("tpl"), multi: g.classList.contains("multi"), below: f(gr.bottom - bw - rr.bottom), side: f(rr.left - gr.left - bw),
+        return { tpl: document.getElementById("vTraining").classList.contains("tpl"), multi: g.classList.contains("multi"), below: f(gr.bottom - bw - rr.bottom + parseFloat(getComputedStyle(row).paddingBottom)), side: f(rr.left - gr.left - bw + parseFloat(getComputedStyle(row).paddingLeft)),   /* v393: the exercise's own room counts (no panel any more: its words and boxes, not a panel's edge) */
           single: one && oneRow ? f(one.getBoundingClientRect().bottom - parseFloat(getComputedStyle(one).borderBottomWidth) - oneRow.getBoundingClientRect().bottom) : null }; })()`);
     }
     return res;

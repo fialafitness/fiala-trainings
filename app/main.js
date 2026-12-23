@@ -3936,6 +3936,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const regrowNames = () => { for (const el of document.querySelectorAll("#rows textarea.name, #tTitle")) { if (el.offsetParent === null) continue; el.style.height = "auto"; el.style.height = Math.max(el.id === "tTitle" ? 32 : 44, el.scrollHeight) + "px"; } };   // every name box measured again: a long name never clips to one line
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loading", () => document.fonts.ready.then(() => requestAnimationFrame(growCut)));   /* v371 (v370's check round 1, R1-4): a font that comes in after a note or Goals was measured (Inter sets the lines wider than the system font): measured again once the fonts loading are in; WebKit sends "loading" but never "loadingdone" (its own round 1, R1-2, measured in this Mac's WebKit), and "ready" alone may settle before a font asked for later starts loading */
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(() => { regrowNames(); growCut(); }));   // the first paint can come before the font: measured in the fallback, measured again in Inter
+  window.addEventListener("resize", () => { for (const c of document.querySelectorAll(".tracker .tr-chips")) if (c._fades && c.offsetParent !== null) c._fades(); }, { passive: true });   /* v393 (check round 2, R2-4): the set bar's end fade and the one-you-are-on's glow follow a resize (v392 left the fade stale too); only a bar in sight (check round 3, R3-1: a hidden one measured 0 and lost its glow and fade until scrolled; fades() itself skips a bar with no width) */
   let regrowTimer = null; window.addEventListener("resize", () => { clearTimeout(regrowTimer); regrowTimer = setTimeout(() => { regrowNames(); growCut(); }, 120); });   /* (v368's check round 1, R1-2: only when its words are cut, never to shrink it: turned sideways and back, a long note lost its place, the box shrunk and the page pulled up to a third of the note higher) */   // rotation, a split view, the keyboard   /* v368 (v367's check round 8, R8-1; his "Yes fix", 10 Dec 2026): the note's box measured again too, or a long note kept its old height and hid its last lines inside it (growNotesBox keeps the page's scroll) */
   const armedNotes = new Set();
   const allNotesOpen = new Set();                                // clients whose notes page is unfolded past the ten newest (this session)
@@ -7870,7 +7871,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
         }
         block.appendChild(cap);
       }
-      const card = document.createElement("div"); card.className = "group" + (g.rows.length > 1 ? " multi" : "");   // a superset: each exercise on its own inset panel inside the one card
+      const card = document.createElement("div"); card.className = "group" + (g.rows.length > 1 ? " multi" : "");   // a superset: its exercises on the one card, a line between them (v393; each on its own inset panel before)
       const total = cardTotal(g);
       if (!asClient && g.rows.length > 1) { const started = g.rows.filter((r) => doneCount(r) > 0), on = started.filter((r) => !earlyOut(r)), base = on.length ? on : started; if (started.length && started.length < g.rows.length && !base.every((r) => doneCount(r) >= setsOf(r))) { const lead = Math.min(...base.map((r) => doneCount(r))); for (const r of g.rows) if (r.done !== true /* (the v340 check: an exercise skipped before its first set is no exercise added mid-way) */ && doneCount(r) === 0 && !(r.repsDone || []).some((v) => String(v || "").trim()) && !(r.weights || []).some((v) => String(v || "").trim())) { r.setsDone = Math.max(0, Math.min(lead, setsOf(r) - 1)); scheduleSave("trainings", t.id); } } }   // an exercise added to a card mid-way joins at the card's set, not at set 1
       const doneSets = roundsDone(g, total);   // doneCount: a row finished before the counter existed counts as all done; a shorter row that is finished does not hold the others back, nor (v334) one finished early while the card runs
@@ -7880,7 +7881,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
         let sel = null;
         if (!isTpl) { sel = setSel.has(selKey()) ? setSel.get(selKey()) : doneSets; sel = clamp(sel, 0, total - 1); g.sel = sel; }
         const tr = document.createElement("div"); tr.className = "tracker"; tr.setAttribute("aria-label", "Sets");
-        const chips = document.createElement("div"); chips.className = "tr-chips"; tr.appendChild(chips);   // one track: the set you are on says "Set 2 of 12", the ones ahead are numbers, the ones done are fern discs with their number
+        const chips = document.createElement("div"); chips.className = "tr-chips"; tr.appendChild(chips);   // one track: the set you are on says "2 of 12" (v393, his "drop the set and have just 1 of 4"; VoiceOver still hears "Set 2 of 12"), the ones ahead are numbers, the ones done are fern pills with their number
         for (let i = 0; i < total; i++) {
           const b = document.createElement("button"); b.type = "button";
           if (isTpl) { b.textContent = String(i + 1); b.classList.add("static"); b.tabIndex = -1; }
@@ -7888,18 +7889,21 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
             const done = i < doneSets, cur = i === sel;
             if (done) b.classList.add("done");
             if (cur) b.classList.add("cur");
-            b.textContent = cur ? "Set " + (i + 1) + " of " + total : String(i + 1);
+            b.textContent = cur ? (i + 1) + " of " + total : String(i + 1);
             b.setAttribute("aria-label", "Set " + (i + 1) + " of " + total + (done ? ", done" : cur ? ", current" : ""));
             b.addEventListener("click", () => { setSel.set(selKey(), i); S.renderedTraining = null; render(); });
           }
           chips.appendChild(b);
         }
-        const fades = () => { const more = chips.scrollWidth - chips.clientWidth - chips.scrollLeft; chips.style.setProperty("--fr", more > 2 ? "20px" : "0px"); };   // more to the right: the capsule's last 20px dissolve, the next segment a shape under them, as iOS fades a title at a bar's edge
-        chips.addEventListener("scroll", fades, { passive: true });
+        let barDown = null;   /* v393 (check round 2, R2-1): where a press on the bar itself began, so only a tap there is passed on (a press begun on a pill and taken back by sliding off it picks nothing, as in v392) */
+        if (!isTpl) chips.addEventListener("pointerdown", (e) => { barDown = e.target === chips ? { x: e.clientX, y: e.clientY } : null; });
+        if (!isTpl) chips.addEventListener("click", (e) => { const d = barDown; barDown = null; if (e.target !== chips || !d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return; const t = chips.getBoundingClientRect(); let best = null, gap = Infinity; for (const b of chips.children) { const r = b.getBoundingClientRect(); if (r.right <= t.left + 1 || r.left >= t.right - 1) continue; const d = Math.max(r.left - e.clientX, e.clientX - r.right, 0); if (d < gap) { gap = d; best = b; } } if (best) best.click(); });   /* v393: a tap on the bar round a pill (its 6 points above and below, the gaps) picks the nearest set in sight (check round 2, R2-2: never one scrolled out of it), so the whole 40-point bar is the target, as v392's 40-point keys were */
+        const fades = () => { if (!chips.clientWidth) return; const more = chips.scrollWidth - chips.clientWidth - chips.scrollLeft; chips.style.setProperty("--fr", more > 2 ? "20px" : "0px"); const c = chips.querySelector("button.cur"); chips.classList.toggle("cur-off", !!c && (c.offsetLeft + c.offsetWidth - chips.scrollLeft < 2 || c.offsetLeft - chips.scrollLeft > chips.clientWidth - 2)); };   // more to the right: the capsule's last 20px dissolve, the next segment a shape under them, as iOS fades a title at a bar's edge
+        chips.addEventListener("scroll", fades, { passive: true }); chips._fades = fades;   /* v393 (check round 2, R2-4): a resize reads the fades and the glow again (resize listener below regrowNames) */
         requestAnimationFrame(() => {
           if (chips.scrollWidth > chips.clientWidth) {
-            const starts = [...chips.children].map((b) => b.offsetLeft - 4), max = chips.scrollWidth - chips.clientWidth;
-            const rest = starts.find((x) => x >= max); if (rest != null && rest > max) chips.style.paddingRight = (4 + rest - max) + "px";   // room at the end so that scrolled to the end, the left edge still rests on a whole segment
+            const pad = parseFloat(getComputedStyle(chips).paddingLeft) || 0, starts = [...chips.children].map((b, k) => k ? b.offsetLeft - pad + 1 : 0), max = chips.scrollWidth - chips.clientWidth;   /* v393 (check round 3, R3-2): the first set in sight rests 5 in, so the one before it ends a point past the bar's clip (the gap equals the padding, 6: WebKit drew a hairline of it); at its start the bar opens at 0, its first set 6 in (check round 4, R4-1) */
+            const rest = starts.find((x) => x >= max); if (rest != null && rest > max) chips.style.paddingRight = (pad + rest - max) + "px";   // room at the end so that scrolled to the end, the left edge still rests on a whole segment
             if (sel != null) { const from = starts[Math.max(0, sel - 2)]; if (from != null) chips.scrollLeft = from; }                      // open two sets before the one you are on
           }
           fades();
@@ -9104,7 +9108,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const markNamed = () => { if (S.clientMode) return; if (!trainerNamed.has(t.id)) trainerNamed.set(t.id, new Set()); trainerNamed.get(t.id).add(r.id); };
     const exwrap = q(".top .exwrap"), altPop = q(".alt-pop");
     const letter = (String(r.label || "").match(/^(?:\d+|w)([a-z])$/i) || [])[1] || "";   // superset rows read "A  Bench press" (warm-up Wa / Wb too)
-    exwrap.dataset.letter = letter.toUpperCase(); el.style.setProperty("--letw", letter ? "42px" : "0px");
+    exwrap.dataset.letter = letter.toUpperCase(); el.style.setProperty("--letw", letter ? "calc(1.625rem + 10px)" : "0px");
     const altList = () => (r.alts || []).filter(Boolean);
     const others = () => altList().filter((a) => a !== r.name);     /* what can be swapped in: never the exercise itself */
     const paintAltPop = () => { const show = !asClient && others().length > 0; altPop.hidden = !show; exwrap.classList.toggle("has-pop", show); };   // the coach's chevrons at the end of the name field whenever the exercise has alternatives (the client's come with the name itself, drawn below)

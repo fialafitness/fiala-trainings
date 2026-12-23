@@ -18,7 +18,7 @@ const done = { boxes: false, short: "Done" }, only3 = { boxes: false, short: "3 
 const mark3 = { fewer: true, own: "3 sets" }, none = { fewer: false, own: null };
 
 test("the owner's tri-set as it is on record (A and B with 3 sets, done; C with 4, sets 1 to 3 done), on set 4, in the client's app, the coach's Client view and the coach's own look: A and B say Done (a green tick), C has its boxes; A and B carry their \"3 sets\" (the client's line, the coach's look under the name)", () => {
-  for (const v of ["client", "preview", "coach"]) assert.deepStrictEqual(r[v], { cur: "Set 4 of 4", rows: [done, done, boxes], marks: [mark3, mark3, none] }, v);
+  for (const v of ["client", "preview", "coach"]) assert.deepStrictEqual(r[v], { cur: "4 of 4", rows: [done, done, boxes], marks: [mark3, mark3, none] }, v);
 });
 
 test("a program's exercise with fewer sets on purpose (a tri-set of 4, 4 and 3) stays as it is (the owner: \"all of my templates can stay the way they are\"): Done on set 4, and Complete last set never logs a made-up 4th set", () => {
@@ -28,7 +28,7 @@ test("a program's exercise with fewer sets on purpose (a tri-set of 4, 4 and 3) 
 test("Done only for an exercise done with its own sets: one finished early (fewer done) says \"3 sets only\"; a finished workout says Done in the coach's own look (the client's look holds its unfinished card as one still to come, where the line hides); a card of 5 with an exercise of 3 says Done on sets 4 and 5; nothing threw", () => {
   assert.deepStrictEqual(r.early, { boxes: false, short: "Finished early · 1 of 3 sets · Discomfort" }, "v334 (the check round's F3, the approved picture's line): finished early, it says so past its own sets too, where it said \"3 sets only\"");
   assert.deepStrictEqual(r.finished, { coach: [done, done], client: { block: ["ahead", "block"], locked: true } });
-  assert.deepStrictEqual(r.fiveCard, { at4: done, at5: done, cur: "Set 5 of 5" });
+  assert.deepStrictEqual(r.fiveCard, { at4: done, at5: done, cur: "5 of 5" });
   assert.deepStrictEqual(r.rejected, []);
 });
 
@@ -48,7 +48,7 @@ test("the card's sets button on a superset where one exercise has fewer: the sup
 test("Sets in the exercise's \"…\" (the coach's own look, a superset only): the choice in effect under the name, a list of its own over the dimmed menu (Default, a line, then fewer), its head closes it again; a pick sets that exercise alone and saves", () => {
   assert.deepStrictEqual(r.menuMixed, { rows: ["Add alternatives", "Add instructions", "Sets3 sets", "Delete exercise"], list: ["Sets3 sets", "Default (4 sets)", "3 sets ✓", "2 sets", "1 set"], state: { sub: true, dimmed: true, expanded: "true" }, sets: [4, 4, 4], saved: true, open: false });
   assert.deepStrictEqual(r.menuDefault, ["SetsDefault (4 sets)", "Default (4 sets) ✓", "3 sets", "2 sets", "1 set"]);
-  assert.deepStrictEqual(r.menuFewer, [[2, 4, 3], "Set 1 of 4", { fewer: true, own: "2 sets" }], "the one at the superset's number given fewer: the others keep the 4");
+  assert.deepStrictEqual(r.menuFewer, [[2, 4, 3], "1 of 4", { fewer: true, own: "2 sets" }], "the one at the superset's number given fewer: the others keep the 4");
   assert.deepStrictEqual(r.menuHead, { sub: false, dimmed: false, subopen: false, open: true });
   assert.strictEqual(r.menuKeys, "3 sets", "from the keyboard: on the choice in effect");
 });

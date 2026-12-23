@@ -152,7 +152,9 @@ await runScene(async (p) => {
   if (!b) return { error: "no Complete set" };
   const { x, y } = centre(b);
   await p.evalJs(fresh);
-  await press(x, y, 1); await sleep(150); await press(x, y, 2);
+  await press(x, y, 1); await sleep(150);
+  const b2 = await p.evalJs(`__box(${LABEL})`), c2 = b2 ? centre(b2) : { x, y };   /* v393 (check round 2, R2-3): the second press on the button where it is by then, as a finger follows it: the card got shorter and the glide after Complete set is longer (49 points, 33 before), so the first press's point left the button before the second (the test missed half the time) */
+  await press(c2.x, c2.y, 2);
   await sleep(800);
   const after = await p.evalJs(state), key = await keyed();
   const nb = await p.evalJs(`__box(${LABEL})`);

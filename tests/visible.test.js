@@ -35,7 +35,7 @@ test("(v332, his pick A) looking back at a set done, Mark not done and Back to s
 test("(#12) Cancel changes nothing; a double tap's second tap on the red button does nothing; Mark not done un-does sets 2 and 3, clears their reps, keeps the weights, saves, and the card is on set 2", () => {
   assert.deepStrictEqual(r.cancelled, { open: false, row: { setsDone: 3, done: false, reps: ["5", "6", "7"], weights: ["135", "135", "135", "", ""] }, saved: false });
   assert.deepStrictEqual(r.doubleTap, { open: true, row: { setsDone: 3, done: false, reps: ["5", "6", "7"], weights: ["135", "135", "135", "", ""] } });
-  assert.deepStrictEqual(r.marked, { open: false, row: { setsDone: 1, done: false, reps: ["5", "", ""], weights: ["135", "135", "135", "", ""] }, saved: true, touched: true, cur: "Set 2 of 5" });
+  assert.deepStrictEqual(r.marked, { open: false, row: { setsDone: 1, done: false, reps: ["5", "", ""], weights: ["135", "135", "135", "", ""] }, saved: true, touched: true, cur: "2 of 5" });
 });
 
 test("(#12) the question names the sets as Drop sets does: one (\"set 3\", its reps), two (\"2 and 3\"), more (\"2 to 4\"); with no reps logged it says nothing about them", () => {

@@ -20,7 +20,7 @@ test("a larger Text Size chosen while a long note is open (read in the middle, n
   assert.ok(back.root === "" && back.h === bigger.h && back.h >= back.full - 1, "back to the default: the box kept, never shrunk: " + JSON.stringify(back));
 });
 
-test("a template's superset in his Coach view (and its cards drawn as the client sees cards, set by script: a template has no Client view): its last exercise's panel ends 10 points from the card's edge, as at its sides (it sat on the edge); a single exercise's card unchanged", () => {
+test("a template's superset in his Coach view (and its cards drawn as the client sees cards, set by script: a template has no Client view): its last exercise ends as far from the card's edge as at its sides (v370: its panel 10 points from the edge; v393, no panels: its words and boxes 16, as at its sides); a single exercise's card unchanged", () => {
   const r = ok(P(), "template");
   for (const look of ["coach", "clientLook"]) {
     const m = r[look];
