@@ -574,6 +574,45 @@ export function tidyLabels(rows, editedId = null) {                 // the numbe
   return changed;
 }
 
+// v394 (the owner's ask of 22 Dec 2026: "in the workout in tree dot button I want another option add template ... if it already has exercises for
+// example 3 ... the added template would start with the correct number 4"; his rule, "if I have 2a, 2b then the next one would be 3"): a template's
+// exercises after a workout's own, numbered on from its highest number, a superset counting once (the number + Add exercise gives: main.js nextLabel).
+// Each of the template's cards takes the next number in its order (its own gaps closed up), a superset its letters a, b, c in its order, one alone none.
+// Its warm-up joins the workout's own warm-up card at the top (W; two or more Wa, Wb, the workout's own first), with that card's sets as a join with the
+// number picker gives them (main.js takeCardSets, v313; check round 1, A-4), while the workout has nothing done yet. Once it is under way (a set logged
+// or typed, or an exercise done or skipped anywhere in it) the template's warm-up is the first card of its own, numbered on (check round 3, E-1: at the top it
+// was the first card not finished, and her app sent her back to it, every later card folded, Start this exercise held back; E-2: joined to her begun
+// warm-up card it took the card's set only when added from his Coach view). Round 2 had joined it always (C-1, C-3: round 1 numbered it on only when
+// her warm-up was begun, which a crossing with her set undid; numbered on, it counts as an exercise, for auto-finish and Progress, a workout under way
+// only). A crossing with her first set can still bring it to the top, as a warm-up he types meanwhile would. The coach's own words stay as typed (they sort last), unless the workout has a card of those very words, which the template's would join (a superset nobody made:
+// A-2): that one is numbered on, after the template's numbered cards. added: the template's exercises with nothing logged (freshRow), each with its new
+// label, in the page's order; warm: [row, label] for the workout's own warm-ups whose letters change (W becomes Wa once the template's joins it).
+export function withTemplate(rows, more) {
+  const have = (Array.isArray(rows) ? rows : []).filter((r) => r && typeof r === "object");
+  let max = 0; for (const r of have) { const n = labelKey(r.label)[0]; if (Number.isFinite(n)) max = Math.max(max, n); }
+  const src = (Array.isArray(more) ? more : []).filter((r) => r && typeof r === "object").map((r, i) => [r, i]).sort((a, b) => cmpLabel(a[0].label, b[0].label) || a[1] - b[1]).map((x) => x[0]);
+  const groups = []; src.forEach((r, i) => { const k = String(groupKey(r.label, i)); if (!groups.length || groups[groups.length - 1].key !== k) groups.push({ key: k, rows: [] }); groups[groups.length - 1].rows.push(r); });
+  const ownKeys = new Set(have.map((r, i) => String(groupKey(r.label, i))).filter((k) => !/^row-\d+$/.test(k)));
+  const ownW = have.filter((r, i) => groupKey(r.label, i) === "w").sort((a, b) => cmpLabel(a.label, b.label)), underway = have.some((r) => !!r.done || loggedSets(r) > 0);   /* (check round 4, G-1) under way as the app reads "begun" everywhere (Reorder's roStarted, sync.js settleOrder): a weight or reps typed on a set not yet completed counts (it sent her back to the warm-up) */
+  const letter = (j) => String.fromCharCode(97 + Math.min(j, 25)), theirW = [], numbered = [], wordsKept = [], wordsOn = [];
+  for (const g of groups) {
+    if (/^\d+$/.test(g.key)) numbered.push(g.rows);
+    else if (g.key === "w") theirW.push(...g.rows);
+    else if (ownKeys.has(g.key)) wordsOn.push(g.rows);
+    else wordsKept.push(...g.rows);
+  }
+  const warmAdded = [], warm = [], cards = [];
+  if (theirW.length && underway) numbered.unshift(theirW);
+  else if (theirW.length) {
+    const all = ownW.length + theirW.length, cardSets = ownW.length ? Math.max(...ownW.map(setsOf)) : null;
+    ownW.forEach((r, j) => { const want = all > 1 ? "W" + letter(j) : "W"; if (r.label !== want) warm.push([r, want]); });
+    theirW.forEach((r, j) => warmAdded.push({ ...freshRow(r), label: all > 1 ? "W" + letter(ownW.length + j) : "W", ...(cardSets != null ? { sets: cardSets } : {}) }));
+  }
+  let n = max;
+  for (const g of [...numbered, ...wordsOn]) { n++; g.forEach((r, j) => cards.push({ ...freshRow(r), label: String(n) + (g.length > 1 ? letter(j) : "") })); }
+  return { added: [...warmAdded, ...cards, ...wordsKept.map((r) => ({ ...freshRow(r), label: r.label }))], warm };
+}
+
 export function validateBackup(d, knownClient) {                  // the whole file first: a backup is taken whole or refused whole, and only in the shape every screen reads
   const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
   const optStr = (v) => v == null || typeof v === "string";

@@ -66,7 +66,7 @@ test("the client's chat holds what the coach and the client send each other, non
 test("a workout's …: Add Note under Reorder, a note on the whole workout (its workout in the bar, ready to type), kept with the workout and no exercise; never in the client's app", () => {
   const r = ok(probe(), "add");
   const rows = r.menu.rows; assert.ok(rows.includes("Add Note"), JSON.stringify(rows));
-  assert.strictEqual(rows.indexOf("Add Note"), rows.indexOf("Reorder") + 1, "right under Reorder: " + JSON.stringify(rows));
+  assert.strictEqual(rows.indexOf("Add Note"), rows.indexOf("Reorder") + 2, "under Reorder and (v394) Add Template: " + JSON.stringify(rows));
   assert.strictEqual(r.opened.page, true); assert.strictEqual(r.opened.pill[0], "Upper body", "the workout in the bar"); assert.strictEqual(r.opened.boxFocus, true, "ready to type"); assert.strictEqual(r.opened.del, false, "a new note: no Delete yet");
   assert.ok(r.kept && r.kept.workout && r.kept.workout.id === "t1" && r.kept.workout.title === "Upper body" && !r.kept.ex, "kept on the whole workout: " + JSON.stringify(r.kept));
   assert.strictEqual(r.after.page, true, "Done keeps the page"); assert.strictEqual(r.after.pill[0], "Upper body");

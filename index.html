@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="modulepreload" href="./app/win.js">
-<link rel="modulepreload" href="./app/main.js?v=393">
+<link rel="modulepreload" href="./app/main.js?v=394">
 <link rel="modulepreload" href="./app/sync.js">
 <link rel="modulepreload" href="./app/model.js">
 <link rel="modulepreload" href="./app/catalog.js">
@@ -514,6 +514,11 @@
   .list li.pick-row > button { width: auto; }
   .list li.pick-row > button:first-child { flex: 1 1 auto; min-width: 0; padding-right: 8px; }
   .list li.pick-row > .tpl-use { flex: none; justify-content: center; padding: 12px 20px 12px 12px; color: var(--brand-text); }   /* the purple as text in the row's own type, as it was in the chevron's place (v285, his pick: "keep it consistent") */
+  .list li.pick-row > .tpl-use:disabled, .list li.pick-row > .tpl-use:disabled:hover { color: var(--text-tertiary); cursor: default; opacity: 1; }   /* v394 (check round 1, B-5): Add Template's Add on a template with nothing in it, greyed; (check round 2, D-5) no hover fade, as :hover:not(:disabled) elsewhere */
+  .pv-sheet #pvGo[aria-disabled="true"], .pv-sheet #pvGo[aria-disabled="true"]:hover, .pv-sheet #pvGo[aria-disabled="true"]:active { opacity: 0.5; cursor: default; }   /* v394 (check round 2, D-2): the preview's Add on a template with nothing in it, greyed as .btn:disabled, the keyboard's place kept on it */
+  @media (hover: none) { .list li.pick-row > .tpl-use.pk-ate:hover:not(:active), .pv-sheet #pvGo.pk-ate:not([aria-disabled="true"]):hover:not(:active) { opacity: 1; } }   /* v394 (check rounds 8 to 10, N-1, Q-1, Q-2): an Add whose tap the choosing's hold ate keeps no faded look on a touch screen, which keeps the tap's hover; never over a greyed Add, never during a real press */
+  .block:focus { outline: none; }
+  .block:focus-visible .group { outline: 2px solid var(--brand); outline-offset: 2px; }   /* v394 (check round 2, D-1): the first card Add Template added, the keyboard's or VoiceOver's place on it: the app's ring round the card (the browser's square one was round the whole block) */
   .list li.pick-row > button:focus-visible { outline-offset: -2px; }   /* the card and its Use side by side: each ring inside its own button, or the list's clip leaves two lines at their seam (the v288 review) */
   .list li[data-fid] > button { min-height: calc(26px + 1.55 * 1.0625rem + 1.55 * 0.8125rem); }   /* a folder's row as tall as a template's two-line row, 72.5 (the owner's pick A, 14 Nov: its sliding Delete and Move to fit, word and all, as on the templates inside it) */
   .btn.soft, .btn.tint.wide.soft { font-weight: 400; }        /* the quiet pills under Finish workout: regular weight, the way an alert stacks its buttons */
@@ -3494,7 +3499,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=393").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=394").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
