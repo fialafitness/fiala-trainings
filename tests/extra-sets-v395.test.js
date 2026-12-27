@@ -398,7 +398,7 @@ test("v395 check round 2, C12: a finish day moved on restarts none of her window
   app.set({ view: { name: "training", id: "w1" } }); drawn(() => fns.setFinished(false)); assert.strictEqual("dayFrom" in t(), false, "an Undo ends it");
 });
 
-test("v395 check round 2, on the real page (headless Chrome): D1 the sets card stays up at the foot of the page through + and −; D2 the counts wrap between them at the largest Text Size; D3 Undo skip only under Skipped; D4 no Skip once a set is logged, and a skipped workout shows what was logged; D5 the trash by the keyboard and a trackpad; D6 \"set →\" together; D7 the card through her send's bookkeeping; D9 the new count said", () => {
+test("v395 check round 2, on the real page (headless Chrome): D1 the sets card stays up at the foot of the page through + and −; D2 the counts wrap between them at the largest Text Size; D3 Undo skip only under Skipped; D4 no Skip once a set is logged, and a skipped workout shows what was logged; D5 the trash by the keyboard and a trackpad; D6 \"set →\" together, and the space before it drawn; D7 the card through her send's bookkeeping; D9 the new count said", () => {
   const P = JSON.parse(execFileSync(process.execPath, [path.join(here, "extra-sets-v395-r2-probe.mjs")], { encoding: "utf8", timeout: 240000 }).trim().split("\n").pop());
   assert.ok(!P.error, P.error);
   assert.deepStrictEqual(P.foot, { single: { afterAdd: true, afterMinus: true }, superset: { afterAdd: true, afterMinus: true } }, "the card stays up at the foot of the page (a frame's shorter page clamped the scroll and closed it)");
@@ -410,4 +410,8 @@ test("v395 check round 2, on the real page (headless Chrome): D1 the sets card s
   assert.deepStrictEqual(P.trash, { wheel: ["translateX(-84px)", "none"], focused: ["none", "translateX(-84px)"], afterEnter: 4 }, "a trackpad's swipe opens it; the keyboard's place on the trash slides it open and Enter takes the set away");
   assert.deepStrictEqual([P.wrap.wrapped, P.wrap.overDisc, P.wrap.inCard], [true, false, true], "at 24 points on 320 the second count goes to the next line, never under the disc or off the card");
   assert.deepStrictEqual(P.arrow, { rects: 1, text: "set →" }, "the arrow never alone on a line");
+  for (const [at, w] of Object.entries(P.words)) {   // the words' text was right all along: only what is drawn shows the space (fails on v395, "Completeset →": a flex box drops the space its first words end in)
+    const last = / last/.test(at); assert.deepStrictEqual([w.text, w.plus, w.whole, w.middle], [last ? "Complete last set →" : "Complete set →", / last$/.test(at), true, true], at + ": \"set →\" in one piece, each line in the button's middle: " + JSON.stringify(w));
+    assert.strictEqual(w.one, !/^(320|360) 24 last/.test(at), at + ": one line, but on a small phone at the largest Text Size"); if (w.one) assert.ok(w.space > 0.2 && w.space < 0.4, at + ": a space between Complete and set, " + w.space + " of the letters' size");
+  }
 });

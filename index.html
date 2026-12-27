@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="modulepreload" href="./app/win.js">
-<link rel="modulepreload" href="./app/main.js?v=395">
+<link rel="modulepreload" href="./app/main.js?v=396">
 <link rel="modulepreload" href="./app/sync.js">
 <link rel="modulepreload" href="./app/model.js">
 <link rel="modulepreload" href="./app/catalog.js">
@@ -1209,9 +1209,11 @@
   body:not(.client) .ex-icons .ramp-btn.on, body:not(.client) .ex-icons .pyr-btn.on { background: var(--ink); box-shadow: none; color: var(--ink-on); }   /* on: solid, as the play disc */
   body:not(.client) .ex-icons .ramp-btn svg, body:not(.client) .ex-icons .pyr-btn svg { width: 18px; height: 18px; }
   .ramp-mark { display: inline-block; width: 0.85em; height: 0.85em; margin-left: 0.3em; vertical-align: -0.08em; color: inherit; }   /* its arrow after the reps, in the reps' own colour */
-  .ramp-tip .sign { display: inline-block; width: 0.85em; height: 0.85em; margin-left: 0.3em; vertical-align: -0.08em; }   /* the client's sign after the reps' words, as the preview's */
+  .ramp-tip .sign { display: inline-block; box-sizing: border-box; width: 1.25rem; height: 1.25rem; padding: 0.21875rem; margin-left: 0.375rem; border: 1.5px solid currentColor; border-radius: 50%; vertical-align: -0.3125rem; color: var(--brand-text); }   /* the client's sign after the reps' words, in a purple circle, so it looks like something to tap (v396, his asks and picks of 23 to 26 Dec 2026: "can we make them purple so it's clearer they can click on it", "I do like the circle"; the picture .claude/mockups/rep-signs/Tempo-final.jpg): 20 points round, the glyph 10, 6 after words of 15, and the line no taller for it. The preview's sign (.ramp-mark), which is no button, stays as it was */
+  body.client .block.ahead .ramp-tip .sign { width: 1.125rem; height: 1.125rem; padding: 0.1875rem; margin-left: 0.3125rem; vertical-align: -0.28125rem; }   /* a card still to come, folded: beside its smaller words (13), 18 round, the glyph 9; tapped there it says what it means too. Whole points, or the ring is drawn a point wider than tall */
   .ramp-mark svg, .ramp-tip svg { display: block; width: 100%; height: 100%; }
   .ramp-tip { display: inline; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; appearance: none; font: inherit; color: inherit; letter-spacing: inherit; text-align: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* the client's: the reps' words and the sign after them, one button (his ask, 13 Nov: "make the whole rep touchable not just the sign so it's easier for people to touch it"); a tap tells what the sign means, as Last and Best do. No taller than its words: the name above and Instructions below keep their taps */
+  .ramp-tip .nw { white-space: nowrap; }   /* v396: the last word and its circle go to the next line together (a larger Text Size on a narrow phone left the circle there alone) */
   .ramp-tip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }   /* the keyboard's place */
   .ramp-tip:active { opacity: 0.6; }
   @media (hover: none) { .ex-icons .ramp-btn:hover, .ex-icons .pyr-btn:hover { opacity: 1; } }   /* a touch screen keeps a tap's hover until the next tap elsewhere: the switch just turned on reads solid, not dimmed (measured on the simulator: 0.7 after the tap) */
@@ -1449,11 +1451,21 @@
   body.client .block.ahead .row .sum .sum-rest { display: none; }                          /* folded: sets and reps are enough */
   body.client .block.done:not(.open) .row .sum { display: none; }
   body.client .tempo-wrap { margin: 6px 0 0 var(--numw); }
-  body.client .tempo-tiles.words { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; background: none; border-radius: 0; padding: 0; font-size: 0.9375rem; color: var(--text-secondary); }   /* space, not dots, between the parts: the circles already set them apart */
-  body.client .tempo-tiles.words .si { font-size: 0.9375rem; line-height: 1.375rem; margin: 0; color: var(--text-secondary); letter-spacing: 0; }   /* not the tile-label size */
-  body.client .tempo-tiles.words .si { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
-  body.client .tempo-tiles.words .si span { font-size: 0.9375rem; line-height: inherit; letter-spacing: 0; margin: 0; color: inherit; }   /* not the coach's tiny tile label */
-  body.client .tempo-tiles.words .si svg { width: 22px; height: 22px; padding: 5px; box-sizing: border-box; border-radius: 50%; background: var(--glyph-fill); color: var(--text-secondary); stroke-width: 2; flex: none; }   /* the symbol in a filled circle, the way SF Symbols' circle variants sit in a list */
+  body.client .tempo-tiles.words { position: relative; display: flex; align-items: baseline; background: none; border-radius: 0; padding: 0; font-size: calc(0.9375rem * var(--fit, 1)); line-height: 1.375rem; white-space: nowrap; color: var(--text-secondary); }   /* v396 (his picks of 23 to 26 Dec 2026, the pictures Tempo-final.jpg and Tempo-small-phone.jpg in .claude/mockups/rep-signs/): the tempo in words, "3s Down • 1s Hold • 2s Up • 1s Hold", always one line ("I don't want two lines"), nothing on it to tap ("I actually think we dont need the buble at all"). Where the line has no room (a larger Text Size, a superset's indent) the gaps close first, down to the dot's min-width, then the letters shrink: --fit, set by fitTempos in main.js */
+  body.client .tempo-tiles.words span { margin: 0; font-size: inherit; line-height: inherit; color: inherit; }   /* not the coach's tiny tile label */
+  body.client .tempo-tiles.words .tempo-part { flex: none; }
+  body.client .tempo-tiles.words .vh { inset: 0; width: auto; height: auto; clip: auto; opacity: 0; -webkit-user-select: none; user-select: none; }   /* the sentence for a screen reader lies unseen over the whole line, so a finger on the line finds it, as a swipe from item to item does (check round 2, C-1: in Chrome, an Android phone's, it was a point square at the line's edge and a touch found nothing; Safari finds it either way, measured on the iOS 27.2 simulator); a finger held there selects none of it */
+  body.client .tempo-tiles.words .tempo-part svg { display: none; }   /* the symbols are the small phones', below */
+  body.client .tempo-tiles.words .tempo-dot { flex: 0 1 22px; min-width: 12px; text-align: center; font-size: 0.85em; line-height: 1; color: var(--text-tertiary); }   /* the bullet and its room, as between the reps and the rest above */
+  @media (max-width: 374.98px) {   /* narrower than an iPhone mini, four words have no room: the symbols, with no circle, and the seconds (his ask of 26 Dec 2026: "for tempo the symbols without the circle"): "↓ 3s  ‖ 1s  ↑ fast  ‖ 1s" */
+    body.client .tempo-tiles.words { align-items: center; }
+    body.client .tempo-tiles.words .tempo-part { display: flex; align-items: center; gap: 0.267em; }
+    body.client .tempo-tiles.words .tempo-part svg { display: block; flex: none; width: 0.933em; height: 0.933em; }
+    body.client .tempo-tiles.words .tempo-part:first-child svg { margin-left: -0.133em; }   /* the arrow's own edge in line with the words above, not its box's */
+    body.client .tempo-tiles.words .tempo-kind { display: none; }
+    body.client .tempo-tiles.words .tempo-fast { text-transform: lowercase; }
+    body.client .tempo-tiles.words .tempo-dot { flex-basis: 1.125rem; min-width: 10px; visibility: hidden; }   /* the room alone, no bullet */
+  }
   body.client .tempo-tiles .word { align-items: flex-start; text-align: left; padding: 0; min-height: 0; font-size: 0.9375rem; font-weight: 400; color: var(--text-secondary); }
   body.client .tempo-tiles:not(.words) { background: none; padding: 0; }
   body.client .ex-icons .vid-btn { width: 36px; height: 36px; margin-right: 2px; border-radius: 50%; background: var(--ink); color: var(--ink-on); opacity: 1; }   /* a soft round play, like a TV app */
@@ -2023,7 +2035,8 @@
   .setlog .chip.stack .valrow .val.hint { font-size: 1.0625rem; font-weight: 500; color: var(--text-tertiary); letter-spacing: 0; }   /* "Log weight" / "Log time": the first time ever, the box asks instead of suggesting */
   .row .weights { display: none; }                  /* the per-set grid is replaced by logging one set at a time */
   .card-foot .done-btn { display: none; }
-  .card-foot .complete { width: 100%; display: inline-flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; box-sizing: border-box; }
+  .card-foot .complete { width: 100%; display: inline-flex; align-items: center; justify-content: center; text-align: center; padding-left: 12px; padding-right: 12px; user-select: none; -webkit-user-select: none; box-sizing: border-box; }   /* 12 at the sides: "Complete set →" stays on one line on a 320-point phone at the largest Text Size; the button is as wide as ever */
+  .card-foot .sc-split .complete { padding-left: 8px; padding-right: 8px; }   /* and 8 beside the +: "Complete last set →", its space now drawn, needs 246 points at the largest Text Size, and a 390-point phone had 242 (check round 1, A-4) */
   .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   #hapticSwitch { position: fixed; top: 0; left: 0; margin: 0; opacity: 0; pointer-events: none; }   /* the switch behind Complete set takes focus on the tap: fixed, it is always in view, so the page never jumps to it */
   .finish-early { appearance: none; border: 0; background: transparent; cursor: pointer; color: var(--brand-text); font-size: 0.9375rem; min-height: 40px; padding: 0 4px; }
@@ -3536,7 +3549,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=395").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=396").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

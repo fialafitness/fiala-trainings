@@ -17,7 +17,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const src = fs.readFileSync(new URL("../app/main.js", import.meta.url), "utf8");
 const r = JSON.parse(execFileSync(process.execPath, [path.join(here, "ramp-probe.mjs")], { encoding: "utf8", timeout: 90000 }).trim().split("\n").pop());
-const A = (sign, label, words = "4-6 reps") => ({ tag: ["BUTTON", "button"], inReps: true, alone: true, words, signLast: true, label: words + ", " + label });   // a real button: Tab reaches it, VoiceOver says button
+const A = (sign, label, words = "4-6 reps") => ({ tag: ["BUTTON", "button"], inReps: true, alone: true, words, signLast: words.split(" ").pop(), label: words + ", " + label });   // a real button: Tab reaches it, VoiceOver says button; the sign comes last, in one piece with the last word (v396: never alone on a second line)
 const on = (kind) => ({ buttons: kind === "ramp" ? ["true", "false"] : ["false", "true"], lit: kind === "ramp" ? [true, false] : [false, true], boxMark: 0, tips: 1, sign: kind, phrase: A(kind, kind === "ramp" ? "add weight each set" : "fewer reps, more weight"), reps: "4-6 reps", data: kind === "ramp" ? [true, false] : [false, true], keys: [kind] });
 const off = { buttons: ["false", "false"], lit: [false, false], boxMark: 0, tips: 0, sign: null, phrase: null, reps: "4-6 reps", data: [false, false], keys: [] };
 
@@ -59,13 +59,14 @@ test("the preview shows the sign after the reps of an exercise with one on, and 
   assert.deepStrictEqual(r.preview, [mark("4-6 reps", "ramp", "add weight each set"), { words: ["5 sets", "4-6 reps"], marks: [], silent: [], markIn: -1, markAfterWords: null, said: [] }, mark("12-4 reps", "pyramid", "fewer reps, more weight"), mark("4-6 reps", "ramp", "add weight each set")], "the last has both: the arrow, as on the card");
 });
 
-test("the two buttons sit together, left of play: an outline when off, the ink disc when on; the sign is the words' size and colour; the client's phrase is one button no taller than its words", () => {
+test("the two buttons sit together, left of play: an outline when off, the ink disc when on; the preview's sign is the words' size and colour, the client's sits in a purple circle; her phrase is one button no taller than its words", () => {
   const icons = /<div class="ex-icons">(.*?)<\/div>/.exec(src); assert.ok(icons, "the discs' markup");
   const order = [...icons[1].matchAll(/<button class="([\w-]+)/g)].map((m) => m[1]); assert.deepStrictEqual(order.slice(0, 3), ["ramp-btn", "pyr-btn", "vid-btn"], "the arrow, the pyramid, then play: " + order.join(", "));
   assert.ok(html.includes("  body:not(.client) .ex-icons .ramp-btn, body:not(.client) .ex-icons .pyr-btn { background: transparent; box-shadow: inset 0 0 0 1.5px var(--card-disc); color: var(--text-secondary); }"), "off: a ring in the card's disc grey");
   assert.ok(html.includes("  body:not(.client) .ex-icons .ramp-btn.on, body:not(.client) .ex-icons .pyr-btn.on { background: var(--ink); box-shadow: none; color: var(--ink-on); }"), "on: solid, the ink disc");
   assert.ok(html.includes("  .ramp-mark { display: inline-block; width: 0.85em; height: 0.85em; margin-left: 0.3em; vertical-align: -0.08em; color: inherit; }"));
-  assert.ok(html.includes("  .ramp-tip .sign { display: inline-block; width: 0.85em; height: 0.85em; margin-left: 0.3em; vertical-align: -0.08em; }"), "the client's sign as the preview's: 0.85em, a little under the words' baseline");
+  assert.ok(html.includes("  .ramp-tip .sign { display: inline-block; box-sizing: border-box; width: 1.25rem; height: 1.25rem; padding: 0.21875rem; margin-left: 0.375rem; border: 1.5px solid currentColor; border-radius: 50%; vertical-align: -0.3125rem; color: var(--brand-text); }"), "the client's sign in a purple circle of 20 points, a line of 1.5 (his ask of 23 Dec 2026, so it looks like something to tap: tempo-line.test.js measures it)");
+  assert.ok(html.includes("  body.client .block.ahead .ramp-tip .sign { width: 1.125rem; height: 1.125rem; padding: 0.1875rem; margin-left: 0.3125rem; vertical-align: -0.28125rem; }"), "18 beside the smaller words of a card still to come");
   assert.ok(html.includes("  .ramp-tip { display: inline; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; appearance: none; font: inherit; color: inherit; letter-spacing: inherit; text-align: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }"), "the phrase in the line's own type, no box of its own");
   assert.ok(!html.includes(".ramp-tip::before"), "no tap area grown round a small arrow: the phrase is wide enough, and stays inside its line");
   assert.ok(html.includes("  @media (hover: none) { .ex-icons .ramp-btn:hover, .ex-icons .pyr-btn:hover { opacity: 1; } }"), "on a touch screen a tap's hover stays: a switch must not stay dimmed after it");

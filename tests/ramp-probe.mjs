@@ -107,7 +107,7 @@ const look = (id) => { const el = rowOf(id), rb = el.qs[".ramp-btn"], pb = el.qs
   const tips = sum ? findAll(sum, ".ramp-tip") : [], tip = tips[0] || null, sign = tip ? findAll(tip, ".sign")[0] || null : null, row = rowNow(id);
   return { buttons: [rb.attrs["aria-pressed"], pb.attrs["aria-pressed"]], lit: [rb.classList.contains("on"), pb.classList.contains("on")], boxMark: findAll(el, ".ramp-mark").length,   // the coach's reps box (and anywhere on the card): no sign drawn, only the client's line
     tips: tips.length, sign: sign ? kindOf(sign.innerHTML) : null,
-    phrase: tip ? { tag: [tip.tagName, tip.type || null], inReps: classesOf(tip.parent).has("sum-reps"), alone: tip.parent.nodes.length === 1, words: tip.nodes[0] && tip.nodes[0].nodeType === 3 ? tip.nodes[0].textContent : null, signLast: tip.nodes[tip.nodes.length - 1] === sign, label: tip.attrs["aria-label"] } : null,
+    phrase: tip ? { tag: [tip.tagName, tip.type || null], inReps: classesOf(tip.parent).has("sum-reps"), alone: tip.parent.nodes.length === 1, words: tip.textContent, signLast: ((end) => (!!end && end.nodes[end.nodes.length - 1] === sign ? end.nodes.slice(0, -1).map((x) => x.textContent).join("") : null))(tip.nodes[tip.nodes.length - 1]), label: tip.attrs["aria-label"] } : null,
     reps: sum ? (findAll(sum, ".sum-reps")[0] || {}).textContent : null, data: [!!row.ramp, !!row.pyramid], keys: ["ramp", "pyramid"].filter((k) => k in row) }; };
 const out = {};
 { seed();   // the coach's two round buttons: each solid when its sign is on, an outline when off

@@ -16,7 +16,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(here
 export const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json", ".ico": "image/x-icon", ".ttf": "font/ttf" };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-export async function openPage({ width = 402, height = 874, scale = 3, dark = false, mobile = true, touch = true, scrollbars = false, lib = false, init = "" } = {}) {   // init (v384): a script run before the page's own (a stand-in for the server)   // scrollbars: a computer's classic scroll bar (a Mac set to show them always, Windows)   // mobile and touch false: a Mac's window (a wheel, no touch screen)
+export async function openPage({ width = 402, height = 874, scale = 3, dark = false, mobile = true, touch = true, scrollbars = false, lib = false, init = "", until = "complete" } = {}) {   // until (v396): "interactive" goes on before the page's load event, which a file held back (Inter) keeps waiting   // init (v384): a script run before the page's own (a stand-in for the server)   // scrollbars: a computer's classic scroll bar (a Mac set to show them always, Windows)   // mobile and touch false: a Mac's window (a wheel, no touch screen)
   if (!fs.existsSync(CHROME)) throw new Error("these checks need Google Chrome at " + CHROME + " (or CHROME=<path>)");
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, "http://x").pathname); if (p === "/") p = "/index.html";
@@ -47,7 +47,7 @@ export async function openPage({ width = 402, height = 874, scale = 3, dark = fa
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), v = (/main\.js\?v=(\d+)/.exec(html) || [])[1];
   if (init) await send("Page.addScriptToEvaluateOnNewDocument", { source: init });
   await send("Page.navigate", { url: "http://127.0.0.1:" + port + "/" });
-  let ok = false; for (let i = 0; i < 200 && !ok; i++) { await sleep(100); try { ok = await evalJs("document.readyState === 'complete'"); } catch (_) {} }
+  let ok = false; for (let i = 0; i < 200 && !ok; i++) { await sleep(100); try { ok = await evalJs("['complete', '" + until + "'].includes(document.readyState)"); } catch (_) {} }
   // the app's own module (the page imported it by this very address: one instance), its internals for seeding made-up people
   await evalJs("(async () => { const m = await import('/app/main.js?v=" + v + "'); window.__i = m.internals(); return true; })()");
   for (let i = 0; i < 100; i++) { await sleep(50); if (await evalJs("!!(window.__i && window.__i.get().backend)")) break; }   // boot done: the device's own backend

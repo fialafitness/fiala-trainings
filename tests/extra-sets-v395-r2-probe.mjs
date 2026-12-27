@@ -1,7 +1,7 @@
 // v395 check round 2, what only a browser shows (the real page in headless Chrome, Chrome's own touches, clicks and keys, made-up people): D1 the sets card stays up
 // at the foot of the page through + and − (a frame's shorter page clamped the scroll and closed it); D2 the finished card's counts wrap between them at the largest
 // Text Size; D3 Undo skip only under Skipped; D4 no Skip on a begun workout's rows and preview, and a skipped one shows what was logged; D5 the Extra trash in reach
-// of the keyboard and a trackpad's swipe; D6 "set →" together; D7 the card through a sync's bookkeeping; D9 the new count said. Prints one JSON line.
+// of the keyboard and a trackpad's swipe; D6 "set →" together, and the space before it drawn (v395 read "Completeset →"); D7 the card through a sync's bookkeeping; D9 the new count said. Prints one JSON line.
 import { runScene } from "./chrome-page.js";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const dn = (n, w, r) => `weights: [${Array(n).fill('"' + w + '"').join(",")}], repsDone: [${Array(n).fill('"' + r + '"').join(",")}]`;
@@ -61,5 +61,13 @@ await runScene(async (p) => {
     return JSON.stringify({ parts: parts.length, wrapped: Math.round(parts[1].getBoundingClientRect().top) > Math.round(parts[0].getBoundingClientRect().top), overDisc: parts.some((s) => { const q = s.getBoundingClientRect(); return q.right > cr.left && q.bottom > cr.top && q.top < cr.bottom; }), inCard: parts.every((s) => s.getBoundingClientRect().right <= card.right), heard: b.querySelector(".st-line").textContent.replace(/\\u00a0/g, " ") });`));
   await seed(`[${row("a", "1", 3, 2, 45)}]`); await ev(`document.documentElement.style.fontSize = "24px"; i.set({ renderedTraining: null }); fns.render(); await __wait(500); return true;`);
   out.arrow = await ev(`const nw = document.querySelector('#rows .block[data-key="1"] .complete .nw'); return nw ? { rects: nw.getClientRects().length, text: nw.textContent } : null;`);
+  // the words as drawn, not as read: the space before "set →", on the owner's iPhone, a 390-point one and a 320-point phone, the usual and the largest Text Size, with no + (set 2) and beside it (the last set); then the last set
+  // where the arrow would go to the second line alone without its word: beside the + at 360, and with no + at 320 (his Coach view, or her rule not on the server yet)
+  out.words = {};
+  for (const [w, h] of [[402, 812], [390, 844], [360, 640], [320, 568]]) { await p.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 2, mobile: true }); await sleep(200);
+    for (const [px, sd, bare] of w === 360 ? [[24, 2]] : [[16, 1], [16, 2], [24, 1], [24, 2], ...(w === 320 ? [[24, 2, true]] : [])]) { await seed(`[${row("a", "1", 3, sd, 45)}]`, `{ id: "w${w}${px}${sd}${bare ? "b" : ""}" }`); if (bare) await ev(`i.set({ setsReady: false, renderedTraining: null }); fns.render(); await __wait(300); return true;`); await ev(`document.documentElement.style.fontSize = "${px}px"; await __wait(150); return true;`);
+      out.words[w + " " + px + (sd === 2 ? " last" : "") + (bare ? " alone" : "")] = JSON.parse(await ev(`const b = document.querySelector("#rows .complete"), nw = b.querySelector(".nw"), first = document.createTreeWalker(b, NodeFilter.SHOW_TEXT).nextNode(), r = document.createRange(); r.setStart(first, 0); r.setEnd(first, first.data.trimEnd().length);
+        const a = [...r.getClientRects()].pop(), n = nw.getBoundingClientRect(), q = b.getBoundingClientRect(), one = Math.abs(a.top - n.top) < 3, mid = (x, y) => Math.abs((x + y) / 2 - (q.left + q.right) / 2) < 1;
+        return JSON.stringify({ text: b.textContent, plus: [...document.querySelectorAll("#rows .sc-plus")].some((x) => x.getClientRects().length > 0), one, whole: nw.getClientRects().length === 1, space: one ? +((n.left - a.right) / parseFloat(getComputedStyle(b).fontSize)).toFixed(2) : null, middle: one ? mid(a.left, n.right) : mid(a.left, a.right) && mid(n.left, n.right) });`)); } }
   return out;
 }, { width: 402, height: 874, scale: 2, dark: false });
