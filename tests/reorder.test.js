@@ -291,7 +291,7 @@ test("a template: the move waits in its draft; Reduce Motion: it lands at once; 
   assert.deepStrictEqual(r.rejected, []);
 });
 test("in the middle of a workout, by finger: a card done or begun has no grip, grey names and its own line, and lifts nothing; a card dragged past it lands around it, and it keeps its number", () => {
-  assert.strictEqual(r.begun.look, "1:none:fixed:Finished \u00b7 4 of 4 sets | 2:grip:4 sets \u00b7 8 reps | 3:none:fixed:In progress | 4:grip:4 sets \u00b7 8 reps | 5:grip:Tri-set \u00b7 3 sets".replace("2:grip:4 sets \u00b7 8 reps", "2:grip:Superset \u00b7 4 sets"));
+  assert.strictEqual(r.begun.look.replace(/\u00a0/g, " "), "1:none:fixed:Finished, \u2713 4 of 4 sets | 2:grip:4 sets \u00b7 8 reps | 3:none:fixed:In progress | 4:grip:4 sets \u00b7 8 reps | 5:grip:Tri-set \u00b7 3 sets".replace("2:grip:4 sets \u00b7 8 reps", "2:grip:Superset \u00b7 4 sets"));
   assert.deepStrictEqual([r.begun.onDone, r.begun.onBegun], [null, null], "a hold on them lifts nothing");
   assert.deepStrictEqual(r.begun.during, { to: 0, b3: "translate3d(0,58px,0)", b1: "" }, "the begun card shifts by the height that changed above it (the tri-set's 234 for the superset's 176); the finished one above stays");
   assert.deepStrictEqual(r.begun.order, ["1 d", "2a x", "2b y", "2c z", "3 g", "4a l", "4b r", "5 s"]);

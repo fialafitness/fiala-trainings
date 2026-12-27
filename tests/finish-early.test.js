@@ -13,16 +13,16 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const got = JSON.parse(execFileSync(process.execPath, [path.join(here, "finish-early-probe.mjs")], { encoding: "utf8", timeout: 60000 }).trim().split("\n").pop());
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const src = fs.readFileSync(new URL("../app/main.js", import.meta.url), "utf8");
-const EARLY = { label: "Finish early", quiet: true, split: true };       // a quiet pill like Skip workout, the two side by side
+const EARLY = { label: "Finish early", quiet: true, finish: true, skip: false };   // a quiet pill like Skip workout; v395 (his rule, 26 Dec 2026): alone, once a set is logged
 const ASK = (text) => ({ up: true, title: "Finish this workout early?", text, yes: "Finish early", red: false });
 
-test("an exercise still open: Finish early, quiet like Skip workout and beside it, in the coach's view, the client's and the coach's Client view", () => {
-  assert.deepStrictEqual(got.coachPaint, EARLY, "the coach's own view (it was the purple Finish workout there)");
-  assert.deepStrictEqual(got.clientPaint, EARLY, "the client's");
+test("one button at the bottom (v395, his rule of 26 Dec 2026: \"before anything filled I want skip workout only and after at least one set is logged it changes to Finish early\"): Skip workout alone before a set, Finish early alone after one, Finish workout alone (purple, no Skip) once every exercise is done; in the coach's view, the client's and the coach's Client view", () => {
+  assert.deepStrictEqual(got.coachPaint, EARLY, "the coach's own view, a set logged (it was the purple Finish workout there)");
+  assert.deepStrictEqual(got.clientPaint, { label: "Finish early", quiet: true, finish: false, skip: true }, "the client's, nothing logged yet: Skip workout alone");
   assert.deepStrictEqual(got.previewPaint, EARLY, "the coach looking as the client");
-  assert.deepStrictEqual(got.allDonePaint, { label: "Finish workout", quiet: false, split: false }, "every exercise done: the purple Finish workout across the whole width, Skip under it");
-  assert.deepStrictEqual(got.skippedPaint.split, false, "a skipped workout: its line with Undo, no pair");
-  assert.deepStrictEqual(got.coachYes.paint.split, false, "finished: the pair goes with the buttons");
+  assert.deepStrictEqual(got.allDonePaint, { label: "Finish workout", quiet: false, finish: true, skip: false }, "every exercise done: the purple Finish workout across the whole width, no Skip under it");
+  assert.deepStrictEqual([got.skippedPaint.finish, got.skippedPaint.skip], [false, false], "a skipped workout: its line with Undo, no button");
+  assert.deepStrictEqual([got.coachYes.paint.finish, got.coachYes.paint.skip], [false, false], "finished: the buttons go");
 });
 
 test("Finish early asks first, worded as the exercise's question; Cancel keeps the workout open, Finish early finishes it", () => {
@@ -44,14 +44,12 @@ test("no question when every exercise is done; none on a skipped workout; a fini
   assert.deepStrictEqual(got.deleteAfter, { up: true, title: "Delete this workout?", text: "", yes: "Delete", red: true }, "the next question that deletes is red again, with its own word");
 });
 
-test("the page: Finish early first, Skip workout beside it in a grid of two halves; the button asks through finishTap", () => {
+test("the page: Finish first, Skip workout after it, one shown at a time (v395: the two halves of 12 Nov are gone); the button asks through finishTap", () => {
   const wrap = (html.match(/<div class="finish" id="finishWrap" hidden>[\s\S]*?\n    <\/div>/) || [""])[0];
   assert.ok(wrap.indexOf('id="finishBtn"') > 0 && wrap.indexOf('id="finishBtn"') < wrap.indexOf('id="skipLine"'), "Finish first (left), Skip workout second (right)");
-  assert.ok(html.includes("  .finish.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }"), "two equal halves, 12 apart (Skip sits 12 under Finish when they stack); minmax(0, ...) so a long label never widens its half");
-  assert.ok(html.includes("  .finish.split .btn { min-width: 0; white-space: normal; line-height: 1.2; text-align: center; }"), "with the phone's larger Text Size a label wraps inside its half, never past the screen's edge");
-  assert.ok(html.includes("  .finish.split #skipLine { margin-top: 0; min-height: 0; }"), "Skip workout level with Finish early, not 12 below it");
+  assert.ok(!html.includes(".finish.split"), "v395: no pair side by side any more");
   assert.ok(src.includes('$("finishBtn").addEventListener("click", finishTap);'), "the button asks first when it is Finish early");
-  assert.ok(src.includes('$("finishWrap").classList.toggle("split", left && !done && !skipped);'), "the pair only while it can still be finished");
+  assert.ok(src.includes('$("finishBtn").hidden = done || skipped || t.rows.length === 0 || !logged;') && src.includes('$("skipLine").hidden = done || skipped || logged;'), "v395: Finish once a set is logged, Skip only before");
   assert.ok(src.includes("const left = t.rows.some((r) => !r.done);"), "in either view (no longer the client's page alone)");
   assert.ok(html.includes('<button class="btn danger" id="askYes" type="button">Delete</button>'), "the sheet's button starts red: only Finish early asks for purple");
 });

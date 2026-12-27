@@ -29,7 +29,7 @@ function open({ client = false, preview = false, rows, extra = {} }) {
   fns.paintFinish(maps.trainings.get("w1"));
   return maps.trainings.get("w1");
 }
-const paint = () => ({ label: $("finishBtn").textContent, quiet: $("finishBtn").classList.contains("tint") && $("finishBtn").classList.contains("soft"), split: $("finishWrap").classList.contains("split") });
+const paint = () => ({ label: $("finishBtn").textContent, quiet: $("finishBtn").classList.contains("tint") && $("finishBtn").classList.contains("soft"), finish: !$("finishBtn").hidden, skip: !$("skipLine").hidden });   // v395: one button at the bottom, never two
 const sheet = () => ({ up: !$("askSheet").hidden, title: $("askTitle").textContent, text: $("askText").textContent, yes: $("askYes").textContent, red: $("askYes").classList.contains("danger") });
 const state = () => { const t = maps.trainings.get("w1"); return { finished: !!t.completedAt, by: t.completedBy || null, queued: maps.pendingFinish.has("w1") }; };
 const out = {};

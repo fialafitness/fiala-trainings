@@ -110,13 +110,12 @@ test("v357: the app's own finish reads \"Finished automatically\" in his Coach v
   open(false, { completedAt: ago(25), completedBy: "client" }); assert.ok($("finishedText").textContent.startsWith("✓ Finished · "), "her own finish, in his view: as before");
 });
 
-test("v357: her Undo on the app's own finish stays 24 hours from the moment the app finished it (the finish itself is dated at her last set); his Coach view keeps Undo always", () => {
-  const undo = () => !$("unfinishBtn").hidden;
-  open(true, { completedAt: ago(25), completedBy: "auto", autoAt: ago(1) }); assert.strictEqual(undo(), true, "finished by the app an hour ago, her last set 25 hours ago: Undo");
-  assert.ok(fns.undoLeft(maps.trainings.get(W)) > 22.9 * H, "about 23 hours left");
-  open(true, { completedAt: ago(49), completedBy: "auto", autoAt: ago(24.1) }); assert.strictEqual(undo(), false, "24 hours after the app finished it: gone");
-  open(true, { completedAt: ago(25), completedBy: "client" }); assert.strictEqual(undo(), false, "her own finish 25 hours ago: gone, as before");
-  open(false, { completedAt: ago(49), completedBy: "auto", autoAt: ago(24.1) }); assert.strictEqual(undo(), true, "his Coach view: always");
+test("v357: her Undo on the app's own finish stays 24 hours from the moment the app finished it (the finish itself is dated at her last set); his Coach view keeps Undo always (v395: Resume workout, in her app on a workout finished early: undo-window.test.js draws that page)", () => {
+  const left = () => fns.undoLeft(maps.trainings.get(W));
+  open(true, { completedAt: ago(25), completedBy: "auto", autoAt: ago(1) }); assert.ok(left() > 22.9 * H, "finished by the app an hour ago, her last set 25 hours ago: about 23 hours left");
+  open(true, { completedAt: ago(49), completedBy: "auto", autoAt: ago(24.1) }); assert.strictEqual(left(), 0, "24 hours after the app finished it: gone");
+  open(true, { completedAt: ago(25), completedBy: "client" }); assert.strictEqual(left(), 0, "her own finish 25 hours ago: gone, as before");
+  open(false, { completedAt: ago(49), completedBy: "auto", autoAt: ago(24.1) }); assert.strictEqual(!$("unfinishBtn").hidden, true, "his Coach view: always");
 });
 
 test("v357: Undo of a finish (the app's own, or hers: the check round, F2) leaves it open with autoOff, and the app does not finish it again; a set logged after that brings the rule back", () => {
@@ -167,8 +166,8 @@ test("v357: the app's own finish and its Undo are workout state: his save takes 
   assert.deepStrictEqual([server.title, server.completedAt ?? null, server.autoAt ?? null, server.autoOff], ["Legs B", null, null, undone.autoOff], "her Undo stands");
   fns.autoFinishPass(); assert.strictEqual(maps.trainings.get(W).completedAt ?? null, null, "and the app does not finish it again");
   const src = read("app/main.js"), sync = read("app/sync.js");
-  assert.ok(/WORKOUT_STATE = \[[^\]]*"autoAt", "autoOff", "lateCancel"\]/.test(src), "restore keeps the app's own finish and its Undo as here");
-  assert.ok(/"lateCancel", "autoAt", "autoOff", "awayOff"\];   \/\/ the fields with their own merge rules/.test(sync) && /"inPerson", "lateCancel", "autoAt", "autoOff", "awayOff"\]\) \{ if \(mine\.has\(f\)\)/.test(sync), "his save merges them as workout state (v361: and a time away's awayOff beside them)");
+  assert.ok(/WORKOUT_STATE = \[[^\]]*"autoAt", "autoOff", "lateCancel", "resumedAt", "wasDoneAt", "wasBy", "wasZone", "wasAutoAt", "dayPicked", "dayMovedAt", "dayMovedBy", "dayFrom"\]/.test(src), "restore keeps the app's own finish and its Undo as here (v395: and Resume's marks, a finish day picked by hand)");
+  assert.ok(/"lateCancel", "autoAt", "autoOff", "awayOff", "resumedAt", "wasDoneAt", "wasBy", "wasZone", "wasAutoAt", "dayPicked", "dayMovedAt", "dayMovedBy", "dayFrom"\];   \/\/ the fields with their own merge rules/.test(sync) && /"inPerson", "lateCancel", "autoAt", "autoOff", "awayOff", "resumedAt", "wasDoneAt", "wasBy", "wasZone", "wasAutoAt", "dayPicked", "dayMovedAt", "dayMovedBy", "dayFrom"\]\) \{ if \(mine\.has\(f\)\)/.test(sync), "his save merges them as workout state (v361: and a time away's awayOff beside them; v395: Resume's marks, a finish day picked by hand)");
   stop(); app.reset();
 });
 
@@ -177,13 +176,13 @@ test("v357, the server's rules (client-log-set.sql, client-finish.sql; run on a 
   assert.ok(/if p_sets_done > coalesce\(case when jsonb_typeof\(r -> 'setsDone'\) = 'number' then \(r ->> 'setsDone'\)::int end, 0\) then r := jsonb_set\(r, '\{loggedAt\}', to_jsonb\(now\(\) - make_interval\(secs => least\(greatest\(coalesce\(p_age, 0\), 0\), 7776000\)\)\)\); end if;\s*--[^\n]*\n\s*r := jsonb_set\(r, '\{setsDone\}'/.test(log), "a set completed stamps the time, before the count is written (an edit, a set marked not done, a late older request: not)");
   assert.ok(/if not v_stale then[\s\S]*loggedAt[\s\S]*end if;\s*\n\s*end if;/.test(log), "inside the stale check");
   assert.strictEqual((fin.match(/create or replace function client_finish_training\(/g) || []).length, 1);
-  assert.ok(fin.includes("client_finish_training(p_training uuid, p_finished boolean, p_at timestamptz default null, p_zone text default null, p_auto boolean default null, p_age int default null)"), "p_auto and p_age, with defaults (an older app's call still resolves)");
-  assert.ok(log.includes("client_log_set(p_training uuid, p_row text, p_weights jsonb, p_reps jsonb, p_sets_done int, p_done boolean, p_unit text default null, p_seq int default null, p_age int default null)") && log.includes("grant execute on function client_log_set(uuid, text, jsonb, jsonb, int, boolean, text, int, int) to authenticated;"), "the set's age (round 3), with a default; the eight-argument shape dropped first");
+  assert.ok(fin.includes("client_finish_training(p_training uuid, p_finished boolean, p_at timestamptz default null, p_zone text default null, p_auto boolean default null, p_age int default null, p_resume boolean default null)"), "p_auto and p_age, with defaults (an older app's call still resolves); v395: p_resume too");
+  assert.ok(log.includes("client_log_set(p_training uuid, p_row text, p_weights jsonb, p_reps jsonb, p_sets_done int, p_done boolean, p_unit text default null, p_seq int default null, p_age int default null, p_edit_age int default null)") && log.includes("grant execute on function client_log_set(uuid, text, jsonb, jsonb, int, boolean, text, int, int, int) to authenticated;"), "the set's age (round 3), with a default; the eight-argument shape dropped first");
   assert.ok(fin.includes("drop function if exists client_finish_training(uuid, boolean, timestamptz, text);"), "the shape without p_auto is dropped (one function only)");
   assert.ok(fin.includes("case when v_auto then '\"auto\"'::jsonb else '\"client\"'::jsonb end") && fin.includes("jsonb_build_object('autoAt', now())"), "completedBy auto, autoAt now");
   assert.ok(fin.includes("case when data ->> 'completedAt' is not null or p_age is not null then jsonb_build_object('autoOff', case when p_age is not null then now() - make_interval(secs => least(greatest(p_age, 0), 7776000)) else v_at end)"), "her Undo of a finish (the app's own or hers) leaves autoOff, at the time her phone sends (never later than now)");
   assert.ok(fin.includes("and not (v_auto and (data ->> 'completedAt' is not null or data ->> 'skippedAt' is not null));"), "never on a workout finished or skipped meanwhile");
-  assert.ok(fin.includes("grant execute on function client_finish_training(uuid, boolean, timestamptz, text, boolean, int) to authenticated;") && fin.includes("drop function if exists client_finish_training(uuid, boolean, timestamptz, text, boolean);"));
+  assert.ok(fin.includes("grant execute on function client_finish_training(uuid, boolean, timestamptz, text, boolean, int, boolean) to authenticated;") && fin.includes("drop function if exists client_finish_training(uuid, boolean, timestamptz, text, boolean, int);") && fin.includes("drop function if exists client_finish_training(uuid, boolean, timestamptz, text, boolean);"));
 });
 
 test("v357 (the check rounds, F3 and round 3): her Undo sends how long ago she tapped it (p_age, by her phone's clock; no p_at), so sets logged before it stay before it and sets after it after it, with no signal too", async () => {

@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="modulepreload" href="./app/win.js">
-<link rel="modulepreload" href="./app/main.js?v=394">
+<link rel="modulepreload" href="./app/main.js?v=395">
 <link rel="modulepreload" href="./app/sync.js">
 <link rel="modulepreload" href="./app/model.js">
 <link rel="modulepreload" href="./app/catalog.js">
@@ -85,6 +85,7 @@
     --brand-fill: #6f6b99;            /* the purple for filled pills, both modes */
     --brand-deep: #494664;              /* app-purple-deep — reserved for brand moments */
     --done: #3c7a4e;                    /* fern: a true, calm green; inked for white */
+    --part: #9a5a17;                    /* v395 (his pick, 26 Dec 2026, "the orange"): some of the sets done, a finished card's count; amber as strong as fern on the card (4.9:1 to fern's 4.6:1). Its one job */
     --done-tint: rgba(60,122,78,0.08);  /* soft fern wash inside a finished card */
     --done-ink: #ffffff;
     --chip-grey: #8e8e93;               /* Apple grey (systemGray): a workout still to do, in the week and the month (his ask, 11 Nov); its chip is Apple Calendar's recipe, measured: the colour at 25% over the page, its words the colour at half its light (light) or itself (dark) */
@@ -165,6 +166,7 @@
       --brand-fill: #6f6b99;            /* the purple for filled pills, both modes */
       --brand-deep: #494664;
       --done: #bfe8c2;                  /* fern glow: pale sage on dark */
+      --part: #f2cf9c;                  /* v395: some sets done, on dark (9.8:1 on the card, fern's 10.7:1) */
       --done-tint: rgba(191,232,194,0.07);
       --done-ink: #1d1d1f;
       --chip-plan-ink: var(--chip-grey); --chip-done-ink: var(--done); --chip-miss-ink: var(--danger); --chip-todo-ink: var(--brand-text);   /* dark: the words in the colour itself, as Calendar's */
@@ -241,6 +243,7 @@
     --brand-fill: #6f6b99;            /* the purple for filled pills, both modes */
     --brand-deep: #494664;
     --done: #bfe8c2;
+    --part: #f2cf9c;
     --done-tint: rgba(191,232,194,0.07);
     --done-ink: #1d1d1f;
     --chip-plan-ink: var(--chip-grey); --chip-done-ink: var(--done); --chip-miss-ink: var(--danger); --chip-todo-ink: var(--brand-text);
@@ -819,6 +822,7 @@
   .ur-ic.note i { background: var(--brand-fill); }
   .ur-ic.done i { background: var(--done); color: var(--done-ink); }   /* v337 check round 1 (S4): dark ink on dark mode's pale green */
   .ur-ic.skip i { background: #8e8e93; }
+  .ur-ic.day i { background: var(--done); color: var(--done-ink); }   /* v395: a finish day she changed, in the finished green (it is about a finish) */
   .ur-ic.miss i { background: var(--danger); }
   .ur-ic.gym i { background: var(--gym); color: var(--gym-ink); }   /* v351: a gym note: the camera on copper */
   .co-row .co-t.gym-t { display: inline-flex; align-items: center; gap: 5px; color: var(--gym); }   /* v351: a gym note or video: "Gym" in copper, a camera before it (Apple marks a kind with its own icon in its own colour, as Reminders and Mail do) */
@@ -913,6 +917,7 @@
   .ib-kind.note, .ib-kind.vid { background: var(--brand-fill); }
   .ib-kind.done { background: var(--done); color: var(--done-ink); }
   .ib-kind.skip { background: #8e8e93; }
+  .ib-kind.day { background: var(--done); color: var(--done-ink); }
   .ib-kind.miss { background: var(--danger); }
   .ib-kind.gym { background: var(--gym); color: var(--gym-ink); }
   .ib-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -1175,6 +1180,13 @@
   .block.done:not(.open) .done-btn { display: none; }   /* collapsed: only Show weights, centred; both return when opened */
   .card-sum { display: none; padding: 0 16px 12px; font-size: 0.8125rem; color: var(--text-tertiary); }   /* "Finished · 3 of 3 sets" */
   .block.done:not(.open) .card-sum { display: flex; flex-direction: column; justify-content: center; min-height: 58px; padding: 8px 64px 10px 16px; }   /* a status row tall enough for the disc to sit in, centred */
+  .st-ok { color: var(--done); } .st-part { color: var(--part); } .st-say { color: var(--text-tertiary); } .st-gap { margin-left: 0.28em; }   /* (check round 2, D2: with the space before it, the same gap) */   /* v395 (his picks, 26 Dec 2026): a finished card's line, one rule: green all done, orange some, grey the reason and Skipped; the second checkmark a little apart */
+  .row-st { display: none; }
+  .block.done:not(.open) .row-st { display: block; padding: 0 48px 6px 0; margin-top: -2px; font-size: 0.8125rem; line-height: 1.55; }   /* v395: a superset's exercises each with their own count under their name (the picture Superset-checkmarks) */
+  .block.done:not(.open) .row-st.last { padding-bottom: 12px; }
+  .block.done.per-st:not(.open) .card-sum { display: none; }
+  .pv-st { margin-top: 2px; font-size: 0.8125rem; line-height: 1.5; }
+  .ro-st { display: block; }
   .block.done .group { position: relative; }
   .block.done:not(.open) .card-foot { display: none; }                  /* folded: the status line is the bottom of the card */
   /* a finished card opened: the name, then the sets in rows; "Resume this exercise" opens the working card */
@@ -1223,6 +1235,12 @@
   .sum-set.skip .sum-n { background: var(--glyph-fill); color: var(--text-tertiary); }
   .sum-set.skip .sum-val { color: var(--text-tertiary); font-weight: 500; }
   .sum-set.skip .sum-ok { visibility: hidden; }
+  .sum-extra { margin-left: auto; font-size: 0.8125rem; color: var(--text-secondary); }   /* v395: a set she added, "Extra" (the picture Finished-pages-agreed) */
+  .sum-extra + .sum-ok { margin-left: 10px; }
+  .sum-wrap { position: relative; overflow: hidden; border-radius: 22px; touch-action: pan-y; }   /* the line slides left over its red trash (a swipe row's way) */
+  .sum-wrap > .sum-set { position: relative; z-index: 1; background: linear-gradient(var(--field), var(--field)), var(--card); }   /* solid while it slides over the trash */
+  .sum-del { position: absolute; top: 0; right: 0; bottom: 0; width: 72px; border: 0; padding: 0; border-radius: 22px; background: var(--danger); color: #fff; display: grid; place-items: center; cursor: pointer; }
+  .sum-del svg { width: 22px; height: 22px; }
   body.client .block.done .row .top, body.client .block.ahead .row .top { grid-template-columns: 1.875rem 1fr; gap: 10px; }
   body.client .block.done .row, body.client .block.ahead .row { --numw: calc(1.875rem + 10px); }   /* v393: the lines under the name ("4 sets · 6 reps") start where the name does, beside the circle */   /* v393 (his "in finished exercise and in history I think we need to match the design as well", 22 Dec 2026; his "Yes I love what you did" after Set-bar-finished-client.jpg): a folded card's number ("1a", "2") in a small grey circle beside the name, as the open card's letter; each set a pill, its number a fern circle (.sum-set, .sum-n) */
   body.client .block.done .row .top input.label, body.client .block.ahead .row .top input.label { width: 1.75rem; height: 1.75rem; margin-top: calc(var(--line-at) - 0.125rem); padding: 0; border-radius: 50%; background: var(--glyph-fill); text-align: center; font-size: 0.8125rem; font-weight: 600; line-height: 1.75rem; color: var(--text-secondary); }
@@ -1978,6 +1996,26 @@
     body:not(.client) .row input, body:not(.client) .row textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }   /* its fields stay fields */
   }
   @keyframes popIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  #whenPop.still { animation: none; }                                  /* v395: the sets card drawn again over its new + after a change: no second opening */
+  .sc-split { display: flex; gap: 8px; align-items: stretch; }          /* v395 (his design, the picture Everything-agreed-1): the round + beside a shorter pill, 8 apart */
+  .complete .nw { white-space: nowrap; }   /* v395 (check round 2, D6): "set →" together */
+  .sc-split .complete { flex: 1 1 auto; width: auto; min-width: 0; padding-left: 12px; padding-right: 12px; white-space: normal; line-height: 1.2; text-align: center; overflow: hidden; }   /* "Complete last set →" on one line on every iPhone at the usual Text Size (measured 24 Dec: 164 of text; the pill's room is 212 at 375 points); at the largest sizes it wraps inside the pill, never over the + (check round 1, B2) */
+  .sc-plus { appearance: none; border: 0; padding: 0; flex: none; width: 50px; height: 50px; min-height: 0; align-self: center; border-radius: 50%; background: var(--glyph-fill); color: var(--brand-text); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .sc-plus svg { width: 20px; height: 20px; }
+  .sc-plus:active { opacity: 0.7; }
+  #whenPop.menu.sets-card { min-width: 232px; padding: 16px 16px 12px; }   /* the app's see-through menu glass (his pick, 26 Dec 2026: "exactly like Apple transparent glass card .. just like I already use") */
+  .sc-row { display: flex; align-items: center; justify-content: space-between; gap: 22px; }
+  .sc-b { width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--text-primary) 13%, transparent); color: var(--brand-text); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* see-through round buttons on the glass, purple glyphs */
+  .sc-b svg { width: 18px; height: 18px; }
+  .sc-b:active { opacity: 0.7; }
+  .sc-b.dim { color: color-mix(in srgb, var(--text-primary) 28%, transparent); cursor: default; }   /* minus at his planned number: dimmed, never gone (Apple's stepper ends) */
+  .sc-num { text-align: center; line-height: 1.1; }
+  .sc-num b { display: block; }   /* its size and weight #whenPop b's, 15 and 600, as the agreed picture Glass-round-buttons (check round 1, B5: a 1.75rem here never applied) */
+  .sc-num span { font-size: 0.875rem; color: var(--text-secondary); }
+  .sc-note { margin: 8px 0 0; text-align: center; font-size: 0.875rem; color: var(--text-secondary); }
+  .tr-chips button.grow { animation: chipGrow 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }   /* v395: the set she added grows into the bar (the picture Add-a-set-animation) */
+  @keyframes chipGrow { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .tr-chips button.grow { animation: none; } }
   .block.done:not(.open) .row .lifts, body.client .block.ahead .row .lifts { display: none; }
   .setlog .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .setlog.timed .pair .chip.stack:nth-child(2) { order: -1; }   /* a hold: Time first, Weight beside it */
@@ -2505,10 +2543,9 @@
   @media (prefers-reduced-motion: reduce) { .week.wk-in-r, .week.wk-in-l { animation: none; } #calDrag { transition: none !important; } }   /* Reduce Motion: a dragged workout and the turned week move at once */
   @media (prefers-reduced-motion: reduce) { .week-view, .week-track { transition: none !important; } }   /* and a week swiped to: no slide */
   .finish .finished { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 12px; font-size: 1.0625rem; }   /* Skip / Undo under Finish workout: air between a capsule and the button. Scoped: a finished day in the week strip carries the same class */
-  .finish.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }   /* an exercise still open, in either view: Finish early and Skip workout side by side, half and half, alike (his ask, 12 Nov); every exercise done, Finish workout takes the whole width again, Skip under it */
-  .finish.split #skipLine { margin-top: 0; min-height: 0; }
-  .finish.split .btn { min-width: 0; white-space: normal; line-height: 1.2; text-align: center; }   /* equal halves with the phone's larger Text Size too: a label wraps inside its half, never past the screen's edge (a review's catch, 12 Nov) */
   .finished span { color: var(--done); font-weight: 500; }
+  .finish .finished.fin-col { flex-direction: column; align-items: stretch; gap: 16px; text-align: center; }   /* v395 (his picks, 24-26 Dec 2026, the pictures Resume-and-Undo-skip and Finished-pages-agreed): the line centred, then the grey help line, then a full-width "Resume workout" or "Undo skip" in Skip workout's look */
+  .fin-help { margin: -4px 0 0; font-size: 0.9375rem; line-height: 1.4; color: var(--text-secondary); }
   .notes .entry .ref { appearance: none; border: 0; background: none; width: auto; display: inline-flex; align-items: center; gap: 4px; padding: 0; margin-top: 2px; min-height: 24px; font-size: 0.8125rem; letter-spacing: 0; color: var(--text-tertiary); cursor: pointer; }   /* "Back · Wed, Oct 7 ›": the session the note came with */
   .foot { margin-top: 40px; border-top: 1px solid var(--card-border); padding-top: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .confirm { color: var(--text-secondary); font-size: 1.0625rem; }
@@ -3300,9 +3337,9 @@
     <div class="start-row" id="startRow" hidden><button class="btn ink trainer-only" id="addRow" type="button">+ Add exercise</button><button class="btn outline trainer-only" id="tplFill" type="button" hidden>From template</button></div>
     <div class="finish" id="finishWrap" hidden>
       <button class="btn wide" id="finishBtn">Finish workout</button>
-      <div class="finished" id="finishedLine" hidden><span id="finishedText"></span><button class="btn tint" id="unfinishBtn" type="button">Undo</button></div>
+      <div class="finished fin-col" id="finishedLine" hidden><span id="finishedText"></span><p class="fin-help" id="finHelp" hidden>Tap an exercise to change a weight or reps, or add a note.</p><button class="btn tint wide soft" id="unfinishBtn" type="button">Resume workout</button></div>
       <div class="finished" id="skipLine"><button class="btn tint wide soft" id="skipBtn" type="button">Skip workout</button></div>
-      <div class="finished" id="skippedLine" hidden><span class="muted" id="skippedText" style="font-size:1.0625rem"></span><button class="btn tint" id="unskipBtn" type="button">Undo</button></div>
+      <div class="finished fin-col" id="skippedLine" hidden><span class="muted" id="skippedText" style="font-size:1.0625rem"></span><button class="btn tint wide soft" id="unskipBtn" type="button">Undo skip</button></div>
     </div>
     <div class="use trainer-only" id="useWrap" hidden>
       <button class="btn" id="useBtn" type="button" style="width:100%">Use for a client</button>
@@ -3499,7 +3536,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=394").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=395").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

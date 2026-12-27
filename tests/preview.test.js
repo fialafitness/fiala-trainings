@@ -36,7 +36,8 @@ function seeing(fn) {
 }
 const walk = (n, f) => { f(n); for (const k of n.kids || []) if (k && typeof k === "object") walk(k, f); };
 const capOf = (el) => el.textContent + el.kids.map((k) => k.textContent).join("");   // a caption's words, its "· Superset" included
-const card = (w) => { const c = w.kids[1]; return { grp: w.className, cap: w.kids[0].className + ":" + capOf(w.kids[0]), cls: c.className, rows: c.kids.filter((k) => k.className === "pv-row").map((r) => ({ l: r.kids[0].textContent, b: r.kids[1].kids.map((k) => (k.className === "pv-sum" ? "sum:" + k.kids.map((s) => s.textContent).join(" \u00b7 ") : k.className + ":" + k.textContent)) })), foot: c.kids.filter((k) => k.className === "pv-foot").map((f) => f.kids.map((x) => x.textContent)) }; };   // a card under its caption
+const tx = (k) => (k && typeof k === "object" ? (k.kids && k.kids.length ? k.kids.map(tx).join("") : String(k.textContent || "")) : "").replace(/\u00a0/g, " ");   // v395: a line's words as VoiceOver reads them, its spans' and text nodes' together (the checkmark heard as "Finished")
+const card = (w) => { const c = w.kids[1]; return { grp: w.className, cap: w.kids[0].className + ":" + capOf(w.kids[0]), cls: c.className, rows: c.kids.filter((k) => k.className === "pv-row").map((r) => ({ l: r.kids[0].textContent, b: r.kids[1].kids.map((k) => (k.className === "pv-sum" ? "sum:" + k.kids.map((s) => s.textContent).join(" \u00b7 ") : k.className + ":" + tx(k))) })), foot: c.kids.filter((k) => k.className === "pv-foot").map((f) => f.kids.map(tx)) }; };   // a card under its caption
 
 test("the preview: the title and day as the workout page writes them; one card per number (a superset together) under its caption as the client's workout page writes it (\"EXERCISE 2 \u00b7 SUPERSET\", his pick B), each exercise's number, name and subtitle, and its sets and reps as the workout's cards write them; both views", () => {
   for (const client of [false, true]) {
@@ -62,12 +63,12 @@ test("a finished card says so in a line (green on a finished workout's cards sin
   seeing((got) => {
     fns.openPreview("w1");
     assert.deepStrictEqual(got.cards.map(card), [
-      { grp: "pv-grp", cap: "pv-cap:Exercise 1 \u00b7 Superset", cls: "pv-card done", rows: [{ l: "1a", b: ["pv-n:Bench press", "sum:3 sets \u00b7 8 reps"] }, { l: "1b", b: ["pv-n:Row", "sum:3 sets \u00b7 8 reps"] }], foot: [["Finished \u00b7 3 of 3 sets"]] },
-      { grp: "pv-grp", cap: "pv-cap:Exercise 2", cls: "pv-card done", rows: [{ l: "2", b: ["pv-n:Dip", "sum:4 sets \u00b7 12 reps"] }], foot: [["Finished early \u00b7 2 of 4 sets", "2 sets not completed \u00b7 Tired"]] },
+      { grp: "pv-grp", cap: "pv-cap:Exercise 1 \u00b7 Superset", cls: "pv-card done", rows: [{ l: "1a", b: ["pv-n:Bench press", "sum:3 sets \u00b7 8 reps", "pv-st:Finished, \u2713 3 of 3 sets"] }, { l: "1b", b: ["pv-n:Row", "sum:3 sets \u00b7 8 reps", "pv-st:Finished, \u2713 3 of 3 sets"] }], foot: [] },   // v395 (his pick, 26 Dec 2026): a superset's exercises each say their own count under their name
+      { grp: "pv-grp", cap: "pv-cap:Exercise 2", cls: "pv-card done", rows: [{ l: "2", b: ["pv-n:Dip", "sum:4 sets \u00b7 12 reps"] }], foot: [["Finished early, \u2713 2 of 4 sets", "Tired"]] },
       { grp: "pv-grp", cap: "pv-cap:Exercise 3", cls: "pv-card", rows: [{ l: "3", b: ["pv-n:Curl", "sum:3 sets \u00b7 10 reps"] }], foot: [["Skipped \u00b7 Pain"]] },
       { grp: "pv-grp", cap: "pv-cap:Exercise 4", cls: "pv-card", rows: [{ l: "4", b: ["pv-n:Shrug", "sum:3 sets \u00b7 10 reps"] }], foot: [] },
     ]);
-    assert.deepStrictEqual(fns.groupSummary({ rows: [row("x", "1", "A", 3, "8", full)] }), { early: false, skipped: false, lines: ["Finished \u00b7 3 of 3 sets"] }, "the workout page's folded card and the preview write the same lines (one helper)");
+    assert.deepStrictEqual(fns.groupSummary({ rows: [row("x", "1", "A", 3, "8", full)] }), { early: false, skipped: false, rich: [[{ t: "\u2713\u00a03\u00a0of\u00a03\u00a0sets", k: "ok", mark: true }]], per: null, lines: ["\u2713\u00a03\u00a0of\u00a03\u00a0sets"] }, "the workout page's folded card and the preview write the same lines (one helper)");
   });
   page(false, []);
   seeing((got) => { fns.openPreview("w1"); assert.deepStrictEqual(got.cards.map((c) => [c.className, c.textContent]), [["pv-none", "Nothing added yet"]]); });
@@ -81,8 +82,8 @@ test("a finished workout's preview greens only the cards that were done, as its 
     seeing((got) => {
       fns.openPreview("w1");
       assert.strictEqual($("pvCards").className, "pv-cards st-done", "a finished workout");
-      assert.deepStrictEqual(got.cards.map((w) => [w.kids[1].className, (w.kids[1].kids.find((k) => k.className === "pv-foot") || { kids: [] }).kids.map((k) => k.textContent).join(" / ")]), [
-        ["pv-card done", "Finished \u00b7 3 of 3 sets"], ["pv-card", "Skipped \u00b7 Tired"], ["pv-card done", "Finished early \u00b7 2 of 4 sets / 2 sets not completed"], ["pv-card", ""]],
+      assert.deepStrictEqual(got.cards.map((w) => [w.kids[1].className, (w.kids[1].kids.find((k) => k.className === "pv-foot") || { kids: [] }).kids.map(tx).join(" / ")]), [
+        ["pv-card done", "Finished, \u2713 3 of 3 sets"], ["pv-card", "Skipped \u00b7 Tired"], ["pv-card done", "Finished early, \u2713 2 of 4 sets"], ["pv-card", ""]],
         (client ? "client" : "coach") + ": the fern on the done (finished, finished early with sets logged), plain on the skipped with nothing logged and on the one never started");
     });
   }
@@ -174,18 +175,18 @@ test("a card's caption, one helper for the client's workout page and the preview
 });
 
 test("the status lines' edge cases, as v257's folded card wrote them: a superset of unequal sets counts the larger, one set left, no reason given, a one-set exercise", () => {
-  const L = (rows) => fns.groupSummary({ rows }).lines;
-  assert.deepStrictEqual(L([row("a", "1a", "A", 4, "8", { done: true, setsDone: 4 }), row("b", "1b", "B", 3, "8", { done: true, setsDone: 3 })]), ["Finished · 4 of 4 sets"]);
-  assert.deepStrictEqual(L([row("a", "1", "A", 3, "8", { done: true, setsDone: 2, earlyReason: "Tired" })]), ["Finished early · 2 of 3 sets", "1 set not completed · Tired"]);
+  const L = (rows) => fns.groupSummary({ rows }).lines.map((x) => x.replace(/\u00a0/g, " "));   // (v395: the one rule's words; a superset's line here is Reorder's, each exercise's own count in turn when one fell short)
+  assert.deepStrictEqual(L([row("a", "1a", "A", 4, "8", { done: true, setsDone: 4 }), row("b", "1b", "B", 3, "8", { done: true, setsDone: 3 })]), ["✓ 4 of 4 sets"]);
+  assert.deepStrictEqual(L([row("a", "1", "A", 3, "8", { done: true, setsDone: 2, earlyReason: "Tired" })]), ["✓ 2 of 3 sets", "Tired"]);
   assert.deepStrictEqual(L([row("a", "1", "A", 3, "8", { done: true, setsDone: 0 })]), ["Skipped"]);
-  assert.deepStrictEqual(L([row("a", "1", "A", 1, "8", { done: true, setsDone: 1 })]), ["Finished · 1 of 1 set"]);
+  assert.deepStrictEqual(L([row("a", "1", "A", 1, "8", { done: true, setsDone: 1 })]), ["✓ 1 of 1 set"]);
 });
 
 test("the workout page's own finished cards (one helper with the preview now): their lines, Resume only on one finished early, grey only when nothing was logged, as v257", () => {
   page(true, [row("a", "1", "Bench", 3, "8", { done: true, setsDone: 3 }), row("b", "2", "Dip", 4, "12", { done: true, setsDone: 2, earlyReason: "Tired" }), row("c", "3", "Curl", 3, "10", { done: true, setsDone: 0, earlyReason: "Pain" }), row("d", "4", "Shrug", 3, "10")]);
   seeing((got) => {
     app.set({ view: { name: "training", id: "w1" }, renderedTraining: null }); fns.render();
-    assert.deepStrictEqual(got.all.filter((e) => e.className === "card-sum").map((s) => s.kids.map((d) => d.textContent)), [["Finished · 3 of 3 sets"], ["Finished early · 2 of 4 sets", "2 sets not completed · Tired"], ["Skipped · Pain"], []]);
+    assert.deepStrictEqual(got.all.filter((e) => e.className === "card-sum").map((s) => s.kids.map(tx)), [["Finished, ✓ 3 of 3 sets"], ["Finished early, ✓ 2 of 4 sets", "Tired"], ["Skipped · Pain"], []]);
     assert.deepStrictEqual(got.all.filter((e) => e.className === "resume").map((b) => b.hidden), [true, false, false, true], "Resume: on the two finished early");
     assert.deepStrictEqual(got.all.filter((e) => e.className === "block").map((b) => b.classList.contains("skipped")), [false, false, true, false], "grey: the one with nothing logged");
     assert.deepStrictEqual(got.all.filter((e) => e.className === "num").map(capOf), ["Exercise 1", "Exercise 2", "Exercise 3", "Exercise 4"], "the client's own captions, from the same helper as the preview's");

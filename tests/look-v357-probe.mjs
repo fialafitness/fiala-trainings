@@ -19,7 +19,7 @@ await runScene(async (p) => {
   // the app's own finish, done by the pass on the real page: his Coach view, his Client view, her app
   const auto = (client, preview) => p.evalJs(`(async () => { const i = window.__i, f = i.fns;
     const last = new Date(Date.now() - 25 * 3600e3).toISOString();
-    __seed({ client: ${client}, rows: [{ id: "a", label: "1", name: "Back squat", sets: 3, reps: "8", setsDone: 3, done: true, weights: ["135", "135", "135"], repsDone: ["8", "8", "8"], loggedAt: last }], t: { date: f.today() } }); await __wait(300);
+    __seed({ client: ${client}, rows: [{ id: "a", label: "1", name: "Back squat", sets: 3, reps: "8", setsDone: 3, done: true, weights: ["135", "135", "135"], repsDone: ["8", "8", "8"], loggedAt: last }, { id: "b", label: "2", name: "Walking lunge", sets: 3, reps: "10", setsDone: 0 }], t: { date: f.today() } }); await __wait(300);   // (v395: an exercise left, so the app's finish is one finished early: her app resumes only those)
     f.autoFinishPass(); if (${preview}) f.setPreview(true); i.set({ renderedTraining: null }); f.render(); await __wait(300);
     const t = i.maps.trainings.get("t1"), line = document.getElementById("finishedText"), undo = document.getElementById("unfinishBtn");
     const res = { by: t.completedBy, at: t.completedAt === last, line: line ? line.textContent.replace(/ \\u00b7 .*/, "") : null, undo: !!undo && !undo.hidden && !!undo.getClientRects().length };

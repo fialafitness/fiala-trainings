@@ -8,6 +8,7 @@ const ROWS = `[{ id: "a", label: "1", name: "Bench press", sets: 4, reps: "8", a
 const BEGUN = `[{ id: "a", label: "1", name: "Bench press", sets: 2, reps: "8", setsDone: 2, done: true, repsDone: ["8","8"], weights: ["100","100"] }, { id: "b", label: "2", name: "Lat pulldown", sets: 3, reps: "10" }, { id: "c", label: "3", name: "Leg press", sets: 3, reps: "12" }]`;
 const EARLY = `[{ id: "a", label: "1", name: "Barbell bench press", sets: 4, reps: "8", setsDone: 1, done: true, repsDone: ["8"], weights: ["100"], earlyReason: "Tired" }, { id: "b", label: "2", name: "Lat pulldown", sets: 3, reps: "10" }, { id: "c", label: "3", name: "Leg press", sets: 3, reps: "12" }]`;
 const DONE2 = `[{ id: "a", label: "1", name: "Bench press", sets: 2, reps: "8", setsDone: 2, done: true, repsDone: ["8","8"], weights: ["100","100"] }, { id: "b", label: "2", name: "Lat pulldown", sets: 2, reps: "10", setsDone: 2, done: true, repsDone: ["10","10"], weights: ["80","80"] }]`;
+const HALF2 = `[{ id: "a", label: "1", name: "Bench press", sets: 2, reps: "8", setsDone: 2, done: true, repsDone: ["8","8"], weights: ["100","100"] }, { id: "b", label: "2", name: "Lat pulldown", sets: 2, reps: "10", setsDone: 0 }]`;   // v395
 const LIB = `window.__day = (n) => { const d = new Date(window.__i.fns.today() + "T12:00:00"); d.setDate(d.getDate() + n); return window.__i.fns.localIso(d); };
   window.__seen = []; document.body.addEventListener("click", (e) => { if (e.isTrusted) window.__seen.push(e.target.id || e.target.className || e.target.tagName); }, true);
   window.__logged = () => [...window.__i.maps.trainings.values()].reduce((n, t) => n + t.rows.reduce((m, r) => m + (r.setsDone || 0), 0), 0);
@@ -45,7 +46,7 @@ await runScene(async (p) => {
     { point: `const b = document.getElementById("delClient"), c = b.getBoundingClientRect(); b.hidden = true; document.getElementById("delClientConfirm").hidden = false; const y = document.getElementById("delClientYes").getBoundingClientRect(); b.hidden = false; document.getElementById("delClientConfirm").hidden = true;
       const l = Math.max(c.left, y.left), r = Math.min(c.right, y.right), t = Math.max(c.top, y.top), bt = Math.min(c.bottom, y.bottom); return l < r && t < bt ? { x: (l + r) / 2, y: (t + bt) / 2 } : { x: c.left + c.width * 0.75, y: c.top + c.height / 2 };` });
   // R10-2: her app, a finished workout: Undo
-  await run("undo", `await __base("her", { view: "training", only: true, t: { completedAt: new Date().toISOString() }, rows: ${DONE2} });`, vis("#unfinishBtn"),
+  await run("undo", `await __base("her", { view: "training", only: true, t: { completedAt: new Date().toISOString() }, rows: ${HALF2} });`, vis("#unfinishBtn"),   // (v395: finished early, an exercise left: her app resumes only those, Resume workout)
     `return { finished: !!window.__i.maps.trainings.get("t1").completedAt };`);
   // R10-3: her app, Exercise 2 opened for a look: Start this exercise
   await run("startNow", `await __base("her", { view: "training" });`, `return [...document.querySelectorAll("#rows .start-now")].find((x) => x.getClientRects().length);`,

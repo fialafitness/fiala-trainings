@@ -466,10 +466,13 @@ const finishArea = () => ({ area: !$("finishWrap").hidden, finishBtn: !$("finish
 //      them, the button still up from before (a phone asleep past the moment), only takes the Undo away and leaves the workout as it was
 { const wasHidden = sheet.hidden; sheet.hidden = true; out.undoLate = {}; const hours = (h) => new Date(Date.now() - h * 3600e3).toISOString();
   for (const [k, field, btn] of [["finish", "completedAt", "unfinishBtn"], ["skip", "skippedAt", "unskipBtn"]]) {
-    setup(); const t = maps.trainings.get("w1"); t[field] = hours(23); app.set({ view: { name: "training", id: "w1" } }); fns.render();
-    const up = !$(btn).hidden; t[field] = hours(25); press(btn);
+    const early = k === "finish" ? [{ id: "r1", label: "1", name: "Squat", sets: 3, reps: "8", setsDone: 1, done: false }] : [];   // v395: finished early (an exercise left), the finish her app resumes
+    const make = document.createElement, chip = (sel) => (sel === ".chip" ? make("div") : null), cards = (on) => { document.createElement = on ? (tag) => { const e = make(tag); e.closest = chip; e.querySelector = () => { const c = make("input"); c.closest = chip; c.after = () => {}; return c; }; e.querySelectorAll = (sel) => (sel === ".specs .chip" ? [make("div"), make("div")] : []); return e; } : make; };
+    const draw = () => { cards(true); try { fns.render(); } finally { cards(false); } }, tap = (b) => { cards(true); try { press(b); } finally { cards(false); } };   // (its card drawn, and drawn again by the Undo: the stand-ins have no chips for a card's boxes)
+    setup(); const t = maps.trainings.get("w1"); t.rows = early.map((r) => ({ ...r })); t[field] = hours(23); app.set({ view: { name: "training", id: "w1" } }); draw();
+    const up = !$(btn).hidden; t[field] = hours(25); tap(btn);
     const late = { kept: !!t[field], up: !$(btn).hidden, view: app.get().view.name };
-    setup(); const u = maps.trainings.get("w1"); u[field] = hours(23); app.set({ view: { name: "training", id: "w1" } }); fns.render(); press(btn);
+    setup(); const u = maps.trainings.get("w1"); u.rows = early.map((r) => ({ ...r })); u[field] = hours(23); app.set({ view: { name: "training", id: "w1" } }); draw(); tap(btn);
     out.undoLate[k] = { up, late, inTime: { kept: !!u[field] } };
   }
   if (fns.skipSheet()) fns.closeSkip(); sheet.hidden = wasHidden; }

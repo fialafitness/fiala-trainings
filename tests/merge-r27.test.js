@@ -59,7 +59,7 @@ const LINES = [
   "const closeUp = (prev) => { closeNumbers(t, r, prev); save(); };",
   'q(".label").addEventListener("input", (e) => { if (!typedNums.has(tk)) typedNums.set(tk, r.label); r.label = e.target.value; lastEditedId = r.id; save(); });',   // a number typed in its box (typedNums: the card state follows his own number, R26-CRD-7, and a merge under the caret reads it, R27-CRD-3; nothing of the merge)
   'bind(".reps", "reps");',                                              // the reps box
-  "const mark = () => { if (!trainings.has(t.id)) return; const track = S.clientMode ? pendingWeightRows : trainerTouched; if (!track.has(t.id)) track.set(t.id, new Set()); track.get(t.id).add(r.id); save(); };",   // a weight typed: the coach's log on that exercise
+  "const mark = () => { if (!trainings.has(t.id)) return; const track = S.clientMode ? pendingWeightRows : trainerTouched; if (!track.has(t.id)) track.set(t.id, new Set()); track.get(t.id).add(r.id); touchEdit(t, r); save(); };",   // a weight typed: the coach's log on that exercise
 ];
 const CLAIMS = /renumber\(t, r\); if \(!tpl\) touchState\(t\.id, "orderDel"\); save\(\);/.test(src);   // deleteRow's claim, as main.js has it (the stand-in below does what the line does)
 

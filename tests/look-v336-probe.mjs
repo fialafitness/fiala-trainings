@@ -13,7 +13,7 @@ const ROWS = `[{ id: "a", label: "1a", name: "Walking lunge", sets: 3, setsDone:
   { id: "c", label: "2", name: "Plank", sets: 3, reps: "30 sec" }]`;
 const LOOK = `(() => { const f = window.__i.fns, b = document.querySelector('#rows .block[data-key="1"]'), vis = (e) => !!e && !!e.getClientRects().length; if (!b) return null; const c = b.querySelector(".complete");
   const res = b.querySelector('.row[data-id="a"] .short-resume'), line = b.querySelector('.row[data-id="a"] .setlog-short');
-  return { resume: vis(res), label: res ? res.getAttribute("aria-label") : null, line: vis(line) ? line.textContent.replace(/Resume$/, "").trim() : null, pair: vis(b.querySelector(".set-pair")), complete: vis(c) ? c.textContent.trim() : null,
+  return { resume: vis(res), label: res ? res.getAttribute("aria-label") : null, line: vis(line) ? line.textContent.replace(/Resume$/, "").replace(/\u00a0/g, " ").trim() : null, pair: vis(b.querySelector(".set-pair")), complete: vis(c) ? c.textContent.trim() : null,
     chips: [...b.querySelectorAll(".tr-chips > *")].map((x) => (x.classList.contains("cur") ? "*" : "") + x.textContent.trim()).join(","), lookingBack: (f.cardSets ? [...f.cardSets().setSel.keys()] : []).length > 0 }; })()`;
 await runScene(async (p) => {
   const out = {};
@@ -42,7 +42,7 @@ await runScene(async (p) => {
     const b2 = () => document.querySelector('#rows .block[data-key="2"]'), vis = (e) => !!e && !!e.getClientRects().length;
     const r = { ahead: b2() ? b2().classList.contains("ahead") : null }; const card = b2() && b2().querySelector(".group"); if (card) card.click(); await __wait(300);   /* a tap on the card still to come opens it for a look */
     const line = b2().querySelector('.row[data-id="a"] .setlog-short');
-    r.peek = { peek: b2().classList.contains("peek"), line: vis(line) ? line.textContent.replace(/Resume$/, "").trim() : null, resume: vis(b2().querySelector('.row[data-id="a"] .short-resume')) }; return r; })()`));
+    r.peek = { peek: b2().classList.contains("peek"), line: vis(line) ? line.textContent.replace(/Resume$/, "").replace(/\u00a0/g, " ").trim() : null, resume: vis(b2().querySelector('.row[data-id="a"] .short-resume')) }; return r; })()`));
   await own("finished", () => p.evalJs(`(async () => { __seed({ client: true, rows: ${ROWS}, t: { completedAt: new Date().toISOString(), completedBy: "client" } }); await __wait(300);
     const blk = () => document.querySelector('#rows .block[data-key="1"]'), vis = (e) => !!e && !!e.getClientRects().length;
     const chev = blk() && [...blk().querySelectorAll("button.card-chev")].find(vis); if (chev) chev.click(); await __wait(300);   /* the card opened for a look */

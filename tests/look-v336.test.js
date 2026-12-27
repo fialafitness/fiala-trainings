@@ -9,7 +9,7 @@ import { test, assert } from "./assert.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const P = JSON.parse(execFileSync(process.execPath, [path.join(here, "look-v336-probe.mjs")], { encoding: "utf8", timeout: 120000 }).trim().split("\n").pop());
 const ok = (k) => { assert.ok(!P.error, P.error); assert.ok(P[k] && !P[k].error, k + ": " + (P[k] && P[k].error)); return P[k]; };
-const LINE = "Finished early · 1 of 3 sets · Discomfort";
+const LINE = "Finished early, ✓ 1 of 3 sets · Discomfort";   // v395: the one rule's line (an orange checkmark VoiceOver hears as "Finished early", the reason after a dot)
 
 test("v336 (check round 2, R2-4): Resume tapped while looking back at set 2: the look-back goes, the card is back on its set 3, and the exercise joins there, its reason gone", () => {
   const r = ok("tap");

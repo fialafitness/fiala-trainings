@@ -26,8 +26,8 @@ test("a program's exercise with fewer sets on purpose (a tri-set of 4, 4 and 3) 
 });
 
 test("Done only for an exercise done with its own sets: one finished early (fewer done) says \"3 sets only\"; a finished workout says Done in the coach's own look (the client's look holds its unfinished card as one still to come, where the line hides); a card of 5 with an exercise of 3 says Done on sets 4 and 5; nothing threw", () => {
-  assert.deepStrictEqual(r.early, { boxes: false, short: "Finished early · 1 of 3 sets · Discomfort" }, "v334 (the check round's F3, the approved picture's line): finished early, it says so past its own sets too, where it said \"3 sets only\"");
-  assert.deepStrictEqual(r.finished, { coach: [done, done], client: { block: ["ahead", "block"], locked: true } });
+  assert.deepStrictEqual(r.early, { boxes: false, short: "Finished early, ✓ 1 of 3 sets · Discomfort" }, "v334 (the check round's F3, the approved picture's line): finished early, it says so past its own sets too, where it said \"3 sets only\"");
+  assert.deepStrictEqual(r.finished, { coach: [done, done], client: { block: ["block", "done", "per-st"], locked: true } }, "v395 (the extra sets check, 26 Dec 2026): on a finished workout her card left half done folds as closed, each exercise's own line under its name, where it hid what was logged as a card still to come");
   assert.deepStrictEqual(r.fiveCard, { at4: done, at5: done, cur: "5 of 5" });
   assert.deepStrictEqual(r.rejected, []);
 });
@@ -85,7 +85,7 @@ test("a template stays as it is (no change on its own) and shows the coach's \"3
 
 test("after the v313 review: a keyboard's pick comes back to the exercise's \"…\", or to the chevron of the card it finished and folded; up and down stay in the list (its head the top, never the dimmed menu); a double tap keeps the list open (its head takes no tap in its first 350 ms); a pointer's click on Sets after a keyboard's Enter keeps the keyboard's place", () => {
   assert.deepStrictEqual(r.keysBack, [[4, 4, 2], "c:more-btn"]);
-  assert.deepStrictEqual(r.keysFold, [["a:4:done", "b:3:done"], "block done", "card-chev"]);
+  assert.deepStrictEqual(r.keysFold, [["a:4:done", "b:3:done"], "block done per-st", "card-chev"]);   // (v395: per-st, a superset's lines under its exercises)
   assert.deepStrictEqual(r.arrows, ["wopt:3 sets", "wopt:2 sets", "wopt:1 set", "wopt:1 set", "wopt:2 sets", "wopt:3 sets", "wopt:Default (4 sets)", "wopt.mhead:Sets3 sets", "wopt.mhead:Sets3 sets"]);
   assert.deepStrictEqual(r.doubleTap, [true, false, true], "kept through the second tap; a later tap on its head closes it, the menu stays");
   assert.deepStrictEqual(r.mixedFocus, ["wopt:Add alternatives", "wopt:3 sets"]);

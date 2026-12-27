@@ -78,9 +78,11 @@ await runScene(async (p) => {
       __seed({ client, rows: ${ROWS}, t: finished ? { completedAt: new Date().toISOString(), completedBy: "client" } : {} });
       if (preview) { f.setPreview(true); i.set({ renderedTraining: null }); f.render(); } await __wait(300);
       const blk = () => document.querySelector('#rows .block[data-key="1"]'), line = () => blk() && blk().querySelector('.row[data-id="a"] .setlog-short');
+      const words = (e) => { const c = e.cloneNode(true); c.querySelectorAll(".vh").forEach((x) => x.remove()); return c.textContent.replace(/Resume$/, "").trim(); };   /* what is in sight (v395: VoiceOver's own words for the checkmark are a .vh) */
+      const said = blk() ? [...blk().querySelectorAll('.st-line')].filter(vis).map(words) : [];   /* v395: a finished workout folds every card to its status lines (the agreed picture), Walking lunge's first */
       if (!vis(line())) { const chev = blk() && [...blk().querySelectorAll("button.card-chev")].find(vis); if (chev) chev.click(); await __wait(300); }   /* a finished card opened for a look */
       const res = blk() && blk().querySelector('.row[data-id="a"] .short-resume');
-      return { look: document.body.classList.contains("client") ? "client" : "coach", line: vis(line()) ? line().textContent.replace(/Resume$/, "").trim() : null, resume: vis(res) }; };
+      return { look: document.body.classList.contains("client") ? "client" : "coach", line: vis(line()) ? words(line()) : null, said, resume: vis(res) }; };
     const r = { coachDone: await look({ finished: true }), coachRun: await look(), clientViewDone: await look({ preview: true, finished: true }), herDone: await look({ client: true, finished: true }) };
     /* his Resume tapped as her finish lands (a sync under his finger): the workout is finished now, so nothing changes */
     __seed({ rows: ${ROWS} }); await __wait(300);

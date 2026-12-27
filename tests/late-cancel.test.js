@@ -133,5 +133,5 @@ test("v355: a backup carries the mark (round 45: the time of the skip it marks);
   assert.doesNotThrow(() => validateBackup(file(doneAt(0))));
   assert.throws(() => validateBackup(file("yes")));
   const src = fs.readFileSync(path.join(here, "..", "app", "main.js"), "utf8");
-  assert.ok(/const WORKOUT_STATE = \[[^\]]*"lateCancel"\]/.test(src), "a restore keeps it as here, with the skip it goes with");
+  assert.ok(/const WORKOUT_STATE = \[[^\]]*"lateCancel"[,\]]/.test(src), "a restore keeps it as here, with the skip it goes with");
 });

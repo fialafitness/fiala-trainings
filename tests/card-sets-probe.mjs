@@ -130,7 +130,7 @@ const pick = (label) => { const r = rowsOf().find((b) => b.textContent === label
 const asked = () => ({ open: !askSheet.hidden, title: byId.get("askTitle").textContent, text: byId.get("askText").textContent, yes: yes.textContent });
 const out = {};
 const rowEl = (id) => made.filter((x) => x.className.split(" ").includes("row") && x.dataset && x.dataset.id === id).pop() || null;
-const look = (id) => { const e = rowEl(id); if (!e) return null; const sh = e.querySelector(".setlog-short"), st = e.querySelector(".short-text"); return { boxes: !e.querySelector(".setlog").hidden, short: sh.hidden ? null : classesOf(st).has("short-done") ? "Done" : st.textContent }; };
+const look = (id) => { const e = rowEl(id); if (!e) return null; const sh = e.querySelector(".setlog-short"), st = e.querySelector(".short-text"); return { boxes: !e.querySelector(".setlog").hidden, short: sh.hidden ? null : classesOf(st).has("short-done") ? "Done" : st.textContent.replace(/\u00a0/g, " ") }; };
 const fewer = (id) => { const e = rowEl(id), own = e.querySelector(".own-sets"); return { fewer: classesOf(e).has("fewer"), own: own.hidden ? null : own.textContent }; };
 const rowsNow = () => maps.trainings.get("t1").rows.map((r) => r.id + ":" + r.sets + ":" + r.setsDone + ":" + (r.done ? "done" : "open") + ":" + ((r.weights || [])[3] || "") + "/" + ((r.repsDone || [])[3] || ""));
 const complete = async () => { const c = findAll(blockOf("1"), ".complete")[0]; if (!c) return "no button"; NOW += 1000; fire(c, "click"); await advance(50); return c.textContent; };

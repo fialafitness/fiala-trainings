@@ -38,7 +38,7 @@ export const pickZone = (t, here, list, nowMs) => {
   const theirs = last && last.completedBy === "client" ? zoneOf(last) : "";
   return theirs && dayIn(t.completedAt, theirs) === t.date ? theirs : "";
 };
-export const freshRow = (r) => { const x = { ...r, id: uid(), weights: [], repsDone: [], setsDone: 0, done: false, alts: [...(r.alts || [])] }; delete x.earlyReason; delete x.clientNote; delete x.clientNoteBy; delete x.clientNoteAt; delete x.unit; delete x.logSeq; delete x.loggedAt; delete x.posts; delete x.postsGone; delete x.postsDel; delete x.answers; delete x.played; return x; };   // (v337: nor her notes and videos) the plan, with nothing logged: the unit comes with the first weight the new client logs
+export const freshRow = (r) => { const x = { ...r, id: uid(), weights: [], repsDone: [], setsDone: 0, done: false, alts: [...(r.alts || [])] }; if (extraOf(r)) x.sets = plannedOf(r); delete x.extra; delete x.earlyReason; delete x.clientNote; delete x.clientNoteBy; delete x.clientNoteAt; delete x.unit; delete x.logSeq; delete x.loggedAt; delete x.editedAt; delete x.setsDirty; delete x.posts; delete x.postsGone; delete x.postsDel; delete x.answers; delete x.played; return x; };   // (v337: nor her notes and videos) the plan, with nothing logged: the unit comes with the first weight the new client logs
 export const isEmptyWorkout = (t) => !!t && !t.completedAt && !t.skippedAt && !(t.rows || []).length && !String(t.title || "").trim() && !isTemplateClient(t.clientId);
 export const TIME_RE = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;   // v390 (the owner's ask of 21 Dec 2026: "add a time to the workout"): a workout's time is a clock time with no day and no zone, 24-hour, as client-time.sql takes it ("17:30"), the same on every device as its date
 export const timeOf = (t) => (t && typeof t.time === "string" && TIME_RE.test(t.time) ? t.time : "");   // its time, or "" for none
@@ -517,6 +517,22 @@ export const ownLine = (c, nowMs, here, todayIso) => {                // v316 (t
 export const daysLeft = (until, days) => Math.round((Date.parse(until) - Date.parse(days.slice().sort().pop())) / 864e5);   // v315: a monthly plan's days left, counted from the later of these days (the device's and the server's, Los Angeles), as planOver ends it
 export const planOver = (c, days) => !!c && (!!c.paused || days.some((d) => !planActive(c.plan, d)));   // v315: paused by hand, or a monthly plan past its day on any of these clocks (the page passes its own day and the server's, Los Angeles: a phone in Hawaii past Los Angeles midnight gets no workouts from the server, so its page says Plan ended too, never an empty list)
 export const setsOf = (r) => Math.max(1, clamp(parseInt(r.sets, 10) || 4, 0, 20));
+// v395 (the owner's extra sets design, 26 Dec 2026): the sets she added herself on top of his plan (r.extra, from the + beside her last planned set); his planned
+// sets are the rest, never fewer than one. Copies, Copy to several days and Save as template go back to his number (freshRow); her History keeps hers.
+export const extraOf = (r) => (r ? Math.min(clamp(parseInt(r.extra, 10) || 0, 0, 19), setsOf(r) - 1) : 0);
+export const plannedOf = (r) => setsOf(r) - extraOf(r);
+// v395 (his picks, 26 Dec 2026, after the pictures Finished-cards-one-rule, Two-checkmarks and Superset-checkmarks): a finished exercise's status, one rule for
+// every card: line 1 = a checkmark and his sets ("\u2713 3 of 3 sets"), then a second checkmark and her extra sets ("\u2713 1 of 2 extra sets"; none of them done:
+// "0 of 2 extra sets", no checkmark), each green when all were done and orange ("part") when only some were; line 2 = the reason, grey, only when she stopped
+// short; nothing done at all = "Skipped \u00b7 <reason>", grey. Parts keep no-break spaces inside, so a narrow line breaks only between them.
+export const rowStatus = (r, closed = !!(r && r.done)) => {
+  const n = setsOf(r), x = extraOf(r), p = n - x, d = Math.min(doneCount(r), n), why = String((r && r.earlyReason) || "").trim(), nb = (s) => s.replace(/ /g, "\u00a0");
+  if (d === 0) return { skipped: closed, short: true, lines: closed ? [[{ t: "Skipped" + (why ? " \u00b7 " + why : ""), k: "" }]] : [] };
+  const line = [{ t: nb("\u2713 " + Math.min(d, p) + " of " + p + (p === 1 ? " set" : " sets")), k: d >= p ? "ok" : "part", mark: true }];
+  if (x > 0) { const e = Math.max(0, d - p); line.push({ t: nb((e ? "\u2713 " : "") + e + " of " + x + " extra " + (x === 1 ? "set" : "sets")), k: e >= x ? "ok" : "part", mark: e > 0 }); }
+  return { skipped: false, short: d < n, lines: why && d < n ? [line, [{ t: why, k: "" }]] : [line] };
+};
+export const lineText = (line) => line.map((x, i) => (i ? (x.sep ? " \u00b7 " : " ") : "") + x.t).join("");
 // v313 (the owner's rule, 17 Nov 2026: "superset will always have the same number as default", and one exercise may have fewer, set in its "…"): the card's
 // sets button moves the superset's own number, the exercises at the card's most; one given fewer keeps them, unless the superset goes below them (then it follows).
 export const cardSetsTo = (was, most, n) => (was >= most ? n : Math.min(was, n));
@@ -538,13 +554,39 @@ export function groupKey(label, index) {
 // less stays Missed. loggedAt: when a set was completed (the server's clock for hers, client-log-set.sql; the device's for the coach's own logging).
 // An Undo of such a finish leaves autoOff (its time): only a set logged after it brings the rule back. Sets logged before v357 carry no time: never.
 export const AUTO_FINISH_MS = 24 * 3600e3;
+// v395 (his rules of 26 Dec 2026, the add-set design): Resume workout on a workout finished early (her app, his Client view) keeps the finish it takes back
+// (wasDoneAt, wasBy, wasZone) and the moment it was tapped (resumedAt), with no autoOff. Her last change after it (a set completed, loggedAt, or a weight
+// or reps changed, editedAt: both the server's time for hers) dates the next finish, hers or the app's ("count the time of when she last edited ... when
+// pressed finish workout again still shows the time of last edit"); none since: the old finish comes back as it was. Left alone, the app finishes it
+// RESUME_IDLE_MS after her last change, or after the tap ("app automatically ... after an hour of inactivity"). A finish day picked by hand (dayPicked,
+// the finish day change) stays: only the clock time follows her last change.
+export const RESUME_IDLE_MS = 3600e3;
+export const lastChangeAt = (t) => { let m = null; for (const r of (t && Array.isArray(t.rows) ? t.rows : [])) for (const k of ["loggedAt", "editedAt"]) { const a = r && typeof r[k] === "string" ? Date.parse(r[k]) : NaN; if (!isNaN(a) && (m == null || a > m)) m = a; } return m; };
+const clockFmt = new Map();
+const clockIn = (at, zone) => { let f = clockFmt.get(zone || ""); if (f === undefined) { try { f = new Intl.DateTimeFormat("en-US", { ...(zone ? { timeZone: zone } : {}), hour: "2-digit", minute: "2-digit", hourCycle: "h23" }); } catch (_) { f = null; } clockFmt.set(zone || "", f); } if (!f) return null; const p = f.formatToParts(new Date(at)), g = (n) => parseInt((p.find((x) => x.type === n) || {}).value, 10); return (g("hour") % 24) * 60 + g("minute"); };
+export const atOnDay = (at, day, zone) => {                         // the same clock time as `at`, on `day`, on the clock where `zone` is (this device's own when none is known)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day || "") || !Number.isFinite(at)) return at;
+  const z = zone && inZone(zone) ? zone : "", cur = z ? dayIn(at, z) : localIso(new Date(at)); if (!cur || cur === day) return at;
+  let t = at + Math.round((Date.parse(day + "T12:00:00Z") - Date.parse(cur + "T12:00:00Z")) / 864e5) * 864e5;
+  const a = clockIn(at, z), b = clockIn(t, z); if (a != null && b != null && a !== b) { let d = a - b; if (d > 720) d -= 1440; if (d < -720) d += 1440; t += d * 60e3; }   // a daylight-saving step between the two days moves the clock by its hour: set right
+  return t;
+};
+export const resumedFinishAt = (t) => {                              // the moment a resumed workout is finished at (her tap, his, or the app's): her last change since Resume, else the finish it took back; on a day picked by hand
+  const ra = Date.parse((t && t.resumedAt) || ""); if (isNaN(ra)) return null;
+  const lc = lastChangeAt(t), was = Date.parse(t.wasDoneAt || ""), at = lc != null && lc > ra ? lc : !isNaN(was) ? was : ra;
+  if (!t.dayPicked || isNaN(was)) return at;
+  const wz = t.wasZone && typeof t.wasZone === "object" && Date.parse(t.wasZone.at) === was ? t.wasZone.zone : "";
+  return atOnDay(at, (wz && inZone(wz) && dayIn(was, wz)) || localIso(new Date(was)), wz);
+};
+export const resumedRestores = (t) => { const ra = Date.parse((t && t.resumedAt) || ""), lc = lastChangeAt(t); return !isNaN(ra) && !(lc != null && lc > ra) && !isNaN(Date.parse(t.wasDoneAt || "")); };   // nothing changed since Resume: the old finish comes back as it was
 export const lastSetAt = (t) => { let m = null; for (const r of (t && Array.isArray(t.rows) ? t.rows : [])) { const a = r && typeof r.loggedAt === "string" ? Date.parse(r.loggedAt) : NaN; if (!isNaN(a) && (m == null || a > m)) m = a; } return m; };
 export const fullCard = (t) => {                                     // one card (an exercise, or a superset's exercises side by side under one number) with every planned set completed
   const cards = []; (t && Array.isArray(t.rows) ? t.rows : []).forEach((r, i) => { if (!r || typeof r !== "object") return; const k = groupKey(r.label, i); if (!cards.length || cards[cards.length - 1].k !== k) cards.push({ k, rows: [] }); cards[cards.length - 1].rows.push(r); });
   return cards.some((c) => c.k !== "w" && c.rows.every((r) => doneCount(r) >= setsOf(r)));
 };
-export const autoFinishAt = (t, now) => {                            // the moment the app's own finish is dated at (the last set), once 24 hours have passed since it; else null
+export const autoFinishAt = (t, now, idle = RESUME_IDLE_MS) => {   // v395: idle, how long a resumed workout is left alone (his app: a day, check round 1, A6)                            // the moment the app's own finish is dated at (the last set), once 24 hours have passed since it; else null
   if (!t || t.completedAt || t.skippedAt || !Array.isArray(t.rows) || !t.rows.length) return null;
+  if (t.resumedAt && !isNaN(Date.parse(t.resumedAt))) { const ra = Date.parse(t.resumedAt), lc = lastChangeAt(t), base = lc != null && lc > ra ? lc : ra; return now - base < idle ? null : resumedFinishAt(t); }   // v395: a resumed workout left alone, an hour after her last change (or the tap); no full card asked for: it was finished before
   const at = lastSetAt(t); if (at == null || now - at < AUTO_FINISH_MS) return null;
   const off = typeof t.autoOff === "string" ? Date.parse(t.autoOff) : NaN; if (!isNaN(off) && at <= off) return null;
   return fullCard(t) ? at : null;

@@ -23,7 +23,7 @@ async function finishScene(p, sleep) {
   await p.evalJs(`(() => { document.getElementById("celeBack").click(); return true; })()`); await sleep(300);
   await p.evalJs(seed); await sleep(400);
   const x = tb.x + tb.w / 2, y = tb.y + tb.h / 2;
-  await p.evalJs(`(() => { const r = document.getElementById("finishBtn").getBoundingClientRect(); window.scrollBy(0, r.top + r.height / 2 - ${y}); return true; })()`); await sleep(300);
+  await p.evalJs(`(() => { document.body.style.paddingBottom = "600px"; const r = document.getElementById("finishBtn").getBoundingClientRect(); window.scrollBy(0, r.top + r.height / 2 - ${y}); return true; })()`); await sleep(300);   // (v395: room under Finish workout to scroll it there, Skip workout no longer under it)
   const aligned = await p.evalJs(`(() => { const el = document.elementFromPoint(${x}, ${y}); return !!el && !!el.closest("#finishBtn") && document.getElementById("finishBtn").textContent.trim() === "Finish workout"; })()`);
   await p.evalJs(`(() => { window.__opened = []; document.getElementById("celeMsg").addEventListener("click", (e) => { window.__opened.push(e.defaultPrevented ? "prevented" : document.getElementById("celeMsg").getAttribute("href")); e.preventDefault(); }); return true; })()`);
   const tap = async () => { await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y, id: 1 }] }); await sleep(40); await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); };

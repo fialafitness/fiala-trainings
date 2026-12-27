@@ -122,7 +122,7 @@ function seed({ client = false, preview = false, rows = GIANT() } = {}) {
 }
 const blockOf = (key) => made.filter((x) => classesOf(x).has("block") && x.parent === rowsEl && x.dataset && x.dataset.key === key).pop() || null;
 const rowEl = (id) => made.filter((x) => String(x.className).split(" ").includes("row") && x.dataset && x.dataset.id === id && !x.removed).pop() || null;
-const look = (id) => { const e = rowEl(id); if (!e) return null; const sh = e.querySelector(".setlog-short"), st = e.querySelector(".short-text"); return { boxes: !e.querySelector(".setlog").hidden, short: sh.hidden ? null : classesOf(st).has("short-done") ? "Done" : st.textContent, grey: classesOf(e).has("out-early") }; };
+const look = (id) => { const e = rowEl(id); if (!e) return null; const sh = e.querySelector(".setlog-short"), st = e.querySelector(".short-text"); return { boxes: !e.querySelector(".setlog").hidden, short: sh.hidden ? null : classesOf(st).has("short-done") ? "Done" : st.textContent.replace(/\u00a0/g, " "), grey: classesOf(e).has("out-early") }; };
 const early = (key = "2") => findAll(blockOf(key), ".finish-early").find((b) => !classesOf(b).has("undo-set")) || null;
 const tap = async (b, ev = {}) => { if (!b) return "no button"; NOW += 400; fire(b, "click", { detail: 1, ...ev }); await advance(50); return b.textContent; };
 const sheet = () => { const $ = (x) => byId.get(x); return { up: !earlySheet.hidden, title: $("esTitle").textContent, fine: $("esFine").hidden ? null : $("esFine").textContent, list: $("esPick").hidden ? null : $("esList").children.map((li) => { const b = li.children[0]; return b.dataset.id + ":" + b.attrs["aria-checked"]; }), all: $("esPick").hidden ? null : $("esAll").textContent,
@@ -174,7 +174,7 @@ const reason = async (why) => tap(byId.get("esReasons").children.find((b) => b.d
   NOW += 150; const li = byId.get("esList").children.find((x) => x.children[0].dataset.id === "g2"); fire(li.children[0], "click", { detail: 1 }); await advance(50); out.r2tick = sheet().list; }
 { seed({ client: true }); await tap(early()); await tick("g2"); await tick("g3"); await reason("Discomfort"); await tap(byId.get("esGo"));
   await tap(early()); await reason("Short on time"); await tap(byId.get("esSkipAll"));
-  const sum = findAll(blockOf("2"), ".card-sum")[0]; out.r2sum = { rows: state(), sum: sum ? sum.textContent : null }; }
+  out.r2sum = { rows: state(), sum: findAll(blockOf("2"), ".row-st").map((d) => d.children.map((c) => c.textContent).join(" / ").replace(/\u00a0/g, " ")) }; }   // v395: a superset's exercises each say their own line under their name
 // v336 (the owner's pick, 3 Dec 2026, after the picture Finish-early-leftovers): Resume on one stopped exercise, the set counter, the folded card's words
 { seed({ client: true }); await tap(early()); await tick("g2"); await tick("g3"); await reason("Discomfort"); await tap(byId.get("esGo"));
   const rb = (id) => { const e = rowEl(id); return e ? e.querySelector(".short-resume") : null; };
@@ -200,7 +200,8 @@ const reason = async (why) => tap(byId.get("esReasons").children.find((b) => b.d
   seed({ rows: [R("sq", "2a", "Back squat", { sets: 6, weights: ["135", "135", "135", "135", "135"], repsDone: ["8", "8", "8", "8", "8"], setsDone: 5, done: true, earlyReason: "Fatigue" }), R("lu", "2b", "Walking lunge", { sets: 3, weights: ["30", "30", "30"], repsDone: ["12", "12", "12"], setsDone: 3, done: true }), R("st", "2c", "Step-up", { sets: 3 })] });   // check round 2: the coach's sets menu asks before a stopped exercise's logged sets go
   await tap(findAll(blockOf("2"), ".tr-count")[0]); await tap(findAll(byId.get("whenPop"), ".wopt").find((x) => x.textContent === "4 sets"));
   out.dropAsked = { up: !byId.get("askSheet").hidden, title: byId.get("askTitle").textContent }; }
-{ const g = (rows) => fns.groupSummary({ rows }).lines;
+{ const lt = (l) => l.map((x, i) => (i ? (x.sep ? " \u00b7 " : " ") : "") + x.t).join("").replace(/\u00a0/g, " "), gs = (rows) => { const st = fns.groupSummary({ rows }); return st.per ? st.per.map((ls) => ls.map(lt).join(" / ")) : st.lines.map((x) => x.replace(/\u00a0/g, " ")); };   // v395: a superset says each exercise's own lines (st.per), one string each
+  const g = gs;
   const F = (id, name, sets, d, extra = {}) => R(id, "2" + id, name, { sets, setsDone: d, done: true, ...extra });
   out.sum = { mixed: g([F("a", "Romanian deadlift", 3, 3), F("b", "Walking lunge", 3, 2, { earlyReason: "Discomfort" }), F("c", "Step-up", 3, 2, { earlyReason: "Discomfort" }), F("d", "Plank", 3, 3)]),
     differ: g([F("a", "Romanian deadlift", 3, 3), F("b", "Walking lunge", 3, 2, { earlyReason: "Discomfort" }), F("c", "Step-up", 3, 1, { earlyReason: "Fatigue" })]),
@@ -209,7 +210,8 @@ const reason = async (why) => tap(byId.get("esReasons").children.find((b) => b.d
     allFull: g([F("a", "Romanian deadlift", 3, 3), F("b", "Walking lunge", 3, 3)]),
     skipped: g([F("a", "Romanian deadlift", 3, 0, { earlyReason: "Injury" }), F("b", "Walking lunge", 3, 0, { earlyReason: "Injury" })]) }; }
 // the v340 check round: a card with sets logged and an exercise skipped before its first set is not "Skipped" (F1); the mixed line says "skipped" (F2); the coach's own look never makes a skipped exercise join at the card's set (F5)
-{ const g = (rows) => fns.groupSummary({ rows }).lines, F = (id, name, sets, d, extra = {}) => R(id, "2" + id, name, { sets, setsDone: d, done: true, ...extra });
+{ const lt = (l) => l.map((x, i) => (i ? (x.sep ? " \u00b7 " : " ") : "") + x.t).join("").replace(/\u00a0/g, " "), gs = (rows) => { const st = fns.groupSummary({ rows }); return st.per ? st.per.map((ls) => ls.map(lt).join(" / ")) : st.lines.map((x) => x.replace(/\u00a0/g, " ")); };   // v395: a superset says each exercise's own lines (st.per), one string each
+  const g = gs, F = (id, name, sets, d, extra = {}) => R(id, "2" + id, name, { sets, setsDone: d, done: true, ...extra });
   out.v340sum = { stoppedAndSkipped: g([F("a", "Romanian deadlift", 3, 1, { earlyReason: "Fatigue" }), F("b", "Walking lunge", 3, 0, { earlyReason: "Discomfort" })]),
     mixedSkip: g([F("a", "Squat", 3, 1, { earlyReason: "Fatigue" }), F("b", "Lunge", 3, 3), F("c", "Row", 3, 0, { earlyReason: "Discomfort" })]) };
   seed({ rows: [R("a", "1a", "Romanian deadlift", { weights: ["95"], repsDone: ["10"], setsDone: 1 }), R("b", "1b", "Walking lunge", { done: true, setsDone: 0, earlyReason: "Discomfort" })] }); out.v340coachOpens = { rows: state(), b: look("b") };

@@ -56,10 +56,10 @@ test("v356: reloaded on Plan & Access opened from her page (an app taken out of 
 });
 
 test("v356 (the test audit; v336's R2-2): no Resume on a finished workout in his own Coach view either (the stopped line still says what it did), as in his Client view and her app; a running card keeps it", () => {
-  const r = ok("resume"), LINE = "Finished early · 1 of 3 sets · Discomfort";
-  assert.deepStrictEqual(r.coachDone, { look: "coach", line: LINE, resume: false }, "his Coach view, the workout finished");
-  assert.deepStrictEqual(r.coachRun, { look: "coach", line: LINE, resume: true }, "his Coach view, the card still running: Resume, as v336 made it");
-  assert.deepStrictEqual([r.clientViewDone.look, r.clientViewDone.resume], ["client", false], "his Client view, finished");
+  const r = ok("resume"), nb = (x) => "\u2713\u00a0" + x.replace(/ /g, "\u00a0"), LINE = nb("1 of 3 sets") + " \u00b7 Discomfort", FOLDED = [nb("1 of 3 sets"), "Discomfort", nb("2 of 3 sets")];   // (each count one piece, no-break spaces inside: v395's check round 2, D2)   // v395 (the agreed change 2): the one rule's words, a checkmark VoiceOver hears as "Finished early" (was "Finished early · 1 of 3 sets · Discomfort")
+  assert.deepStrictEqual(r.coachDone, { look: "coach", line: null, said: FOLDED, resume: false }, "his Coach view, the workout finished: since v395 every card of a finished workout folds to its status lines (Walking lunge's and its reason, Step-up's), and opened it shows its sets, never the stopped exercise's Resume");
+  assert.deepStrictEqual(r.coachRun, { look: "coach", line: LINE, said: [LINE], resume: true }, "his Coach view, the card still running: Resume, as v336 made it");
+  assert.deepStrictEqual([r.clientViewDone.look, r.clientViewDone.said, r.clientViewDone.resume], ["client", FOLDED, false], "his Client view, finished");
   assert.deepStrictEqual([r.herDone.look, r.herDone.resume], ["client", false], "her app, finished");
 });
 
