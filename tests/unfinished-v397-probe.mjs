@@ -7,7 +7,8 @@
 //   open sizes: the first frames of a started workout at a larger Text Size
 //   above <client|coach>: standing in the middle of a workout while something above its cards comes or goes; Reorder's Done, + Add exercise and Complete set with long names
 //   under <client|short|coach>: what the swipe back uncovers after sets were logged, beside the page once it has landed (short: a page scrolled to its end)
-//   under <days|news>: the same on the coach's, a workout's day or name changed meanwhile, the Text Size made smaller, another client's page over it; and Unread, its red number and History. Prints one JSON line.
+//   under <days|news>: the same on the coach's, a workout's day or name changed meanwhile, the Text Size made smaller, another client's page over it; and Unread, its red number and History.
+//   finish <none|set|typed|later>: the coach's Coach view, yesterday's workout opened today and finished early: nothing logged by the client since, one more set by the client today, and that exercise's last one completed by the coach first; later: one of two days ago, the client's set yesterday, the coach's today. Prints one JSON line.
 import { runScene, PAGE_HELPERS } from "./chrome-page.js";
 const scene = process.argv[2] || "look", V = process.argv[3] || "client", sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const ROWS = `[["w","W","Band pull-apart",2],["a","1","Barbell bench press",4],["b1","2a","Seated cable row",3],["b2","2b","Push-up",3],["c","3","Dumbbell shoulder press",4],["d","4","Lat pulldown",3],["e","5","Cable triceps pushdown",3],["f","6","Plank",3]]`;
@@ -173,6 +174,16 @@ if (scene === "above") await runScene(async (p) => {   // each step: how far the
   out.next = await ev(`${WATCH} const at = await watch(500, () => [...document.querySelectorAll("#rows .btn.complete")].find((e) => e.getClientRects().length).click(), () => card("4")); return [maps.trainings.get("t1").rows.find((r) => r.id === "c").setsDone, card("4"), at.slice(-10).every((x) => x === card("4"))];`);
   if (!client) { await media(false, false); await start({ more: LONG }); out.add = await ev(`${WATCH} window.scrollTo(0, 99999); await __wait(200); const y0 = Math.round(scrollY), at = await watch(900, () => [...document.querySelectorAll("button")].find((b) => b.getClientRects().length && /Add exercise/.test(b.textContent)).click(), () => Math.round(scrollY)), seen = [...new Set(at)]; document.activeElement.blur(); return [seen[0] === y0, seen.length, at.length > 20];`); }
   return out;
+}, { width: 402, height: 812 });
+
+if (scene === "finish") await runScene(async (p) => {
+  const { ev, seed, tap } = kit(p), out = {}, SRV = '.replace("Z", "+00:00")';   // (the server's own way to end a time: client-log-set.sql)
+  await seed({ client: false, when: V === "later" ? -2 : -1, stage: "mid", more: `for (const r of maps.trainings.get("t1").rows) if (r.setsDone) { r.logSeq = 2; r.loggedAt = r.loggedAt${SRV}; } if ("${V}" !== "none") { const c = maps.trainings.get("t1").rows[4]; c.setsDone = 3; c.weights.push("60"); c.repsDone.push("8"); c.loggedAt = ("${V}" === "later" ? eve(-1) : new Date().toISOString())${SRV}; }` });
+  await ev(`localStorage.setItem("fiala.openAs", JSON.stringify("coach")); return true;`); await tap('li.w[data-tid="t1"] > button'); await sleep(900);
+  if (V === "typed" || V === "later") { await ev(`[...document.querySelectorAll('.block[data-key="3"] .btn.complete')].find((e) => e.getClientRects().length).click(); return true;`); }
+  await ev(`let y = -1, same = 0; for (let k = 0; k < 80 && same < 6; k++) { await __wait(100); same = scrollY === y ? same + 1 : 0; y = scrollY; }   // (the page's own way to the next card after an exercise's last set, a second or two on a busy Mac, wins over any other scroll)
+    for (let k = 0; k < 20; k++) { $("finishBtn").scrollIntoView({ block: "center" }); await __wait(150); const r = $("finishBtn").getBoundingClientRect(); if (r.top > 60 && r.bottom < innerHeight - 60) break; } return true;`); await tap("#finishBtn"); await sleep(600); out.asked = await ev(`return $("askSheet").hidden ? "" : $("askTitle").textContent;`); await tap("#askYes"); await sleep(600);
+  return { ...out, ...(await ev(`const t = maps.trainings.get("t1"), d = t.completedAt ? fns.effDate(t) : "", c = t.rows[4], named = (x) => (x === day(0) ? "today" : x === day(-1) ? "yesterday" : x); return { day: named(d), sets: c.setsDone, mark: /\\+00:00$/.test(c.loggedAt) ? "client" : "coach", kept: t.clientSetAt ? named(fns.localIso(new Date(t.clientSetAt))) : null, by: t.completedBy || null, words: $("finishedText").textContent, said: new Date(t.completedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" }) };`)) };
 }, { width: 402, height: 812 });
 
 if (scene === "boot") await runScene(async (p) => {
