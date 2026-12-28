@@ -1,6 +1,6 @@
 // The monthly client report: overview, progress, sessions, notes, laid out on US Letter.
 import { today, localIso, fmtDay, clamp, hc } from "./util.js";
-import { effDate, isEmptyWorkout, measurePlan, topSet as modelTop, setCounts, setsOf, toTimeUnit, weightIn, betterSet, sameSet, kgOf } from "./model.js";
+import { effDate, isEmptyWorkout, openState, measurePlan, topSet as modelTop, setCounts, setsOf, toTimeUnit, weightIn, betterSet, sameSet, kgOf } from "./model.js";
 import { noteEntries } from "./notes.js";
 import { pdfDoc } from "./pdf.js";
 
@@ -12,13 +12,13 @@ export function reportRange(kind) {                                      // "mon
 }
 export function buildReport(kind, fonts, c, allTrainings, opts) {                     // the client's month on paper: overview, progress, sessions, and his notes only when opts.notes is true (v307, the audit's #6: they are private, and the report is one tap from Mail)
   const r = reportRange(kind), doc = pdfDoc(fonts), t = today(), made = new Date(), M = doc.M, R = doc.W - doc.M;
-  const grey = "0.45 0.45 0.47", soft = "0.25 0.25 0.27", brand = "0.435 0.42 0.6", fern = "0.235 0.478 0.306", warn = "0.65 0.23 0.27";
+  const grey = "0.45 0.45 0.47", soft = "0.25 0.25 0.27", brand = "0.435 0.42 0.6", fern = "0.235 0.478 0.306", warn = "0.65 0.23 0.27", part = "0.604 0.353 0.09";
   const inRange = (day) => day >= r.from && day <= r.to, unit = c.unit || "lb";
   const sessions = allTrainings.filter((x) => inRange(effDate(x)) && !(isEmptyWorkout(x) && effDate(x) < t)).sort((a, b) => effDate(a).localeCompare(effDate(b)));   // v316 (the nineteenth check round): never an empty workout whose day has gone (nothing in it to miss: it read "Workout, Not done" and cut Attendance, as the app shows it nowhere)
   const notes = opts && opts.notes === true ? noteEntries(c).filter((n) => n.at && inRange(localIso(new Date(n.at)))).sort((a, b) => a.at.localeCompare(b.at)) : null;
-  const status = (x) => x.completedAt ? "Finished" : x.skippedAt ? (x.missed === true ? "Missed" : "Skipped") : effDate(x) < t ? "Not done" : "Planned";
-  const totals = { finished: 0, missed: 0, skipped: 0, planned: 0 };
-  for (const x of sessions) { const st = status(x); totals[st === "Finished" ? "finished" : st === "Skipped" ? "skipped" : st === "Planned" ? "planned" : "missed"]++; }
+  const status = (x) => x.completedAt ? "Finished" : x.skippedAt ? (x.missed === true ? "Missed" : "Skipped") : { miss: "Not done", part: "Unfinished" }[openState(x, t)] || (effDate(x) < t ? "Unfinished" : "Planned");   // v397: one begun whose day has gone is unfinished until it is finished or missed: counted in neither
+  const totals = { finished: 0, missed: 0, skipped: 0, planned: 0, unfinished: 0 };
+  for (const x of sessions) { const st = status(x); totals[st === "Finished" ? "finished" : st === "Skipped" ? "skipped" : st === "Planned" ? "planned" : st === "Unfinished" ? "unfinished" : "missed"]++; }
   const when = (d) => d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
   // the header
   doc.text("FIALA TRAININGS", { size: 9, bold: true, color: brand, gap: 10 });
@@ -63,7 +63,7 @@ export function buildReport(kind, fonts, c, allTrainings, opts) {               
   if (!sessions.length) doc.text("No sessions this month.", { size: 10.5, color: grey });
   for (const x of sessions) {
     const st = status(x); doc.keep(42);                                      // a session's line stays with its first logged sets
-    doc.row([{ x: M, text: fmtDay(effDate(x)), bold: true }, { x: M + 92, text: x.title || "Workout", bold: true, maxW: 290 }, { right: R, text: st, color: st === "Finished" ? fern : st === "Missed" || st === "Not done" ? warn : grey }], { size: 10.5, gap: 3 });
+    doc.row([{ x: M, text: fmtDay(effDate(x)), bold: true }, { x: M + 92, text: x.title || "Workout", bold: true, maxW: 290 }, { right: R, text: st, color: st === "Finished" ? fern : st === "Missed" || st === "Not done" ? warn : st === "Unfinished" ? part : grey }], { size: 10.5, gap: 3 });
     if (x.completedAt) for (const row of x.rows || []) {
       const sets = [], tm = measurePlan(row.reps);
       for (let i = 0; i < setsOf(row); i++) { if (!setCounts(row, i)) continue; const w = String((row.weights || [])[i] || "").trim(), rp = String((row.repsDone || [])[i] || "").trim(); const shown = weightIn(w, row.unit || unit, unit), wt = w ? (/^\d+(?:[.,]\d+)?$/.test(shown) ? shown + " " + unit : shown) : ""; sets.push(tm ? (wt ? wt + " × " : "") + (rp ? rp + " " + tm.unit : "–") : (wt ? wt + (rp ? " × " + rp : "") : (rp ? rp + " reps" : "–"))); }

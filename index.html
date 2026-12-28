@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="modulepreload" href="./app/win.js">
-<link rel="modulepreload" href="./app/main.js?v=396">
+<link rel="modulepreload" href="./app/main.js?v=397">
 <link rel="modulepreload" href="./app/sync.js">
 <link rel="modulepreload" href="./app/model.js">
 <link rel="modulepreload" href="./app/catalog.js">
@@ -93,6 +93,7 @@
     --chip-todo: color-mix(in srgb, var(--brand) 25%, var(--surface)); --chip-todo-ink: color-mix(in srgb, var(--brand), #000 45%);   /* v355 (his pick C, 5 Dec 2026, after the picture Skipped-colour-options.jpg): a workout still to do, in the app's purple, by the same recipe */
     --chip-done: color-mix(in srgb, var(--done) 25%, var(--surface)); --chip-done-ink: color-mix(in srgb, var(--done), #000 50%);   /* finished: the fern, by the same recipe */
     --chip-miss: color-mix(in srgb, var(--danger) 25%, var(--surface)); --chip-miss-ink: color-mix(in srgb, var(--danger), #000 50%);   /* missed (its day gone, still to do): the crimson, by the same recipe (his pick, 11 Nov) */
+    --chip-part: color-mix(in srgb, var(--part) 25%, var(--surface)); --chip-part-ink: color-mix(in srgb, var(--part), #000 50%);   /* v397: unfinished (begun, its day gone): the orange, by the same recipe */
     --cal-line: rgba(0,0,0,0.09);       /* the month's line over each week: Apple Calendar's, measured (#e8e8e8 on white) */
     --drop-on: rgba(0,0,0,0.05);        /* the day under a dragged workout: Apple Calendar's fill, measured (#f2f2f2 on white, 5% black) */
     --danger: #a63a46;                  /* Crimson deep — red text on light */
@@ -169,7 +170,7 @@
       --part: #f2cf9c;                  /* v395: some sets done, on dark (9.8:1 on the card, fern's 10.7:1) */
       --done-tint: rgba(191,232,194,0.07);
       --done-ink: #1d1d1f;
-      --chip-plan-ink: var(--chip-grey); --chip-done-ink: var(--done); --chip-miss-ink: var(--danger); --chip-todo-ink: var(--brand-text);   /* dark: the words in the colour itself, as Calendar's */
+      --chip-plan-ink: var(--chip-grey); --chip-done-ink: var(--done); --chip-miss-ink: var(--danger); --chip-todo-ink: var(--brand-text); --chip-part-ink: var(--part);   /* dark: the words in the colour itself, as Calendar's */
       --cal-line: rgba(255,255,255,0.165);   /* #2a2a2b on black, measured on his screenshot */
       --drop-on: rgba(255,255,255,0.098);   /* #191919 on black, measured on Apple Calendar */
       --danger: #e06470;                /* Crimson */
@@ -246,7 +247,7 @@
     --part: #f2cf9c;
     --done-tint: rgba(191,232,194,0.07);
     --done-ink: #1d1d1f;
-    --chip-plan-ink: var(--chip-grey); --chip-done-ink: var(--done); --chip-miss-ink: var(--danger); --chip-todo-ink: var(--brand-text);
+    --chip-plan-ink: var(--chip-grey); --chip-done-ink: var(--done); --chip-miss-ink: var(--danger); --chip-todo-ink: var(--brand-text); --chip-part-ink: var(--part);
     --cal-line: rgba(255,255,255,0.165);
     --drop-on: rgba(255,255,255,0.098);
     --danger: #e06470;
@@ -717,11 +718,12 @@
   .pv-day { margin: 0 4px 16px; font-size: 1.0625rem; color: var(--text-secondary); }
   .pv-day:empty { display: none; }
   .pv-day .missed { color: var(--danger); }
-  .pv-day.st-done { color: var(--done); font-weight: 500; } .pv-day.st-skip { color: var(--chip-plan-ink); font-weight: 500; } .pv-day.st-miss { color: var(--danger); font-weight: 500; }   /* History's and the missed ones say what they are, the whole line in their colour (his picks, 11 Nov): "✓ Finished", "Skipped", "Missed" */
+  .pv-day.st-done { color: var(--done); font-weight: 500; } .pv-day.st-skip { color: var(--chip-plan-ink); font-weight: 500; } .pv-day.st-miss { color: var(--danger); font-weight: 500; } .pv-day.st-part { color: var(--part); font-weight: 500; }   /* (v397: Unfinished in its orange) */   /* History's and the missed ones say what they are, the whole line in their colour (his picks, 11 Nov): "✓ Finished", "Skipped", "Missed" */
   .pv-cards.st-done .pv-card.done { border-color: var(--done); background: linear-gradient(var(--done-tint), var(--done-tint)), var(--pv-card); }   /* a finished workout's cards as History's own page draws them (his pick A, without its number squares): the fern edge and wash on the ones done (.block.done); one skipped with nothing logged, or never started, plain, as its page keeps it (.block.done.skipped: no fern anywhere) */
   .pv-cards.st-done .pv-card.done .pv-foot { color: var(--done); }
   .pv-cards.st-skip .pv-card { border-color: var(--chip-grey); background: linear-gradient(color-mix(in srgb, var(--chip-grey) 10%, transparent), color-mix(in srgb, var(--chip-grey) 10%, transparent)), var(--pv-card); }   /* skipped: Apple grey (History's skipped are grey), so it never reads as one still to do (plain white) */
   .pv-cards.st-miss .pv-card { border-color: var(--danger); background: linear-gradient(color-mix(in srgb, var(--danger) 8%, transparent), color-mix(in srgb, var(--danger) 8%, transparent)), var(--pv-card); }   /* missed: the crimson */   /* a missed workout (his ask, 11 Nov: "clearly show that you are on missed workout"): the one red word, as its row says it */
+  .pv-cards.st-part .pv-card { border-color: var(--part); background: linear-gradient(color-mix(in srgb, var(--part) 8%, transparent), color-mix(in srgb, var(--part) 8%, transparent)), var(--pv-card); }   /* v397: unfinished: the orange, as the missed ones' crimson */
   .pv-cards { display: grid; gap: 18px; align-content: start; }
   .pv-grp { display: grid; gap: 7px; }                       /* a card under its caption */
   .pv-cap { margin: 0 0 0 18px; font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.015em; line-height: 1.25rem; text-transform: uppercase; color: var(--text-secondary); }   /* "EXERCISE 2 · SUPERSET": the client's workout page's caption (his pick B, 10 Nov), over the number's column */
@@ -824,6 +826,7 @@
   .ur-ic.skip i { background: #8e8e93; }
   .ur-ic.day i { background: var(--done); color: var(--done-ink); }   /* v395: a finish day she changed, in the finished green (it is about a finish) */
   .ur-ic.miss i { background: var(--danger); }
+  .ur-ic.part i { background: var(--part); color: var(--done-ink); }   /* v397: left unfinished: the orange, its half circle in the ink fern's own icon takes (white in light, dark in dark) */
   .ur-ic.gym i { background: var(--gym); color: var(--gym-ink); }   /* v351: a gym note: the camera on copper */
   .co-row .co-t.gym-t { display: inline-flex; align-items: center; gap: 5px; color: var(--gym); }   /* v351: a gym note or video: "Gym" in copper, a camera before it (Apple marks a kind with its own icon in its own colour, as Reminders and Mail do) */
   .co-row .co-t.gym-t svg { width: 17px; height: 17px; flex: none; }
@@ -919,6 +922,7 @@
   .ib-kind.skip { background: #8e8e93; }
   .ib-kind.day { background: var(--done); color: var(--done-ink); }
   .ib-kind.miss { background: var(--danger); }
+  .ib-kind.part { background: var(--part); color: var(--done-ink); }   /* v397 */
   .ib-kind.gym { background: var(--gym); color: var(--gym-ink); }
   .ib-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .ib-top { display: flex; align-items: baseline; gap: 8px; }
@@ -1828,6 +1832,7 @@
   .pg-dot.done { background: var(--done); color: var(--done-ink); }
   .pg-dot.plan { box-shadow: inset 0 0 0 1.5px var(--chart-avg); }
   .pg-dot.miss { background: var(--chip-miss); color: var(--danger); }
+  .pg-dot.part { background: var(--chip-part); color: var(--part); }   /* v397 */
   .pg-dot.skip { background: var(--chip-plan); color: var(--chip-grey); }
   .pg-dot.rest::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--chart-avg); }
   .pg-foot { display: block; border-top: 1px solid var(--card-border); margin: 16px -17px 0; padding: 12px 17px 0; font-size: 0.9375rem; line-height: 1.35; color: var(--stat-grey); white-space: normal; }
@@ -2089,8 +2094,10 @@
   .day-ev.done .day-ev-t::before { content: "\2713\00a0"; }            /* v355 (his pick 2, 5 Dec 2026, after the picture Three-ways.jpg: "I do like checkmark for finished"; then a mark for each, so no state is told by colour alone, as Apple's HIG asks): finished \u2713 */
   .day-ev.miss .day-ev-t::before { content: "\2715\00a0"; }            /* missed \u2715 */
   .day-ev.skip .day-ev-t::before { content: ""; display: inline-block; width: 7px; height: 8px; margin-right: 3px; vertical-align: -0.5px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16'%3E%3Cpath d='M0 1.5 L9 8 L0 14.5 Z M11 1 h3 v14 h-3 Z'/%3E%3C/svg%3E") no-repeat center / contain; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16'%3E%3Cpath d='M0 1.5 L9 8 L0 14.5 Z M11 1 h3 v14 h-3 Z'/%3E%3C/svg%3E") no-repeat center / contain; }   /* skipped (a Late cancel too): the app's Skip symbol, a triangle and a bar, in the chip's own ink */
+  .day-ev.part .day-ev-t::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 3px; vertical-align: -0.5px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 .8a7.2 7.2 0 1 1 0 14.4A7.2 7.2 0 0 1 8 .8zm0 1.9v10.6a5.3 5.3 0 0 0 0-10.6z'/%3E%3C/svg%3E") no-repeat center / contain; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 .8a7.2 7.2 0 1 1 0 14.4A7.2 7.2 0 0 1 8 .8zm0 1.9v10.6a5.3 5.3 0 0 0 0-10.6z'/%3E%3C/svg%3E") no-repeat center / contain; }   /* v397 (the owner's pick, 26 Dec 2026): unfinished: a half circle, a mark of its own as finished's \2713 and missed's \2715 */
   .day-ev.done { background: var(--chip-done); color: var(--chip-done-ink); }
   .day-ev.miss { background: var(--chip-miss); color: var(--chip-miss-ink); }
+  .day-ev.part { background: var(--chip-part); color: var(--chip-part-ink); }
   .day-ev.moving { box-shadow: inset 0 0 0 1.5px var(--brand-text); }   /* in the day picker, the workout being moved: its chip outlined in purple (his pick, 12 Nov) */
   .day-ev-more { display: block; height: 16px; font-size: 10px; line-height: 16px; color: var(--text-tertiary); text-align: center; }   /* the count of the rest, plain, as Calendar's "+2" */
   .week[hidden] { display: none; }
@@ -2108,6 +2115,7 @@
   #calDrag span { display: block; overflow: hidden; }
   #calDrag.plan { background: var(--brand); }                        /* v355: the lifted chip in its own colour, purple */
   #calDrag.miss { background: var(--danger); }
+  #calDrag.part { background: var(--part); color: var(--done-ink); }   /* v397 */
   body.cal-drag .week button:hover, body.cal-drag .cal button:hover { background: transparent; }   /* while one is dragged, only the day under it is filled */
   body.cal-drag .week button.past, body.cal-drag .cal button.past { opacity: 0.35; }   /* the days gone by go grey: nothing lands there (his ask) */
   body.cal-drag .week button.drop-on, body.cal-drag .cal button.drop-on { background: var(--drop-on); }   /* the day it would land on, filled across its cell, as Calendar's */
@@ -2279,6 +2287,11 @@
   .cl-pin.done .cl-ring { background: var(--done); }
   .cl-pin.skip .cl-ring { background: color-mix(in srgb, var(--text-tertiary) 55%, transparent); }
   .cl-pin.miss .cl-ring, .cl-pin.miss .cl-bdg { background: var(--danger); color: #ffffff; }   /* (check round 1, A9) missed: the calendar's red, with its ✕ */
+  .cl-pin.going .cl-ring { background: none; }                         /* v397 (the owner's pick, 26 Dec 2026: "the ring around the client's photo turns green and fills with each set"): drawn by main.js (goingRing), the sets done in fern over a faint fern track */
+  .cl-pin.going .cl-ring > svg { position: absolute; inset: 0; width: 66px; height: 66px; transform: rotate(-90deg); }
+  .cl-pin.going .cl-ring circle { fill: none; stroke: var(--done); stroke-width: 3.5; stroke-linecap: round; }
+  .cl-pin.going .cl-ring circle:first-child { stroke: color-mix(in srgb, var(--done) 26%, transparent); }
+  .cl-pin.going small { color: var(--done); white-space: normal; text-align: center; }   /* (check round 1, B5) on two lines at the larger Text Sizes, never "In prog…" */
   .cl-ring > .avatar { width: 100%; height: 100%; font-size: 1.0625rem; box-shadow: 0 0 0 2px var(--surface); }   /* a hairline of the page between the ring and the photo */
   .cl-bdg { position: absolute; right: -3px; bottom: -3px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--done); color: var(--done-ink); box-shadow: 0 0 0 2.5px var(--surface); }
   .cl-pin.skip .cl-bdg { background: #8e8e93; color: #ffffff; }
@@ -2414,7 +2427,7 @@
   .paused-card b { font-weight: 500; font-size: 1.0625rem; letter-spacing: -0.01em; }
   .paused-card span { font-size: 0.9375rem; color: var(--text-secondary); line-height: 1.45; }
   .paused-card[hidden] { display: none; }
-  body.client.paused #weekBar, body.client.paused #calWrap, body.client.paused #week, body.client.paused #weekView, body.client.paused #missHead, body.client.paused #missList, body.client.paused #todayHead, body.client.paused #todayList, body.client.paused #nextHead, body.client.paused #nextList, body.client.paused #histHead, body.client.paused #histList, body.client.paused #trainingEmpty { display: none; }
+  body.client.paused #weekBar, body.client.paused #calWrap, body.client.paused #week, body.client.paused #weekView, body.client.paused #partHead, body.client.paused #partList, body.client.paused #missHead, body.client.paused #missList, body.client.paused #todayHead, body.client.paused #todayList, body.client.paused #nextHead, body.client.paused #nextList, body.client.paused #histHead, body.client.paused #histList, body.client.paused #trainingEmpty { display: none; }
   .list.inactive button > .pn { color: var(--text-secondary); }
   .list[hidden], .listbar[hidden] { display: none; }
   .seg.stages { display: flex; width: 100%; }
@@ -2424,7 +2437,7 @@
   .tpl-stage { font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.015em; text-transform: uppercase; color: var(--text-tertiary); margin: 14px 4px 8px; }
   .pick-note { margin: 12px 2px 0; font-size: 0.9375rem; color: var(--text-secondary); }
   .pick-note b { font-weight: 500; color: var(--text-primary); }
-  #vClient.tpl .disc, #vClient.tpl #pausedKicker, #vClient.tpl #weekBar, #vClient.tpl #calWrap, #vClient.tpl #week, #vClient.tpl #weekView, #vClient.tpl #missHead, #vClient.tpl #missList, #vClient.tpl #todayHead, #vClient.tpl #todayList, #vClient.tpl #nextHead, #vClient.tpl #nextList, #vClient.tpl #histHead, #vClient.tpl #histList,
+  #vClient.tpl .disc, #vClient.tpl #pausedKicker, #vClient.tpl #weekBar, #vClient.tpl #calWrap, #vClient.tpl #week, #vClient.tpl #weekView, #vClient.tpl #partHead, #vClient.tpl #partList, #vClient.tpl #missHead, #vClient.tpl #missList, #vClient.tpl #todayHead, #vClient.tpl #todayList, #vClient.tpl #nextHead, #vClient.tpl #nextList, #vClient.tpl #histHead, #vClient.tpl #histList,
   #vClient.tpl #notesWrap, #vClient.tpl #reportWrap, #vClient.tpl #delWrap, #vClient.tpl #histCard, #vClient.tpl #trainingEmpty { display: none; }   /* the library is not a client: no history card either */
   #vTraining.tpl #finishWrap, #vTraining.tpl #tDate, #vTraining.tpl .weights, #vTraining.tpl .card-foot, #vTraining.tpl .setlog { display: none; }
   .use { margin-top: 24px; }
@@ -2456,12 +2469,23 @@
   .list .wi svg { width: 22px; height: 22px; }
   .list li.w.done .wi { background: var(--done-tint); background: color-mix(in srgb, var(--done) 16%, transparent); color: var(--done); }   /* finished: the fern disc, enough fern to read on the dark card */
   .list li.w.off .wi { color: var(--text-tertiary); }                          /* skipped or missed: a quiet disc, quiet words */
+  /* v397 (the owner's asks of 26 and 27 Dec 2026, and picks after the pictures in .claude/mockups/unfinished/): a workout begun and still to do is green, "the
+     little icon of a working out person starts flashing green and all the sets acomplished that now are gray .. they will show green"; its day gone, orange and
+     still (Unfinished); a missed one's icon red as its word. The words say each state too, so nothing is told by the colour or the movement alone. */
+  .list li.w.going .wi { background: color-mix(in srgb, var(--done) 16%, transparent); color: var(--done); animation: un-pulse 2.2s cubic-bezier(0.45, 0, 0.55, 1) infinite; }   /* one breath 2.2 s, as main.js's GOING_MS; opacity alone, so nothing is laid out or painted again for it */
+  @keyframes un-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.38; } }
+  @media (prefers-reduced-motion: reduce) { .list li.w.going .wi { animation: none; } }
+  .list li.w.part .wi { background: color-mix(in srgb, var(--part) 16%, transparent); color: var(--part); }
+  .list li.w.red .wi { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
   .list li.w.off .pri { color: var(--text-secondary); }
   .list .wt { flex: 1 1 auto; min-width: 0; }
   .list li.w .pri { font-weight: 600; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .list li.w .sec { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .list li.w .sec.timed { white-space: normal; }   /* v390 (check round 2, D-4): a line with a time wraps after its dot where it has no room, never inside a part */
   .list li.w .sec .missed { color: var(--danger); }                           /* a missed session: the one red word (Missed, or on the Missed card how long ago) */
+  .list li.w.going .sec { color: var(--done); } .list li.w.going .sec .at { color: var(--text-tertiary); } .list li.w.part .sec, .list li.w .sec .short { color: var(--part); } .list li.w .sec .cnt { display: inline-block; }   /* v397: how far, "14 of 25 sets", in the state's colour, a time before it as quiet as ever; .short: a finished one with sets missing keeps its number in orange */
+  .ip-head { align-items: baseline; }
+  .ip { flex: none; color: var(--done); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0; }   /* v397: "In progress" at the right end of Today's title (the owner's pick: "I like where you placed in progress") */
   /* the Missed card (his pick B, 10 Nov): one card above Today, its newest workout and Up next's own "2 more" fold; Skip all at the end of its
      title; each missed workout a plain row with its day in red and a "…" where the chevron would be (Do it today, Reschedule, Skip) */
   .miss-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -3319,9 +3343,11 @@
     <div data-tab="workouts" class="trainer-only start-pair"><button class="btn" id="newTraining" type="button">+ Template</button></div>
     <div data-tab="workouts" class="pick-note trainer-only" id="pickNote" hidden></div>
     <div data-tab="workouts" id="tplList" hidden></div>
+    <h2 data-tab="workouts" class="card-head" id="partHead" hidden>Unfinished</h2>
+    <ul data-tab="workouts" class="list" id="partList" hidden></ul>
     <div data-tab="workouts" class="card-head miss-head" id="missHead" hidden><h2>Missed</h2><button type="button" class="miss-all" id="skipAll" hidden>Skip all</button></div>
     <ul data-tab="workouts" class="list" id="missList" hidden></ul>
-    <h2 data-tab="workouts" class="card-head" id="todayHead" hidden>Today</h2>
+    <div data-tab="workouts" class="card-head miss-head ip-head" id="todayHead" hidden><h2>Today</h2><span class="ip" id="todayGoing" hidden>In progress</span></div>
     <ul data-tab="workouts" class="list" id="todayList" hidden></ul>
     <div data-tab="workouts" class="card-head miss-head" id="nextHead" hidden><h2>Up next</h2><button type="button" class="next-fold" id="nextFold" aria-label="Show less" aria-expanded="true" aria-controls="nextList" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <ul data-tab="workouts" class="list" id="nextList" hidden></ul>
@@ -3549,7 +3575,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=396").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=397").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

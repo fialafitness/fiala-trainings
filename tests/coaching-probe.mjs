@@ -166,7 +166,7 @@ const out = {};
   maps.trainings.get("s1").skippedAt = new Date().toISOString(); app.set({ renderedTraining: null }); fns.render(); out.skippedAgain = urRows().map((x) => x.split(" | ")[0]);
   fns.setSkipped(true, "Travel", "p1"); app.set({ view: { name: "client", id: "c1" }, renderedTraining: null }); fns.render(); out.hisOwnSkip = { rows: urRows().map((x) => x.split(" | ").slice(0, 2).join(" ")), skipped: !!maps.trainings.get("p1").skippedAt };
   const seen = [...c.seenOther]; fns.markOthersSeen(c, []); out.marksKept = c.seenOther.length === seen.length;
-  maps.trainings.delete("s1"); fns.markOthersSeen(c, []); out.goneLetGo = c.seenOther.some((m) => m.startsWith("skip/s1@"));
+  maps.trainings.delete("s1"); fns.markOthersSeen(c, []); out.goneKept = c.seenOther.some((m) => m.startsWith("skip/s1@")); c.seenOther.push(...Array.from({ length: 100 }, (_, k) => "miss/gone" + k + "@2026-11-01")); fns.markOthersSeen(c, []); out.goneLetGo = c.seenOther.some((m) => m.startsWith("skip/s1@"));
 }
 // 2. the Notes page (the switch With Alex | Only you there alone) and the Videos page; a workout opened from the Notes page goes Back to it, and it Back to Coaching
 { seed(); await tap($("tileNotes")); const on = () => (classesOf($("coachWith")).has("on") ? "with" : classesOf($("coachOwn")).has("on") ? "own" : "?");

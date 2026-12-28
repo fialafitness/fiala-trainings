@@ -43,7 +43,7 @@ test("Unread: a tap opens the workout and it is read (her note: its conversation
   assert.deepStrictEqual(r.cleared, { rows: 0, clear: false, empty: true, text: "Nothing unread. New notes, videos and workouts Alex finishes, skips or misses show here.", news: "", kept: true, tiles: "3" });
   assert.deepStrictEqual(r.skippedAgain, ["skip"], "skipped again after Undo: news again");
   assert.deepStrictEqual(r.hisOwnSkip, { rows: ["skip Upper body"], skipped: true }, "his own skip of Next week is not in Unread");
-  assert.deepStrictEqual([r.marksKept, r.goneLetGo], [true, false], "a read mark stays while its workout is as read; a workout gone lets its mark go");
+  assert.deepStrictEqual([r.marksKept, r.goneKept, r.goneLetGo], [true, true, false], "a read mark stays as long as its workout does; of workouts not here, which this device may only not have read yet, the last 100 stay (v397, check round 4; before, a workout gone let its mark go at once)");
 });
 
 test("the Notes page: the switch there alone, her side's notes as bars, his own with the +; her note opens its conversation, its name the workout, and each Back goes one step (workout, conversation, Notes, tiles); the Videos page", () => {
@@ -186,7 +186,7 @@ test("the markup: Coaching in the tab bar, the tiles and Unread with Clear All, 
   for (const row of ["Personal Details", "Health Details", "Health &amp; Safety", "Goals", "Weights in", "Plan &amp; Access", "Privacy"]) assert.ok(html.includes("<span>" + row + "</span>"), row);   /* (v374, the match list: Weights in on the card itself, no Units of Measure page) */
   assert.ok(html.includes('<button type="button" class="danger-row" id="delClient"><span>Delete Client</span></button>'));
   assert.ok(html.includes('<li class="client-only"><button type="button" id="meGoals"><span>Goals</span>'), "the client's Settings (v374, the match list: Goals first in the box with Weights in and Appearance)");
-  assert.ok(html.includes('import("./app/main.js?v=396")'));
+  assert.ok(html.includes('import("./app/main.js?v=397")'));
 });
 
 // v337 step 2 (the owner's picks of 3 Dec 2026, after the picture Delete-notes-Select.png): "Select, like Photos" (Select in the bar, a circle in front of each note,

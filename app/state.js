@@ -31,7 +31,7 @@ export const initial = () => ({
 });
 export const S = initial();
 export const ui = {};                       // the screen functions the sync layer may call ($, setStatus, render, showProblem, …), filled in by main.js
-export function resetState() { Object.assign(S, initial()); for (const m of [clients, trainings, dirty, deleting, deletedHere, delHow, heldBack, timers, chains, pendingWeightRows, pendingDoneRows, pendingEarlyRows, pendingFinish, pendingSkip, trainerState, pendingMove, pendingTime, pendingDay, pendingMiss, pendingSwap, pendingOrder, pendingNoteRows, pendingPostRows, pendingProfile, pendingChoices, heldAgree, settledAnswers, profileTouched, profileUnder, carriedFrom, withdrawnAt, typedHere, deliv, seenAt, trainerTouched, trainerNamed, trainerNoted, confirmedAt, planTouched, deletedNotes, deletedPackages, folderTouched, deletedFolders, fromFile]) m.clear(); }
+export function resetState() { Object.assign(S, initial()); for (const m of [clients, trainings, dirty, deleting, deletedHere, delHow, heldBack, timers, chains, pendingWeightRows, pendingDoneRows, pendingEarlyRows, pendingFinish, pendingSkip, trainerState, pendingMove, pendingTime, pendingDay, pendingMiss, pendingSwap, pendingOrder, pendingNoteRows, pendingPostRows, pendingProfile, pendingChoices, heldAgree, settledAnswers, profileTouched, profileUnder, carriedFrom, withdrawnAt, typedHere, deliv, seenAt, trainerTouched, trainerNamed, trainerNoted, confirmedAt, planTouched, deletedNotes, deletedPackages, folderTouched, deletedFolders, fromFile, hadLeft]) m.clear(); }
 
 export const clients = new Map();            // id -> { id, name, notes, createdAt, … }
 export const trainings = new Map();          // id -> { id, clientId, title, date, createdAt, rows: [...] }
@@ -49,6 +49,7 @@ export const timers = new Map();             // "kind/id" -> the debounce timer 
 export const chains = new Map();             // "kind/id" -> the promise chain of saves for that record
 export const seenAt = new Map();             // "kind/id" -> updated_at last received from the server
 export const confirmedAt = new Map();        // "kind/id" -> when the server last confirmed our write
+export const hadLeft = new Map();            // trainingId -> [how many sets its plan had when this app last saw it with some still to do, when it was cut down to those done, how many it was cut to] (v397: main.js noteLeft)
 export const trainerState = new Map();       // trainingId -> Set(field): finished / skipped / date / missed the coach changed and not yet saved
 export const trainerTouched = new Map();     // trainingId -> Set(rowId) whose weights the trainer edited since the last sync
 export const planTouched = new Set();        // clientId whose plan / packages this device changed since the last sync: a stale save must not lose them

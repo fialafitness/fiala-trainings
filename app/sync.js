@@ -1,7 +1,7 @@
 // Saving and syncing: the device copy, the debounced save queue, the cloud backend (coach), the client backend (RPCs),
 // the paged read of the server and the merge back into the local maps. Screens are reached only through `ui`.
 import { lsGet, lsSet, norm, clamp, today, uid, laToday } from "./util.js";
-import { isTemplateClient, timeOf, isEmptyWorkout, planActive, planStarted, repairTimed, timedPlan, cmpLabel, groupKey, tidyLabels, stampUnit, profileGet, profilePut, setsOf, extraOf, plannedOf, effDate, loggedSets, zoneOf, hereZone, zoneState, applyChoice, healthEditable, birthdayOpen, heldLive, keepTeenYear, yearMine } from "./model.js";
+import { isTemplateClient, autoFinishAt, AUTO_FINISH_MS, timeOf, isEmptyWorkout, planActive, planStarted, repairTimed, timedPlan, cmpLabel, groupKey, tidyLabels, stampUnit, profileGet, profilePut, setsOf, extraOf, plannedOf, effDate, loggedSets, zoneOf, hereZone, zoneState, applyChoice, healthEditable, birthdayOpen, heldLive, keepTeenYear, yearMine } from "./model.js";
 import { mergeNotes } from "./notes.js";
 import { winLost } from "./win.js";   // v316 (one window at a time): a page whose Fiala went to another window writes, sends and reads nothing more
 import { ALIASES } from "./catalog.js";
@@ -331,6 +331,7 @@ function flushOne(kind, id) {
         if (dirty.get(k) === version) { dirty.delete(k); dropMarks(kind, id); }   // the coach's state changes went with this save; a later touch keeps its flag
         if (kind === "trainings") { heldBack.delete(id); const d = S.templateDraft; if (d && d.id === id && data) { d.snapshot = JSON.stringify(data); if (S.renderedTraining === id) ui.render(); } }   // v316 (the seventeenth check round): what this save wrote is the server's copy now (merged with the server's on a conflict); the twenty-first: and a template's draft goes back to it (Discard, Back up, the device copy), the iPad's changes merged in, its page drawn again if they changed it (a template's exercises merge as one list: the cards drawn before held the old ones, the iPad's new exercise missing until the next sync and a set typed into one lost)
         confirmedAt.set(k, Date.now());
+        const saved = kind === "trainings" ? trainings.get(id) : null; if (saved && ((S.clientMode && saved.offDone) || autoFinishAt(saved, Date.now(), S.clientMode ? undefined : AUTO_FINISH_MS) != null)) scheduleSync(!S.clientMode);   // v397: one this phone alone shows as finished (main.js autoFinishPass), or whose own finish is due: the server has its sets now, so its copy comes at once, and the finish after it (check round 5, H-4: trained whole with no signal, the app opened with one the next morning, it stood In progress, flashing, until the next minute's sync). In the coach's app the minute's own small questions are enough
         return;
       } catch (e) {
         attempt++;
@@ -800,14 +801,38 @@ const clientBackend = {
       for (const rid of [...rows]) { const r = rowOf(data, rid), lr = rowOf(live(), rid); if (!r) continue; const seq = Math.max(parseInt(r.logSeq, 10) || 0, parseInt(lr && lr.logSeq, 10) || 0) + 1; r.logSeq = seq; if (lr) lr.logSeq = seq; seqOf.set(rid, seq); }
       if (seqOf.size) localBackend.save();
     }
+    const finishOut = async () => {                               // its finish, Undo or Resume workout as this phone has it now
+      const finished = !!data.completedAt, zone = finished && !S.zoneMissing ? zoneOf(data) : "";   // v315: the zone stamped with this very finish (one left from an earlier finish is never sent)
+      const auto = finished && data.completedBy === "auto" && !S.autoMissing, resume = !finished && !!data.resumedAt && !S.resumeMissing, undoAge = !finished && !S.autoMissing ? ageOf(resume ? data.resumedAt : data.autoOff) : null;   // v357: the app's own finish (dated at her last set); her Undo's own time, as how long ago it was tapped; v395: Resume workout (p_resume), its own time
+      let { error } = await rpc("client_finish_training", { p_training: id, p_finished: finished, p_at: finished ? data.completedAt || null : null, ...(zone ? { p_zone: zone } : {}), ...(auto ? { p_auto: true } : {}), ...(undoAge != null ? { p_age: undoAge } : {}), ...(resume ? { p_resume: true } : {}) });
+      if (error && error.code === "PGRST202" && resume) { S.resumeMissing = true; ({ error } = await rpc("client_finish_training", { p_training: id, p_finished: false, ...(undoAge != null ? { p_age: undoAge } : {}) })); }   /* (check round 2, C4: with the tap's own age, as an Undo's) */   // v395: the rule without p_resume (client-finish.sql of v395 not run yet): an Undo as before (the server writes autoOff, so only a set logged since lets the app finish it)
+      if (error && error.code === "PGRST202" && (auto || undoAge != null)) { S.autoMissing = true; ({ error } = await rpc("client_finish_training", { p_training: id, p_finished: finished, p_at: finished ? data.completedAt || null : null, ...(zone ? { p_zone: zone } : {}) })); }   // v357: the rule without p_auto and p_age (client-finish.sql not run yet): a plain finish or Undo of hers, as before   // finished at the time the phone says, not when the upload got through; v315: and in the time zone it was finished in
+      if (error && error.code === "PGRST202" && zone) { S.zoneMissing = true; ({ error } = await rpc("client_finish_training", { p_training: id, p_finished: finished, p_at: finished ? data.completedAt || null : null })); }   // v315: the rule without the zone (client-finish.sql not run yet): the finish still lands, read on each device's own clock as before, and no later finish asks again until the next launch
+      if (error && error.code === "PGRST202") ({ error } = await rpc("client_finish_training", { p_training: id, p_finished: finished }));   // the rule not updated yet: the old shape
+      if (error && error.code !== "P0001") throw error;
+      if (error || (!!live().completedAt === finished && (!finished || live().completedAt === data.completedAt))) pendingFinish.delete(id);   // Undo tapped while Finish was out, or finished again at a later time: still queued, goes next
+    };
+    // v397 (check round 5, G-26): a set refused as "too late" (client-log-set.sql, client-sets.sql): the server still holds a finish over 8 days old, which this phone has taken back since, and that goes after the sets. One
+    // left on a Saturday and finished with a tap a week later is dated on the day it was trained: Resume workout and one more set with no signal, and that set was gone, on the phone too. Resume workout goes first then, and
+    // the set once more: the order it all has with a signal. So it does for a Resume that had landed, when the old finish has come back since (the coach's app puts it back after a day with nothing changed), and for one finished
+    // again on the phone meanwhile: the Resume from a second before the first change still to send, the new finish last, as ever. A change made after a Resume says so (editedAt), or a set logged within the week: sets of weeks ago
+    // from a phone that never knew of the finish stay refused, as the rule means it
+    const list = rows ? [...rows] : []; let ahead = false;
+    const openFirst = async (e) => {                               // true: open there now, send it again
+      if (ahead || !e || e.code !== "P0001" || !/too late/.test(e.message || "")) return false;
+      if (!data.completedAt && data.resumedAt) { ahead = true; await finishOut(); return true; }
+      const ages = list.map((rid) => { const r = rowOf(data, rid) || {}, x = ageOf(r.editedAt), y = ageOf(r.loggedAt); return x != null ? x : y != null && y < 7 * 86400 ? y : null; }).filter((x) => x != null); if (!ages.length || !(pendingFinish.has(id) || data.offDone || !data.completedAt)) return false;   // offDone (G-28): finished on this phone alone, with no signal (autoFinishPass). A set logged within the week (G-29) has met a finish dated back, on the day of an older set, by somebody who did not know of it yet; one of weeks ago stays refused
+      ahead = true; const { error } = await rpc("client_finish_training", { p_training: id, p_finished: false, p_age: Math.max(...ages) + 1, p_resume: true });
+      if (error && error.code !== "P0001" && error.code !== "PGRST202") throw error; return !error;
+    };
     let behind = false;                                           // a request refused because the server already holds a higher number: the row stays queued and goes again from that number
-    if (rows) for (const rid of [...rows]) {
+    for (const rid of list) {
       const r = rowOf(data, rid); if (!r) { rows.delete(rid); continue; }
       const sent = logOf(r), seq = seqOf.get(rid), age = ageOf(r.loggedAt); let error = null, answer = null;   // v357: how long ago its last set was completed, by this phone's clock
       if (r.setsDirty && !S.setsMissing) {                        // v395 (his add-set design, 26 Dec 2026): a set she added or took away goes first, through her own rule (client-sets.sql): her extra sets only, never his planned ones
         const n = setsOf(r), x = extraOf(r); const { error: se } = await rpc("client_row_sets", { p_training: id, p_row: rid, p_sets: n, p_extra: x });
         if (se && (se.code === "PGRST202" || /client_row_sets/.test(se.message || "") && se.code !== "P0001")) S.setsMissing = true;   // not on the server yet: the count waits on her phone (her + stays hidden until it is: setsRuleCheck)
-        else { if (se && se.code !== "P0001") throw se; const lr = rowOf(live(), rid); if (lr && setsOf(lr) === n && extraOf(lr) === x) delete lr.setsDirty; delete r.setsDirty; }   // landed, or refused for good: the flag goes (one changed again meanwhile goes next)
+        else { if (await openFirst(se)) { list.push(rid); continue; } if (se && se.code !== "P0001") throw se; const lr = rowOf(live(), rid); if (lr && setsOf(lr) === n && extraOf(lr) === x) delete lr.setsDirty; delete r.setsDirty; }   // landed, or refused for good: the flag goes (one changed again meanwhile goes next)
       }
       if (!S.logSetMissing) {
         const args = { p_training: id, p_row: rid, p_weights: sent.w, p_reps: sent.rp, p_sets_done: sent.sd, p_done: sent.d, p_unit: r.unit === "kg" || r.unit === "lb" ? r.unit : null };   // the unit the set was logged in
@@ -823,6 +848,7 @@ const clientBackend = {
         ({ error } = await rpc("client_set_weights", { p_training: id, p_row: rid, p_weights: clean(oldWay(r)) }));
         if (!error) { const d = await rpc("client_set_done", { p_training: id, p_row: rid, p_done: !!r.done }); error = d.error; }   // a re-opened exercise lands as not done, the old way too
       }
+      if (await openFirst(error)) { list.push(rid); continue; }
       if (error && error.code === "P0001") { if (!(rowOf(live(), rid) || {}).setsDirty) rows.delete(rid); scheduleSync(); continue; }
       if (error) throw error;
       const held = typeof answer === "number" ? answer : null;    // the rule answers with the row's number: ours when applied, a higher one when it refused
@@ -844,17 +870,7 @@ const clientBackend = {
       if (error && (error.code === "PGRST202" || /client_order_rows/.test(error.message || ""))) S.orderMissing = true;   // rule not installed yet: the order stays on the phone until it is
       else { if (error && error.code !== "P0001") throw error; if (error || same(labelsOf(live()), labels)) pendingOrder.delete(id); }   // moved again while this was out: still queued, goes next
     }
-    if (pendingFinish.has(id)) {
-      const finished = !!data.completedAt, zone = finished && !S.zoneMissing ? zoneOf(data) : "";   // v315: the zone stamped with this very finish (one left from an earlier finish is never sent)
-      const auto = finished && data.completedBy === "auto" && !S.autoMissing, resume = !finished && !!data.resumedAt && !S.resumeMissing, undoAge = !finished && !S.autoMissing ? ageOf(resume ? data.resumedAt : data.autoOff) : null;   // v357: the app's own finish (dated at her last set); her Undo's own time, as how long ago it was tapped; v395: Resume workout (p_resume), its own time
-      let { error } = await rpc("client_finish_training", { p_training: id, p_finished: finished, p_at: finished ? data.completedAt || null : null, ...(zone ? { p_zone: zone } : {}), ...(auto ? { p_auto: true } : {}), ...(undoAge != null ? { p_age: undoAge } : {}), ...(resume ? { p_resume: true } : {}) });
-      if (error && error.code === "PGRST202" && resume) { S.resumeMissing = true; ({ error } = await rpc("client_finish_training", { p_training: id, p_finished: false, ...(undoAge != null ? { p_age: undoAge } : {}) })); }   /* (check round 2, C4: with the tap's own age, as an Undo's) */   // v395: the rule without p_resume (client-finish.sql of v395 not run yet): an Undo as before (the server writes autoOff, so only a set logged since lets the app finish it)
-      if (error && error.code === "PGRST202" && (auto || undoAge != null)) { S.autoMissing = true; ({ error } = await rpc("client_finish_training", { p_training: id, p_finished: finished, p_at: finished ? data.completedAt || null : null, ...(zone ? { p_zone: zone } : {}) })); }   // v357: the rule without p_auto and p_age (client-finish.sql not run yet): a plain finish or Undo of hers, as before   // finished at the time the phone says, not when the upload got through; v315: and in the time zone it was finished in
-      if (error && error.code === "PGRST202" && zone) { S.zoneMissing = true; ({ error } = await rpc("client_finish_training", { p_training: id, p_finished: finished, p_at: finished ? data.completedAt || null : null })); }   // v315: the rule without the zone (client-finish.sql not run yet): the finish still lands, read on each device's own clock as before, and no later finish asks again until the next launch
-      if (error && error.code === "PGRST202") ({ error } = await rpc("client_finish_training", { p_training: id, p_finished: finished }));   // the rule not updated yet: the old shape
-      if (error && error.code !== "P0001") throw error;
-      if (error || (!!live().completedAt === finished && (!finished || live().completedAt === data.completedAt))) pendingFinish.delete(id);   // Undo tapped while Finish was out, or finished again at a later time: still queued, goes next
-    }
+    if (pendingFinish.has(id)) await finishOut();
     if (pendingSkip.has(id)) {
       const skipped = !!data.skippedAt, reason = String(data.skipReason || "");
       let { error } = await rpc("client_skip_training", { p_training: id, p_skipped: skipped, p_reason: reason, p_at: skipped ? data.skippedAt || null : null });   // skipped at the time the phone says, as a finish (a skip made offline on Monday and uploaded on Wednesday is Monday's: her 24-hour Undo counts from it)
@@ -1045,7 +1061,7 @@ async function syncDownNow(routine, counted) {
   if (winLost() || !S.sb || !S.signedIn || !S.backend || S.seeding) return false;
   const startedAt = Date.now(), startedPerf = performance.now(), as = S.sessionEmail, left = () => !S.signedIn || S.sessionEmail !== as;   // v316 (the check rounds): a sign-out (or another account) while this read was out: its answer lands nowhere
   const sess = await withTimeout(S.sb.auth.getSession(), 8000).catch(() => null); if (left()) return false;   // no usable token (refresh failed, cooldown, or a refresh that never answers): don't sync as a stranger
-  if (!(sess && sess.data && sess.data.session)) { S.offline = true; ui.setStatus(); return false; }
+  if (!(sess && sess.data && sess.data.session)) { S.offline = true; if (ui.noSignal) ui.noSignal(); ui.setStatus(); return false; }
   let mark = fullAsked, same = false, news = null;                  // v327: a routine tick on the coach's device, nothing asked for since the last full read, which left nothing untaken and is under 15 minutes old: the two small questions
   if (routine === true && !S.clientMode && syncFp && syncFp.owner === as && fullDone === fullAsked && performance.now() - fullPerf < FULL_EVERY && Date.now() - fullAt >= 0 && Date.now() - fullAt < FULL_EVERY) {
     const fp0 = syncFp, ans = await askStamps(); if (left()) return false;
@@ -1097,7 +1113,7 @@ async function syncDownNow(routine, counted) {
     if (c.error || t.error) {
       const err = c.error || t.error;
       if (/ft_clients|ft_trainings|relation/i.test(err.message)) { ui.$("status").textContent = "Run supabase/cloud.sql first"; return false; }
-      if (isOffline(err)) { S.offline = true; ui.setStatus(); } else { ui.$("status").textContent = "Couldn\u2019t sync \u00b7 " + (err.message || "server error"); }
+      if (isOffline(err)) { S.offline = true; if (ui.noSignal) ui.noSignal(); ui.setStatus(); } else { ui.$("status").textContent = "Couldn\u2019t sync \u00b7 " + (err.message || "server error"); }
       return false;                                           // the device copy stays on screen
     }
     dropStaleMarks();
@@ -1136,7 +1152,7 @@ async function syncDownNow(routine, counted) {
     if (S.view.name === "clients" || (S.view.name === "client" && S.view.id !== S.myClientId)) S.view = { name: "client", id: S.myClientId };
   }
   S.offline = false;
-  if (ui.autoFinish) ui.autoFinish();                                 // v357: a workout whose 24 hours since its last set have passed finishes now (main.js autoFinishPass)
+  if (ui.autoFinish) ui.autoFinish(same);                               // v357: a workout left with enough done is finished once its time has come (v397: a midnight; main.js autoFinishPass)
   if (ui.kidsPass) ui.kidsPass();                                     // v374 (check round 1): every client parent's list of children as the children's own links say (main.js kidsPass)
   ui.render(); ui.setStatus();
   if (ui.photosSynced) ui.photosSynced();                           // a photo taken without signal goes up now

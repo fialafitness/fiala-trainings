@@ -31,11 +31,11 @@ test("v355: every state keeps its chip on the calendar, in his app and the clien
 });
 
 test("v355: no calendar leaves a skipped or missed workout out (the client's week and month, and the day picker's months); VoiceOver hears it skipped", () => {
-  assert.ok(js.includes("const dayWorkouts = list.filter((t) => effDate(t) === key);"), "the week and the month");
+  assert.ok(js.includes("const dayWorkouts = ws.filter((t) => effDate(t) === key);"), "the week and the month");
   assert.ok(!js.includes("effDate(t) === key && !(t.skippedAt && !t.completedAt)") && !js.includes("if ((t.skippedAt && !t.completedAt) || (emptyGone(t)"), "no calendar filter on a skip left (the week and month's, the day picker's)");
   assert.ok(js.includes('c.className = "day-ev " + chipState(t) +'), "the chip takes its state");
   assert.ok(js.includes("list = dayList(c.id, key, !!preview).sort(byMade);"), "a busy day's list, tapped on the calendar, names them too (round 47: only the calendar's; the workout page's \"Also on\" pill lists what it counts, cal-r47.test.js)");
-  assert.ok(js.includes('({ done: ", finished", miss: ", missed", skip: ", skipped" }[chipState(t)] || "")'), "VoiceOver: finished, missed, skipped");
+  assert.ok(js.includes('({ done: ", finished", miss: ", missed", skip: ", skipped", part: ", unfinished" }[chipState(t)] ||'), "VoiceOver: finished, missed, skipped (v397: and unfinished)");
 });
 
 test("v355 (his pick C): still to do in the app's purple by Apple Calendar's recipe (the colour at 25% over the page, its words darker; dark: the brand's own text colour); skipped takes the grey", () => {
