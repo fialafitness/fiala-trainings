@@ -8,6 +8,9 @@
 // or moves either (his pick of 28 Dec 2026, that grey alone or a photo growing with it: "O Mac I like gray only").
 // The real page in headless Chrome (solid-touch-probe.mjs), light and dark. On v398, the release before, all fail but three: the swipe back's in light
 // and in dark, which guards the new class where v398 had none, and the rules' own, that no hover changes a size or a place (none ever did).
+// v401 (his "Yes" of 28 Dec 2026 to the Mac's grey under an iPad's trackpad or mouse too): Safari calls an iPad a touch screen with a cursor on it as
+// well, so main.js ("a cursor on an iPad") puts the cursor's looks into the style sheet at its first move there, behind a class that is on only while
+// a cursor is what is used. The tests of the modes "over" and "ipad"; on v400 all of them fail but the one of a finger alone, which guards every phone.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -61,6 +64,8 @@ test("nothing grows or moves under a cursor: a hover sets a strength, a ground o
   const hov = rules.filter((r) => /:hover/.test(r.head)), more = hov.flatMap((r) => r.body.split(";").map((d) => d.trim()).filter((d) => { const p = d.split(":")[0].trim(); return p && !MAY.includes(p) && !/^outline: none$/.test(d) && !(p === "box-shadow" && RING.test(r.head)); }).map((d) => r.head + " { " + d + " }"));
   assert.deepStrictEqual(rules.filter((r) => /[{&]/.test(r.body)).map((r) => r.head), [], "a rule inside a rule, which this reader of the stylesheet does not know");
   assert.ok(hov.length >= 40, "the hover rules read: " + hov.length); assert.deepStrictEqual(more, []);
+  const onRoot = [...new Set([...src.matchAll(/(?:documentElement|\bde|\bH)\.classList\.(?:add|toggle)\("([\w-]+)"/g)].map((m) => m[1]))].sort(), root = new RegExp("^\\s*(:(is|where)\\()?(html|:root|\\.(" + onRoot.join("|") + "))(?![\\w-])"); assert.deepStrictEqual(onRoot, ["cs-kb", "cs-on", "cursor", "drawn"], "the classes main.js puts on the page's root");
+  assert.deepStrictEqual(hov.filter((r) => /hover: ?(hover|none)/.test(r.at.join()) && r.head.split(/,(?![^()]*\))/).some((h) => root.test(h))).map((r) => r.head), [], "a hover rule that begins at the page's root: an iPad's cursor would never light it (v401: main.js puts these rules behind :root.cursor, and what they name is looked for inside it): leave the root out (a colour of the dark's own is a variable)");
   const app = path.join(here, "..", "app"), heard = fs.readdirSync(app).filter((f) => f.endsWith(".js") && f !== "catalog.js").concat("../index.html").flatMap((f) => fs.readFileSync(path.join(app, f), "utf8").match(/.{0,40}(?:(?:pointer|mouse)(?:enter|over)|onmouse\w+|onpointer\w+)/g) || []);
   assert.deepStrictEqual(heard.map((h) => /(\w+)\.addEventListener\("pointerenter$/.exec(h)?.[1] || h), ["an", "go"], "the note after a template's use, which stays while a cursor rests on it, and its button: they change no look");
 });
@@ -103,8 +108,16 @@ test("every row, day and circle of those screens under a computer's cursor: lit 
   assert.deepStrictEqual(all("half"), [], "a row with a call or a \"…\" beside it"); assert.deepStrictEqual(all("spot"), [], "an alternative's red minus, lit as if it were its row"); assert.deepStrictEqual(kinds("blind").filter((k) => !quiet(k) && !/^(button\.wopt|div#week\.week > button$|div\.cal > button$|button\.(out|sel|tick|rg[\w.]*)$|the suggestions' )/.test(k)), [], "every button of them: a click that shows nothing its hover did not (a sheet's X, the date and the time of a workout); a menu's rows, an exercise's suggestions and a calendar's days are lit by the cursor as a press lights them"); assert.deepStrictEqual(all("dull"), []); assert.deepStrictEqual(all("faint"), []); assert.deepStrictEqual(all("ring"), []); assert.deepStrictEqual(all("left"), []); assert.deepStrictEqual(all("starts").filter((s) => !/ (button\.(cl-pin|alt-minus)[\w.-]* opacity|div[\w#.-]*\.week > button[\w.-]* background-color)$/.test(s)), [], "a Today circle's fade alone, an alternative's red minus's, as a button's, and the ground of a day in the week, as before: a row's grey comes at once"); assert.deepStrictEqual(all("weak"), [], "a row that dims too: the grey is all"); assert.deepStrictEqual(all("bare"), [], "a row whose hairline goes under the grey"); assert.deepStrictEqual(all("timed"), [], "a look that comes in by a time of its own, not --fade's (half of it for the week's days, as before): a redraw under a resting cursor would play it again (v397's 150 ms)");
 });
 
+test("the same screens on an iPad, a cursor on it: every row, day and circle lit whole, light and dark, as under a computer's; and nothing fades, not even a button, grows or moves", () => {
+  const r = run("over"), { all, kinds, n } = over(r); assert.ok(r.scenes.every((s) => s.phone && !s.mouse) && n >= 3000, n + " rows and days, on a touch screen's page");
+  assert.deepStrictEqual(r.scenes.filter((s) => !s.came[1] || !s.came[2]).map((s) => s.name + " " + s.came), [], "a screen where the cursor's first move did not put its class on, or something took it off again");
+  for (const [k, why] of [["starts", "a fade: iOS draws the words beside their place while one runs"], ["timed", "a fade of a button's"], ["shifted", "a button that moves"], ["moved", "a photo, a day, a word"], ["half", "a row with a button of its own beside it"], ["spot", "an alternative's red minus"], ["dull", "nothing to see"], ["faint", "hardly to be seen"], ["ring", "the ring round a notification's sign"], ["left", "what stays"], ["weak", "a row that dims too"], ["bare", "a row whose hairline goes under the grey"]]) assert.deepStrictEqual(all(k), [], k + ": " + why);
+  const was = run("hover"), of = (x) => new Map(x.scenes.map((s) => [s.name, new Set(s.kinds)])), mac = of(was); assert.deepStrictEqual([...of(r)].filter(([name, k]) => [...mac.get(name)].some((x) => !k.has(x))).map(([name]) => name), [], "a screen with fewer kinds of rows than a computer's");
+  assert.deepStrictEqual(kinds("blind").filter((k) => !quiet(k) && !/^(button\.wopt|div#week\.week > button$|div\.cal > button$|button\.(out|sel|tick|rg[\w.]*)$|the suggestions' )/.test(k)), [], "a click that shows nothing its hover did not");
+});
+
 for (const mode of ["light", "dark"]) {
-  const touch = () => run("press")[mode], cursor = () => run("mouse")[mode];
+  const touch = () => run("press")[mode], cursor = () => run("mouse")[mode], pad = () => run("ipad")[mode], plain = (x) => x.rows.map((r) => [r.ground, r.li]);
 
   test(`${mode}: a finger resting on a client lights the row at 0.15 s, in Apple's grey, and moves nothing: not it, not the rows beside it`, () => {
     const { rest, colours: C } = touch(), [above, it, below] = rest.lit;
@@ -200,8 +213,49 @@ for (const mode of ["light", "dark"]) {
 
   test(`${mode}: a mouse: a click that only closes a menu, or the row swiped open under it, lights nothing; one on another row goes through, and lights`, () => {
     const r = cursor(); assert.deepStrictEqual(r.menuUp, { open: true, lit: "none", after: false }); assert.deepStrictEqual(r.swiped, { during: "none", open: true, itself: "none", closed: true, again: true, another: "next2", closedToo: true });
+    assert.deepStrictEqual(r.desk, { on: false, put: 0, left: 55 }, "and a computer's page has its looks where they always were: no class, not one rule put in, its 55 hover rules under their @media");
+  });
+
+  test(`${mode}: a touch screen no cursor ever comes to (every phone): a press, a tap and a scroll put no class on and touch not one rule of the style sheet`, () => {
+    const r = pad(), C = r.colours; assert.deepStrictEqual([r.screen, r.start.on, r.start.fade], [[true, false], false, "0s"], "an iPad's page: hover: none, pointer: coarse");
+    assert.deepStrictEqual(plain(r.rest), r.start.rows.map((_, k) => (k === 2 ? [C.press, C.press] : [C.none, C.none])), "a finger that rests: the press, as ever"); assert.deepStrictEqual([r.finger.on, r.finger.log, r.finger.rows], [false, [], r.start.rows], "never the class, and all as it was");
+    assert.deepStrictEqual([r.finger.sheet.now, r.finger.sheet.other, r.finger.sheet.left], [r.finger.sheet.was, 0, 55]);
+  });
+
+  test(`${mode}: a cursor on an iPad: the row under it takes the Mac's soft grey at once, and nothing in it or beside it grows, moves or fades; a click is Apple's grey; a button dims; a redraw keeps it`, () => {
+    const r = pad(), C = r.colours, at = (x, ground, li = C.none) => assert.deepStrictEqual(plain(x), r.start.rows.map((_, k) => (k === 1 ? [ground, li] : [C.none, C.none]))), boxes = (x) => x.rows.map((q) => [q.boxes, q.strong]);
+    assert.deepStrictEqual([r.came.on, plain(r.came)], [true, plain(r.start)], "the cursor over the page's corner: no row lit"); assert.strictEqual(C.hover, mode === "dark" ? "rgba(255, 255, 255, 0.07)" : "rgba(130, 130, 155, 0.12)"); at(r.over, C.hover); at(r.down, C.press, C.press); at(r.up, C.hover);
+    for (const k of ["came", "over", "down", "up"]) { assert.deepStrictEqual(boxes(r[k]), boxes(r.start), k + ": every box of the five rows, to the hundredth of a point, at full strength"); assert.strictEqual(r[k].fade, "0s", k); } assert.deepStrictEqual(r.ran, [], "nothing on its way as the cursor comes, presses and lets go");
+    assert.deepStrictEqual(r.buttons, [["1", "0.85"], ["1", "0.85"]], "the bar's button and a Today circle"); assert.deepStrictEqual(r.redraw, [[true, C.hover, "1", 0]], "[under the cursor, ground, strength, what is on its way], every frame of five redraws");
+  });
+
+  test(`${mode}: what the cursor's first move does to the style sheet: each rule for a cursor stands where it stood, at the weight it had, and none is left behind that a touch screen never reads`, () => {
+    const { sheet } = pad(); assert.deepStrictEqual([sheet.now, sheet.left], [sheet.was, 0], "as many rules as before, and no hover rule still under a mouse's or a touch screen's @media (one inside another at-rule would be missed: give it an @media of its own)");
+    assert.deepStrictEqual(sheet.from.slice().sort(), ["@media (hover: hover) and (pointer: fine)", "@media (hover: none)"], "those blocks, and no other: " + sheet.other); assert.ok(sheet.other >= 45);
+    assert.deepStrictEqual(sheet.to.slice().sort(), [":where(:root.cursor)", ":where(:root:not(.cursor))"], "behind a condition of no weight");
+  });
+
+  test(`${mode}: a finger that lands puts the cursor's grey out at once and lights only its own press, and nothing after it though the browser keeps its :hover there; a pencil held over the screen lights nothing; the cursor's next move brings the grey back`, () => {
+    const r = pad(), C = r.colours, one = (k, ...g) => r.start.rows.map((_, n) => (n === k ? g : [C.none, C.none])), t = r.touch; assert.deepStrictEqual(plain(t.grey), one(1, C.hover, C.none));
+    assert.deepStrictEqual([t.landed.on, plain(t.landed)], [false, plain(r.start)], "landed on another row"); assert.deepStrictEqual(plain(t.lit), one(3, C.press, C.press), "resting there"); assert.deepStrictEqual([t.after.on, t.after.rows], [false, r.start.rows], "let go"); assert.deepStrictEqual([t.kept.on, t.kept.rows], [false, r.start.rows], "the :hover iOS leaves there"); assert.deepStrictEqual(plain(t.would)[3], [C.hover, C.none], "(with the class it would show: the check sees what it looks for)"); assert.deepStrictEqual(t.log, ["off"], "the class off once, and not on again for that touch");
+    assert.deepStrictEqual([r.again.on, plain(r.again)], [true, one(1, C.hover, C.none)]); assert.deepStrictEqual([r.pen.on, plain(r.pen)], [false, plain(r.start)], "a pencil"); assert.deepStrictEqual([r.penGone.on, plain(r.penGone)], [true, one(1, C.hover, C.none)]);
+  });
+
+  test(`${mode}: a scroll under a cursor that rests puts its grey out from the wheel's first turn, and it is back with the cursor's own next move, on the row it is over by then; the week slid under it lights no day on the way`, () => {
+    const r = pad(), C = r.colours, w = r.wheel; assert.strictEqual(w.moved, 132, "two rows on"); assert.deepStrictEqual([w.on, w.log, plain(w)], [false, ["off"], plain(r.start)], "scrolled, the cursor where it was: iOS tells the page of moves meanwhile, some at places the cursor is not at");
+    assert.strictEqual(w.under, 3); assert.deepStrictEqual(plain(w.then), r.start.rows.map((_, k) => (k === 3 ? [C.hover, C.none] : [C.none, C.none])), "it moves"); assert.deepStrictEqual(r.told, [true, false, false, false, false, true, false, true, false, true, false, true, false, true, true], "a move; the wheel; a move told in the same breath; one told 0.1 s after the wheel; 0.2 s on; a move; the page scrolled; a move after 0.2 s; a finger's; a move; a list inside the page scrolled (no one outside it hears that by itself); a move after 0.2 s; a finger's on a thing that keeps its events to itself; the wheel, then a press with no move; let go");
+    const d = r.week; assert.deepStrictEqual(d.first, [d.from], "the day it rests on"); assert.ok(d.moved >= 10, "slid: " + d.moved + " frames"); assert.deepStrictEqual(d.lit, [], "days lit as they passed under it, or once they stood, before it moved"); assert.ok(d.under && d.under !== d.from, "a week on"); assert.deepStrictEqual(d.last, [d.under], "it moves"); assert.ok(d.told.moved >= 10, "slid back: " + d.told.moved + " frames"); assert.deepStrictEqual([d.told.scrolls, d.told.on, d.told.lit], [1, 0, []], "told of a move at every frame meanwhile, and of a scroll as the week turns: [that scroll, frames with the class on, days lit] on the way"); assert.strictEqual(d.told.then[1], true, "and once they stand, a move counts again");
+  });
+
+  test(`${mode}: a touch screen's own rules that take a tap's hover back (the ramp, the pyramid, the set count) hold for a finger, and give way to a cursor`, () => {
+    assert.deepStrictEqual(pad().undo, { ".ex-icons .ramp-btn": ["1", "1", "0.7", "1"], ".ex-icons .pyr-btn": ["1", "1", "0.7", "1"], ".tracker .tr-count": ["1", "1", "0.85", "1"], ".ex-icons button:not(.ramp-btn, .pyr-btn)": ["1", "1", "0.7", "1"] }, "its strength: at rest, where a finger left its :hover, under a cursor, the cursor gone");
   });
 }
+
+test("a browser too old for a rule inside a rule: a cursor there lights nothing, as before, and the page keeps every rule it had", () => {
+  const { old, colours: C } = run("ipad").light; assert.deepStrictEqual(Object.keys(old), ["refuses", "leaves out"]);
+  for (const [k, r] of Object.entries(old)) { assert.ok(r.tried >= 45, k + ": tried " + r.tried); assert.deepStrictEqual([r.sheet.now, r.sheet.other, r.sheet.left], [r.sheet.was, 0, 55], k); assert.ok(r.rows.every((x) => x.ground === C.none && x.li === C.none), k); }
+});
 
 test("the still copy of a page kept for the swipe back, and a held row's menu, begin by putting the press out; nothing lights while the pages slide", () => {
   assert.ok(/e\.isPrimary === false \|\| e\.ctrlKey \|\| e\.button > 0 \|\| swipeHolds\(\)\) return;/.test(src), "pointerdown");

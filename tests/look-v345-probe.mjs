@@ -44,16 +44,18 @@ await runScene(async (p) => {
     await key("Enter", "Enter", 13, "\r"); const enter = await p.evalJs("__nf()");
     await mouse("mouseMoved", 5, 5); return { after, space, enter };
   });
-  // the pointer over it dims it as the foot's fold (check round 9, R9-2): a computer's; what hovers on a phone, a finger, does not (v399)
+  // the pointer over it dims it as the foot's fold (check round 9, R9-2): a computer's, and since v401 a cursor's on a touch screen too (an iPad's); the hover a finger leaves on a phone does not (v399; held here by force)
   await own("hover", async () => {
     await p.evalJs("__upnext()"); await p.evalJs("__open()"); const t = (await p.evalJs("__nf()")).fold; if (!t) return { noFold: true };
-    await mouse("mouseMoved", t.box.x + t.box.w / 2, t.box.y + t.box.h / 2); await sleep(100); const phone = [await p.evalJs(`document.getElementById("nextFold").matches(":hover")`), (await p.evalJs("__nf()")).fold.opacity]; await mouse("mouseMoved", 5, 5);
+    await p.send("DOM.enable"); await p.send("CSS.enable"); const root = (await p.send("DOM.getDocument", { depth: 0 })).result.root.nodeId, nodeId = (await p.send("DOM.querySelector", { nodeId: root, selector: "#nextFold" })).result.nodeId, left = (s) => p.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: s });
+    const now = async () => { await sleep(100); return [await p.evalJs(`document.getElementById("nextFold").matches(":hover")`), (await p.evalJs("__nf()")).fold.opacity]; };
+    await left(["hover"]); const phone = await now(); await left([]); await mouse("mouseMoved", t.box.x + t.box.w / 2, t.box.y + t.box.h / 2); const pad = await now(); await mouse("mouseMoved", 5, 5); const gone = await now();
     await p.send("Emulation.setTouchEmulationEnabled", { enabled: false }); await p.send("Emulation.setDeviceMetricsOverride", { width: 402, height: 874, deviceScaleFactor: 3, mobile: false }); await sleep(200);
     const f = (await p.evalJs("__nf()")).fold, b = f.box;
     await mouse("mouseMoved", 5, 5); await sleep(100); const off = (await p.evalJs("__nf()")).fold.opacity;
     await mouse("mouseMoved", b.x + b.w / 2, b.y + b.h / 2); await sleep(100); const on = (await p.evalJs("__nf()")).fold.opacity;
     await mouse("mouseMoved", 5, 5); await sleep(100); const away = (await p.evalJs("__nf()")).fold.opacity;
-    return { off, on, away, phone };
+    return { off, on, away, phone, pad, gone };
   });
   return out;
 });

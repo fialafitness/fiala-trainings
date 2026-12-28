@@ -2136,7 +2136,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     sm.classList.remove("under"); sm.classList.toggle("under", !!sm.textContent && sm.offsetTop >= big.offsetTop + big.offsetHeight - 4);   /* below the number's line: it wrapped */
   }
   window.addEventListener("resize", () => planFit());
-  if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === "function") document.fonts.ready.then(() => planFit());
+  lettersCame(() => planFit());
   const packShown = (plan, pr) => { const packs = Math.max(1, parseInt(plan.packs, 10) || 1), pause = doneOf(plan) === "pause", held = pause && pr.used >= packs * pr.size, fresh = pause && !held && pr.complete && packs > pr.packNo; return { held, fresh, no: held || fresh ? packs : pr.packNo, inPack: fresh ? 0 : held ? pr.size : pr.inPack }; };   /* v360: the package a card shows (Pause: the one bought; renewed: the next at 0) */
   const planName = (p) => (S.clientMode && p && p.clientName ? p.clientName : p && p.name);   /* v360: the client reads the name her coach gave her package for clients */
   const planTitle = (name) => { $("planName").textContent = name; $("planName").classList.toggle("appname", /^(\d+ sessions?|\d+-(day|week|month) plan)$/.test(name)); };   // (round 1, R1-6) the app's own names read as titles ("10 Sessions", "4-Week Plan"); his own stay as he typed them
@@ -3915,7 +3915,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const past = kind === "cal" ? Math.abs(x) > 48 : Math.abs(x) > Math.max(1, w) / 2;
     return past ? (x > 0 ? -1 : 1) : 0;
   }
-  const slid = (box) => { if (!deskOn) return; box.classList.add("sliding"); clearTimeout(box._slid); box._slid = setTimeout(() => { box.classList.remove("sliding"); requestAnimationFrame(() => requestAnimationFrame(() => {})); }, 450); };   // v399 (check round 5, G-1): days on the move under a cursor that rests (two fingers on a trackpad, a month a mouse let go of) stay plain, as under a finger (.dragged): the cursor's grey hopped from day to day; the one they stop on has it (the day picker's by index.html's .dp-pager.sliding::after, and by the two frames asked for here: Chrome looks again at what is under a cursor only in the frame after that box has gone, and a page at rest draws none)
+  const slid = (box) => { if (!deskOn) { cursorRest(450); return; } box.classList.add("sliding"); clearTimeout(box._slid); box._slid = setTimeout(() => { box.classList.remove("sliding"); requestAnimationFrame(() => requestAnimationFrame(() => {})); }, 450); };   // v399 (check round 5, G-1): days on the move under a cursor that rests (two fingers on a trackpad, a month a mouse let go of) stay plain, as under a finger (.dragged): the cursor's grey hopped from day to day; the one they stop on has it (the day picker's by index.html's .dp-pager.sliding::after, and by the two frames asked for here: Chrome looks again at what is under a cursor only in the frame after that box has gone, and a page at rest draws none)
   const monthWheel = (el) => (!el || !el.closest ? null : el.closest("#pvBox") ? (pv && !pvNested() ? pvWheel : null) : el.closest("#dpGrid") ? (dp ? dpWheel : null) : el.closest("#calView") && !held() ? calWheel : el.closest("#weekView") && !held() && !calOpen ? weekWheel : null);   // two fingers over a month: they page it (his pick, 9 Nov, "do what Apple would do": as a finger does on the phone, as two fingers page Calendar's days and weeks on the Mac)
   const canScrollX = (n, ax) => ((wgNatural ? ax < 0 : ax > 0) ? n.scrollLeft + n.clientWidth < n.scrollWidth - 1 : n.scrollLeft > 0);   // fingers this way (ax) scroll n toward its end, or toward its start: can it still go?
   const sideScroller = (el, ax) => { for (let n = el; n && n !== document.body && n.nodeType === 1; n = n.parentElement) { const cs = getComputedStyle(n); if (/(auto|scroll)/.test(cs.overflowX) && n.scrollWidth > n.clientWidth + 1 && canScrollX(n, ax)) return true; } return false; };
@@ -4333,9 +4333,17 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     }
   };
   const tempoRO = typeof ResizeObserver === "function" ? new ResizeObserver((es) => { const els = es.map((e) => e.target); for (const el of els) if (!el.isConnected) tempoRO.unobserve(el); fitTempos(els.filter((el) => el.isConnected)); }) : null;   // a card drawn or opened, the phone turned, the Text Size changed (its line is taller): before the frame is painted, so no line is ever seen too long
-  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loading", () => document.fonts.ready.then(() => requestAnimationFrame(() => fitTempos())));   // Inter in after a line was measured in the phone's own letters: measured again
-  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loading", () => document.fonts.ready.then(() => requestAnimationFrame(growCut)));   /* v371 (v370's check round 1, R1-4): a font that comes in after a note or Goals was measured (Inter sets the lines wider than the system font): measured again once the fonts loading are in; WebKit sends "loading" but never "loadingdone" (its own round 1, R1-2, measured in this Mac's WebKit), and "ready" alone may settle before a font asked for later starts loading */
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(() => { regrowNames(); growCut(); fitTempos(); }));   // the first paint can come before the font: measured in the fallback, measured again in Inter (v396: the tempo's line too; the head asks for Inter before this file runs, so the "loading" above has gone by unheard)
+  /* v401: the way to wait for the letters (the package card, the tempo's line, the notes' boxes, the names, a week's chips). "ready" alone does not say they are in: WebKit can
+     settle it while a letter file asked for a moment later is still on its way (fitChips has the story), and what was measured then, in the phone's own wider letters, stayed so.
+     So once it has settled their state is looked at again every 50 ms, never in the same breath, 20 s at most, and then fn runs, once. */
+  function lettersCame(fn) {
+    const f = document.fonts; if (!f || !f.ready || typeof f.ready.then !== "function") return;
+    let n = 0; const look = () => { if (f.status === "loading" && ++n < 400) setTimeout(look, 50); else fn(); };
+    f.ready.then(look);
+  }
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loading", () => lettersCame(() => requestAnimationFrame(() => fitTempos())));   // Inter in after a line was measured in the phone's own letters: measured again
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loading", () => lettersCame(() => requestAnimationFrame(growCut)));   /* v371 (v370's check round 1, R1-4): a font that comes in after a note or Goals was measured (Inter sets the lines wider than the system font): measured again once the fonts loading are in; WebKit sends "loading" but never "loadingdone" (its own round 1, R1-2, measured in this Mac's WebKit), and "ready" alone may settle before a font asked for later starts loading */
+  lettersCame(() => requestAnimationFrame(() => { regrowNames(); growCut(); fitTempos(); }));   // the first paint can come before the font: measured in the fallback, measured again in Inter (v396: the tempo's line too; the head asks for Inter before this file runs, so the "loading" above has gone by unheard)
   window.addEventListener("resize", () => { for (const c of document.querySelectorAll(".tracker .tr-chips")) if (c._fades && c.offsetParent !== null) c._fades(); }, { passive: true });   /* v393 (check round 2, R2-4): the set bar's end fade and the one-you-are-on's glow follow a resize (v392 left the fade stale too); only a bar in sight (check round 3, R3-1: a hidden one measured 0 and lost its glow and fade until scrolled; fades() itself skips a bar with no width) */
   let regrowTimer = null; window.addEventListener("resize", () => { clearTimeout(regrowTimer); regrowTimer = setTimeout(() => { regrowNames(); growCut(); }, 120); });   /* (v368's check round 1, R1-2: only when its words are cut, never to shrink it: turned sideways and back, a long note lost its place, the box shrunk and the page pulled up to a third of the note higher) */   // rotation, a split view, the keyboard   /* v368 (v367's check round 8, R8-1; his "Yes fix", 10 Dec 2026): the note's box measured again too, or a long note kept its old height and hid its last lines inside it (growNotesBox keeps the page's scroll) */
   const armedNotes = new Set();
@@ -8026,11 +8034,18 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (all.length > shown.length) { const m = document.createElement("span"); m.className = "day-ev-more"; m.textContent = "+" + (all.length - shown.length); box.appendChild(m); }
     return box;
   };
+  let chipT = 0, chipN = 0;                                                   // the look again once the letters are in (below): one is on its way, and how many waits these letters have had
   const fitChips = (root) => {                                                // only words wider than their chip fade (.over), as Calendar's: a name that fits stays whole. Measured to the fraction (a Range), a point's grace: a word a point over (the plain "Workout" on a 402-point phone, 0.38 over) is clipped unseen, where the fade would take its last letter. Chips on the screen only (a hidden one has no width: measured once it shows)
     if (!root || typeof document.createRange !== "function") return;
     const ns = [...root.querySelectorAll(".day-ev-t")].filter((n) => n.offsetWidth), over = ns.map((n) => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect().right > n.getBoundingClientRect().right + 1; });   /* (check round 48: where the words end, not their width: a chip's mark, its ::before, is outside the Range and pushes them right; "✓ Workout" on a 402-point phone was cut mid-letter with no fade) */
     ns.forEach((n, i) => n.classList.toggle("over", over[i]));
-    if (document.fonts && document.fonts.status === "loading" && document.fonts.ready) document.fonts.ready.then(() => fitChips(root));   // measured in the system font while Inter loads (a little wider): again once it is in
+    // Measured in the phone's own letters while Inter's are still coming: measured again as they come in (lettersCame), each wait behind a timer, three
+    // at most. NEVER through document.fonts.ready alone (as v261 to v400 did): WebKit can hold it settled while the status still says "loading" (a letter
+    // file from memory and one still to come, asked for in the same drawing), and a promise already settled answers before anything else may run, so the
+    // page looked and asked again for good, the letters never let in: the whole app stood dead until it was closed (28 Dec 2026, seen on the iOS 27.2
+    // simulator; tests/freeze-letters.test.js; CLAUDE.md, Freezes).
+    if (!document.fonts || document.fonts.status !== "loading") chipN = 0;
+    else if (!chipT && chipN < 3) { chipN++; chipT = setTimeout(() => lettersCame(() => { chipT = 0; fitChips(document); }), 50); }
   };
   window.addEventListener("resize", () => fitChips(document));            // the phone turned, or the window changed: the chips' room changed
   const dayNames = (ws) => ws.slice().sort(byMade).map((t) => (String(t.title || "").trim() || "Workout") + ({ done: ", finished", miss: ", missed", skip: ", skipped", part: ", unfinished" }[chipState(t)] || (todoState(t) === "going" ? ", in progress" : ""))).join("; ");   // what VoiceOver hears of a day's chips (v355: skipped too)
@@ -9761,6 +9776,34 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (!pr || pr.mouse) return; const a = document.activeElement, s = a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName)) ? null : getSelection(); if (!s || s.isCollapsed) return;
     if (pr.words) prDrop(); else s.removeAllRanges();                // (words selected before it, in sight: a handle taken from further off; they stay)
   });
+  // ---------- a cursor on an iPad ----------
+  // The looks under a cursor (index.html: each `@media (hover: hover) and (pointer: fine)` with a :hover in it) are a computer's alone, and Safari calls an
+  // iPad a touch screen with a trackpad or a mouse attached too (hover: none, pointer: coarse; iOS 27.2), so a cursor there lit nothing. v401 (the
+  // owner's "Yes" of 28 Dec 2026 to his Mac's soft grey there as well): the first move of a cursor on such a screen puts those looks into the style
+  // sheet, each in its own place and at its own weight, behind :root.cursor, and that class is there only while a cursor is what is used. Under a
+  // finger the page stays the phone's: a finger that lands takes the class off before the screen gives that touch its :hover. Nothing fades there
+  // either (--fade stays 0 s): while a fade runs, iOS draws the words beside their place ("a press").
+  // Measured with a pointer on the iOS 27.2 iPad simulator: a cursor at rest while the page scrolls has its moves told to the page all the same, some at
+  // places it is not at, and :hover stays on the last of them (a client below the one under the cursor lit, until the mouse moved): so the wheel's
+  // first turn and any scroll, and days that slide (slid), take the class off until the cursor moves by itself. As iPadOS hides its cursor (3.25 s after
+  // a trackpad's last move, 8 s after a mouse's, or as one types), :hover ends by itself, and the look with it.
+  let cursorOn = false, cursorIn = false, cursorAt = 0;              // the class is on; the looks are in the sheet; a move before this moment is the scroll's, not the cursor's
+  const cursorLooks = () => {
+    cursorIn = true; const el = document.querySelector("style"), sheet = el && el.sheet; if (!sheet) return;
+    for (let i = 0; i < sheet.cssRules.length; i++) {
+      const r = sheet.cssRules[i], q = r.media ? r.media.mediaText : "", when = !q || !/:hover/.test(r.cssText) ? "" : /hover: ?hover/.test(q) ? ":root.cursor" : /hover: ?none/.test(q) ? ":root:not(.cursor)" : ""; if (!when) continue;   // (hover: none: a touch screen's own rules that take a tap's hover back off give way to a cursor)
+      try { sheet.insertRule(":where(" + when + ") { " + [...r.cssRules].map((x) => x.cssText).join(" ") + " }", i); } catch (_) { continue; }
+      const n = sheet.cssRules[i]; sheet.deleteRule(n.cssRules && n.cssRules.length === r.cssRules.length ? i + 1 : i);   // a browser that refuses the rule inside a rule keeps its own as it was
+    }
+  };
+  const cursorSet = (on) => { if (on === cursorOn) return; if (on && !cursorIn) cursorLooks(); cursorOn = on; document.documentElement.classList.toggle("cursor", on); };
+  const cursorRest = (ms) => { cursorAt = Math.max(cursorAt, performance.now() + ms); cursorSet(false); };   // (the longer of two that run: a scroll's never cuts a slide's short)
+  if (!deskOn) {
+    const see = { capture: true, passive: true };
+    window.addEventListener("pointerdown", (e) => cursorSet(e.pointerType === "mouse"), see);
+    window.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") cursorSet(false); else if (performance.now() > cursorAt) cursorSet(true); }, see);   // (a finger's drag, and a pencil held over the screen: no cursor)
+    for (const t of ["wheel", "scroll"]) window.addEventListener(t, () => cursorRest(150), see);
+  }
   const followEl = (row, card) => (card && row.closest && row.closest(".block")) || row;   // the exercise itself (3c, not the top of its card at 3a); the whole card only when asked
   function followRow(id, field, card, now) {                             // an exercise that just moved (a new number): the page goes to that exercise, not to the top of its card (his ask, 9 Nov: "if I just added 3c it jumps to 3c and not 3a"), and the keyboard on the field he was heading for
     const row = $("rows").querySelector('.row[data-id="' + id + '"]'); if (!row) return;

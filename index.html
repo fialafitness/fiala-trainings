@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="modulepreload" href="./app/win.js">
-<link rel="modulepreload" href="./app/main.js?v=400">
+<link rel="modulepreload" href="./app/main.js?v=401">
 <link rel="modulepreload" href="./app/sync.js">
 <link rel="modulepreload" href="./app/model.js">
 <link rel="modulepreload" href="./app/catalog.js">
@@ -2564,7 +2564,8 @@
   .list.prl:not(#_) { background-image: linear-gradient(var(--press-edge), var(--press-edge)); background-repeat: no-repeat; background-origin: border-box; background-position: 0 var(--prt); background-size: 100% var(--prh); }
   /* v399 (his ask, 27 Dec 2026: "when I hower over can have some kind of effect but onluy when using cursor"; his pick of 28 Dec between this grey alone
      and a photo growing with it: "O Mac I like gray only"): a list's row under a mouse or a trackpad takes a soft grey, and nothing in it grows or
-     moves. Never for a finger: a touch screen does not have this media query */
+     moves. Never for a finger: a touch screen does not have this media query (on an iPad main.js brings what is in it for a cursor alone: "a cursor on
+     an iPad") */
   @media (hover: hover) and (pointer: fine) {
     .list li:not(.prr, .swiped) > button:first-child:hover:not(:disabled, [aria-disabled="true"], .alt-minus), .list li:not(.prr) > a.row-link:hover, .ib-list li:not(.prr, .swiped) > .ib-row:hover, .list li.more.only:not(.prr):hover { background: var(--hover); }
     .list li:not(.prr, .swiped) > button.co-row.sel-on:first-child:hover:not(:disabled) { background: linear-gradient(var(--hover), var(--hover)), color-mix(in srgb, var(--brand-fill) 7%, var(--card)); }   /* a note picked in Select keeps its tint under it */
@@ -3650,7 +3651,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=400").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=401").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
