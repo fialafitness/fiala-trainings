@@ -189,7 +189,7 @@ test("the \"…\" is not there when it has nothing to offer (a sync finished the
   assert.deepStrictEqual(r.moreOff, { before: false, id: "a", off: true, underSlide: false, landed: { ...at("b", false, false), off: false } });
   assert.deepStrictEqual(r.g25, ["calendar", "skip", "copy", "save", "trash"]);
   const fs = await import("node:fs"); const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  assert.ok(!html.includes(".pv-more:disabled") && html.includes(".pv-x:hover:not(:disabled) { opacity: 0.85; }") && html.includes(".pv-x:active:not(:disabled) { transform: scale(0.97); }"), "hidden, never dimmed");
+  assert.ok(!html.includes(".pv-more:disabled") && html.includes("@media (hover: hover) and (pointer: fine) { .pv-x:hover:not(:disabled) { opacity: 0.85; } }") && html.includes("  .pv-x.pr:not(:disabled) { opacity: 0.6; }"), "hidden, never dimmed; (v399) pressed it dims, no longer shrinks");
 });
 
 test("the page's part in it: the veil moves with the page under it (two variables, so a slide sets it on its own curve), the copies sliding over the list have the sheet's own grey (nothing under them shows through), the header's name centred in the room it has (else between the cross and the buttons), re-fitted after a rename and a turn", async () => {

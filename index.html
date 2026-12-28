@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="modulepreload" href="./app/win.js">
-<link rel="modulepreload" href="./app/main.js?v=398">
+<link rel="modulepreload" href="./app/main.js?v=399">
 <link rel="modulepreload" href="./app/sync.js">
 <link rel="modulepreload" href="./app/model.js">
 <link rel="modulepreload" href="./app/catalog.js">
@@ -59,6 +59,12 @@
     --header-border: rgba(0,0,0,0.04);  /* border-on-light-subtle */
     --field: #ffffff;                   /* a field on the grouped page is a white cell */
     --field-in: #f5f5f5;                /* a field inside a white card is grey */
+    --press: #d1d1d6;                  /* v399: a list's row under a finger or a mouse's press: iOS systemGray4, as Apple's tables light the row pressed (measured in a native probe, iOS 27.2: white to 209,209,214; in the dark 28 to 58,58,60) */
+    --press-sheet: #d1d1d6;            /* v399: the same in a sheet's grey list (dark needs its own) */
+    --press-chev: rgba(60,60,67,0.3);  /* v399: a pale chevron on it (Apple's tertiary label) */
+    --press-edge: var(--press);        /* v399: the 1-point edge of the list beside that row (.list.prl) */
+    --hover: rgba(130,130,155,0.12);   /* v399: a list's row under the Mac's cursor, softer than its press: a veil, so it shows on a sheet's grey list too; over a white card it is #f0f0f3 (only where there is a cursor: the rules by .prr) */
+    --fade: 0s;                        /* v399: how long a button fades as the pointer comes over it, and only for a pointer (below): on a touch screen nothing fades. While a fade of opacity, a transform or a filter RUNS, WebKit draws that element as a picture of its own, its words up to half a point off their place, and puts them back as it ends (measured on the iOS 27.2 simulator, a client's row: +0.5 pt as the finger lands, the row touched before it back by as much): the owner's "very tiny movement ... quick up and down" at every touch. An opacity that changes at once moves nothing */
     --swipe-row: #e5e5ea;              /* a workout row swiped to its actions: iOS systemGray5, as Apple's swiped rows (measured, iOS 27.2) */
     --swipe-label: rgba(60,60,67,0.6);  /* the title under a swipe action: iOS secondary label (measured 138,138,142 on white, the glyphs' core) */
     --swipe-preview: #006072;          /* the Preview capsule, its one job (his pick, 10 Nov: "I do like the peacock teal"): a deep concierge-clinic teal (measured: The Lanby's peacock pill #004253, lifted to read on black), one value in both modes; white on it 7.2:1. His Steel blue is saved for its Bible meaning, rest (a rest timer) */
@@ -142,6 +148,7 @@
       --header-border: rgba(255,255,255,0.067);
       --field: rgba(255,255,255,0.08);
       --field-in: rgba(255,255,255,0.08);
+      --press: #3a3a3c; --press-edge: transparent; --press-sheet: #575759; --press-chev: rgba(235,235,245,0.3); --hover: rgba(255,255,255,0.07);
       --swipe-row: #2c2c2e;
       --swipe-label: rgba(235,235,245,0.6);   /* measured 141,141,147 on black */
       --swipe-skip: #48484a;             /* measured 72,72,74 */
@@ -219,6 +226,7 @@
     --header-border: rgba(255,255,255,0.067);
     --field: rgba(255,255,255,0.08);
     --field-in: rgba(255,255,255,0.08);
+    --press: #3a3a3c; --press-edge: transparent; --press-sheet: #575759; --press-chev: rgba(235,235,245,0.3); --hover: rgba(255,255,255,0.07);
     --swipe-row: #2c2c2e;
     --swipe-label: rgba(235,235,245,0.6);
     --swipe-skip: #48484a;
@@ -304,6 +312,10 @@
     letter-spacing: -0.01em;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
+  }
+  @media (hover: hover) and (pointer: fine) { :root { --fade: 300ms; } :root.drawn { --fade: 0s; } }   /* drawn: for a moment after a redraw (main.js, drawnNow), so what is made anew under a cursor that rests has its look at once */
+  @media (any-pointer: coarse) {   /* v399: a finger held on a button or a list's row selects none of its words, as in every Apple app (a client's name came up selected after a second, measured) */
+    button, a.btn, a.disc, a.msg-pill, a.row-link, label.btn, label[role="button"], .plan-card { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   }
   .tab { font-variant-numeric: tabular-nums; }
 
@@ -401,12 +413,12 @@
     appearance: none; border: 0; padding: 0; border-radius: 50%; position: relative; flex: none;
     background: var(--disc-fill); color: var(--disc-ink); font: inherit; cursor: pointer;
     width: 44px; height: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
-    transition: opacity 300ms ease, transform 300ms ease;
+    transition: opacity var(--fade) ease;
   }
   .back svg { width: 10.9px; height: 18.2px; flex: none; transform: translateX(-1.5px); }   /* chevron.backward: 10.7 x 17.9 pt, a 2.4 pt round stroke, 1.5 pt left of the centre */
   .back span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-  .back:hover { opacity: 0.85; }
-  .back:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) { .back:hover { opacity: 0.85; } }
+  .back.pr { opacity: 0.6; }
   .brand { display: flex; align-items: center; height: 26px; flex: none; }   /* the mark alone, small and quiet in the bar; (v372's check round 1, B1) never squeezed: beside the wider pill only the status words give way */
   .brand img { height: 26px; width: auto; display: block; }
   .brand .logo-light { display: var(--logo-light); }
@@ -445,13 +457,15 @@
     appearance: none; border: 0; cursor: pointer; border-radius: 50px;
     min-height: 44px; padding: 12px 32px; font-size: 1.0625rem; font-weight: 400; letter-spacing: 0.01em;
     background: var(--btn-bg); color: var(--btn-fg);
-    transition: opacity 300ms ease;
+    transition: opacity var(--fade) ease;
   }
   .btn.sm { min-height: 40px; padding: 10px 24px; font-size: 0.875rem; }
-  .btn:hover, .btn:active { opacity: 0.85; }
+  @media (hover: hover) and (pointer: fine) { .btn:hover { opacity: 0.85; } }
+  .btn.pr { opacity: 0.85; }
   .btn.quiet { background: transparent; color: var(--brand-text); padding: 0 8px; }      /* tertiary: plain text in the tint */
   .btn.danger { background: transparent; color: var(--danger); padding: 0 8px; }
-  .btn.quiet:hover, .btn.danger:hover { opacity: 0.7; }
+  @media (hover: hover) and (pointer: fine) { .btn.quiet:hover, .btn.danger:hover { opacity: 0.7; } }
+  .btn.quiet.pr, .btn.danger.pr { opacity: 0.7; }
   /* in-page actions take a shape, as Apple's do: the tinted capsule, brand at a breath of opacity; red for the destructive ones. Bare text stays only in list rows, sheets and the top bar */
   .btn.tint { background: var(--glyph-fill); color: var(--text-primary); width: auto; min-height: 40px; padding: 0 16px; font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
   .btn.tint.danger { color: var(--danger); }                                   /* the same grey, red ink */
@@ -467,7 +481,8 @@
   .gym-btn[hidden] { display: none; }
   .btn.wide { width: 100%; min-height: 50px; padding: 0 16px; font-size: 1.0625rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }   /* Finish workout: the page's main act, filled purple and full width; Skip under it stays the quiet grey capsule */
   .btn.tint.wide { width: 100%; min-height: 50px; font-size: 1.0625rem; font-weight: 600; }
-  .btn.tint:hover, .btn.tint:active { opacity: 0.8; }
+  @media (hover: hover) and (pointer: fine) { .btn.tint:hover { opacity: 0.8; } }
+  .btn.tint.pr { opacity: 0.8; }
   .btn.tint svg { width: 16px; height: 16px; flex: none; }
   .btn.tint.addname { min-height: 32px; padding: 0 12px; font-size: 0.8125rem; }
   .start-row { display: flex; gap: 10px; margin-top: 16px; align-items: stretch; }   /* the coach's + Add exercise (white in the dark, black in the light) under the last exercise, across the whole width; an empty workout pairs it with From template, half and half (his ask, 12 Nov: "back where it was right bellow the last exercise with full width and also at the beginning next to template split half and half"); the + in the bar stays */
@@ -496,9 +511,10 @@
   .list button {
     appearance: none; border: 0; background: none; width: 100%; text-align: left; cursor: pointer;
     min-height: 56px; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    font-size: 1.0625rem; letter-spacing: -0.01em; color: var(--text-primary); transition: opacity 300ms ease;
+    font-size: 1.0625rem; letter-spacing: -0.01em; color: var(--text-primary); transition: opacity var(--fade) ease;
   }
-  .list button:hover { opacity: 0.85; }
+  @media (hover: hover) and (pointer: fine) { .list button:hover { opacity: 0.85; } }
+  .list button.pr { opacity: 0.6; }   /* a small button in a list; a row's own lights the row (.prr) */
   .list .sub { color: var(--text-tertiary); font-size: 0.8125rem; letter-spacing: 0; white-space: nowrap; }
   .list button.news { position: relative; }                                   /* a client did something on their own: the unread dot, and words on the right */
   .list button.news::before { content: ""; position: absolute; left: 7px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--brand); }
@@ -519,7 +535,7 @@
   .list li.pick-row > button:first-child { flex: 1 1 auto; min-width: 0; padding-right: 8px; }
   .list li.pick-row > .tpl-use { flex: none; justify-content: center; padding: 12px 20px 12px 12px; color: var(--brand-text); }   /* the purple as text in the row's own type, as it was in the chevron's place (v285, his pick: "keep it consistent") */
   .list li.pick-row > .tpl-use:disabled, .list li.pick-row > .tpl-use:disabled:hover { color: var(--text-tertiary); cursor: default; opacity: 1; }   /* v394 (check round 1, B-5): Add Template's Add on a template with nothing in it, greyed; (check round 2, D-5) no hover fade, as :hover:not(:disabled) elsewhere */
-  .pv-sheet #pvGo[aria-disabled="true"], .pv-sheet #pvGo[aria-disabled="true"]:hover, .pv-sheet #pvGo[aria-disabled="true"]:active { opacity: 0.5; cursor: default; }   /* v394 (check round 2, D-2): the preview's Add on a template with nothing in it, greyed as .btn:disabled, the keyboard's place kept on it */
+  .pv-sheet #pvGo[aria-disabled="true"], .pv-sheet #pvGo[aria-disabled="true"]:hover { opacity: 0.5; cursor: default; }   /* v394 (check round 2, D-2): the preview's Add on a template with nothing in it, greyed as .btn:disabled, the keyboard's place kept on it */
   @media (hover: none) { .list li.pick-row > .tpl-use.pk-ate:hover:not(:active), .pv-sheet #pvGo.pk-ate:not([aria-disabled="true"]):hover:not(:active) { opacity: 1; } }   /* v394 (check rounds 8 to 10, N-1, Q-1, Q-2): an Add whose tap the choosing's hold ate keeps no faded look on a touch screen, which keeps the tap's hover; never over a greyed Add, never during a real press */
   .block:focus { outline: none; }
   .block:focus-visible .group { outline: 2px solid var(--brand); outline-offset: 2px; }   /* v394 (check round 2, D-1): the first card Add Template added, the keyboard's or VoiceOver's place on it: the app's ring round the card (the browser's square one was round the whole block) */
@@ -553,10 +569,10 @@
     display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 32px; min-height: 44px; border-radius: 50px;
     font-size: 1.0625rem; font-weight: 400; letter-spacing: 0.01em; color: #fff;
     background: linear-gradient(135deg, var(--brand-fill) 0%, var(--brand-deep) 100%);
-    box-shadow: 0 6px 16px rgba(73, 70, 100, 0.24), inset 0 1px 0 rgba(255,255,255,0.12); transition: opacity 300ms ease, transform 300ms ease;   /* the brand gradient: his signature, back by his ask (Oct 14) */
+    box-shadow: 0 6px 16px rgba(73, 70, 100, 0.24), inset 0 1px 0 rgba(255,255,255,0.12); transition: opacity var(--fade) ease;   /* the brand gradient: his signature, back by his ask (Oct 14) */
   }
-  .tplcard:hover { opacity: 0.94; }
-  .tplcard:active { transform: scale(0.99); }
+  @media (hover: hover) and (pointer: fine) { .tplcard:hover { opacity: 0.94; } }
+  .tplcard.pr { opacity: 0.85; }
   .tplcard[hidden] { display: none; }
   .tc-chev { font-size: 1.25rem; line-height: 1; color: rgba(255,255,255,0.72); flex: none; }
   .listbar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: 12px 0 4px; }
@@ -591,24 +607,26 @@
   .ttl .date-row { justify-self: stretch; }
   .ttl .title { font-size: 1.625rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; background: transparent; padding: 0; border-radius: var(--r-field); resize: none; overflow: hidden; min-height: 32px; }
   .ttl .title:focus { background: var(--field); padding: 8px 12px; }
-  .datefield { appearance: none; border: 0; cursor: pointer; width: auto; min-height: 36px; font-size: 0.8125rem; letter-spacing: 0; color: var(--text-primary); padding: 8px 12px; border-radius: var(--r-field); background: var(--field); font-family: inherit; transition: opacity 300ms ease; }
-  .datefield:hover { opacity: 0.85; }
+  .datefield { appearance: none; border: 0; cursor: pointer; width: auto; min-height: 36px; font-size: 0.8125rem; letter-spacing: 0; color: var(--text-primary); padding: 8px 12px; border-radius: var(--r-field); background: var(--field); font-family: inherit; transition: opacity var(--fade) ease; }
+  @media (hover: hover) and (pointer: fine) { .datefield:hover { opacity: 0.85; } }
+  .datefield.pr { opacity: 0.7; }
   .datefield:disabled { cursor: default; opacity: 1; }
   body.client .datefield:disabled { background: none; padding: 0; min-height: 0; border-radius: 0; font-size: 1.0625rem; line-height: 1.375rem; color: var(--text-secondary); }   /* the client's date: a quiet line under the title, nothing to tap */
   .ttl .date-row.when-row { justify-content: flex-start; gap: 4px 20px; flex-wrap: wrap; }   /* v390 (his pick "3 · One line, icons", 21 Dec 2026, both views): the day and the time under the title, each after its glyph, no box (Calendar's event page shows them as plain words) */
-  .when-b { position: relative; appearance: none; border: 0; background: none; margin: 0; padding: 6px 0; min-height: 32px; width: auto; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 0.9375rem; line-height: 1.25rem; letter-spacing: -0.01em; color: var(--text-primary); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity 300ms ease; }
+  .when-b { position: relative; appearance: none; border: 0; background: none; margin: 0; padding: 6px 0; min-height: 32px; width: auto; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 0.9375rem; line-height: 1.25rem; letter-spacing: -0.01em; color: var(--text-primary); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity var(--fade) ease; }
   .when-b::before { content: ""; position: absolute; inset: -6px -6px; }   /* a 44-point tap */
   .when-b .when-i { width: 17px; height: 17px; flex: none; color: var(--text-secondary); }
   #tTimeText { display: inline-block; font-variant-numeric: tabular-nums; text-align: left; }
   #tTime.tp-on #tTimeText { white-space: nowrap; overflow: visible; }   /* (check rounds 2, 5 and 6, D-3, H-2, J-1) while its wheel is up its box keeps the width it opened with (openTimePick) and a longer time runs on past it, so the line never wraps or moves; with the wheel down the box is its words', so the keyboard's ring hugs them */
-  .when-b:hover:not(:disabled) { opacity: 0.85; }
+  @media (hover: hover) and (pointer: fine) { .when-b:hover:not(:disabled) { opacity: 0.85; } }
+  .when-b.pr:not(:disabled) { opacity: 0.6; }
   .when-b:disabled { cursor: default; opacity: 1; color: var(--text-primary); }
   .when-b.no-time, .when-b.no-time .when-i, .when-b.tp-on { color: var(--brand-text); }   /* "Add Time" in purple; the time in purple while its wheel is up (Calendar's pill) */
   .when-b:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
   #whenPop.tpick { display: block; width: 300px; padding: 4px 0 0; background: var(--sheet); -webkit-backdrop-filter: none; backdrop-filter: none; overflow: hidden; }   /* v390: the time's wheel (the Health details' own) in the app's pop-up, on the sheet's solid ground so its numbers read over any page */
   #whenPop.tpick::after, #whenPop.tpick.above::after { clip-path: none; }   /* (check round 5, H-1) no pointer: an unbroken rim (its gap showed in dark) */
   #whenPop.tpick .tp-del { display: block; width: 100%; min-height: 46px; margin: 0; padding: 0 16px; border: 0; border-top: 0.5px solid var(--menu-sep); border-radius: 0; background: none; color: var(--danger); font: inherit; font-size: 1.0625rem; letter-spacing: -0.01em; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  #whenPop.tpick .tp-del:active { opacity: 0.6; }
+  #whenPop.tpick .tp-del.pr { opacity: 0.6; }
   #dpRep .dp-time { appearance: none; border: 0; background: none; margin: 0 0 0 auto; padding: 0; min-height: 0; width: auto; display: inline-flex; flex: none; font: inherit; font-size: 1.0625rem; letter-spacing: -0.01em; color: var(--text-secondary); cursor: pointer; }   /* v390: the copies' time, at the right as Repeat's value */
   #dpRep .dp-time.no-time, #dpRep .dp-time.tp-on { color: var(--brand-text); }
   #dpRep .dp-time { position: relative; } #dpRep .dp-time::before { content: ""; position: absolute; inset: -14px -16px -14px -40px; }   /* (check round 1, B-4) the row's height beside the value takes the tap, as Repeat's (v364's R1b-3): its 26 points of words alone took it */
@@ -640,6 +658,7 @@
   .sheet.confirm-sheet .note-input { display: block; width: 100%; box-sizing: border-box; margin: 4px 0 0; height: calc(7em + 24px); min-height: 0; padding: 12px 14px; border: 0; border-radius: var(--r-field); background: var(--field); color: var(--text-primary); font: inherit; font-size: 1.0625rem; line-height: 1.4; letter-spacing: 0; resize: none; overflow-y: auto; }   /* an exercise's instructions (his pick, 13 Nov: a sheet as New folder's, Add or Save over Cancel): the name field's look, five lines tall; a longer text scrolls inside it */
   .pick-sheet .list { margin-top: 14px; max-height: 50vh; overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; }   /* "Copy workout to": a grouped list of clients inside the sheet */
   .pick-sheet .list { background: var(--sheet-list); border-color: transparent; }
+  .pick-sheet .list, .rep-sheet .settings-list, .sheet.ask .es-list, #dpRep { --press: var(--press-sheet); --press-edge: var(--press); }   /* v399: a row pressed there: in dark these lists are nearly the page's press grey themselves (61 against 58: nothing showed), so theirs stands off its list as the page's does off a card (1.5 to 1) */
   .pick-sheet .ask-actions { margin-top: 10px; }
   .pick-sheet .x-head > * { grid-row: 1; } .pick-sheet .x-head > .pv-x { grid-column: 1; } .pick-sheet .x-head > h3 { grid-column: 2; } .pick-sheet .x-head > .x-head-sp { grid-column: 3; }   /* v389 (check round 1, SA-4): Move to's step back as Apple's Files measured (its Move sheet, iOS 27.2 simulator): at the top the X at the left; a level down a round back button with the chevron alone takes its place and the X goes to the right (the step back sat over the X as a row of its own, the X 51 points down) */
   .pick-sheet.deep .x-head > #pickNo { grid-column: 3; } .pick-sheet.deep .x-head > .x-head-sp { display: none; }
@@ -681,11 +700,11 @@
     appearance: none; border: 0; padding: 0; border-radius: 50%; flex: none; align-self: flex-start; margin: 0;
     background: var(--disc-fill); color: var(--disc-ink); font: inherit; cursor: pointer;
     width: 44px; height: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
-    transition: opacity 300ms ease, transform 300ms ease;
+    transition: opacity var(--fade) ease;
   }
   .pv-x svg { width: 18px; height: 18px; flex: none; }     /* xmark: a 16.7-point cross of 2.1-point round strokes (measured there) */
-  .pv-x:hover:not(:disabled) { opacity: 0.85; }
-  .pv-x:active:not(:disabled) { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) { .pv-x:hover:not(:disabled) { opacity: 0.85; } }
+  .pv-x.pr:not(:disabled) { opacity: 0.6; }   /* v399: as heavy as its hover, so a click shows under a cursor too */
   .pv-x:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .pv-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 2; height: 70px; padding: 16px; display: flex; }   /* Apple's sheet header (his ask, 11 Nov, "transparent just like apples in the calendar"; measured on Calendar's event sheet, iOS 27.2): 70 points from the sheet's top, the cross 16 in, its own touches (a pull there always moves the sheet) */
   .pv-bar::before { content: ""; position: absolute; inset: 0; background: var(--pv-strip); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: var(--pv-on, 0); }   /* see-through: what scrolls under it blurred about 6 points and veiled (light 64% white, dark #2c2c2e at 55%), a hard edge; at rest nothing is under it and it is the sheet itself (shown fully by 10 points of scroll, as Calendar's) */
@@ -694,16 +713,16 @@
   .pv-tools { position: relative; margin-left: auto; display: flex; gap: 12px; }   /* top right (his picks, 11 Nov): the "…", then the arrows' shared pill in the corner; as Apple lays them out (WWDC25's trip page, measured: a 44 circle and a 100 x 44 capsule, 12 apart, 16 in) */
   .pv-more svg { width: 22px; height: 22px; }   /* the "…": Apple's ellipsis, as the workout page's; not there at all on History's workouts (main.js pvArrows, his rule 11 Nov) */
   .pv-pager { display: flex; height: 44px; border-radius: 22px; background: var(--disc-fill); }   /* the previous and the next workout in one capsule, as Apple pairs them (Mail's message arrows, the WWDC25 demo) */
-  .pv-pager button { appearance: none; border: 0; padding: 0; margin: 0; width: 50px; height: 44px; border-radius: 22px; background: none; color: var(--disc-ink); font: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: opacity 300ms ease; }
+  .pv-pager button { appearance: none; border: 0; padding: 0; margin: 0; width: 50px; height: 44px; border-radius: 22px; background: none; color: var(--disc-ink); font: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: opacity var(--fade) ease; }
   .pv-pager svg { width: 18px; height: 18px; flex: none; }   /* chevrons left and right: the way the workouts slide (as Apple steps through time and files: Calendar on the Mac, Quick Look) */
-  .pv-pager button:hover:not(:disabled) { opacity: 0.85; }
-  .pv-pager button:active:not(:disabled) { opacity: 0.6; }
+  @media (hover: hover) and (pointer: fine) { .pv-pager button:hover:not(:disabled) { opacity: 0.85; } }
+  .pv-pager button.pr:not(:disabled) { opacity: 0.6; }
   .pv-pager button:disabled { opacity: 0.3; cursor: default; }   /* nothing further that way: dimmed, as the month's own arrows at their ends */
   .pv-pager button:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
   .pv-edit { appearance: none; border: 0; margin: 0; height: 44px; min-width: 44px; padding: 0 16.5px; border-radius: 22px; background: var(--disc-fill); color: var(--disc-ink); font: inherit; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; cursor: pointer; flex: none; }   /* a template's Edit, in the corner (his ask, 13 Nov: "Apple button edit like in the screenshot but instead of select it says edit"), as iOS 27.2 draws Photos' Select and Contacts' Edit (measured on the simulator): a 44-point capsule in its neighbour's grey, the word at 17 points semibold about 17 from each end; left of the arrows, 12 from them, as a workout's "…" is (his ask, 13 Nov: "on the left side of the arrows for consistency") */
   .pv-edit[hidden] { display: none; }
-  .pv-edit:hover { opacity: 0.85; }
-  .pv-edit:active { opacity: 0.6; }
+  @media (hover: hover) and (pointer: fine) { .pv-edit:hover { opacity: 0.85; } }
+  .pv-edit.pr { opacity: 0.6; }
   .pv-edit:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .pv-bar-title { position: absolute; left: 68px; right: 180px; top: 16px; height: 44px; margin: 0; line-height: 44px; text-align: center; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; }   /* the workout's name, as Calendar's header shows the event's: at once, no fade (measured: there in full in the first frame after its big title's letters start going under the edge) */
   .pv-bar.pv-titled .pv-bar-title { opacity: 1; }
@@ -743,7 +762,7 @@
   .pv-sheet .ask-actions { margin-top: 18px; }
   .ask-actions .btn { min-height: 50px; font-size: 1.0625rem; }
   .sheet.ask .reasons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .sheet.ask .reasons button { appearance: none; cursor: pointer; min-height: 44px; padding: 0 12px; border-radius: var(--r-field); border: 1.5px solid var(--card-border); background: var(--field); color: var(--text-primary); font-size: 0.9375rem; transition: opacity 300ms ease; }
+  .sheet.ask .reasons button { appearance: none; cursor: pointer; min-height: 44px; padding: 0 12px; border-radius: var(--r-field); border: 1.5px solid var(--card-border); background: var(--field); color: var(--text-primary); font-size: 0.9375rem; transition: opacity var(--fade) ease; }
   .sheet.ask .reasons button.on { background: var(--brand-fill); border-color: var(--brand-fill); color: #fff; font-weight: 600; }   /* the chosen one, like the current set */
   .sheet.ask .btn { width: 100%; margin-top: 18px; }
   /* v334 (the owner's ask and picks, 2 Dec 2026, after the pictures): Finish early on a card of several picks the exercises to stop, with Apple's selection circles (Mail, Photos);
@@ -770,7 +789,7 @@
   #earlySheet #esSkipAll { margin-top: 10px; }
   #earlySheet #esSkipAll[hidden] { display: none; }
   #earlySheet .btn[aria-disabled="true"] { cursor: default; }
-  #earlySheet .btn[aria-disabled="true"]:hover, #earlySheet .btn[aria-disabled="true"]:active { opacity: 1; }
+  @media (hover: hover) and (pointer: fine) { #earlySheet .btn[aria-disabled="true"]:hover { opacity: 1; } }
   .group.multi .row.out-early > :not(.setlog-short) { opacity: 0.5; }   /* v334: finished early on its own while the card runs: greyed, its line says what it did and why */
   /* v335 (the owner's picks, 2 Dec 2026, after the pictures): Coaching, the Notes tab renamed. A switch at its top, "With <first> | Only you" (his pick A, as Calendar's
      Event | Reminder). His later picks (the pictures Goals-shared-Coaching-tidy, Coaching-filter, Filter-right-of-message): Goals shared with the client, at the top of
@@ -811,7 +830,7 @@
   .co-tile .ti svg { width: 17px; height: 17px; }
   .co-tile .tn { position: absolute; right: 11px; top: 11px; font-size: 1.375rem; font-weight: 400; letter-spacing: -0.01em; color: var(--text-tertiary); }
   .co-tile .tw { position: absolute; left: 13px; right: 8px; bottom: 12px; font-size: 1rem; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .co-tile:active { opacity: 0.7; }
+  .co-tile.pr { opacity: 0.7; }
   .co-tile:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .co-head.ur-head { align-items: center; }
   .co-head .ur-clear { min-height: 26px; height: 26px; margin: 0; padding: 0 17px; border-radius: 13px; background: var(--card-disc); color: var(--text-primary); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.025em; text-transform: uppercase; line-height: 26px; position: relative; }   /* Reminders' Update, measured on his iPhone (83 x 26 pt, round, capitals 9 tall), in Apple's see-through grey for a button on the page (his pick B) */
@@ -912,7 +931,6 @@
   .ib-list:empty { display: none; }
   .ib-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 14px; border: 0; background: none; font: inherit; color: var(--text-primary); text-align: left; cursor: pointer; }
   .ib-list li + li .ib-row { box-shadow: inset 0 0.5px 0 var(--card-border); }
-  .ib-row:active { background: var(--glass-bar-on); }
   .ib-av { position: relative; flex: none; width: 40px; height: 40px; }
   .ib-av .avatar { width: 40px; height: 40px; font-size: 0.9375rem; }
   .ib-kind { position: absolute; right: -4px; bottom: -3px; width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; color: #fff; box-shadow: 0 0 0 2px var(--pv-card); }   /* what happened, on the corner of the client's photo, as an iPhone message notification puts the app's icon on the person's photo; Unread's colours (his ask, 6 Dec 2026) */
@@ -1108,7 +1126,6 @@
   #selFoot .dock-add svg { width: 24px; height: 24px; }
   #selFoot .sel-count { width: auto; padding: 0 22px; border-radius: 24px; font-size: 1.0625rem; font-weight: 500; letter-spacing: -0.01em; cursor: default; }
   #selFoot .sel-count span { position: relative; z-index: 1; }
-  #selFoot .sel-count:active { transform: none; }
   #selFoot { justify-content: space-between; }   /* v337 check round 1 (S1): the count stays centred while it fits, and steps left of the trash (8 apart) when it doesn't: 320 points, larger text */
   #selFoot::before { content: ""; flex: 0 1000 56px; min-width: 0; }   /* the room left of the count, as wide as the trash and its gap: it gives way first */
   #selFoot .sel-trash { margin-left: 8px; }
@@ -1149,7 +1166,7 @@
     .group-cap { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; margin: 0 0 8px 2px; font-size: 0.8125rem; letter-spacing: 0; color: var(--text-tertiary); }
   .group-cap b { font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.015em; text-transform: uppercase; color: var(--text-secondary); }
   .group-cap .info { appearance: none; width: 18px; height: 18px; padding: 0; margin: 0; border: 1.5px solid currentColor; border-radius: 50%; background: none; color: var(--brand-text); font-family: inherit; font-style: normal; font-weight: 600; font-size: 0.6875rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; align-self: center; }   /* Apple's circled i, in Inter like everything else: tap for what a superset is */
-  .group-cap .info:active { opacity: 0.6; }
+  .group-cap .info.pr { opacity: 0.6; }
   .group-cap .info { position: relative; }
   .group-cap .info::before { content: ""; position: absolute; inset: -13px; border-radius: 50%; }   /* the little i: a thumb-sized target around it */
   .group { background: var(--card); border: 1.5px solid var(--card-edge); border-radius: var(--r-card); }   /* a white card on the grouped page; the outline is earned only when finished */
@@ -1219,8 +1236,8 @@
   .ramp-tip { display: inline; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; appearance: none; font: inherit; color: inherit; letter-spacing: inherit; text-align: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* the client's: the reps' words and the sign after them, one button (his ask, 13 Nov: "make the whole rep touchable not just the sign so it's easier for people to touch it"); a tap tells what the sign means, as Last and Best do. No taller than its words: the name above and Instructions below keep their taps */
   .ramp-tip .nw { white-space: nowrap; }   /* v396: the last word and its circle go to the next line together (a larger Text Size on a narrow phone left the circle there alone) */
   .ramp-tip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }   /* the keyboard's place */
-  .ramp-tip:active { opacity: 0.6; }
-  @media (hover: none) { .ex-icons .ramp-btn:hover, .ex-icons .pyr-btn:hover { opacity: 1; } }   /* a touch screen keeps a tap's hover until the next tap elsewhere: the switch just turned on reads solid, not dimmed (measured on the simulator: 0.7 after the tap) */
+  .ramp-tip.pr { opacity: 0.6; }
+  @media (hover: none) { .ex-icons .ramp-btn:hover:not(.pr), .ex-icons .pyr-btn:hover:not(.pr) { opacity: 1; } }   /* a touch screen keeps a tap's hover until the next tap elsewhere: the switch just turned on reads solid, not dimmed (measured on the simulator: 0.7 after the tap) */
   .ex-icons .vid-btn .i-play { width: 18px; height: 18px; margin: 0; }   /* one play disc in both views; the triangle is drawn a hair right of the box's middle, which is where a triangle looks centred */
   .ex-icons .vid-btn .i-play path { stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }   /* softly rounded corners, like the TV app's play */
   body:not(.client) .block.done:not(.open) .ex-icons { display: none; }
@@ -1265,8 +1282,9 @@
   body.client .block.peek .row .top .name, body.client .block.peek .row .top input.label { pointer-events: none; }
   /* the chevron in the corner: down on a folded card, up on one opened for a look */
   body.client .block.ahead .group, body.client .block.peek .group { position: relative; }
-  .card-chev { position: absolute; right: 12px; z-index: 2; appearance: none; border: 0; background: var(--card-disc); padding: 0; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-primary); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: opacity 300ms ease; }   /* the fold: a disc, like the one beside the client's name */
-  .card-chev:hover { opacity: 0.85; }
+  .card-chev { position: absolute; right: 12px; z-index: 2; appearance: none; border: 0; background: var(--card-disc); padding: 0; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-primary); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: opacity var(--fade) ease; }   /* the fold: a disc, like the one beside the client's name */
+  @media (hover: hover) and (pointer: fine) { .card-chev:hover { opacity: 0.85; } }
+  .card-chev.pr { opacity: 0.7; }
   .card-chev svg { width: 18px; height: 18px; }
   .card-chev .i-up, .card-chev.up .i-down { display: none; }
   .card-chev.up .i-up { display: block; }
@@ -1275,7 +1293,7 @@
   body.client .group-cap .card-chev { position: relative; right: auto; margin-left: auto; align-self: center; }   /* a peeked card: the fold chevron sits at the end of its heading line */
   .card-foot { padding: 4px 16px 16px; display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
   .card-foot .foot-row:not(.center) .finish-early, .card-foot .foot-row:not(.center) .add-note { appearance: none; border: 0; background: none; box-shadow: none; border-radius: 0; padding: 0 2px; min-height: 36px; font-size: 0.9375rem; font-weight: 500; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 6px; }   /* under Complete set, inside the card: Finish early and Add note as quiet grey words, no pill */
-  .card-foot .foot-row:not(.center) .finish-early:active, .card-foot .foot-row:not(.center) .add-note:active { opacity: 0.6; }
+  .card-foot .foot-row:not(.center) .finish-early.pr, .card-foot .foot-row:not(.center) .add-note.pr { opacity: 0.6; }
   .card-foot .foot-row { display: flex; justify-content: space-between; align-items: center; min-height: 40px; }
   .card-foot .foot-row.center { justify-content: center; min-height: 0; flex-wrap: wrap; gap: 8px 10px; }   /* undo / resume: room between them; the note row below keeps them clear of the corner chevron */
   .card-foot .foot-row.center > * { white-space: nowrap; }
@@ -1292,7 +1310,7 @@
   #rows.locked .block.peek .tracker, #rows.locked .block.peek .row .setlog { display: none; }   /* a finished workout, as the client sees it: an exercise not done opens for a look, with nothing to log on it (no set chips, no weight or reps) */
   #rows.locked .card-foot .complete, #rows.locked .card-foot .finish-early, #rows.locked .card-foot .resume { display: none !important; }   /* and none of its cards offers Complete set, Skip exercise, Finish early, Mark set as not done or Resume (his rule, 11 Nov: only a set's weight and reps fixed, and notes) */
   .card-foot .start-now { display: block; margin: 0 auto 4px; appearance: none; border: 0; background: none; box-shadow: none; padding: 0 12px; min-height: 40px; font: inherit; font-size: 0.9375rem; font-weight: 500; color: var(--brand-text); cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* a card still to come, opened for a look: the one way round it, at the top of its foot (v369: no sentence over it) */
-  .card-foot .start-now:active { opacity: 0.6; }
+  .card-foot .start-now.pr { opacity: 0.6; }
   .block.done.open.summary .card-chev { bottom: 18px; }
   .block.done.open.summary .ex-icons { display: none; }   /* a finished exercise: no discs at all — swapping, the video and instructions are for the one still to do */
   .block.done.open.summary .row .cnote { display: none; }   /* the Instructions line goes with it */
@@ -1319,16 +1337,18 @@
     appearance: none; cursor: pointer; border-radius: 50px; min-height: 40px; padding: 10px 24px;
     font-size: 0.875rem; font-weight: 400; letter-spacing: 0.01em;
     background: transparent; color: var(--brand-text); border: 0;
-    transition: opacity 300ms ease;
+    transition: opacity var(--fade) ease;
   }
-  .fold-btn:hover { opacity: 0.85; }
+  @media (hover: hover) and (pointer: fine) { .fold-btn:hover { opacity: 0.85; } }
+  .fold-btn.pr { opacity: 0.6; }
   .done-btn {
     appearance: none; cursor: pointer; border-radius: 50px; min-height: 40px; padding: 10px 24px;
     font-size: 0.875rem; font-weight: 400; letter-spacing: 0.01em;
     background: transparent; color: var(--text-secondary); border: 1px solid var(--card-border);
-    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, opacity 300ms ease;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, opacity var(--fade) ease;
   }
-  .done-btn:hover { opacity: 0.85; }
+  @media (hover: hover) and (pointer: fine) { .done-btn:hover { opacity: 0.85; } }
+  .done-btn.pr { opacity: 0.7; }
   .block.done .done-btn { background: var(--done); border-color: var(--done); color: var(--done-ink); }
   .block.done .group-cap b { color: var(--done); }
   .block.done.skipped { --ss: var(--glyph-fill); --ss-ink: var(--text-secondary); }   /* skipped, nothing logged: no fern anywhere, a quiet grey card */
@@ -1347,9 +1367,10 @@
   .row .top .name { font-weight: 500; resize: none; overflow: hidden; min-height: 44px; padding: 10px 16px; line-height: 1.375rem; display: block; }
   .row .x {
     appearance: none; border: 0; background: none; color: var(--text-tertiary); cursor: pointer;
-    width: 40px; height: 44px; font-size: 1.25rem; line-height: 1; border-radius: var(--r-chip); transition: opacity 300ms ease;
+    width: 40px; height: 44px; font-size: 1.25rem; line-height: 1; border-radius: var(--r-chip); transition: opacity var(--fade) ease;
   }
-  .row .x:hover { opacity: 0.7; }
+  @media (hover: hover) and (pointer: fine) { .row .x:hover { opacity: 0.7; } }
+  .row .x.pr { opacity: 0.6; }
   .sugg {                                                     /* one frosted glass for every floating panel: the measured menu glass of #whenPop, here on the suggestions (the number picker too); the tab bar keeps Apple's clearer bar glass */
     position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 4;
     background: var(--glass-menu); -webkit-backdrop-filter: var(--glass-menu-filter); backdrop-filter: var(--glass-menu-filter); border: 0; border-radius: 16px;
@@ -1360,13 +1381,15 @@
     padding: 12px 16px; font-size: 1rem; letter-spacing: -0.01em; color: var(--text-primary);
   }
   .sugg button { border-radius: 11px; }
-  .sugg button:hover, .sugg button:focus { background: var(--glass-bar-on); outline: none; }
+  @media (hover: hover) and (pointer: fine) { .sugg button:hover { background: var(--glass-bar-on); outline: none; } }
+  .sugg button.pr, .sugg button:focus { background: var(--glass-bar-on); outline: none; }
   /* the end of the name field holds the small things: video, note, alternatives */
   .ex-icons { position: absolute; right: 4px; top: 1px; height: 42px; display: flex; align-items: center; }
   .ex-icons svg { width: 22px; height: 22px; }
-  .ex-icons button { appearance: none; border: 0; background: none; padding: 0; margin: 0; width: 38px; height: 42px; display: flex; align-items: center; justify-content: center; color: var(--text-tertiary); cursor: pointer; transition: opacity 300ms ease; }
+  .ex-icons button { appearance: none; border: 0; background: none; padding: 0; margin: 0; width: 38px; height: 42px; display: flex; align-items: center; justify-content: center; color: var(--text-tertiary); cursor: pointer; transition: opacity var(--fade) ease; }
   .ex-icons button[hidden] { display: none; }
-  .ex-icons button:hover { opacity: 0.7; }
+  @media (hover: hover) and (pointer: fine) { .ex-icons button:hover { opacity: 0.7; } }
+  .ex-icons button.pr { opacity: 0.6; }
   .ex-icons .vid-btn.has { color: var(--text-primary); }   /* holds something: ink; empty: quiet grey */
   body:not(.client) .ex-icons .vid-btn.has, body.client .ex-icons .vid-btn { background: var(--ink); color: var(--ink-on); }   /* the play disc: white with a black glyph in the dark, black with white in the light, like + Add exercise */
   .ex-icons .vid-btn .i-up, .ex-icons .vid-btn.open .i-play { display: none; }   /* while the video is open the play becomes a chevron up: tap to tuck it away */
@@ -1375,15 +1398,15 @@
   .row .top .name-pop { appearance: none; border: 0; margin: 0; width: 100%; text-align: left; background: none; color: inherit; font-family: inherit; letter-spacing: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* the client's name with alternatives: the button itself, in the name's own type */
   .row .top .name-pop .nw { white-space: nowrap; }                                 /* the last word and the chevrons wrap together */
   body.client .block.peek .row .top .name-pop { pointer-events: auto; }          /* a card opened for a look: its name opens the menu (the swap disc was there too), the rest of its top still folds it */
-  .row .top .name-pop:active { opacity: 0.6; }
+  .row .top .name-pop.pr { opacity: 0.6; }
   .row .top .name-pop:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 8px; }
   body.client .block.ahead .name-pop .pop-chev, .block.done:not(.open) .name-pop .pop-chev, .block.done.open.summary .name-pop .pop-chev { display: none; }   /* where the swap disc was never shown (a card still to come, folded or finished): no chevrons, and the tap is the card's */
-  body.client .block.ahead .row .top .name-pop:active, .block.done:not(.open) .row .top .name-pop:active, .block.done.open.summary .row .top .name-pop:active { opacity: 1; }
+  body.client .block.ahead .row .top .name-pop.pr, .block.done:not(.open) .row .top .name-pop.pr, .block.done.open.summary .row .top .name-pop.pr { opacity: 1; }
   .block.done.open.summary .row .top .name-pop { cursor: default; }              /* an opened finished card: its name does nothing, no hand over it (the v291 recheck) */
   .alt-pop { position: absolute; top: 0; right: 0; z-index: 1; width: 44px; height: 42px; display: flex; align-items: center; justify-content: flex-end; padding: 0 16px 0 0; margin: 0; border: 0; background: none; appearance: none; cursor: pointer; font-size: 1rem; line-height: 1; color: var(--pop-chev); -webkit-tap-highlight-color: transparent; }   /* the coach's: at the end of the name field, its chevrons 16 from the field's edge as the words are, the name still typed in */
   .alt-pop[hidden] { display: none; }
   .alt-pop .pop-chev { margin: 0; }
-  .alt-pop:active { opacity: 0.6; }
+  .alt-pop.pr { opacity: 0.6; }
   .alt-pop:focus-visible { outline: 2px solid var(--brand); outline-offset: -6px; border-radius: 12px; }
   .block.done:not(.open) .alt-pop, .block.done.open.summary .alt-pop { display: none; }   /* where the coach's discs go, these go too */
   body:not(.client) .block:not(.done) .row .top .exwrap.has-pop .name, body:not(.client) .block.done.open:not(.summary) .row .top .exwrap.has-pop .name { padding-right: 32px !important; }   /* the words stop 6.6 before the chevrons */
@@ -1473,6 +1496,7 @@
   body.client .tempo-tiles .word { align-items: flex-start; text-align: left; padding: 0; min-height: 0; font-size: 0.9375rem; font-weight: 400; color: var(--text-secondary); }
   body.client .tempo-tiles:not(.words) { background: none; padding: 0; }
   body.client .ex-icons .vid-btn { width: 36px; height: 36px; margin-right: 2px; border-radius: 50%; background: var(--ink); color: var(--ink-on); opacity: 1; }   /* a soft round play, like a TV app */
+  body.client .ex-icons .vid-btn.pr { opacity: 0.6; }   /* v399: pressed, as the other round buttons (its own full strength above outweighed theirs) */
   body.client .ex-icons .vid-btn svg { width: 18px; height: 18px; }
   .tempo-wrap { margin-top: 12px; }
   .tempo-wrap[hidden] { display: none; }
@@ -1507,7 +1531,7 @@
   .tracker .tr-chips::-webkit-scrollbar { display: none; }
   .tracker .tr-chips button:first-child { scroll-margin-inline-start: 1px; }   /* v393 (check round 4, R4-1): the first set's snap point is the bar's start (0), its 6 in kept, as the others rest 5 in (scroll-padding-inline) */
   .tracker .tr-pos { flex: none; align-self: center; font-size: 0.8125rem; letter-spacing: 0; color: var(--text-tertiary); font-variant-numeric: tabular-nums; white-space: nowrap; }   /* "4 of 12": the count the track cannot always show */
-  .tracker button { appearance: none; cursor: pointer; width: auto; min-width: 44px; height: 40px; padding: 0 12px; border-radius: var(--r-chip); border: 1.5px solid var(--card-border); background: var(--field); color: var(--text-secondary); font-size: 0.9375rem; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 2px; transition: opacity 300ms ease; }
+  .tracker button { appearance: none; cursor: pointer; width: auto; min-width: 44px; height: 40px; padding: 0 12px; border-radius: var(--r-chip); border: 1.5px solid var(--card-border); background: var(--field); color: var(--text-secondary); font-size: 0.9375rem; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 2px; transition: opacity var(--fade) ease; }
   .tracker .tr-chips button { flex: 1 0 0px; min-width: 32px; height: 28px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--text-secondary); font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; scroll-snap-align: start; transition: background-color 150ms ease, color 150ms ease; }   /* a set: a square (10, the track's 14 less its 4 inset: the corners run parallel), every set an equal share of the track, the one you are on included, so the fewer they are the wider (two sets: half each), never narrower than the old disc's 40 (his asks, 11 Nov: "dynamic size based on number of set … not smaller than current size of the circle"; "make the set 2 of 2 also dynamic … should look 50:50"); past the width the track scrolls; one ahead is its number on the track (his pick: no tile) */
   .tracker .tr-chips button.cur { flex: 1 0 0px; min-width: max-content; gap: 0; background: transparent; color: var(--text-primary); font-size: 0.9375rem; font-weight: 600; box-shadow: inset 0 0 0 2px var(--done), var(--set-glow); }   /* v393 (his pick): the set you are on a glowing fern outline round "3 of 5", nothing filled ("only the ones I have finished are green ... only glowing green outline"); the sets ahead plain numbers on the grey ("what if the up coming don't have pills"); its share and scroll as before (his "make sure the bar that counts sets behaves the way my current one does .. including a lot of set or few sets"): an equal share, never narrower than its words */   /* the set you are on: its equal share, never narrower than its words ("make sure the set card does not get smaller than current size": with many sets it keeps its words' width and the others share the rest); until v393, Apple's own colours for a chosen segment, flat, in light and dark (his pick, 11 Nov, over the frosted lens: --set-cur), a step up in type, "Set 2 of 12"; the purple stays on Complete set */
   .tracker .tr-chips button.cur::before, .tracker .tr-chips button.cur::after { content: ""; flex: none; width: 13px; }   /* the room either side of its words: spacers, not a padding (a padding counts in the flex basis, so the one you are on came out 32 wider than an equal share: 145 / 177 for two sets, measured in WebKit); no gap between them and the words (a button's gap of 2 would add 4), so at its narrowest it is 13 + words + 13 (v393; 16 before) */
@@ -1515,14 +1539,14 @@
   .tracker .tr-chips.cur-off button.cur { box-shadow: inset 0 0 0 2px var(--done); }   /* v393 (check round 1, F3): the one you are on scrolled out of sight keeps no glow, which showed at the bar's end */
   .tracker .tr-chips.cur-off button.cur.done { box-shadow: none; }
   .tracker .tr-chips button.cur.done { flex: 1 0 0px; min-width: max-content; background: var(--done); color: var(--done-ink); box-shadow: var(--set-glow); }   /* v393: a set done, looked at again: the fern filled, with the glow of the one you are on (the fern pill grown into the worded one) */   /* back on a set already done: the fern pill grown into the worded key (fern, not white or grey: done says done) */
-  .tracker button:hover { opacity: 0.85; }
-  .tracker .tr-chips button:hover { opacity: 1; }
+  @media (hover: hover) and (pointer: fine) { .tracker button:hover { opacity: 0.85; } }
+  @media (hover: hover) and (pointer: fine) { .tracker .tr-chips button:hover { opacity: 1; } }
   .tracker button.static { cursor: default; }
   #vTraining.tpl .tracker .tr-chips { cursor: default; }   /* v393 (check round 2, R2-5): the bar round the pills is a target too (main.js), so it shows the hand, except a template's, which only shows the count */                           /* a template just shows the count */
   .tracker:has(> .tr-count) { flex-wrap: nowrap; }   /* the coach's row: always one line, the count at its end; sets that do not fit scroll in the track, as they do today past five */
   .tracker .tr-count { position: relative; display: flex; align-items: center; justify-content: center; flex: none; align-self: center; width: 40px; min-width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: var(--ink-on); font-size: 1.0625rem; font-weight: 600; letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; -webkit-tap-highlight-color: transparent; }   /* how many sets: his pick A (14 Nov), then his ask the same day, "circled button .. probably white .. matching the height of the set bar ... all number fit there nicely from 1 to 99": a disc as tall as the bar, in the ink of the play disc and the 1a badge (white on his dark phone, black in light), the number in its middle (99 is 20 wide in it, measured on the simulator) */
-  @media (hover: none) { .tracker .tr-count:hover { opacity: 1; } }   /* a phone keeps no hover dim after the tap (an iPhone left the ramp disc at 0.7, v294); before :active, which wins the tie */
-  .tracker .tr-count:active { opacity: 0.6; }
+  @media (hover: none) { .tracker .tr-count:hover { opacity: 1; } }   /* a phone keeps no hover dim after the tap (an iPhone left the ramp disc at 0.7, v294); before .pr, which wins the tie */
+  .tracker .tr-count.pr { opacity: 0.6; }
   .tracker .tr-count:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }   /* the keyboard's place, a ring round the disc */
   .setlog { margin-top: 14px; }
   .setlog-short { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 10px; font-size: 0.9375rem; line-height: 1.3; color: var(--text-secondary); }   /* v312 (the owner's pick): an exercise with fewer sets than its card says so on the card's extra set, rather than look broken */
@@ -1549,10 +1573,10 @@
   #tabbar::before, #tabbar::after, .dock-add::before, .dock-add::after { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; }   /* Apple's tab bar glass (v319, see --tab-frost): two layers under the tabs and the +, the frost first, the tone and the lit edge over it. Never under the bar by a negative z-index (v320): an iPhone then draws the +'s own sign in a separate front layer, and dropped it while the page was pulled down past its top (his screenshot, 25 Nov 2026: the glass disc with no +; the same on the simulator). The tabs and the sign sit above the layers by their own z-index instead */
   #tabbar::before, .dock-add::before { -webkit-backdrop-filter: var(--tab-frost); backdrop-filter: var(--tab-frost); opacity: var(--tab-frost-on); }   /* the frost, not at full strength: an iPhone blends a filtered backdrop with the sharp one by the layer's opacity (measured), which keeps what is under the glass readable */
   #tabbar::after, .dock-add::after { -webkit-backdrop-filter: var(--tab-tone-bf); backdrop-filter: var(--tab-tone-bf); background: var(--tab-tone); opacity: var(--tab-tone-on); box-shadow: var(--tab-edge); }   /* the tone: it sees the frost under it (a later layer's backdrop takes in the earlier one's result, measured) */
-  .dock-add { flex: none; width: 60px; height: 60px; border-radius: 50%; border: 0; padding: 0; margin: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; color: var(--text-primary); background: none; position: relative; isolation: isolate; box-shadow: var(--tab-ring); transition: transform 300ms ease, opacity 300ms ease; }   /* the same glass as the bar (its two layers, above), as tall as the bar: + Workout, as Notes' compose circle; and the + that adds an exercise: the two are one button (his word, 25 Nov 2026: "I want them to be the same"). No fill of its own: a button's own grey face would be all the glass sees */
+  .dock-add { flex: none; width: 60px; height: 60px; border-radius: 50%; border: 0; padding: 0; margin: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; color: var(--text-primary); background: none; position: relative; isolation: isolate; box-shadow: var(--tab-ring); }   /* the same glass as the bar (its two layers, above), as tall as the bar: + Workout, as Notes' compose circle; and the + that adds an exercise: the two are one button (his word, 25 Nov 2026: "I want them to be the same"). No fill of its own: a button's own grey face would be all the glass sees */
   .dock-add svg { position: relative; z-index: 1; width: 26px; height: 26px; }
   #addBtn .dk-note, #addBtn.note .dk-plus { display: none; } #addBtn.note .dk-note { display: block; width: 24px; height: 24px; }   /* v367 (his pick, 8 Dec 2026): on Coaching, its Notes and its Videos the foot button writes a note only he sees, with Apple's note glyph; everywhere else its + adds a workout */   /* above the glass layers (v320) */
-  .dock-add:active { transform: scale(0.96); }
+  .dock-add.pr svg { opacity: 0.5; }   /* the sign alone: an opacity on the button itself would stop its glass seeing the page (Chrome) */
   .dock-add[hidden] { display: none; }
   #tabbar[hidden] { display: none; }
   #tabbar button { position: relative; z-index: 1; }   /* above the glass layers (v320) */
@@ -1639,7 +1663,7 @@
   #addedWhat.an-split { display: flex; min-width: 0; } #addedWhat .an-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; } #addedWhat .an-t { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: pre; }   /* (v387, check round 4, H-3) the name gives way, the count stays */
   #addedWhat.an-tight .an-n, #addedWhat.an-tight .an-dot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }   /* (v387, check round 6, L-2) no room for two of the name's letters: it goes from sight with its " · " (main.js fitNote; VoiceOver still reads it), and the day or count alone ends in "…" when it is too long (next year's "from Mon, Jan 4, 2027" at a large Text Size was cut mid-word) */
   #addedGo { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: none; font: inherit; font-size: 1.0625rem; font-weight: 600; color: var(--brand-text); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  #addedGo:active { opacity: 0.5; }
+  #addedGo.pr { opacity: 0.5; }
   #vClient:not(.tpl)[data-tab="workouts"] [data-tab]:not([data-tab="workouts"]), #vClient:not(.tpl)[data-tab="profile"] [data-tab]:not([data-tab="profile"]), #vClient:not(.tpl)[data-tab="notes"] [data-tab]:not([data-tab="notes"]) { display: none !important; }   /* each tab shows its own things */
   body.client #tabbar button { width: 108px; min-width: 0; flex: 1 1 108px; padding: 0 8px; }   /* v339: her three tabs (Workouts, Progress, Coaching) share the bar, as his do beside the + (two of 124 were hers before) */
   body:not(.client) #tabbar button { width: 88px; min-width: 0; flex: 1 1 88px; padding: 0 6px; }   /* three tabs of 88 fit a 393 phone beside the +; on a narrower one the tabs give, the + does not (6 at each side since v319: with the capsule 4 in from the glass, "Workouts" lost a pixel on a 320 phone at 8) */   /* the coach has three tabs: Workouts, Progress, Notes */
@@ -1676,7 +1700,7 @@
   .plan-more { position: relative; appearance: none; border: 0; padding: 0; margin: 0; width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; background: var(--card-disc); color: var(--text-primary); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* the coach's other card discs (an exercise's "…") */
   .plan-more::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; }   /* a 44-point target around the 36-point disc */
   .plan-more svg { width: 20px; height: 20px; display: block; }
-  .plan-more:active { opacity: 0.7; }
+  .plan-more.pr { opacity: 0.7; }
   .plan-more[hidden] { display: none; }
   .plan-more:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .plan-away { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-left: 2px; border-radius: 50%; background: #5E8CA7; color: #ffffff; flex: none; }   /* 8 after the name with the title's gap, as drawn */
@@ -1692,7 +1716,7 @@
   @media (prefers-reduced-motion: reduce) { .plan-bar, .plan-bar i::after { transition: none; } .plan-away.pop { animation: none; } }
   .plan-adjust { display: flex; align-items: center; gap: 8px; }
   .plan-change { appearance: none; border: 0; background: var(--glyph-fill); border-radius: 50px; min-height: 36px; padding: 0 16px; font: inherit; font-size: 0.875rem; font-weight: 500; color: var(--text-primary); cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* a quiet grey pill, like the Coach / Client switch: one tap first, then the steps, nothing changes by accident */
-  .plan-change:active { opacity: 0.7; }
+  .plan-change.pr { opacity: 0.7; }
   .plan-change[hidden] { display: none; }
   .plan-steps { display: flex; gap: 8px; }
   .plan-steps[hidden] { display: none; }
@@ -1715,15 +1739,15 @@
   .sheet.pk-sheet .list-foot:empty { display: none; }
   .aw-who { margin: 0 4px 18px; text-align: center; font-size: 0.9375rem; line-height: 1.3; color: var(--text-secondary); overflow-wrap: anywhere; }   /* v361: whose package, under the title (Alex Moreno · In-home 10) */
   .list button.aw-day, .list button.pk-pill { flex: none; box-sizing: border-box; width: auto; min-width: 64px; max-width: 100%; min-height: 34px; height: auto; padding: 6px 12px; border-radius: 17px; justify-content: center; gap: 0; margin-left: auto; background: var(--glyph-fill); color: var(--text-primary); font-size: 1.0625rem; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; transition: none; -webkit-tap-highlight-color: transparent; }   /* a day as Calendar's pill (Starts: Today), over the list's own button look; (round 1, R1-4) as wide as its day ("Tue, Jan 5, 2027"), under its label when the row has no room */
-  .list button.aw-day:hover, .list button.pk-pill:hover { opacity: 1; }
-  .list button.aw-day:active, .list button.pk-pill:active { opacity: 0.7; }
+  @media (hover: hover) and (pointer: fine) { .list button.aw-day:hover, .list button.pk-pill:hover { opacity: 1; } }
+  .list button.aw-day.pr, .list button.pk-pill.pr { opacity: 0.7; }
   .list button.aw-day:focus-visible, .list button.pk-pill:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
   .aw-sheet .settings-list + .settings-list { margin-top: 0; }
   .pk-sheet .ib-right { justify-self: end; display: inline-flex; }
   .pk-ok { appearance: none; border: 0; padding: 0; width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--brand-fill); color: #ffffff; cursor: pointer; }
   .pk-ok[hidden] { display: none; }
   .pk-ok svg { width: 22px; height: 22px; }
-  .pk-ok:active { opacity: 0.7; }
+  .pk-ok.pr { opacity: 0.7; }
   .pk-ok:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   #pkX .pk-ib { display: none; width: 11px; height: 19px; margin-left: -2px; }
   #pkX.back .pk-ix { display: none; }
@@ -1731,7 +1755,7 @@
   .pk-big { text-transform: none; margin: 4px 4px 16px; font-size: 1.75rem; line-height: 2.125rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); overflow-wrap: anywhere; }
   .pk-type { appearance: none; border: 0; font: inherit; cursor: pointer; width: 100%; display: flex; align-items: center; gap: 14px; min-height: 84px; padding: 14px 16px 14px 18px; text-align: left; background: var(--pv-card); border-radius: var(--r-card); color: var(--text-primary); }
   .pk-type + .pk-type { margin-top: 12px; }
-  .pk-type:active { opacity: 0.7; }
+  .pk-type.pr { opacity: 0.7; }
   .pk-type:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .pk-type .pk-gl { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--brand-soft); color: var(--brand-fill); flex: none; }
   .pk-type .pk-gl svg { width: 24px; height: 24px; }
@@ -1768,8 +1792,8 @@
   .plan-note svg { width: 17px; height: 17px; flex: none; margin-top: 1px; color: var(--brand-text); }
   .ur-ic.pk i, .ib-kind.pk { background: var(--brand-fill); color: #fff; }   /* v362: a package reminder in Unread and Notifications, in the packages' purple */
   .settings-list .pop-sel .pop-btn { display: inline-flex; align-items: center; justify-content: flex-end; gap: 0; width: auto; min-width: 0; max-width: 240px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: right; cursor: pointer; transition: none; -webkit-tap-highlight-color: transparent; }   /* v362 (his rule of 7 Dec 2026, "my Apple rules and design I have all over the app"): the app's own pop-up button, never the browser's select (a Mac's own menu on his Mac): the value and Apple's up-and-down chevrons; a tap opens the app's menu over it, the choice in effect ticked (Calendar's Repeat, as the sets' count) */
-  .settings-list .pop-sel .pop-btn:hover { opacity: 1; }
-  .settings-list .pop-sel .pop-btn:active { opacity: 0.7; }
+  @media (hover: hover) and (pointer: fine) { .settings-list .pop-sel .pop-btn:hover { opacity: 1; } }
+  .settings-list .pop-sel .pop-btn.pr { opacity: 0.7; }
   .settings-list .pop-sel .pop-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 8px; }   /* the keyboard's place round the value and its chevrons, as the old pop-ups' ring */
   .settings-list .pop-sel .pop-v { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* (v364's round 1, R1b-1: it shrinks, its words end in "…": a long package name ran out over "Plan") */
   .settings-list .pop-sel .pop-btn::before { content: ""; position: absolute; inset: -14px -16px -14px -8px; }   /* (v364's round 1, R1b-3: the row's height beside the value and its chevrons takes the tap, not 24 points of words) */
@@ -1800,8 +1824,8 @@
   .ov-none[hidden] { display: none; }
   /* the Progress tab's cards and the Workouts page (v310; the owner's ask, 16 Nov 2026: "I still want workouts this month and total workouts ... I want the stats and graphics look more like Apple ones", then his picks after the pictures and "Build it"). Apple Health, measured on the iOS 27.2 simulator: the pinned card (16 in from the page's edges, its title in colour at 15 semibold, the number at 28 with its unit at 15 in grey, the small chart's bars 8 wide and 3.3 apart with 2.3 corners, sitting on the number's baseline, the latest in colour), the chart page (a caps caption at 13, the number at 34 and its unit at 17, the date at 15, bars 65% of their column with 1-point corners, solid lines across, dashed lines 2.7 on and 1.3 off between days, grey labels at 13 on the right) and Highlights (one sentence at 17 semibold, a hairline, an average as a 5-point line over grey bars) */
   .pg-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }   /* two equal tiles at any Text Size: their words give way, never the tile (the v310 review: a bigger Text Size pushed Total off the screen) */
-  .pg-card { display: block; width: 100%; box-sizing: border-box; margin: 0; text-align: left; appearance: none; font: inherit; letter-spacing: inherit; color: var(--text-primary); cursor: pointer; background: var(--card); border: 1px solid var(--card-edge); border-radius: var(--r-card); padding: 15px 17px 16px; -webkit-tap-highlight-color: transparent; transition: opacity 300ms ease; }
-  @media (hover: hover) { button.pg-card:hover { opacity: 0.85; } }   /* a mouse's hover only: an iPhone keeps a tapped card's hover, so the card would come back dim after Back */
+  .pg-card { display: block; width: 100%; box-sizing: border-box; margin: 0; text-align: left; appearance: none; font: inherit; letter-spacing: inherit; color: var(--text-primary); cursor: pointer; background: var(--card); border: 1px solid var(--card-edge); border-radius: var(--r-card); padding: 15px 17px 16px; -webkit-tap-highlight-color: transparent; transition: opacity var(--fade) ease; }
+  @media (hover: hover) and (pointer: fine) { button.pg-card:hover { opacity: 0.85; } }   /* a mouse's hover only: an iPhone keeps a tapped card's hover, so the card would come back dim after Back */
   .pg-card:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   div.pg-card { cursor: default; }
   .pg-tiles .pg-card { padding: 15px 15px 14px; }
@@ -1893,6 +1917,7 @@
   .list .pg-lift .nm > span:first-child { white-space: normal; overflow-wrap: break-word; }   /* a long name wraps at its spaces, as Apple's lists (no hyphens: the v311 checks found them at the default size); only a word longer than the line breaks */   /* a long name wraps rather than end in "…" beside its value (the v311 check: two curls read the same) */
   .list .pg-lift .n2, .pg-hist .n2 { font-weight: 400; color: var(--stat-grey); }   /* the pictures' lighter second line (Health's) */
   .list .pg-lift .chev, .list .pg-all .chev { color: var(--chart-axis); }   /* the cards' chevron grey, as in the pictures */
+  .list li.prr .pg-lift .chev, .list li.prr .pg-all .chev { color: var(--press-chev); }   /* v399: on the pressed grey that grey is all but gone (1.1 to 1): there it is Apple's own, a veil that darkens with the row (the same grey as this on white) */
   .list .pg-lift:focus-visible, .list .pg-all:focus-visible { outline-offset: -2px; }
   .list > li:first-child > .pg-lift:focus-visible { border-radius: calc(var(--r-card) - 1px) calc(var(--r-card) - 1px) 0 0; }   /* the ring follows the list's round corners rather than being cut by them */
   .list > li:last-child > .pg-lift:focus-visible, .list > li:last-child > .pg-all:focus-visible { border-radius: 0 0 calc(var(--r-card) - 1px) calc(var(--r-card) - 1px); }
@@ -1943,7 +1968,7 @@
   .lifts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin: 0 0 -8px; padding: 0; }   /* under the boxes, in their two columns, one line: the clock and the last lift, the crown and the best (his symbols) */
   .lifts[hidden] { display: none; }
   .lifts .lift { appearance: none; border: 0; background: none; padding: 0 0 0 11px; min-height: 36px; font: inherit; color: var(--text-primary); cursor: pointer; -webkit-tap-highlight-color: transparent; display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 0.9375rem; line-height: 1.3; }
-  .lift:active { opacity: 0.7; }
+  .lift.pr { opacity: 0.7; }
   .lift .ic { width: 15px; height: 15px; flex: none; color: var(--text-tertiary); }
   .lift b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
   .lifts.tight .lift { font-size: 0.875rem; }
@@ -1970,8 +1995,8 @@
   #whenPop.menu.hung::before { display: none; }   /* hung from a disc's right edge (the coach's "…"): no pointer, as Apple's menus; the client's swap list keeps its pointer at the disc */
 
   #whenPop .wopt { appearance: none; border: 0; background: none; text-align: left; padding: 11px 14px; border-radius: 11px; font: inherit; font-size: 1rem; letter-spacing: -0.01em; color: var(--text-primary); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  #whenPop .wopt:active { background: var(--glass-bar-on); }
-  @media (hover: hover) { #whenPop .wopt:hover { background: var(--glass-bar-on); } }   /* the pointer's row, on a Mac; a finger's hover is where it last was, and a held menu that opens under a still finger must not look picked (measured on iOS 27.2: it lit the row under it) */
+  #whenPop .wopt.pr { background: var(--glass-bar-on); }
+  @media (hover: hover) and (pointer: fine) { #whenPop .wopt:hover { background: var(--glass-bar-on); } }   /* the pointer's row, on a Mac; a finger's hover is where it last was, and a held menu that opens under a still finger must not look picked (measured on iOS 27.2: it lit the row under it) */
   #whenPop.menu .wopt { display: flex; align-items: center; gap: 16px; min-height: 42px; padding: 0 16px 0 17px; border-radius: 16px; font-size: 1.0625rem; }   /* after the base rule, so these win */
   #whenPop.menu .wopt .mi { width: 1.25em; height: 1.25em; flex: none; }   /* Apple's menu glyphs are as tall as the text is big (measured on his iPhone, 9 Nov: the trash 1.01 em, info 0.92 em; ours were 0.53-0.73 em at his Text Size): a box of 1.25 em, the glyph 80% of it */
   #whenPop .wopt:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }   /* a keyboard's place in the menu, as on every other button (a tap shows none) */
@@ -2023,12 +2048,12 @@
   .sc-split .complete { flex: 1 1 auto; width: auto; min-width: 0; padding-left: 12px; padding-right: 12px; white-space: normal; line-height: 1.2; text-align: center; overflow: hidden; }   /* "Complete last set →" on one line on every iPhone at the usual Text Size (measured 24 Dec: 164 of text; the pill's room is 212 at 375 points); at the largest sizes it wraps inside the pill, never over the + (check round 1, B2) */
   .sc-plus { appearance: none; border: 0; padding: 0; flex: none; width: 50px; height: 50px; min-height: 0; align-self: center; border-radius: 50%; background: var(--glyph-fill); color: var(--brand-text); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .sc-plus svg { width: 20px; height: 20px; }
-  .sc-plus:active { opacity: 0.7; }
+  .sc-plus.pr { opacity: 0.7; }
   #whenPop.menu.sets-card { min-width: 232px; padding: 16px 16px 12px; }   /* the app's see-through menu glass (his pick, 26 Dec 2026: "exactly like Apple transparent glass card .. just like I already use") */
   .sc-row { display: flex; align-items: center; justify-content: space-between; gap: 22px; }
   .sc-b { width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--text-primary) 13%, transparent); color: var(--brand-text); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* see-through round buttons on the glass, purple glyphs */
   .sc-b svg { width: 18px; height: 18px; }
-  .sc-b:active { opacity: 0.7; }
+  .sc-b.pr { opacity: 0.7; }
   .sc-b.dim { color: color-mix(in srgb, var(--text-primary) 28%, transparent); cursor: default; }   /* minus at his planned number: dimmed, never gone (Apple's stepper ends) */
   .sc-num { text-align: center; line-height: 1.1; }
   .sc-num b { display: block; }   /* its size and weight #whenPop b's, 15 and 600, as the agreed picture Glass-round-buttons (check round 1, B5: a 1.75rem here never applied) */
@@ -2070,7 +2095,7 @@
   #kbbar { position: fixed; left: 0; right: 0; top: 0; z-index: 50; display: flex; align-items: center; gap: 6px; padding: 8px 6px; background: var(--kb-bg); -webkit-backdrop-filter: blur(30px) saturate(1.3); backdrop-filter: blur(30px) saturate(1.3); }   /* one more row of the keyboard: its translucent ground (the page shows through, as it does through the keyboard), its keys */
   #kbbar[hidden] { display: none; }
   #kbbar button { appearance: none; border: 0; cursor: pointer; min-height: 46px; min-width: 58px; padding: 0 14px; border-radius: 9px; background: var(--kb-key); color: var(--kb-ink); font-size: 1.125rem; font-weight: 400; letter-spacing: 0; white-space: nowrap; box-shadow: 0 1px 0 var(--kb-shadow); -webkit-tap-highlight-color: transparent; }   /* the keyboard's own key: its height, its corner, its shadow line */
-  #kbbar button:active { filter: brightness(1.15); }
+  #kbbar button.pr { opacity: 0.6; }
   #kbbar .kb-mode { font-variant-numeric: tabular-nums; width: 46px; min-width: 46px; padding: 0; flex: none; font-size: 1.0625rem; }   /* Aa / 123: a compact square key, the way Sheets does it */
   #kbbar .kb-chips { display: flex; gap: 6px; flex: 1 1 auto; min-width: 0; }
   #kbbar .kb-next { margin-left: auto; min-width: 74px; flex: none; }                                                            /* on to the next box: a plain key */
@@ -2084,8 +2109,9 @@
   .pill.big { min-height: 44px; padding: 0 22px; font-size: 1rem; }   /* the one pill that starts a workout: a size up */
   #tplFill { display: block; margin-top: 10px; }                     /* on its own line under the pill; gone once the first exercise is in */
   .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; margin-bottom: 28px; }   /* 28 from the strip to the first card; the cards then sit 12 apart */
-  .week button { appearance: none; border: 0; background: transparent; cursor: pointer; border-radius: var(--r-chip); padding: 8px 0 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text-secondary); transition: background-color 150ms ease; min-width: 0; }
-  .week button:hover { background: var(--field); }
+  .week button { appearance: none; border: 0; background: transparent; cursor: pointer; border-radius: var(--r-chip); padding: 8px 0 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text-secondary); transition: background-color calc(var(--fade) / 2) ease; min-width: 0; }
+  @media (hover: hover) and (pointer: fine) { .week button:hover { background: var(--hover); } }
+  .week button.pr { background: var(--hover); }   /* v399: the soft grey of a row under the cursor, a veil, so it shows on the page's own grey too: it was a white card's grey (--field), and since the calendars left their card a day showed nothing in light, under a finger or a cursor */
   .week .wd { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; color: var(--text-tertiary); }
   .week .dn { font-size: 1.125rem; font-weight: 500; color: var(--text-primary); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
   .week button.today .dn { background: var(--ink); color: var(--ink-on); }   /* today: a fact, not an action — black on light, white on dark, as in Apple's Fitness strip */
@@ -2112,7 +2138,7 @@
   .week-view[hidden] { display: none; }
   .week-track { display: flex; align-items: flex-start; width: 100%; transform: translateX(-100%); will-change: transform; }
   .week-track > .week { flex: 0 0 100%; min-width: 0; margin-bottom: 0; }   /* the 28 under the strip is the view's: the weeks either side are empty until a finger takes it */
-  .dragged .week button:hover { background: transparent; }          /* once the finger slides the weeks, the day it landed on lets go, as the month's */
+  @media (hover: hover) and (pointer: fine) { .dragged .week button:hover, .sliding .week button:hover { background: transparent; } } .dragged .week button.pr, .sliding .week button.pr { background: transparent; }   /* once the finger slides the weeks, the day it landed on lets go, as the month's; .sliding: on the move under a cursor that rests (slid in main.js) */
   @keyframes wkInR { from { transform: translateX(30%); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes wkInL { from { transform: translateX(-30%); opacity: 0; } to { transform: none; opacity: 1; } }
   #calDrag { position: fixed; left: 0; top: 0; z-index: 56; height: 20px; box-sizing: border-box; border-radius: 5px; padding: 0 6px; overflow: hidden; white-space: nowrap; font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: 0; color: #fff; pointer-events: none; transform-origin: 0 0; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22); will-change: transform; }   /* a workout lifted out of its chip to drag it (his ask, 11 Nov), as Apple Calendar lifts an event (measured, iOS 27): 20 tall, its width 1.6 of the day's (main.js), its words a size up (15 for 11), its colour solid with white words */
@@ -2120,7 +2146,8 @@
   #calDrag.plan { background: var(--brand); }                        /* v355: the lifted chip in its own colour, purple */
   #calDrag.miss { background: var(--danger); }
   #calDrag.part { background: var(--part); color: var(--done-ink); }   /* v397 */
-  body.cal-drag .week button:hover, body.cal-drag .cal button:hover { background: transparent; }   /* while one is dragged, only the day under it is filled */
+  @media (hover: hover) and (pointer: fine) { body.cal-drag .week button:hover, body.cal-drag .cal button:hover { background: transparent; } }
+  body.cal-drag .week button.pr, body.cal-drag .cal button.pr { background: transparent; }   /* while one is dragged, only the day under it is filled */
   body.cal-drag .week button.past, body.cal-drag .cal button.past { opacity: 0.35; }   /* the days gone by go grey: nothing lands there (his ask) */
   body.cal-drag .week button.drop-on, body.cal-drag .cal button.drop-on { background: var(--drop-on); }   /* the day it would land on, filled across its cell, as Calendar's */
   body.cal-drag, body.cal-drag * { cursor: grabbing !important; }   /* (over the month's own pointing days too)  */
@@ -2131,14 +2158,16 @@
   .week-bar h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* with Today beside Month (another week shown) on a 320-point phone at the largest text sizes, the month's name gives way first, as a title does in Apple's bars */
   .week-bar .cal-disc { margin-left: auto; }
   .week-bar .cal-today { margin-left: auto; } .week-bar .cal-today:not([hidden]) + .cal-disc { margin-left: 4px; }   /* on another week: Today, beside Month, as the month's own Today sits by its arrows */
-  .cal-disc { appearance: none; border: 0; background: transparent; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 6px 0 10px; border-radius: 50px; color: var(--brand-text); font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; transition: opacity 300ms ease; }
-  .cal-disc:hover { opacity: 0.8; }
+  .cal-disc { appearance: none; border: 0; background: transparent; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 6px 0 10px; border-radius: 50px; color: var(--brand-text); font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; transition: opacity var(--fade) ease; }
+  @media (hover: hover) and (pointer: fine) { .cal-disc:hover { opacity: 0.8; } }
+  .cal-disc.pr { opacity: 0.6; }
   .cal-disc svg { transition: transform 220ms ease; }
   .cal-disc.open svg { transform: rotate(180deg); }
   @media (prefers-reduced-motion: reduce) { .cal-disc svg { transition: none; } }
   .cal-right { display: inline-flex; align-items: center; gap: 2px; }
-  .cal-today { appearance: none; border: 0; background: transparent; cursor: pointer; color: var(--brand-text); font-size: 0.9375rem; font-weight: 500; min-height: 36px; padding: 0 10px; border-radius: 50px; transition: opacity 300ms ease; }
-  .cal-today:hover { opacity: 0.8; }
+  .cal-today { appearance: none; border: 0; background: transparent; cursor: pointer; color: var(--brand-text); font-size: 0.9375rem; font-weight: 500; min-height: 36px; padding: 0 10px; border-radius: 50px; transition: opacity var(--fade) ease; }
+  @media (hover: hover) and (pointer: fine) { .cal-today:hover { opacity: 0.8; } }
+  .cal-today.pr { opacity: 0.6; }
   .cal-today[hidden] { display: none; }
   #calWrap { margin-bottom: 28px; }
   .cal-view { position: relative; overflow: hidden; touch-action: pan-y; transition: height 280ms ease; }
@@ -2149,21 +2178,22 @@
   .cal-head > .mnav:first-child { justify-self: start; }
   .cal-right { justify-self: end; }
   .cal-title { font-size: 1.0625rem; font-weight: 500; letter-spacing: -0.01em; color: var(--text-primary); }
-  .mnav { appearance: none; border: 0; cursor: pointer; width: 36px; height: 36px; border-radius: 50%; background: transparent; color: var(--brand-text); font-size: 1.5rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; padding: 0 0 3px; transition: opacity 300ms ease; }
-  .mnav:hover { opacity: 0.85; }
+  .mnav { appearance: none; border: 0; cursor: pointer; width: 36px; height: 36px; border-radius: 50%; background: transparent; color: var(--brand-text); font-size: 1.5rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; padding: 0 0 3px; transition: opacity var(--fade) ease; }
+  @media (hover: hover) and (pointer: fine) { .mnav:hover { opacity: 0.85; } }
+  .mnav.pr { opacity: 0.6; }
   .cal-wd { display: grid; grid-template-columns: repeat(7, 1fr); margin: 6px 0 2px; }
   .cal-wd span { text-align: center; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; color: var(--text-tertiary); }
   .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* a day is pressed, never selected: a held finger brings no loupe and no handles, as in Apple's calendar */
   .cal button { appearance: none; border: 0; background: transparent; cursor: pointer; border-radius: var(--r-chip); padding: 6px 0 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .cal button:hover { background: var(--field); }
-  .dragged .cal button:hover { background: transparent; }          /* once the finger slides the months, the day it landed on lets go (iOS keeps a touch's hover until the next touch; Apple's day lets go as the slide starts) */
+  @media (hover: hover) and (pointer: fine) { .cal button:hover { background: var(--hover); } }
+  .cal button.pr { background: var(--hover); }
+  @media (hover: hover) and (pointer: fine) { .dragged .cal button:hover, .sliding .cal button:hover { background: transparent; } } .dragged .cal button.pr, .sliding .cal button.pr { background: transparent; }   /* once the finger slides the months, the day it landed on lets go (iOS keeps a touch's hover until the next touch; Apple's day lets go as the slide starts) */
   .cal button.out { visibility: hidden; }
   .cal-panel .cal, .dp-track > .cal { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; }
   .cal-panel .cal button, .dp-track > .cal button { min-width: 0; border-radius: 0; padding: 6px 0 6px; box-shadow: inset 0 1px 0 var(--cal-line); }   /* a 1-point line over each week, across its days only, as Calendar's; the day picker's months alike (his ask, 12 Nov: every calendar as the month) */
   .cal .dn { font-size: 1.125rem; font-weight: 500; color: var(--text-primary); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
   .cal button.today .dn { background: var(--ink); color: var(--ink-on); }
   .cal button.sel:not(.today) .dn { background: var(--dp-sel); color: var(--brand-text); font-weight: 600; }   /* v364 (his pick of 8 Dec 2026, Month-and-Plan.jpg): the day already set, in every day picker (Reschedule, Move to, Time Away, Starts, Ends), the purple at a breath behind its number in purple */
-  @media (hover: none) { #datePick.range .cal button:hover { background: transparent; } }   /* v364: Starts and Ends stay up after a tap, and iOS keeps a touch's hover until the next touch: no grey cell under the day picked (its circle and band say it) */
   .cal button.rg { position: relative; }   /* v364 (his picks of 8 Dec 2026, Starts-idea.jpg, Ends-editable.jpg, Sunday-end.jpg): Starts and Ends colour the days the package covers, only in this picker */
   .cal button.rg::before { content: ""; position: absolute; z-index: 0; top: 6px; height: 38px; left: 0; right: 0; background: var(--rg-tint); }   /* a band behind the day's circle, from one day to the next across the week */
   .cal button.rg.more::before { background: var(--rg-more); }   /* the days added past its length, darker */
@@ -2222,7 +2252,7 @@
   .photo-hero { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 4px 0 24px; }   /* the account's photo first, as Apple's account page and a contact card start */
   .photo-hero .hero-name { font-size: 1.625rem; line-height: 2rem; font-weight: 600; letter-spacing: -0.02em; text-align: center; margin-top: 18px; }   /* the name under the photo and its Edit, as on the client card */
   .photo-hero .hero-edit { appearance: none; border: 0; background: none; padding: 4px 12px; min-height: 44px; margin: -6px 0; font: inherit; font-size: 0.9375rem; font-weight: 500; color: var(--brand-text); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .photo-hero .hero-edit:active { opacity: 0.6; }
+  .photo-hero .hero-edit.pr { opacity: 0.6; }
   #vClientCard #cardName { text-align: center; }
   /* the swipe back (home-screen app): the page follows the finger over a still copy of the page it goes back to */
   main.swiping { position: relative; z-index: 2; background: var(--surface); min-height: 100vh; box-shadow: 0 -3px 24px rgba(0,0,0,0.04); will-change: transform; pointer-events: none; }   /* Apple's card shadow (iOS 26 UIKit: black 4%, radius 12, 3 up; a CSS blur is about twice Core Animation's radius), was 22% and far wider; no taps land on the page while it slides */
@@ -2244,15 +2274,16 @@
   .crop-view .crop-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 12px); }
   .crop-view .crop-bar button { appearance: none; border: 0; background: none; color: #ffffff; font: inherit; font-size: 1.0625rem; min-height: 44px; padding: 0 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .crop-view .crop-bar .crop-choose { font-weight: 600; }
-  .crop-view .crop-bar button:active { opacity: 0.6; }
-  .avatar-btn { appearance: none; border: 0; padding: 0; margin: 0; background: none; border-radius: 50%; flex: none; display: inline-flex; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity 150ms ease; }
-  .avatar-btn:active { opacity: 0.6; }
+  .crop-view .crop-bar button.pr { opacity: 0.6; }
+  .avatar-btn { appearance: none; border: 0; padding: 0; margin: 0; background: none; border-radius: 50%; flex: none; display: inline-flex; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity var(--fade) ease; }
+  .avatar-btn.pr { opacity: 0.6; }
   .list button > .avatar { margin-right: 2px; }
   .list button > .avatar + .nm, .list button > .avatar + .pn, .list .rowline > .avatar + .pn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .list button:has(> .avatar) { padding-top: 10px; padding-bottom: 10px; }    /* the circle fits the row's 56 points */
   .disc { position: relative; flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-    background: var(--field); color: var(--text-primary); transition: transform 220ms ease, opacity 300ms ease; }   /* a disclosure, not the page's primary action */
-  .disc:hover { opacity: 0.85; }
+    background: var(--field); color: var(--text-primary); transition: transform 220ms ease, opacity var(--fade) ease; }   /* a disclosure, not the page's primary action */
+  @media (hover: hover) and (pointer: fine) { .disc:hover { opacity: 0.85; } }
+  .disc.pr { opacity: 0.6; }
   .hdr-disc { width: 44px; height: 44px; margin-left: 10px; }   /* 44 points: Apple Fitness's photo in that corner, measured */   /* the person in the bar, where Apple keeps the account: Settings for the client, the client's card for the coach */
   .hdr-disc svg { width: 22px; height: 22px; }
   .hdr-disc[hidden] { display: none; }
@@ -2267,8 +2298,8 @@
   .bar-pill { position: relative; flex: none; display: inline-flex; align-items: stretch; width: 102px; height: 44px; border-radius: 22px; background: var(--disc-fill); color: var(--disc-ink); box-shadow: var(--disc-edge); }   /* Apple's joined bar buttons, measured on the iOS 27.2 simulator (Reminders' "…" + search: 102 by 44, 16 in from the edge, no line between the two) and on his iPhone (Calendar) */
   .bar-pill[hidden] { display: none; }
   .bp-half { appearance: none; position: relative; flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; margin: 0; padding: 0; border: 0; border-radius: 22px; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* each half its own tap, the glass one piece under both */
-  .bp-half:active { opacity: 0.6; }
-  @media (hover: hover) { .bp-half:hover { opacity: 0.85; } }   /* v372 (check round 2, B-3): the pill's halves answer the pointer as the bar's other buttons (.disc:hover) */
+  @media (hover: hover) and (pointer: fine) { .bp-half:hover { opacity: 0.85; } }   /* v372 (check round 2, B-3): the pill's halves answer the pointer as the bar's other buttons (.disc:hover) */
+  .bp-half.pr { opacity: 0.6; }
   .bp-half:focus-visible { outline: 2px solid var(--brand); outline-offset: -4px; }
   .bp-more svg { width: 22px; height: 22px; }
   .bar-inbox svg { width: 24px; height: 24px; }
@@ -2284,8 +2315,9 @@
   @media (hover: hover) and (pointer: fine) { .cl-pins { scrollbar-width: thin; } .cl-pins::-webkit-scrollbar { display: block; height: 6px; } }   /* (B-2f) a Mac's mouse: its scroll bar, as the Mac shows one */
   @media (min-width: 712px) { .cl-pins { margin-left: -4px; margin-right: -4px; padding-left: 4px; padding-right: 4px; } }   /* (B-9) a wide window: the row keeps to the page's column, where the list and the pill end (check round 3, C-3: 4 points either side for a circle's keyboard ring) */   /* one row that scrolls sideways when there are more than five */
   .cl-pins:empty { display: none; }
-  .cl-pin { appearance: none; flex: none; width: 66px; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 0; border: 0; background: none; color: var(--text-primary); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .cl-pin:active { opacity: 0.6; }
+  .cl-pin { appearance: none; flex: none; width: 66px; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 0; border: 0; background: none; color: var(--text-primary); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity var(--fade) ease; }
+  @media (hover: hover) and (pointer: fine) { .cl-pin:hover { opacity: 0.85; } }   /* v399: a cursor's, as the app's other buttons (it had none) */
+  .cl-pin.pr { opacity: 0.6; }
   .cl-pin:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 12px; }
   .cl-ring { position: relative; display: block; width: 66px; height: 66px; box-sizing: border-box; padding: 5px; border-radius: 50%; background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 50%, #ffffff) 0%, var(--brand) 100%); }   /* planned: the package line's lilac into the purple, as a ring */
   .cl-pin.done .cl-ring { background: var(--done); }
@@ -2357,7 +2389,6 @@
   .dp-line { margin: 0; text-align: center; font-size: 0.9375rem; line-height: 1.35; color: var(--text-secondary); text-wrap: balance; }
   /* v387 (his pick B of 19 Dec 2026, Copy-several-days.jpg: "Tap the days + Repeat"): Copy workout and a template's Use for client tick several days; a tap ticks a day, a second takes it off (Health's Select Period Days, Calendar's Custom repeat, measured on iOS 27.2) */
   .cal button.tick .dn, .cal button.tick.today .dn { background: var(--brand-fill); color: #ffffff; font-weight: 600; }   /* a day ticked: the purple circle a package's Starts and Ends wear, over today's black one too */
-  @media (hover: none) { #datePick.multi .cal button:hover { background: transparent; } }   /* the days stay up after a tap, and iOS keeps a touch's hover until the next touch: no grey cell under the day ticked, as Starts and Ends */
   #dpRep { margin: 0; max-width: none; background: var(--sheet-list); border-color: transparent; }   /* Repeat (Apple's Calendar's: Never, Every Day, Every Week, Every 2 Weeks, Every Month) and, while it repeats, End After, grouped rows on the sheet (his redesign of 20 Dec 2026; Off or 2 to 8 weeks before); (check round 1, B-4) by its id: .settings-list's own rules, later in the file, had taken its width */
   #dpRep .dp-step { margin-left: auto; display: inline-flex; align-items: center; height: 34px; border-radius: 10px; background: var(--glyph-fill); color: var(--text-primary); font-size: 1.0625rem; }   /* v387 (his pick of 20 Dec 2026): End After, Apple's Calendar's stepper (measured on iOS 27.2: - 1 time +) */
   #dpRep .dp-step-b { position: relative; width: 48px; height: 34px; min-height: 0; border: 0; padding: 0; background: none; color: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 0; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -2379,9 +2410,10 @@
   #datePick.multi #dpDone, #datePick.multi .dp-hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* (v387, check round 10, T-3) one line each (main.js oneLine picks words that fit): the button and the words in its place keep one height */
   .dp-hint { box-sizing: border-box; margin: 0; min-height: 50px; padding: 12px 32px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.0625rem; letter-spacing: 0.01em; color: var(--text-secondary); }   /* the button's own box (its padding, size and line), so the first tick moves nothing at any Text Size (check round 1, B-2) */   /* nothing ticked yet: words in the button's place (his v340 pick, Skip exercises' "Select exercises to skip") */
   .dp-pager { overflow: hidden; touch-action: pan-y; }   /* the day picker's months side by side on a track the finger moves sideways (main.js); up and down still scroll the sheet (a phone on its side), as the client page's month calendar does */
+  .dp-pager.sliding::after { content: ""; position: absolute; }   /* (v399, check round 6, H-1) nothing to see, no room taken: the months slide by a transform, and when one stops Chrome does not look again at what is under a cursor that rests, so the grey stayed on a day that had passed there (or on none) until the mouse moved a point; this empty box goes with .sliding (slid in main.js, a cursor's only), which is a layout, and Chrome looks again in the next frame */
   .dp-track { display: flex; will-change: transform; }
   .dp-track > .cal { flex: 0 0 100%; min-width: 0; align-content: start; }   /* one month a page, all as tall as the tallest */
-  .cal button.off { cursor: default; opacity: 0.35; } .cal button.off:hover { background: transparent; }   /* a day that cannot be picked (before today, for a client's reschedule): grey, as the days gone by are while a workout is dragged in the month (his ask, 12 Nov: every calendar as the month) */
+  .cal button.off { cursor: default; opacity: 0.35; } @media (hover: hover) and (pointer: fine) { .cal button.off:hover { background: transparent; } } .cal button.off.pr { background: transparent; }   /* a day that cannot be picked (before today, for a client's reschedule): grey, as the days gone by are while a workout is dragged in the month (his ask, 12 Nov: every calendar as the month) */
   .mnav:disabled { opacity: 0.3; cursor: default; }
   .mnav[aria-disabled="true"], .mnav[aria-disabled="true"]:hover { opacity: 1; color: color-mix(in srgb, var(--brand-text) 30%, transparent); cursor: default; }
   @media (forced-colors: active) { .mnav[aria-disabled="true"], .mnav[aria-disabled="true"]:hover { color: GrayText; } }   /* (v387, check round 42, CA-2) no hover fade on a dimmed arrow, and Windows' contrast themes draw it as disabled */   /* (v387, check rounds 40 and 41, BY-4, BZ-1) the day picker's arrows at the first and last month: the glyph dimmed, not the button, so the keyboard's ring keeps its strength (at 0.3 it was 1.5:1) */
@@ -2400,8 +2432,8 @@
   .contact-row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
   .contact-row[hidden] { display: none; }
   .msg-pill { display: inline-flex; align-items: center; gap: 8px; padding: 0 20px; min-height: 48px; border-radius: 50px; text-decoration: none; font-size: 0.9375rem; font-weight: 600; letter-spacing: 0; color: var(--ink-on);
-    background: var(--ink); transition: opacity 300ms ease, transform 300ms ease; }   /* the strong monochrome pill, like the Add button: prominent without spending purple */
-  .msg-pill:hover { opacity: 0.92; }
+    background: var(--ink); transition: opacity var(--fade) ease; }   /* the strong monochrome pill, like the Add button: prominent without spending purple */
+  @media (hover: hover) and (pointer: fine) { .msg-pill:hover { opacity: 0.92; } }
   .msg-pill.small { min-height: 34px; padding: 0 14px; font-size: 0.875rem; gap: 6px; }
   .msg-pill[hidden] { display: none; }
   .client-only { display: none; }
@@ -2420,7 +2452,7 @@
   @media (max-width: 383px) { .bar > .view-seg { position: relative; left: auto; right: auto; margin: 0; flex: none; } .bar > .view-seg button { width: 52px; font-size: 13px; } .bar > .view-seg::before { width: 44px; } .bar > .view-seg[data-on="client"]::before { transform: translateX(52px); } .view-seg:not([hidden]) ~ #status { flex: 1 1 auto; max-width: none; margin-right: 0; text-align: right; font-size: 11px; line-height: 13px; } }   /* a phone narrower than 384 (an SE or a mini, or Display Zoom): centred, the switch would come within the bar's 12 of the Messages circle (under it at 320, the v317 check round), so it follows the back circle in the row, its halves 52 at 13 (room for Saving… beside it on a 375 phone), as UIKit moves a title that does not fit off the centre; the status takes the room left, beside Messages as before v317, smaller */
   @media (min-width: 384px) and (max-width: 401px) { .view-seg:not([hidden]) ~ #status { font-size: 11px; line-height: 13px; } }   /* 384 to 401 (the 390- and 393-point iPhones): 44 to 52 points beside the centred switch, so the narrow row's 11 (at 13, Saving… and Couldn't lost a letter in Safari: the v317 second pass) */
   @media (max-width: 370px) { .view-seg:not([hidden]) ~ #status { display: none; } .bar > .view-seg { margin-right: auto; } }   /* 370 wide and less: no room for words beside the switch, which keeps to the back circle (the row spread it out, the v317 second pass) */
-  .msg-pill:active { transform: scale(0.98); }
+  .msg-pill.pr { opacity: 0.85; }
   .details[hidden] { display: none; }
   .field-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 2px; }
   .field-row .muted { font-size: 0.9375rem; }
@@ -2446,8 +2478,9 @@
   #vTraining.tpl #finishWrap, #vTraining.tpl #tDate, #vTraining.tpl .weights, #vTraining.tpl .card-foot, #vTraining.tpl .setlog { display: none; }
   .use { margin-top: 24px; }
   .tpl-pill { justify-self: stretch; width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; border: 0; cursor: pointer; padding: 0 12px 0 14px; min-height: 36px; border-radius: 50px;
-    font-size: 0.875rem; font-weight: 500; letter-spacing: 0; color: var(--text-primary); background: var(--field); transition: opacity 300ms ease; }   /* a link to the template: the same quiet bar as In person above it; the chevron says it opens */
-  .tpl-pill:hover { opacity: 0.92; }
+    font-size: 0.875rem; font-weight: 500; letter-spacing: 0; color: var(--text-primary); background: var(--field); transition: opacity var(--fade) ease; }   /* a link to the template: the same quiet bar as In person above it; the chevron says it opens */
+  @media (hover: hover) and (pointer: fine) { .tpl-pill:hover { opacity: 0.92; } }
+  .tpl-pill.pr { opacity: 0.7; }
   .tpl-pill[hidden] { display: none; }
   .tpl-pill span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 0 1 auto; }   /* a long template name ends in an ellipsis, never pushes the page wider */
   .tpl-pill .chev { color: var(--text-tertiary); flex: none; font-size: 1rem; line-height: 1; }
@@ -2497,11 +2530,13 @@
   .next-fold { appearance: none; border: 0; background: none; flex: none; display: flex; align-items: center; justify-content: flex-end; width: 44px; min-height: 38px; margin: -14px -11px -2px auto; padding: 12px 0 0; color: var(--text-tertiary); cursor: pointer; }   /* Up next opened: its up chevron at the title's right, in line with the rows' chevrons and the fold at the foot (his ask, 5 Dec 2026); to tap: the card's top to the first row, never over it */
   .next-fold svg { width: 14px; height: 14px; margin-right: 4px; transform: rotate(-180deg); }
   .next-fold[hidden] { display: none; }
-  .next-fold:hover { opacity: 0.85; }   /* as the foot's fold (.list button:hover) */
+  @media (hover: hover) and (pointer: fine) { .next-fold:hover { opacity: 0.85; } }
+  .next-fold.pr { opacity: 0.6; }   /* as the foot's fold (.list button:hover) */
   .next-fold:focus-visible { outline: 2px solid var(--brand); outline-offset: -4px; border-radius: 50px; }
-  .miss-all { appearance: none; border: 0; position: relative; flex: none; min-height: 30px; margin: -6px -8px -2px 0; padding: 0 12px; border-radius: 50px; background: var(--glyph-fill); color: var(--text-primary); font: inherit; font-size: 0.875rem; font-weight: 500; letter-spacing: 0; cursor: pointer; transition: opacity 300ms ease; }   /* a capsule, as Apple's Show less on a notification stack; its right edge on the rows' "…" discs */
+  .miss-all { appearance: none; border: 0; position: relative; flex: none; min-height: 30px; margin: -6px -8px -2px 0; padding: 0 12px; border-radius: 50px; background: var(--glyph-fill); color: var(--text-primary); font: inherit; font-size: 0.875rem; font-weight: 500; letter-spacing: 0; cursor: pointer; transition: opacity var(--fade) ease; }   /* a capsule, as Apple's Show less on a notification stack; its right edge on the rows' "…" discs */
   .miss-all::after { content: ""; position: absolute; inset: -9px -4px -2px; }   /* to tap: up to the card's top, never over the first row */
-  .miss-all:hover { opacity: 0.85; }
+  @media (hover: hover) and (pointer: fine) { .miss-all:hover { opacity: 0.85; } }
+  .miss-all.pr { opacity: 0.7; }
   .miss-all[hidden] { display: none; }
   .list li.w.miss > button:not(.miss-more) { padding-right: 60px; }          /* the words stop short of the "…" (12 + 36 + 12) */
   .list li.w > button.miss-more { position: absolute; top: 50%; right: 12px; z-index: 2; width: 36px; height: 36px; min-height: 0; margin-top: -18px; padding: 0; gap: 0; justify-content: center; border-radius: 50%; corner-shape: round; background: var(--card-disc); color: var(--text-primary); }   /* the coach's exercise "…" disc: 36, the secondary fill */
@@ -2510,14 +2545,35 @@
   /* a workout's row on Today and Up next, swiped to the left: Reschedule behind it, as Apple's rows show their actions (main.js; iOS 27.2, measured 8 Nov).
      The row's parts slide off a layer in the page's own colour that holds the action; while out the row is systemGray5 and keeps the card's corners. */
   .list li.swipe-row { position: relative; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  .list li.swipe-row > :not(.swipe-acts) { position: relative; z-index: 1; background: var(--card); transition: opacity 300ms ease; }   /* the grey fades in and out by the row's own code: at rest a light/dark switch changes it with its card */
+  .list li.swipe-row > :not(.swipe-acts) { position: relative; z-index: 1; background: var(--card); transition: opacity var(--fade) ease; }   /* the grey fades in and out by the row's own code: at rest a light/dark switch changes it with its card */
   .list li.w > button:focus-visible { outline-offset: -2px; }       /* the keyboard's ring inside the row: whole on every row, a card's only one included (the card clips what is outside it) */
-  @media (hover: none) { .list li.swipe-row button:hover, .rs-ate:hover { opacity: 1 !important; } .week .rs-ate:hover, .cal .rs-ate:hover { background: transparent !important; } }   /* a touch screen keeps a tap's hover until the next tap: a tap that only closed a row leaves what it touched as it was */
+  @media (hover: none) { .rs-ate:hover { opacity: 1 !important; } .week .rs-ate:hover, .cal .rs-ate:hover { background: transparent !important; } }   /* a touch screen keeps a tap's hover until the next tap: a tap that only closed a row leaves what it touched as it was */
   .list li.swipe-row.swiped > :not(.swipe-acts) { background: var(--swipe-row); opacity: 1; }
   .list li.swipe-row:first-child > :first-child { border-top-left-radius: calc(var(--r-card) - 1px); border-top-right-radius: calc(var(--r-card) - 1px); }
   .card-head + .list > li.swipe-row:first-child > :first-child { border-top-left-radius: 0; border-top-right-radius: 0; }   /* under the card's title: square, as Apple's middle rows */
   .list li.swipe-row:last-child > :first-child { border-bottom-left-radius: calc(var(--r-card) - 1px); border-bottom-right-radius: calc(var(--r-card) - 1px); }
   .list li.swipe-row.swiped, .list li.swipe-row.swiped + li { border-top-color: transparent; }   /* the hairlines beside a swiped row go, as Apple's */
+  /* v399: a list's row pressed (main.js, "a press"): the whole row in Apple's grey at once, its hairline and the next one in it, no words moved and no row beside it touched (measured in a native table, iOS 27.2) */
+  .list li.prr, .list li.prr > :first-child, .ib-list li.prr > :first-child { background: var(--press); }
+  .list li.prr, .list li.prr + li { border-top-color: var(--press); }
+  .ib-list li.prr > :first-child, .ib-list li.prr + li > .ib-row { box-shadow: none; }
+  .ib-list li.prr .ib-kind { box-shadow: 0 0 0 2px var(--press); }   /* the ring cut round a notification's sign is the row's own colour, pressed too */
+  @media (forced-colors: active) { .list li.prr > :first-child, .ib-list li.prr > :first-child { opacity: 0.6; } }   /* Windows' contrast themes draw no grey of ours: there it dims, as a button */
+  /* the list's own ground shows 1 point wide round its rows (its clear edge): beside a pressed row it takes the row's grey too, so the grey reaches the
+     card's edge and its round corners, as Apple's (main.js, prBand, says where; in dark that edge is the card's faint line, left as it is) */
+  .list.prl:not(#_) { background-image: linear-gradient(var(--press-edge), var(--press-edge)); background-repeat: no-repeat; background-origin: border-box; background-position: 0 var(--prt); background-size: 100% var(--prh); }
+  /* v399 (his ask, 27 Dec 2026: "when I hower over can have some kind of effect but onluy when using cursor"; his pick of 28 Dec between this grey alone
+     and a photo growing with it: "O Mac I like gray only"): a list's row under a mouse or a trackpad takes a soft grey, and nothing in it grows or
+     moves. Never for a finger: a touch screen does not have this media query */
+  @media (hover: hover) and (pointer: fine) {
+    .list li:not(.prr, .swiped) > button:first-child:hover:not(:disabled, [aria-disabled="true"], .alt-minus), .list li:not(.prr) > a.row-link:hover, .ib-list li:not(.prr, .swiped) > .ib-row:hover, .list li.more.only:not(.prr):hover { background: var(--hover); }
+    .list li:not(.prr, .swiped) > button.co-row.sel-on:first-child:hover:not(:disabled) { background: linear-gradient(var(--hover), var(--hover)), color-mix(in srgb, var(--brand-fill) 7%, var(--card)); }   /* a note picked in Select keeps its tint under it */
+    .list li:is(.pick-row, .miss, .call-row, .ab-call):not(.prr, .swiped):hover { background-color: var(--hover); }   /* the colour alone: About's rows draw the line over them as their background's picture */   /* a row with a button of its own beside it (Use, the "…", a call): lit whole, from either */
+    .list li:is(.pick-row, .miss, .call-row, .ab-call):not(.prr, .swiped):hover > button:first-child:not(:disabled, [aria-disabled="true"]) { background: transparent; }
+    @media (forced-colors: none) { .list li > button:first-child:hover:not(:disabled, [aria-disabled="true"], .alt-minus), .list li > a.row-link:hover, .list li.more.only button.fold:hover { opacity: 1; } }   /* a row never dims, pressed or not: its ground says it (.list button:hover is the small buttons'); but Windows' contrast themes draw no ground of ours, and there it does */
+    .ib-list li:not(.prr, .swiped) > .ib-row:hover .ib-kind { box-shadow: 0 0 0 2px var(--hover), 0 0 0 2px var(--pv-card); }   /* the ring round a notification's sign: the row's colour here too, the soft grey laid on the card's own */
+    .btn.pr:not(:disabled), .list li.more.only button.fold.pr { opacity: 0.6; }   /* a click shows, over the hover's own dim (as strong as the phone's press, so with a cursor on it a click showed nothing): the bar's buttons' */
+  }
   .list li.swipe-row > .swipe-acts { position: absolute; inset: 0; z-index: 0; display: none; align-items: center; justify-content: flex-end; gap: 10.33px; padding-right: 10.67px; background: var(--surface); }   /* two actions 10.33 apart, the outer 10.67 from the card's edge (measured) */
   .list li.swipe-row.swiped > .swipe-acts { display: flex; }
   .list:has(> li.swipe-row.swiped), .card-head:has(+ .list > li.swipe-row.swiped) { background-clip: var(--swipe-clip); }
@@ -2528,7 +2584,8 @@
   .row.ctx-on { position: relative; }
   .row.ctx-on::after { content: ""; position: absolute; inset: 4px; z-index: 1; border: 2px solid var(--brand); border-radius: 12px; pointer-events: none; }   /* v393 (check round 1, F2): the ring drawn inside the row (as the outline was: 4 to 6 px in), so the row keeps square corners and the line above a superset's second exercise stays straight (an outline needs the row's own 16-px corners, which bent it) */   /* an exercise right-clicked (the coach's view): the same ring, 4 px inside it: within a superset's own panel (its 16 px corners, until v393), and within the card's own corners where the exercise meets them (a template's last one) */   /* the card's own edge shows no white ring round the gap while a row is out (its title with it: one edge) */
   .list .swipe-act { appearance: none; border: 0; background: none; width: auto; min-height: 0; padding: 0; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: none; }
-  .list .swipe-act:hover { opacity: 1; }
+  @media (hover: hover) and (pointer: fine) { .list .swipe-act:hover { opacity: 1; } }
+  .list .swipe-act.pr { opacity: 1; }
   .swipe-act .sa-cap { position: relative; flex: none; width: 61px; height: 37px; border-radius: 18.5px; background: var(--brand-fill); color: #ffffff; }   /* Apple's two-line rows: a 61 x 37 capsule, the title under it */
   .swipe-act .sa-cap .mi { position: absolute; top: 50%; left: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; transition: left 200ms ease, margin-left 200ms ease; }
   .swipe-act.sa-skip .sa-cap { background: var(--swipe-skip); }
@@ -2614,9 +2671,9 @@
   .foot-pills.reports { margin-top: 28px; }
   .rep-cap { font-size: 0.8125rem; color: var(--text-tertiary); margin-right: 2px; }   /* "Report PDF": this client's month, to mail yourself */
   .pill { appearance: none; border: 0; cursor: pointer; border-radius: 50px; min-height: 36px; padding: 0 16px; font-size: 0.875rem; font-weight: 500; letter-spacing: 0; white-space: nowrap;
-    background: var(--field); color: var(--text-primary); transition: opacity 300ms ease, transform 120ms ease; }   /* secondary: a grey pill with the brand as its text */
-  .pill:hover { opacity: 0.85; }
-  .pill:active { transform: scale(0.98); }
+    background: var(--field); color: var(--text-primary); transition: opacity var(--fade) ease; }   /* secondary: a grey pill with the brand as its text */
+  @media (hover: hover) and (pointer: fine) { .pill:hover { opacity: 0.85; } }
+  .pill.pr { opacity: 0.7; }
   .pill[hidden] { display: none; }
   .pill:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .settings-list { max-width: 480px; }
@@ -2629,7 +2686,8 @@
   .settings-list .srow.vwrap .val, #cParentRow .val { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }   /* v374 (check round 18, R-6): a long email under its words wraps, never cut */
   .settings-list .srow.vwrap, #cParentRow { flex-wrap: wrap; row-gap: 2px; } .settings-list .srow.vwrap > .sub, #cParentRow > .sub { min-width: min(100%, 7em); margin-left: auto; }   /* v374 (check round 17, Q-3): her Personal Details' rows and the parent's: a value with no room goes under its words, never squeezed to nothing */
   .settings-list .seg button { width: auto; min-height: 32px; padding: 0 12px; font-size: 0.8125rem; letter-spacing: 0; display: inline-flex; justify-content: center; color: var(--text-secondary); transition: background-color 150ms ease, color 150ms ease; }
-  .settings-list .seg button:hover { opacity: 1; }
+  @media (hover: hover) and (pointer: fine) { .settings-list .seg button:hover { opacity: 1; } }
+  .settings-list .seg button.pr { opacity: 1; }
   .settings-list .seg button.on { background: var(--seg-on); color: var(--text-primary); box-shadow: 0 1px 3px var(--seg-shadow); }
   body.client .settings-list li.trainer-only:first-child + li { border-top: 0; }
   /* v299 (the owner's asks, 15 Nov 2026: Settings "more professional .. Apple like" in both views, the photo kept on top): the rows in rounded cards 20 apart, as Fitness's Account page (measured on iOS 27.2: 52-point rows, 20 between cards) */
@@ -2717,7 +2775,7 @@
   .hd-list li.hd-open > button .hd-val { color: var(--text-primary); }
   .hd-wheel-li { padding: 0; }
   .hd-wheel-li .hd-del { display: block; width: 100%; min-height: 44px; margin: 0; padding: 0 16px 6px; border: 0; background: none; color: var(--danger); font: inherit; font-size: 1.0625rem; letter-spacing: -0.01em; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* v373 (check round 1, A-6, B-16): a date of birth deleted, under its open wheel */
-  .hd-wheel-li .hd-del:active { opacity: 0.6; }
+  .hd-wheel-li .hd-del.pr { opacity: 0.6; }
   .hd-unit { display: flex; justify-content: center; padding: 14px 0 2px; }   /* the measure's own unit switch, on top of its wheel (the owner's ask: "switch to cm and feet as they are adding the height") */
   .settings-list .hd-unit .seg button { min-height: 32px; padding: 0 18px; font-size: 0.875rem; }
   .hd-wheel { position: relative; height: 230px; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* Apple's inline wheel (Fitness's Health Details, measured on iOS 27.2): 230 under its row, the band a 32-point capsule centred 108 down */
@@ -2736,6 +2794,7 @@
   .ab-list li > button.ab-row { display: flex; align-items: flex-start; gap: 13px; width: 100%; min-height: 52px; padding: 13px 16px 13px 14px; text-align: left; }
   .ab-list li > button.ab-row.one { align-items: center; padding-top: 11px; padding-bottom: 11px; }
   .ab-list li + li { border-top: 0; background-image: linear-gradient(var(--card-border), var(--card-border)); background-size: calc(100% - 57px) 1px; background-position: right top; background-repeat: no-repeat; }   /* the line starts at the words, as Settings' rows with an icon */
+  .ab-list li.prr + li { background-image: none; }   /* v399: under a pressed row it goes into the grey, as every list's */
   .ab-ic { flex: none; width: 30px; height: 30px; margin-top: calc((1.0625rem * 1.25 - 30px) / 2); border-radius: 50%; background: var(--brand-fill); color: #ffffff; display: grid; place-items: center; }   /* the Coaching tiles' circle, centred on the row's first line */
   .ab-row.one .ab-ic { margin-top: 0; }
   .ab-ic svg { width: 17px; height: 17px; }
@@ -2757,13 +2816,15 @@
   .settings-list li.call-row { display: flex; align-items: center; }
   .settings-list li.call-row > button.two-row { flex: 1 1 auto; min-width: 0; }
   .call-disc { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-right: 20px; border-radius: 50%; background: var(--card-disc); color: var(--text-primary); }   /* the coach calls the emergency contact: a round button in the card, Apple's card grey */
+  .call-disc.pr { opacity: 0.6; }   /* v399: pressed, as the other round buttons (it had no look of its own) */
   .call-disc svg { width: 17px; height: 17px; }
   .settings-list .srow.sw-row { padding-top: 12px; padding-bottom: 12px; }
   .settings-list .ios-switch, .bx .ios-switch { appearance: none; position: relative; flex: none; width: 63px; height: 28px; min-height: 0; padding: 0; gap: 0; border: 0; border-radius: 14px; background: var(--switch-off); cursor: pointer; transition: background-color 200ms ease; }   /* iOS 27's switch (UISwitch measured in a native probe): a 63 by 28 track, a flat white 37 by 24 knob 2 in */
   .settings-list .ios-switch::after, .bx .ios-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 37px; height: 24px; border-radius: 12px; background: #ffffff; transition: transform 200ms cubic-bezier(0.3, 0.7, 0.4, 1); }
   .settings-list .ios-switch[aria-checked="true"], .bx .ios-switch[aria-checked="true"] { background: var(--brand-fill); }
   .settings-list .ios-switch[aria-checked="true"]::after, .bx .ios-switch[aria-checked="true"]::after { transform: translateX(22px); }
-  .settings-list .ios-switch:hover, .bx .ios-switch:hover { opacity: 1; }
+  @media (hover: hover) and (pointer: fine) { .settings-list .ios-switch:hover, .bx .ios-switch:hover { opacity: 1; } }
+  .settings-list .ios-switch.pr { opacity: 1; }
   .settings-list .ios-switch:focus-visible, .bx .ios-switch:focus-visible { outline: 2px solid var(--brand-text); outline-offset: 2px; }
   .settings-list .ios-switch:disabled { opacity: 0.5; cursor: default; }   /* v316 (the check round): a switch that can't be changed (Under 18 set by the date of birth) looks it, as iOS dims a disabled switch */
   .limits-note { appearance: none; display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; cursor: pointer; font: inherit; letter-spacing: 0; min-height: 44px; padding: 11px 14px; font-size: 0.9375rem; line-height: 1.3; color: var(--text-secondary); }   /* the client's injuries and limits at the top of the client's workout, the coach's own look only (v299, the owner's pick after the pictures): .notice's grey, two sizes up */
@@ -3589,7 +3650,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=398").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=399").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

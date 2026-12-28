@@ -3304,6 +3304,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const dockShows = (dock) => !!dock && [...dock.children].some((k) => !k.hidden) && !document.body.classList.contains("typing") && !document.body.classList.contains("kb");   // the bar at the foot is on screen (the keyboard, or its bar of keys, has the bottom: index.html)
   const dockGoes = (dockOn, shot, dock) => !!dockOn && !(shot && shot._dock && shot._dockSig === dockSig(dock));   // the swipe back: this page's bar goes with this page; the same bar on both pages stays (the copy's then stays hidden); a different one (the workout's +, the client page's tabs and +) goes with its page while the other comes in with its own
   function captureScreen() {                                        // a still copy of the page as it is, to sit under the swipe later
+    prDrop();                                                         // (v399) without the press that leaves it
     const secs = [...document.querySelectorAll("main > section")].filter((s) => !s.hidden && s.getClientRects().length);
     if (!secs.length) return null;
     if (secs.some((x) => /^v(Login|Signup|Recovery|Waiting)$/.test(x.id)) || (reordering && S.view.name === "clients" && !S.clientMode) || (tplOrdering != null && tplPageOn())) return null;   /* (check round 7, H-3: nor the Templates page in its Reorder) */   /* v372 (check round 6, G-1: no picture of a sign-in page: the sign-in kept one, the email typed in it, under the page signed out from; G-3: none of the Clients page in Reorder, which never comes back in Reorder) */
@@ -3755,7 +3756,8 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (!layer || !outer || !cap || li.isConnected === false) return null;   // a row a redraw has already replaced moves nothing
     const row = li.getBoundingClientRect().width; if (!row) return null;   // nor one with no width (its page hidden)
     const parts = [...li.children].filter((c) => c !== layer);
-    for (const p of parts) p.style.transition = quiet ? "none" : "background-color 200ms ease";   // the grey comes in (put back by a redraw: it is simply there)
+    const clear = (p) => /^(transparent|rgba|color\(.*\/)/.test(getComputedStyle(p).backgroundColor);
+    for (const p of parts) p.style.transition = quiet || clear(p) ? "none" : "background-color 200ms ease";   // the grey comes in (put back by a redraw: it is simply there; and v399, check round 5, G-2: a row one sees through, lit by a cursor or clear at rest as a notification's, has it at once: fading in, it showed the actions' own ground behind, a dark blink as the row began to slide)
     li.classList.add("swiped");                                     // its actions laid out from here, to be measured
     const r = { li, layer, outer, inners, cap, parts, row, x: 0, open: false, busy: false, armed: false, timer: null, dimArm: [] };
     r.capW = cap.offsetWidth || 61; r.ow = outer.offsetWidth || r.capW; r.iws = inners.map((a) => a.offsetWidth || r.capW);
@@ -3833,8 +3835,8 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       if (Math.abs(dx) < RS_HOLD) return;
       if (Math.abs(dx) < Math.abs(dy) * 2 || (dx > 0 && !(rs && rs.li === g.li))) { if (g.act) return; rsT = null; closeOwn(); rsFlush(); return; }   // not clearly sideways (the page scrolls), or to the right on a closed row: the page's swipe back has it, where there is one (a tap on an action that rolls a little stays that tap)
       e.preventDefault(); if (sw && !sw.on && !sw.busy) dropSw();   // held: from here the page neither scrolls nor swipes back
-      const r = rsBegin(g.li); if (!r) { rsDrop(); return; }
-      g.held = true; lpYield(); rsEatOff(); g.x0 = t.clientX; g.sx = r.x; rsSample(g, e.timeStamp, r.x); return;   // it moves from the next move, by the finger's travel from here: no jump (and a touch and hold under way is let go at once)
+      lpYield(); const r = rsBegin(g.li); if (!r) { rsDrop(); return; }   // (a touch and hold under way is let go at once, first: the row has its pressed grey back, and slides on from that)
+      g.held = true; rsEatOff(); g.x0 = t.clientX; g.sx = r.x; rsSample(g, e.timeStamp, r.x); return;   // it moves from the next move, by the finger's travel from here: no jump
     }
     e.preventDefault(); if (!rs || rs.li !== g.li) { rsDrop(); return; }
     const x = Math.max(0, Math.min(rs.row, g.sx - (t.clientX - g.x0))); rsSample(g, e.timeStamp, x); rsPaint(rs, x, null);
@@ -3909,6 +3911,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const past = kind === "cal" ? Math.abs(x) > 48 : Math.abs(x) > Math.max(1, w) / 2;
     return past ? (x > 0 ? -1 : 1) : 0;
   }
+  const slid = (box) => { if (!deskOn) return; box.classList.add("sliding"); clearTimeout(box._slid); box._slid = setTimeout(() => { box.classList.remove("sliding"); requestAnimationFrame(() => requestAnimationFrame(() => {})); }, 450); };   // v399 (check round 5, G-1): days on the move under a cursor that rests (two fingers on a trackpad, a month a mouse let go of) stay plain, as under a finger (.dragged): the cursor's grey hopped from day to day; the one they stop on has it (the day picker's by index.html's .dp-pager.sliding::after, and by the two frames asked for here: Chrome looks again at what is under a cursor only in the frame after that box has gone, and a page at rest draws none)
   const monthWheel = (el) => (!el || !el.closest ? null : el.closest("#pvBox") ? (pv && !pvNested() ? pvWheel : null) : el.closest("#dpGrid") ? (dp ? dpWheel : null) : el.closest("#calView") && !held() ? calWheel : el.closest("#weekView") && !held() && !calOpen ? weekWheel : null);   // two fingers over a month: they page it (his pick, 9 Nov, "do what Apple would do": as a finger does on the phone, as two fingers page Calendar's days and weeks on the Mac)
   const canScrollX = (n, ax) => ((wgNatural ? ax < 0 : ax > 0) ? n.scrollLeft + n.clientWidth < n.scrollWidth - 1 : n.scrollLeft > 0);   // fingers this way (ax) scroll n toward its end, or toward its start: can it still go?
   const sideScroller = (el, ax) => { for (let n = el; n && n !== document.body && n.nodeType === 1; n = n.parentElement) { const cs = getComputedStyle(n); if (/(auto|scroll)/.test(cs.overflowX) && n.scrollWidth > n.clientWidth + 1 && canScrollX(n, ax)) return true; } return false; };
@@ -5300,7 +5303,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   kbDragAway([$("psBody"), $("psChatBar")], $("psChatBar"), $("psChatText"), () => !ps || !ps.chat || !!(shPull && shPull.on));   /* v350: the same in the note sheet's chat; never while the sheet itself is pulled (its let-go decides) */
   let psTap = null;   /* round 11 G1: where the finger landed on the arrow; one that moved away (a pull of the sheet, a change of mind) sends nothing */
   $("psChatSend").addEventListener("touchstart", (e) => { const f = e.changedTouches && e.changedTouches[0]; psTap = f ? { x: f.clientX, y: f.clientY, far: false } : null; }, { passive: true });
-  $("psChatSend").addEventListener("touchmove", (e) => { const f = e.changedTouches && e.changedTouches[0]; if (psTap && f && Math.hypot(f.clientX - psTap.x, f.clientY - psTap.y) > PV_SLOP) psTap.far = true; }, { passive: true });
+  $("psChatSend").addEventListener("touchmove", (e) => { const f = e.changedTouches && e.changedTouches[0]; if (psTap && f && Math.hypot(f.clientX - psTap.x, f.clientY - psTap.y) > PV_SLOP) { psTap.far = true; prDrop(); } }, { passive: true });
   $("psChatSend").addEventListener("touchend", (e) => { if (!e.cancelable) return; e.preventDefault(); const f = e.changedTouches && e.changedTouches[0], far = !!psTap && (psTap.far || (!!f && Math.hypot(f.clientX - psTap.x, f.clientY - psTap.y) > PV_SLOP)); psTap = null; if (!far) sendChat(); }, { passive: false });   // a finger: sent at its lift, with no click after it, so the box keeps the keyboard up for the next line, as Messages (iOS moved the focus at the tap's click)
   $("psChatText").addEventListener("touchend", (e) => { const ta = $("psChatText"); if (tapEaten(ta)) return; if (document.activeElement === ta || !e.cancelable || kbDragGone) return; e.preventDefault(); ta.focus({ preventScroll: true }); try { const n = ta.value.length; ta.setSelectionRange(n, n); } catch (_) {} }, { passive: false });   // the keyboard comes up under the bar and the sheet stays where it is (iOS would slide the whole page up: the app's one-scroll rule); the bar then sits on the keyboard
   function psCompact() {                                             // v346 (his ask, 5 Dec 2026: "the moment I scroll ... it smoothly shows up and the top becomes note for your coach again"): the chat scrolled past the exercise's name: the title is the name, with its switch; scrolled back to it, the title again (both views)
@@ -5605,7 +5608,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   $("pcSend").addEventListener("pointerdown", (e) => e.preventDefault());   // the box keeps its focus (and a phone its keyboard) through the press
   let pcTap = null;   /* v350: as the note sheet's arrow (psTap): a finger that moved away sends nothing */
   $("pcSend").addEventListener("touchstart", (e) => { const f = e.changedTouches && e.changedTouches[0]; pcTap = f ? { x: f.clientX, y: f.clientY, far: false } : null; }, { passive: true });
-  $("pcSend").addEventListener("touchmove", (e) => { const f = e.changedTouches && e.changedTouches[0]; if (pcTap && f && Math.hypot(f.clientX - pcTap.x, f.clientY - pcTap.y) > PV_SLOP) pcTap.far = true; }, { passive: true });
+  $("pcSend").addEventListener("touchmove", (e) => { const f = e.changedTouches && e.changedTouches[0]; if (pcTap && f && Math.hypot(f.clientX - pcTap.x, f.clientY - pcTap.y) > PV_SLOP) { pcTap.far = true; prDrop(); } }, { passive: true });
   $("pcSend").addEventListener("touchend", (e) => { if (!e.cancelable) return; e.preventDefault(); const f = e.changedTouches && e.changedTouches[0], far = !!pcTap && (pcTap.far || (!!f && Math.hypot(f.clientX - pcTap.x, f.clientY - pcTap.y) > PV_SLOP)); pcTap = null; if (!far) sendAnswer(); }, { passive: false });   /* v350: a finger sends at its lift, with no click after it, so the box keeps the keyboard up for the next line, as Messages (iOS moved the focus at the tap's click) */
   kbDragAway([$("postThread"), $("postCompose")], $("postCompose"), $("pcText"), () => settingsOpen !== "post");   /* v350: a finger dragged down the conversation into the box puts the keyboard away */
   $("pcText").addEventListener("touchend", (e) => { const ta = $("pcText"); if (tapEaten(ta)) return; if (document.activeElement === ta || !e.cancelable || kbDragGone) return; e.preventDefault(); ta.focus({ preventScroll: true }); try { const n = ta.value.length; ta.setSelectionRange(n, n); } catch (_) {} }, { passive: false });   // a tap on the box: the keyboard comes up under it and the page stays where it is (iOS would slide the whole page up to show a box at the foot; the app's one-scroll rule), the box then lifted onto the keyboard
@@ -6784,8 +6787,13 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     wrap.appendChild(ul);
   }
   const templateHome = (t) => { const h = tplHome(t); if (h) return h.kind === "slide" ? { name: "client", id: TEMPLATES_ID, folder: h.parent, slide: h.id } : { name: "client", id: TEMPLATES_ID, folder: h.id }; const m = templateMeta(t); return m.program === MY_TEMPLATES ? { name: "client", id: TEMPLATES_ID } : { name: "client", id: TEMPLATES_ID, program: m.program, phase: m.phase, stage: m.stage }; };   // a template in a folder or slide of his: back to that folder, on that slide
+  let drawnN = 0;
+  function drawnNow() {                                               // v399: what a redraw makes anew under a cursor that rests comes up in the look it had, at once: at every quiet minute's redraw a button's fade ran again from nothing (index.html, :root.drawn; v397: a row's too). A computer's alone: nothing fades on a phone
+    const H = document.documentElement, n = ++drawnN; if (!deskOn || !H || !H.classList) return; H.classList.add("drawn");
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { if (n === drawnN) H.classList.remove("drawn"); }, 100)));   // (the browser finds what the cursor is on a frame or so after)
+  }
   function render() {
-    planMemo = null;                                                  /* (check round 13, M-4) each drawing asks anew */
+    drawnNow(); planMemo = null;                                                  /* (check round 13, M-4) each drawing asks anew */
     try { sweepKept(); } catch (_) {}
     if (ib) try { paintInboxList(); } catch (_) {}                    // v358: the open Notifications show what a sync brought (drawn again only when they changed)
     if (ps && ps.chat) try { paintPosts(); } catch (_) {}            // v346: the note sheet's chat up: what came in shows (drawn again only when it changed)                                 // v316 (the twenty-sixth check round, R26-WAP-2): every sync ends here
@@ -6967,6 +6975,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const csShown = () => { const ws = reordering ? [] : csWords(), all = activeList(); return ws.length ? all.filter((c) => csMatch(c.name, ws)) : all; };   // the clients the list shows
   function renderClients() {
     if (dragging) return;                                            // a row is under the finger: the list is redrawn once it is put down
+    drawnNow();                                                      // (typing in Search draws the list alone)
     const all = activeList(), allOff = peopleList().filter((c) => c.paused), ws = reordering ? [] : csWords();
     const list = csShown(), inactive = ws.length ? allOff.filter((c) => csMatch(c.name, ws)) : allOff;
     paintTop(all);
@@ -7204,7 +7213,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       if (e.timeStamp - pts[pts.length - 1][0] >= 10) { pts.push([e.timeStamp, e.clientX]); if (pts.length > 4) pts.shift(); }
       const w = gw, lo = -(dp.months.length - 1) * w; let x = base + (e.clientX - sx);
       if (x > 0) x /= 3; else if (x < lo) x = lo + (x - lo) / 3;     // past the first or the last month it gives a little, as a scroll view does
-      dpPlace(x, null);
+      slid(g); dpPlace(x, null);
     });
     const release = (e, cancel) => {
       if (dpMenuPid != null && (!e || e.pointerId === dpMenuPid)) { dpMenuPid = null; dpTouching = false; if (dpStale) { dpStale = false; setTimeout(renderDatePicker, 400); } return; }   // the touch that closed Repeat's menu
@@ -7219,7 +7228,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       i = Math.max(0, Math.min(dp.months.length - 1, i));
       const to = -i * w, left = to - x, v0 = Math.abs(left) > 1 ? v * 1000 / left : 0;   // the finger's speed toward the month, in whole distances a second
       dpIdx = i; dpSync(); dpTouching = false;
-      dpPlace(to, calmMotion() ? null : springEase(Math.max(-15, Math.min(15, v0)), 0.3, 1));
+      slid(g); dpPlace(to, calmMotion() ? null : springEase(Math.max(-15, Math.min(15, v0)), 0.3, 1));
       if (dpStale) { dpStale = false; setTimeout(renderDatePicker, 400); }   // a redraw that waited: once the month has settled
     };
     g.addEventListener("pointerup", (e) => release(e, false)); g.addEventListener("pointercancel", (e) => release(e, true));
@@ -7240,11 +7249,11 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
         const w = gw, lo = -(dp.months.length - 1) * w, min = -(dpIdx + 1) * w - wbase, max = -(dpIdx - 1) * w - wbase;
         wx = Math.max(min, Math.min(max, wx + d)); let x = wbase + wx;
         if (x > 0) x /= 3; else if (x < lo) x = lo + (x - lo) / 3;   // past the first or the last month it gives a little, as under a finger
-        dpPlace(x, null); return wx <= min || wx >= max;             // true: a whole month over
+        slid(g); dpPlace(x, null); return wx <= min || wx >= max;             // true: a whole month over
       },
       end() {
         if (wx === null) return; const x = wbase + wx; wx = null;
-        if (dp) { const i = Math.max(0, Math.min(dp.months.length - 1, dpIdx + monthLetGo("dp", x + dpIdx * gw, gw))); dpIdx = i; dpSync(); dpPlace(-i * gw, calmMotion() ? null : springEase(0, 0.3, 1)); }
+        if (dp) { const i = Math.max(0, Math.min(dp.months.length - 1, dpIdx + monthLetGo("dp", x + dpIdx * gw, gw))); dpIdx = i; dpSync(); slid(g); dpPlace(-i * gw, calmMotion() ? null : springEase(0, 0.3, 1)); }
         dpTouching = false; if (dpStale) { dpStale = false; setTimeout(renderDatePicker, 400); }   // a redraw that waited: once the month has settled
       },
     };
@@ -7259,7 +7268,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     let busy = false, sx = null, sy = null, dragging = null, dx = 0, swallow = false, finishNow = null, cpid = null, lostT = null, at = 0;   // at: where a finger or two fingers left the months (px)
     const settle = (dir) => {                      // slide to the neighbour panel, then re-render around the new month
       if (busy) { if (finishNow) finishNow(); else return; }
-      busy = true; calSliding = true;
+      busy = true; calSliding = true; slid(view_);
       if (dir) { calMonth = monthAdd(calMonth, dir); $("calTitle").textContent = monthTitle(calMonth); $("calToday").hidden = calMonth === today().slice(0, 7); }
       const target = track.children[1 + (dir || 0)];
       void view_.offsetHeight; view_.style.transition = "";
@@ -7277,7 +7286,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     $("calPrev").addEventListener("click", () => settle(-1));
     $("calNext").addEventListener("click", () => settle(1));
     const follow = (x) => {                        // the months x px from where they rest, the height easing toward the month coming in
-      at = x; track.style.transition = "none"; track.style.transform = "translateX(calc(-100% + " + x + "px))";
+      slid(view_); at = x; track.style.transition = "none"; track.style.transform = "translateX(calc(-100% + " + x + "px))";
       const centre = track.children[1], side = track.children[x < 0 ? 2 : 0];
       if (centre && side) { const f = Math.min(1, Math.abs(x) / Math.max(1, view_.clientWidth)); view_.style.transition = "none"; view_.style.height = Math.round(centre.offsetHeight + (side.offsetHeight - centre.offsetHeight) * f) + "px"; }
     };
@@ -7330,7 +7339,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const settle = (dir) => {                      // slide to the week that way (0: back), then draw the strip anew for it
       if (busy) { if (finishNow) finishNow(); else return; }
       if (!view_.style.height) { view_.style.transition = "none"; view_.style.height = view_.offsetHeight + "px"; }   // at rest its height is auto, from which nothing eases: this week's height now, first (once the weeks either side are drawn it would be the tallest of the three)
-      busy = true; wkSliding = true; sides(); const page = viewKey(S.view);   // the page it began on: one left meanwhile keeps this week (calFold)
+      busy = true; wkSliding = true; slid(view_); sides(); const page = viewKey(S.view);   // the page it began on: one left meanwhile keeps this week (calFold)
       if (dir) { $("weekHead").textContent = wkHead(weekOff + dir); $("weekToday").hidden = calOpen || !(weekOff + dir); }   // the month's name and Today as it sets off, as the month's title
       const target = track.children[1 + (dir || 0)];
       void view_.offsetHeight; view_.style.transition = "";
@@ -7353,7 +7362,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       setTimeout(finish, 360);
     };
     const follow = (x) => {                        // the weeks x px from where they rest, the height easing toward the week coming in
-      sides(); at = x; track.style.transition = "none"; track.style.transform = "translateX(calc(-100% + " + x + "px))";
+      slid(view_); sides(); at = x; track.style.transition = "none"; track.style.transform = "translateX(calc(-100% + " + x + "px))";
       const centre = track.children[1], side = track.children[x < 0 ? 2 : 0];
       if (centre && side) { const f = Math.min(1, Math.abs(x) / Math.max(1, view_.clientWidth)); view_.style.transition = "none"; view_.style.height = Math.round(centre.offsetHeight + (side.offsetHeight - centre.offsetHeight) * f) + "px"; }
     };
@@ -9551,7 +9560,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   // The finger can slide onto a row and let go there to pick it; a tap on the lifted workout opens it, as Apple's open what they lift; a tap
   // anywhere else closes. A field is never held (a finger held there is its own loupe and caret), nor anything while a menu, a sheet or the
   // keyboard is up, or a row is swiped open (a tap then only closes it).
-  const LP_LIFT = 100, LP_MS = 400, LP_SLOP = 10, LP_GROW = 1.035, LP_RISE = 470;   // measured: a row starts growing 0.07-0.08 s after it lights up; a hold of 0.35 s is a tap, of 0.40 s the menu; 8 points of drift keep it and 16 lose it; 3.6% bigger by the menu. LP_RISE: the menu moving into its place (liftRise, 450 ms) and a frame
+  const LP_LIFT = 240, LP_MS = 400, LP_SLOP = 10, LP_GROW = 1.035, LP_RISE = 470;   // measured: a row lights up 0.15 s after the finger lands and starts growing 0.07-0.09 s later (v399, exact touch times in a native probe: it was 0.1 s here, counted from the finger, so an ordinary tap a little slow grew the row over the ones beside it and dropped it); a hold of 0.35 s is a tap, of 0.40 s the menu; 8 points of drift keep it and 16 lose it; 3.6% bigger by the menu. LP_RISE: the menu moving into its place (liftRise, 450 ms) and a frame
   let lp = null, lpEatUntil = 0, lpBackT = 0, lpGone = null, lpAc = null;   // the hold under way or answered ({ it, id, x, y, lx, ly, lift, timer, box, rect, open, openAt, down, ox, oy, slid, over, fx, fy, track }); the end of the window in which its release's click goes nowhere; the lifted copy's way back; the finger of a hold whose menu went while it was still down; its finger's listeners on the element it began on
   const lpUnlisten = () => { if (lpAc) { lpAc.abort(); lpAc = null; } };
   const lpField = (el) => !!(el && el.closest && el.closest("input, textarea, select, [contenteditable], .chip, .tempo-tiles"));   // a field, or a box that is one (Reps, Rest, a set's Weight: its words, then its field on a tap; the tempo's tiles)
@@ -9567,7 +9576,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const box = $("ctxLift"), r = it.getBoundingClientRect();
     box.replaceChildren(); let host = box;
     for (const w of it.tagName === "LI" ? [it.parentElement] : [it.closest(".block"), it.closest(".group")]) {
-      if (!w) continue; const d = document.createElement(/^(UL|OL)$/.test(w.tagName) ? w.tagName : "div"); d.className = w.className; d.classList.add("lp-wrap"); host.appendChild(d); host = d;
+      if (!w) continue; const d = document.createElement(/^(UL|OL)$/.test(w.tagName) ? w.tagName : "div"); d.className = w.className; d.classList.remove("prl"); d.classList.add("lp-wrap"); host.appendChild(d); host = d;
     }
     const c = it.cloneNode(true), from = it.querySelectorAll("input, textarea, select"), to = c.querySelectorAll("input, textarea, select");
     to.forEach((f, i) => { if (from[i]) f.value = from[i].value; f.disabled = true; f.tabIndex = -1; });   // what is typed, not what was first drawn; and never a field (it slides under the finger, and iOS took it for one: its magnifier came up, measured)
@@ -9588,11 +9597,12 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     box.classList.remove("up", "lp-back"); box.hidden = false;
     return { box, rect: { left: r.left, top: r.top, width: r.width, height: r.height } };
   }
-  function lpLift() {                                                // 0.1 s into the hold: the item starts to lift
+  function lpLift() {                                                // 0.24 s into the hold: the item starts to lift
     const p = lp; if (!p || p.box) return;
     if (!p.it.isConnected || !p.it._ctx.ok()) { lpDrop(); return; }
     const c = lpClone(p.it); p.box = c.box; p.rect = c.rect;
-    void p.box.offsetWidth; p.box.style.transform = "scale(" + LP_GROW + ")"; p.box.classList.add("up");   // from its place (laid out first), growing with its shadow
+    if (pr) prPaint(pr, false);                                       // (v399) the copy carries the grey of the press; the row under it is plain, or its square corners would show round the copy's (let go now, it is a tap and lights again)
+    void p.box.offsetWidth; p.box.style.transitionDuration = LP_MS - LP_LIFT + "ms"; p.box.style.transform = "scale(" + LP_GROW + ")"; p.box.classList.add("up");   // from its place (laid out first), growing with its shadow, full size as the menu opens (v399: Apple's grows in 0.15 s, measured on Contacts)
     if (appScroll()) { const follow = () => { if (lp !== p || !p.box || p.open) return; lpFollow(p); if (appScroll()) requestAnimationFrame(follow); }; requestAnimationFrame(follow); }   /* (v376 check round 8, R8-1) */
   }
   function lpFollow(p) {                                             // v376 (check round 8, R8-1): the held row moved as a read one's place closed up (or as its list was drawn back at its end): its lifted copy goes with it, so the menu opens under the row it is for
@@ -9600,13 +9610,13 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (Math.abs(r.top - p.rect.top) < 0.5 && Math.abs(r.left - p.rect.left) < 0.5) return;
     p.box.style.left = r.left + "px"; p.box.style.top = r.top + "px"; p.rect = { left: r.left, top: r.top, width: r.width, height: r.height };
   }
-  function lpHide() { clearTimeout(lpBackT); lpUnwatch(); const box = $("ctxLift"), dim = $("ctxDim"); box.hidden = true; box.classList.remove("up", "lp-back"); box.style.transform = ""; box.replaceChildren(); dim.hidden = true; dim.classList.remove("on"); }
+  function lpHide() { clearTimeout(lpBackT); lpUnwatch(); const box = $("ctxLift"), dim = $("ctxDim"); box.hidden = true; box.classList.remove("up", "lp-back"); box.style.transitionDuration = ""; box.style.transform = ""; box.replaceChildren(); dim.hidden = true; dim.classList.remove("on"); }
   function lpUnwatch() { window.removeEventListener("scroll", lpCopyOff, true); window.removeEventListener("resize", lpCopyOff); }
   function lpCopyOff() { lpUnwatch(); const box = $("ctxLift"); box.hidden = true; box.classList.remove("up", "lp-back"); box.style.transform = ""; box.replaceChildren(); }   // only the copy, at once (a pick, the page moving under it, a new touch): the dim fades on, taking no touch, and lpHide ends it
   function lpDrop() {                                                // the hold is let go before its menu (a tap, a scroll, a swipe, a second finger): the item is down at once
     const p = lp; if (!p) return; lp = null; lpUnlisten();
     clearTimeout(p.lift); clearTimeout(p.timer);
-    if (p.box && !p.open) lpHide();
+    if (p.box && !p.open) { lpHide(); if (pr && !pr.on && p.it.contains(pr.el)) prPaint(pr, true); }   // (v399, check round 5, G-3) the grey its copy carried goes back to the row, while the finger is still on it: slid on from here, the row blinked white between its pressed grey and the swiped one
   }
   function lpYield() { if (lp && !lp.open) lpDrop(); }               // the row's swipe or the swipe back took the finger, on this very move: the hold is let go at once (its copy too, lifted or not)
   function lpOpen() {                                                // 0.4 s: the menu
@@ -9617,6 +9627,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     clearTimeout(p.lift); if (!p.box) lpLift(); if (lp !== p) return;
     lpFollow(p);                                                      // (v376 check round 8, R8-1: where the row is now)
     p.open = true; p.ox = p.lx; p.oy = p.ly; p.slid = false; rsT = null; dropSw();   // the finger is the menu's now: no row slides and the page does not swipe back under it (ox, oy: where it was as the menu came)
+    p.box.style.transitionDuration = ""; prDrop(); for (const n of p.box.querySelectorAll(".prr, .pr")) n.classList.remove("prr", "pr");   // lifted in its pressed grey, as Apple's; its own colour again as the menu opens (measured on Contacts)
     lpHoldAt = p.openAt = performance.now();                          // and until it lets go, a sync's redraw waits (rowHolds): the item under it is not rebuilt, so its release stays the hold's
     const dim = $("ctxDim"); dim.hidden = false; void dim.offsetWidth; dim.classList.add("on");
     showMenu(it, items, { lift: { box: p.box, rect: p.rect, grow: LP_GROW, open: it._ctx.open, hide: lpHide, drop: lpCopyOff }, onClose: lpClosed });
@@ -9681,6 +9692,71 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   document.addEventListener("click", (e) => { if (lpEatUntil && performance.now() <= lpEatUntil) { lpEatUntil = 0; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   window.addEventListener("scroll", (e) => { if (lp && !lp.open && !pulledBack(e && e.target)) lpDrop(); }, { capture: true, passive: true });   /* (v376 check round 7, R7-1: the scroll a read row's place closing up draws back is no scroll of the finger's: a real one moves the finger, and lpMove's slop drops the hold) */   // the page moved under the finger: a scroll, never a hold
   { const dim = $("ctxDim"); if (dim && dim.addEventListener) { dim.addEventListener("mousedown", (e) => e.preventDefault()); dim.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); if (liftClick) liftClick(e); }); } }   /* (v363's round 3, R3-1: the closing tap takes no focus, as a menu row: a message held while answering, its menu closed outside it, kept the keys) */   // the dimmed page takes the closing tap itself (see openPop)
+  // ---------- a press ----------
+  // How a button or a list's row looks while a finger or a mouse is on it (v399, the owner's ask of 27 Dec 2026: "on the phone everything has to
+  // feel solid just like in apples apps"). Before, the look was CSS's own :hover and :active: on an iPhone they come on 5 ms after the finger
+  // lands, a scroll's finger too, stay on through the whole scroll, and :hover stays after the tap until the next touch somewhere else. Now it is
+  // a class of the app's own, put on and taken off as Apple's tables and buttons do it, measured in a native probe (iOS 27.2, exact touch times):
+  //   - a finger resting in something that scrolls lights what it is on 0.15 s after it lands (155-159 ms on screen); a tap quicker than that
+  //     lights it as it lifts; a scroll that begins puts it out at once, and one that begins sooner never lights anything
+  //   - a finger that drifts sideways on it keeps it lit, since letting go there still opens it (an iPhone's own tap: 44 points along opened a
+  //     client, 60 did not; Apple's own rows at any distance), until one of the app's gestures takes the finger (prTaken)
+  //   - in a bar, a menu or a question, where nothing scrolls, and under a mouse, at once; under a mouse it stays for as long as the pointer is on it,
+  //     as a Mac's button, however far it moves there
+  //   - a touch that only closes a menu, puts a swiped row back or stops the list it lies in presses nothing, so it lights nothing
+  // .prr on a list's row (its li: the whole row in Apple's grey, to the card's own edge: prBand), .pr on anything else (index.html says how
+  // each one looks). Colour and strength only, never a size, a place or a fade: those are what moved.
+  const PR_WAIT = 150, PR_STAY = 100, PR_SLOP = 10, PR_SIDE = 45, PR_GLIDE = 80;   // PR_SLOP: up or down, a scroll; PR_SIDE: sideways; PR_STAY: lit this long after the lift, so the page or sheet it opens comes from a lit row; PR_GLIDE: a touch this soon after what it lies in last moved stops that glide and presses nothing
+  const PR_WHAT = "button, a[href], label.btn, [role='button']", PR_BARS = "header, #dock, #kbbar, #draftBar, #whenPop, #whenBg, .pv-bar, .ib-head, .ps-top, .sheet-head, .ask-actions, .pa-ask, .crop-bar, .csearch, #addedNote";
+  let pr = null;                                                     // the press under way ({ id, el, li, x, y, mouse, words, on, up, t })
+  const prMoved = new WeakMap();                                     // when each thing that scrolls (the page, a sheet's list, a wheel) last moved
+  const prGlides = (el) => { const now = performance.now(), just = (n) => now - (prMoved.get(n) || -1e9) < PR_GLIDE; for (let n = el, i = 0; n && i < 99; n = n.parentElement, i++) if (just(n)) return true; return just(document); };   // something it lies in is still moving (a list gliding beside it holds nothing back: a sheet's X over its list acts, and lights)
+  const PR_GRAB = 44, prWords = (x, y) => {                          // words selected already when a finger lands: 0 none in sight (a page left with some keeps them, out of sight), 1 some, 2 and the finger is where one of their two handles hangs, over a button perhaps: iOS gives the page that landing and never the lift, so it lights nothing (iOS 27.2 simulator, 28 Dec 2026: 36 points under the last word takes the handle, 46 does not)
+    const a = document.activeElement, box = a && /^(INPUT|TEXTAREA)$/.test(a.tagName) ? a : null, s = box || typeof getSelection !== "function" ? null : getSelection();
+    const r = box ? (box.selectionStart !== box.selectionEnd ? [box.getBoundingClientRect()] : []) : s && !s.isCollapsed && s.rangeCount ? s.getRangeAt(0).getClientRects() : []; if (!r.length) return 0;
+    const f = r[0], l = r[r.length - 1]; if (box) return x > f.left - PR_GRAB && x < f.right + PR_GRAB && y > f.top - PR_GRAB && y < f.bottom + PR_GRAB ? 2 : 1;   // (a field does not say where in it they are)
+    return Math.hypot(x - f.left, y - f.top) < PR_GRAB || Math.hypot(x - l.right, y - l.bottom) < PR_GRAB ? 2 : 1;
+  };
+  const prRow = (el) => {                                            // the list's row this button is, if it is one: the first thing in its li and most of its width (never a small button in a row: Use, "…", the red minus)
+    const li = el.classList && el.classList.contains("fold") && el.classList.contains("wide") ? el.closest("li") : el.parentElement;
+    return li && li.tagName === "LI" && li.closest(".list, .ib-list") && (li === el.parentElement ? li.firstElementChild === el && el.offsetWidth > li.offsetWidth / 2 : true) ? li : null;
+  };
+  let prUl = null, prSee = null;                                     // the list whose edge is lit beside that row; and a look-out on it: drawn anew under the finger (a sync's redraw), its new rows are plain and so is its edge
+  const prBand = (li) => {                                           // a list's own ground shows 1 point wide round its rows (its clear edge): beside a pressed row it is lit too, so the grey reaches the card's edge and its corners, as Apple's (.list.prl)
+    if (prUl) { prUl.classList.remove("prl"); prUl = null; if (prSee) { prSee.disconnect(); prSee = null; } }
+    const ul = li && li.parentElement; if (!ul || !ul.classList.contains("list")) return;
+    const u = ul.getBoundingClientRect(), r = li.getBoundingClientRect(), top = r.top - u.top < 2 ? 0 : r.top - u.top, end = u.bottom - r.bottom < 2 ? u.height + 2 : r.bottom - u.top + 1;   // from the card's own top or foot for a row at its end; else the row and the hairline under it (past the foot by 2, which the card cuts: a browser draws the band in whole points, and on a card 98.42 tall it ended one short, a white line under the grey)
+    ul.style.setProperty("--prt", top + "px"); ul.style.setProperty("--prh", end - top + "px"); ul.classList.add("prl"); prUl = ul;
+    if (typeof MutationObserver === "function") { prSee = new MutationObserver(() => { if (pr && !pr.el.isConnected) prDrop(); }); prSee.observe(ul, { childList: true }); }
+  };
+  const prPaint = (p, on) => { p.on = on; if (p.li) { p.li.classList.toggle("prr", on); prBand(on ? p.li : null); } else p.el.classList.toggle("pr", on); };
+  function prDrop() { const p = pr; if (!p) return; pr = null; clearTimeout(p.t); if (p.on) prPaint(p, false); }
+  document.addEventListener("pointerdown", (e) => {
+    prDrop(); const tgt = e && e.target, mouse = !!e && e.pointerType === "mouse";
+    if (!tgt || !tgt.closest || e.isPrimary === false || e.ctrlKey || e.button > 0 || swipeHolds()) return;
+    if (popClose && !$("whenPop").contains(tgt)) return;             // a menu or a bubble is up: a press outside it only closes it (openPop)
+    const el = tgt.closest(PR_WHAT); if (!el || !el.classList || el.disabled || (el.getAttribute && el.getAttribute("aria-disabled") === "true") || el.closest(".ro-grip, .ro-move")) return;   // (Reorder's handles: what they hold lifts)
+    if (rs && rs.open && !(el.closest(".swipe-act") && rs.li.contains(el)) && (mouse ? rs.li.contains(el) : !el.closest("header, #dock, .ib-head"))) return;   // a row is swiped open: a tap on the page only closes it, and under a mouse a click on that row (one elsewhere closes it and still goes through)
+    const words = mouse ? 0 : prWords(e.clientX, e.clientY); if (!mouse && (words > 1 || prGlides(el))) return;
+    const p = pr = { id: e.pointerId, el, li: prRow(el), x: e.clientX, y: e.clientY, mouse, words, on: false, up: false, t: 0 };
+    if (mouse || el.closest(PR_BARS)) prPaint(p, true); else p.t = setTimeout(() => prPaint(p, true), PR_WAIT);
+  }, { capture: true, passive: true });
+  document.addEventListener("pointermove", (e) => {
+    const p = pr; if (!p || p.up || e.pointerId !== p.id) return;
+    if (!p.mouse) { const dx = Math.abs(e.clientX - p.x), dy = Math.abs(e.clientY - p.y); if ((dy > PR_SLOP && dy > dx) || Math.hypot(dx, dy) > PR_SIDE) prDrop(); return; }   // a scroll; or too far for a tap
+    if (e.buttons === 0) { prDrop(); return; }                       // no button down: its release was never heard (a menu took it)
+    const over = p.el.contains(e.target); if (over !== p.on) prPaint(p, over);   // off it, out; back on it, lit again (what a drag captures is never it)
+  }, { capture: true, passive: true });
+  const prTaken = (e) => { const p = pr; if (p && !p.up && !p.mouse && (e.type === "touchmove" ? e.defaultPrevented : !p.el.contains(e.target))) prDrop(); };   // a gesture of the app's own has the finger: it refuses the touch's moves (the swipe back, a row's swipe, the preview's slide, a sheet's pull, a drag) or takes the pointer (the months, the weeks, an extra set's line)
+  window.addEventListener("touchmove", prTaken, { passive: true }); document.addEventListener("gotpointercapture", prTaken, { capture: true, passive: true });
+  document.addEventListener("pointerup", (e) => { const p = pr; if (!p || p.up || e.pointerId !== p.id) return; if (p.mouse && !p.on) { prDrop(); return; } p.up = true; clearTimeout(p.t); if (!p.on) prPaint(p, true); p.t = setTimeout(() => { if (pr === p) prDrop(); }, PR_STAY); }, { capture: true, passive: true });
+  for (const type of ["pointercancel", "contextmenu", "dragstart"]) document.addEventListener(type, () => { if (pr && !pr.up) prDrop(); }, { capture: true, passive: true });
+  window.addEventListener("scroll", (e) => { const box = e && e.target; if (!box || typeof box !== "object") return; prMoved.set(box, performance.now()); if (pr && !pr.up && typeof box.contains === "function" && box.contains(pr.el)) prDrop(); }, { capture: true, passive: true });
+  window.addEventListener("blur", prDrop); document.addEventListener("visibilitychange", () => { if (document.hidden) prDrop(); });   // (the app put away with the finger down: its lift is never heard, v386)
+  document.addEventListener("selectionchange", () => {                 // iOS's own "select a word" (a tap, then at once a press that rests): a row's and a button's words refuse it, so iOS laid an empty selection somewhere else on the page and hung its Copy bubble over the top bar (iOS 27.2 simulator, 28 Dec 2026; before, it selected the client's name). What a finger's press selects goes at once; a field's own selection stays
+    if (!pr || pr.mouse) return; const a = document.activeElement, s = a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName)) ? null : getSelection(); if (!s || s.isCollapsed) return;
+    if (pr.words) prDrop(); else s.removeAllRanges();                // (words selected before it, in sight: a handle taken from further off; they stay)
+  });
   const followEl = (row, card) => (card && row.closest && row.closest(".block")) || row;   // the exercise itself (3c, not the top of its card at 3a); the whole card only when asked
   function followRow(id, field, card, now) {                             // an exercise that just moved (a new number): the page goes to that exercise, not to the top of its card (his ask, 9 Nov: "if I just added 3c it jumps to 3c and not 3a"), and the keyboard on the field he was heading for
     const row = $("rows").querySelector('.row[data-id="' + id + '"]'); if (!row) return;
@@ -11634,6 +11710,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       set: (o) => { Object.assign(S, o); },
       reset: () => { resetState(); queueFresh(); coachFor = null; coachMemo = null; noteCur = null; settingsOpen = false; fromSettings = false; seenDoc.clear(); moveOut.clear(); timeOut.clear(); takenFrom.clear(); gaveUpAt.clear(); madeHere.clear(); aheadSeen.clear(); localStorage.clear(); clearTimeout(celeTimer); celebrating = false; },   // (v315: and no Nice work screen left up from a finish in an earlier test)
       wake: () => ({ held: !!wake, timer: !!wakeTimer }),
+      press: { row: prRow, what: PR_WHAT },
     };
   }
   export { boot };

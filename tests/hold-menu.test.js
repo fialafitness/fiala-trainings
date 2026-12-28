@@ -1,6 +1,6 @@
 // Touch and hold, the phone's right-click (his pick, 10 Nov: "do 4"): a finger held on a workout row, or on an exercise in the coach's view,
 // opens the same menu its right-click and its "…" open, the way iOS 27.2 opens one (measured on its Contacts and Home Screen): the item lifts
-// a little where it is from 0.1 s, at 0.4 s the page dims and the menu opens 16 under the item on its leading edge, the two moving up together
+// a little where it is from 0.24 s (0.1 s before v399: an ordinary tap a little slow grew the row for a moment), at 0.4 s the page dims and the menu opens 16 under the item on its leading edge, the two moving up together
 // where the menu would not fit. A release before then is a tap; 10 points of drift is a scroll or a swipe. The finger can slide onto a row and
 // let go there; a tap on the lifted workout opens it; a tap anywhere else closes. The touches run in their own process (hold-menu-probe.mjs),
 // whose document, window, menu, dimmed page and lifted copy keep their listeners.
@@ -20,10 +20,10 @@ const tf = (s) => { const m = /^translateY\(([-\d.e]+)px\) scale\(([\d.e]+)\)$/.
 const css = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "index.html"), "utf8");
 const src = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "app", "main.js"), "utf8");
 
-test("held on a workout row: it lifts at 0.1 s, and at 0.4 s the page dims and its menu opens under it (the right-click's two)", () => {
-  assert.deepStrictEqual(brief(r.row.at99), { ...none, lifted: false }, "0.099 s: nothing yet");
-  assert.strictEqual(r.row.at101.lifted, true, "0.101 s: the row lifts");
-  assert.strictEqual(r.row.at101.grown, "scale(1.035)", "growing 3.5%, as Apple's row grows by the time its menu comes (measured 3.6%)");
+test("held on a workout row: it lifts at 0.24 s, and at 0.4 s the page dims and its menu opens under it (the right-click's two)", () => {
+  assert.deepStrictEqual(brief(r.row.at239), { ...none, lifted: false }, "0.239 s: nothing yet (v396 lifted at 0.1 s, in the middle of a slow tap)");
+  assert.strictEqual(r.row.at241.lifted, true, "0.241 s: the row lifts");
+  assert.strictEqual(r.row.at241.grown, "scale(1.035)", "growing 3.5%, as Apple's row grows by the time its menu comes (measured 3.6%)");
   assert.strictEqual(r.row.at399.menu, false, "0.399 s: no menu yet (measured: a hold of 0.35 s is still a tap)");
   assert.deepStrictEqual(brief(r.row.at401), { open: true, menu: true, lifted: true, dim: true }, "0.401 s: the menu, over the dimmed page, the row still lifted");
   assert.deepStrictEqual(r.row.at401.labels, ROW);
@@ -119,7 +119,7 @@ test("the review's findings (10 Nov): a menu that comes under a still finger pic
   assert.deepStrictEqual({ kept: r.row.closedUnder.kept, clickEaten: r.row.closedUnder.clickEaten }, { kept: true, clickEaten: true }, "the menu closed while the finger was still down (Escape, a turn of the phone): its release still clicks nothing");
   assert.deepStrictEqual({ swipe: r.row.swipeFirst.swipe, menu: r.row.swipeFirst.menu, lifted: r.row.swipeFirst.lifted }, { swipe: true, menu: false, lifted: false }, "the row's swipe took the finger 9 points to the left just before 0.4 s: no menu, the swipe keeps the row");
   assert.deepStrictEqual(r.row.liftTapNow, { view: "training", lifted: false, dim: false }, "a tap on the lifted workout: it opens with the copy and the dim already gone");
-  assert.deepStrictEqual(brief(r.ex.onChip.lift150), none, "a box that is a field (Reps, Rest, a set's Weight): not lifted at 0.15 s (a slow tap that opens its field)");
+  assert.deepStrictEqual(brief(r.ex.onChip.lift300), none, "a box that is a field (Reps, Rest, a set's Weight): not lifted at 0.3 s (a slow tap that opens its field)");
   assert.deepStrictEqual(brief(r.ex.onChip.at600), none, "nor a menu at 0.6 s");
   assert.deepStrictEqual(brief(r.ex.onTiles), none, "the tempo's tiles: the tempo field's");
 });
@@ -179,12 +179,12 @@ test("the menu still rising into its place under a finger that slid onto it: the
 });
 
 test("the row's swipe or the swipe back taking the finger lets the hold go on that very move, lifted or not; the menu up, neither starts", () => {
-  assert.deepStrictEqual({ swipe: r.row.takenEarly.swipe, atTake: brief(r.row.takenEarly.atTake), at150: brief(r.row.takenEarly.at150) }, { swipe: true, atTake: none, at150: none }, "the row's swipe took it at 0.05 s: no copy lifts at 0.1 s");
+  assert.deepStrictEqual({ swipe: r.row.takenEarly.swipe, atTake: brief(r.row.takenEarly.atTake), at300: brief(r.row.takenEarly.at300) }, { swipe: true, atTake: none, at300: none }, "the row's swipe took it at 0.05 s: no copy lifts at 0.24 s");
   assert.deepStrictEqual({ lifted: r.row.takenLate.lifted, swipe: r.row.takenLate.swipe, now: brief(r.row.takenLate.now) }, { lifted: true, swipe: true, now: none }, "lifted, then taken: the copy is down on that move, not at 0.4 s");
-  assert.deepStrictEqual({ held: r.row.backEarly.held, atTake: brief(r.row.backEarly.atTake), at150: brief(r.row.backEarly.at150) }, { held: true, atTake: none, at150: none }, "the swipe back took it at 0.05 s");
+  assert.deepStrictEqual({ held: r.row.backEarly.held, atTake: brief(r.row.backEarly.atTake), at300: brief(r.row.backEarly.at300) }, { held: true, atTake: none, at300: none }, "the swipe back took it at 0.05 s");
   assert.deepStrictEqual({ lifted: r.row.backLate.lifted, held: r.row.backLate.held, now: brief(r.row.backLate.now) }, { lifted: true, held: true, now: none }, "lifted, then the swipe back took it");
   assert.deepStrictEqual(r.row.backAfterMenu, { sw: null, menu: true }, "after the menu came, a slide to the right never starts the swipe back under it");
-  assert.deepStrictEqual({ settling: r.row.whileSettling.settling, hold: r.row.whileSettling.hold, at150: brief(r.row.whileSettling.at150) }, { settling: true, hold: null, at150: none }, "while the pages settle from a swipe back, a touch holds nothing");
+  assert.deepStrictEqual({ settling: r.row.whileSettling.settling, hold: r.row.whileSettling.hold, at300: brief(r.row.whileSettling.at300) }, { settling: true, hold: null, at300: none }, "while the pages settle from a swipe back, a touch holds nothing");
   assert.deepStrictEqual({ open: r.row.rowOpen.open, hold: r.row.rowOpen.hold, at500: brief(r.row.rowOpen.at500) }, { open: true, hold: null, at500: none }, "a row swiped open: a touch only closes it");
 });
 
@@ -230,5 +230,5 @@ test("the menu is measured at its own size, not where the last bubble left it; a
   assert.strictEqual(r.row.measuredAt, "0px", "measured from the screen's left (where the last bubble stood, the edge would squeeze it taller)");
   assert.ok(/#whenPop\.lift\s*\{\s*touch-action:\s*none;\s*\}/.test(css), "a second finger dragging on the menu does not scroll the page (which would close it); measured: Apple's menu does not move the page either");
   assert.ok(/@media \(any-pointer: coarse\) \{[^\n]*\n\s*body:not\(\.client\) \.row \{[^}]*user-select: none;[^}]*\}[^\n]*\n\s*body:not\(\.client\) \.row input, body:not\(\.client\) \.row textarea \{[^}]*user-select: text;[^}]*\}[^\n]*\n\s*\}/.test(css), "the coach's card is unselectable only on a touch screen (iOS decides at the touch); on the Mac its words select as ever");
-  assert.ok(!/^\s*body:not\(\.client\) \.row \{ -webkit-user-select: none/m.test(css.replace(/@media \(any-pointer: coarse\) \{[\s\S]*?\n  \}\n/, "")), "and nowhere outside it");
+  assert.ok(!/^\s*body:not\(\.client\) \.row \{ -webkit-user-select: none/m.test(css.replace(/@media \(any-pointer: coarse\) \{[\s\S]*?\n  \}\n/g, "")), "and nowhere outside it");   // (every such block: v399 has one more, the buttons')
 });

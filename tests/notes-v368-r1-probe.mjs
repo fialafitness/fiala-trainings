@@ -14,18 +14,19 @@ await runScene(async (p) => {
     return true; })()`);
   const T = (type, x, y) => p.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 9 }] });
 
-  // R1-1: a swipe back that begins with the finger resting on the Back circle (pressed: scaled to 0.97, as WebKit keeps it while the touch moves): Back stays put
+  // R1-1: a swipe back that begins with the finger resting on the Back circle (pressed: scaled to 0.97, as WebKit keeps it while the touch moves): Back stays put. Since v399 a press shrinks nothing (own); the look of then is put back here, so a button drawn smaller still never counts as one that moved
   await own("pressedBack", async () => {
     await p.evalJs(`(async () => { await __notesSeed(); __i.set({ tab: "workouts" }); __i.fns.render(); await __wait(200); __i.fns.go({ name: "training", id: "t1" }); await __wait(500); __i.fns.forceSwipe(true); return true; })()`);
     const b = await p.evalJs(`__box(document.getElementById("back"))`);
     await p.send("DOM.enable"); await p.send("CSS.enable");
     const doc = await p.send("DOM.getDocument", { depth: -1 }), q = await p.send("DOM.querySelector", { nodeId: doc.result.root.nodeId, selector: "header .bar > #back" });
     await p.send("CSS.forcePseudoState", { nodeId: q.result.nodeId, forcedPseudoClasses: ["active"] }); await sleep(400);
+    const own = await p.evalJs(`getComputedStyle(document.getElementById("back")).transform`); await p.evalJs(`(() => { const st = document.createElement("style"); st.id = "asv368"; st.textContent = "header .bar > #back:active { transform: scale(0.97); }"; document.head.append(st); return true; })()`); await sleep(50);
     const scaled = await p.evalJs(`getComputedStyle(document.getElementById("back")).transform`);
     const y = Math.round(b.y + b.h / 2); await T("touchStart", 20, y); for (let x = 34; x <= 300; x += 14) { await sleep(16); await T("touchMove", x, y); }
     const st = await p.evalJs(`(() => { const s = __i.fns.swipeState(); return s ? { out: s.glassOut || [], in: s.glassIn || [] } : null; })()`);
     await T("touchEnd"); await sleep(1200); await p.send("CSS.forcePseudoState", { nodeId: q.result.nodeId, forcedPseudoClasses: [] });
-    const r = { scaled, st, landed: await p.evalJs(`__i.get().view.name`) }; await p.evalJs(`(() => { __i.fns.forceSwipe(false); return true; })()`); return r; });
+    const r = { own, scaled, st, landed: await p.evalJs(`__i.get().view.name`) }; await p.evalJs(`(() => { document.getElementById("asv368").remove(); __i.fns.forceSwipe(false); return true; })()`); return r; });
 
   // R1-2: a long note, read at its end with the caret there, the phone turned sideways and back: the page comes back where it was, the note whole
   await own("turns", async () => {

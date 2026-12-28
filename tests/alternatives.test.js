@@ -138,7 +138,7 @@ test("the look, as measured: the chevrons 9 by 13 at 17 points on the baseline, 
   assert.ok(html.includes("  #whenPop.menu.checks .wopt { position: relative; padding-left: 32px; }"));
   assert.ok(html.includes("  #whenPop.menu .wopt .ck { position: absolute; left: 10.7px; top: 50%; width: 0.647em; height: 0.618em; margin-top: -0.309em; overflow: visible; }"));
   assert.ok(html.includes("  #whenPop .msep { flex: none; height: 1px; margin: 10px 12px; background: var(--menu-sep); }"));
-  assert.ok(html.includes("  .row .top .name-pop:active { opacity: 0.6; }") && !html.includes(".name-pop:active .nw"), "pressed: the name dims once, its last word with it (the review: it dimmed twice)");
+  assert.ok(html.includes("  .row .top .name-pop.pr { opacity: 0.6; }") && !html.includes(".name-pop.pr .nw") && !html.includes(".name-pop:active"), "pressed: the name dims once, its last word with it (the review: it dimmed twice)");
   assert.ok(html.includes("  .alt-sheet .list button:focus-visible, .alt-sheet .alt-field:focus-visible { outline-offset: -2px; }"), "a keyboard's ring inside its row (the review: the list clipped it)");
   assert.ok(html.includes("  .block.done.open.summary .row .top .name-pop { cursor: default; }"), "no hand over a name that does nothing");
   assert.strictEqual(count("--menu-sep: rgba(0,0,0,0.08); --pop-chev: rgba(60,60,67,0.6);"), 1, "light");

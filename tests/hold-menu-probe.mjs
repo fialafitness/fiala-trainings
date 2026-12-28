@@ -156,7 +156,7 @@ const out = {};
 
 // ---------- a workout row ----------
 out.row = {};
-{ const r = rowOnPage(); down(r.pri); await advance(99); out.row.at99 = state(); await advance(2); out.row.at101 = state(); await advance(298); out.row.at399 = state(); await advance(2);
+{ const r = rowOnPage(); down(r.pri); await advance(239); out.row.at239 = state(); await advance(2); out.row.at241 = state(); await advance(158); out.row.at399 = state(); await advance(2);
   out.row.at401 = state(); out.row.at401.lift = pop.classList.contains("lift"); out.row.at401.hung = pop.classList.contains("hung"); out.row.at401.place = { left: pop.style.left, top: pop.style.top, moved: box.style.transform, liftOff: pop.style["--lift-off"] };
   const u = up(r.pri); out.row.release = { kept: u.defaultPrevented, ...state() };
   const c = fire("click", { target: r.pri }); out.row.release.clickEaten = c.defaultPrevented && !!c.stoppedAll;
@@ -169,13 +169,13 @@ out.row = {};
   out.row.liftTap = { view: app.get().view.name, id: app.get().view.id, ...state() }; }
 { const r = rowOnPage(); down(r.pri); await advance(300); const u = up(r.pri); await advance(300);   // let go at 0.3 s: a tap, as ever
   out.row.early = { kept: u.defaultPrevented, ...state() }; const c = fire("click", { target: r.pri }); out.row.early.clickEaten = c.defaultPrevented; }
-{ const r = rowOnPage(); down(r.pri); await advance(150); const dm = move(r.pri, 205, 545); await advance(300);   // 8.6 points of drift: still the menu (measured: 8 keep it); before the menu a move is the page's
+{ const r = rowOnPage(); down(r.pri); await advance(300); const dm = move(r.pri, 205, 545); await advance(150);   // 8.6 points of drift: still the menu (measured: 8 keep it); before the menu a move is the page's
   out.row.drift8 = { ...state(), moveKept: dm.defaultPrevented }; await reset(); }
-{ const r = rowOnPage(); down(r.pri); await advance(150); move(r.pri, 200, 550); await advance(300);   // 12 points: a scroll (measured: 16 lose it), and the lifted copy is down at once
+{ const r = rowOnPage(); down(r.pri); await advance(300); move(r.pri, 200, 550); await advance(150);   // 12 points: a scroll (measured: 16 lose it), and the lifted copy is down at once
   out.row.drift12 = state(); up(r.pri, 200, 550); await reset(); }
-{ const r = rowOnPage(); down(r.pri); await advance(150); move(r.pri, 200, 538, [T(300, 600, 2)]); await advance(300);   // a second finger
+{ const r = rowOnPage(); down(r.pri); await advance(300); move(r.pri, 200, 538, [T(300, 600, 2)]); await advance(150);   // a second finger
   out.row.twoFingers = state(); await reset(); }
-{ const r = rowOnPage(); down(r.pri); await advance(150); fireWin("scroll"); await advance(300); out.row.scrolled = state(); await reset(); }   // the page scrolled under the finger
+{ const r = rowOnPage(); down(r.pri); await advance(300); fireWin("scroll"); await advance(150); out.row.scrolled = state(); await reset(); }   // the page scrolled under the finger
 { const r = rowOnPage(); down(r.sa); await advance(500); out.row.onAction = state(); up(r.sa); await reset(); }   // the swipe's own buttons are not the row
 { const r = rowOnPage(); fns.showWhen(onPage(mk("button")), [{ k: "Best", v: "225 lb", d: "Oct 8" }]); down(r.pri); await advance(500);   // a bubble is up: this touch only closes it
   out.row.underBubble = { ...state(), labels: null, holdNone: fns.holdState() === null }; up(r.pri); await reset(); }
@@ -183,11 +183,11 @@ out.row = {};
   out.row.typing = state(); up(r.pri); document.activeElement = null; await reset(); }
 { const r = rowOnPage(); maps.trainings.get("w1").completedAt = "2026-11-02T18:00:00.000Z"; down(r.pri); await advance(500);   // finished meanwhile: nothing to hold
   out.row.finished = state(); up(r.pri); await reset(); }
-{ const r = rowOnPage(); down(r.pri); await advance(200); maps.trainings.get("w1").completedAt = "2026-11-02T18:00:00.000Z"; await advance(300);   // finished during the hold (a sync): no menu, the copy down
+{ const r = rowOnPage(); down(r.pri); await advance(300); maps.trainings.get("w1").completedAt = "2026-11-02T18:00:00.000Z"; await advance(200);   // finished during the hold (a sync): no menu, the copy down
   out.row.finishedDuring = state(); up(r.pri); await reset(); }
-{ const r = rowOnPage(); const f = onPage(mk("input")); document.activeElement = f; down(r.pri); await advance(200);   // typing: not even the lift
+{ const r = rowOnPage(); const f = onPage(mk("input")); document.activeElement = f; down(r.pri); await advance(300);   // typing: not even the lift
   out.row.typingLift = state(); up(r.pri); document.activeElement = null; await reset(); }
-{ const r = rowOnPage(); fns.showWhen(onPage(mk("button")), [{ k: "Best", v: "225 lb", d: "Oct 8" }]); down(r.pri); await advance(200);   // a bubble up: not even the lift
+{ const r = rowOnPage(); fns.showWhen(onPage(mk("button")), [{ k: "Best", v: "225 lb", d: "Oct 8" }]); down(r.pri); await advance(300);   // a bubble up: not even the lift
   out.row.bubbleLift = state(); up(r.pri); await reset(); }
 { const r = rowOnPage(); down(r.pri); await advance(500); move(r.pri, 150, 539); move(r.pri, 90, 540);   // the finger goes clearly sideways after the menu came: the row does not slide under it
   out.row.sideways = { swipe: fns.rowSwipe(), menu: bg.hidden === false }; up(r.pri, 90, 540); await reset(); }
@@ -203,7 +203,7 @@ out.row = {};
   out.row.slideOff = { over, off, picker: !!fns.datePicker(), ...state() }; await reset(); }
 { const r = rowOnPage(); down(r.pri); await advance(500); const ev = fire("contextmenu", { target: r.pri, pointerType: "touch", clientX: 200, clientY: 538 });   // Android's long press comes after: its own menu never shows over this one, and this one stays
   out.row.androidMenu = { kept: ev.defaultPrevented, ...state() }; up(r.pri); await reset(); }
-{ const r = rowOnPage(); down(r.pri); await advance(200); const ev = fire("contextmenu", { target: r.pri, pointerType: "touch", clientX: 200, clientY: 538 });   // or before it: the hold goes on
+{ const r = rowOnPage(); down(r.pri); await advance(300); const ev = fire("contextmenu", { target: r.pri, pointerType: "touch", clientX: 200, clientY: 538 });   // or before it: the hold goes on
   await advance(300); out.row.androidEarly = { kept: ev.defaultPrevented, ...state() }; up(r.pri); await reset(); }
 { const r = rowOnPage(); down(r.pri); await advance(500); up(r.pri);                 // a right-click elsewhere while a held row's menu is up (an iPad's trackpad): it closes, as any menu
   const ev = fire("contextmenu", { target: elsewhere, pointerType: "mouse", clientX: 50, clientY: 50 }); await advance(300); out.row.mouseCtx = { closed: bg.hidden === true }; await reset(); }
@@ -233,7 +233,7 @@ const menuAt = (x, y) => { const top = parseFloat(pop.style.top), left = parseFl
   out.row.slidBack = { kept: u.defaultPrevented, picked: !!fns.datePicker() || !!app.get().asking || !!fns.tpKeyNow() }; if (fns.tpKeyNow()) fire("keydown", { key: "Escape" });   /* (v390: the second row is Add Time, its wheel) */ fns.closeSkip(); fns.closeDatePicker(); await reset(); }
 { const r = rowOnPage(); down(r.pri); await advance(500); fire("keydown", { key: "Escape" }); await advance(300);   // the menu closed while the finger is still down (Escape, a turn of the phone): its release still clicks nothing
   const u = up(r.pri); const c = fire("click", { target: r.pri }); out.row.closedUnder = { kept: u.defaultPrevented, clickEaten: c.defaultPrevented, ...state() }; await reset(); }
-{ const r = rowOnPage(); down(r.pri); await advance(200); move(r.pri, 191, 538); await advance(250);   // the row's swipe takes the finger (9 points to the left) just before 0.4 s: no menu, the swipe keeps it
+{ const r = rowOnPage(); down(r.pri); await advance(300); move(r.pri, 191, 538); await advance(150);   // the row's swipe takes the finger (9 points to the left) just before 0.4 s: no menu, the swipe keeps it
   out.row.swipeFirst = { swipe: !!fns.rowSwipe(), ...state() }; up(r.pri, 191, 538); await advance(600); await reset(); }
 { const r = rowOnPage(); down(r.pri); await advance(500); up(r.pri);                 // a tap on the lifted workout: the copy and the dim go at once, not over the workout that opens
   tap2(dim, 200, 530);
@@ -276,22 +276,22 @@ const menuAt = (x, y) => { const top = parseFloat(pop.style.top), left = parseFl
   const u = up(r.pri); const c = fire("click", { target: r.pri }); out.row.secondFingerGone = { releaseCancelled: u.defaultPrevented, clickEaten: c.defaultPrevented && !!c.stoppedAll }; await reset(); }
 
 // the row's swipe or the swipe back taking the finger lets the hold go on that very move, lifted or not
-{ const r = rowOnPage(); down(r.pri); await advance(50); move(r.pri, 191, 538); const atTake = state(); await advance(100);   // the row's swipe takes it 9 points to the left at 0.05 s; the finger rests
-  out.row.takenEarly = { swipe: !!fns.rowSwipe(), atTake, at150: state() }; up(r.pri, 191, 538); await advance(600); await reset(); }
-{ const r = rowOnPage(); down(r.pri); await advance(150); const lifted = box.hidden === false; move(r.pri, 191, 538);   // lifted first, then taken
+{ const r = rowOnPage(); down(r.pri); await advance(50); move(r.pri, 191, 538); const atTake = state(); await advance(250);   // the row's swipe takes it 9 points to the left at 0.05 s; the finger rests
+  out.row.takenEarly = { swipe: !!fns.rowSwipe(), atTake, at300: state() }; up(r.pri, 191, 538); await advance(600); await reset(); }
+{ const r = rowOnPage(); down(r.pri); await advance(300); const lifted = box.hidden === false; move(r.pri, 191, 538);   // lifted first, then taken
   out.row.takenLate = { lifted, swipe: !!fns.rowSwipe(), now: state() }; up(r.pri, 191, 538); await advance(600); await reset(); }
 const backOn = () => { fns.forceSwipe(true); document.getElementById("back").hidden = false; };   // the home-screen app on a page with Back: the swipe back is on
 const cancel = (target, x, y) => fire("touchcancel", { target, touches: [], changedTouches: [T(x, y)], cancelable: false });
-{ const r = rowOnPage(500, false); backOn(); down(r.pri); await advance(50); move(r.pri, 209, 538); const atTake = state(), held = !!(fns.swipeState() || {}).held; await advance(100);   // the swipe back takes it, 9 points to the right
-  out.row.backEarly = { held, atTake, at150: state() }; cancel(r.pri, 209, 538); fns.forceSwipe(false); await reset(); }
-{ const r = rowOnPage(500, false); backOn(); down(r.pri); await advance(150); const lifted = box.hidden === false; move(r.pri, 209, 538);
+{ const r = rowOnPage(500, false); backOn(); down(r.pri); await advance(50); move(r.pri, 209, 538); const atTake = state(), held = !!(fns.swipeState() || {}).held; await advance(250);   // the swipe back takes it, 9 points to the right
+  out.row.backEarly = { held, atTake, at300: state() }; cancel(r.pri, 209, 538); fns.forceSwipe(false); await reset(); }
+{ const r = rowOnPage(500, false); backOn(); down(r.pri); await advance(300); const lifted = box.hidden === false; move(r.pri, 209, 538);
   out.row.backLate = { lifted, held: !!(fns.swipeState() || {}).held, now: state() }; cancel(r.pri, 209, 538); fns.forceSwipe(false); await reset(); }
 { const r = rowOnPage(500, false); backOn(); down(r.pri); await advance(500); move(r.pri, 215, 540); move(r.pri, 230, 541); move(r.pri, 260, 542);   // after the menu came, sliding right: the page does not swipe back under it
   out.row.backAfterMenu = { sw: fns.swipeState(), menu: bg.hidden === false }; up(r.pri, 260, 542); fns.forceSwipe(false); await reset(); }
 { const r = rowOnPage(500, false); backOn(); down(r.pri); move(r.pri, 209, 538); await advance(16); move(r.pri, 230, 538); await advance(16); move(r.pri, 240, 538); await advance(16);
   up(r.pri, 240, 538); await advance(30); const sw = fns.swipeState();                   // a swipe back let go: while the pages settle, a touch holds nothing
-  fire("touchstart", { target: r.pri, touches: [T(200, 538, 7)], changedTouches: [T(200, 538, 7)], cancelable: true }); const hold = fns.holdState(); await advance(150);
-  out.row.whileSettling = { settling: !!sw && (sw.on || sw.busy), hold, at150: state() }; fire("touchend", { target: r.pri, touches: [], changedTouches: [T(200, 538, 7)], cancelable: true });
+  fire("touchstart", { target: r.pri, touches: [T(200, 538, 7)], changedTouches: [T(200, 538, 7)], cancelable: true }); const hold = fns.holdState(); await advance(300);
+  out.row.whileSettling = { settling: !!sw && (sw.on || sw.busy), hold, at300: state() }; fire("touchend", { target: r.pri, touches: [], changedTouches: [T(200, 538, 7)], cancelable: true });
   await advance(3500); fns.forceSwipe(false); await reset(); }
 { const r = rowOnPage(); down(r.pri, 300, 538); for (let x = 290; x >= 150; x -= 10) { move(r.pri, x, 538); await advance(16); } await advance(200); up(r.pri, 150, 538); await advance(800);   // a row swiped open: a touch on it only closes it
   const open = !!(fns.rowSwipe() || {}).open; down(r.pri, 100, 538); const hold = fns.holdState(); await advance(500);
@@ -299,9 +299,9 @@ const cancel = (target, x, y) => fire("touchcancel", { target, touches: [], chan
 // what comes during the hold: the phone turned (the menu closes; a copy whose item moved goes at once), typing, a question
 { const r = rowOnPage(); down(r.pri); await advance(500); up(r.pri); r.li.rect = { left: 17, top: 300, width: 800, height: 76 }; fireWin("resize");
   out.row.turned = { menu: bg.hidden === false, lifted: box.hidden === false, dimShown: dim.hidden === false }; await advance(300); out.row.turned.after = { lifted: box.hidden === false, dimShown: dim.hidden === false }; await reset(); }
-{ const r = rowOnPage(); down(r.pri); await advance(200); const f = onPage(mk("input")); document.activeElement = f; await advance(250);
+{ const r = rowOnPage(); down(r.pri); await advance(300); const f = onPage(mk("input")); document.activeElement = f; await advance(150);
   out.row.typedDuring = state(); up(r.pri); document.activeElement = null; await reset(); }
-{ const r = rowOnPage(); down(r.pri); await advance(200); app.set({ asking: { kind: "test" } }); await advance(250);
+{ const r = rowOnPage(); down(r.pri); await advance(300); app.set({ asking: { kind: "test" } }); await advance(150);
   out.row.askedDuring = state(); app.set({ asking: null }); up(r.pri); await reset(); }
 
 // after the menu: the closing tap's copy settles back, but goes at once if the page moves under it or a new touch comes; the dim takes no touch
@@ -396,7 +396,7 @@ const exerciseOnPage = (o = {}) => {
 { const x = exerciseOnPage(); down(x.name, 150, 440); await advance(600); out.ex.onField = state(); up(x.name, 150, 440); await reset(); }   // on a field: iOS's own (its loupe and caret)
 { const x = exerciseOnPage(); down(x.player, 150, 600); await advance(600); out.ex.inPlayer = state(); up(x.player, 150, 600); await reset(); }   // in its open video: not the exercise
 { const x = exerciseOnPage(); down(x.more, 345, 492); await advance(600); out.ex.onMore = state(); up(x.more, 345, 492); await reset(); }   // its "…" held: the same menu, under the lifted exercise
-{ const x = exerciseOnPage(); down(x.chipVal, 100, 560); await advance(150); const lift150 = state(); await advance(450); out.ex.onChip = { lift150, at600: state() }; up(x.chipVal, 100, 560); await reset(); }   // a box that is a field (Reps, Rest, the set's Weight): its own, never lifted
+{ const x = exerciseOnPage(); down(x.chipVal, 100, 560); await advance(300); const lift300 = state(); await advance(300); out.ex.onChip = { lift300, at600: state() }; up(x.chipVal, 100, 560); await reset(); }   // a box that is a field (Reps, Rest, the set's Weight): its own, never lifted
 { const x = exerciseOnPage(); down(x.tile, 100, 640); await advance(600); out.ex.onTiles = state(); up(x.tile, 100, 640); await reset(); }   // the tempo's tiles: the tempo field's
 
 { const x = exerciseOnPage({ rect: { left: 27, top: 100, width: 347, height: 900 } }); down(x.icons, 150, 493); await advance(401);   // a card too tall for the room: it shrinks to fit over its menu, from the top margin

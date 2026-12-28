@@ -524,7 +524,7 @@ const r16 = R16.map((c) => ({ ...c, out: r8(["seq16b", c.size, JSON.stringify(c.
 test("check round 16, W-1: a right or Control press on the banner as it leaves (on a Mac its menu takes the release): the next ordinary click is never eaten, the Add's first press adds, and later her Complete set's (it stayed set, eating a click anywhere)", () => {
   for (const c of r16) {
     assert.strictEqual(c.out.error, undefined, c.name + ": " + c.out.error);
-    const clk = (c.out.clk || []).filter((x) => x.k === "click" && x.tgt !== "tMore" && x.tgt !== "wopt").map((x) => x.tgt || "row");
+    const clk = (c.out.clk || []).filter((x) => x.k === "click" && x.tgt !== "tMore" && !/^wopt( pr)?$/.test(x.tgt)).map((x) => x.tgt || "row");   // (v399: a menu's row still wears its press as its click comes)
     if (c.name === "R-norel-late") assert.strictEqual(clk.slice(0, 2).join(" "), "rows hapticSwitch", c.name + ": " + clk.join(" "));
     else { const after = (c.out.clk || []).filter((x) => x.k === "after").map((x) => x.rows + " " + x.v); assert.strictEqual(after[2], "6 training", c.name + ": " + after.join(", ")); }
   }

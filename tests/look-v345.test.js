@@ -46,5 +46,5 @@ test("v345 (check round 9, R9-1): a keyboard's Enter on the top chevron folds th
 test("v345 (check round 9, R9-2): the top chevron dims under the pointer (0.85), as the foot's fold does, and comes back when the pointer leaves", () => {
   assert.ok(!P.error, P.error);
   assert.ok(P.hover && !P.hover.noFold, "opened: a chevron at the title");
-  assert.deepStrictEqual(P.hover, { off: "1", on: "0.85", away: "1" });
+  assert.deepStrictEqual(P.hover, { off: "1", on: "0.85", away: "1", phone: [true, "1"] });   // phone: hovered there (a finger's), and not dimmed (v399)
 });

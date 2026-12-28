@@ -69,7 +69,7 @@ test("the two buttons sit together, left of play: an outline when off, the ink d
   assert.ok(html.includes("  body.client .block.ahead .ramp-tip .sign { width: 1.125rem; height: 1.125rem; padding: 0.1875rem; margin-left: 0.3125rem; vertical-align: -0.28125rem; }"), "18 beside the smaller words of a card still to come");
   assert.ok(html.includes("  .ramp-tip { display: inline; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; appearance: none; font: inherit; color: inherit; letter-spacing: inherit; text-align: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }"), "the phrase in the line's own type, no box of its own");
   assert.ok(!html.includes(".ramp-tip::before"), "no tap area grown round a small arrow: the phrase is wide enough, and stays inside its line");
-  assert.ok(html.includes("  @media (hover: none) { .ex-icons .ramp-btn:hover, .ex-icons .pyr-btn:hover { opacity: 1; } }"), "on a touch screen a tap's hover stays: a switch must not stay dimmed after it");
+  assert.ok(html.includes("  @media (hover: none) { .ex-icons .ramp-btn:hover:not(.pr), .ex-icons .pyr-btn:hover:not(.pr) { opacity: 1; } }"), "on a touch screen a tap's hover stays: a switch must not stay dimmed after it (v399: pressed, it dims as the discs beside it)");
   assert.match(src, /const RAMP_TIP = \["Add weight each set", "Start lighter and go up a little every set"\];/);
   assert.match(src, /const PYR_TIP = \["Fewer reps, more weight", "Each set, drop the reps and go a little heavier"\];/);
   assert.ok(src.includes("const PYR_ICON = '<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M5.85 3.95A0.7 0.7 0 0 1 6.55 3.25"), "his pick A, Tiers: our own solid path on the arrow's grid");

@@ -104,8 +104,8 @@ test("the client, and the coach's Client view, see the set bar as before, with n
 test("the count is a disc as tall as the set bar, in the play disc's ink; the − / + and their styles are gone; the long list has its rim on itself", () => {
   assert.ok(html.includes("  .tracker:has(> .tr-count) { flex-wrap: nowrap; }"), "one line always: the count never takes a line of its own");
   assert.ok(html.includes("  .tracker .tr-count { position: relative; display: flex; align-items: center; justify-content: center; flex: none; align-self: center; width: 40px; min-width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: var(--ink-on); font-size: 1.0625rem; font-weight: 600; letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; -webkit-tap-highlight-color: transparent; }"), "40 across (v393; 48 before), as tall as the bar; white on his dark phone, black in light; 17 semibold, 99 fits");
-  const hoverAt = html.indexOf("  @media (hover: none) { .tracker .tr-count:hover { opacity: 1; } }"), activeAt = html.indexOf("  .tracker .tr-count:active { opacity: 0.6; }");
-  assert.ok(hoverAt > 0 && activeAt > hoverAt, "no hover dim kept on a phone, and the press dim after it so it wins");
+  const hoverAt = html.indexOf("  @media (hover: none) { .tracker .tr-count:hover { opacity: 1; } }"), pressAt = html.indexOf("  .tracker .tr-count.pr { opacity: 0.6; }");
+  assert.ok(hoverAt > 0 && pressAt > hoverAt, "no hover dim kept on a phone, and the press dim after it so it wins");
   assert.ok(html.includes("  #whenPop.menu.long { max-height: 528px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; box-shadow: 0 10px 30px var(--glass-menu-shadow), 0 0 0 0.5px var(--glass-menu-edge), inset 0 0.5px 0 var(--glass-menu-rim), inset 0 -0.5px 0 var(--glass-menu-rim-b); }"), "twelve rows of 42 and its padding; the rim on the bubble itself");
   assert.ok(html.includes("  #whenPop.menu.long::after { display: none; }"), "the ring of its own scrolled away with the rows (seen on the simulator)");
   for (const gone of [".tr-steps", ".tracker .step"]) assert.ok(!html.includes(gone), gone);

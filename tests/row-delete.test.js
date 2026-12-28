@@ -94,7 +94,7 @@ test("the client's own app: no Delete in any row's menu", () => {
 
 test("a template folder's row is as tall as a template's two-line row (the owner's pick A): the same padding and lines, so it stays so at any text size", () => {
   assert.ok(html.includes("  .list li[data-fid] > button { min-height: calc(26px + 1.55 * 1.0625rem + 1.55 * 0.8125rem); }"), "12 + 12 padding and the 2 between the lines, a 17-pt line and a 13-pt line, each 1.55 tall: 72.5");
-  for (const rule of ["  .list button {\n    appearance: none; border: 0; background: none; width: 100%; text-align: left; cursor: pointer;\n    min-height: 56px; padding: 12px 20px;", "    font-size: 1.0625rem; letter-spacing: -0.01em; color: var(--text-primary); transition: opacity 300ms ease;",
+  for (const rule of ["  .list button {\n    appearance: none; border: 0; background: none; width: 100%; text-align: left; cursor: pointer;\n    min-height: 56px; padding: 12px 20px;", "    font-size: 1.0625rem; letter-spacing: -0.01em; color: var(--text-primary); transition: opacity var(--fade) ease;",
     "  .list .pri { display: block; }", "  .list .sec { display: block; font-size: 0.8125rem; color: var(--text-tertiary); letter-spacing: 0; margin-top: 2px; }"]) assert.ok(html.includes(rule), "what the template's row is made of (change one, change the folder's sum): " + rule.trim().slice(0, 60));
   assert.ok(/\n {4}line-height: 1\.55;/.test(html), "the page's line height, 1.55");
 });

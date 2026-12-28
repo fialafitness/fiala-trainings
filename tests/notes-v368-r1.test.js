@@ -14,7 +14,7 @@ const ok = (o, k) => { assert.ok(o[k] && !o[k].error, k + ": " + JSON.stringify(
 
 test("R1-1: a swipe back from a workout begun with the finger resting on Back (pressed, scaled to 0.97): Back stays where it is; the … and Coach | Client go, her photo comes", () => {
   const r = ok(P(), "pressedBack");
-  assert.strictEqual(r.scaled, "matrix(0.97, 0, 0, 0.97, 0, 0)", "Back pressed as the swipe starts");
+  assert.strictEqual(r.own, "none", "(v399) the app's own press shrinks nothing"); assert.strictEqual(r.scaled, "matrix(0.97, 0, 0, 0.97, 0, 0)", "Back pressed as the swipe starts, as it looked in v368");
   assert.ok(!r.st.out.includes("back") && !r.st.in.includes("back"), "Back neither goes nor comes: " + JSON.stringify(r.st));
   assert.deepStrictEqual([r.st.out.sort(), r.st.in], [["tMore", "viewSeg"], ["meDisc"]]); assert.strictEqual(r.landed, "client");
 });
