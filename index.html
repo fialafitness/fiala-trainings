@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="modulepreload" href="./app/win.js">
-<link rel="modulepreload" href="./app/main.js?v=397">
+<link rel="modulepreload" href="./app/main.js?v=398">
 <link rel="modulepreload" href="./app/sync.js">
 <link rel="modulepreload" href="./app/model.js">
 <link rel="modulepreload" href="./app/catalog.js">
@@ -1759,6 +1759,10 @@
   .ut-list .rm-opt > .sub { margin-left: auto; }   /* v391 (his pick A, Units & Time): the example or the unit at the right, as Settings' values */
   body.client .client-only.ut-w { display: block; }   /* her Weights: a heading over its list, not the row of flex .client-only makes */
   #vUnitsTime .settings-list { margin-bottom: 20px; }   /* 20 between the cards, as Settings' own (the reminders' tick list has none); his line under Time then 8 under its card, by .list-foot's own -12 */
+  #vNotif .settings-list { margin-bottom: 20px; }   /* v398 (phone alerts, step 1): 20 between the cards, as Units & Time; each grey line 8 under its card (.list-foot's -12) */
+  #vNotif .sw-row > span:first-child { flex: 1 1 auto; min-width: 0; } #vNotif .nt-act { color: var(--brand-text); }   /* Send a Test Alert: an action, in the words' purple (Add photo's, Add Time's); its row above: "Allow Notifications" wraps beside its switch on a 320-point screen at a large Text Size, where the card's edge cut the switch (check round 35, KA4); one line keeps its own line height, so no pixel moves elsewhere (the other switch rows' 1.294 lifted the words 1 point) */
+  #vNotif .ios-switch[aria-disabled="true"] { opacity: 0.45; cursor: default; }   /* no alerts possible here (not on the Home Screen, turned off in iPhone Settings): the switch shows off and takes no tap */
+  #vNotif .ios-switch[aria-busy="true"] { cursor: progress; }   /* the iPhone's question up, or the address on its way */
   .plan-note { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; padding-top: 11px; border-top: 1px solid var(--card-border); font-size: 0.9375rem; line-height: 1.35; color: var(--text-secondary); }   /* v362: her heads-up as her package nears its end (Package Reminders, Coach and client) */
   .plan-note[hidden] { display: none; }
   .plan-note svg { width: 17px; height: 17px; flex: none; margin-top: 1px; color: var(--brand-text); }
@@ -2982,6 +2986,7 @@
       <li><button type="button" id="setNumber"><span>My number</span><span class="sub"><span class="val" id="setNumberVal"></span><span class="chev">&rsaquo;</span></span></button></li>
       <li><div class="srow"><span>Email</span><span class="sub"><span class="val" id="setEmail"></span></span></div></li>
     </ul>
+    <ul class="list settings-list trainer-only" id="notifCard"><li><button type="button" id="setNotif"><span>Notifications</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li></ul>
     <ul class="list settings-list">
       <li class="client-only"><button type="button" id="meGoals"><span>Goals</span><span class="sub"><span class="val" id="meGoalsVal"></span><span class="chev">&rsaquo;</span></span></button></li>
       <li class="client-only"><button type="button" id="meUnits"><span>Units &amp; Time</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li>
@@ -3048,6 +3053,15 @@
     <h2 class="list-head" id="utClockHead">Time</h2>
     <ul class="list settings-list rm-to ut-list" id="clockSeg" role="radiogroup" aria-labelledby="utClockHead"><li><button type="button" class="rm-opt" role="radio" data-clock="12" aria-checked="true"><svg class="rm-tick" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.6 6.2 12.2 13.6 3.9"/></svg><span>12-Hour</span><span class="sub"><span class="val" id="clockEx12">5:30 PM</span></span></button></li><li><button type="button" class="rm-opt" role="radio" data-clock="24" aria-checked="false"><svg class="rm-tick" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.6 6.2 12.2 13.6 3.9"/></svg><span>24-Hour</span><span class="sub"><span class="val" id="clockEx24">17:30</span></span></button></li></ul>
     <p class="list-foot trainer-only ut-note">Each client&rsquo;s weights are set on their card.</p>
+  </section>
+  <section id="vNotif" hidden>
+    <h1>Notifications</h1>
+    <ul class="list settings-list"><li><div class="srow sw-row"><span id="notifOnLabel">Allow Notifications</span><button type="button" class="ios-switch" id="notifOn" role="switch" aria-labelledby="notifOnLabel" aria-describedby="notifFoot" aria-checked="false"></button></div></li></ul>
+    <p class="list-foot" id="notifFoot">Get alerts on this iPhone, even when Fiala is closed.</p>
+    <div id="notifMore" hidden>
+      <ul class="list settings-list"><li><button type="button" id="notifTest" aria-describedby="notifSaid"><span class="nt-act">Send a Test Alert</span></button></li></ul>
+      <p class="list-foot" id="notifSaid" aria-live="polite"></p>
+    </div>
   </section>
 
   <section id="vMePersonal" hidden>
@@ -3575,7 +3589,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=397").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=398").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

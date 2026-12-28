@@ -58,7 +58,8 @@ await runScene(async (p) => {
   // the copy sheet
   await ev(`fns.copyWorkout("t1"); await __wait(800); const row = $("pickList").querySelector('button[data-id="c2"]'); if (row) row.click(); await __wait(1000); return true;`);
   const dayKey = (n) => ev(`const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + ${n}); return fns.localIso(d);`);
-  for (const n of [2, 4]) { const k = await dayKey(n); await tap('#dpGrid .dp-track > .cal[data-month="' + k.slice(0, 7) + '"] button[data-day="' + k + '"]'); await sleep(250); }
+  const tick = async (k) => { if (await ev(`return fns.datePicker().month;`) !== k.slice(0, 7)) { await tap("#dpNext"); await sleep(700); } await tap('#dpGrid .dp-track > .cal[data-month="' + k.slice(0, 7) + '"] button[data-day="' + k + '"]'); await sleep(250); };   // (in the last days of a month a day soon to come is on the next month's page: turned to first, as he would)
+  for (const n of [2, 4]) await tick(await dayKey(n));
   out.copy = { row: await ev(`const b = $("dpTimeBtn"), li = $("dpTimeRow").querySelector(".srow"), br = b.getBoundingClientRect(), lr = li.getBoundingClientRect(), pad = parseFloat(getComputedStyle(li).paddingRight) || 0; const m = fns.datePicker().multi, was = m.time; m.time = ""; fns.dpMulti(); const none = getComputedStyle(b).color === __color("var(--brand-text)") && b.textContent === "Add Time"; m.time = was; fns.dpMulti(); return { words: b.textContent, right: Math.abs(lr.right - pad - br.right) < 1.5, purpleWhenNone: none };`) };
   { const pt = await ev(`const r = $("dpTimeBtn").getBoundingClientRect(); return { x: r.left - 14, y: r.top + r.height / 2 };`); await tapAt(pt); await sleep(500); out.copy.besideWheel = await ev(`return !$("whenBg").hidden && $("whenPop").classList.contains("tpick");`); await esc(); }   // (check round 1, B-4)
   await tap("#dpTimeBtn"); await sleep(500); out.copy.wheel = await ev(`return !$("whenBg").hidden && $("whenPop").classList.contains("tpick");`); await esc();
@@ -115,7 +116,7 @@ await runScene(async (p) => {
   await tap("#useBtn"); await sleep(400);
   { const pt = await ev(`const b = [...$("usePick").querySelectorAll("button")].find((x) => x.textContent.includes("Bob")); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`); if (pt) await tapAt(pt); await sleep(700); }
   await tap("#dpTimeBtn"); await sleep(400); await esc();
-  for (const n of [1, 3]) { const k = await dayKey(n); await tap('#dpGrid .dp-track > .cal[data-month="' + k.slice(0, 7) + '"] button[data-day="' + k + '"]'); await sleep(250); }
+  for (const n of [1, 3]) await tick(await dayKey(n));
   await tap("#dpDone"); await sleep(900);
   out.tplPage = await ev(`return [...maps.trainings.values()].filter((t) => t.clientId === "c2" && t.title === "Push day").map((t) => t.time || null);`);
   await ev(`if (fns.addedOff) fns.addedOff(); return true;`);

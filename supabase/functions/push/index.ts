@@ -1,0 +1,143 @@
+// @ts-nocheck   (plain JavaScript: no type checks, so the dashboard's editor marks nothing in red; check round 3)
+// The push function (v398, step 1 of phone alerts: the owner's "Yes" of 23 Dec 2026 to "the Notifications pages ... plus one test alert to
+// your iPhone"). It runs on Supabase (Edge Functions, Deno), deployed by hand from the dashboard (see CLAUDE.md, Phone alerts); its one
+// secret, VAPID_PRIVATE_KEY, is set there and never written anywhere in this repo. Plain JavaScript in a .ts file, so the tests run the
+// very same file in Node.
+//
+// POST { kind: "test", endpoint, delay, id } with a sign-in's own token: one test alert to the device whose address the app sent, when it is
+// one of the devices that sign-in allowed alerts on (push_mine in supabase/push.sql, read with that same token, so only its own; once in 5
+// seconds), sent `delay` ms after the answer (5 s from the app: time to lock the phone first), carrying the app's own number for it (`id`),
+// locked for that device alone (Web Push message encryption, RFC 8291: aes128gcm) and signed with the app's key (VAPID, RFC 8292). A push
+// service that says the address is gone (404, 410, or Apple's 400 BadWebPushToken) has it dropped (push_drop). Nothing is kept here but
+// the signature, an hour at most; nothing is sent anywhere but a push service the app knows.
+
+export const PUBLIC_KEY = "BFZ7KnzIWD0RThxSK2kF2gW6yvEaewDtXvo3Mw6ydp3SVZlahXp2qc2NhawwCB32hHA9s2bsC5EkmKv1NJUVzLQ";   // also in app/main.js (PUSH_KEY)
+export const SUBJECT = "https://app.fialafitness.com";   // who sends: the push services' contact for this app
+export const HOSTS = /^https:\/\/([a-z0-9-]+\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)\/[!-~]+$/;   // as push_ok in push.sql
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-retry-count, traceparent, tracestate, baggage", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Max-Age": "86400" };
+const enc = new TextEncoder();
+export const SEND_WAIT = 10000;   // the longest wait for a push service or the database: Apple's held a request it would not take with no answer at all (measured 24 Dec 2026)
+export const CALL_WAIT = 14000;   // the whole call answers within this, under the app's 20 s (check round 1, A2: a slow read, send and drop added up to 30)
+const until = (ms) => (typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined);
+const hostOf = (url) => { try { return new URL(url).host; } catch (_) { return "?"; } };
+const SIGNED = new Map();   // one signature an hour for each push service (check round 2, C2: Apple's page, read 24 Dec 2026, "Don't refresh your JWT more frequently than once per hour")
+
+export const b64u = (bytes) => { let s = ""; for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+export const unb64u = (text) => { const t = String(text || "").replace(/-/g, "+").replace(/_/g, "/"); const bin = atob(t + "=".repeat((4 - (t.length % 4)) % 4)); return Uint8Array.from(bin, (c) => c.charCodeAt(0)); };
+const cat = (...parts) => { const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out; };
+const hmac = async (key, data) => new Uint8Array(await crypto.subtle.sign("HMAC", await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]), data));
+
+// RFC 8291 (with RFC 8188's aes128gcm): the payload locked for one device, whose public key (p256dh) and secret (auth) it gave when it
+// allowed alerts. `fixed` ({ keys, salt }) stands in for the fresh key pair and salt only in the tests (the RFC's own worked example).
+export async function encrypt(payload, p256dh, authSecret, fixed = null) {
+  let ua, auth; try { ua = unb64u(p256dh); auth = unb64u(authSecret); } catch (_) { throw new Error("bad keys"); }
+  if (ua.length !== 65 || ua[0] !== 4 || auth.length !== 16) throw new Error("bad keys");
+  const as = fixed && fixed.keys ? fixed.keys : await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const asPub = new Uint8Array(await crypto.subtle.exportKey("raw", as.publicKey));
+  const uaKey = await crypto.subtle.importKey("raw", ua, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const ecdh = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, as.privateKey, 256));
+  const ikm = await hmac(await hmac(auth, ecdh), cat(enc.encode("WebPush: info\0"), ua, asPub, Uint8Array.of(1)));
+  const salt = fixed && fixed.salt ? fixed.salt : crypto.getRandomValues(new Uint8Array(16));
+  const prk = await hmac(salt, ikm);
+  const cek = (await hmac(prk, cat(enc.encode("Content-Encoding: aes128gcm\0"), Uint8Array.of(1)))).slice(0, 16);
+  const nonce = (await hmac(prk, cat(enc.encode("Content-Encoding: nonce\0"), Uint8Array.of(1)))).slice(0, 12);
+  const key = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce, tagLength: 128 }, key, cat(enc.encode(payload), Uint8Array.of(2))));
+  const head = new Uint8Array(86); head.set(salt, 0); new DataView(head.buffer).setUint32(16, 4096); head[20] = 65; head.set(asPub, 21);   // salt, record size, the key's length, the key
+  return cat(head, sealed);
+}
+
+// the secret as the owner pasted it: spaces, quotes or the whole key file round it are forgiven (check round 1, A1)
+export const cleanKey = (text) => {
+  let t = String(text || "").trim().replace(/^["']+|["']+$/g, "").trim();
+  if (t.startsWith("{")) { try { const o = JSON.parse(t); t = String((o && (o.privateKey || o.d)) || ""); } catch (_) { t = ""; } }
+  return t.replace(/\s+/g, "");   // a key has no spaces: one wrapped over two lines is put back together
+};
+// whether the private half set on Supabase is the app's public key's own: a fixed message signed with the one, checked with the other
+// (check round 1, A1: a wrong secret made every device "failed", and the app told him to turn Allow Notifications off and on, which never helps)
+export async function keyOk(privateD, publicKey = PUBLIC_KEY) {
+  try {
+    const pub = unb64u(publicKey), msg = enc.encode("fiala");
+    const sk = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", d: privateD, x: b64u(pub.slice(1, 33)), y: b64u(pub.slice(33, 65)), ext: true }, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+    const vk = await crypto.subtle.importKey("raw", pub, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+    return await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, vk, await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, sk, msg), msg);
+  } catch (_) { return false; }
+}
+
+// RFC 8292: the app's signature on a request to one push service (its origin), good for 12 hours
+export async function vapid(endpoint, privateD, now = Date.now(), publicKey = PUBLIC_KEY, subject = SUBJECT) {
+  const pub = unb64u(publicKey);
+  const key = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", d: privateD, x: b64u(pub.slice(1, 33)), y: b64u(pub.slice(33, 65)), ext: true }, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const head = b64u(enc.encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+  const claims = b64u(enc.encode(JSON.stringify({ aud: new URL(endpoint).origin, exp: Math.floor(now / 1000) + 12 * 3600, sub: subject })));
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, enc.encode(head + "." + claims));
+  return "vapid t=" + head + "." + claims + "." + b64u(sig) + ", k=" + publicKey;
+}
+
+// the signature for a push service's origin, kept and used again for an hour (it is good for 12): a function kept warm signs once an hour
+export async function vapidFor(endpoint, privateD, publicKey = PUBLIC_KEY, now = Date.now()) {
+  const k = new URL(endpoint).origin + "|" + publicKey + "|" + privateD, kept = SIGNED.get(k);
+  if (kept && now >= kept.at && now - kept.at < 3600000) return kept.head;
+  const head = await vapid(endpoint, privateD, now, publicKey); SIGNED.set(k, { head, at: now }); return head;
+}
+
+// one alert to one device: { status, gone } (gone: the push service no longer knows the address, or Apple's says it never was one:
+// 400 BadWebPushToken, measured 24 Dec 2026, so a made-up address is dropped at its first send). A push service's redirect is never
+// followed: the alert goes to the address the device gave and nowhere else (check round 1, A3).
+export async function sendOne(sub, message, privateD, net = fetch, ttl = 300, publicKey = PUBLIC_KEY, wait = SEND_WAIT) {
+  if (!sub || !HOSTS.test(String(sub.endpoint || ""))) return { status: 0, gone: false, bad: true };
+  let body; try { body = await encrypt(JSON.stringify(message), sub.p256dh, sub.auth); } catch (_) { return { status: 0, gone: true, keys: true }; }   // keys that can never lock an alert: dropped as a gone address (check round 3, E2: they read as a silent push service)
+  const res = await net(sub.endpoint, { method: "POST", redirect: "manual", body, headers: { Authorization: await vapidFor(sub.endpoint, privateD, publicKey), "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: String(ttl), Urgency: "high" }, signal: until(wait) });
+  let gone = res.status === 404 || res.status === 410;
+  if (res.status === 400 && /\.push\.apple\.com$/.test(hostOf(sub.endpoint))) { try { const j = await res.json(); gone = !!j && j.reason === "BadWebPushToken"; } catch (_) {} }
+  return { status: res.status, gone };
+}
+
+export const TEST = { title: "Test Alert", body: "Alerts from Fiala work on this device.", url: "./" };   // no tag: a second test while the first still shows comes as an alert of its own, with its sound (check round 1, A5)
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+
+export async function handle(req, env = (k) => Deno.env.get(k), net = fetch) {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json({ error: "method" }, 405);
+  const base = env("SUPABASE_URL"), d = cleanKey(env("VAPID_PRIVATE_KEY")), pub = env("VAPID_PUBLIC_KEY") || PUBLIC_KEY, auth = req.headers.get("authorization") || "";   // (the public key's own secret is optional: the tests' made-up pair)
+  const apikey = req.headers.get("apikey") || env("SUPABASE_ANON_KEY") || "";
+  if (!base || !d) { console.error(!base ? "push: SUPABASE_URL is not set" : env("VAPID_PRIVATE_KEY") ? "push: the secret VAPID_PRIVATE_KEY could not be read as a key" : "push: the secret VAPID_PRIVATE_KEY is not set"); return json({ error: "not set up", why: base ? "secret" : "url" }, 503); }   // never the value (check round 2, C3); which step, for the app's words (round 4, H5)
+  if (!/^Bearer \S+$/.test(auth)) return json({ error: "not signed in" }, 401);
+  if (!(await keyOk(d, pub))) { console.error("push: the secret VAPID_PRIVATE_KEY is not the private half of the app's key"); return json({ error: "not set up", why: "secret" }, 503); }   // the whole secret before the request's body, so the app's look (any other kind, answered 400 below) hears of a wrong one too (check round 16, AG1: it answered 400, and the app ordered a lock for an alert that could not come)
+  let body = null; try { body = await req.json(); } catch (_) {}
+  if (!body || body.kind !== "test" || typeof body.endpoint !== "string" || !body.endpoint) return json({ error: "unknown" }, 400);   // the device that asks names itself (check round 2, C1: with no address it sent to every device)
+  const wait = Number(env("PUSH_WAIT_MS")) || SEND_WAIT, end = Date.now() + (Number(env("PUSH_CALL_MS")) || CALL_WAIT);   // (shorter only in the tests)
+  const left = () => Math.max(1, Math.min(wait, end - Date.now()));
+  const rpc = (name, args) => net(base + "/rest/v1/rpc/" + name, { method: "POST", redirect: "manual", headers: { Authorization: auth, apikey, "Content-Type": "application/json" }, body: JSON.stringify(args), signal: until(left()) });
+  let r = null; try { r = await rpc("push_mine", {}); } catch (_) { return json({ error: "read" }, 504); }
+  if (r.status === 401 || r.status === 403) return json({ error: "not signed in" }, 401);
+  if (!r.ok) { let e = {}; try { e = (await r.json()) || {}; } catch (_) {} if (String(e.message || "") === "too soon") return json({ error: "too soon" }, 429); if (e.code === "PGRST202") { console.error("push: push_mine is not there: push.sql has not been run"); return json({ error: "not set up", why: "rules" }, 503); } return json({ error: "read " + r.status }, 502); }   // push_mine: one test in 5 seconds; not there at all: push.sql not run (round 4, H5)
+  let subs = []; try { subs = (await r.json()) || []; } catch (_) { return json({ error: "read" }, 504); }
+  const id = typeof body.id === "string" && /^[A-Za-z0-9-]{1,40}$/.test(body.id) ? body.id : "", msg = id ? { ...TEST, test: id } : TEST;   // the test's own number, for the worker to note as it shows the alert (check round 5, J1, K1)
+  const sub = subs.find((x) => x && x.endpoint === body.endpoint), res = { devices: subs.length, here: !!sub, sent: 0, gone: 0, failed: 0, refused: 0, busy: 0 };   // the device that asked, if it is this sign-in's own
+  if (!sub) return json(res);
+  const delay = Math.max(0, Math.min(10000, Number(body.delay) || 0)), later = typeof EdgeRuntime !== "undefined" && EdgeRuntime && typeof EdgeRuntime.waitUntil === "function";
+  if (delay && later) {                                             // answered now, sent `delay` ms later while the function keeps running (Supabase's EdgeRuntime.waitUntil, its docs read 24 Dec 2026): the phone locked by then
+    EdgeRuntime.waitUntil((async () => {
+      await new Promise((r) => setTimeout(r, delay));
+      let o = null; try { o = await sendOne(sub, msg, d, net, 300, pub, wait); } catch (_) { o = { status: 0, gone: false }; }
+      if (o.gone) { if (o.keys) console.error("push: " + hostOf(sub.endpoint) + " keys unusable"); try { await net(base + "/rest/v1/rpc/push_drop", { method: "POST", redirect: "manual", headers: { Authorization: auth, apikey, "Content-Type": "application/json" }, body: JSON.stringify({ p_endpoint: sub.endpoint }), signal: until(wait) }); } catch (_) {} }
+      else if (!(o.status >= 200 && o.status < 300)) console.error("push: " + hostOf(sub.endpoint) + " answered " + (o.status || "nothing"));
+    })());
+    return json({ ...res, queued: 1, id });   // the number it will carry: an app that gets none back has an older function (check round 6, M3)
+  }
+  if (delay) await new Promise((r) => setTimeout(r, Math.min(delay, Math.max(0, end - Date.now() - 1000))));   // no background here (the tests' Node): the wait first, the answer after the send
+  let out = null; try { out = await sendOne(sub, msg, d, net, 300, pub, left()); } catch (_) { out = { status: 0, gone: false }; }   // no answer within its wait
+  const st = out.status;
+  if (st >= 200 && st < 300) res.sent = 1;
+  else if (out.gone) { res.gone = 1; if (out.keys) console.error("push: " + hostOf(sub.endpoint) + " keys unusable"); try { await rpc("push_drop", { p_endpoint: sub.endpoint }); } catch (_) {} }
+  else {
+    res.failed = 1;
+    if (st === 401 || st === 403) res.refused = 1;   // the app's signature refused: the key's matter
+    else if (!out.bad && (st === 0 || st === 429 || st >= 500)) res.busy = 1;   // the push service silent, too busy or down: try again later, the address is fine (check round 2, D6)
+    console.error("push: " + hostOf(sub.endpoint) + " answered " + (st || "nothing"));   // the dashboard's logs: the service and its answer, never the address
+  }
+  return json(res);
+}
+
+if (typeof Deno !== "undefined" && Deno.serve) Deno.serve((req) => handle(req));

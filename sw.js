@@ -164,6 +164,29 @@ async function openShell(event) {
   return Response.error();
 }
 
+// v398: phone alerts (Web Push). The push function (supabase/functions/push) sends { title, body, url } (and a test's own number, `test`), locked for this device alone;
+// the browser hands it here unlocked. Every push shows its alert (an iPhone takes the permission back from a web app whose pushes show
+// none), and a tap on the alert brings the app up: the open window if there is one, else a new one on the app's own address.
+self.addEventListener("push", (event) => {
+  let d = {}; try { d = event.data ? event.data.json() : {}; } catch (_) { d = {}; }
+  if (!d || typeof d !== "object") d = {};
+  const opts = { body: String(d.body || ""), data: { url: String(d.url || "./") }, icon: "./icon-192.png" };
+  if (d.tag) opts.tag = String(d.tag);
+  const test = typeof d.test === "string" && /^[A-Za-z0-9-]{1,40}$/.test(d.test) ? d.test : "";   // a test alert's own number (v398, check round 5, J1, K1): the page learns it came, here or once it is back on screen
+  event.waitUntil(self.registration.showNotification(String(d.title || "Fiala"), opts).then(() => (test ? Promise.all([   // noted only once the alert is shown (check round 6, L5)
+    caches.open(META).then((c) => c.put("/push-test", new Response(JSON.stringify({ id: test, at: Date.now() })))).catch(() => null),
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => { const at = Date.now(); for (const c of list) c.postMessage({ type: "push-test", id: test, at }); }).catch(() => null),   // at: when it was shown, so the page can tell a locked phone's alert from one that came while it was in front (check round 7, P2)
+  ]) : null)));
+});
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const scope = self.registration.scope, want = new URL(String((event.notification.data && event.notification.data.url) || "./"), scope).href, url = want.startsWith(scope) ? want : scope;   // only the app's own pages
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    for (const c of list) if (c.url.startsWith(scope) && "focus" in c) return c.focus();
+    return self.clients.openWindow ? self.clients.openWindow(url) : null;
+  }));
+});
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
