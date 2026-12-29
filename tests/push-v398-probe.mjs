@@ -85,15 +85,23 @@ await runScene(async (p) => {
   await ev(`window.__here = false; window.__held = null; return true;`);
   await tap("#back"); await sleep(400); await tap("#setNotif"); await sleep(500); out.tab = await page(); await shot("06-his-page-safari-tab");
   await ev(`window.__here = true; window.__perm = "default"; window.__answer = "granted"; return true;`);
-  // a double tap on the Settings row: its second lands on nothing on the page (the switch's row nor the test row)
+  // a double tap on the Settings row: its second lands on nothing on the page (phone alerts, step 2: one of his switches comes under the finger there, where the test row had)
   await tap("#back"); await sleep(400);
   await ev(`window.__held = { endpoint: "https://web.push.apple.com/made-up-held", toJSON() { return { endpoint: this.endpoint, keys: { p256dh: "B" + "x".repeat(86), auth: "a".repeat(22) } }; }, unsubscribe() { return Promise.resolve(true); } }; window.__perm = "granted";
     localStorage.setItem(fns.PUSH_MARK || "fiala.push.saved", JSON.stringify({ ep: "https://web.push.apple.com/made-up-held", who: String(i.get().sessionEmail || "").toLowerCase(), saved: true })); return true;`);   /* this sign-in's own address (check round 1: another's is given up) */
-  const at = await mid("#setNotif");
+  await tap("#setNotif"); await sleep(700);
+  const sws = await ev(`return [...document.querySelectorAll("#notifKinds button[data-alert]")].map((b) => { const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y0: r.top, y1: r.bottom }; });`);
+  await tap("#back"); await sleep(400);
+  const at = await mid("#setNotif"), row = await ev(`const r = $("setNotif").getBoundingClientRect(); return { y0: r.top, y1: r.bottom };`);
+  for (const w of sws) { const a = Math.max(w.y0, row.y0), b = Math.min(w.y1, row.y1); if (b - a > 8) { at.x = w.x; at.y = (a + b) / 2; break; } }
   await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: at.x, y: at.y, id: 1 }] }); await sleep(30); await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(120);
   await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: at.x, y: at.y, id: 2 }] }); await sleep(30); await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(700);
   out.doubleTap = await page();
-  out.underFinger = await ev(`const el = document.elementFromPoint(${at.x}, ${at.y}); return el ? (el.closest("#notifOn, #notifTest, li") || el).id || el.tagName : null;`);
+  out.underFinger = await ev(`const el = document.elementFromPoint(${at.x}, ${at.y}), b = el && el.closest("button[data-alert]"); return b ? b.dataset.alert : el ? el.id || el.tagName : null;`);
+  // his switches (phone alerts, step 2): all on, as none was ever touched; a finger's tap turns the one under it off, the next on again
+  const kinds = () => ev(`return { shown: Object.fromEntries([...document.querySelectorAll("#notifKinds button[data-alert]")].map((b) => [b.dataset.alert, b.getAttribute("aria-checked")])), kept: ((fns.alertsOf && fns.alertsOf()) || null) };`);
+  const press = async () => { await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: at.x, y: at.y, id: 3 }] }); await sleep(40); await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(450); };
+  out.kinds = await kinds(); await sleep(700); await press(); out.kindOff = await kinds(); await shot("07-his-page-switches"); await press(); out.kindOn = await kinds();
   // a reload on the page lands back on it
   await p.send("Page.reload", {}); for (let k = 0; k < 100 && !(await p.evalJs("document.readyState === 'complete'").catch(() => false)); k++) await sleep(100);
   await p.evalJs("(async () => { const m = await import('/app/main.js?v=" + p.release + "'); window.__i = m.internals(); return true; })()");

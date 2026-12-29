@@ -43,6 +43,9 @@ await runScene(async (p) => {
   // H5: each setup step its own words
   out.secret = await answer(`{ data: null, error: { message: "x", context: { status: 503, json: () => Promise.resolve({ error: "not set up", why: "secret" }) } } }`);
   out.rules = await answer(`{ data: null, error: { message: "x", context: { status: 503, json: () => Promise.resolve({ error: "not set up", why: "rules" }) } } }`);
+  out.alerts = await answer(`{ data: null, error: { message: "x", context: { status: 503, json: () => Promise.resolve({ error: "not set up", why: "alerts" }) } } }`);   // phone alerts, step 2: alerts.sql not run
+  await ev(`window.__invoke = { data: null, error: { message: "x", context: { status: 429, json: () => Promise.resolve({ error: "too soon" }) } } }; return true;`); await tap("#notifTest"); await sleep(400); out.alertsSoon = await page();   // tapped again at once: its pace was taken, nothing was sent
+  out.older = await answer(`{ data: null, error: { message: "x", context: { status: 400, json: () => Promise.resolve({ error: "unknown" }) } } }`);   // and a function of before it, which does not know this app's test
   out.template = await answer(`{ data: { message: "Hello undefined!" }, error: null }`);   // the dashboard's template deployed as push
   // G2, H1: the test's answer lost on the way (a fetch error), the function still there (a look answers): the alert may have gone
   out.lost = await answer(fetchError);

@@ -484,7 +484,7 @@ test("a finish the coach read says nothing of a leaving after it (check round 5,
   for (const [why, rows] of [["sets missing", [row("1", 4, 4, first), row("2", 4, 2, first)]], ["every set done", [row("1", 4, 4, first), row("2", 4, 4, first)]]]) {
     setup(false); const c = c0(), q = put(W("q", inLA(first), rows, { completedAt: first, completedBy: "client" })); assert.deepStrictEqual(fns.clientNews(c).workouts.map((t) => t.id), ["q"], why); fns.markWorkoutsSeen(c); assert.deepStrictEqual([c.seenFinished, c.seenOther], [["q"], ["done/q@" + first]], why + ": read, by its moment");
     const go = (label, at, by) => { q.rows.push(row(label, 4, 1, at, { editedAt: at })); Object.assign(q, { completedAt: at, completedBy: "auto", autoAt: plus(at, by) }); };
-    go("3", then, 40); assert.deepStrictEqual(news(), [["part/q@" + inLA(then), inLA(then)]], why + ": gone on with two days later, left over two nights");
+    go("3", then, 40); assert.deepStrictEqual(news(), [["part/q@" + inLA(then), early(then)]], why + ": gone on with two days later, left over two nights");
     go("4", last, 1); assert.deepStrictEqual(news(), [[mk("q", last), inLA(then)]], why + ": and again two days after that, the phone finishing it an hour on: still where it stood");
     fns.markOthersSeen(c, ["done/q@" + plus(then, 1)]); assert.deepStrictEqual(news(), [], why + ": a finish made after that leaving, read: it is read too"); quiet();
   }
@@ -493,7 +493,7 @@ test("a finish the coach read says nothing of a leaving after it (check round 5,
 }));
 
 test("one resumed after a while and finished whole by the phone, opened by the coach days later, who adds an exercise: no news of it as left unfinished (check round 5, G-14: \"Unfinished\" of the first day came up at once)", () => laterBy(10 * 864e5, () => {
-  setup(false); const c = maps.clients.get("c1"), first = hrs(60 + 48), last = hrs(60), q = put(W("q", inLA(first), [row("1", 4, 4, first), row("2", 4, 4, last, { editedAt: last })], { completedAt: last, completedBy: "auto", autoAt: hrs(59) })), news = () => fns.clientNews(c).others.map((o) => o.mark);
+  setup(false); const c = maps.clients.get("c1"), first = hrs(60 + 48), last = hrs(60), q = put(W("q", fns.localIso(new Date(first)), [row("1", 4, 4, first), row("2", 4, 4, last, { editedAt: last })], { completedAt: last, completedBy: "auto", autoAt: hrs(59) })), news = () => fns.clientNews(c).others.map((o) => o.mark);
   assert.deepStrictEqual(news(), []); try { fns.go({ name: "training", id: "q" }); } catch (_) {} app.set({ view: { name: "client", id: "c1" }, renderedTraining: null }); assert.deepStrictEqual(c.seenOther, [mk("q", last)]);
   q.rows.push(row("9", 3, 0)); assert.deepStrictEqual([model.leftBefore(q), news()], [[Date.parse(first), ""], []]); quiet();
 }));
@@ -723,7 +723,7 @@ test("the coach's own Undo of a finish or a skip on a day gone by is no news to 
   const b = put(W("b", day(2), half(on(-1, 18)), { completedAt: on(-1, 18), completedBy: "auto", autoAt: hrs(0.1) })); assert.deepStrictEqual(news(), [], "finished by the app and moved to a later day while it stood resumed"); undo(b); back(b, -1); assert.deepStrictEqual([b.date, workoutStatus(b, day(0)), news()], [day(-1), "unfinished", []]); maps.trainings.delete("b");
   const d = put(W("d", day(-1), [row("1", 4, 0)], { completedAt: on(-1, 18), completedBy: "client" })); c.seenFinished.push("d"); undo(d); assert.deepStrictEqual([workoutStatus(d, day(0)), news()], ["missed", []], "one finished with nothing logged is Missed again"); maps.trainings.delete("d");
   const e = put(W("e", day(-1), [row("1", 4, 0)], { skippedAt: on(-1, 9), skipReason: "Sick" })), f = put(W("f", day(-1), half(on(-1, 18)), { skippedAt: on(-1, 19) })); c.seenOther.push("skip/e@" + e.skippedAt, "skip/f@" + f.skippedAt); assert.deepStrictEqual(news(), []); for (const t of [e, f]) fns.setSkipped(false, "", t.id); assert.deepStrictEqual([workoutStatus(e, day(0)), workoutStatus(f, day(0)), news()], ["missed", "unfinished", []], "a skip taken back"); maps.trainings.delete("e"); maps.trainings.delete("f");
-  const n0 = c.seenOther.length, g = put(W("g", day(0), half(hrs(0.2)), { completedAt: hrs(0.1), completedBy: "client" })); c.seenFinished.push("g"); undo(g); assert.strictEqual(c.seenOther.length, n0, "undone on its own day: nothing marked, so it is news once that day is over"); quiet();
+  const n0 = c.seenOther.length, g = put(W("g", day(0), half(hrs(0)), { completedAt: hrs(0), completedBy: "client" })); c.seenFinished.push("g"); undo(g); assert.strictEqual(c.seenOther.length, n0, "undone on its own day: nothing marked, so it is news once that day is over"); quiet();
 });
 
 test("and so for a coach away where the day is over before Los Angeles's (check round 5, G-9: in New York, between midnight and three, a skip or a finish of the day before taken back was news at once)", () => laterBy(ms(0, 22, 30) - Date.now(), () => {

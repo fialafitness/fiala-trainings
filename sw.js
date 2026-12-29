@@ -167,23 +167,39 @@ async function openShell(event) {
 // v398: phone alerts (Web Push). The push function (supabase/functions/push) sends { title, body, url } (and a test's own number, `test`), locked for this device alone;
 // the browser hands it here unlocked. Every push shows its alert (an iPhone takes the permission back from a web app whose pushes show
 // none), and a tap on the alert brings the app up: the open window if there is one, else a new one on the app's own address.
+// Phone alerts, step 2: the coach's own alerts also carry what a tap opens (`open`: { k, c, t, r, p }, the kind and the ids), which the app reads
+// (alertIn in app/main.js), and one for a moved workout its new day and time apart (`when`), written here as this device writes them.
+async function alertBody(w) {                                        // "Moved Upper Body · to Mon, Dec 28 at 5:30 PM": the day as whenDay and the time as fmtTime in app/main.js; "" when it cannot (the function's own words stand)
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(String(w.d || "")) ? new Date(w.d + "T12:00:00") : null, t = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(w.t || ""));
+  if (!d || Number.isNaN(d.getTime())) return "";
+  const pick = t ? await caches.open(META).then((c) => c.match("/clock")).then((r) => (r ? r.text() : "")).catch(() => "") : "";   // his 12 or 24-hour pick, noted by the app (noteClock): a worker cannot read localStorage; none, the region's own, as clock12 in app/util.js
+  const o = new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions(), on12 = pick === "12" || (pick !== "24" && (o.hourCycle ? /h1[12]/.test(o.hourCycle) : o.hour12 !== false));
+  const day = d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) });
+  return String(w.a || "") + day + (t ? " at " + new Date(2000, 0, 1, +t[1], +t[2]).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", hourCycle: on12 ? "h12" : "h23" }) : String(w.z || ""));
+}
+const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((r) => setTimeout(() => r(null), ms))]);   // an answer, or null: never a wait without an end
 self.addEventListener("push", (event) => {
   let d = {}; try { d = event.data ? event.data.json() : {}; } catch (_) { d = {}; }
   if (!d || typeof d !== "object") d = {};
   const opts = { body: String(d.body || ""), data: { url: String(d.url || "./") }, icon: "./icon-192.png" };
   if (d.tag) opts.tag = String(d.tag);
+  if (d.open && typeof d.open === "object") opts.data.open = d.open;   // what a tap opens (below)
   const test = typeof d.test === "string" && /^[A-Za-z0-9-]{1,40}$/.test(d.test) ? d.test : "";   // a test alert's own number (v398, check round 5, J1, K1): the page learns it came, here or once it is back on screen
-  event.waitUntil(self.registration.showNotification(String(d.title || "Fiala"), opts).then(() => (test ? Promise.all([   // noted only once the alert is shown (check round 6, L5)
+  const words = d.when && typeof d.when === "object" ? within(alertBody(d.when), 1000).then((b) => { if (b) opts.body = b; }) : null, show = () => self.registration.showNotification(String(d.title || "Fiala"), opts);
+  event.waitUntil((words ? words.then(show) : show()).then(() => (test ? Promise.all([   // noted only once the alert is shown (check round 6, L5)
     caches.open(META).then((c) => c.put("/push-test", new Response(JSON.stringify({ id: test, at: Date.now() })))).catch(() => null),
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => { const at = Date.now(); for (const c of list) c.postMessage({ type: "push-test", id: test, at }); }).catch(() => null),   // at: when it was shown, so the page can tell a locked phone's alert from one that came while it was in front (check round 7, P2)
   ]) : null)));
 });
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const scope = self.registration.scope, want = new URL(String((event.notification.data && event.notification.data.url) || "./"), scope).href, url = want.startsWith(scope) ? want : scope;   // only the app's own pages
-  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
-    for (const c of list) if (c.url.startsWith(scope) && "focus" in c) return c.focus();
-    return self.clients.openWindow ? self.clients.openWindow(url) : null;
+  const scope = self.registration.scope, data = event.notification.data || {}, want = new URL(String(data.url || "./"), scope).href, url = want.startsWith(scope) ? want : scope;   // only the app's own pages
+  const open = data.open && typeof data.open === "object" ? data.open : null, at = Date.now();
+  const noted = open ? within(caches.open(META).then((c) => c.put("/push-open", new Response(JSON.stringify({ open, at })))), 800) : null;   // what was tapped, for the page (alertLook in app/main.js) before the app comes up: a page that starts with this tap hears no message. 0.8 s at most: WebKit lets a worker bring a window up for 2 s after the tap (userGestureLifetime)
+  event.waitUntil(Promise.all([self.clients.matchAll({ type: "window", includeUncontrolled: true }), noted]).then(([list]) => {
+    const own = list.filter((c) => c.url.startsWith(scope) && "focus" in c), anew = () => (self.clients.openWindow ? self.clients.openWindow(url) : null);
+    if (open) for (const c of own) { try { c.postMessage({ type: "open", open, at }); } catch (_) {} }   // the pages open now: the one that holds Fiala goes there
+    return own.length ? Promise.resolve(own[0].focus()).catch(anew) : anew();
   }));
 });
 

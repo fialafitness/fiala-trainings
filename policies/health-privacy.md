@@ -24,7 +24,7 @@ This covers what you enter in the app and what you tell your coach. We use them 
 
 **6. A child under 13.** If your coach trains your child, who is under 13 and doesn't use the app, we keep no health details for the child. The child's training record (the workouts and sessions your coach plans and logs) is used only after you, as their parent or guardian, agree in the app (if you don't agree, it stays unused until your coach deletes it), and is never shared with anyone, unless the law requires it. You can ask us to see, correct or delete it at any time (see our Privacy Policy, "Children under 13").
 
-**How we handle it.** It's kept in the app's database, which our database provider, Supabase, runs for us, and it's shown in the app only to you and your coach (your coach's private notes only to your coach). Copies are kept on your phone and on your coach's devices, so the app works without a signal, and in backup copies kept by Supabase and by your coach. If your coach sends you your monthly report, for example by email, your coach's email or messaging service carries it to you.
+**How we handle it.** It's kept in the app's database, which our database provider, Supabase, runs for us, and it's shown in the app only to you and your coach (your coach's private notes only to your coach). Copies are kept on your phone and on your coach's devices, so the app works without a signal, and in backup copies kept by Supabase and by your coach. When you finish, skip or move a workout, send a note, video or picture, or update Health & Safety, your coach's phone or computer can also show an alert with the words your coach sees in the app, such as a reason you picked or your note (never what you changed in Health & Safety). The alert is locked (encrypted) for that device before it's sent, so the alert service that carries it (Apple's, Google's, Microsoft's or Mozilla's) can't read it. If your coach sends you your monthly report, for example by email, your coach's email or messaging service carries it to you.
 
 ## Where it comes from
 
@@ -35,7 +35,7 @@ This covers what you enter in the app and what you tell your coach. We use them 
 
 ## What we share, and with whom
 
-We don't sell consumer health data, and we have no affiliates. Supabase stores it for us as our service provider and may use it only to run the app for us. Apart from that, we share it only in these cases, and only what's needed:
+We don't sell consumer health data, and we have no affiliates. Supabase stores it for us as our service provider and may use it only to run the app for us. The alert services named above carry it only locked, so they can't read it. Apart from that, we share it only in these cases, and only what's needed:
 
 - **In an emergency during training, if you allowed it** (a separate question in the app, "Share in an emergency?", or a separate box on the paper form), with emergency services, your emergency contact or your doctor, to get you help: the health details they need, such as an injury, a condition, a medication, an allergy or a pregnancy.
 - **When you ask us to,** with anyone you choose, such as your doctor, a physical therapist, or a parent or guardian: only what you give us separate written permission to share.

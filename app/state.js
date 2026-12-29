@@ -31,7 +31,7 @@ export const initial = () => ({
 });
 export const S = initial();
 export const ui = {};                       // the screen functions the sync layer may call ($, setStatus, render, showProblem, …), filled in by main.js
-export function resetState() { Object.assign(S, initial()); for (const m of [clients, trainings, dirty, deleting, deletedHere, delHow, heldBack, timers, chains, pendingWeightRows, pendingDoneRows, pendingEarlyRows, pendingFinish, pendingSkip, trainerState, pendingMove, pendingTime, pendingDay, pendingMiss, pendingSwap, pendingOrder, pendingNoteRows, pendingPostRows, pendingProfile, pendingChoices, heldAgree, settledAnswers, profileTouched, profileUnder, carriedFrom, withdrawnAt, typedHere, deliv, seenAt, trainerTouched, trainerNamed, trainerNoted, confirmedAt, planTouched, deletedNotes, deletedPackages, folderTouched, deletedFolders, fromFile, hadLeft]) m.clear(); }
+export function resetState() { Object.assign(S, initial()); for (const m of [clients, trainings, dirty, deleting, deletedHere, delHow, heldBack, timers, chains, pendingWeightRows, pendingDoneRows, pendingEarlyRows, pendingFinish, pendingSkip, trainerState, pendingMove, pendingTime, pendingMoved, pendingDay, pendingMiss, pendingSwap, pendingOrder, pendingNoteRows, pendingPostRows, pendingProfile, pendingChoices, heldAgree, settledAnswers, profileTouched, profileUnder, carriedFrom, withdrawnAt, typedHere, deliv, seenAt, trainerTouched, trainerNamed, trainerNoted, confirmedAt, planTouched, deletedNotes, deletedPackages, folderTouched, deletedFolders, fromFile, hadLeft]) m.clear(); }
 
 export const clients = new Map();            // id -> { id, name, notes, createdAt, … }
 export const trainings = new Map();          // id -> { id, clientId, title, date, createdAt, rows: [...] }
@@ -62,6 +62,7 @@ export const pendingFinish = new Set();      // client mode: trainings finished 
 export const pendingSkip = new Set();        // client mode: trainings skipped / unskipped to send
 export const pendingMove = new Set();        // client mode: "Do it today" to send
 export const pendingTime = new Set();        // client mode: v390, a workout's time set or removed, to send (client_set_time)
+export const pendingMoved = new Map();       // client mode: phone alerts, step 2: a workout the client moved to another day or time themselves, to tell the coach (client_moved): its id -> { date, time, to: { date, time }, id, out, again }: as it stood before their first change not told yet, where they put it, this telling's own number (sent again, its answer lost, it is no second move), whether it has been sent, and whether one before it was and had no answer (the coach may know of that one)
 export const pendingDay = new Set();         // client mode: v395, a finish day she changed (the last 7 days), to send via client_set_finish_day
 export const pendingMiss = new Set();        // client mode: filed as missed (or decided) to send
 export const pendingSwap = new Map();        // client mode: trainingId -> Map(rowId -> alternative tapped) to send

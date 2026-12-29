@@ -52,7 +52,7 @@ await runScene(async (p) => {
   await tapTest(); await setHidden(true); await sleep(1500); const ta = await waitNow(); await setHidden(false); await sleep(150); out.w1Away = await said();
   await setHidden(true); await sleep(300); await noteFor(ta.id); await sleep(1600); await setHidden(false); await sleep(250); out.w1AwayCame = await said();
   await allow(queued);   // the answer held for the unlock and read 0.1 s after it, the page in front, put away for more than a moment since the ask (round 13, AB2: a held answer is read as the page resumes)
-  await ev(`const inv = fns.pushHooks.sb.functions.invoke; window.__inv1 = inv; fns.pushHooks.sb.functions.invoke = (name, o) => (o && o.body && o.body.kind === "test" ? new Promise((r) => { const go = () => { if (document.visibilityState === "visible") setTimeout(() => r(inv(name, o)), 100); else document.addEventListener("visibilitychange", go, { once: true }); }; setTimeout(go, 300); }) : inv(name, o)); return true;`);
+  await ev(`const inv = fns.pushHooks.sb.functions.invoke; window.__inv1 = inv; fns.pushHooks.sb.functions.invoke = (name, o) => (o && o.body && /^test/.test(o.body.kind) ? new Promise((r) => { const go = () => { if (document.visibilityState === "visible") setTimeout(() => r(inv(name, o)), 100); else document.addEventListener("visibilitychange", go, { once: true }); }; setTimeout(go, 300); }) : inv(name, o)); return true;`);
   await tapTest(); await setHidden(true); await sleep(1700); await setHidden(false); await sleep(600); out.w1Unlock = await said();
   await ev(`fns.pushHooks.sb.functions.invoke = window.__inv1; return true;`);
   await allow(queued); await ev(`window.__invokeDelay = 1200; return true;`);   // back once it is due: "Checking…", as before (round 6, L2, M1)

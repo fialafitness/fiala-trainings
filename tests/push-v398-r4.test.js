@@ -18,6 +18,9 @@ test("check round 4, H4: the test is sent 5 s after the answer, so a locked phon
 test("check round 4, H5: each setup step its own words (the function's secret, push.sql, the function's code), so he knows which", () => {
   assert.strictEqual(r.secret.said, "Alerts aren\u2019t set up on the server yet: the push function\u2019s secret is missing or wrong.");
   assert.strictEqual(r.rules.said, "Alerts aren\u2019t set up on the server yet: push.sql hasn\u2019t been run.");
+  assert.strictEqual(r.alerts.said, "Alerts aren\u2019t set up on the server yet: alerts.sql hasn\u2019t been run.", "phone alerts, step 2: the rules that send his clients' alerts");
+  assert.strictEqual(r.alertsSoon.said, "Wait 5 seconds, then try again.", "...and a second tap within its 5 seconds: no order to lock for an alert that cannot come");
+  assert.strictEqual(r.older.said, "The push function holds an older copy: deploy it again with this release\u2019s code.", "one that knows no such test (its 400): a test that comes proves the clients' alerts can");
   assert.strictEqual(r.template.said, "Alerts aren\u2019t set up on the server yet: the push function holds other code.", "the dashboard's template under the name push");
   assert.strictEqual(r.rulesTest.said, "Alerts aren\u2019t set up on the server yet: push.sql hasn\u2019t been run.", "the app's own save finding the rules missing");
 });

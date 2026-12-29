@@ -1,15 +1,21 @@
 // @ts-nocheck   (plain JavaScript: no type checks, so the dashboard's editor marks nothing in red; check round 3)
 // The push function (v398, step 1 of phone alerts: the owner's "Yes" of 23 Dec 2026 to "the Notifications pages ... plus one test alert to
-// your iPhone"). It runs on Supabase (Edge Functions, Deno), deployed by hand from the dashboard (see CLAUDE.md, Phone alerts); its one
-// secret, VAPID_PRIVATE_KEY, is set there and never written anywhere in this repo. Plain JavaScript in a .ts file, so the tests run the
-// very same file in Node.
+// your iPhone"; the coach's own alerts since: his "Build mine first" of 28 Dec 2026). It runs on Supabase (Edge Functions, Deno), deployed by
+// hand from the dashboard (see CLAUDE.md, Phone alerts); its one secret, VAPID_PRIVATE_KEY, is set there and never written anywhere in this
+// repo. Plain JavaScript in a .ts file, so the tests run the very same file in Node. It answers two kinds of request.
+//
+// POST { kind: "deliver", key } from the database itself (supabase/alerts.sql), as something a client did is due: with that key, which works
+// once, it reads what is due and the coach's devices (push_take), sends each alert to each device in the Inbox's own words, one after the
+// other, and says how it went (push_done): sent, a push service down or too busy (that device again later), an address gone (dropped).
 //
 // POST { kind: "test", endpoint, delay, id } with a sign-in's own token: one test alert to the device whose address the app sent, when it is
 // one of the devices that sign-in allowed alerts on (push_mine in supabase/push.sql, read with that same token, so only its own; once in 5
 // seconds), sent `delay` ms after the answer (5 s from the app: time to lock the phone first), carrying the app's own number for it (`id`),
 // locked for that device alone (Web Push message encryption, RFC 8291: aes128gcm) and signed with the app's key (VAPID, RFC 8292). A push
-// service that says the address is gone (404, 410, or Apple's 400 BadWebPushToken) has it dropped (push_drop). Nothing is kept here but
-// the signature, an hour at most; nothing is sent anywhere but a push service the app knows.
+// service that says the address is gone (404, 410, or Apple's 400 BadWebPushToken) has it dropped (push_drop). Asked as "test2", as the app
+// does since it has the coach's own alerts, it first looks that their rules are in the database too (alerts.sql); an older copy of this file
+// refuses that kind. (A test that comes says that the rules are there and that this device rings; that the database's own call gets in, only a
+// client's real note shows.) Nothing is kept here but the signature, an hour at most; nothing is sent anywhere but a push service the app knows.
 
 export const PUBLIC_KEY = "BFZ7KnzIWD0RThxSK2kF2gW6yvEaewDtXvo3Mw6ydp3SVZlahXp2qc2NhawwCB32hHA9s2bsC5EkmKv1NJUVzLQ";   // also in app/main.js (PUSH_KEY)
 export const SUBJECT = "https://app.fialafitness.com";   // who sends: the push services' contact for this app
@@ -18,6 +24,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const enc = new TextEncoder();
 export const SEND_WAIT = 10000;   // the longest wait for a push service or the database: Apple's held a request it would not take with no answer at all (measured 24 Dec 2026)
 export const CALL_WAIT = 14000;   // the whole call answers within this, under the app's 20 s (check round 1, A2: a slow read, send and drop added up to 30)
+export const DELIVER_WAIT = 90000;   // a call sends the coach's alerts for this long at most, what is left then goes with a later one: the database gives out anew what a call has held for two minutes
 const until = (ms) => (typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined);
 const hostOf = (url) => { try { return new URL(url).host; } catch (_) { return "?"; } };
 const SIGNED = new Map();   // one signature an hour for each push service (check round 2, C2: Apple's page, read 24 Dec 2026, "Don't refresh your JWT more frequently than once per hour")
@@ -94,6 +101,64 @@ export async function sendOne(sub, message, privateD, net = fetch, ttl = 300, pu
 }
 
 export const TEST = { title: "Test Alert", body: "Alerts from Fiala work on this device.", url: "./" };   // no tag: a second test while the first still shows comes as an alert of its own, with its sound (check round 1, A5)
+
+// ---------- the coach's own alerts ----------
+export const ALERT_TTL = 86400;   // a phone that is off gets it for a day; Unread and the Inbox in the app keep it anyway
+const text = (v) => String(v == null ? "" : v).trim();
+const cut = (s, n) => { const c = [...s]; return c.length > n ? c.slice(0, n - 1).join("").trimEnd() + "\u2026" : s; };   // by whole characters: a lock screen shows a few lines, and a push carries 4 KB at most
+const setsDone = (r) => { const n = parseInt(r && r.setsDone, 10); return Number.isFinite(n) ? Math.min(20, Math.max(0, n)) : (r && r.done ? 20 : 0); };   // as doneCount in app/model.js
+// the day and the time in American words: what a phone's older worker shows. The app's own worker writes them anew as that phone writes a day and a time (`when`)
+const dayWords = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); if (!m) return ""; const now = new Date().toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", year: "numeric" }); return new Date(Date.UTC(+m[1], m[2] - 1, +m[3], 12)).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", ...(m[1] === now ? {} : { year: "numeric" }) }); };
+const timeWords = (t) => { const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(t || ""); return m ? ((+m[1] + 11) % 12) + 1 + ":" + m[2] + (+m[1] < 12 ? " AM" : " PM") : ""; };
+
+// one alert as the phone gets it: the client's name, what happened in the Inbox's own words (ibWords in app/main.js: tests compare the two),
+// its own name (a repeat takes the first one's place), and what a tap opens
+export function alertOf(a) {
+  const title = text(a.title) || "Workout", ex = text(a.exercise) || "Exercise", said = text(a.text), open = { k: a.kind, c: a.client, t: a.training, r: a.row, p: a.post };
+  let body = "", when = null;
+  if (a.kind === "done") { const rows = (Array.isArray(a.rows) ? a.rows : []).filter(Boolean), n = rows.filter((r) => r.done && (setsDone(r) > 0 || (Array.isArray(r.repsDone) ? r.repsDone : []).some((v) => text(v)))).length; body = "Finished " + title + " \u00b7 " + n + " of " + rows.length + (rows.length === 1 ? " exercise" : " exercises"); }
+  else if (a.kind === "skip") body = "Skipped " + title + (text(a.reason) ? " \u00b7 " + text(a.reason) : "");
+  else if (a.kind === "move") { when = { a: "Moved " + title + " \u00b7 to ", d: text(a.date), t: timeWords(a.time) ? a.time : "", z: a.had && !timeWords(a.time) ? ", no time" : "" }; body = when.a + dayWords(when.d) + (when.t ? " at " + timeWords(when.t) : when.z); }
+  else if (a.kind === "note") { const what = !a.media ? "Note" : a.media === "jpg" ? "Picture" : "Video"; body = (a.gym ? "Gym " + what.toLowerCase() : what + " on " + ex) + (said ? ": " + said : ""); }
+  else if (a.kind === "health") body = "Updated Health & Safety";   // never what: it may stand on a locked phone
+  else return null;
+  return { title: text(a.name) || "Client", body: cut(body, 300), tag: a.event, open: JSON.parse(JSON.stringify(open)), ...(when ? { when } : {}) };
+}
+// what is due, as alerts: a client's skips (or moves) made in one go are one alert, whose tap opens that client's page
+export function gather(list) {
+  const out = [], by = new Map();
+  for (const a of list) {
+    let m = null; try { m = alertOf(a); } catch (_) { console.error("push: one alert could not be worded"); } if (!m) { out.push({ events: [a.event], todo: null, message: null }); continue; }
+    const todo = Array.isArray(a.todo) ? a.todo : null, k = a.kind === "skip" || a.kind === "move" ? [a.kind, a.client, JSON.stringify(todo)].join("|") : "", g = k && by.get(k);
+    if (g) { g.events.push(a.event); const w = g.message; w.body = (a.kind === "skip" ? "Skipped " : "Moved ") + g.events.length + " workouts"; w.open = { k: "client", c: a.client }; delete w.when; continue; }
+    const one = { events: [a.event], todo, message: m }; out.push(one); if (k) by.set(k, one);
+  }
+  return out;
+}
+async function deliver(key, { base, apikey, d, pub, net, wait, end }) {
+  const rpc = (name, args) => net(base + "/rest/v1/rpc/" + name, { method: "POST", redirect: "manual", headers: { apikey, "Content-Type": "application/json" }, body: JSON.stringify(args), signal: until(wait) });   // no one's token: the key is what lets it in
+  const out = { alerts: 0, devices: 0, sent: 0, busy: 0, gone: 0, refused: 0 };
+  let got = null; try { const r = await rpc("push_take", { p_key: key }); if (r.ok) got = await r.json(); else console.error("push: push_take answered " + r.status); } catch (_) { console.error("push: push_take answered nothing"); }
+  if (!got || !Array.isArray(got.alerts)) return { ...out, error: "take" };
+  const list = gather(got.alerts), devices = Array.isArray(got.devices) ? got.devices : [], again = new Map(list.map((a) => [a, []])), gone = [];
+  out.alerts = list.length; out.devices = devices.length; if (!list.length) return out;
+  await Promise.all(devices.map(async (dev) => {   // every device at once, each its alerts in order
+    let busy = false;
+    for (const a of list) {
+      if (!a.message || (a.todo && !a.todo.includes(dev.endpoint))) continue;
+      if (busy || Date.now() > end) { again.get(a).push(dev.endpoint); out.busy++; continue; }   // its push service silent or too busy a moment ago, or this call long enough under way: the rest later too
+      let o = null; try { o = await sendOne(dev, a.message, d, net, ALERT_TTL, pub, wait); } catch (e) { o = { status: 0, gone: false, late: /^(Timeout|Abort)Error$/.test(String(e && e.name)) }; }
+      const st = o.status;
+      if (st >= 200 && st < 300) out.sent++;
+      else if (o.gone) { gone.push(dev.endpoint); out.gone++; if (o.keys) console.error("push: " + hostOf(dev.endpoint) + " keys unusable"); return; }
+      else { console.error("push: " + hostOf(dev.endpoint) + " answered " + (st || "nothing")); if (!o.bad && (st === 0 || st === 429 || st >= 500)) { busy = true; if (!(o.late && a.todo)) again.get(a).push(dev.endpoint); out.busy++; } else out.refused++; }   // refused (the signature, a bad request): the same again would be refused too. late: taken without an answer in time, so it may have rung: sent a second time, never a third (todo: it is out for the second time at least)
+    }
+  }));
+  try { const r = await rpc("push_done", { p_key: key, p_sent: [...again].flatMap(([a, eps]) => a.events.map((event) => ({ event, again: eps }))), p_gone: gone }); if (!r.ok) console.error("push: push_done answered " + r.status); } catch (_) { console.error("push: push_done answered nothing"); }   // unsaid, the database gives them out again two minutes later: the same alerts by the same names
+  console.log("push: " + JSON.stringify(out));   // counts alone, for the dashboard's logs
+  return out;
+}
+
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
 export async function handle(req, env = (k) => Deno.env.get(k), net = fetch) {
@@ -102,10 +167,17 @@ export async function handle(req, env = (k) => Deno.env.get(k), net = fetch) {
   const base = env("SUPABASE_URL"), d = cleanKey(env("VAPID_PRIVATE_KEY")), pub = env("VAPID_PUBLIC_KEY") || PUBLIC_KEY, auth = req.headers.get("authorization") || "";   // (the public key's own secret is optional: the tests' made-up pair)
   const apikey = req.headers.get("apikey") || env("SUPABASE_ANON_KEY") || "";
   if (!base || !d) { console.error(!base ? "push: SUPABASE_URL is not set" : env("VAPID_PRIVATE_KEY") ? "push: the secret VAPID_PRIVATE_KEY could not be read as a key" : "push: the secret VAPID_PRIVATE_KEY is not set"); return json({ error: "not set up", why: base ? "secret" : "url" }, 503); }   // never the value (check round 2, C3); which step, for the app's words (round 4, H5)
-  if (!/^Bearer \S+$/.test(auth)) return json({ error: "not signed in" }, 401);
-  if (!(await keyOk(d, pub))) { console.error("push: the secret VAPID_PRIVATE_KEY is not the private half of the app's key"); return json({ error: "not set up", why: "secret" }, 503); }   // the whole secret before the request's body, so the app's look (any other kind, answered 400 below) hears of a wrong one too (check round 16, AG1: it answered 400, and the app ordered a lock for an alert that could not come)
   let body = null; try { body = await req.json(); } catch (_) {}
-  if (!body || body.kind !== "test" || typeof body.endpoint !== "string" || !body.endpoint) return json({ error: "unknown" }, 400);   // the device that asks names itself (check round 2, C1: with no address it sent to every device)
+  const own = !!body && body.kind === "deliver";                    // the database's own call: no sign-in, a key that works once (push_take refuses any other)
+  if (own && !/^[0-9a-f]{64}$/.test(String(body.key || ""))) return json({ error: "unknown" }, 400);
+  if (!own && !/^Bearer \S+$/.test(auth)) return json({ error: "not signed in" }, 401);
+  if (!(await keyOk(d, pub))) { console.error("push: the secret VAPID_PRIVATE_KEY is not the private half of the app's key"); return json({ error: "not set up", why: "secret" }, 503); }   // the whole secret before the request's body, so the app's look (any other kind, answered 400 below) hears of a wrong one too (check round 16, AG1: it answered 400, and the app ordered a lock for an alert that could not come)
+  if (own) {                                                        // answered at once: the database waits 5 seconds at most, a push service may take longer
+    const work = deliver(body.key, { base, apikey, d, pub, net, wait: Number(env("PUSH_WAIT_MS")) || SEND_WAIT, end: Date.now() + (Number(env("PUSH_DELIVER_MS")) || DELIVER_WAIT) });
+    if (typeof EdgeRuntime !== "undefined" && EdgeRuntime && typeof EdgeRuntime.waitUntil === "function") { EdgeRuntime.waitUntil(work); return json({ taken: true }); }
+    return json(await work);                                        // no background here (the tests' Node)
+  }
+  if (!body || (body.kind !== "test" && body.kind !== "test2") || typeof body.endpoint !== "string" || !body.endpoint) return json({ error: "unknown" }, 400);   // the device that asks names itself (check round 2, C1: with no address it sent to every device)
   const wait = Number(env("PUSH_WAIT_MS")) || SEND_WAIT, end = Date.now() + (Number(env("PUSH_CALL_MS")) || CALL_WAIT);   // (shorter only in the tests)
   const left = () => Math.max(1, Math.min(wait, end - Date.now()));
   const rpc = (name, args) => net(base + "/rest/v1/rpc/" + name, { method: "POST", redirect: "manual", headers: { Authorization: auth, apikey, "Content-Type": "application/json" }, body: JSON.stringify(args), signal: until(left()) });
@@ -116,6 +188,10 @@ export async function handle(req, env = (k) => Deno.env.get(k), net = fetch) {
   const id = typeof body.id === "string" && /^[A-Za-z0-9-]{1,40}$/.test(body.id) ? body.id : "", msg = id ? { ...TEST, test: id } : TEST;   // the test's own number, for the worker to note as it shows the alert (check round 5, J1, K1)
   const sub = subs.find((x) => x && x.endpoint === body.endpoint), res = { devices: subs.length, here: !!sub, sent: 0, gone: 0, failed: 0, refused: 0, busy: 0 };   // the device that asked, if it is this sign-in's own
   if (!sub) return json(res);
+  if (body.kind === "test2") {                                      // the rules of the coach's own alerts: push_take refuses a key that is none, and changes nothing
+    let t = null; try { t = await net(base + "/rest/v1/rpc/push_take", { method: "POST", redirect: "manual", headers: { apikey, "Content-Type": "application/json" }, body: JSON.stringify({ p_key: "" }), signal: until(left()) }); } catch (_) {}
+    if (t && t.status === 404) { console.error("push: push_take is not there: alerts.sql has not been run"); return json({ error: "not set up", why: "alerts" }, 503); }
+  }
   const delay = Math.max(0, Math.min(10000, Number(body.delay) || 0)), later = typeof EdgeRuntime !== "undefined" && EdgeRuntime && typeof EdgeRuntime.waitUntil === "function";
   if (delay && later) {                                             // answered now, sent `delay` ms later while the function keeps running (Supabase's EdgeRuntime.waitUntil, its docs read 24 Dec 2026): the phone locked by then
     EdgeRuntime.waitUntil((async () => {

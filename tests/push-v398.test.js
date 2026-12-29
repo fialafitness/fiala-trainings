@@ -346,7 +346,7 @@ test("in the browser: the page (his iPhone): off at first, the test row hidden; 
 });
 
 test("in the browser: Send a Test Alert calls the push function and says what came of it", () => {
-  assert.strictEqual(r.sent.log.length, 1); assert.ok(/^invoke push \{"body":\{"kind":"test","endpoint":"https:\/\/web\.push\.apple\.com\/made-up-1","delay":5000,"id":"[a-z0-9]{8,30}"\}\}$/.test(r.sent.log[0]), "to this device: its own address in the body (check round 1), sent 5 s after the answer (round 4, H4), with its own number for the worker (round 5, J1): " + r.sent.log[0]); assert.strictEqual(r.sent.said, "Sent. It comes within a few seconds.");
+  assert.strictEqual(r.sent.log.length, 1); assert.ok(/^invoke push \{"body":\{"kind":"test2","endpoint":"https:\/\/web\.push\.apple\.com\/made-up-1","delay":5000,"id":"[a-z0-9]{8,30}"\}\}$/.test(r.sent.log[0]), "to this device: its own address in the body (check round 1), sent 5 s after the answer (round 4, H4), with its own number for the worker (round 5, J1): " + r.sent.log[0]); assert.strictEqual(r.sent.said, "Sent. It comes within a few seconds.");
   assert.strictEqual(r.notSetUp.said, "Couldn\u2019t reach the push function. Check that it\u2019s deployed as push with this release\u2019s code, and that its JWT verification is off.", "a 404 the page can read (none in a browser: check round 3, F1)");
   assert.strictEqual(r.noDevice.said, "This iPhone isn\u2019t saved for alerts yet. Turn Allow Notifications off and on, then try again.");
   assert.strictEqual(r.gone.said, "The alert couldn\u2019t reach this iPhone. Turn Allow Notifications off and on, then try again.");
@@ -385,8 +385,12 @@ test("no wait without an end (v386's rule; on the iOS 27.2 simulator WebKit's pu
   assert.strictEqual(r.testAfter.said, "Sent. It comes within a few seconds.", "and the button takes the next tap");
 });
 
-test("in the browser: a double tap on the Settings row sends no test alert from the row that comes under the finger; a reload lands back on the page", () => {
-  assert.strictEqual(r.underFinger, "notifTest", "the test row is under the finger (else this proves nothing)");
+test("in the browser: a double tap on the Settings row turns no switch that comes under the finger, and sends no test alert; the switch taken by a tap of its own; a reload lands back on the page", () => {
+  const all = (x) => ({ done: x, skip: x, note: x, move: x, health: x }), k = r.underFinger;
+  assert.ok(k in all(true), "one of his switches is under the finger (else this proves nothing): " + k);
+  assert.deepStrictEqual(r.kinds, { shown: all("true"), kept: all(true) }, "every kind still on");
+  assert.deepStrictEqual(r.kindOff, { shown: { ...all("true"), [k]: "false" }, kept: { ...all(true), [k]: false } }, "a tap of its own turns that one off, and no other");
+  assert.deepStrictEqual(r.kindOn, r.kinds, "and the next on again");
   assert.ok(!r.doubleTap.log.some((l) => l.startsWith("invoke")), JSON.stringify(r.doubleTap.log));
   assert.deepStrictEqual(r.reload, { open: "notif", shown: true });
 });

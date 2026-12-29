@@ -16,6 +16,9 @@ create table if not exists ft_push (
   seen_at timestamptz not null default now()
 );
 create index if not exists ft_push_user on ft_push (user_id);
+-- the sign-in's session on that device (v398's rows have none until the app says the address again, at its next open): the alerts the server
+-- sends by itself (alerts.sql) go only to a device whose session still stands, so a lost phone gets none once the password is changed
+alter table ft_push add column if not exists session_id uuid;
 alter table ft_push enable row level security;
 revoke all on ft_push from public, anon, authenticated;
 
@@ -42,14 +45,15 @@ revoke execute on function push_ok(text, text, text) from public, anon, authenti
 -- sign-in it belonged to before (a device signed in to another account); ten devices a sign-in at most, the longest unseen going
 create or replace function push_save(p_endpoint text, p_p256dh text, p_auth text, p_device text)
 returns void language plpgsql security definer set search_path = public as $$
-declare uid uuid := auth.uid();
+declare uid uuid := auth.uid(); sid text := auth.jwt() ->> 'session_id';
 begin
   if coalesce(my_email(), '') = '' or uid is null then raise exception 'not signed in'; end if;
   if not push_ok(p_endpoint, p_p256dh, p_auth) then raise exception 'bad address'; end if;
-  insert into ft_push (endpoint, user_id, p256dh, auth, device)
-    values (p_endpoint, uid, p_p256dh, p_auth, left(coalesce(p_device, ''), 40))
+  insert into ft_push (endpoint, user_id, p256dh, auth, device, session_id)
+    values (p_endpoint, uid, p_p256dh, p_auth, left(coalesce(p_device, ''), 40),
+      case when sid ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then sid::uuid end)
     on conflict (endpoint) do update set user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth,
-      device = excluded.device, seen_at = now();
+      device = excluded.device, session_id = excluded.session_id, seen_at = now();
   delete from ft_push where user_id = uid and endpoint in
     (select f.endpoint from ft_push f where f.user_id = uid order by f.seen_at desc, f.created_at desc offset 10);
 end;

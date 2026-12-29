@@ -99,6 +99,7 @@ We use it only to provide your coaching:
 
 - to plan your workouts, let you log them, and file each one under the right day;
 - to show you and your coach your progress (for example attendance, your best lifts and the lifts getting stronger), and to make a monthly report of your workouts that your coach may send you;
+- to alert your coach, on your coach's own phone or computer, when you finish, skip or move a workout, send a note, video or picture, or update Health & Safety;
 - to keep your training safe (see "Your health details");
 - if you allow it, to show your coach your time zone's city and your local time, so your coach can plan around your day;
 - to ask for your choices and keep a record of them, and to know when a client is under 18, so the app also asks a parent or guardian;
@@ -116,6 +117,7 @@ A few companies run parts of the app for us:
 - **GitHub** (GitHub Pages) hosts the app's files. When your phone loads the app, GitHub receives your device's internet address and browser details, but not your account or workouts.
 - **Google Fonts** delivers the app's typeface. Your phone fetches it when you open the app, so Google Fonts receives your device's internet address and browser details.
 - **YouTube** (part of Google) plays exercise videos. Nothing loads from YouTube until you tap an exercise's play button. The video player then opens in YouTube's privacy-enhanced mode, and YouTube receives your device's internet address, browser details and which video it is. Once you play the video, YouTube may keep its own cookies or similar data in your browser.
+- **Alert services** (run by Apple, Google, Microsoft or Mozilla, whichever your coach's phone or computer uses) carry alerts to your coach's own devices when you finish, skip or move a workout, send a note, video or picture, or update Health & Safety. An alert has the words your coach sees in the app: your name, the workout or exercise, and for example a reason you picked, a new day or your note. It never says what you changed in Health & Safety. Each alert is locked (encrypted) for your coach's device before it's sent, so the service that carries it can't read it. It can show on that device's locked screen until your coach clears it.
 - **Messages or WhatsApp.** The Message button opens Messages, or WhatsApp through its own wa.me link. Your conversation happens there, under that app's privacy terms. Our app doesn't see or store it.
 
 Your coach's app keeps a copy of your information on your coach's own devices, so it works without a signal. Your coach may also download backup copies of the app's data to their own computer, to restore it if something goes wrong. If your coach sends you your monthly report, for example by email, your coach's email or messaging service carries it.

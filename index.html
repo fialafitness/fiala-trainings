@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="modulepreload" href="./app/win.js">
-<link rel="modulepreload" href="./app/main.js?v=402">
+<link rel="modulepreload" href="./app/main.js?v=403">
 <link rel="modulepreload" href="./app/sync.js">
 <link rel="modulepreload" href="./app/model.js">
 <link rel="modulepreload" href="./app/catalog.js">
@@ -860,6 +860,7 @@
   .ur-ic.done i { background: var(--done); color: var(--done-ink); }   /* v337 check round 1 (S4): dark ink on dark mode's pale green */
   .ur-ic.skip i { background: #8e8e93; }
   .ur-ic.day i { background: var(--done); color: var(--done-ink); }   /* v395: a finish day she changed, in the finished green (it is about a finish) */
+  .ur-ic.move i { background: var(--brand-fill); }   /* phone alerts, step 2: a workout the client moved, in the app purple (his pick, 23 Dec 2026) */
   .ur-ic.miss i { background: var(--danger); }
   .ur-ic.part i { background: var(--part); color: var(--done-ink); }   /* v397: left unfinished: the orange, its half circle in the ink fern's own icon takes (white in light, dark in dark) */
   .ur-ic.gym i { background: var(--gym); color: var(--gym-ink); }   /* v351: a gym note: the camera on copper */
@@ -956,6 +957,7 @@
   .ib-kind.done { background: var(--done); color: var(--done-ink); }
   .ib-kind.skip { background: #8e8e93; }
   .ib-kind.day { background: var(--done); color: var(--done-ink); }
+  .ib-kind.move { background: var(--brand-fill); }
   .ib-kind.miss { background: var(--danger); }
   .ib-kind.part { background: var(--part); color: var(--done-ink); }   /* v397 */
   .ib-kind.gym { background: var(--gym); color: var(--gym-ink); }
@@ -3170,6 +3172,9 @@
     <ul class="list settings-list"><li><div class="srow sw-row"><span id="notifOnLabel">Allow Notifications</span><button type="button" class="ios-switch" id="notifOn" role="switch" aria-labelledby="notifOnLabel" aria-describedby="notifFoot" aria-checked="false"></button></div></li></ul>
     <p class="list-foot" id="notifFoot">Get alerts on this iPhone, even when Fiala is closed.</p>
     <div id="notifMore" hidden>
+      <h2 class="list-head" id="notifKindsHead">Clients</h2>
+      <ul class="list settings-list" id="notifKinds" aria-labelledby="notifKindsHead"><li><div class="srow sw-row"><span id="nk-done">Finished Workouts</span><button type="button" class="ios-switch" role="switch" data-alert="done" aria-labelledby="nk-done" aria-checked="true"></button></div></li><li><div class="srow sw-row"><span id="nk-skip">Skipped Workouts</span><button type="button" class="ios-switch" role="switch" data-alert="skip" aria-labelledby="nk-skip" aria-checked="true"></button></div></li><li><div class="srow sw-row"><span id="nk-note">Notes &amp; Videos</span><button type="button" class="ios-switch" role="switch" data-alert="note" aria-labelledby="nk-note" aria-checked="true"></button></div></li><li><div class="srow sw-row"><span id="nk-move">Workout Changes</span><button type="button" class="ios-switch" role="switch" data-alert="move" aria-labelledby="nk-move" aria-checked="true"></button></div></li><li><div class="srow sw-row"><span id="nk-health">Health &amp; Safety</span><button type="button" class="ios-switch" role="switch" data-alert="health" aria-labelledby="nk-health" aria-checked="true"></button></div></li></ul>
+      <p class="list-foot">Get an alert when a client finishes or skips a workout, sends you a note or video, moves a workout, or updates Health &amp; Safety.</p>
       <ul class="list settings-list"><li><button type="button" id="notifTest" aria-describedby="notifSaid"><span class="nt-act">Send a Test Alert</span></button></li></ul>
       <p class="list-foot" id="notifSaid" aria-live="polite"></p>
     </div>
@@ -3640,7 +3645,7 @@
   <div class="sheet ib-sheet" role="dialog" aria-modal="true" aria-labelledby="inboxTitle">
     <div class="ib-head"><button class="pv-x" id="inboxX" type="button" aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><h3 id="inboxTitle">Notifications</h3><span class="ib-right"><button class="pv-edit" id="inboxClear" type="button" hidden>Clear</button></span></div>
     <div class="ib-body" id="inboxBody"><ul class="ib-list" id="inboxList" aria-labelledby="inboxTitle"></ul>
-    <div class="ib-empty" id="inboxEmpty" hidden><b>No New Notifications</b><span>New notes, videos and workouts your clients finish, skip or miss show here.</span></div></div>
+    <div class="ib-empty" id="inboxEmpty" hidden><b>No New Notifications</b><span>New notes, videos and workouts your clients finish, skip, miss or move show here.</span></div></div>
   </div>
 </div>
 <div class="sheet-bg" id="postSheet" hidden>
@@ -3700,7 +3705,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=402").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=403").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
