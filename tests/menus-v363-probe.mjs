@@ -14,7 +14,7 @@ await runScene(async (p) => {
       const at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
       __seed({ client, view: sheet ? "training" : "client", rows: [{ id: "a", label: "1", name: "Back squat", posts: [{ id: "herpost0001", at: at(1), by: "client", text: "Felt my lower back round. Can you check?" }, { id: "herpost0002", at: at(3), by: "client", text: "Is my form close to this one? https://youtu.be/Fr2pTqYk3cM" }], answers: [{ id: "ans0000001", text: "Brace first.", at: at(2) }] }] }); await __wait(200);
       if (sheet) { const t = i.maps.trainings.get("t1"); f.openPosts(t, { rows: t.rows }); } else f.openPost("t1", "a", null, null, false);
-      await __wait(500); return true; };
+      await __wait(500); await __cardHome(); return true; };
     window.__bubbles = () => [...document.querySelectorAll(document.getElementById("postSheet").hidden ? "#postThread .th-b" : "#psBody .ps-chat .th-b")].map((e) => ({ text: e.textContent.trim(), box: __box(e), hold: e.classList.contains("th-hold"), links: [...e.querySelectorAll("a.th-link")].map((a) => [a.textContent, a.getAttribute("href")]), desc: e.getAttribute("aria-description") }));
     window.__menu = () => ({ up: !document.getElementById("whenBg").hidden, title: (document.querySelector("#whenPop .mtitle") || {}).textContent || "", rows: [...document.querySelectorAll("#whenPop .wopt")].map((b) => b.textContent.trim()), box: __box(document.getElementById("whenPop")) });
     return true; })()`);
@@ -132,7 +132,7 @@ await runScene(async (p) => {
     await p.evalJs(`__chat({ sheet: true })`); const a = await p.evalJs(`__box(document.querySelector("#psBody a.th-link"))`); await touch(a.x + 20, a.y + a.h / 2, 60, 4); await sleep(450);
     const up = await p.evalJs(`__menu().up`); const bar = await p.evalJs(`__box(document.getElementById("psTop"))`), x = 200, y = bar.y + 30;
     await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y, id: 5 }] }); for (let k = 1; k <= 12; k++) { await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y + k * 30, id: 5 }] }); await sleep(16); }
-    const mid = await p.evalJs(`__menu().up`); for (let k = 13; k <= 14; k++) { await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y + k * 30, id: 5 }] }); await sleep(16); }   /* (round 3: a moving finger at the lift: the read above was a rest, and a slow let-go springs back by the app's own rule) */
+    const mid = await p.evalJs(`__menu().up`); for (let k = 13; k <= 17; k++) { await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y + k * 30, id: 5 }] }); await sleep(16); }   /* (round 3: a moving finger at the lift: the read above was a rest, and a slow let-go springs back by the app's own rule; v404: well past the card's half, so a busy Mac's slow steps close it too) */
     await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(800);
     r2.pull = { before: up, during: mid, after: await p.evalJs(`({ menu: !document.getElementById("whenBg").hidden, sheet: !document.getElementById("postSheet").hidden })`) }; return true; });
   await own("r2c", async () => {

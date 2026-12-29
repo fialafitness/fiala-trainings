@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="modulepreload" href="./app/win.js">
-<link rel="modulepreload" href="./app/main.js?v=403">
+<link rel="modulepreload" href="./app/main.js?v=404">
 <link rel="modulepreload" href="./app/sync.js">
 <link rel="modulepreload" href="./app/model.js">
 <link rel="modulepreload" href="./app/catalog.js">
@@ -77,7 +77,7 @@
     --glass-bar-rim: rgba(255,255,255,0.9); --glass-bar-edge: rgba(0,0,0,0.07); --glass-bar-on: rgba(0,0,0,0.07);   /* a panel's pressed row and hairline dividers (the glass itself is --glass-menu below) */
     --surface-dim: #c4c4c4;   /* the page (#f5f5f5) under a card's dim, 20% darker: the strip under the clock while a card is up (Apple's, measured: white 255 to 204) */
     --ctx-dim: rgba(0,0,0,0.2);   /* touch and hold: the page under a lifted item and its menu, 20% darker (measured on iOS 27.2: white 255 to 204) */
-    --over-dim: rgba(0,0,0,0.12);   /* a card under another card or a question, 12% darker (iOS 27.2's own sheets, asked natively 28 Dec 2026: 242 to 213, under a small one and a tall one) */
+    --over-lit: 0.88;   /* a card under another card or a question keeps 88% of its light (iOS 27.2's own sheets, asked natively 28 Dec 2026: 242 to 213, under a small one and a tall one; main.js cardLow) */
     --alert-fill: rgba(255,255,255,0.65); --alert-filter: blur(20px) saturate(1.8); --alert-sub: #878787; --alert-btn: #cecece;   /* v316: Apple's permission alert (iOS 27.2, measured 18 Nov 2026): 65% white glass over the dimmed page (about 35% shows through, blurred, colour lifted); the message's grey and the two capsules as drawn on the glass (135, 206) */
     --alert-edge: inset 0 0.67px 0 #ffffff, inset 0 -0.67px 0 #ffffff, inset 0 1px 0 rgba(255,255,255,0.57), inset 0 20px 7px -19px rgba(255,255,255,0.72), inset 0 -1px 0 rgba(255,255,255,0.5), inset 0 -10px 2px -9.33px rgba(255,255,255,0.6), 0 0 0 0.33px rgba(0,0,0,0.065), 0 0 0 0.67px rgba(0,0,0,0.08), 0.67px 0 0 -0.33px rgba(0,0,0,0.24), -0.67px 0 0 -0.33px rgba(0,0,0,0.24), 1px 0 0 -0.33px rgba(0,0,0,0.157), -1px 0 0 -0.33px rgba(0,0,0,0.157), 0 8px 34px rgba(0,0,0,0.12);   /* its edge: a white line inside the top and bottom with a brighter band under the top, a thin dark rim (stronger at the sides) and the soft shadow, measured */
     --ask-sheet: #ffffff; --ask-field: #f2f2f7; --ask-fill: rgba(118,118,128,0.12); --label-off: rgba(60,60,67,0.3);   /* v316: the health question's tall sheet (Apple's page sheet, its field and its two equal answers: tertiary system fill) and words not usable yet (Apple's tertiary label: a disabled Agree, a locked row, a field's hint) */
@@ -162,7 +162,7 @@
       --glass-bar-rim: rgba(255,255,255,0.24); --glass-bar-edge: rgba(255,255,255,0.1); --glass-bar-on: rgba(255,255,255,0.13);
       --surface-dim: #000000;
       --ctx-dim: rgba(0,0,0,0.48);   /* in the dark, 48% (measured: every colour to 0.52 of itself) */
-      --over-dim: rgba(0,0,0,0.29);   /* in the dark, 29% (28, 28, 30 to 20, 20, 21) */
+      --over-lit: 0.71;   /* in the dark, 71% (28, 28, 30 to 20, 20, 21) */
       --alert-fill: #1f1f1f; --alert-filter: none; --alert-sub: #6d6d6d; --alert-btn: #3c3c3c;   /* v316: Apple's permission alert in the dark (measured): 31 over the dimmed black page, the message 109, the capsules 60 */
       --alert-edge: inset 0 0.33px 0 rgba(255,255,255,0.084), inset 0 -0.33px 0 rgba(255,255,255,0.084), inset 0 0.67px 0 rgba(255,255,255,0.064), inset 0 -0.67px 0 rgba(255,255,255,0.064), inset 0 1px 0 rgba(255,255,255,0.071), inset 0 -1px 0 rgba(255,255,255,0.071), inset 0 20px 6px -20px rgba(255,255,255,0.154), inset 0 -20px 6px -20px rgba(255,255,255,0.154);   /* a bright line inside the top and bottom and a glow under it, gone in 6 points; no rim, no shadow */
       --ask-sheet: #1c1c1e; --ask-field: #3a3a3c; --ask-fill: rgba(118,118,128,0.24); --label-off: rgba(235,235,245,0.3);   /* v316: the health question's sheet in the dark (Apple's raised #1c1c1e), its field, its answers and the words not usable yet */
@@ -242,7 +242,7 @@
     --glass-bar-rim: rgba(255,255,255,0.24); --glass-bar-edge: rgba(255,255,255,0.1); --glass-bar-on: rgba(255,255,255,0.13);
     --surface-dim: #000000;
     --ctx-dim: rgba(0,0,0,0.48);   /* in the dark, 48% (measured: every colour to 0.52 of itself) */
-    --over-dim: rgba(0,0,0,0.29);   /* in the dark, 29% (28, 28, 30 to 20, 20, 21) */
+    --over-lit: 0.71;   /* in the dark, 71% (28, 28, 30 to 20, 20, 21) */
     --alert-fill: #1f1f1f; --alert-filter: none; --alert-sub: #6d6d6d; --alert-btn: #3c3c3c;   /* v316: Apple's permission alert in the dark (measured): 31 over the dimmed black page, the message 109, the capsules 60 */
     --alert-edge: inset 0 0.33px 0 rgba(255,255,255,0.084), inset 0 -0.33px 0 rgba(255,255,255,0.084), inset 0 0.67px 0 rgba(255,255,255,0.064), inset 0 -0.67px 0 rgba(255,255,255,0.064), inset 0 1px 0 rgba(255,255,255,0.071), inset 0 -1px 0 rgba(255,255,255,0.071), inset 0 20px 6px -20px rgba(255,255,255,0.154), inset 0 -20px 6px -20px rgba(255,255,255,0.154);   /* a bright line inside the top and bottom and a glow under it, gone in 6 points; no rim, no shadow */
     --ask-sheet: #1c1c1e; --ask-field: #3a3a3c; --ask-fill: rgba(118,118,128,0.24); --label-off: rgba(235,235,245,0.3);   /* v316: the health question's sheet in the dark (Apple's raised #1c1c1e), its field, its answers and the words not usable yet */
@@ -649,9 +649,18 @@
   .sheet-bg { position: fixed; inset: 0; z-index: 60; background: var(--sheet-dim); display: flex; align-items: flex-end; justify-content: center; touch-action: none; overscroll-behavior: contain; }
   .sheet-bg[hidden] { display: none; }
   #askSheet { z-index: 61; }   /* v337 check round 1 (S5): a question asked from the client's post sheet (Delete) comes up over it, never under it */
-  .sheet { width: 100%; max-width: 520px; background: var(--sheet); border-top: var(--sheet-line) solid var(--card-border); border-radius: var(--sheet-r) var(--sheet-r) 0 0; padding: 10px 16px calc(16px + env(safe-area-inset-bottom, 0px)); box-shadow: var(--sheet-shadow); animation: sheetUp 260ms cubic-bezier(0.22, 1, 0.36, 1); max-height: calc(100% - env(safe-area-inset-top, 0px) - var(--sheet-gap)); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
-  @keyframes sheetUp { from { transform: translateY(28px); } to { transform: translateY(0); } }
-  @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+  .sheet { width: 100%; max-width: 520px; background: var(--sheet); border-top: var(--sheet-line) solid var(--card-border); border-radius: var(--sheet-r) var(--sheet-r) 0 0; padding: 10px 16px calc(16px + env(safe-area-inset-bottom, 0px)); box-shadow: var(--sheet-shadow); max-height: calc(100% - env(safe-area-inset-top, 0px) - var(--sheet-gap)); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+  /* HOW A CARD COMES AND GOES (his ask of 28 Dec 2026: "Build it exactly like Apple on every card"): it slides up the whole way from under the screen's foot and, however it is
+     closed, slides the whole way down again, the page's dim with it: Apple's own spring, asked of iOS 27.2 itself. main.js cardMark() sees every card that comes or goes and moves it
+     (cardCome, cardGo), so no card has a rule of its own for it and a new one needs none. While it is up a card keeps .card-in, so that closed (hidden, at once, for everything that
+     asks) it is still drawn until its slide down is over, out of reach of a finger, a key and VoiceOver. */
+  .sheet-bg.card-in[hidden] { display: flex !important; }
+  .sheet-bg.card-in[hidden], .hq-out { pointer-events: none; }
+  .sheet-bg.card-dims, .sheet-bg.card-clear, .hq-ask.card-dims, .hq-ask.card-clear { background: transparent; }   /* its dim on a layer of its own while it comes and goes: as see-through as the card has come, on the phone's own clock however busy the page is; .card-clear: the card it takes the place of still holds the page's dim (cardSwap) */
+  .sheet-bg.card-dims::before, .hq-ask.card-dims::before, .hq-out.card-dims::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: var(--sheet-dim); }
+  .hq-ask.card-dims::before, .hq-out.card-dims::before { background: var(--ctx-dim); }
+  .card-rises input, .card-rises textarea, .card-held input, .card-held textarea { caret-color: transparent; }   /* iOS draws the cursor over the page by itself, where it last heard the box to be: with a card still on its way up, on the page above it (filmed on the iOS 27.2 simulator); it comes as the card is there. So too under a finger (.card-held, from the pull's start until the card is home): by its bar the keyboard stays up, and the cursor hung over the words that went by under it */
+  .sheet-bg:not(.pop) > .sheet, .hq-sheet { transform-origin: 50% 0; }   /* a card under another draws in about the middle of its top edge (cardLow) */
   .sheet-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: 2px; }
   .x-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; column-gap: 10px; align-items: center; margin: 6px 0 8px; }   /* v389 (the owner's ask of 21 Dec 2026, "this doesn't seem like Apple ... yes the x everywhere"; the owner's pick B after Copy-look-options.jpg): Apple's sheet top, measured on the iOS 27.2 simulator (Health's Select Period Days, Calendar's Custom): the cross 16 in from the sheet's top and left (its 10 of padding and these 6), the title in the middle, as the app's own preview, Time Away and package sheets */
   .x-head { --disc-fill: var(--glass-sheet-fill); --disc-edge: var(--glass-sheet-edge); }   /* (check round 2, SB-3) its X and back button in the sheet's own glass, as the preview's, a package's and Time Away's (in dark the page's #1f1f1f, darker than the sheet, read as a hole) */
@@ -1608,6 +1617,7 @@
   body.tabs #vClient { padding-bottom: 100px; }                                   /* the last thing on the page clears the bar */
   body.tplus #vClient { padding-bottom: 100px; }                                  /* the Templates pages: the last template clears the + (main.js) */
   body.typing #dock, body.kb #dock { visibility: hidden; }                       /* the keyboard has the bottom (a phone's: a computer's keyboard is on the desk, main.js), and so has the keyboard's own bar of keys above it (on a computer too: there it sits at the window's foot). Hidden, never taken out (v287): taken out, the bar was made anew as it came back, and an iPhone could pin the new one where the keyboard's top had been, mid-screen (his screenshots, 13 Nov); kept, WebKit keeps placing it with the page */
+  body.typing.card-keys:not(.kb):not(.ro-on) #dock { visibility: visible; }      /* typed in on a card: the bar stays where it is, under the card and the keyboard, as Apple's (main.js, card-keys; 28 Dec 2026, a card sliding up the whole way: the bar had gone before it was covered) */
   #dock.ws { justify-content: flex-end; padding: 0 21px; max-width: 680px; margin: 0 auto; }   /* the coach's workout page: the round + alone at the trailing edge, 21 in from the screen's edges (measured on Photos, his reference), as on the Templates pages; on a wide screen it keeps to the page's column. Coach | Client is in the top bar since v317 (his pick, 25 Nov 2026). Marked on the bar itself, not the page, so the swipe back's picture of a page keeps that page's own bar (main.js captureScreen) */
   #dock.tp { justify-content: flex-end; padding: 0 21px; max-width: 680px; margin: 0 auto; }   /* the Templates pages and his folders (12 Nov): the + alone at the trailing edge, where the workout page's sits */
   body.wsdock:not(.client) #vTraining { padding-bottom: 100px; }                 /* the last thing on the page clears the + (his own look: his Client view has nothing at its foot since v317, so it ends as the client's own app does) */
@@ -2061,6 +2071,9 @@
     body:not(.client) .row input, body:not(.client) .row textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }   /* its fields stay fields */
   }
   @keyframes popIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  #whenPop.ride { animation: popIn 200ms ease-out 133ms backwards, popRide var(--ride-ms, 0ms) var(--ride-way, linear) both, popWait 133ms; }   /* v404: a pull's question (Calendar's, Contacts', filmed): seen from 0.13 s after the lift, whole at 0.33 s, and hanging on the X as the card comes home (its own spring and time: shAsk); hidden until then, not only clear: its glass drawn at once cost the card the first two frames of its way in two of five (filmed on the simulator; hidden, none of six) */
+  @keyframes popWait { from, to { visibility: hidden; } }
+  @keyframes popRide { from { translate: 0 var(--ride, 0px); } to { translate: 0 0; } }
   #whenPop.still { animation: none; }                                  /* v395: the sets card drawn again over its new + after a change: no second opening */
   .sc-split { display: flex; gap: 8px; align-items: stretch; }          /* v395 (his design, the picture Everything-agreed-1): the round + beside a shorter pill, 8 apart */
   .complete .nw { white-space: nowrap; }   /* v395 (check round 2, D6): "set →" together */
@@ -2741,6 +2754,7 @@
   .pa-btns button { appearance: none; -webkit-appearance: none; margin: 0; padding: 0 8px; min-width: 0; min-height: 48px; border: 0; border-radius: 24px; background: var(--alert-btn); color: var(--text-primary); font: inherit; font-size: 1.0625rem; line-height: 1.25rem; font-weight: 500; letter-spacing: -0.01em; cursor: pointer; }   /* Apple: medium 17, 48 tall, 140 wide, 8 apart */
   /* v316: the health question (the final pictures, 18 Nov 2026): the words the law asks for (the kinds of details, what they are for, who may get them, how to withdraw: Washington, Nevada) fill 19 lines, too many for Apple's alert, so they sit on Apple's tall sheet, as Apple's own data-and-privacy pages: the privacy glyph and the policy's link in a tray over two equal answers */
   .hq-ask { position: fixed; inset: 0; z-index: 66; background: var(--ctx-dim); touch-action: none; overscroll-behavior: contain; }
+  .hq-out { position: fixed; inset: 0; z-index: 66; touch-action: none; overscroll-behavior: contain; }   /* answered: gone for everything that asks, its sheet still on its way down (main.js cardLeave) */
   .hq-sheet { position: absolute; left: 0; right: 0; bottom: 0; top: env(safe-area-inset-top, 0px); max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; background: var(--ask-sheet); border-radius: 38px 38px 0 0; overflow: hidden; }
   .hq-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 28px 36px 14px; }
   .hq-title { margin: 0 0 8px; font-size: 1.375rem; line-height: 1.75rem; font-weight: 700; letter-spacing: -0.015em; color: var(--text-primary); text-wrap: pretty; }
@@ -2757,12 +2771,6 @@
   .hq-policy svg { display: block; width: auto; height: 24px; margin: 0 0 12px; color: var(--brand-text); }
   .hq-policy a { display: inline-block; margin: -10px 0; padding: 10px 0; font-size: 0.9375rem; line-height: 1.25rem; letter-spacing: -0.005em; color: var(--brand-text); text-decoration: none; }
   .hq-sheet:focus { outline: none; }   /* focused by script as it opens, for VoiceOver */
-  .hq-ask { animation: hqDim 300ms cubic-bezier(0.25, 0.1, 0.25, 1); }   /* the page dims as the sheet slides up, as iOS presents a sheet; the parent's page after the teen's comes up still */
-  .hq-sheet { animation: hqUp 500ms cubic-bezier(0.32, 0.72, 0, 1); }
-  .hq-ask.hq-still, .hq-ask.hq-still .hq-sheet { animation: none; }
-  @keyframes hqDim { from { background: transparent; } }
-  @keyframes hqUp { from { transform: translateY(100%); } }
-  @media (prefers-reduced-motion: reduce) { .hq-ask, .hq-sheet { animation: none; } }
   .hq-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .hq-btns button { appearance: none; -webkit-appearance: none; margin: 0; padding: 8px; min-width: 0; min-height: 52px; border: 0; border-radius: 26px; background: var(--ask-fill); color: var(--text-primary); font: inherit; font-size: 1.0625rem; line-height: 1.25rem; font-weight: 500; letter-spacing: -0.01em; cursor: pointer; }   /* neither bold nor coloured: both answers weigh the same */
   .hq-btns button:disabled { color: var(--label-off); cursor: default; }   /* the parent's Agree until a name is typed */
@@ -2900,6 +2908,7 @@
   .sheet-bg#inboxSheet .ib-list, .sheet-bg#inboxSheet .ib-list * { overscroll-behavior-y: auto; }   /* v358 (round 1, B8) a wheel or trackpad over a row scrolls the coach's Notifications list (the sheets' own none on every box stopped it at every row); after the two rules above, which weigh the same (round 2, R2-1: placed before them, it lost and nothing scrolled); its scroller, .ib-body, keeps theirs, so a pull from the list at its top still moves the sheet */
   .sheet-bg#pkSheet .settings-list, .sheet-bg#pkSheet .settings-list *, .sheet-bg#awSheet .settings-list, .sheet-bg#awSheet .settings-list * { overscroll-behavior-y: auto; }   /* v360 (round 1, R1-3) as the Notifications list: a wheel or trackpad over its rows scrolls the package sheet (its body keeps none, so a pull from the top still moves the sheet) */
   .sheet-bg:not(#pvSheet):not(.pop) > .sheet, .hq-ask > .hq-sheet { will-change: transform; }
+  .hq-out > .hq-sheet { will-change: transform; }
   /* THE SHORTER CARDS ON A PHONE (his ask of 28 Dec 2026, "every single card .. make sure not to leave out any"; the measures are at --sheet-gap): the days, a list to pick from,
      Alternatives, the instructions, a text, the monthly report and Workouts a Week (.tall) stood only as tall as what was in them, on a lighter grey. Now each is as high as his
      other cards and Apple's, however little is in it (his words of 11 Nov 2026 on the preview: "make sure the card is always the same height … its ok to have an empty space bellow
@@ -2928,9 +2937,10 @@
     #datePick .sheet.tall > .dp-foot { margin-top: auto; padding-top: 6px; }
     #datePick .sheet.tall { --chip-todo: color-mix(in srgb, var(--brand) 25%, var(--pv-bg)); }   /* a planned workout on these days: its purple box by the chips' own recipe, over the card in place of the page (check round 1: in dark, mixed over the page's black, it came to the card's own grey and only its words were left). The other four stand off the card as they are, and over it "Skipped" and "Missed" would read at 3.5:1 */
     body.card-up #topEdge { background-color: var(--surface-dim); }   /* the strip under the clock is the page's too: a card up, it is as dark as the page behind it, as Apple's (in light the strip would else run on into the card, its round corners lost). Its colour alone; main.js cardMark */
-    .sheet-bg.on-card { background: var(--over-dim); }   /* a card over a card (main.js cardMark): the one under it a little darker, as Apple's, so its round corners stay in sight (at the page's own 20% it came to the very grey of the page beside it) */
-    .sheet-bg.on-card::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: max(0px, calc(var(--sheet-r) - 99 * env(safe-area-inset-top, 0px))); pointer-events: none; background: radial-gradient(circle at var(--sheet-r) var(--sheet-r), transparent calc(var(--sheet-r) - 0.5px), var(--surface-dim) var(--sheet-r)) left top / var(--sheet-r) var(--sheet-r) no-repeat, radial-gradient(circle at 0 var(--sheet-r), transparent calc(var(--sheet-r) - 0.5px), var(--surface-dim) var(--sheet-r)) right top / var(--sheet-r) var(--sheet-r) no-repeat; }   /* and the page's two corners beside that card stay as they were under it alone, as the strip above them and as Apple's, never dimmed twice (in light a darker wedge stood out at each side; in dark the page is black either way). Its height comes to nothing where the page is drawn under the clock (no phone measured): the page over the card is in sight there and takes both dims, so the corners go with it (check round 4: two lighter pieces stood in the screen's corners) */
-    body.card-up.ib-up #barInboxN, body.card-up.nc-up #barInboxN { opacity: 0; }   /* the tray's red number stands in the very corner the card's round one leaves open, so a piece of it, a digit cut through, stood beside the Inbox or New Client (check round 1): out of sight while either is up, back as the card leaves (from the lift of a pull) */
+    .sheet-bg.on-card, .hq-ask.on-card { background: transparent; }   /* a card over a card (main.js cardMark): the page's dim stays the first one's, no darker behind two than behind one, as Apple's */
+    .sheet-bg.on-card, .hq-ask.on-card, .hq-out.on-card { --sheet-gap: 10px; }   /* and it stands 10 points lower than one alone: above it shows the edge of the first, drawn in to 16 from each side and a little darker (cardLow; iOS 27.2's own cards, asked natively 28 Dec 2026) */
+    .hq-ask.on-card > .hq-sheet, .hq-out.on-card > .hq-sheet { top: calc(env(safe-area-inset-top, 0px) + var(--sheet-gap)); }
+    body.card-up.ib-up #barInboxN, body.card-up.nc-up #barInboxN { opacity: 0; transition: opacity 0s 240ms; }   /* the tray's red number stands in the very corner the card's round one leaves open, so a piece of it, a digit cut through, stood beside the Inbox or New Client (check round 1): out of sight while either is up, back as the card leaves (from the lift of a pull) */
   }
   /* v339 (step B, his "Build it" of 4 Dec 2026, after the picture Her-Coaching-tab.png): an exercise's conversation, as Messages: the exercise in a glass pill
      in the bar (a tap: the workout, on it), the workout and its day under it; the oldest first, the day and time over each stretch, his on the right in the
@@ -3705,7 +3715,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=403").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=404").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

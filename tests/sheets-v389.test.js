@@ -74,13 +74,15 @@ test("v389 (the first full run): the question goes with the days however they cl
   assert.deepStrictEqual(r.errors, []);
 });
 
-test("v389, check round 1: SA-1 asked again, the one question stays on top (a Mac's Return on the X a click focused takes the keyboard's place into it; a finger's tap on the dim as a slide down springs back, before the slide's own question); SA-2 a tap on Discard Changes as a sync closes the days lands on nothing; SA-3 Alternatives' dim asks before a typed name goes, as its X and a slide down (before: the second question hung under the sheet, inert; the tap focused an exercise's name behind; the dim saved the name unasked)", () => {
+test("v389, check round 1: SA-1 asked again, the one question stays on top (a Mac's Return on the X a click focused takes the keyboard's place into it; a finger's tap on the dim as a slide down springs back closes its question, up since the lift as Apple's since 28 Dec 2026, and keeps the words; the X then asks again); SA-2 a tap on Discard Changes as a sync closes the days lands on nothing; SA-3 Alternatives' dim asks before a typed name goes, as its X and a slide down (before: the second question hung under the sheet, inert; the tap focused an exercise's name behind; the dim saved the name unasked)", () => {
   const r = run("v389-r1", "light", "402x874"), Q = { words: "Discard your changes?", onTop: true };
   assert.ok(!r.error, r.error);
   assert.deepStrictEqual([r.mac1.asked, r.mac1.layer.active], [Q, "noteNo"], "(the setup) the X clicked asks, Chrome's place on the X: " + JSON.stringify(r.mac1));
   assert.deepStrictEqual(r.mac2, { asked: Q, layer: { dq: true, inert: false, active: "row:Discard Changes" } }, "Return on the X: the question stays on top, the keyboard's place in it: " + JSON.stringify(r.mac2));
   assert.deepStrictEqual([r.macEsc.asked, r.macEsc.up], [null, "Keep elbows tucked"], "Escape then: the question goes, the words stay: " + JSON.stringify(r.macEsc));
-  assert.deepStrictEqual([r.spring.asked, r.spring.layer.dq, r.spring.layer.inert, r.spring.up], [Q, true, false, "Run a 5k"], "a tap on the dim as the slide springs back: one question, on top: " + JSON.stringify(r.spring));
+  assert.deepStrictEqual(r.lifted, Q, "let go: the question, on top as soon as it is seen: " + JSON.stringify(r.lifted));
+  assert.deepStrictEqual([r.spring.asked, r.spring.layer.dq, r.spring.up], [null, false, "Run a 5k"], "a tap on the dim as the slide springs back: the question goes, the words stay: " + JSON.stringify(r.spring));
+  assert.deepStrictEqual([r.xAgain.asked, r.xAgain.layer.dq, r.xAgain.layer.inert], [Q, true, false], "the X then: one question, on top: " + JSON.stringify(r.xAgain));
   assert.deepStrictEqual([r.q.onTop, r.rowInBg], [true, true], "(the setup) the question over the days");
   assert.deepStrictEqual([r.clicked, r.sync], ["dpShield", { days: false, q: false, through: [], active: null, view: "training/t1" }], "the tap as Bob was shut lands on the cover, nothing behind: " + JSON.stringify([r.clicked, r.sync]));
   assert.deepStrictEqual(r.altTop, { asked: null, up: true }, "(a phone: the card right under the clock, a tap at its top does nothing): " + JSON.stringify(r.altTop));
@@ -110,12 +112,12 @@ test("v389: the question follows its X while the sheet moves (on an iPhone, word
   assert.deepStrictEqual(r.errors, []);
 });
 
-test("v389, check round 2: SB-1 the days scrolled to their last week on a phone on its side, Escape's question in sight (its X brought into view, the question 8 under it); SB-2 a tap on the dim as a slide springs home waits for the slide's own question, hung from the X at rest; SB-3 the X in the sheet's own glass (dark: #3a3a3c, lighter than the sheet, as Time Away's); SB-4 a held Return presses no row; SB-5 the second Escape gives the box its keyboard's place back (before: the question above the screen; hung 91 points under the X; #1f1f1f, a hole; the words thrown away by the key's repeats; the place left on the X)", () => {
+test("v389, check round 2: SB-1 the days scrolled to their last week on a phone on its side, Escape's question in sight (its X brought into view, the question 8 under it); SB-2 a slide down's own question comes at the lift (as Apple's, since 28 Dec 2026) and hangs from where the X stands once the sheet is home; SB-3 the X in the sheet's own glass (dark: #3a3a3c, lighter than the sheet, as Time Away's); SB-4 a held Return presses no row; SB-5 the second Escape gives the box its keyboard's place back (before: the question above the screen; hung 91 points under the X; #1f1f1f, a hole; the words thrown away by the key's repeats; the place left on the X)", () => {
   const r = run("v389-r2", "light", "402x874"), near8 = (d) => Math.abs(d - 8) <= 1;
   assert.ok(!r.error, r.error);
   assert.deepStrictEqual([r.side && r.side.scrolled > 0, r.sidePicks], [true, 1], "(the setup) the days scrolled, a day of the last week picked: " + JSON.stringify([r.side, r.sidePicks]));
   assert.deepStrictEqual([r.sideQ.up, r.sideQ.xTop >= 0, near8(r.sideQ.dy), r.sideQ.dx, r.sideQ.asked], [true, true, true, 0, { words: "Discard the dates you picked?", onTop: true }], "SB-1: " + JSON.stringify(r.sideQ));
-  assert.deepStrictEqual([r.during, r.spring.up, near8(r.spring.dy), r.spring.dx, r.spring.asked], [false, true, true, 0, { words: "Discard your changes?", onTop: true }], "SB-2: nothing asked as it springs, the slide's question at rest under the X: " + JSON.stringify([r.during, r.spring]));
+  assert.deepStrictEqual([r.during, r.spring.up, near8(r.spring.dy), r.spring.dx, r.spring.asked], [{ q: true, top: r.spring.popTop, down: true }, true, true, 0, { words: "Discard your changes?", onTop: true }], "SB-2: asked at the lift, the sheet still on its way home, and hung there from the first where the X stands at rest: " + JSON.stringify([r.during, r.spring]));
   assert.deepStrictEqual([r.glassLight, r.glassDark, r.upDark, r.sheetDark], ["rgb(248, 248, 248)", "rgb(58, 58, 60)", "rgb(58, 58, 60)", "rgb(28, 28, 30)"], "SB-3: the X and the back button in the sheet's glass (the phone's card in the colour of the other cards since 28 Dec 2026)");
   assert.deepStrictEqual(r.wideDark, ["rgb(58, 58, 60)", "rgb(44, 44, 46)"], "SB-3, an iPad: the same X, the sheet as it was");
   assert.deepStrictEqual(r.held, { asked: { words: "Discard your changes?", onTop: true }, up: "Keep elbows tucked", active: "row" }, "SB-4: Return held on the X asks once, its repeats press nothing: " + JSON.stringify(r.held));

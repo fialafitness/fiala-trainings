@@ -477,10 +477,10 @@ test("check round 10, Q-2: after an eaten tap, the next real press on that Add d
 });
 
 // ---------- check round 11: fails on the build before it ----------
-const r11 = r8(["seq", "phone:402x812", JSON.stringify([{"tap": "[...document.querySelectorAll(\"#tplList li\")].find(li=>li.dataset.tid===\"tp2\").querySelector(\"button\")", "pos": "left"}, {"sleep": 200}, {"tap": "$(\"pvGo\")"}, {"sleep": 600}, {"tap": "last"}, {"sleep": 400}, {"js": "return { pv: !$(\"pvSheet\").hidden, rows: maps.trainings.get(\"t1\") ? maps.trainings.get(\"t1\").rows.length : null, ate: $(\"pvGo\").classList.contains(\"pk-ate\") }", "name": "r1"}, {"sleep": 900}, {"where": "end"}])], { MANY: "4" });
+// (v404: the card is still sliding up then, its Add under the screen's foot at 200 ms: the slide ended first, the tap on the Add itself; and as a finger does it, where the Add comes to rest)
+const [r11, r11up] = [[{ js: "for (const a of document.getAnimations()) if (a.effect && [$('pvBox'), $('pvSheet')].includes(a.effect.target)) a.finish(); return 1;", name: "slid" }, { tap: '$("pvGo")' }], [{ tap: { x: 201, y: 771 } }]].map((first) => r8(["seq", "phone:402x812", JSON.stringify([{ tap: '[...document.querySelectorAll("#tplList li")].find(li=>li.dataset.tid==="tp2").querySelector("button")', pos: "left" }, { sleep: 200 }, ...first, { sleep: 600 }, { tap: "last" }, { sleep: 400 }, { js: 'return { pv: !$("pvSheet").hidden, rows: maps.trainings.get("t1") ? maps.trainings.get("t1").rows.length : null, ate: $("pvGo").classList.contains("pk-ate") }', name: "r1" }, { sleep: 900 }, { where: "end" }])], { MANY: "4" }));
 test("check round 11, R-1: a tap on the preview's Add in its first 350 ms (taken no notice of), then a retry 600 ms later: the retry adds (it was eaten as a double press's second, two taps doing nothing)", () => {
-  assert.strictEqual(r11.error, undefined, r11.error); const v = (r11.log.find((l) => l.js === "r1") || {}).v;
-  assert.deepStrictEqual(v, { pv: false, rows: 6, ate: false });
+  for (const r of [r11, r11up]) { assert.strictEqual(r.error, undefined, r.error); assert.deepStrictEqual((r.log.find((l) => l.js === "r1") || {}).v, { pv: false, rows: 6, ate: false }); }
 });
 
 // ---------- check round 12: each fails on the build before it ----------

@@ -7,7 +7,7 @@ await runScene(async (p) => p.evalJs(`(async () => { const two = (w) => ({ weigh
     { id: "g1", label: "2a", name: "Romanian deadlift", sets: 3, ...two("95") }, { id: "g2", label: "2b", name: "Walking lunge", sets: 3, ...two("30") }, { id: "g3", label: "2c", name: "Step-up", sets: 3, ...two("25") }, { id: "g4", label: "2d", name: "Plank", sets: 3, reps: "45 sec", weights: ["", ""], repsDone: ["45", "45"], setsDone: 2 }] }); await __wait(300);
   const card = () => document.querySelector('#rows .block[data-key="2"]'), fe = card() && [...card().querySelectorAll(".finish-early")].find((b) => !b.classList.contains("undo-set") && b.getClientRects().length);
   if (!fe) return { opened: false }; fe.click(); await __wait(500);
-  const bg = document.getElementById("earlySheet"); if (bg.hidden) return { opened: false };
+  const bg = document.getElementById("earlySheet"); if (bg.hidden) return { opened: false }; await __cardHome();
   const btns = () => [...bg.querySelectorAll(".btn")].filter((b) => b.getClientRects().length).map((b) => ({ id: b.id, text: b.textContent.trim(), box: __box(b) }));
   const before = btns(), list = [...bg.querySelectorAll(".es-list li")].map((li) => li.textContent.replace(/\\s+/g, " ").trim());
   const tick = (id) => { const b = bg.querySelector('.es-list button[data-id="' + id + '"]'); if (b) b.click(); return !!b; };

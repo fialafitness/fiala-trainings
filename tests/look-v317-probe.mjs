@@ -34,8 +34,9 @@ await runScene(async (p) => {
     const other = { running: anims(), on: seg.dataset.on, title: window.__i.get().view.id };
     return { tap, other, coachPad, clientPad }; })()`));
   // the swipe back (the home-screen app's, the app's own switch on): a finger begun on the switch and slid right starts none; begun on the page, it goes back
+  // (20 points a step, not 18: past 187.5 points the page lands by itself. Short of that it needs the finger's speed, and a finger lifted more than 60 ms after its last step has none: here 47 to 57 ms, over 60 now and then on a busy Mac, on v403 too)
   const slide = async (x, y) => { await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
-    for (let k = 1; k <= 12; k++) { await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + k * 18, y }] }); await p.evalJs("__wait(16)"); }
+    for (let k = 1; k <= 12; k++) { await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + k * 20, y }] }); await p.evalJs("__wait(16)"); }
     await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await p.evalJs("__wait(800)"); return p.evalJs(`(() => window.__i.get().view.name)()`); };
   await own("swipe", async () => { await p.evalJs(OPEN); await p.evalJs(`(() => { window.__i.fns.forceSwipe(true); return true; })()`); await p.evalJs("__wait(600)");   /* the page at rest first */
     const seg = await p.evalJs(`(() => { const r = document.getElementById("viewSeg").getBoundingClientRect(); return { x: r.left + 20, y: r.top + r.height / 2 }; })()`);
@@ -47,7 +48,7 @@ await runScene(async (p) => {
   await own("fade", async () => { await p.evalJs(OPEN); await p.evalJs(`(() => { window.__i.fns.forceSwipe(true); const st = document.getElementById("status"); st.className = ""; st.textContent = "Saved"; return true; })()`); await p.evalJs("__wait(600)");
     const x0 = await p.evalJs(`Math.round(document.getElementById("status").getBoundingClientRect().left)`);
     await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 40, y: 600 }] });
-    for (let k = 1; k <= 12; k++) { await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 40 + k * 18, y: 600 }] }); await p.evalJs("__wait(16)"); }
+    for (let k = 1; k <= 12; k++) { await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 40 + k * 20, y: 600 }] }); await p.evalJs("__wait(16)"); }
     await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     const frames = await p.evalJs(`new Promise((res) => { const out = [], t0 = performance.now(); const f = () => { const st = document.getElementById("status"), r = st.getBoundingClientRect(); out.push({ t: Math.round(performance.now() - t0), op: +(+getComputedStyle(st).opacity).toFixed(2), vis: getComputedStyle(st).visibility, x: Math.round(r.left), text: st.textContent }); if (performance.now() - t0 < 900) requestAnimationFrame(f); else res(out); }; requestAnimationFrame(f); })`);
     return { x0, frames, view: await p.evalJs("window.__i.get().view.name") }; });

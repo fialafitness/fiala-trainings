@@ -15,6 +15,7 @@ await runScene(async (p) => {
     const real = window.visualViewport, vv = { height: real.height, width: real.width, offsetTop: 0, offsetLeft: 0, pageTop: 0, scale: 1, addEventListener: (t, f, o) => real.addEventListener(t, f, o), removeEventListener: (t, f, o) => real.removeEventListener(t, f, o) };
     Object.defineProperty(window, "visualViewport", { configurable: true, get: () => vv });   /* the keys' stand-in, from the start: the sheets that keep the viewport they opened with (ncKb, pkKb) keep this one */
     window.__keys = (up) => { vv.height = up === true ? 416 : up || real.height; real.dispatchEvent(new Event("resize")); };   /* true: 416 above the keys (the iPhone 17's), a number: that many */
+    const wait0 = window.__wait; window.__wait = async (ms) => { await wait0(ms); if (ms >= 300) await __cardHome(); };   /* (v404: a card opened, or closed, slides for half a second: every wait for one ends once it stands still) */
     return true; })()`);
   const at = (sel, dx) => ev(`const el = document.querySelector(${JSON.stringify(sel)}); if (!el || !el.getClientRects().length) return null; const r = el.getBoundingClientRect(); return { x: r.left + (${dx == null ? "r.width / 2" : dx}), y: r.top + Math.min(r.height / 2, 14) };`);
   const tap = async (pt) => {

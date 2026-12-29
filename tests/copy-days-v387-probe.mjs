@@ -15,9 +15,12 @@
 //   look       The dates' colours (the purple circle, over today's black one too; a date a repeat falls on drawn as any other) and the foot's places, light and dark.
 //   nd, r46    His redesign's Repeat choices and End After (see the test file).
 import { runScene } from "./chrome-page.js";
-const SCENE = process.argv[2] || "copy", DARK = process.argv[3] === "dark", sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const SCENE = process.argv[2] || "copy", DARK = process.argv[3] === "dark", nap = (ms) => new Promise((r) => setTimeout(r, ms));
 const TODAY = /^today=/.test(process.argv[5] || "") ? process.argv[5].slice(6) : (() => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-01"; })();
 await runScene(async (p) => {
+  // (v404: a card opened, or closed, slides for half a second: every wait long enough to be one for a card ends once it stands still)
+  await p.evalJs(`(() => { const wait0 = window.__wait; window.__wait = async (ms) => { await wait0(ms); if (ms >= 300) await __cardHome(); }; return true; })()`);
+  const sleep = async (ms) => { await nap(ms); if (ms >= 300) await p.evalJs("window.__cardHome ? __cardHome() : true"); };
   const ev = (s) => p.evalJs(`(async () => { const i = window.__i, { fns, maps } = i, $ = (id) => document.getElementById(id); ${s} })()`);
   const tapAt = async (pt) => { await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: pt.x, y: pt.y, id: 1 }] }); await sleep(40); await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(120); };
   const mid = (sel) => ev(`const el = document.querySelector(${JSON.stringify(sel)}); if (!el || !el.getClientRects().length) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`);
@@ -1289,6 +1292,7 @@ await runScene(async (p) => {
     out.pull = { during: await v() };
     await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(900);
     out.pull.after = await v(); out.pull.up = await ev(`return !!fns.datePicker();`);
+    const q = () => ev(`return !$("whenBg").hidden && !!$("whenPop").querySelector(".mtitle");`); out.pull.asked = await q(); await tapAt(pr); await sleep(500); out.pull.tapped = [await v(), await q(), await ev(`return !!fns.datePicker();`)];   // (v404) 200 points down with days picked: its question up since the lift, as Apple's; a tap on + meanwhile only puts it away
     await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: pr.x, y: pr.y, id: 9 }] }); await sleep(700);
     for (let k = 1; k <= 6; k++) { await sleep(50); await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: pr.x - 16 * k, y: pr.y, id: 9 }] }); }
     out.slide = { slid: await v() }; await sleep(600); out.slide.later = await v();
@@ -1691,7 +1695,7 @@ await runScene(async (p) => {
       await toBob(`fns.copyWorkout("t1"); return true;`); { const k = await dayOf(11); if (!k) { out.dbg = await ev(`const v = i.get().view; return { view: v.name + "/" + (v.id || ""), sheets: [...document.querySelectorAll(".sheet-bg")].filter((x) => !x.hidden).map((x) => x.id), dim: !$("whenBg").hidden, t1: maps.trainings.has("t1"), body: document.body.className };`); throw new Error("no days: " + JSON.stringify(out.dbg) + " first: " + JSON.stringify([out.asked, out.deleted])); } await tapDay(k); } await sleep(400);
       await tap("#dpCancel"); await sleep(500); out.asked2 = await st();
       await ev(`const b = maps.clients.get("c2"); maps.clients.set("c2", { ...b, birthday: "2018-05-05", parent: { name: "Ann Stone", phone: "+1 555 0101" } }); fns.render(); await __wait(400); return true;`); await sleep(400); out.shut = await st();
-    } else if (SCENE === "v389-r1") {   // check round 1: SA-1 a second ask keeps the one question on top (a Mac's Return on the X a click focused; a finger's tap on the dim before the pull's own ask); SA-2 a press on Discard Changes as a sync closes the days goes nowhere; SA-3 Alternatives' dim asks
+    } else if (SCENE === "v389-r1") {   // check round 1: SA-1 a second ask keeps the one question on top (a Mac's Return on the X a click focused); a finger's tap on the dim as a pull springs home, its question up since the lift (28 Dec 2026); SA-2 a press on Discard Changes as a sync closes the days goes nowhere; SA-3 Alternatives' dim asks
       const st = async () => ({ asked: await asked(), layer: await ev(`const a = document.activeElement; return { dq: document.body.classList.contains("dq-up"), inert: !!$("whenBg").inert, active: a && a.classList && a.classList.contains("wopt") ? "row:" + a.textContent.trim() : a ? (a.id || a.tagName) : null };`) });
       const clickAt = async (pt) => { await p.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: pt.x, y: pt.y }); await p.send("Input.dispatchMouseEvent", { type: "mousePressed", x: pt.x, y: pt.y, button: "left", buttons: 1, clickCount: 1 }); await sleep(50); await p.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: pt.x, y: pt.y, button: "left", buttons: 0, clickCount: 1 }); await sleep(150); };
       const enter = async () => { await p.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: "\r", unmodifiedText: "\r" }); await p.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 }); };
@@ -1703,11 +1707,11 @@ await runScene(async (p) => {
       await enter(); await sleep(600); out.mac2 = await st();
       await esc(); await sleep(500); out.macEsc = { ...(await st()), up: await ev(`return !$("noteSheet").hidden && $("noteField").value;`) };
       await ev(`fns.closeAll && fns.closeAll(); return true;`); await tap("#noteNo"); await sleep(500); if (await asked()) { await pickMenu("Discard Changes"); await sleep(500); }
-      // SA-1, a finger: words typed in Goals, a slide down that springs back, and a tap on the dim before the slide's own question comes
+      // SA-1, a finger: words typed in Goals, a slide down that springs back, its question up since the lift (Apple's, 28 Dec 2026; seen from 0.13 s on), and a tap on the dim meanwhile: the question goes, the words stay; the X then asks again
       await ev(`i.set({ view: { name: "client", id: "c1" }, tab: "workouts" }); fns.render(); await __wait(300); fns.editText({ keep: "goals:c1", title: "Goals", lead: "Jane sees these too and can change them.", value: "", placeholder: "Add goals in your own words", max: 500, onSave: () => {} }); await __wait(800); const f = $("textField"); f.value = "Run a 5k"; f.dispatchEvent(new Event("input", { bubbles: true })); f.blur(); return true;`); await sleep(300);
       { const dim = await dimOf("textSheet"), s = await ev(`const r = document.querySelector("#textSheet .sheet").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 14 };`);
         await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: s.x, y: s.y, id: 31 }] }); for (let k = 1; k <= 16; k++) { await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: s.x, y: s.y + k * 30, id: 31 }] }); await sleep(16); } await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-        await sleep(140); await tapAt(dim); await sleep(1200); out.spring = { ...(await st()), up: await ev(`return !$("textSheet").hidden && $("textField").value;`) }; }
+        await sleep(160); out.lifted = await asked(); await tapAt(dim); await sleep(1200); out.spring = { ...(await st()), up: await ev(`return !$("textSheet").hidden && $("textField").value;`) }; await tap("#textNo"); await sleep(500); out.xAgain = await st(); }
       if (await asked()) { await pickMenu("Discard Changes"); await sleep(600); }
       // SA-2: the X's question over the days, a tap on Discard Changes in WebKit's order (pointerdown, a sync during the press that shuts Bob, pointerup, the click 10 ms later, hit-tested then): it lands on nothing
       await ev(`i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(300); return true;`);
@@ -1754,7 +1758,7 @@ await runScene(async (p) => {
       await tap("#noteNo"); await sleep(600); out.before = await rel();
       await p.send("Emulation.setDeviceMetricsOverride", { width: 820, height: 1006, deviceScaleFactor: 2, mobile: true }); await sleep(900); out.after = await rel();
       await p.send("Emulation.setDeviceMetricsOverride", { width: 820, height: 1180, deviceScaleFactor: 2, mobile: true }); await sleep(900); out.back = await rel();
-    } else if (SCENE === "v389-r2") {   // check round 2: SB-1 the days scrolled to their last week, a phone on its side: Escape's question in sight; SB-2 a tap on the dim as a slide springs home waits for the slide's own question, hung from the X at rest; SB-3 the X in the sheet's glass; SB-4 a held Return presses no row; SB-5 the second Escape gives the box its place back
+    } else if (SCENE === "v389-r2") {   // check round 2: SB-1 the days scrolled to their last week, a phone on its side: Escape's question in sight; SB-2 a slide down's own question, up at the lift (28 Dec 2026), hung from where the X stands once home; SB-3 the X in the sheet's glass; SB-4 a held Return presses no row; SB-5 the second Escape gives the box its place back
       const enterKey = (rep) => p.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: "\r", unmodifiedText: "\r", autoRepeat: !!rep });
       const enterUp = () => p.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 });
       const rel = (x) => ev(`const a = $(${JSON.stringify(x)}).getBoundingClientRect(), pop = $("whenPop").getBoundingClientRect(); return { up: !$("whenBg").hidden, dy: Math.round(pop.top - a.bottom), dx: Math.round(pop.left - a.left), popTop: Math.round(pop.top), xTop: Math.round(a.top) };`);
@@ -1769,11 +1773,11 @@ await runScene(async (p) => {
       await esc(); await sleep(600); out.sideQ = { ...(await rel("dpCancel")), asked: await asked() };
       await esc(); await sleep(400); await ev(`fns.closeDatePicker(); return true;`); await sleep(300);
       await p.send("Emulation.setDeviceMetricsOverride", { width: 402, height: 874, deviceScaleFactor: 3, mobile: true }); await sleep(500);
-      // SB-2: words in Goals, a slide down that springs back, the X tapped as it springs
+      // SB-2: words in Goals, a slide down that springs back: where its question hangs as it comes up, in the very turn of the lift, and once the sheet is home
       await ev(`i.set({ view: { name: "client", id: "c1" }, tab: "workouts" }); fns.render(); await __wait(300); fns.editText({ keep: "goals:c1", title: "Goals", lead: "Jane sees these too and can change them.", value: "", placeholder: "Add goals in your own words", max: 500, onSave: () => {} }); await __wait(800); const f = $("textField"); f.value = "Run a 5k"; f.dispatchEvent(new Event("input", { bubbles: true })); f.blur(); return true;`); await sleep(300);
-      { const s = await ev(`const r = document.querySelector("#textSheet .sheet").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 14, dimY: Math.max(4, Math.round(r.top / 2)) };`);
+      { const s = await ev(`document.addEventListener("touchend", () => { const q = !$("whenBg").hidden; window.__lift = { q, top: q ? Math.round(parseFloat($("whenPop").style.top)) : null, down: document.querySelector("#textSheet .sheet").style.transition !== "" }; }, { capture: true, once: true }); const r = document.querySelector("#textSheet .sheet").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 14 };`);
         await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: s.x, y: s.y, id: 41 }] }); for (let k = 1; k <= 16; k++) { await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: s.x, y: s.y + k * 30, id: 41 }] }); await sleep(16); } await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-        await sleep(120); await tapAt({ x: s.x, y: s.dimY }); out.during = await ev(`return !$("whenBg").hidden;`); await sleep(1200); out.spring = { ...(await rel("textNo")), asked: await asked() }; }
+        out.during = await ev(`return window.__lift;`); await sleep(1200); out.spring = { ...(await rel("textNo")), asked: await asked() }; }
       if (await asked()) { await pickMenu("Discard Changes"); await sleep(600); }
       // SB-3: the X and Move to's back button in the sheet's glass, light and dark
       await ev(`fns.editText({ keep: "goals:c1", title: "Goals", lead: "x", value: "", placeholder: "", max: 500, onSave: () => {} }); await __wait(700); return true;`);

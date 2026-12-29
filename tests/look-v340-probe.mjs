@@ -7,7 +7,7 @@ await runScene(async (p) => p.evalJs(`(async () => { const vis = (e) => !!e && !
   __seed({ client: true, rows: [{ id: "a", label: "1a", name: "Walking lunge", sets: 3 }, { id: "b", label: "1b", name: "Step-up", sets: 3 }, { id: "c", label: "2", name: "Plank", sets: 3 }] }); await __wait(300);
   const blk = document.querySelector('#rows .block[data-key="1"]'), skip = blk && [...blk.querySelectorAll("button")].find((b) => vis(b) && /^Skip/.test(b.textContent.trim()));
   if (!skip) return { skip: null }; const out = { skip: skip.textContent.trim() }; skip.click(); await __wait(500);
-  const sh = document.getElementById("earlySheet"); if (!sh || sh.hidden) return { ...out, sheet: false };
+  const sh = document.getElementById("earlySheet"); if (!sh || sh.hidden) return { ...out, sheet: false }; await __cardHome();
   const snap = () => [...sh.querySelectorAll("#esHint, .sheet > button, .ask-actions button")].filter(vis).map((e) => ({ id: e.id, text: e.textContent.trim(), box: __box(e), font: getComputedStyle(e).fontSize }));
   out.sheet = true; out.title = (document.getElementById("esTitle") || {}).textContent || null; out.none = snap();
   await __wait(400); const tick = sh.querySelector('#esList button[data-id="a"]'); if (tick) tick.click(); await __wait(300); out.one = snap();

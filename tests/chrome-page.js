@@ -73,6 +73,7 @@ export const PAGE_HELPERS = `window.__seed = ({ client = false, rows = null, vie
 window.__box = (el) => { if (!el || !el.getClientRects().length) return null; const r = el.getBoundingClientRect(); return { x: +r.left.toFixed(2), y: +r.top.toFixed(2), w: +r.width.toFixed(2), h: +r.height.toFixed(2), r: +r.right.toFixed(2), b: +r.bottom.toFixed(2) }; };
 window.__color = (v) => { const s = document.createElement("span"); s.style.color = v; document.body.append(s); const c = getComputedStyle(s).color; s.remove(); return c; };   /* a CSS colour or var(--x) as the page resolves it */
 window.__wait = (ms) => new Promise((r) => setTimeout(r, ms));
+window.__cardHome = async () => { const on = (el) => !!el && el.matches(".sheet-bg, .hq-ask, .hq-out"), moves = () => !!document.querySelector(".card-rises, .card-in[hidden], .card-in.hq-out") || document.getAnimations().some((a) => { const t = a.effect && a.effect.target; return a.playState !== "finished" && !!t && (on(t) || on(t.parentElement)); }); await __wait(20); for (let k = 0; k < 150 && moves(); k++) await __wait(16); return !moves(); };   /* v404: a card slides up for half a second, and longer on a busy Mac: what it holds is measured, or tapped by its place, once every card stands still */
 true`;
 // A probe's whole run: the page opened with the given options (width, height, dark), the scene run (scene(p) answers what it measured),
 // one JSON line printed whatever happened (an error says so), Chrome closed.

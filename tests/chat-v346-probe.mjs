@@ -21,7 +21,7 @@ await runScene(async (p) => {
     const posts = Array.from({ length: many }, (_, k) => ({ id: "herpost" + String(k).padStart(4, "0"), at: at(k), by: "client", text: k ? "Set " + (k + 1) + " felt heavy on the way up, should I drop the weight a little next time?" : "Felt my lower back round. Can you check?" }));
     const name = long ? "Single-arm dumbbell Romanian deadlift to overhead press with a pause" : "Back squat";
     __seed({ client, rows: [{ id: "a", label: "1a", name, posts, answers: [{ id: "ans0000001", text: "Brace first.", at: at(80) }] }, { id: "b", label: "1b", name: "Plank" }] }); await __wait(150);
-    const t = i.maps.trainings.get("t1"); i.fns.openPosts(t, { rows: t.rows }); await __wait(450); return !document.getElementById("postSheet").hidden; };
+    const t = i.maps.trainings.get("t1"); i.fns.openPosts(t, { rows: t.rows }); await __wait(450); await __cardHome(); return !document.getElementById("postSheet").hidden; };
   window.__ps = () => { const s = __i.fns.postSheetNow ? __i.fns.postSheetNow() : null; return s ? { rid: s.rid, chat: !!s.chat } : null; };
   true`);
   // the head and the title (a long name, a chat long enough to scroll): opened at its newest, then scrolled back to the top
@@ -94,7 +94,7 @@ await runScene(async (p) => {
       f.closePosts(); await __wait(100); __seed({ client: true, view: "client" }); await __wait(200);
       const g = f.gymOf ? f.gymOf("c1") : null;
       if (g) { g.rows[0].answers = [{ id: "gymans00001", text: "Show me the racks.", at: new Date(Date.now() - 600000).toISOString() }]; if (!i.maps.trainings.has(g.id)) i.maps.trainings.set(g.id, g);
-        f.openPosts(i.maps.trainings.get(g.id), { rows: g.rows }); await __wait(500); opened = null;
+        f.openPosts(i.maps.trainings.get(g.id), { rows: g.rows }); await __wait(500); await __cardHome(); opened = null;
         out.gymLabel = plus.getAttribute("aria-label"); plus.click(); await __wait(100); out.gymOpened = opened;
         const cv = document.createElement("canvas"); cv.width = 1200; cv.height = 900; cv.getContext("2d").fillRect(0, 0, 1200, 900);
         const png = await new Promise((r) => cv.toBlob(r, "image/png")); vm.videoHooks.probe = null;

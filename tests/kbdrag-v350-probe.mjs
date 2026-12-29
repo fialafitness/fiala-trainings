@@ -1,6 +1,6 @@
 // Run by kbdrag-v350.test.js in its own process. v350 (the owner's pick of 5 Dec 2026: "Keep the keyboard up .. swiping down on the keyboard hides it
-// just like apples"): a finger dragged down the chat into the answer bar puts the keyboard away, in the note sheet's chat too, never while the sheet
-// itself is being pulled. In headless Chrome (chrome-page.js: the real page, its CSS and app code, a made-up client) on a 402-point phone, fingers as
+// just like apples"): a finger dragged down the chat into the answer bar puts the keyboard away, in the note sheet's chat too; v404: a pull of the sheet
+// itself, begun on the answer box or on the conversation, as Messages' own card. In headless Chrome (chrome-page.js: the real page, its CSS and app code, a made-up client) on a 402-point phone, fingers as
 // CDP's own touches. A phone's keyboard is stood in for as the app reads one: the visual viewport 336 points shorter than the window (its resize
 // sent), as on an iPhone; the keyboard "goes" when the box lets go of the focus.
 import { runScene } from "./chrome-page.js";
@@ -34,6 +34,15 @@ await runScene(async (p) => {
     const seen = await finger(Array.from({ length: 8 }, (_, k) => [x, y0 + (y1 - y0) * k / 7])); return { open: s, seen, after: await state() }; });
   // a short chat: a finger on the box dragged down pulls the sheet itself (its bar moving with it), then lets go before it would close
   await own("pull", async () => { const s = await open(1); if (s.noBar) return s; const x = s.box.x + 20, y = s.box.y + s.box.h / 2;
+    const seen = await finger(Array.from({ length: 9 }, (_, k) => [x, y + k * 12])); return { open: s, seen, after: await state() }; });
+  // the same, brought back to where it began before the lift
+  await own("home", async () => { const s = await open(1); if (s.noBar) return s; const x = s.box.x + 20, y = s.box.y + s.box.h / 2;
+    const seen = await finger([0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1, 0].map((k) => [x, y + k * 12])); return { open: s, seen, after: await state() }; });
+  // the same with no keyboard up
+  await own("none", async () => { const s = await open(1); if (s.noBar) return s; const at = await p.evalJs(`(async () => { document.getElementById("psChatText").blur(); window.__kbOn = false; visualViewport.dispatchEvent(new Event("resize")); await __wait(800); const b = __box(document.getElementById("psChatText")); return { x: b.x + 20, y: b.y + b.h / 2 }; })()`);
+    const seen = await finger(Array.from({ length: 6 }, (_, k) => [at.x, at.y + k * 8])); return { open: s, seen, after: await state() }; });
+  // and one begun on the conversation, the keyboard up
+  await own("words", async () => { const s = await open(1); if (s.noBar) return s; const x = 200, y = s.body.y + 60;
     const seen = await finger(Array.from({ length: 9 }, (_, k) => [x, y + k * 12])); return { open: s, seen, after: await state() }; });
   await p.evalJs(`(() => { window.__kbOn = false; visualViewport.dispatchEvent(new Event("resize")); if (__i.fns.closePosts) __i.fns.closePosts(); return true; })()`);
   return out;

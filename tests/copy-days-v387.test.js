@@ -860,6 +860,7 @@ test("v387 check round 48 by a finger: CG-2 a pull down begun on + steps nothing
   const r = run("r48-touch", "light", "402x874");
   assert.ok(!r.error, r.error);
   assert.deepStrictEqual([r.pull.during, r.pull.after, r.pull.up], ["4 times", "4 times", true], "CG-2, the pull: " + JSON.stringify(r.pull));
+  assert.deepStrictEqual([r.pull.asked, r.pull.tapped], [true, ["4 times", false, true]], "(v404: days picked and pulled over 50 points down: asked at the lift, as Apple's; a tap on + only puts the question away) " + JSON.stringify(r.pull));
   assert.ok(parseInt(r.slide.slid, 10) >= 5 && r.slide.later === r.slide.slid && r.slide.lifted === r.slide.slid, "CG-2, slid off: " + JSON.stringify(r.slide));
   assert.deepStrictEqual(r.errors, []);
 });

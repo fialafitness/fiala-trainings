@@ -10,7 +10,7 @@ await runScene(async (p) => {
   const OPEN = (client, gym) => `(async () => { const i = __i, f = i.fns; if (f.closePosts) f.closePosts(); await __wait(100);
     __seed({ client: ${client}, view: ${gym ? '"client"' : '"training"'}, rows: [{ id: "a", label: "1", name: "Back squat", posts: [{ id: "herpost0001", at: new Date(Date.now() - 7200000).toISOString(), by: "client", text: "Felt my lower back round. Can you check?" }], answers: [{ id: "ans0000001", text: "Brace first.", at: new Date(Date.now() - 3600000).toISOString() }] }] }); await __wait(200);
     let t = i.maps.trainings.get("t1"); if (${gym}) { t = f.gymOf ? f.gymOf("c1") : null; if (!t) return { noGym: true }; if (!i.maps.trainings.has(t.id)) i.maps.trainings.set(t.id, t); }
-    f.openPosts(t, { rows: t.rows }); await __wait(500); return true; })()`;
+    f.openPosts(t, { rows: t.rows }); await __wait(500); await __cardHome(); return true; })()`;
   const TOP = `(() => { const seg = document.getElementById("psSeg"), body = document.getElementById("psBody"), card = body.querySelector(".ps-card");
     const bb = __box(body); if (bb) bb.y += parseFloat(getComputedStyle(body).paddingTop) || 0;   /* v363: the chat runs on under the see-through bar (#psTop): its start at rest is the body's own padding (0 before v363) */
     return { x: __box(document.getElementById("psX")), go: __box(document.getElementById("psOk")), seg: seg && !seg.hidden ? __box(seg) : null, body: bb, card: __box(card) }; })()`;

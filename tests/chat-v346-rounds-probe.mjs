@@ -64,13 +64,13 @@ await runScene(async (p) => {
       await __fresh({ client: ${who === "her"}, rows: [{ id: "a", label: "1", name: "Back squat", posts: [{ id: "herpost0001", at: __at(1), by: "client", text: "Felt my lower back round. Can you check?" }], answers: [{ id: "ans0000001", text: "Brace first.", at: __at(2) }] }] });
       if (!f.chatVids) return { noChatVideos: true };
       const v = __vid("IMG_2.MOV"); window.__u = v.url; f.chatVids().set("t1/a", v);
-      const t = i.maps.trainings.get("t1"); f.openPosts(t, { rows: t.rows }); await __wait(450);
+      const t = i.maps.trainings.get("t1"); f.openPosts(t, { rows: t.rows }); await __wait(450); await __cardHome();
       document.getElementById("psChatText").focus();
       return { alive: await fetch(window.__u).then(() => true, () => false), chip: !document.getElementById("psChip").hidden, send: __box(document.getElementById("psChatSend")) }; })()`);
     if (s.noChatVideos || !s.send) return s;
     const x = s.send.x + s.send.w / 2, y = s.send.y + s.send.h / 2;
     await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y, id: 1 }] }); await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(600);
-    const after = await p.evalJs(`(async () => { const r = __i.maps.trainings.get("t1").rows[0]; return { alive: await fetch(window.__u).then(() => true, () => false), chip: !document.getElementById("psChip").hidden, waiting: __i.fns.chatVids().has("t1/a"), posts: (r.posts || []).length }; })()`);
+    const after = await p.evalJs(`(async () => { await __cardHome(); /* (v404: what was sent stays on the card until it is out of sight) */ const r = __i.maps.trainings.get("t1").rows[0]; return { alive: await fetch(window.__u).then(() => true, () => false), chip: !document.getElementById("psChip").hidden, waiting: __i.fns.chatVids().has("t1/a"), posts: (r.posts || []).length }; })()`);
     return { before: s, after };
   });
   return out;

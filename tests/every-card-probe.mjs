@@ -27,9 +27,9 @@ await runScene(async (p) => {
     const drawn = (el) => !!el && !el.hidden && el.getClientRects().length > 0, card = (el) => el.querySelector(":scope > .sheet, :scope > .hq-sheet");
     window.__bg = (id) => document.getElementById(id) || document.querySelector("." + id);   /* the card's layer over the page: the markup's own by its id, the health question (made on the spot) by its class */
     window.__card = (id) => card(__bg(id));
-    window.__still = async (el) => { for (let k = 0, y = null, same = 0; k < 120 && same < 4; k++) { await __wait(16); const n = el.getBoundingClientRect().top; same = n === y && !el.getAnimations().some((a) => a.playState === "running") ? same + 1 : 0; y = n; } };   /* standing: the same place four frames running, nothing under way */
+    window.__still = async (el) => { for (let k = 0, y = null, same = 0; k < 120 && same < 4; k++) { await __wait(16); const n = el.getBoundingClientRect().top; same = n === y && !el.getAnimations().some((a) => a.playState !== "finished") ? same + 1 : 0; y = n; } };   /* standing: the same place four frames running, nothing under way (nor a slide still waiting to begin: main.js cardHold) */
     window.__up = async (id) => { let el = __bg(id); for (let k = 0; k < 150 && !drawn(el); k++) { await __wait(16); el = __bg(id); } if (!drawn(el)) return false; const at = performance.now(); await __still(card(el)); await __wait(Math.max(0, 380 - (performance.now() - at))); return drawn(el); };   /* up, its rise over, and past the 350 ms in which a double tap's second press does nothing */
-    window.__down = async (id) => { for (let k = 0; k < 90 && drawn(__bg(id)); k++) await __wait(16); await __wait(60); return !drawn(__bg(id)); };   /* gone (or still up after 1.4 s) */
+    window.__down = async (id) => { for (let k = 0; k < 90 && drawn(__bg(id)); k++) await __wait(16); for (let k = 0; k < 90 && document.querySelector(".card-in[hidden], .hq-out"); k++) await __wait(16); await __wait(60); return !drawn(__bg(id)); };   /* closed, and its slide down over (or still up after 1.4 s) */
     ${A.root ? textSize(A.root) : ""}
     return true; })()`);
   await sleep(120);
@@ -147,7 +147,7 @@ await runScene(async (p) => {
           await open(c); for (let k = 1; k < (c.taps || 1); k++) { await tapOn(c.x); await sleep(420); }
           const m = await ev(`const el = [...document.querySelectorAll(${J(c.x)})].find((x) => x.getClientRects().length), b = el.getBoundingClientRect(), now = window.__now ||= performance.now.bind(performance), t0 = now(); performance.now = () => t0 + (now() - t0) / 10; if (!window.__cl) window.addEventListener("click", (e) => window.__cl.push(performance.now()), true); window.__cl = []; return { x: b.left + b.width / 2, y: b.top + b.height / 2 };`);
           const sent = []; for (let k = 0; k < 2; k++) { if (k) await sleep(70); sent.push(touch("touchStart", [{ ...m, id: 1 }]), touch("touchEnd", [])); } await Promise.all(sent);   // (sent without waiting for each answer: a slow page's answers would push them apart)
-          await sleep(560); const t = await ev(`delete performance.now; return window.__cl;`), gap = t.length === 2 ? Math.max(1, Math.round(t[1] - t[0])) : 0; if (gap && gap < 300) Object.assign(r.twice, { gap, then: await behind(), left: await left(), go });
+          await sleep(560); const t = await ev(`delete performance.now; return window.__cl;`), gap = t.length === 2 ? Math.max(1, Math.round(t[1] - t[0])) : 0; await closed(c); if (gap && gap < 300) Object.assign(r.twice, { gap, then: await behind(), left: await left(), go });
         }
       }
       await open(c); await esc(); r.byEsc = [await closed(c), await left()];

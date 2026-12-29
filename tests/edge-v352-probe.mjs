@@ -7,7 +7,7 @@ import { runScene } from "./chrome-page.js";
 await runScene(async (p) => p.evalJs(`(async () => { const i = __i, f = i.fns;
   if (!f.edgeBeat) return { noBeat: true };
   const nudge = document.getElementById("edgeNudge"); let n = 0; new MutationObserver(() => n++).observe(nudge, { attributes: true, attributeFilter: ["hidden"] });
-  const reads = async () => { await __wait(700); const a = n; f.edgeBeat(); await __wait(150); return n - a; };
+  const reads = async () => { await __cardHome(); await __wait(700); const a = n; f.edgeBeat(); await __wait(400); return n - a; };   /* (400: two frames, on a busy Mac too) */
   const out = {};
   __seed({ view: "client", rows: [{ id: "a", label: "1", name: "Back squat", posts: [{ id: "herpost0001", at: new Date(Date.now() - 3600000).toISOString(), by: "client", text: "Felt my lower back round." }] }] }); await __wait(300);
   out.nothing = await reads();

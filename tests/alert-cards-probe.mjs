@@ -15,7 +15,7 @@ await runScene(async (p) => {
   await p.evalJs(`(() => {
     window.__errs = []; window.addEventListener("error", (e) => window.__errs.push(String(e.message).slice(0, 160))); window.addEventListener("unhandledrejection", (e) => window.__errs.push("promise: " + String((e.reason && e.reason.message) || e.reason).slice(0, 160)));
     const drawn = (el) => !!el && !el.hidden && el.getClientRects().length > 0;
-    window.__up = async (id) => { for (let k = 0; k < 150 && !drawn(document.getElementById(id)); k++) await __wait(16); await __wait(420); return drawn(document.getElementById(id)); };   /* up, its rise over */
+    window.__up = async (id) => { for (let k = 0; k < 150 && !drawn(document.getElementById(id)); k++) await __wait(16); await __wait(20); const s = document.getElementById(id)?.querySelector(".sheet, .hq-sheet"); for (let k = 0; k < 90 && s && s.getAnimations().some((a) => a.playState !== "finished"); k++) await __wait(16); await __wait(380); return drawn(document.getElementById(id)); };   /* up, its slide over */
     window.__n = 0; window.__tap = (open) => window.__i.fns.alertIn({ open, at: Date.now() + (++window.__n) });
     /* the page as it stands: which one, no card or layer over it, none of the app's own marks for a card left on it, the strip under the phone's clock in the page's own colour */
     window.__look = () => { const i = window.__i, s = i.get(), over = document.elementFromPoint(201, 406);
