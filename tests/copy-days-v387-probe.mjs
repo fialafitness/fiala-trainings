@@ -45,7 +45,11 @@ await runScene(async (p) => {
     window.__rd = (el) => [...el.childNodes].map((x) => x.nodeType === 3 ? x.textContent : x.getAttribute("aria-hidden") === "true" ? "" : window.__rd(x)).join("");   // the words VoiceOver reads
     return true; })()`);
   await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Bench press" }, { id: "b", label: "2", name: "Seated row" }] }); maps.clients.set("c2", { id: "c2", name: "Bob Stone", unit: "lb", notes: { log: [] } }); fns.render(); await __wait(300); return true;`);
-  const toBob = async (open) => { const opened = ev(open); await sleep(450); const pt = await ev(`const b = $("pickList").querySelector('button[data-id="c2"]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`); if (pt) await tapAt(pt); await opened; await sleep(600); };
+  const toBob = async (open) => {
+    const opened = ev(open); await sleep(450); const row = () => ev(`const b = $("pickSheet").hidden ? null : $("pickList").querySelector('button[data-id="c2"]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`);
+    const pt = await row(); if (pt) await tapAt(pt); await opened; await sleep(600);
+    for (let k = 0, at; k < 8 && (at = await row()); k++) { await tapAt(at); await sleep(600); }   // (a busy Mac: the list came later than the tap, or less than its 350 ms before it: tapped again for as long as it stands there)
+  };
 
   if (SCENE === "copy") {
     out.noteUnder = await ev(`fns.addedOn({ cid: "c1", line: "Push day \u00b7 2 days", date: fns.today() }); fns.openDatePicker({ clientId: "c2", title: "Copy to Bob Stone", ok: () => true, multi: { verb: "Copy", hint: "Select days to copy to" }, onPick: () => {} }); await __wait(400);
@@ -567,8 +571,9 @@ await runScene(async (p) => {
     const dim = await ev(`const r = document.querySelector("#datePick .sheet").getBoundingClientRect(); return { x: r.left + r.width / 2, y: Math.max(8, r.top - 40) };`);
     await sleep(500); await tapAt(dim); await sleep(600);
     out.x1.dimmed = await x1st();   // the tap only closes the question, the days kept
-    await tapAt(dim); await sleep(600); out.x1.dimAsks = await x1st();   // a tap on the dim asks too
-    await tapAt(dim); await sleep(600);
+    await p.send("Emulation.setDeviceMetricsOverride", { width: 820, height: 1180, deviceScaleFactor: 2, mobile: true }); await sleep(500);   // (an iPad's window, the dim beside the card: a phone's card stands at the screen's very top since his ask of 28 Dec 2026, and shows none)
+    const beside = await ev(`const e = document.elementFromPoint(40, 600); return e ? e.id : null;`); await tapAt({ x: 40, y: 600 }); await sleep(600); out.x1.dimAsks = { on: beside, ...(await x1st()) };   // a tap on the dim asks too
+    await tapAt({ x: 40, y: 600 }); await sleep(600); await p.send("Emulation.setDeviceMetricsOverride", { width: 402, height: 874, deviceScaleFactor: 3, mobile: true }); await sleep(500);
     // X-2: a day of last year in the months drawn
     out.x2 = await ev(`const y = new Date().getFullYear() + 1, b = document.querySelector('#dpGrid button[data-day^="' + y + '-"]');   /* next year's (last year's months are closed since his answer of 20 Dec 2026) */ return b ? { day: b.dataset.day, label: b.getAttribute("aria-label"), y } : null;`);
     await tap("#dpCancel"); await sleep(500); out.x1.xAsks = await x1st();   // the X asks
@@ -1459,7 +1464,7 @@ await runScene(async (p) => {
     } else {
       const top = await ev(`const r = document.querySelector("#datePick .sheet").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 30 };`);
       await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: top.x, y: top.y, id: 72 }] });
-      for (let k = 1; k <= 12; k++) { await sleep(25); await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: top.x, y: top.y + 30 * k, id: 72 }] }); }
+      for (let k = 1; k <= 12; k++) { await sleep(25); await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: top.x, y: top.y + 42 * k, id: 72 }] }); }   // (504 points: past half of a card as high as the screen, his ask of 28 Dec 2026; 360 closed the shorter one)
       await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(60);
       out.pulled = await ev(`return { up: !!fns.datePicker() && !$("datePick").hidden, cover: !!$("dpShield") && !$("dpShield").hidden };`); await sleep(700);
       out.pulled.later = await ev(`return { up: !!fns.datePicker() && !$("datePick").hidden, cover: !!$("dpShield") && !$("dpShield").hidden };`);
@@ -1500,7 +1505,7 @@ await runScene(async (p) => {
         out.before = await sets();
         const top = await ev(`const r = document.querySelector("#datePick .sheet").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 30 };`);
         await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: top.x, y: top.y, id: 83 }] });
-        for (let k = 1; k <= 12; k++) { await sleep(25); await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: top.x, y: top.y + 30 * k, id: 83 }] }); }
+        for (let k = 1; k <= 12; k++) { await sleep(25); await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: top.x, y: top.y + 42 * k, id: 83 }] }); }   // (504 points: past half of a card as high as the screen, his ask of 28 Dec 2026; 360 closed the shorter one)
         await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(50);
         await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: cs.x, y: cs.y, id: 84 }] });
         out.closedAt = await ev(`const t0 = performance.now(); for (let k = 0; k < 60 && !!fns.datePicker(); k++) await __wait(20); return Math.round(performance.now() - t0);`); await sleep(50);
@@ -1515,13 +1520,13 @@ await runScene(async (p) => {
       const tgt = await ev(`const els = [...document.querySelectorAll("label.complete")].filter((x) => x.getClientRects().length); const el = els.find((x) => { const r = x.getBoundingClientRect(); return r.top + r.height / 2 > innerHeight * 0.45 && r.bottom < innerHeight - 30; }) || els[els.length - 1]; const r = el.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };`);
       out.before = await ev(`return maps.trainings.get("t1").rows.reduce((s, r) => s + (Number(r.setsDone) || 0), 0);`);
       await ev(`fns.openDatePicker({ clientId: "c1", title: "Reschedule", selected: fns.today(), onPick() {} }); await __wait(600); return true;`);   // (a one-day picker, whose sheet a short flick closes)
-      // the flick as an iPhone's samples, made up in the page at exact times (Chrome's own touches come too unevenly to make one): still 47 ms, then +11 and +23 points 8 ms apart, the lift
+      // the flick as an iPhone's samples, made up in the page at exact times (Chrome's own touches come too unevenly to make one): still 47 ms, then +11 and +23 points 5 ms apart, the lift (8 ms apart closed the shorter card this was before his ask of 28 Dec 2026: Apple's rule asks a quarter of the card's height of where it would coast to)
       out.flick = await ev(`const r0 = $("dpTitle").getBoundingClientRect(), x = Math.round(r0.left + r0.width / 2), y0 = Math.round(r0.top + r0.height / 2), el = document.elementFromPoint(x, y0);
         const spin = (ms) => { const e = performance.now() + ms; while (performance.now() < e) {} };
         const P = (type, y) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, pointerId: 93, pointerType: "touch", isPrimary: true, button: type === "pointermove" ? -1 : 0, buttons: type === "pointerup" ? 0 : 1, clientX: x, clientY: y, view: window }));
         const T = (type, y) => { const tt = new Touch({ identifier: 9, target: el, clientX: x, clientY: y, pageX: x, pageY: y, screenX: x, screenY: y, radiusX: 10, radiusY: 10, force: 1 }); const live = type === "touchend" ? [] : [tt]; return el.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, composed: true, touches: live, targetTouches: live, changedTouches: [tt], view: window })); };
         P("pointerdown", y0); T("touchstart", y0); spin(47);
-        for (const dy of [11, 23]) { P("pointermove", y0 + dy); T("touchmove", y0 + dy); spin(8); }
+        for (const dy of [11, 23]) { P("pointermove", y0 + dy); T("touchmove", y0 + dy); spin(5); }
         P("pointerup", y0 + 23); T("touchend", y0 + 23);
         await __wait(40); return { up: !$("datePick").hidden, cover: !!$("dpShield") && !$("dpShield").hidden };`);
       await sleep(100);
@@ -1558,7 +1563,7 @@ await runScene(async (p) => {
             return orig(fn, ms, ...a); }; return true;`);   // the pull's slide timer: B let go 2 ms before the close, its click 10 ms after its release
         const top = await ev(`const r = document.querySelector("#datePick .sheet").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 30 };`);
         await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: top.x, y: top.y, id: 95 }] });
-        for (let s = 1; s <= 12; s++) { await sleep(25); await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: top.x, y: top.y + 30 * s, id: 95 }] }); }
+        for (let s = 1; s <= 12; s++) { await sleep(25); await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: top.x, y: top.y + 42 * s, id: 95 }] }); }   // (504 points: past half of a card as high as the screen, his ask of 28 Dec 2026; 360 closed the shorter one)
         await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(150);
         out.bOn = await ev(`const x = ${b.x}, y = ${b.y}, down = document.elementFromPoint(x, y);
             const P = (type) => down.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, pointerId: 96, pointerType: "touch", isPrimary: true, button: 0, buttons: type === "pointerdown" ? 1 : 0, clientX: x, clientY: y, view: window }));
@@ -1721,10 +1726,13 @@ await runScene(async (p) => {
       await ev(`maps.clients.set("c2", window.__bob); fns.render(); await __wait(300); const s = $("dpShield"); if (s) s.hidden = true; return true;`); await sleep(300);
       // SA-3: Alternatives, a name typed, then a tap on the dim
       await ev(`i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(300); maps.trainings.get("t1").rows[0].alts = []; fns.editAlts("t1", ${JSON.stringify(rid)}, false); await __wait(800); const b = document.querySelector("#altSheet .alt-addb"); if (b) b.click(); await __wait(400); const f = document.querySelector("#altSheet .alt-field"); if (f) { f.value = "Push-up"; f.dispatchEvent(new Event("input", { bubbles: true })); f.blur(); } return !!f;`); await sleep(500);
+      await tapAt(await dimOf("altSheet")); await sleep(600); out.altTop = { asked: await asked(), up: await ev(`return !$("altSheet").hidden;`) };   // a phone (28 Dec 2026, every card as high as Apple's): nothing of the dim is above the card, a tap at its top closes and asks nothing
+      await p.send("Emulation.setDeviceMetricsOverride", { width: 820, height: 1180, deviceScaleFactor: 2, mobile: true }); await sleep(600);   // an iPad: the card is as tall as what is in it, the dim over it
       await tapAt(await dimOf("altSheet")); await sleep(600);
       out.altDim = { asked: await asked(), up: await ev(`return !$("altSheet").hidden;`), alts: await ev(`return maps.trainings.get("t1").rows[0].alts || [];`) };
       if (out.altDim.asked) { await pickMenu("Discard Changes"); await sleep(600); }
       out.altAfter = { up: await ev(`return !$("altSheet").hidden;`), alts: await ev(`return maps.trainings.get("t1").rows[0].alts || [];`) };
+      await p.send("Emulation.setDeviceMetricsOverride", { width: 402, height: 874, deviceScaleFactor: 3, mobile: true }); await sleep(500);
     } else if (SCENE === "v389-up") {   // check round 1, SA-4: Move to's list a level down (a template in a folder), as Files' Move sheet: the round back button in the X's place, the X at the right; at the top the X at the left
       const lay = () => ev(`const sh = document.querySelector("#pickSheet .sheet"), s = sh.getBoundingClientRect(), b = (el) => { if (!el || el.hidden || !el.getClientRects().length) return null; const r = el.getBoundingClientRect(); return { l: Math.round(r.left - s.left), t: Math.round(r.top - s.top), r: Math.round(s.right - r.right), w: Math.round(r.width) }; }, h = $("pickTitle").getBoundingClientRect();
         return { up: b($("pickUp")), round: $("pickUp").classList.contains("pv-x"), name: $("pickUpName") ? $("pickUpName").textContent : null, x: b($("pickNo")), mid: Math.round(h.left + h.width / 2 - (s.left + s.width / 2)), order: [...$("pickSheet").querySelectorAll("#pickUp, #pickTitle, #pickNo")].filter((e) => !e.hidden).map((e) => e.id) };`);
@@ -1739,9 +1747,13 @@ await runScene(async (p) => {
       const rid = await ev(`return maps.trainings.get("t1").rows[0].id;`);
       const rel = () => ev(`const x = $("noteNo").getBoundingClientRect(), pop = $("whenPop").getBoundingClientRect(); return { up: !$("whenBg").hidden, xBottom: Math.round(x.bottom), xTop: Math.round(x.top), popTop: Math.round(pop.top), popBottom: Math.round(pop.bottom), popLeft: Math.round(pop.left), xLeft: Math.round(x.left) };`);
       await ev(`i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(300); fns.editNote("t1", ${JSON.stringify(rid)}, false); await __wait(800); const f = $("noteField"); f.value = "Keep elbows tucked"; f.dispatchEvent(new Event("input", { bubbles: true })); f.blur(); return true;`); await sleep(300);
+      await tap("#noteNo"); await sleep(600); out.phone = [await rel()];   // a phone (28 Dec 2026, every card as high as Apple's): the card stands under the clock whatever the window's height, its X and the question with it
+      await p.send("Emulation.setDeviceMetricsOverride", { width: 402, height: 700, deviceScaleFactor: 3, mobile: true }); await sleep(900); out.phone.push(await rel());
+      await esc(); await sleep(400);
+      await p.send("Emulation.setDeviceMetricsOverride", { width: 820, height: 1180, deviceScaleFactor: 2, mobile: true }); await sleep(900);   // an iPad: the sheet stands at the foot
       await tap("#noteNo"); await sleep(600); out.before = await rel();
-      await p.send("Emulation.setDeviceMetricsOverride", { width: 402, height: 700, deviceScaleFactor: 3, mobile: true }); await sleep(900); out.after = await rel();
-      await p.send("Emulation.setDeviceMetricsOverride", { width: 402, height: 874, deviceScaleFactor: 3, mobile: true }); await sleep(900); out.back = await rel();
+      await p.send("Emulation.setDeviceMetricsOverride", { width: 820, height: 1006, deviceScaleFactor: 2, mobile: true }); await sleep(900); out.after = await rel();
+      await p.send("Emulation.setDeviceMetricsOverride", { width: 820, height: 1180, deviceScaleFactor: 2, mobile: true }); await sleep(900); out.back = await rel();
     } else if (SCENE === "v389-r2") {   // check round 2: SB-1 the days scrolled to their last week, a phone on its side: Escape's question in sight; SB-2 a tap on the dim as a slide springs home waits for the slide's own question, hung from the X at rest; SB-3 the X in the sheet's glass; SB-4 a held Return presses no row; SB-5 the second Escape gives the box its place back
       const enterKey = (rep) => p.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: "\r", unmodifiedText: "\r", autoRepeat: !!rep });
       const enterUp = () => p.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 });
@@ -1769,7 +1781,9 @@ await runScene(async (p) => {
       await p.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] }); await sleep(400);
       out.glassDark = await fill("textNo"); await tap("#textNo"); await sleep(500);
       await ev(`const mk = (id, t) => { const li = document.createElement("li"), b = document.createElement("button"); b.type = "button"; b.dataset.id = id; b.textContent = t; li.append(b); return li; }; window.__pick = fns.sheetList({ title: "Fat Burn", rows: [mk("a", "Week 1")], up: "Templates" }); await __wait(700); return true;`);
-      out.upDark = await fill("pickUp"); out.sheetDark = await ev(`return getComputedStyle(document.querySelector("#pickSheet .sheet")).backgroundColor;`); await tap("#pickNo"); await sleep(500);
+      out.upDark = await fill("pickUp"); out.sheetDark = await ev(`return getComputedStyle(document.querySelector("#pickSheet .sheet")).backgroundColor;`);
+      await p.send("Emulation.setDeviceMetricsOverride", { width: 820, height: 1180, deviceScaleFactor: 2, mobile: true }); await sleep(500); out.wideDark = [await fill("pickUp"), await ev(`return getComputedStyle(document.querySelector("#pickSheet .sheet")).backgroundColor;`)];   // an iPad
+      await p.send("Emulation.setDeviceMetricsOverride", { width: 402, height: 874, deviceScaleFactor: 3, mobile: true }); await sleep(500); await tap("#pickNo"); await sleep(500);
       await p.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] }); await sleep(400);
       // SB-4: Mac keys: words in Add instructions, the keyboard's place on the X, Return held
       const rid = await ev(`return maps.trainings.get("t1").rows[0].id;`);
@@ -1826,6 +1840,10 @@ await runScene(async (p) => {
       // SD-2: words in Goals, the X, then a larger Text Size (the root's size as fitText sets it)
       await ev(`i.set({ view: { name: "client", id: "c1" }, tab: "workouts" }); fns.render(); await __wait(300); fns.editText({ keep: "goals:c1", title: "Goals", lead: "Jane sees these too and can change them.", value: "", placeholder: "Add goals in your own words", max: 500, onSave: () => {} }); await __wait(800); const f = $("textField"); f.value = "Run a 5k"; f.dispatchEvent(new Event("input", { bubbles: true })); f.blur(); return true;`); await sleep(300);
       await tap("#textNo"); await sleep(600); out.big0 = await rel("textNo");
+      await ev(`document.documentElement.style.fontSize = "21.65px"; await __wait(500); return true;`); await sleep(600); out.phoneBig = await rel("textNo");   // a phone (28 Dec 2026, every card as high as Apple's): the X stands where it was
+      await ev(`document.documentElement.style.fontSize = ""; await __wait(300); return true;`); await sleep(400); await esc(); await sleep(400);
+      await p.send("Emulation.setDeviceMetricsOverride", { width: 820, height: 1180, deviceScaleFactor: 2, mobile: true }); await sleep(600);   // an iPad: the sheet stands at the foot and grows upwards
+      await tap("#textNo"); await sleep(600); out.wide0 = await rel("textNo");
       await ev(`document.documentElement.style.fontSize = "21.65px"; await __wait(500); return true;`); await sleep(600); out.big1 = await rel("textNo");
       await ev(`document.documentElement.style.fontSize = ""; await __wait(300); return true;`); await sleep(400);
       if (await asked()) { await pickMenu("Discard Changes"); await sleep(500); }

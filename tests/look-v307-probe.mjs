@@ -51,7 +51,7 @@ await runScene(async (p) => {
     const knob = sw ? getComputedStyle(sw, "::after") : null;
     return { open: true, sw: sw ? { box: __box(sw), role: sw.getAttribute("role"), checked: sw.getAttribute("aria-checked"), bg: getComputedStyle(sw).backgroundColor, off: __color("var(--switch-off)"), knob: knob ? { w: knob.width, h: knob.height, bg: knob.backgroundColor } : null } : null,
       share: __box(share), cancel: __box(no), shareText: share && share.textContent, cancelText: no && no.textContent, cancelLabel: no && no.getAttribute("aria-label"), sheetBox: __box(bg.querySelector(".sheet")),
-      list: list ? { bg: getComputedStyle(list).backgroundColor, want: __color("var(--sheet-list)"), page: getComputedStyle(bg.firstElementChild).backgroundColor } : null,
+      list: list ? { bg: getComputedStyle(list).backgroundColor, want: __color("var(--pv-card)"), page: getComputedStyle(bg.firstElementChild).backgroundColor } : null,
       month: sel ? { box: __box(sel.closest(".pop-sel") || sel), color: getComputedStyle(sel.closest(".pop-sel") || sel).color, grey: __color("var(--text-secondary)"), chev: !!(sel.closest(".pop-sel") && sel.closest(".pop-sel").querySelector(".pop-chev")) } : null }; })()`));
   return out;
 });

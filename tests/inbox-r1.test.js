@@ -29,5 +29,5 @@ test("A4: the conversation a notification opened keeps its home button after its
 });
 test("A6: with many notifications the sheet's head stays (the cross and Clear at its top); only the list scrolls", () => {
   const r = run("many");
-  assert.deepStrictEqual([r.before.sheetOverflowY, r.after.x.y, r.after.clear.y], ["hidden", 41, 41]);
+  assert.deepStrictEqual([r.before.sheetOverflowY, r.after.x.y, r.after.clear.y], ["hidden", 16, 16]);   // (41 before 28 Dec 2026: the card stood 24 lower on a phone, with a 1-point line along its top)
 });

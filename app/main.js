@@ -340,19 +340,24 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const THEME_KEY = "fiala.theme";
   // theme-color: the page's own colour, always. The strip under the clock is not ours to paint: iOS leaves it see-through (the page scrolls
   // under the time, as in Apple's apps) as long as no pinned box spans the screen's width (index.html, header)
-  const themeColours = { light: "#f5f5f5", dark: "#000000" };
+  const themeColours = { light: "#f5f5f5", dark: "#000000" }, dimColours = { light: "#c4c4c4", dark: "#000000" };   // (dimColours: --surface-dim, index.html)
   let themeChoice = "auto";
   // ---- the top bar, as Apple's: none at the top of a page; the frosted bar and its hairline fade in over the first 12 points the page scrolls under it
   const BAR_FADE = 12;
   let barLevel = -1;
   let bxOn = false, bxLevel = -1, bxOpen = false, bxDrawn = "";      // v366: In person's row in the bar's glass (paintSessionRow): drawn, how far it has folded (0 to 1), a workout just opened forward (her line fills), the workout her line last showed
   const bxE0 = () => 32 + 1.5 * (parseFloat(document.documentElement.style.fontSize) || 16);   // the extra glass at the top of a workout (index.html --bx0): 32 points and 24 a rem (fitText sets the root's size)
+  const cardOver = () => { try { return document.body.classList.contains("card-up") && window.matchMedia("(max-width: 520px)").matches; } catch (_) { return false; } };
+  // (28 Dec 2026, check round 1) a card up on a phone (cardMark): the browser's own bar over the page, where it takes this colour (Android's status bar, and
+  // iPhones before iOS 26), is as dark as the page behind the card, as the strip under the clock is: in light it is else the card's own #f5f5f5, and the card
+  // would run up into it, its round corners lost
   function paintStrip() {
+    const cols = cardOver() ? dimColours : themeColours, put = (m, v) => { if (m.content !== v) m.content = v; };
     for (const m of document.querySelectorAll('meta[name="theme-color"]')) {
       if (m.dataset.media === undefined) m.dataset.media = m.getAttribute("media") || "";
       const isDark = /dark/.test(m.dataset.media);
-      if (themeChoice === "auto") { m.setAttribute("media", m.dataset.media); m.content = themeColours[isDark ? "dark" : "light"]; }
-      else { m.removeAttribute("media"); m.content = themeColours[themeChoice]; }
+      if (themeChoice === "auto") { m.setAttribute("media", m.dataset.media); put(m, cols[isDark ? "dark" : "light"]); }
+      else { m.removeAttribute("media"); put(m, cols[themeChoice]); }
     }
   }
   function setBar(v) {                                              // the bar's level on the header (its look fades with it: index.html, header::before); the header itself never changes size or colour
@@ -379,13 +384,34 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     clearTimeout(edgeT); edgeT = setTimeout(() => { edgeT = 0; twice(); }, 60);
     clearTimeout(edgeT2); edgeT2 = setTimeout(() => { edgeT2 = 0; twice(); }, 500);
   }
+  // A card up (his ask of 28 Dec 2026, every card as high as Apple's): it stands right under the clock's strip, so the strip is as dark as the page behind the card
+  // (body.card-up, index.html), as Apple's: in light it would else run on into the card, the round corners lost. Marked here, in the turn of the very change that
+  // shows or takes away the card, before that frame is drawn; the card's own layer coming or going is what makes iOS read the strip. Select's question (.pop) has no dim.
+  // A card on its way down after a pull (.card-off, from the lift: shRelease, pvRelease) is gone already: its dim lightens as it goes, and in light the strip stayed grey
+  // for a third of a second after it (measured on the iOS 27.2 simulator).
+  // A card over a card (the days over the preview, a question over the note) is marked too (.on-card): its dim lay over the page's two corners a second time, beside the card
+  // under it, darker there than the strip right above them. Apple's page is no darker behind two cards than behind one, and the card under the other 12% darker, 29% in the
+  // dark, whatever the other's height (Calendar's Edit Calendar over its Calendars, and iOS 27.2's own sheets asked natively, 28 Dec 2026: the page 204 of 255 with one and
+  // with two, the card 242 to 213), so on a phone those corners keep the strip's colour and that card's own dim is Apple's (index.html, .sheet-bg.on-card).
+  let cardsUp = [];                                                           // the cards on the screen, in the order they came
+  function cardMark() {
+    try {
+      const all = [...document.body.children].filter((el) => !el.hidden && el.classList && (el.classList.contains("hq-ask") || (el.classList.contains("sheet-bg") && !el.classList.contains("pop")))), off = (el) => el.classList.contains("card-off"), up = all.some((el) => !off(el));
+      for (const el of cardsUp) if (!all.includes(el)) el.classList.remove("on-card");
+      cardsUp = [...cardsUp.filter((el) => all.includes(el)), ...all.filter((el) => !cardsUp.includes(el))];
+      cardsUp.forEach((el, k) => { const on = cardsUp.slice(0, k).some((a) => !off(a) && !!a.querySelector(".pv-x")); if (el.classList.contains("on-card") !== on) el.classList.toggle("on-card", on); });   /* (.pv-x: a card with a cross stands as high as Apple's, its corners in the page's; a question does not) */
+      if (document.body.classList.contains("card-up") !== up) { document.body.classList.toggle("card-up", up); paintStrip(); }
+    } catch (_) {}
+  }
   try {
     if (typeof MutationObserver === "function" && document.body && document.body.children) {
-      const mo = new MutationObserver((list) => { if (list.some((m) => m.type === "childList" || (m.target && m.target.id !== "edgeNudge"))) edgeAgain(); });
-      for (const el of document.body.children) if (el.id !== "edgeNudge") mo.observe(el, { attributes: true, attributeFilter: ["hidden", "class"] });   // the sheets, the banner and its dim, the menus' dim and lifted card, the keyboard's bar: each a child of the page
+      const WATCH = { attributes: true, attributeFilter: ["hidden", "class"] }, made = (n) => { if (n && n.classList && n.classList.contains("hq-ask")) mo.observe(n, WATCH); };   // made: the health question, a card made on the spot, watched as the page's own from the moment it comes (28 Dec 2026, check round 1: pulled away, it left the strip dark a tenth of a second longer than they do)
+      const mo = new MutationObserver((list) => { for (const m of list) if (m.type === "childList") for (const n of m.addedNodes || []) made(n); cardMark(); if (list.some((m) => m.type === "childList" || (m.target && m.target.id !== "edgeNudge"))) edgeAgain(); });
+      for (const el of document.body.children) if (el.id !== "edgeNudge") mo.observe(el, WATCH);   // the sheets, the banner and its dim, the menus' dim and lifted card, the keyboard's bar: each a child of the page
       mo.observe(document.body, { childList: true }); mo.observe(document.documentElement, { childList: true });   // a picture laid over the page for the swipe back, a menu made on the spot
     }
   } catch (_) {}
+  try { window.matchMedia("(max-width: 520px)").addEventListener("change", () => { if (document.body.classList.contains("card-up")) paintStrip(); }); } catch (_) {}   // a card up as the phone is turned
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") edgeAgain(); });
   window.addEventListener("pageshow", edgeAgain);
   for (const ev of ["webkitendfullscreen", "fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(ev, edgeAgain, true);
@@ -1180,7 +1206,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const settle = setTimeout(() => { armed = true; ok.disabled = !had && !typed(); }, 350);
     const onInput = () => { if (armed) ok.disabled = !had && !typed(); };
     const vv = window.visualViewport, lift = () => {
-      const st = f.scrollTop, kb = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0; sh.style.paddingBottom = kb ? kb + 16 + "px" : ""; f.style.maxHeight = ""; if (!kb) return;
+      const st = f.scrollTop, kb = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0; sh.style.paddingBottom = kb ? kb + 16 + "px" : ""; f.style.maxHeight = ""; if (!kb || cardFull(sh)) return;
       const tall = f.offsetHeight; f.style.maxHeight = "0px"; const rest = (Number(sh.scrollHeight) || 0) - (Number(f.offsetHeight) || 0), top = parseFloat(getComputedStyle($("ctxDim")).paddingTop) || 0;
       f.style.maxHeight = Math.max(96, Math.min(tall, Math.floor(window.innerHeight - top - 24 - rest))) + "px"; f.scrollTop = st;   /* v388 (check round 2, G4): its words where they were (let go for the measure, a short text's own scroll fell back to its top, the cursor's line out of sight) */
     };
@@ -1201,7 +1227,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     ok.addEventListener("click", onOk); no.addEventListener("click", onNo); bg.addEventListener("click", onBg); { const holds = () => changed(); pullCloses.set(bg, Object.assign(() => { if (holds()) return; done(); }, { holds, ask: () => leave() })); } bg.addEventListener("pointerdown", onDown); document.addEventListener("keydown", onKey); f.addEventListener("input", onInput);
     if (vv) { vv.addEventListener("resize", lift); vv.addEventListener("scroll", lift); }
     for (const el of behind) el.inert = true;
-    bg.hidden = false; f.focus({ preventScroll: true }); const n = f.value.length; try { f.setSelectionRange(n, n); } catch (_) {}   // in the tap that asked for it, so the phone gives the keyboard
+    bg.hidden = false; cardTop(bg); f.focus({ preventScroll: true }); const n = f.value.length; try { f.setSelectionRange(n, n); } catch (_) {}   // in the tap that asked for it, so the phone gives the keyboard
   }
   const unitRows = (cid, still) => { const u = (clients.get(cid) || {}).unit === "kg" ? "kg" : "lb"; return ["lb", "kg"].map((x, i) => ({ label: UNIT_LABEL + " " + x, checked: u === x, sep: i === 0, onPick: () => { if (still()) setLiftUnit(cid, x); } })); };   // the workout's "…": "Weights in lb" / "Weights in kg", a choice of one after a line (the approved picture A)
   const paintLimits = (t) => {                                       // the client's injuries and limits at the top of the client's workout, in the coach's own look only (never a template, never the client's look)
@@ -1693,6 +1719,14 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (on) { const t = big.getBoundingClientRect(), b = box.getBoundingClientRect(); head.classList.toggle("ib-titled", s > 0 && t.top - b.top < 70 - 10); } else head.classList.remove("ib-titled");   // the big title's letters going under the bar's edge (the preview's moment)
   }
   for (const [sh, bd] of IB_SHEETS) $(bd).addEventListener("scroll", () => ibVeil(sh), { passive: true });
+  // The shorter cards (index.html, .sheet.tall; his ask of 28 Dec 2026, every card as high as Apple's): on a phone each stands full height, a column whose list or box
+  // gives the keys their room by itself, and its .x-head is the same bar (--xh-on), the card itself scrolling under it, or (a list to pick from, which a flick sends gliding)
+  // the list in a layer of its own, .x-body, so that its cross is no part of what glides. On a wider window it is as tall as what is in it.
+  const cardFull = (sh) => { try { return getComputedStyle(sh).display === "flex"; } catch (_) { return false; } };
+  const xhParts = (sh) => [sh, sh.querySelector(".x-body")].filter(Boolean);
+  const xhVeil = (sh) => { const head = sh.querySelector(".x-head"); if (!head || !head.style || typeof head.style.setProperty !== "function") return; const y = Math.max(0, ...xhParts(sh).map((el) => Number(el.scrollTop) || 0)); head.style.setProperty("--xh-on", String(Math.min(1, y / 10))); head.classList.toggle("xh-over", y > 0); };   // xh-over: something lies under the bar (index.html: only then does it take a touch from the days' month row)
+  const cardTop = (bg) => { const sh = bg.firstElementChild; if (!sh) return; for (const el of xhParts(sh)) if (el.scrollTop) el.scrollTop = 0; xhVeil(sh); };   // each opening at its top (one scrolled to its foot opened the next time there: the browser keeps a hidden box's scroll), as the days (openDatePicker)
+  for (const id of ["datePick", "pickSheet", "altSheet", "noteSheet", "textSheet", "repSheet"]) { const sh = $(id).querySelector(".sheet"); if (sh) for (const el of xhParts(sh)) if (el.addEventListener) el.addEventListener("scroll", () => xhVeil(sh), { passive: true }); }
   // ---------- v362: Package Reminders (step 3 of his packages; his picks of 6 Dec 2026 after Time-off-virtual-reminders.jpg, "Build it" on 7 Dec) ----------
   // A row at the foot of Packages opens its page: Send Reminders on or off, Send to Coach only or Coach and client, When: Sessions left and Days left (the
   // app's pills and wheel). Kept on his Templates record (remind), a plain field (a device's change merges as any field: sync.js takeFields). A package within
@@ -1976,7 +2010,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const tc = tplClient(); tc.packages = packagesList().filter((x) => x.id !== id); deletedPackages.set(id, tc.id); planTouched.add(tc.id); scheduleSave("clients", tc.id); renderPackages();
     if (!document.activeElement || document.activeElement === document.body) ($("packList").querySelector(".pk-row") || $("tAdd")).focus({ preventScroll: true, focusVisible: keysLast });   /* (round 2, R2-2) the first package left, else New Package */
   }
-  $("pkX").addEventListener("click", (e) => { if (!pkEd) return; if (pkEd.step === 2 && !pkEd.id) { if (!pkSettled(e)) return; askEat(e); pkEd.step = 1; pkBuild(); $("pkBody").scrollTop = 0; ibVeil("pkSheet"); return; } if (pkHolds()) { askEat(e); pkDiscard(e); return; } closePk(); });
+  $("pkX").addEventListener("click", (e) => { if (!pkEd) return; if (pkEd.step === 2 && !pkEd.id) { if (!pkSettled(e)) return; askEat(e); pkEd.step = 1; pkBuild(); $("pkBody").scrollTop = 0; ibVeil("pkSheet"); return; } askEat(e); if (pkHolds()) { pkDiscard(e); return; } closePk(); });
   $("pkOk").addEventListener("click", (e) => pkSave(e));
   $("pkDel").addEventListener("click", (e) => pkDelete(e));
   for (const b of $("pkStep1").querySelectorAll(".pk-type")) b.addEventListener("click", (e) => pkStep(b.dataset.kind, e));
@@ -4958,7 +4992,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     gs = { cid: c.id, n: goalWeekOf(c) || 3, at: performance.now(), from: document.activeElement, again: settingsOpen === "about" && !!document.activeElement && !!document.activeElement.dataset && document.activeElement.dataset.f === "week" ? () => document.querySelector('#vAbout button[data-f="week"]') : null, behind: [...document.body.children].filter((el) => el !== $("goalSheet") && !el.inert) };   /* (v377 check round 2, R2-3) again: About's row found again */
     for (const el of gs.behind) el.inert = true; S.asking = true; askOpen = goalAsk;
     $("goalIntro").textContent = S.clientMode ? "How many times a week you want to train. Your Progress counts toward it." : "How many times a week " + firstOfName(c) + " wants to train. Their Progress counts toward it.";
-    $("goalOff").hidden = !goalWeekOf(c); paintGoal(); $("goalSheet").hidden = false;
+    $("goalOff").hidden = !goalWeekOf(c); paintGoal(); $("goalSheet").hidden = false; cardTop($("goalSheet"));
     setTimeout(() => { if (gs) $("goalX").focus({ preventScroll: true, focusVisible: keysLast }); }, 0);
   }
   const paintGoal = () => { if (!gs) return; $("goalNum").textContent = String(gs.n); $("goalMinus").disabled = gs.n <= 1; $("goalPlus").disabled = gs.n >= 7; $("goalUnit").textContent = gs.n === 1 ? "Workout a week" : "Workouts a week"; };
@@ -5371,7 +5405,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const kb = up ? kbUnder(vv) : 0, body = $("psBody");
     if (up && (Number(vv.offsetTop) || 0) > 1) {                     // iOS slid the page after all (the visual viewport): the sheet fits what shows, at once, as v346 did (a sheet held to the foot left its top off the screen)
       if (psRide) { psRide.stop(); psRide = null; }
-      sh.style.marginBottom = kb + "px"; sh.style.height = "calc(" + Math.round(vv.height) + "px - env(safe-area-inset-top, 0px) - 24px)"; sh.style.paddingBottom = "8px";
+      sh.style.marginBottom = kb + "px"; sh.style.height = "calc(" + Math.round(vv.height) + "px - env(safe-area-inset-top, 0px) - var(--sheet-gap, 24px))"; sh.style.paddingBottom = "8px";
       if (ps) body.scrollTop = body.scrollHeight; psCompact(); return;
     }
     if (sh.style.marginBottom || sh.style.height) { sh.style.marginBottom = ""; sh.style.height = ""; if (up) { sh.style.paddingBottom = kb + 8 + "px"; if (ps) body.scrollTop = body.scrollHeight; } }   /* round 16 F3: back from a pan with the keys still up: the bar on them at once (no ride up from the foot) */
@@ -5895,7 +5929,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       $("esSkipAll").textContent = "Skip " + groupWord(g);
       esPaint();
     }
-    $("earlySheet").hidden = false;
+    $("earlySheet").hidden = false; cardTop($("earlySheet"));
     setTimeout(() => { if (es) $("esKeep").focus({ preventScroll: true, focusVisible: keysLast }); }, 0);
   }
   function esPaint() {                                               // v334 (the approved pictures, 2 Dec 2026): the words and the two buttons follow the ticks; nothing ticked, Skip is the purple one
@@ -5939,7 +5973,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       y.addEventListener("click", onYes); n.addEventListener("click", onNo); bg.addEventListener("click", onBg); pullCloses.set(bg, () => done(false)); document.addEventListener("keydown", onKey);
       if (input) { f.addEventListener("input", onInput); if (vv) { vv.addEventListener("resize", lift); vv.addEventListener("scroll", lift); } }
       for (const el of behind) el.inert = true;                                              // the page behind is out of reach until the question is answered
-      bg.hidden = false; if (pop) bg.firstElementChild.focus({ preventScroll: true }); else if (input) f.focus({ preventScroll: true }); else n.focus({ preventScroll: true, focusVisible: keysLast });   // (the name field takes the focus in the tap that opened the sheet, so the phone gives the keyboard; pop: the question itself, never its red button, so Return deletes nothing)
+      bg.hidden = false; cardTop(bg); if (pop) bg.firstElementChild.focus({ preventScroll: true }); else if (input) f.focus({ preventScroll: true }); else n.focus({ preventScroll: true, focusVisible: keysLast });   // (the name field takes the focus in the tap that opened the sheet, so the phone gives the keyboard; pop: the question itself, never its red button, so Return deletes nothing)
     });
   }
   const askName = (title, value, yes, keep) => askFirst({ title, yes: yes || "Add", red: false, input: { value: value || "", placeholder: "Name", max: 40, keep } });
@@ -5952,13 +5986,15 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       ul.replaceChildren(...rows);
       let armed = false;                                                                      // the second tap of a double tap must not pick a row
       const settle = setTimeout(() => { armed = true; }, 350);
-      const done = (v) => { clearTimeout(settle); askOpen = null; S.asking = !!pv; bg.hidden = true; for (const el of behind) el.inert = false; n.removeEventListener("click", onNo); ub.removeEventListener("click", onUp); pullCloses.delete(bg); bg.removeEventListener("click", onBg); ul.removeEventListener("click", onRow); document.removeEventListener("keydown", onKey); resolve(v); };
+      const done = (v) => { clearTimeout(settle); askOpen = null; S.asking = !!pv; bg.hidden = true; for (const el of behind) el.inert = false; n.removeEventListener("click", onNo); ub.removeEventListener("click", onUp); pullCloses.delete(bg); bg.removeEventListener("click", onBg); ul.removeEventListener("click", onRow); document.removeEventListener("keydown", onKey); ul.removeEventListener("scroll", onSeen); sc.removeEventListener("scroll", onSeen); window.removeEventListener("resize", onTurn); resolve(v); };
       const onNo = (e) => { askEat(e); done(null); }, onUp = (e) => { if (armed) { askEat(e); done(".."); } }, onBg = (e) => { if (armed && e.target === bg) { askEat(e); done(null); } }, onKey = (e) => { if (e.key === "Escape") done(null); };   /* ((v364's round 9, R9-2) a double press's second eaten: it landed on the page opened or shown (a ramp sign turned on) */
       const onRow = (e) => { const b = e.target.closest("button[data-id]"); if (b && armed) { askEat(e); done(b.dataset.id); } };
+      const sh = bg.firstElementChild, sc = $("pickBody"); let full = false, at = 0;   // the list keeps its place as its card changes its shape (a phone turned on its side, a window drawn past 520 points): on an upright phone its layer scrolls, the card's whole height, else the list's own window does (28 Dec 2026, check round 1: the names went back to the first)
+      const onSeen = () => { if (cardFull(sh) === full) at = full ? sc.scrollTop : ul.scrollTop; }, onTurn = () => { if (cardFull(sh) === full) return; full = !full; (full ? sc : ul).scrollTop = at; };   // (a scroll heard with the other shape is the browser's own, the old box left with nothing to scroll)
       askOpen = done; S.asking = true;
       n.addEventListener("click", onNo); ub.addEventListener("click", onUp); bg.addEventListener("click", onBg); pullCloses.set(bg, () => done(null)); ul.addEventListener("click", onRow); document.addEventListener("keydown", onKey);
       for (const el of behind) el.inert = true;
-      bg.hidden = false; ul.scrollTop = 0; n.focus({ preventScroll: true });
+      bg.hidden = false; ul.scrollTop = 0; cardTop(bg); full = cardFull(sh); ul.addEventListener("scroll", onSeen, { passive: true }); sc.addEventListener("scroll", onSeen, { passive: true }); window.addEventListener("resize", onTurn); n.focus({ preventScroll: true });
     });
   }
   function editAlts(tid, rid, keys) {                                      // the coach's alternatives for one exercise in a sheet (his pick, 13 Nov: Edit alternatives opens a small sheet): Apple's red minus on each (a tap shows Delete, as the edit card of Contacts asks), Add alternative to type one and pick it from the names, two at most; each change saved as it is made
@@ -5969,8 +6005,9 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const list = () => { const r = row(); return r ? (r.alts || []).filter((a) => a && a !== r.name) : []; };
     let adding = false, delFor = null, armed = false, changed = false;
     const settle = setTimeout(() => { armed = true; }, 350);                                // the second tap of a double tap must not close the sheet
+    const full = () => { const a = ul.firstElementChild, b = ul.lastElementChild; ul.style.minHeight = (a && b ? Math.min(132, b.getBoundingClientRect().bottom - a.getBoundingClientRect().top + ul.offsetHeight - ul.clientHeight) : 0) + "px"; };   // on a card as high as the screen, the keys up: the list gives its room so Done stays over them, but never under its own rows, or 132 of them (the box typed in and a name and a half); measured again as the names come and go (check round 1: kept from before they came, a small phone showed the box alone and no name to pick), and from the rows themselves, the room never taken away meanwhile (check round 2: for that moment the card had nothing to scroll, so each letter put it back at its top)
     const vv = window.visualViewport, lift = () => {                // the keyboard up: the rows above it, as askFirst's name
-      const kb = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0; sh.style.paddingBottom = kb ? kb + 16 + "px" : ""; ul.style.maxHeight = ""; if (!kb) return;
+      const kb = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0; sh.style.paddingBottom = kb ? kb + 16 + "px" : ""; ul.style.maxHeight = ""; if (kb && cardFull(sh)) { full(); return; } ul.style.minHeight = ""; if (!kb) return;
       ul.style.maxHeight = "0px"; const rest = Number(sh.scrollHeight) || 0, top = parseFloat(getComputedStyle($("ctxDim")).paddingTop) || 0;   // the sheet without its list: its words, Done and the keyboard's room
       ul.style.maxHeight = Math.max(132, Math.floor(window.innerHeight - top - 24 - rest)) + "px";   // the list no taller than what is left under the sheet's top (the status bar's room and 24), so the field, the names and Done all show above the keys; the names scroll (seen on the simulator: twenty names ran under the keyboard and took Done with them)
     };
@@ -6016,6 +6053,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
           const f = field, showHits = () => {
             for (const h of [...ul.querySelectorAll("li.alt-hit")]) h.remove();
             let at = li; for (const n of hitsFor(f.value)) { const h = mk("li", "alt-hit"), b = mk("button", null, n); b.type = "button"; b.addEventListener("mousedown", (ev) => ev.preventDefault()); b.addEventListener("click", () => { const kb = document.activeElement === b; add(n); if (kb) (ul.querySelector(".alt-addb") || [...ul.querySelectorAll("li.alt-row")].map((x) => x.querySelector(".alt-minus")).pop() || ok).focus({ preventScroll: true }); }); h.appendChild(b); at.after(h); at = h; }   // a name picked from the keyboard: its place on the row to add another, or on the one it added
+            if (ul.style.minHeight) full();                             // (set only while the keys are up on such a card)
           };
           f.addEventListener("input", showHits);
           f.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); if (f.value.trim()) add(f.value); else { adding = false; paint(); } if (deskOn || keys) (ul.querySelector(".alt-addb") || [...ul.querySelectorAll("li.alt-row")].map((x) => x.querySelector(".alt-minus")).pop() || ok).focus({ preventScroll: true }); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); adding = false; paint(); const b = ul.querySelector(".alt-addb"); if (b) b.focus({ preventScroll: true }); } });   // (Escape is a keyboard's: its place back on the row it came from)
@@ -6023,12 +6061,12 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
         }
         lis.push(li);
       }
-      ul.replaceChildren(...lis);
+      ul.replaceChildren(...lis); if (ul.style.minHeight) full();
       if (field) field.focus({ preventScroll: true });                 // in the tap that asked for it, so the phone gives the keyboard
       else if (fcls) { const li = fname ? [...ul.querySelectorAll("li.alt-row")].find((x) => x.dataset.name === fname) : ul.querySelector("li.alt-add"), el = li && li.querySelector("." + fcls); if (el && !el.hidden) el.focus({ preventScroll: true }); }
     }
     const done = () => {
-      dqGone($("altX")); clearTimeout(settle);   /* v389: its question goes with it, however it closes */ askOpen = null; S.asking = !!pv; bg.hidden = true; sh.style.paddingBottom = ""; ul.style.maxHeight = ""; ul.replaceChildren();
+      dqGone($("altX")); clearTimeout(settle);   /* v389: its question goes with it, however it closes */ askOpen = null; S.asking = !!pv; bg.hidden = true; sh.style.paddingBottom = ""; ul.style.maxHeight = ""; ul.style.minHeight = ""; ul.replaceChildren();
       for (const el of behind) el.inert = false;
       ok.removeEventListener("click", onOk); $("altX").onclick = null; pullCloses.delete(bg); bg.removeEventListener("click", onBg); sh.removeEventListener("click", onSheet); document.removeEventListener("keydown", onKey);
       if (vv) { vv.removeEventListener("resize", lift); vv.removeEventListener("scroll", lift); }
@@ -6044,7 +6082,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     ok.addEventListener("click", onOk); $("altX").onclick = onX; bg.addEventListener("click", onBg); pullCloses.set(bg, Object.assign(() => { if (holds()) return; done(); }, { holds, ask: () => askDiscard($("altX"), "Discard your changes?", () => done()) })); sh.addEventListener("click", onSheet); document.addEventListener("keydown", onKey);
     if (vv) { vv.addEventListener("resize", lift); vv.addEventListener("scroll", lift); }
     for (const el of behind) el.inert = true;                                              // the page behind is out of reach while it is up
-    paint(); bg.hidden = false; if (keys) (ul.querySelector("button") || ok).focus({ preventScroll: true }); else sh.focus({ preventScroll: true });   // from the keyboard or VoiceOver: on its first button; from a tap, on the sheet itself (a button focused after a tap wore the keyboard's ring)
+    paint(); bg.hidden = false; cardTop(bg); if (keys) (ul.querySelector("button") || ok).focus({ preventScroll: true }); else sh.focus({ preventScroll: true });   // from the keyboard or VoiceOver: on its first button; from a tap, on the sheet itself (a button focused after a tap wore the keyboard's ring)
   }
   function editNote(tid, rid, keys) {                                      // an exercise's instructions for the client in a sheet, as New folder's and Rename's name (his pick, 13 Nov, after "make it coherent with the way all app work with adding things": every other row of a "…" opened a sheet, this one a panel floating over the card): Add, or Save when there are some, over Cancel; nothing changes until Add or Save, and the box saved empty takes them off
     if (askOpen) askOpen(false); if (paOpen) paOpen(null);   // a choice alert left up goes first (the check round: a refusal under a file picker froze the sheet that opened after it)
@@ -6060,7 +6098,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const settle = setTimeout(() => { armed = true; ok.disabled = !had && !typed(); }, 350);   // nothing there yet: Add waits for words, as New folder's waits for a name (Save can take them all off)
     const onInput = () => { if (armed) ok.disabled = !had && !typed(); };
     const vv = window.visualViewport, lift = () => {                // the keyboard up: the field, Add and Cancel above it, as the name sheet and Alternatives
-      const st = f.scrollTop, kb = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0; sh.style.paddingBottom = kb ? kb + 16 + "px" : ""; f.style.maxHeight = ""; if (!kb) return;
+      const st = f.scrollTop, kb = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0; sh.style.paddingBottom = kb ? kb + 16 + "px" : ""; f.style.maxHeight = ""; if (!kb || cardFull(sh)) return;
       const tall = f.offsetHeight; f.style.maxHeight = "0px"; const rest = (Number(sh.scrollHeight) || 0) - (Number(f.offsetHeight) || 0), top = parseFloat(getComputedStyle($("ctxDim")).paddingTop) || 0;   // the sheet without its field (a box squeezed to nothing keeps its padding, which is the box's own: a review's catch, it was counted twice)
       f.style.maxHeight = Math.max(96, Math.min(tall, Math.floor(window.innerHeight - top - 24 - rest))) + "px"; f.scrollTop = st;   /* v388 (check round 2, G4): its words where they were (let go for the measure, a short text's own scroll fell back to its top, the cursor's line out of sight) */   // the field no taller than what is left under the status bar's room: a small phone keeps Add and Cancel in sight, and the words scroll; never under three lines
     };
@@ -6085,7 +6123,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     ok.addEventListener("click", onOk); no.addEventListener("click", onNo); bg.addEventListener("click", onBg); { const holds = () => changed(); pullCloses.set(bg, Object.assign(() => { if (holds()) return; done(); }, { holds, ask: () => leave() })); } bg.addEventListener("pointerdown", onDown); document.addEventListener("keydown", onKey); f.addEventListener("input", onInput);
     if (vv) { vv.addEventListener("resize", lift); vv.addEventListener("scroll", lift); }
     for (const el of behind) el.inert = true;                                              // the page behind is out of reach while it is up
-    bg.hidden = false; f.focus({ preventScroll: true }); const n = f.value.length; try { f.setSelectionRange(n, n); } catch (_) {}   // in the tap that asked for it, so the phone gives the keyboard; the cursor at the end of what is there
+    bg.hidden = false; cardTop(bg); f.focus({ preventScroll: true }); const n = f.value.length; try { f.setSelectionRange(n, n); } catch (_) {}   // in the tap that asked for it, so the phone gives the keyboard; the cursor at the end of what is there
   }
   function pickOne({ title, items }) {                                                        // a list to choose from: label, a quiet sub, a chevron
     return sheetList({ title, rows: items.map((it) => {
@@ -10757,8 +10795,8 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       whenDrawn(() => { if (seen) row.classList.remove("flash"); whenDrawn(() => { page.inert = false; if (trainings.has(t.id)) openFromHistory(t.id); }); }, HIST_BEAT);   // unlit again, and drawn so, before it is left: the browser files History as Back brings it back (a review's catch)
     });
   }
-  $("pvX").addEventListener("click", (e) => { if (pvSettled(e)) closePreview(e.detail === 0); });   // the close cross (his ask, 10 Nov: no Cancel, Apple's cross as in Calendar's event sheet); its Enter or VoiceOver (detail 0) gives the keyboard its place back
-  $("pvSheet").addEventListener("click", (e) => { if (e.target === $("pvSheet") && pvSettled(e)) closePreview(); });
+  $("pvX").addEventListener("click", (e) => { if (pvSettled(e)) { askEat(e); closePreview(e.detail === 0); } });   // the close cross (his ask, 10 Nov: no Cancel, Apple's cross as in Calendar's event sheet); its Enter or VoiceOver (detail 0) gives the keyboard its place back; a double tap's second is eaten, as on every other card (28 Dec 2026, check round 1: with the cards as high as Apple's the cross lies right over the page's Back, which that tap pressed; the same in Edit above, the dim below and the package sheet's cross)
+  $("pvSheet").addEventListener("click", (e) => { if (e.target === $("pvSheet") && pvSettled(e)) { askEat(e); closePreview(); } });
   document.addEventListener("keydown", (e) => {                     // Escape closes, as the other sheets take it; the left and right arrow keys go to the workout before or after, as Quick Look steps through files (heard first, so a menu or a sheet up over the preview takes its own keys: one Escape closes one thing)
     if (!pv || pvNested()) return;
     if (e.key === "Escape") { closePreview(true); return; }
@@ -10821,17 +10859,19 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("resize", () => { if (pv) { pvFit(); pvTitleRoom(); } });
   function pvBarReset() { const bar = $("pvBar"); bar.classList.remove("pv-titled"); bar.style.setProperty("--pv-on", "0"); }   // the header at rest while the sheet is away: the next one opens at its list's top, with no name or veil left from this one
   const pvDecide = (off, v, h, ms) => { const to = off + v * PV_PROJECT; return to > h / 2 || (v >= PV_FLICK && ms >= PV_FLICK_MS && to > h / 4) ? "close" : "back"; };   // off: points pulled down; v: the finger's points a second, down; ms: from its touch to its lift; to: where it would coast to
+  let pvDim = PV_DIM;                                                 // the dim the pull starts from: the card's own at rest (index.html, --sheet-dim: Apple's on a phone, 45% on a wider window)
+  const pvDimNow = () => { try { const m = /([\d.]+)\s*\)\s*$/.exec(getComputedStyle(document.documentElement).getPropertyValue("--sheet-dim") || ""); if (m && +m[1] <= 1) return +m[1]; } catch (_) {} return PV_DIM; };
   function pvPlace(off, h, dim) {                                     // the sheet pulled down by off, the dim lightened by the share pulled away (or set: dim)
     const box = $("pvBox"), bg = $("pvSheet"); box.style.transform = off ? "translate3d(0," + off + "px,0)" : "";
-    bg.style.backgroundColor = dim != null ? "rgba(0,0,0," + dim + ")" : off ? "rgba(0,0,0," + (PV_DIM * Math.max(0, 1 - off / h)).toFixed(4) + ")" : "";
+    bg.style.backgroundColor = dim != null ? "rgba(0,0,0," + dim + ")" : off ? "rgba(0,0,0," + (pvDim * Math.max(0, 1 - off / h)).toFixed(4) + ")" : "";
   }
-  function pvReset() { clearTimeout(pvAnim); pvAnim = null; pvUnhear(pvDrag); pvDrag = null; const box = $("pvBox"), bg = $("pvSheet"); box.style.transition = bg.style.transition = ""; box.style.transform = ""; bg.style.backgroundColor = ""; }
+  function pvReset() { clearTimeout(pvAnim); pvAnim = null; pvUnhear(pvDrag); pvDrag = null; const box = $("pvBox"), bg = $("pvSheet"); box.style.transition = bg.style.transition = ""; box.style.transform = ""; bg.style.backgroundColor = ""; bg.classList.remove("card-off"); }
   function pvRelease(off, v, h, ms, back) {                           // let go: closed, or back, by the measured spring from the finger's speed (back: home whatever the rule says)
     const close = !back && pvDecide(off, v, h, ms) === "close", to = close ? h + 30 : 0;
     if (calmMotion()) { if (close) closePreview(); else { pvReset(); rsFlush(); } return close; }
     const e = springEase(Math.max(-40, Math.min(15, (close ? v : -v) / (Math.abs(to - off) || 1))), PV_SPRING, 1), box = $("pvBox"), bg = $("pvSheet");   // the finger's own speed, in sheet-distances a second: away from where it goes up to 40, toward it up to 15 (so it never passes its place)
     box.style.transition = "transform " + e.ms + "ms " + e.css; bg.style.transition = "background-color " + e.ms + "ms " + e.css;
-    pvPlace(to, h, close ? 0 : PV_DIM); if (close && pv) pv.going = true;   /* v394 (check round 14, U-2) closing: for the choosing's hold it is closed already (tapSig) */
+    pvPlace(to, h, close ? 0 : pvDim); if (close) bg.classList.add("card-off"); if (close && pv) pv.going = true;   /* v394 (check round 14, U-2) closing: for the choosing's hold it is closed already (tapSig) */
     pvAnim = setTimeout(() => { pvAnim = null; if (close) closePreview(); else { pvReset(); rsFlush(); } }, e.ms);   // (then a sync's redraw that waited is drawn)
     return close;
   }
@@ -10873,7 +10913,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       if (ax >= PV_SIDE && ax >= PV_CONE * ay && e.cancelable && !pg) { e.preventDefault(); d.slide = dx > 0 ? PV_SIDE : -PV_SIDE; pvSlideStart(); return; }   // sideways, within 30 degrees of level: a slide to the workout before or after (refused at once, so iOS starts no scroll of the list; it follows from the next move, never a jump)
       if (!d.top) { if (ay >= PV_SLOP) pvDrop(); return; }            // a scrolled list: up or down is its own scroll, and the sheet stays for that touch (measured)
       if ((d.inList && dy <= -PV_SLOP) || (ax > PV_SLOP && ax > ay)) { pvDrop(); return; }   // up, the list scrolls; between 30 and 45 degrees nobody's
-      if (dy >= PV_SLOP) { d.on = true; if (popClose && popAnchor === $("pvMore")) popClose(); }   // (its "…" menu goes as the sheet starts to move, as a slide takes it)
+      if (dy >= PV_SLOP) { d.on = true; pvDim = pvDimNow(); if (popClose && popAnchor === $("pvMore")) popClose(); }   // (its "…" menu goes as the sheet starts to move, as a slide takes it)
     }
     if (d.on && !d.inList && e.cancelable) e.preventDefault();       // the header's pull is ours (nothing is refused until the pull itself, so a tap on the cross that rolls a point stays a tap); on the list nothing ever is, and iOS scrolls it as its own
     pvSample(d, e, dy);
@@ -11281,7 +11321,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const t = trainings.get(id || S.view.id); if (!t) return; sk = { t, reason: "", at: performance.now(), after: after || null }; S.asking = true; if (pv) $("pvSheet").inert = true;   // (over the preview, the preview waits)
     for (const b of $("skReasons").querySelectorAll("button")) { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); }
     $("skFor").hidden = !(S.clientMode || previewing());               // the client's Undo lasts 24 hours (the coach's, always), and the question says so
-    $("skipSheet").hidden = false; setTimeout(() => { if (sk) $("skGo").focus({ preventScroll: true, focusVisible: keysLast }); }, 0);
+    $("skipSheet").hidden = false; cardTop($("skipSheet")); setTimeout(() => { if (sk) $("skGo").focus({ preventScroll: true, focusVisible: keysLast }); }, 0);
   }
   function closeSkip() { $("skipSheet").hidden = true; sk = null; $("skTitle").textContent = "Skip this workout?"; $("skLead").hidden = false; $("skLate").hidden = true; $("skGo").textContent = "Skip workout";   /* (v355: a Late cancel's words go with the sheet) */ S.asking = !!pv; if (pv) $("pvSheet").inert = false; }   // (over the preview: back to it, still a question up)
   const skSettled = (e) => !!sk && (performance.now() - sk.at >= 350 || (!!e && e.detail === 0));   // the second tap of a double tap (on Skip, on a row low on the screen) must not land on Skip workout, as askFirst's red button, nor pick a reason or close the question (a keyboard's Enter or VoiceOver, detail 0, acts at once on those)
@@ -11386,6 +11426,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   function shScroller(t, box) {                                       // the part that scrolls under the finger: null (none), the element (at its top and still: it may pull), or false (away from its top, or not settled there yet: the touch is its own scroll)
     for (let el = t; el && el.nodeType === 1; el = el.parentElement) {
       if (el.tagName === "INPUT" && el.type === "range") return false;
+      if (el.classList && el.classList.contains("x-head") && cardFull(box)) return null;   /* a shorter card's bar on a phone: the card's own handle, scrolled or not, as the bars of the tall ones (which stand outside their list) */
       if (shScrolls(el)) return (el.scrollTop || 0) >= 1 || el.classList.contains("sh-moved") || performance.now() - (shTopAt.has(el) ? shTopAt.get(el) : -1e9) < PV_TOP_MS ? false : el;
       if (el === box) break;
     }
@@ -11410,7 +11451,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const shDimOf = (bg) => { try { const m = String(getComputedStyle(bg).backgroundColor || "").match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+%?))?/); if (m) { const a = m[4] == null ? 1 : /%$/.test(m[4]) ? parseFloat(m[4]) / 100 : +m[4]; return [+m[1], +m[2], +m[3], a]; } } catch (_) {} return [0, 0, 0, PV_DIM]; };
   function shClear(d) { d.box.style.transition = d.bg.style.transition = ""; d.box.style.transform = ""; d.bg.style.backgroundColor = ""; }
   function shEnd(d, close) {                                          // the spring is over: closed as a tap on the dim closes it, or home
-    shAnim = null; const fn = pullCloses.get(d.bg), open = !d.bg.hidden && d.bg.isConnected !== false;
+    shAnim = null; d.bg.classList.remove("card-off"); const fn = pullCloses.get(d.bg), open = !d.bg.hidden && d.bg.isConnected !== false;
     if (close && open && fn === d.fn) { try { fn(); } catch (err) { console.error(err); } }
     const still = !d.bg.hidden && d.bg.isConnected !== false;
     if (!close || !still || calmMotion()) { shClear(d); rsFlush(); return; }
@@ -11425,7 +11466,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (calmMotion()) { shEnd(d, close); if (ask && !d.bg.hidden) ask(); return close; }
     const e = springEase(Math.max(-40, Math.min(15, (close ? v : -v) / (Math.abs(to - d.off) || 1))), PV_SPRING, 1);
     d.box.style.transition = "transform " + e.ms + "ms " + e.css; d.bg.style.transition = "background-color " + e.ms + "ms " + e.css;
-    shPlace(d, to, close ? 0 : d.dim[3]);
+    shPlace(d, to, close ? 0 : d.dim[3]); if (close) d.bg.classList.add("card-off");
     if (ask) shAskBg = d.bg; clearTimeout(shAnim); shAnim = setTimeout(() => { if (shAskBg === d.bg) shAskBg = null; shEnd(d, close); if (ask && !d.bg.hidden && d.bg.isConnected !== false) ask(); }, e.ms);   /* (the question once home: asked from the X while it still moved, the menu hung where the X had been) */
     return close;
   }
@@ -11526,7 +11567,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     askOpen = done; S.asking = true; document.body.classList.add("sheet-menu");
     sw.addEventListener("click", onSw); sel.addEventListener("click", onMonth); ok.addEventListener("click", onOk); no.addEventListener("click", onNo); bg.addEventListener("click", onBg); pullCloses.set(bg, () => done()); bg.addEventListener("pointerdown", onDown); document.addEventListener("keydown", onKey);
     for (const el of behind) el.inert = true;                          // the page behind is out of reach until the sheet goes
-    bg.hidden = false; no.focus({ preventScroll: true, focusVisible: keysLast });
+    bg.hidden = false; cardTop(bg); no.focus({ preventScroll: true, focusVisible: keysLast });
   }
   $("reportBtn").addEventListener("click", openReport);
   const backupData = () => ({ app: "fiala-trainings", format: 1, exported: now(), clients: Object.fromEntries(clients), trainings: Object.fromEntries([...trainings].filter(([, t]) => t && (clients.has(t.clientId) || isTemplateClient(t.clientId))).map(([id, t]) => [id, S.templateDraft && S.templateDraft.dirty && S.templateDraft.snapshot && S.templateDraft.id === id ? JSON.parse(S.templateDraft.server && S.templateDraft.server.of === S.templateDraft.snapshot ? S.templateDraft.server.doc : S.templateDraft.snapshot) : t])) });   // format: bumped when a later app writes something an older one must not read; v316 (the eighteenth check round): a workout whose client is gone stays out (one planned on the coach's other device with no signal reached the server after Delete client, and every backup made since was refused whole); the nineteenth: a template open as a draft goes as saved, as the device copy keeps it (copyOf: a second tab's Back up wrote the other tab's half-typed draft); the twentieth: as the server has it saved, when a sync passed over the draft since that save (S.templateDraft.server: a move or an exercise the iPad saved meanwhile was missing; a save here since makes a new snapshot, and the older copy no longer counts)

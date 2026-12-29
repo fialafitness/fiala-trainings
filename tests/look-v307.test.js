@@ -84,7 +84,7 @@ test("v307 (#6): the Monthly report sheet: Apple's switch (63 by 28, its knob 37
   assert.strictEqual(R.sw.bg, R.sw.off, "off: the switch's grey");
   assert.deepStrictEqual(R.sw.knob, { w: "37px", h: "24px", bg: "rgb(255, 255, 255)" });
   assert.ok(R.month && R.month.chev && R.month.color === R.month.grey, "the month: Apple's value grey, with the pop-up's chevron");
-  assert.ok(R.list && R.list.bg === R.list.want && R.list.bg !== R.list.page, "the list in the sheet's grey, on the white sheet");
+  assert.ok(R.list && R.list.bg === R.list.want && R.list.bg !== R.list.page, "the list a card of its own on the sheet's grey, as on every tall card (28 Dec 2026: this one stands as high as Apple's on a phone too, in their colours; before, a grey list on a white sheet, as still on a Mac)");
   assert.deepStrictEqual([R.shareText, R.cancelText.trim(), R.cancelLabel], ["Share", "", "Cancel"], "v389 (the owner's ask of 21 Dec 2026, 'the x everywhere'): Cancel is the X at the sheet's top, read as Cancel");
   assert.ok(R.share.w > 300 && R.cancel.w === 44 && R.cancel.b <= R.share.y && Math.round(R.cancel.x - R.sheetBox.x) === 16, "Share full width at the foot; the X 44 points round, 16 in at the top left, above it (" + JSON.stringify([R.share, R.cancel, R.sheetBox]) + ")");
 });

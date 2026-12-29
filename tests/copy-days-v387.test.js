@@ -436,7 +436,7 @@ test("v387 check round 12 (his phone's size): W-1 a skipped or finished workout 
   const Q = "Discard the dates you picked?";
   assert.deepStrictEqual(r.x1.pulled, { up: true, picks: 2, asked: Q }, "X-1, and v389 (the owner's pick, \"Yes ask if Apple asks\"): a pull down with dates picked springs back and asks, as Apple's (it threw the days away; v387 only sprang back): " + JSON.stringify(r.x1));
   assert.deepStrictEqual(r.x1.dimmed, { up: true, picks: 2, asked: null }, "a tap elsewhere: the question goes, the dates kept: " + JSON.stringify(r.x1));
-  assert.deepStrictEqual(r.x1.dimAsks, { up: true, picks: 2, asked: Q }, "a tap on the dim asks too: " + JSON.stringify(r.x1));
+  assert.deepStrictEqual(r.x1.dimAsks, { on: "datePick", up: true, picks: 2, asked: Q }, "a tap on the dim asks too (an iPad's window: on a phone the card stands at the screen's very top): " + JSON.stringify(r.x1));
   assert.deepStrictEqual(r.x1.xAsks, { up: true, picks: 2, asked: Q }, "the X asks (v387's Cancel closed them unasked): " + JSON.stringify(r.x1));
   assert.strictEqual(r.x1.cancelled.up, false, "Discard Changes closes");
   assert.ok(r.x2 && r.x2.label.includes(String(r.x2.y)), "X-2: a day of another year is heard with its year (\"December 21\" came three times): " + JSON.stringify(r.x2));

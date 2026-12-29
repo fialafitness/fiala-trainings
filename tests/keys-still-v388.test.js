@@ -29,7 +29,7 @@ for (const who of ["coach", "client"]) {
     still(n.tap, "ps-text", "the empty box");
     still(n.withWords, "ps-text", "a box with words in it, tapped at their start", true);
     assert.ok(n.withWords.caret < 6, "the cursor where the finger met the words, as an iPhone's (check round 1: it went to their end; at " + n.withWords.caret + ")");
-    assert.strictEqual(n.sheetTop, 24, "the sheet where it opened");
+    assert.strictEqual(n.sheetTop, 0, "the sheet where it opened (right under the status bar on a phone since 28 Dec 2026, as Apple's; 24 below it before)");
   });
 }
 
@@ -42,7 +42,7 @@ test("v388: the keys up over a long note: its list gets their room, the line typ
   assert.ok(l.typed.bottom >= 416 - 12 - 30, "and just above them, not thrown up the sheet (" + l.typed.bottom + ")");
   assert.ok(l.typed.scrolled > 0, "the list scrolled under the sheet's top");
   assert.strictEqual(l.typed.sheetTop, l.typed.sheetTop0, "the sheet itself never moved");
-  assert.strictEqual(l.sheetTop, 24);
+  assert.strictEqual(l.sheetTop, 0);
   assert.strictEqual(l.typed.focused, true);
   assert.strictEqual(l.midEdit.moved, false, "a word typed inside the note moves nothing (the box measured with its height let go made the list jump back)");
   assert.strictEqual(l.returns.atEnd, false, "Return pressed inside the note, its last lines below");

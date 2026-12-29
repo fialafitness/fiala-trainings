@@ -158,7 +158,7 @@ for (const mode of ["light", "dark"]) {
   });
 
   test(`${mode}: a pressed row's grey reaches the card's edge and its round corners, as Apple's: the point of the card's own ground round its rows is lit beside it, and only while it is`, () => {
-    const e = touch().edge, C = touch().colours, dark = mode === "dark"; for (const k of ["first", "middle", "last", "sheet"]) { const { on, off, mark } = e[k], c = k === "sheet" && dark ? "rgb(87, 87, 89)" : dark ? "rgba(0, 0, 0, 0)" : C.press;   // (in the dark the page's cards have a faint line of their own there, which stays)
+    const e = touch().edge, C = touch().colours, dark = mode === "dark"; for (const k of ["first", "middle", "last", "sheet"]) { const { on, off, mark } = e[k], c = k === "sheet" ? C.press : dark ? "rgba(0, 0, 0, 0)" : C.press;   // (in the dark the page's cards have a faint line of their own there, which stays; a list in a card has none, and on a phone the page's own grey: sheet-height.test.js)
       assert.strictEqual(on.lit, true, k); assert.strictEqual(on.image, `linear-gradient(${c}, ${c})`, k); assert.deepStrictEqual(on.at, on.want, k + ": from where to where"); assert.strictEqual(on.across, "100% border-box no-repeat", k); assert.deepStrictEqual([off, mark], ["none", 0], k + ", let go"); }
     assert.strictEqual(e.foot.whole, false, "a card with no whole number of points"); assert.deepStrictEqual(e.foot.px, Array(3).fill(dark ? "rgb(51, 51, 53)" : C.press), "its foot in the picture (the band drawn in whole points ended one short: a white line under the grey; in the dark the card's own faint line)");
     assert.strictEqual(e.first.on.at[0], 0, "the first row's from the card's top"); assert.ok(e.middle.on.at[0] > 100 && e.sheet.on.at[0] > 40);
