@@ -14,19 +14,26 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const r = JSON.parse(execFileSync(process.execPath, [path.join(here, "browser-pictures-probe.mjs")], { encoding: "utf8", timeout: 120000 }).trim().split("\n").pop());
 const CLEAN = (page, y = 0) => ({ page: [page], over: [], month: false, y });     // the page alone, where it was scrolled: as Back brings it back
 const pic = (x) => x.pics.map((p) => p.picture);
+const OUT = ["go -1"];                                                          // (v405) the preview's own step in the browser's history, out before the next page's is added
 const fresh = (x, old) => x.view.startsWith("training/") && x.view !== "training/" + old;
 
 test("Start workout in a phone's browser tab: the preview goes and the month folds at once, and the workout opens only once the client's page has been drawn so; the browser's picture of it is the page alone", () => {
   assert.deepStrictEqual(r.startBefore, { page: ["vClient"], over: ["pvSheet"], month: true, y: 600 }, "the screen as the tap came: the preview over the client's month, 600 down");
   assert.deepStrictEqual(r.startAtOnce, { view: "client/c1", shown: ["vClient"], pushed: 0, month: false, preview: false });
-  assert.deepStrictEqual({ view: r.start.view, steps: r.start.steps, pics: pic(r.start) }, { view: "training/todo", steps: ["push"], pics: [CLEAN("vClient", 380)] }, "the week, the list where it was (600 down the month is 380 down the week)");
+  assert.deepStrictEqual({ view: r.start.view, steps: r.start.steps, pics: pic(r.start) }, { view: "training/todo", steps: [...OUT, "push"], pics: [CLEAN("vClient", 380)] }, "the week, the list where it was (600 down the month is 380 down the week)");
   assert.deepStrictEqual(r.startBack, { view: "client/c1", shown: ["vClient"], y: 380, week: true }, "and Back lands on what the picture showed");
+});
+
+test("a browser slow to take the preview's own step out (v405): the workout waits for it, so the picture of the page left is the client's page, never the workout; one slower still holds it up 0.4 s, no more", () => {
+  const at = (x) => [100, 300, 460, 2000].map((t) => x[t].view + " " + x[t].pushed);
+  assert.deepStrictEqual([at(r.slow), r.slow.pics], [["client 0", "training 1", "training 1", "training 1"], [CLEAN("vClient")]], "0.15 s: " + JSON.stringify(r.slow));
+  assert.deepStrictEqual(at(r.stuck), ["client 0", "client 0", "training 0", "training 1"], "1.5 s: the workout up, its step once the other is out: " + JSON.stringify(r.stuck));
 });
 
 test("Show in History in a phone's browser tab: the client's page drawn alone (its picture), then History drawn with the workout's row lit (its picture: the swipe back from the workout shows it), then the workout; Back is History at the row, Back again the client's page", () => {
   assert.deepStrictEqual(r.histAtOnce, { view: "client/c1", shown: ["vClient"], pushed: 0 });
   assert.deepStrictEqual({ shown: r.histMid.shown, pics: pic(r.histMid) }, { shown: ["vHistory"], pics: [CLEAN("vClient")] }, "History up, two frames on: its step taken with the client's page as the picture");
-  assert.deepStrictEqual({ view: r.hist.view, from: r.hist.from, steps: r.hist.steps, pics: pic(r.hist) }, { view: "training/wk", from: "history", steps: ["push", "push"], pics: [CLEAN("vClient"), { page: ["vHistory"], over: [], month: false, y: 700, lit: [] }] }, "History at the row, its light gone again before it is left: as Back lands on it");
+  assert.deepStrictEqual({ view: r.hist.view, from: r.hist.from, steps: r.hist.steps, pics: pic(r.hist) }, { view: "training/wk", from: "history", steps: [...OUT, "push", "push"], pics: [CLEAN("vClient"), { page: ["vHistory"], over: [], month: false, y: 700, lit: [] }] }, "History at the row, its light gone again before it is left: as Back lands on it");
   assert.deepStrictEqual([r.histBack1, r.histBack2], [{ view: "client/c1", shown: ["vHistory"], y: 700 }, { view: "client/c1", shown: ["vClient"] }]);
 });
 
@@ -54,7 +61,32 @@ test("menus: Save as template from the workout's \"…\" and from the preview's,
   assert.deepStrictEqual([r.save.steps, pic(r.save)], [["push"], [CLEAN("vTraining")]]);
   assert.deepStrictEqual(r.pvSaveAtOnce, { view: "client/c1", shown: ["vClient"], pushed: 0, preview: false });
   assert.ok(fresh(r.pvSave, "wk"), r.pvSave.view);
-  assert.deepStrictEqual([r.pvSave.steps, pic(r.pvSave)], [["push"], [CLEAN("vClient")]]);
+  assert.deepStrictEqual([r.pvSave.steps, pic(r.pvSave)], [[...OUT, "push"], [CLEAN("vClient")]]);
+});
+
+test("Back with a menu up closes it, the page stays, and the browser goes forward again onto the very step it left: none is added (one added with no press is passed over by the next Back: v405); a browser that takes no step forward gets a new one in its place within 3 seconds", () => {
+  const page = { over: ["whenBg"], view: "training/todo", shown: ["vTraining"], now: [] };
+  assert.deepStrictEqual([r.menuBack, r.menuDeaf], [{ ...page, soon: ["go 1", 0], later: ["go 1", 0, 0] }, { ...page, soon: ["go 1", -1], later: ["go 1", "push", 0, 0] }]);
+});
+
+test("two Backs pressed before the page could answer the first (a slow phone, still drawing; v405, check round 3): each counts once (a menu closes, then the page or the preview goes; a question holds both), the app and the browser then stand on the same step, none added, and the next Back is one page; a browser that never answers gets each missing step anew", () => {
+  const on = (view, over, at) => ({ view, shown: [view === "clients" ? "vClients" : view === "client/c1" ? "vClient" : "vTraining"], ...(over ? { now: over } : {}), at: [at, at] }), went = (over, steps) => ({ was: [2, 2], over, ...on("client/c1", [], 1), steps, next: on("clients", null, 0) }), held = (steps) => ({ was: [2, 2], over: ["askSheet"], ...on("training/todo", ["askSheet"], 2), steps, next: on("client/c1", null, 1) });
+  assert.deepStrictEqual([r.menuDrop, r.menuLate, r.pvMenu], [went(["whenBg"], ["go 1", "go 1"]), went(["whenBg"], ["go 1"]), went(["pvSheet", "whenBg"], ["go 1", "go 1"])]);
+  assert.deepStrictEqual([r.askDrop, r.askLate, r.askDeaf], [held(["go 1", "go 2"]), held(["go 1", "go 1"]), held(["go 1", "go 2", "push", "push"])]);
+});
+
+test("a question up and two steps back at once, picked from the browser's own list: both are given back in one go, the question still up (v405)", () => {
+  assert.deepStrictEqual(r.askList, { view: "training/todo", over: ["askSheet"], steps: ["go 2"], at: [2, 2] });
+});
+
+test("a browser a second and a half late with its step forward, the menu opened again meanwhile: the next Back closes that one too, the page stays, and app and browser end on the same step (v405)", () => {
+  assert.deepStrictEqual(r.menuTwice, { up: ["whenBg"], shut: [], again: ["whenBg"], over: [], view: "training/todo", at: [2, 2] });
+});
+
+test("the browser's own Back with the preview up (v405): one step closes it and the page stays; two, picked from the browser's own list, take the page back too; and a page whose Back went meanwhile keeps no step behind it", () => {
+  const was = [true, 2, 2], gone = { was, preview: false };
+  assert.deepStrictEqual(r.pvOne, { ...gone, view: "client/c1", steps: [], at: [1, 1] }); assert.deepStrictEqual(r.pvList, { ...gone, view: "clients", steps: [], at: [0, 0] }); assert.deepStrictEqual(r.pvBare, { ...gone, view: "client/c1", steps: ["go -1"], at: [0, 0] });
+  assert.deepStrictEqual(r.pvBareX, { ...gone, view: "client/c1", steps: ["go -1", "go -1"], at: [0, 0] }, "closed by its cross: its own step, then the page's");
 });
 
 test("the day picker: Copy workout's copy opens once the workout's page is drawn without the days", () => {
@@ -73,7 +105,7 @@ test("a day's list (the workout page's Also today): Add a workout and another wo
 
 test("the Templates pages: a preview's Edit and the + menu's New template (made only then), each page drawn alone before it is left; a preview's Use for client and a folder's Use for a client (a client, a day) stay on the page, with the note (v333)", () => {
   assert.deepStrictEqual(r.editAtOnce, { view: "client/00000000-0000-4000-8000-0000000000f1", shown: ["vClient"], pushed: 0, preview: false });
-  assert.deepStrictEqual({ view: r.edit.view, steps: r.edit.steps, pics: pic(r.edit) }, { view: "training/t1", steps: ["push"], pics: [CLEAN("vClient")] });
+  assert.deepStrictEqual({ view: r.edit.view, steps: r.edit.steps, pics: pic(r.edit) }, { view: "training/t1", steps: [...OUT, "push"], pics: [CLEAN("vClient")] });
   assert.deepStrictEqual(r.newMenu, ["whenBg"]);
   assert.deepStrictEqual(r.newAtOnce, { view: "client/00000000-0000-4000-8000-0000000000f1", shown: ["vClient"], pushed: 0, made: 0 }, "nothing made before the page is drawn: a template made and left behind would stay, empty");
   assert.ok(r.newTpl.view.startsWith("training/") && r.newTpl.made === 1, JSON.stringify(r.newTpl));
@@ -99,6 +131,12 @@ test("a template's unsaved changes held a page opened from it: Save, or Discard 
   assert.deepStrictEqual({ view: r.discard.view, steps: r.discard.steps, pics: pic(r.discard) }, { view: "training/todo", steps: ["push"], pics: [CLEAN("vTraining")] });
   assert.deepStrictEqual([r.discardTitle, r.discard.title], ["Edited", "Day 1"], "drawn with the edit before; its picture the template as it was, drawn again before it is left");
   assert.deepStrictEqual(r.draftBack, { view: "client/00000000-0000-4000-8000-0000000000f1", shown: ["vClient"] });
+});
+
+test("a Back refused (a template's unsaved changes), by the browser's own and by the Back circle, twice each: the page stays, on the very step it had, none added (a new one is passed over by the next Back: v405); Save lets the held Back go, one step", () => {
+  const { browser, circle, saved, ...x } = r.refused, stays = { view: "training/t1", shown: ["vTraining"], at: [0, 0], held: true }; assert.deepStrictEqual(x, { dirty: true, deep: 3 });
+  assert.deepStrictEqual(browser, { ...stays, steps: ["go 1", "go 1"] }); assert.deepStrictEqual(circle, { ...stays, steps: ["go -1", "go 1", "go -1", "go 1"] });
+  assert.deepStrictEqual(saved, { view: "client/00000000-0000-4000-8000-0000000000f1", shown: ["vClient"], steps: ["go -1"], at: [-1, -1] });
 });
 
 test("not a phone's browser tab, a template with unsaved changes: Use for a client makes the workout from the template as shown and the page stays, its list closed, nothing held (v333: the move was held and the list stayed open)", () => {

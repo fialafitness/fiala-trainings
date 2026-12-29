@@ -13,13 +13,13 @@ const r = JSON.parse(execFileSync(process.execPath, [path.join(here, "show-in-hi
 const HIST = "client/c1/////|history|", CLIENT = "client/c1/////||";
 const onPage = (shown, extra = {}) => ({ view: "client", id: "c1", from: null, shown: [shown], preview: null, ...extra });
 const opened = (id, extra = {}) => ({ view: "training", id, from: "history", shown: ["vTraining"], preview: null, y: 0, ...extra });
-const STEPS = ["push +1", "push +2"];                                  // History's step, then the workout's
+const STEPS = ["go -1", "push +1", "push +2"];                         // the preview's own step out (v405), History's, then the workout's
 
 test("Show in History opens the workout itself, at its top, in the same moment (no timer between: History is never left up to be painted); it keeps its words (his pick, 11 Nov)", () => {
   assert.deepStrictEqual(r.before, onPage("vClient", { y: 600, month: true }), "the coach, 600 down the client's month");
   assert.strictEqual(r.go, "Show in History");
   const { pics, ...now } = r.atOnce;
-  assert.deepStrictEqual(now, opened("old", { depth: 2, key: "training/old/////||", steps: STEPS }));
+  assert.deepStrictEqual(now, opened("old", { depth: 2, key: "training/old/////||", steps: STEPS.slice(0, 1) }), "(the browser's steps follow, once the preview's own is out)");
   assert.deepStrictEqual(r.after, opened("old", { depth: 2, key: "training/old/////||", steps: STEPS, backKey: HIST, backLabel: "History", shots: [CLIENT, HIST], page: null, kept: { name: "training", id: "old", from: "history" }, row: true, lit: false, block: "center" }),
     "Back says History and goes there; the device keeps the workout as the page up, opened from History (a reload opens it, and its Back still goes to History); its row was scrolled into the middle of History, and is not lit: nobody saw History");
 });
@@ -54,12 +54,12 @@ test("the client's own app: their workout, from their own History; Back is their
     back1: onPage("vHistory", { y: 700, row: true }), back2: onPage("vClient", { y: 0, stepsLeft: 0 }) }));
 });
 
-test("a workout a sync deleted while its preview was up: the preview closes, nothing opens, no step, no picture", () => {
-  assert.deepStrictEqual(r.gone, onPage("vClient", { y: 0, depth: 0, key: CLIENT, steps: [], pics: [] }));
+test("a workout a sync deleted while its preview was up: the preview closes, nothing opens, no step but its own out, no picture", () => {
+  assert.deepStrictEqual(r.gone, onPage("vClient", { y: 0, depth: 0, key: CLIENT, steps: STEPS.slice(0, 1), pics: [] }));
 });
 
 test("one still to do: Start workout opens it from the client's page, as before (Back goes there, not to History)", () => {
   assert.strictEqual(r.todoGo, "Start workout");
-  assert.deepStrictEqual(r.todo, { view: "training", id: "todo", from: null, shown: ["vTraining"], preview: null, y: 0, depth: 1, key: "training/todo/////||", steps: ["push +1"], backKey: CLIENT,
-    back: onPage("vClient", { y: 0, depth: 0, key: CLIENT, steps: ["push +1", "go -1"] }) });
+  assert.deepStrictEqual(r.todo, { view: "training", id: "todo", from: null, shown: ["vTraining"], preview: null, y: 0, depth: 1, key: "training/todo/////||", steps: STEPS.slice(0, 2), backKey: CLIENT,
+    back: onPage("vClient", { y: 0, depth: 0, key: CLIENT, steps: [...STEPS.slice(0, 2), "go -1"] }) });
 });

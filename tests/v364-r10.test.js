@@ -26,7 +26,8 @@ test("R10-5 to R10-8: a double tap on Unread's row, the preview's Start workout,
   const o = probe(); assert.ok(!o.error, o.error);
   assert.deepStrictEqual(o.unread, { seen: 1, view: view("tm"), logged: 0, marks: "I I I I" }, "R10-5: Unread's row");
   assert.deepStrictEqual(o.pvGo, { seen: 1, view: view("t1"), logged: 2 }, "R10-6: the preview's Start workout (her two sets before stay two)");
-  assert.deepStrictEqual(o.lift, { seen: 1, view: view("t1"), logged: 0 }, "R10-7: the lifted row");
+  assert.deepStrictEqual(o.lift, { seen: 1, view: JSON.stringify({ name: "client", id: "c1" }), preview: "Start workout", logged: 0 }, "R10-7: the lifted row, its preview (v405)");
+  assert.deepStrictEqual(o.liftBegun, { seen: 1, view: view("t1"), preview: "", logged: 2 }, "R10-7: the lifted row of one begun, the workout");
   assert.deepStrictEqual(o.alts, { seen: 1, sheet: false, logged: 0, marks: "I I I I" }, "R10-8: Alternatives' Done");
   assert.deepStrictEqual(o.note, { seen: 1, sheet: false, logged: 0, marks: "I I I I" }, "R10-8: Instructions' Cancel (since v389 the X at its top: nothing typed, it closes at once)");
 });

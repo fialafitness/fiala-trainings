@@ -121,7 +121,7 @@ test("the lists say the time before the count; a finished or skipped workout's r
     assert.strictEqual(sec(maps.trainings.get("w2"), "next"), timed(fns.fmtTime("06:00"), "1 exercise"), "(check round 1, B-1) Up next: the time in the words' place, the day in its column");
     assert.strictEqual(sec(W("w9", { date: day(2) }), "next"), "In 2 days \u00b7 1 exercise", "no time: as before");
     assert.strictEqual(sec(maps.trainings.get("w3"), "past"), "1 exercise", "finished: no time");
-    const el = () => ({ textContent: "", className: "", replaceChildren() {} }), dayEl = el(); fns.pvFill(maps.trainings.get("w1"), el(), dayEl, el());
+    const el = () => ({ textContent: "", className: "", replaceChildren(...k) { this.textContent = k.map((x) => x.textContent).join(""); } }), dayEl = el(); fns.pvFill(maps.trainings.get("w1"), el(), dayEl, el());   // (v405: today's line is put together, its word Today first)
     assert.ok(dayEl.textContent.endsWith("\u00a0\u00b7 " + fns.fmtTime("17:30").replace(/ /g, "\u00a0")), "(check round 7, K-2) the time whole, a break only after the dot: " + JSON.stringify(dayEl.textContent));
   } finally { document.createElement = make; }
   assert.match(fns.fmtTime("17:30"), /^5:30\s?PM$|^17:30$/, "the device's own clock");

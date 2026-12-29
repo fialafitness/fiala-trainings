@@ -60,9 +60,9 @@ await runScene(async (p) => {
   // R10-6: his view, a workout begun (Exercise 1 done) in its preview: Start workout
   await run("pvGo", `await __base("his", { rows: ${BEGUN} }); window.__i.fns.openPreview("t1"); await __wait(700);`, vis("#pvGo"),
     `return { view: JSON.stringify(window.__i.get().view), logged: window.__logged() };`, { noScroll: true });
-  // R10-7: her app, today's row held until its menu shows, then the lifted row
-  await run("lift", `await __base("her", { plan: null, only: true, ahead: true });`, `return [...document.querySelectorAll("#todayList li > button, #nextList li > button")].find((x) => x.getClientRects().length && /Upper body/.test(x.textContent));`,
-    `return { view: JSON.stringify(window.__i.get().view), logged: window.__logged() };`, { noScroll: true, hold: 700, pre: `return [...document.querySelectorAll("#todayList li > button, #nextList li > button")].find((x) => x.getClientRects().length && /Upper body/.test(x.textContent));` });
+  // R10-7: her app, today's row held until its menu shows, then the lifted row: its preview (v405); with sets logged, the workout
+  for (const [name, more] of [["lift", ""], ["liftBegun", ", rows: " + BEGUN]]) await run(name, `window.__i.fns.closePreview(); await __base("her", { plan: null, only: true, ahead: true${more} });`, `return [...document.querySelectorAll("#todayList li > button, #nextList li > button")].find((x) => x.getClientRects().length && /Upper body/.test(x.textContent));`,
+    `return { view: JSON.stringify(window.__i.get().view), preview: document.getElementById("pvSheet").hidden ? "" : document.getElementById("pvGo").textContent, logged: window.__logged() };`, { noScroll: true, hold: 700, pre: `return [...document.querySelectorAll("#todayList li > button, #nextList li > button")].find((x) => x.getClientRects().length && /Upper body/.test(x.textContent));` });
   // R10-8: his view, the Alternatives sheet's Done; the Instructions sheet's Cancel (since v389 the X at its top, Cancel's id)
   await run("alts", `await __base("his", { view: "training" }); window.__i.fns.editAlts("t1", "a"); await __wait(600);`, vis("#altDone"),
     `return { sheet: !document.getElementById("altSheet").hidden, logged: window.__logged(), marks: window.__marks() };`, { noScroll: true });

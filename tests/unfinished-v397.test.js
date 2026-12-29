@@ -909,7 +909,7 @@ test("in the browser, the coach's Coach view: yesterday's workout opened today a
 test("a workout opened again lands on its current exercise, right under the top bar (\"make sure it opens up in the workout in the current exercise\"): the client's app, the coach's Coach view and Client view, from Today and from Unfinished", () => {
   for (const [who, o, client] of [["the client's app", opClient, true], ["Coach view", opCoach, false], ["Client view", opCview, true]]) {
     scene(o); assert.deepStrictEqual([o.mid.look, o.mid.at["3"], o.left.at["3"], o.back], [client, 12, 12, "client"], who + ": exercise 3, 12 points under the bar"); assert.ok(o.mid.at["1"] < 0, who + ": what is done a scroll up");
-    assert.strictEqual(o.none.y, 0, who + ": one not begun opens at its top, as before"); assert.ok(o.all.finish >= 0 && o.all.finish <= 80, who + ": every set done: Finish workout in sight, " + o.all.finish);
+    assert.deepStrictEqual([o.nonePreview, o.none.view, o.none.y], [["client", "Upper body"], "training", 0], who + ": one not begun: its preview (v405), and by Start workout the page at its top, as before"); assert.ok(o.all.finish >= 0 && o.all.finish <= 80, who + ": every set done: Finish workout in sight, " + o.all.finish);
   }
 });
 

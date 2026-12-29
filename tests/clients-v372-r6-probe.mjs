@@ -117,7 +117,7 @@ await scene(async (p, ev) => {
     W("na3", 1); W("fa6", 6); W("fa7", 7); W("fa8", 8); fns.render(); await __wait(150); fns.forceSwipe(true); fns.dropShots(); fns.go({ name: "client", id: "a3" }); await __wait(400);
     class FD extends RD { constructor(...a) { if (a.length) super(...a); else super(RD.now() + 86400e3); } static now() { return RD.now() + 86400e3; } } window.Date = FD;
     const f = $("nextList").querySelector("li.more button.fold"); const had = !!f; if (f) f.click(); await __wait(300);
-    const b = [...document.querySelectorAll("#vClient li[data-tid] > button")].find((x) => !x.closest("[hidden]")); if (b) b.click(); await __wait(400); return { had, view: i.get().view.name };`);
+    const b = [...document.querySelectorAll("#vClient li[data-tid] > button")].find((x) => !x.closest("[hidden]")); if (b) b.click(); await __wait(400); const by = await __start(400); return { had, by, view: i.get().view.name };`);   /* (v405: nothing logged, so by its preview) */
   out.j1.swipe = await swipe(p);
   await ev(`window.Date = window.__RD; return true;`);
 });

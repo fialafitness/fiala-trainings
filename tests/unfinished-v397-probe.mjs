@@ -104,7 +104,7 @@ if (scene === "open") await runScene(async (p) => {
   }
   await seed(); out.mid = await opened();
   out.back = await (async () => { await ev(`$("back").click(); await __wait(500); return true;`); return p.evalJs("window.__i.get().view.name"); })();
-  await seed({ stage: "none" }); out.none = await opened();
+  await seed({ stage: "none" }); await tap(row); await sleep(800); out.nonePreview = await ev(`return [i.get().view.name, $("pvSheet").hidden ? "" : $("pvTitle").textContent];`); await tap("#pvGo"); await sleep(800); out.none = await p.evalJs(WHERE);   // (v405: nothing logged: its preview, then Start workout)
   await seed({ stage: "all" }); out.all = await opened();
   await seed({ when: -1 }); out.left = await opened();
   // by a keyboard: Enter on the row, then Tab; and (the coach's) opened for a client's note by one
@@ -221,7 +221,7 @@ if (scene === "under") await runScene(async (p) => {
     const b = root.querySelector("${pic ? ".shot-dock " : ""}#notesBadge"), days = [...sec.querySelectorAll("#week button[data-day]")].filter(on).map((d) => [d.dataset.day, [...d.querySelectorAll(".day-ev")].map((e) => e.dataset.tid + " " + n(e.textContent) + " " + e.className)]).filter((x) => x[1].length);
     return { page: sec.id, days: Object.fromEntries(days), rows: [...sec.querySelectorAll("li")].filter(on).map((li) => n(li.innerText) + (li.querySelector("button.news") ? " \u2022" : "") + " @" + Math.round(li.getBoundingClientRect().top)), end: Math.round(sec.getBoundingClientRect().bottom), red: on(b) ? b.textContent : "" };`);
   const more = `maps.trainings.set("p1", { ...maps.trainings.get("t2"), id: "p1", title: "Push day", date: day(-1), createdAt: "2026-11-01T10:00:00.000Z", rows: LOG("mid", eve(-1)) }); fns.forceSwipe(true);`, times = `{ time: "07:30" }`;
-  const open = (id) => ev(`document.querySelector('#vClient li.w[data-tid="${id}"] > button').click(); await __wait(900); return i.get().view.name;`), change = (s) => ev(`const T = new Date().toISOString(), put = (id, x, of = id) => maps.trainings.set(id, { ...maps.trainings.get(of), ...x, id }); ${s} fns.render(); await __wait(200); return true;`);
+  const open = (id) => ev(`document.querySelector('#vClient li.w[data-tid="${id}"] > button').click(); await __wait(900); await __start(); return i.get().view.name;`), change = (s) => ev(`const T = new Date().toISOString(), put = (id, x, of = id) => maps.trainings.set(id, { ...maps.trainings.get(of), ...x, id }); ${s} fns.render(); await __wait(200); return true;`);
   if (V === "days") {
     await seed({ client: false, stage: "none", t: times, more }); out.today = await ev("return day(0)"); out.first = await whole(false);
     await open("p1"); await change(`put("p1", { rows: LOG("all", T), completedAt: T, completedBy: "client" });`); out.finished = await swipe(whole);
@@ -247,16 +247,17 @@ if (scene === "under") await runScene(async (p) => {
     out.home0 = await whole(false); const row = async () => { await tap("#clientList li button"); await sleep(900); }; await row(); await open("p1"); await change(`put("p1", { rows: LOG("all", eve(-1)), completedAt: eve(-1) });`); await swipe(whole); out.home = await swipe(whole);
     await row(); await change(`maps.clients.set("c1", { ...maps.clients.get("c1"), name: "Alexandra Moreno" });`); out.renamed = await swipe(whole); return out;
   }
+  const start = async () => { await tap('li.w[data-tid="t1"] > button'); await sleep(900); if (await ev('return !$("pvSheet").hidden;')) { await tap("#pvGo"); await sleep(900); } };   // (v405: nothing logged yet: by its preview's Start workout)
   await seed({ client: !coach, stage: "none", t: times, more: more + (coach ? ` maps.clients.get("c1").sort = 0; i.set({ view: { name: "clients" } });` : "") });
   if (coach) {   // the coach: from Today's circles to the client's page and the workout, the client logging five sets meanwhile; then all the way back
-    out.first = await pins(false); await tap("#clPins .cl-pin"); await sleep(900); await tap('li.w[data-tid="t1"] > button'); await sleep(900);
+    out.first = await pins(false); await tap("#clPins .cl-pin"); await sleep(900); await start();
     await ev(`const t = maps.trainings.get("t1"); maps.trainings.set("t1", { ...t, rows: LOG("mid", new Date().toISOString()).map((r) => (["w", "a"].includes(r.id) ? r : { ...r, weights: [], repsDone: [], setsDone: 0, done: false, loggedAt: undefined })) }); fns.render(); await __wait(200); return true;`);
     out.page = await swipe(cards); out.home = await swipe(pins);
     await tap("#clPins .cl-pin"); await sleep(900); await tap('li.w[data-tid="t1"] > button'); await sleep(900); await ev(`const t = maps.trainings.get("t1"), z = new Date().toISOString(); maps.trainings.set("t1", { ...t, rows: LOG("all", z), completedAt: z, completedBy: "client" }); fns.render(); await __wait(200); return true;`);   // finished meanwhile
     out.done = await swipe(cards); out.doneHome = await swipe(pins); return out;
   }
   if (V === "short") { await ev(`window.scrollTo(0, 99999); await __wait(200); return true;`); out.end0 = await p.evalJs("Math.round(scrollY)"); }
-  else { await tap('li.w[data-tid="t1"] > button'); await sleep(900); await set(); out.letgo = await swipe(cards, false); await set(); out.today = await swipe(cards); }
+  else { await start(); await set(); out.letgo = await swipe(cards, false); await set(); out.today = await swipe(cards); }
   await tap('li.w[data-tid="p1"] > button'); await sleep(900); await set(); out.letgo2 = await swipe(cards, false); out.left = await swipe(cards); out.end = await p.evalJs("[Math.round(scrollY), Math.round(document.scrollingElement.scrollHeight - innerHeight)]");
   return out;
 }, { width: 402, height: V === "short" ? 560 : 812 });

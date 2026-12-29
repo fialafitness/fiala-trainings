@@ -54,7 +54,7 @@ test("v372 (check round 8, I-2): the home drawn before midnight and left after i
 });
 
 test("v372 (check round 9, J-1): a client's page redrawn in place after midnight (Up next's fold) keeps its picture for the swipe back", () => {
-  assert.deepStrictEqual([P.j1.had, P.j1.view], [true, "training"], JSON.stringify(P.j1));
+  assert.deepStrictEqual([P.j1.had, P.j1.by, P.j1.view], [true, true, "training"], JSON.stringify(P.j1));   // (v405: by its preview's Start workout)
   assert.ok(P.j1.swipe.held && P.j1.swipe.held.secs.includes("vClient"), "the plain colour, or another page: " + JSON.stringify(P.j1.swipe));
 });
 

@@ -34,7 +34,7 @@ test("the arrows: dimmed at the first and the last workout; nothing in the sheet
   assert.deepStrictEqual(r.guard, at("a", false, false));
   const { say: said, ...d } = r.tap.during, page = (tf) => ({ tr: "transform " + CURVE, tf, top: "0px", bottom: "80px", inert: true, aria: "true", cls: "pv-scroll pv-peek" });
   assert.deepStrictEqual(d, { id: "b", slide: { dir: 1, to: "b", x: 0, settling: true }, prev: false, next: false, list: { tr: "", tf: "" }, peek: page("translate3d(0px,0,0)"), out: page("translate3d(-402px,0,0)"), outScroll: 0, bar: "B", title: "B", top: true, veil: { on: "0", x: "-402px", tr: "transform " + CURVE, titled: false } });
-  assert.ok(/^B, \w+day, \w{3} \d{1,2}(, \d{4})?$/.test(said), said);
+  assert.ok(/^B, today, \w+day, \w{3} \d{1,2}(, \d{4})?$/.test(said), said);   // (v405: today's says so)
   assert.deepStrictEqual(r.tap.at359, { ...at("b", false, false), slide: { dir: 1, to: "b", x: 0, settling: true } });
   const { say, ...landed } = r.tap.landed;
   assert.deepStrictEqual(landed, { id: "b", slide: null, prev: false, next: false, list: { tr: "", tf: "" }, peekGone: true, outGone: true, veil: { on: "0", x: null, tr: null, titled: false }, title: "B", top: true });
@@ -164,7 +164,7 @@ test("a sync that takes the workout away while a question is up over the preview
 });
 
 test("VoiceOver's line never tells of another workout or an old day: kept as it lands (a sync's redraw then too), emptied when the workout moves or the preview closes", () => {
-  assert.ok(/^B, \w+day, \w{3} \d{1,2}(, \d{4})?$/.test(r.sayLine.landed), r.sayLine.landed);
+  assert.ok(/^B, today, \w+day, \w{3} \d{1,2}(, \d{4})?$/.test(r.sayLine.landed), r.sayLine.landed);
   assert.ok(/^M1, missed, /.test(r.sayLine.missed), r.sayLine.missed);
   assert.deepStrictEqual({ moved: r.sayLine.moved, reopened: r.sayLine.reopened, today: r.sayLine.today }, { moved: "", reopened: "", today: "" });
 });

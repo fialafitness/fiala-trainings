@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="modulepreload" href="./app/win.js">
-<link rel="modulepreload" href="./app/main.js?v=404">
+<link rel="modulepreload" href="./app/main.js?v=405">
 <link rel="modulepreload" href="./app/sync.js">
 <link rel="modulepreload" href="./app/model.js">
 <link rel="modulepreload" href="./app/catalog.js">
@@ -762,6 +762,7 @@
   .pv-day { margin: 0 4px 16px; font-size: 1.0625rem; color: var(--text-secondary); }
   .pv-day:empty { display: none; }
   .pv-day .missed { color: var(--danger); }
+  .pv-today { font-weight: 600; color: var(--text-primary); }   /* v405 (his pick A, in white, 29 Dec 2026): today's workout, so it is known from the others while sliding between them */
   .pv-day.st-done { color: var(--done); font-weight: 500; } .pv-day.st-skip { color: var(--chip-plan-ink); font-weight: 500; } .pv-day.st-miss { color: var(--danger); font-weight: 500; } .pv-day.st-part { color: var(--part); font-weight: 500; }   /* (v397: Unfinished in its orange) */   /* History's and the missed ones say what they are, the whole line in their colour (his picks, 11 Nov): "✓ Finished", "Skipped", "Missed" */
   .pv-cards.st-done .pv-card.done { border-color: var(--done); background: linear-gradient(var(--done-tint), var(--done-tint)), var(--pv-card); }   /* a finished workout's cards as History's own page draws them (his pick A, without its number squares): the fern edge and wash on the ones done (.block.done); one skipped with nothing logged, or never started, plain, as its page keeps it (.block.done.skipped: no fern anywhere) */
   .pv-cards.st-done .pv-card.done .pv-foot { color: var(--done); }
@@ -3715,7 +3716,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=404").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=405").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

@@ -11,7 +11,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 test("R9-1 to R9-3: a double tap on today's row on her page, on a day in Reschedule's days, and on a row of the \"Also on\" list does its pick once and nothing else: no set logged, the second tap eaten (402 by 874, two touches 110 ms apart)", () => {
   const out = JSON.parse(execFileSync(process.execPath, [path.join(here, "v364-r9-probe.mjs")], { encoding: "utf8", timeout: 150000 }));
   assert.ok(!out.error, out.error);
-  assert.deepStrictEqual(out.row, { view: JSON.stringify({ name: "training", id: "t1" }), logged: 0, clicks: 1 }, "R9-3: her row opens the workout, nothing logged");
+  assert.deepStrictEqual(out.row, { view: JSON.stringify({ name: "client", id: "c1" }), preview: "Upper body, Start workout", logged: 0, clicks: 1 }, "R9-3: her row opens its preview (v405), nothing pressed on it");
+  assert.deepStrictEqual(out.begun, { view: JSON.stringify({ name: "training", id: "t1" }), preview: "", logged: 1, clicks: 1 }, "R9-3: with a set logged, the workout, nothing more logged");
   assert.deepStrictEqual(out.day, { moved: true, logged: 0, clicks: 1 }, "R9-1: Reschedule's day moves the workout, nothing else");
   assert.deepStrictEqual(out.list, { view: JSON.stringify({ name: "training", id: "t2" }), clicks: 1, signs: "" }, "R9-2: Also on opens Lower body, no sign turned on");
 });

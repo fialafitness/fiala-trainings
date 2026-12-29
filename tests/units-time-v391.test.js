@@ -83,8 +83,8 @@ const r1 = JSON.parse(execFileSync(process.execPath, [path.join(path.dirname(fil
 test("check round 1: his line says their card (U-1); a tap under Time keeps the swipe back's picture of her page, the row already ticked stores nothing (U-2)", async () => {
   const fs = await import("node:fs"); const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.ok(html.includes("Each client&rsquo;s weights are set on their card.") && !html.includes("set on her card"), "U-1: \"their\", as every other line he reads about a client");
-  assert.deepStrictEqual(r1.u2_12, { stored: null, under: true }, JSON.stringify(r1.u2_12));
-  assert.deepStrictEqual(r1.u2_24, { stored: JSON.stringify("24"), under: true }, JSON.stringify(r1.u2_24));
+  assert.deepStrictEqual(r1.u2_12, { by: true, at: "training", stored: null, under: true }, JSON.stringify(r1.u2_12));
+  assert.deepStrictEqual(r1.u2_24, { by: true, at: "training", stored: JSON.stringify("24"), under: true }, JSON.stringify(r1.u2_24));
 });
 
 test("check round 1: 20 points between her Weights and the Time heading (U-3); a double tap on her row changes nothing on the page that opens (U-4)", () => {

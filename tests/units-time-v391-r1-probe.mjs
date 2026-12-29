@@ -15,7 +15,7 @@ await runScene(async (p) => {
   // U-2: her page, its workout, Back, Settings, Units & Time, a tap under Time (the row ticked, then the other), Back, the edge swipe to her page
   for (const pick of ["12", "24"]) {
     await ev(`localStorage.removeItem("fiala.clock"); (await import("/app/util.js")).setClockPick(null); __seed({ client: true, view: "client", t: { time: "17:30" }, c: { trainerPhone: "+1 555 0101" } }); await __wait(600); return true;`);
-    await tap("#vClient li[data-tid] button"); await sleep(700); await tap("#back"); await sleep(800); await tap("#meDisc"); await sleep(800);
+    await tap("#vClient li[data-tid] button"); await sleep(700); const by = await ev("return __start(700);"), at = await ev("return i.get().view.name;"); await tap("#back"); await sleep(800); await tap("#meDisc"); await sleep(800);   // (v405: nothing logged: by its preview)
     await tap("#meUnits"); await sleep(700); await tap('#clockSeg [data-clock="' + pick + '"]'); await sleep(400);
     const stored = await ev(`return localStorage.getItem("fiala.clock");`);
     await tap("#back"); await sleep(900);
@@ -23,7 +23,7 @@ await runScene(async (p) => {
     for (let k = 1; k <= 6; k++) { await touch("touchMove", [{ x: 8 + k * 25, y: 450, id: 1 }]); await sleep(25); }
     const under = await ev(`const u = document.querySelector(".swipe-under"); if (!u) return "no swipe"; const b = u.querySelector("body"); return !!b;`);
     await touch("touchEnd", []); await sleep(900);
-    out["u2_" + pick] = { stored, under };
+    out["u2_" + pick] = { by, at, stored, under };
   }
   // U-3: the gap between her Weights card and the Time heading
   await ev(`__seed({ client: true, view: "training" }); await __wait(300); fns.showUnitsTime(); await __wait(300); return true;`);

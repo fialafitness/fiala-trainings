@@ -1,5 +1,5 @@
 // v364's check round 9 on the real page in headless Chrome (v364-r9.test.js): a double tap (two touches 110 ms apart, 402 by 874) on what is no
-// menu: a workout's row on her page (R9-3), a day of the day picker in Reschedule (R9-1), a row of the list sheet ("Also on", R9-2). The first tap
+// menu: a workout's row on her page (R9-3: since v405 one with nothing logged opens its preview, one begun the workout), a day of the day picker in Reschedule (R9-1), a row of the list sheet ("Also on", R9-2). The first tap
 // does its pick; the second is eaten (askEat), so it never lands on the page then under the finger (her Complete set, his signs).
 import { runScene } from "./chrome-page.js";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -17,8 +17,14 @@ await runScene(async (p) => {
   await p.evalJs(`(async () => { __seed({ client: true, view: "client", rows: ${ROWS} }); ${more("t2", "Lower body", later(1))} ${more("t3", "Core", later(2))} ${more("t4", "Full body", later(4))}
     window.__i.set({ renderedTraining: null }); window.__i.fns.render(); await __wait(500); window.scrollTo(0, 0); await __wait(250); ${listen} return 1; })()`);
   const row = await at(`[...document.querySelectorAll("li[data-tid]")].filter((li) => li.dataset.tid === "t1").map((li) => li.querySelector("button")).find((b) => b && b.getClientRects().length)`);
+  const up = `document.getElementById("pvSheet").hidden ? "" : document.getElementById("pvTitle").textContent + ", " + document.getElementById("pvGo").textContent`;
   out.row = row ? null : "no row";
-  if (row) { await double(row); out.row = { view: await p.evalJs(`JSON.stringify(window.__i.get().view)`), logged: await p.evalJs(logged), clicks: await p.evalJs("window.__seen.length") }; }
+  if (row) { await double(row); out.row = { view: await p.evalJs(`JSON.stringify(window.__i.get().view)`), preview: await p.evalJs(up), logged: await p.evalJs(logged), clicks: await p.evalJs("window.__seen.length") }; }
+  // the same row with a set logged: the workout itself (v405)
+  await p.evalJs(`(async () => { window.__i.fns.closePreview(); await __wait(700); __seed({ client: true, view: "client", rows: ${ROWS}.map((r, k) => (k ? r : { ...r, setsDone: 1, weights: ["100"], repsDone: ["8"], loggedAt: new Date().toISOString() })) }); await __wait(500); window.scrollTo(0, 0); await __wait(250); return 1; })()`);
+  const begun = await at(`[...document.querySelectorAll("li[data-tid]")].filter((li) => li.dataset.tid === "t1").map((li) => li.querySelector("button")).find((b) => b && b.getClientRects().length)`);
+  out.begun = begun ? null : "no row";
+  if (begun) { await double(begun); out.begun = { view: await p.evalJs(`JSON.stringify(window.__i.get().view)`), preview: await p.evalJs(up), logged: await p.evalJs(logged), clicks: await p.evalJs("window.__seen.length") }; }
   // R9-1: her app, the workout's "…" > Reschedule, a double tap on a later day
   await p.evalJs(`(async () => { __seed({ client: true, rows: ${ROWS} }); await __wait(400); window.scrollTo(0, 0); await __wait(200); return 1; })()`);
   const tm = await at(`document.getElementById("tMore")`);

@@ -75,6 +75,8 @@ document.querySelectorAll = (sel) => sel !== "main > section" ? [] : SECTIONS.ma
 });
 
 for (const id of SECTIONS) sec(id).hidden = true;                                 // every page hidden as the page starts, till one is drawn
+// the Back circle shown or hidden tells the app, as the browser's own observer does (v405: on a page with no Back no step is left behind it: the client's own first page starts at none)
+globalThis.MutationObserver = class { constructor(fn) { this.fn = fn; } disconnect() {} observe(e) { if (e !== sec("back")) return; let h = !!e.hidden; Object.defineProperty(e, "hidden", { get: () => h, set: (v) => { if (!!v !== h) { h = !!v; this.fn([]); } }, configurable: true }); } };
 const app = (await import("../app/main.js")).internals();
 const { fns, maps } = app;
 fns.forceSwipe(true); fireDoc("pointerdown", {});                                 // the swipe back is on and the page has been touched: leaving takes its picture
@@ -97,9 +99,9 @@ const drawPage = async (clientMode = false) => {                                
   if (fns.calState().open) toggle.fire("click", {}); rawY = 0; fns.dropShots();
 };
 const look = () => { const v = app.get().view; return { view: v.name, id: v.id, from: v.from || null, shown: SECTIONS.filter((id) => !sec(id).hidden), preview: (fns.previewState() || {}).id || null, y: globalThis.scrollY }; };
-let d0 = 0, s0 = 0;                                                                // the browser's steps as the tap came: the depth, and how many were recorded
-const mark = () => { d0 = fns.navState().depth; s0 = steps.length; };
-const nav = () => ({ depth: fns.navState().depth - d0, key: fns.navState().key, steps: steps.slice(s0).map((x) => x.replace(/^push (\d+)$/, (m, k) => "push +" + (k - d0))) });   // counted from the tap
+let d0 = 0, s0 = 0;                                                                // the browser's steps as the tap came: the client's page's own (the preview up over it has one more, v405), and how many were recorded
+const mark = () => { d0 = fns.navState().depth - 1; s0 = steps.length; };
+const nav = () => ({ depth: fns.navState().depth - d0, key: fns.navState().key, steps: steps.slice(s0).map((x) => x.replace(/^push (\d+)$/, (m, k) => "push +" + (k - d0))) });   // counted from the client's page
 const kept = (k) => { try { return JSON.parse(storage.getItem(k)); } catch (_) { return null; } };
 const back = async () => { fns.goBackNow(); await flush(); await advance(50); };
 const tap = async (id, detail = 1) => { fns.openPreview(id); if (detail) await advance(400); mark(); const go = byId.get("pvGo").textContent; byId.get("pvGo").fire("click", { detail }); return go; };   // the preview up (its 350 ms guard passed by a tap; a key acts at once), then its foot

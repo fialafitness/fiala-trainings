@@ -39,10 +39,12 @@ globalThis.matchMedia = (q) => ({ matches: coarse && /pointer: coarse/.test(q), 
 const steps = [], pics = [];
 const hist = {
   length: 1, state: null, scrollRestoration: "auto",
-  pushState(s) { pics.push({ leaves: (this.state && this.state.fiala) || 0, picture: drawn, title: drawnTitle }); steps.push("push " + s.fiala); this.state = s; this.length++; },
+  pushState(s) { pics.push({ leaves: (this.state && this.state.fiala) || 0, picture: drawn, title: drawnTitle }); steps.push("push " + s.fiala); this.state = s; top = s.fiala; this.length++; },
   replaceState(s) { this.state = s; },
-  go(n) { steps.push("go " + n); const d = Math.max(0, ((this.state && this.state.fiala) || 0) + n); this.state = { fiala: d }; setTimeout(() => { for (const fn of [...(WL.popstate || [])]) fn({ state: this.state }); }, 5); },
+  go(n) { steps.push("go " + n); if (goMs === Infinity || (drops > 0 && drops--)) return; setTimeout(() => { const d = Math.max(0, ((this.state && this.state.fiala) || 0) + n); if (d > top) return; this.state = { fiala: d }; for (const fn of [...(WL.popstate || [])]) fn({ state: this.state }); }, goMs); },   // there, and said, a moment later (goMs)
 };
+let goMs = 5, drops = 0, top = 0;                                                // top: the last step there is (a go past it does nothing, as in a browser); drops: that many of the page's own go's come to nothing, as Chrome's do while a Back of its own is on its way
+const byHand = (n) => { hist.state = { fiala: Math.max(0, hist.state.fiala - n) }; for (const fn of [...(WL.popstate || [])]) fn({ state: hist.state }); };   // the browser's own Back
 Object.defineProperty(globalThis, "history", { value: hist, configurable: true, writable: true });
 // the page's own elements: they keep what is put in them and their listeners
 const kids = (e) => {
@@ -115,6 +117,12 @@ fns.openPreview("todo"); await drawnNow(); out.startBefore = drawn;
 begin(); byId.get("pvGo").fire("click", { detail: 1 }); out.startAtOnce = { ...tapped(), month: !calWrap.hidden, preview: !!fns.previewState() };
 await advance(60); out.start = { ...look(), ...since() }; fns.goBackNow(); await advance(100); out.startBack = { ...look(), y: globalThis.scrollY, week: calWrap.hidden };
 
+// ... in a browser that takes its time over a step back (the preview's own, v405): the workout waits for it, so its step is added from the client's page still; one much slower holds it up 0.4 s, no more
+for (const [k, ms] of [["slow", 150], ["stuck", 1500]]) {
+  seed(); fns.render(); await drawnNow(); fns.openPreview("todo"); await drawnNow(); goMs = ms;
+  begin(); byId.get("pvGo").fire("click", { detail: 1 }); out[k] = {}; for (const t of [100, 300, 460, 2000]) { await advance(t - (out[k].at || 0)); out[k].at = t; out[k][t] = { view: app.get().view.name, pushed: pics.length - mark.p }; } out[k].pics = since().pics.map((x) => x.picture); goMs = 5; await advance(50);
+}
+
 // Show in History: the client's page drawn without the preview (its picture), then History drawn with the workout's row lit (its picture), then the workout
 seed(); fns.render(); await drawnNow();
 fns.openPreview("wk"); await drawnNow();
@@ -151,6 +159,36 @@ seed(); fns.render(); await drawnNow();
 // the workout page's "…" Save as template: the page drawn without the menu, then the new template
 seed(); app.set({ view: { name: "training", id: "todo" } }); fns.render(); await drawnNow();
 { byId.get("tMore").fire("click", { detail: 1 }); await drawnNow(); out.saveMenu = drawn.over; const it = menuRow("Save as template"); begin(); it.fire("click", { detail: 1 }); out.saveAtOnce = tapped(); await advance(60); out.save = { ...look(), ...since(), template: fns.isTemplateClient((maps.trainings.get(app.get().view.id) || {}).clientId) }; }
+
+// Back with a menu up (v405): the menu closes, the page stays, and the browser goes forward again onto the very step it left, none added; one that takes no step forward gets a new one in its place
+for (const [k, ms] of [["menuBack", 5], ["menuDeaf", Infinity]]) {
+  seed(); app.set({ view: { name: "training", id: "todo" } }); fns.render(); await drawnNow(); byId.get("tMore").fire("click", { detail: 1 }); await drawnNow(); const over = drawn.over, n = hist.state.fiala; goMs = ms;
+  begin(); byHand(1); await advance(400); out[k] = { over, ...look(), now: drawn.over, soon: [...since().steps, hist.state.fiala - n] }; await advance(3000); out[k].later = [...since().steps, hist.state.fiala - n, fns.navState().depth - n]; goMs = 5;
+}
+
+// two Backs pressed before the page could answer the first (a slow phone, still drawing; v405, check round 3), the workout two steps deep with its menu, a question or a preview's menu up: Chrome
+// drops the page's own step forward while its Back is on its way ("drop"), or takes it later, from wherever it then stands ("late"); a browser that never answers ("deaf"). Then the question's No, and one Back more
+for (const [k, up, ms, drop] of [["menuDrop", "menu", 5, 1], ["menuLate", "menu", 30, 0], ["askDrop", "ask", 5, 1], ["askLate", "ask", 30, 0], ["pvMenu", "pv", 5, 1], ["askDeaf", "ask", Infinity, 0]]) {
+  seed(); app.set({ view: { name: "clients" } }); fns.render(); await advance(700); fns.go({ name: "client", id: "c1" }); await advance(400); if (up !== "pv") fns.go({ name: "training", id: "todo" }); else fns.openPreview("todo"); await drawnNow();
+  if (up === "ask") fns.askFirst({ title: "A question", yes: "OK" }); else byId.get(up === "pv" ? "pvMore" : "tMore").fire("click", { detail: 1 }); await drawnNow(); const over = drawn.over, n = hist.state.fiala, was = [n, fns.navState().depth]; goMs = ms; drops = drop;
+  begin(); for (let i = 0; i < 2; i++) { byHand(1); await flush(); } await advance(ms === Infinity ? 3500 : 400); goMs = 5; drops = 0; const stood = { ...look(), now: drawn.over, steps: since().steps, at: [hist.state.fiala, fns.navState().depth] };
+  if (up === "ask") { byId.get("askNo").fire("click"); await advance(400); } byHand(1); await advance(500); out[k] = { was, over, ...stood, next: { ...look(), at: [hist.state.fiala, fns.navState().depth] } };
+}
+
+// a question up and a step further back picked from the browser's own list, two at once: both given back, the question still up
+{ seed(); app.set({ view: { name: "clients" } }); fns.render(); await advance(700); fns.go({ name: "client", id: "c1" }); await advance(400); fns.go({ name: "training", id: "todo" }); await drawnNow(); fns.askFirst({ title: "A question", yes: "OK" }); await drawnNow();
+  begin(); byHand(2); await advance(4000); out.askList = { view: look().view, over: screen().over, steps: since().steps, at: [hist.state.fiala, fns.navState().depth] }; byId.get("askNo").fire("click"); await advance(400); }
+
+// a browser 1.5 s late with that step forward, the menu opened again meanwhile and Back pressed again: it closes that one too, and the page stays
+{ seed(); app.set({ view: { name: "clients" } }); fns.render(); await advance(700); fns.go({ name: "client", id: "c1" }); await advance(400); fns.go({ name: "training", id: "todo" }); await drawnNow(); const menu = async () => { byId.get("tMore").fire("click", { detail: 1 }); await drawnNow(); return screen().over; }; goMs = 1500; const o = out.menuTwice = { up: await menu() };
+  byHand(1); await advance(500); o.shut = screen().over; o.again = await menu(); begin(); byHand(1); await advance(300); o.over = screen().over; await advance(4000); goMs = 5; Object.assign(o, { view: look().view, at: [hist.state.fiala, fns.navState().depth] }); }
+
+// the preview up over a client's page, one step in, and the browser's own Back: one step (the preview goes, the page stays); two, picked from the browser's own list (both go); and one, the page's Back circle
+// gone meanwhile (a redraw's doing), or the preview closed by its cross then (0): a page with no Back keeps no step behind it, though it was not looked at while the preview was up (navTrim)
+for (const [k, n, bare] of [["pvOne", 1, false], ["pvList", 2, false], ["pvBare", 1, true], ["pvBareX", 0, true]]) {
+  seed(); app.set({ view: { name: "clients" } }); fns.render(); await advance(700); fns.go({ name: "client", id: "c1" }); await advance(400); fns.openPreview("todo"); await drawnNow(); const was = [drawn.over.includes("pvSheet"), hist.state.fiala, fns.navState().depth]; if (bare) byId.get("back").hidden = true;
+  begin(); if (n) byHand(n); else fns.closePreview(); await advance(500); out[k] = { was, view: look().view, preview: !!fns.previewState(), steps: since().steps, at: [hist.state.fiala, fns.navState().depth] };
+}
 
 // the preview's "…" Save as template (a finished workout's): the client's page drawn without the preview, then the new template
 seed(); fns.render(); await drawnNow(); fns.openPreview("wk"); await drawnNow();
@@ -196,6 +234,12 @@ seed(); app.set({ view: { name: "training", id: "t1" } }); fns.render(); await d
 // ... and a held Back goes at once, as always
 seed(); app.set({ view: { name: "training", id: "t1" } }); fns.render(); await drawnNow();
 { const dr = app.get().templateDraft; if (dr) dr.dirty = true; out.drafted = (out.drafted || 0) + (dr ? 1 : 0); app.set({ pendingGo: { next: TPLS, back: true } }); fns.render(); await drawnNow(); byId.get("draftSave").fire("click"); out.draftBack = look(); await advance(60); }
+
+// a Back refused (a template's unsaved changes: only the bar at the foot answers), the browser's own and then the Back circle's, twice each: the page stays, on the very step it had, none added (v405). Then Save: the held Back goes, one step
+seed(); app.set({ view: { name: "clients" } }); fns.render(); await advance(700); fns.go(TPLS); await advance(400); fns.go(FOLDER); await advance(400); fns.go({ name: "training", id: "t1" }); await drawnNow();
+{ const dr = app.get().templateDraft, n = hist.state.fiala, at = () => [hist.state.fiala - n, fns.navState().depth - n]; if (dr) dr.dirty = true; fns.render(); await drawnNow(); out.refused = { dirty: !!dr, deep: n };
+  for (const [k, back] of [["browser", () => byHand(1)], ["circle", () => fns.goBackNow()]]) { begin(); for (let i = 0; i < 2; i++) { back(); await advance(400); } out.refused[k] = { ...look(), steps: since().steps, at: at(), held: !!app.get().pendingGo }; }
+  begin(); byId.get("draftSave").fire("click"); await advance(500); out.refused.saved = { ...look(), steps: since().steps, at: at() }; }
 
 // not a phone's tab, a template with unsaved changes: Use for a client, a client, a day: the workout made from the template as shown, the page stays, its list closed, nothing held (v333: the move was held and the list stayed open)
 seed(); app.set({ view: { name: "training", id: "t1" } }); fns.render(); await drawnNow(); coarse = false;
