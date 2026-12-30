@@ -6,7 +6,7 @@ await runScene(async (p) => {
   const out = {};
   const own = async (k, fn) => { try { out[k] = await fn(); } catch (e) { out[k] = { error: String((e && e.message) || e).slice(0, 400) }; } };
   const START = `(async () => { const i = window.__i; document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); await __wait(100);
-    __seed({ rows: [{ id: "a", label: "1", name: "Back squat" }, { id: "b", label: "2a", name: "Bench press" }, { id: "c", label: "2b", name: "Seated row" }, { id: "d", label: "Finisher circuit", name: "Burpee" }] }); await __wait(200);
+    __seed({ rows: [{ id: "a", label: "1", name: "Back Squat" }, { id: "b", label: "2a", name: "Bench Press" }, { id: "c", label: "2b", name: "Seated Row" }, { id: "d", label: "Finisher circuit", name: "Burpee" }] }); await __wait(200);
     const it = i.fns.moreItems(i.maps.trainings.get("t1")).find((x) => x.label === "Reorder"); if (!it) return false; it.onPick({ isTrusted: true, detail: 1 }); await __wait(400); return !!document.querySelector(".ro-block"); })()`;
   const LOOK = `(() => ({ cards: [...document.querySelectorAll(".ro-block .list.ro-card")].map((c) => ({ bg: getComputedStyle(c).backgroundColor, edge: getComputedStyle(c).borderTopColor, width: getComputedStyle(c).borderTopWidth })),
     tint: __color("var(--ro-tint)"), edgeWant: __color("var(--ro-edge)"), dock: getComputedStyle(document.getElementById("dock")).visibility, card: __color("var(--card)"), brand: __color("var(--brand-text)") }))()`;
@@ -15,7 +15,7 @@ await runScene(async (p) => {
   const lift = async () => { await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await p.evalJs("__wait(600)"); };
   await own("light", async () => { const ok = await p.evalJs(START); if (!ok) return { started: false }; const r = { started: true, ...(await p.evalJs(LOOK)) };
     if (await hold(".ro-block .ro-ex.ro-one .ro-line, .ro-block .ro-ex.ro-one")) { r.heldCard = await p.evalJs(`(() => { const b = document.querySelector(".ro-block.ro-lifted"), c = b && b.querySelector(".list.ro-card"); return c ? { bg: getComputedStyle(c).backgroundColor, edge: getComputedStyle(c).borderTopColor } : null; })()`); await lift(); }
-    const two = await p.evalJs(`(() => { const li = [...document.querySelectorAll(".ro-block li.ro-ex")].find((x) => /Seated row/.test(x.textContent)); if (!li) return false; li.setAttribute("data-probe", "2b"); return true; })()`);
+    const two = await p.evalJs(`(() => { const li = [...document.querySelectorAll(".ro-block li.ro-ex")].find((x) => /Seated Row/.test(x.textContent)); if (!li) return false; li.setAttribute("data-probe", "2b"); return true; })()`);
     if (two && await hold('li[data-probe="2b"]')) { r.heldEx = await p.evalJs(`(() => { const li = document.querySelector("li.ro-lifted"), body = li && li.querySelector(".ro-body"); return body ? { bg: getComputedStyle(body).backgroundColor, shadow: getComputedStyle(body).boxShadow, name: li.textContent.trim().slice(0, 30) } : null; })()`); await lift(); }
     return r; });
   await own("dark", async () => { await p.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] }); await p.evalJs("__wait(200)"); const r = await p.evalJs(LOOK);

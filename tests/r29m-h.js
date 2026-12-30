@@ -18,8 +18,8 @@ const done = () => { quiet(); app.set({ templateDraft: null, view: { name: "clie
 const AVA = () => ({ id: C, name: "Ava Example", unit: "lb", email: "ava@example.com", phone: "3105550111", notes: { log: [] } });
 const legs = (rows) => ({ id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-11-20T16:00:00.000Z", rows, completedAt: null, skippedAt: null });
 const ex = (id, label, name) => ({ id, label, name, sets: 3, reps: "10", tempo: "", rest: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
-const FIVE = () => [ex("bs", "1", "Back squat"), ex("lp", "2", "Leg press"), ex("lc", "3", "Leg curl"), ex("cr", "4", "Calf raise"), ex("pk", "5", "Plank")];
-const FOUR = () => [ex("bs", "1", "Back squat"), ex("lp", "2", "Leg press"), ex("lc", "3", "Leg curl"), ex("cr", "4", "Calf raise")];
+const FIVE = () => [ex("bs", "1", "Back Squat"), ex("lp", "2", "Leg Press"), ex("lc", "3", "Leg Curl"), ex("cr", "4", "Calf raise"), ex("pk", "5", "Plank")];
+const FOUR = () => [ex("bs", "1", "Back Squat"), ex("lp", "2", "Leg Press"), ex("lc", "3", "Leg Curl"), ex("cr", "4", "Calf raise")];
 const cards = (rows) => { const ys = JSON.parse(JSON.stringify(rows || [])); tidyLabels(ys); ys.sort((a, b) => cmpLabel(a.label, b.label)); return fns.groupsOf(ys).map((g) => g.rows.map((r) => { const ws = (r.weights || []).filter((w) => String(w == null ? "" : w).trim()), sd = Number(r.setsDone) || 0; return r.label + " " + r.name + (sd || r.done ? " " + sd + "/" + r.sets + (r.done ? " done" : "") : "") + (ws.length ? " [" + ws.join(",") + "]" : "") + (r.clientNote ? " {" + r.clientNote + "}" : ""); }).join(" + ")); };
 const raw = (rows) => (rows || []).map((r) => r.label + ":" + r.id).sort();
 const together = (cs) => cs.map((c) => c.split(" + ").map((x) => x.replace(/^\S+ /, "").replace(/ \d+\/\d+.*$/, "").replace(/ \[.*$/, "").replace(/ \{.*$/, "")).sort().join(" + ")).sort();
@@ -32,7 +32,7 @@ const other = {
   start: (rid) => (d) => {
     const t = { ...JSON.parse(JSON.stringify(d)), id: "phone-" + W }, key = String(t.rows.find((x) => x.id === rid).label).match(/^\d+/)[0];
     app.set({ clientMode: true }); let res; try { res = fns.startExerciseNow(t, key); } finally { app.set({ clientMode: false }); maps.pendingOrder.delete(t.id); const k = "trainings/" + t.id; clearTimeout(maps.timers.get(k)); maps.timers.delete(k); maps.dirty.delete(k); }
-    if (!res || !res.changed) throw new Error("(the setup) her Start this exercise changed nothing");
+    if (!res || !res.changed) throw new Error("(the setup) her Start This Exercise changed nothing");
     const lab = new Map(t.rows.map((x) => [x.id, x.label])); for (const x of d.rows) if (lab.has(x.id)) x.label = lab.get(x.id);
   },
   set: (rid, w = "30") => (d) => { const r = d.rows.find((x) => x.id === rid); const k = (Number(r.setsDone) || 0); r.weights = [...(r.weights || [])]; r.repsDone = [...(r.repsDone || [])]; r.weights[k] = w; r.repsDone[k] = "10"; r.setsDone = k + 1; r.unit = "lb"; r.logSeq = (r.logSeq || 0) + 1; },

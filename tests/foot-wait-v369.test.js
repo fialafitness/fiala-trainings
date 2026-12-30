@@ -17,7 +17,7 @@ test("his screenshot's case, his Client view: Exercise 3 opened for a look while
   const r = ok(P(), "his");
   assert.deepStrictEqual([r.client, r.folded, r.peek], [true, true, true], "a card still to come, folded, then opened for a look in the client's look");
   assert.strictEqual(r.lines, 0, "no line"); assert.ok(!/\bfirst\b/i.test(r.text), "no words about finishing another first: " + JSON.stringify(r.text));
-  assert.deepStrictEqual([r.starts, r.footShows], [["Start this exercise"], ["start-now"]], "Start this exercise, alone in the card's foot");
+  assert.deepStrictEqual([r.starts, r.footShows], [["Start This Exercise"], ["start-now"]], "Start this exercise, alone in the card's foot");
 });
 
 test("the warmup not done yet (nothing to offer): no line either, and no empty foot where it was: the card ends under its boxes, 16 points and its edge, as at its sides", () => {

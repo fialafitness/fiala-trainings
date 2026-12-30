@@ -22,7 +22,7 @@ const { fns, maps } = app;
 const quiet = () => { for (const tm of maps.timers.values()) clearTimeout(tm); maps.timers.clear(); clearTimeout(app.get().syncTimer); };
 const settle = async () => { const until = Date.now() + 15000; do await tick(5); while ((app.get().inflight > 0 || maps.timers.size) && Date.now() < until); };
 const soon = () => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + 2); return fns.localIso(d); };   // a workout still to come (local dates, never UTC)
-const W = (id, title) => ({ id, clientId: "c1", title: title || "Legs", date: soon(), createdAt: "2026-11-10T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "sq", label: "1", name: "Back squat", sets: 4, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
+const W = (id, title) => ({ id, clientId: "c1", title: title || "Legs", date: soon(), createdAt: "2026-11-10T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "sq", label: "1", name: "Back Squat", sets: 4, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
 const CATS = ["ft_exercises", "ft_exercise_videos", "ft_exercise_hidden", "ft_exercise_subtitles"];
 const DEADLINE = 5000;                                                  // the lists' deadline in these tests: long enough that any wait on a list shows
 function stallOne(sb, table, rows) {                                    // one list answers only when let go (or never)
@@ -133,6 +133,6 @@ test("(v384) a list that lands while a box on a workout's card is being typed in
     assert.deepStrictEqual([r.landed.same, r.landed.focused, r.landed.value], [true, true, "95"], at + "the box being typed in is still the one on screen, focused (v382 built the cards again under it)");
     assert.strictEqual(r.landed.bumped, true, at + "the list's change was counted");
     assert.deepStrictEqual([r.later.rebuilt, r.later.box], [true, true], at + "let go, the cards are built again");
-    if (who === "her") assert.deepStrictEqual([r.title0, r.title1], ["", "bench press"], at + "with the list's subtitle");
+    if (who === "her") assert.deepStrictEqual([r.title0, r.title1], ["", "Bench Press"], at + "with the list's subtitle");
   }
 });

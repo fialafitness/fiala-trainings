@@ -5,7 +5,7 @@ import { runScene } from "./chrome-page.js"; import { textSize } from "./card-li
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 await runScene(async (p) => {
   const out = { sizes: [], taps: {} }; let u = 0;
-  const seed = (client, sets, done) => { u++; return `__seed({ client: ${client}, rows: [{ id: "x${u}", label: "${u}", name: "Bench press", sets: ${sets}, setsDone: ${done}, weights: ${JSON.stringify(Array(done).fill("50"))}, repsDone: ${JSON.stringify(Array(done).fill("8"))} }] });`; };
+  const seed = (client, sets, done) => { u++; return `__seed({ client: ${client}, rows: [{ id: "x${u}", label: "${u}", name: "Bench Press", sets: ${sets}, setsDone: ${done}, weights: ${JSON.stringify(Array(done).fill("50"))}, repsDone: ${JSON.stringify(Array(done).fill("8"))} }] });`; };
   // looking back at the first set: the pair, each button's box and its words'
   const look = `(async () => { await __wait(30); const c = document.querySelector("#rows .tracker .tr-chips > *"); if (c) c.click(); await __wait(40);
     const pair = document.querySelector("#rows .set-pair"); if (!pair || !pair.getClientRects().length) return null; pair.scrollIntoView({ block: "center" });

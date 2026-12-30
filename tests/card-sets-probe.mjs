@@ -112,7 +112,7 @@ function seed({ client = false, preview = false, rows = null, done = false, tpl 
   app.set({ signedIn: true, clientMode: client, myClientId: client ? "c1" : null, tab: "workouts", templateDraft: null });
   maps.clients.set("c1", { id: "c1", name: "Jane", unit: "kg" });
   maps.trainings.set("t1", { id: "t1", clientId: tpl ? TPL : "c1", title: "Arms", date: today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: done ? "2026-11-16T18:00:00.000Z" : null, skippedAt: null,
-    rows: rows || [R("a", "1a", "Dumbbell French press", { ...three("18"), done: true }), R("b", "1b", "Dumbbell overhead tricep extension", { ...three("22"), done: true }), R("c", "1c", "Bodyweight bench dip", { sets: 4, reps: "30", rest: "60 sec", ...three("BW"), repsDone: ["30", "30", "30"] })] });
+    rows: rows || [R("a", "1a", "Dumbbell French Press", { ...three("18"), done: true }), R("b", "1b", "Dumbbell overhead tricep extension", { ...three("22"), done: true }), R("c", "1c", "Bodyweight Bench Dip", { sets: 4, reps: "30", rest: "60 sec", ...three("BW"), repsDone: ["30", "30", "30"] })] });
   pop.replaceChildren(); fns.setPreview(preview); if (tpl) app.set({ templateDraft: { id: "t1", snapshot: "{}", dirty: false, saving: false } }); app.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render();
   pop.offsetWidth = 243; pop.style.maxHeight = ""; whenBg.hidden = true; popTop = 0; askSheet.hidden = true;
   globalThis.innerHeight = 874; VV.height = 874; maps.dirty.clear(); document.activeElement = null;
@@ -152,7 +152,7 @@ const pickTo = async (id, num) => { const e = rowEl(id); if (!e) return "no row 
 const idSets = () => maps.trainings.get("t1").rows.map((r) => r.id + ":" + r.sets).sort();
 const blurTo = async (id, from, to) => { const lab = rowEl(id).querySelector(".label"); lab.value = from; fire(lab, "focus"); lab.value = to; fire(lab, "input"); fire(lab, "blur", { relatedTarget: null }); await advance(50); return idSets(); };
 const addEx = async () => { const ids = new Set(maps.trainings.get("t1").rows.map((r) => r.id)); fire(byId.get("addExBtn"), "click", { detail: 1 }); await advance(50); const n = maps.trainings.get("t1").rows.find((r) => !ids.has(r.id)); return n ? n.id : null; };
-{ seed({ rows: [R("s", "1", "Back squat", { sets: 4 }), R("b", "2", "Bench press", { sets: 4 }), R("r", "3", "Seated cable row"), R("p", "4", "Plank")] });   // a reorder through a shared number: the row joins the bench (4), then the bench leaves; each keeps what it has
+{ seed({ rows: [R("s", "1", "Back Squat", { sets: 4 }), R("b", "2", "Bench Press", { sets: 4 }), R("r", "3", "Seated Cable Row"), R("p", "4", "Plank")] });   // a reorder through a shared number: the row joins the bench (4), then the bench leaves; each keeps what it has
   out.swap = [await pickTo("r", "2"), await pickTo("b", "4"), idSets(), maps.dirty.has("trainings/t1"), maps.trainings.get("t1").rows.map((x) => x.label + ":" + x.id)];   // v328: the row's join closed the numbers up (Plank is 3), so the bench leaves to the last place, 4
 }
 { seed({ rows: [R("a", "1a", "Curl"), R("b", "1b", "Press")] });   // the owner's case built anew: the real + Add exercise (4 sets) picked into a superset of 3
@@ -220,9 +220,9 @@ const focusIs = () => { const f = document.activeElement; if (!f || f === docume
 { seed({ rows: [R("a", "1a", "Squat", { sets: 4 }), R("b", "1b", "Row", { sets: 4 }), R("c", "1c", "Plank", { sets: 3, weights: ["", "", ""], repsDone: ["45", "45", "45"], done: true, setsDone: undefined })] });   // finished before the set counter existed
   openMore("c"); tapSets(); await pickKid("Default (4 sets)"); const c = maps.trainings.get("t1").rows[2]; out.legacy = [c.sets, c.setsDone, c.done];
 }
-{ seed({ rows: [R("a", "1a", "Curl"), R("b", "1b", "Press"), R("n", "2", "Seated cable row", { sets: 4, alts: ["Cable row"] })] });   // a number typed, then an alternative picked without leaving the box
+{ seed({ rows: [R("a", "1a", "Curl"), R("b", "1b", "Press"), R("n", "2", "Seated Cable Row", { sets: 4, alts: ["Cable Row"] })] });   // a number typed, then an alternative picked without leaving the box
   const lab = rowEl("n").querySelector(".label"); lab.value = "2"; lab.focus(); fire(lab, "focus"); lab.value = "1"; fire(lab, "input");
-  const ap = rowEl("n").querySelector(".alt-pop"); fire(ap, "click", { detail: 1 }); NOW += 400; const alt = rowsOf().find((x) => x.textContent === "Cable row"); if (alt) fire(alt, "click", { detail: 1 }); await advance(50);
+  const ap = rowEl("n").querySelector(".alt-pop"); fire(ap, "click", { detail: 1 }); NOW += 400; const alt = rowsOf().find((x) => x.textContent === "Cable Row"); if (alt) fire(alt, "click", { detail: 1 }); await advance(50);
   out.altJoin = [!!alt, idSets(), maps.trainings.get("t1").rows.find((r) => r.id === "n").name];
 }
 { seed({ rows: mixed() }); const c = rowEl("c"); c.rect = { top: 300, bottom: 600, left: 16, right: 386, width: 370, height: 300 };   // a right-click on the exercise (the Mac): its menu at the pointer has Sets too, and a pick from its list sets the exercise
@@ -240,7 +240,7 @@ const focusIs = () => { const f = document.activeElement; if (!f || f === docume
 }
 { seed({ rows: mixed() }); globalThis.innerHeight = 402; VV.height = 402; const b = moreOf("c"); b.rect = { top: 180, bottom: 216, left: 340, right: 376, width: 36, height: 36 };
   fire(b, "click", { detail: 1 }); out.menuFits = [pop.style.top, classesOf(pop).has("above")];
-  const ins = rowsOf().find((x) => x.textContent === "Add instructions"); NOW += 120; fire(ins, "click", { detail: 2 }); const held = !whenBg.hidden;   // a double tap's second, on the menu drawn over its button: nothing
+  const ins = rowsOf().find((x) => x.textContent === "Add Instructions"); NOW += 120; fire(ins, "click", { detail: 2 }); const held = !whenBg.hidden;   // a double tap's second, on the menu drawn over its button: nothing
   NOW += 400; fire(ins, "click", { detail: 1 }); out.menuOverGuard = [held, !whenBg.hidden]; globalThis.innerHeight = 874; VV.height = 874; fire(document.body, "keydown", { key: "Escape" });
 }
 { seed({ rows: [R("a", "1a", "Squat"), R("b", "1b", "Row"), R("x", "2", "Curl", { sets: 5, ...three("18") })] });   // an exercise under way (3 of 5) joining a superset of 3 not begun: it takes the superset's 3 (and is done with them)

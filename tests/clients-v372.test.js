@@ -93,7 +93,7 @@ test("in the browser: the pill and its menu, Today's circles, the search, Reorde
   assert.strictEqual(r.errRed, true, "(check round 1, B2) in red, never the foot note's grey");
   assert.deepStrictEqual(r.bad, { open: true, err: "That email doesn’t look complete." });
   assert.deepStrictEqual(r.saved, { closed: true, view: "client", onIt: true, rec: { first: "Jamie", last: "Santos", name: "Jamie Santos", email: "jamie.santos@example.com", phone: "(310) 555-0142", plan: null, unit: null }, dirty: true });
-  assert.deepStrictEqual(r.pd, { first: "José", last: "Ortega", labels: ["First name", "Last name", "Sign-in email", "Phone"] });
+  assert.deepStrictEqual(r.pd, { first: "José", last: "Ortega", labels: ["First Name", "Last Name", "Sign-In Email", "Phone"] });
   assert.deepStrictEqual(r.pdEmpty, { name: "José Ortega" }, "an emptied box stores nothing");
   assert.strictEqual(r.pdBack, "Ortega", "and comes back on leaving");
   assert.deepStrictEqual(r.pdSet, { first: "José Luis", last: "Ortega", name: "José Luis Ortega", card: "José Luis Ortega" });

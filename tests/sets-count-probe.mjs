@@ -109,8 +109,8 @@ function seed({ client = false, preview = false, a = {}, b = {}, view = "t1", ex
   app.set({ signedIn: true, clientMode: client, myClientId: client ? "c1" : null, tab: "workouts", templateDraft: null });
   maps.clients.set("c1", { id: "c1", name: "Jane", unit: "lb" });
   maps.trainings.set("t1", { id: "t1", clientId: "c1", title: "Chest + back", date: today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null,
-    rows: [R("a", "1a", "Decline bench press", a), R("b", "1b", "Wide-grip pull-up", { reps: "6-8", rest: "90 sec", ...b }), ...extra] });
-  maps.trainings.set("t2", { id: "t2", clientId: TPL, title: "Upper A", createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [R("a", "1a", "Military press"), R("b", "1b", "Row")] });
+    rows: [R("a", "1a", "Decline Bench Press", a), R("b", "1b", "Wide-Grip Pull-Up", { reps: "6-8", rest: "90 sec", ...b }), ...extra] });
+  maps.trainings.set("t2", { id: "t2", clientId: TPL, title: "Upper A", createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [R("a", "1a", "Military Press"), R("b", "1b", "Row")] });
   pop.replaceChildren(); fns.setPreview(preview); app.set({ view: { name: "training", id: view }, renderedTraining: null }); fns.render();
   pop.offsetWidth = 243; pop.style.maxHeight = ""; whenBg.hidden = true; popTop = 0; askSheet.hidden = true;
   globalThis.innerHeight = 874; VV.height = 874; maps.dirty.clear(); document.activeElement = null;
@@ -203,11 +203,11 @@ const out = {};
   const blk = blockOf("1"), el = document.activeElement;
   out.keyFinish = { asked: !askSheet.hidden, sets: setsNow(), done: maps.trainings.get("t1").rows.map((r) => r.done), folded: !!blk && classesOf(blk).has("done") && !classesOf(blk).has("open"), focus: !!el && classesOf(el).has("card-chev") && !!blk && blk.contains(el) };
 }
-{ seed({ extra: [R("c", "2", "Back squat", { weights: ["", "", "", "100", "100"] })] });   // a second card: a pick changes its own card only, and asks only about its own sets
+{ seed({ extra: [R("c", "2", "Back Squat", { weights: ["", "", "", "100", "100"] })] });   // a second card: a pick changes its own card only, and asks only about its own sets
   out.cards = [blockOf("1") ? "1" : null, blockOf("2") ? "2" : null];
   open({}, "1"); pick("3 sets"); await flush(); out.ownCard = { asked: !askSheet.hidden, sets: allSets() };
 }
-{ seed({ extra: [R("c", "2", "Back squat")], b: { weights: ["", "", "", "", "90"] } });   // a sync took an exercise off the card while the question was up: the others go, it is not brought back
+{ seed({ extra: [R("c", "2", "Back Squat")], b: { weights: ["", "", "", "", "90"] } });   // a sync took an exercise off the card while the question was up: the others go, it is not brought back
   open({}, "1"); pick("4 sets"); await flush(); const fresh = JSON.parse(JSON.stringify(maps.trainings.get("t1"))); fresh.rows = fresh.rows.filter((r) => r.id !== "b"); maps.trainings.set("t1", fresh);
   await advance(400); fire(yes, "click"); await flush(); out.syncedOff = { sets: allSets() };
 }

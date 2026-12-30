@@ -116,18 +116,18 @@ test("R26-TW-9 (a_adoptForget): a workout deleted on the other device and droppe
   const sb = makeSupabase(); app.reset(); fns.leaveSettings(); localStorage.clear();
   app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: "coach@x.com", pendingOwner: "coach@x.com", view: { name: "clients" }, offline: false, offlineEntry: null });
   sb.seed("ft_clients", C, { id: C, name: "Jane Sample", unit: "lb", email: "jane@x.com" });
-  const rec = { id: W, clientId: C, title: "Legs", date: day(1), createdAt: "2026-11-20T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [row("x1", "1", "Back squat"), row("x2", "2", "Leg curl"), row("x3", "3", "Hip thrust")] };
+  const rec = { id: W, clientId: C, title: "Legs", date: day(1), createdAt: "2026-11-20T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [row("x1", "1", "Back Squat"), row("x2", "2", "Leg Curl"), row("x3", "3", "Hip thrust")] };
   sb.seed("ft_trainings", W, rec, { client_id: C });
   const { openBlocks, setSel } = fns.cardSets(), k = fns.keptMaps(), mine = (it) => [...it].filter((x) => x.startsWith(W + "/"));
   let left;
   try {
     await fns.syncDownNow(); await settle();
     const had = maps.trainings.has(W);
-    openBlocks.add(W + "/2"); setSel.set(W + "/2", 3); k.cardNoteDraft.set(W + "/2", "half typed on Leg curl"); k.cardNoteBase.set(W + "/2", "");   // card 2 open, its Set 3 picked, a note half typed on it
+    openBlocks.add(W + "/2"); setSel.set(W + "/2", 3); k.cardNoteDraft.set(W + "/2", "half typed on Leg Curl"); k.cardNoteBase.set(W + "/2", "");   // card 2 open, its Set 3 picked, a note half typed on it
     sb.tables.ft_trainings.delete(W);                                     // deleted on the iPad
     await fns.syncDownNow(); await settle();
     const gone = !maps.trainings.has(W), kept = mine(openBlocks).length > 0;
-    const other = { ...rec, rows: [row("x3", "1", "Hip thrust"), row("x2", "2", "Leg curl")] };   // the other tab's copy, edited before the deletion reached it
+    const other = { ...rec, rows: [row("x3", "1", "Hip thrust"), row("x2", "2", "Leg Curl")] };   // the other tab's copy, edited before the deletion reached it
     localStorage.setItem("fiala.pending.tab", "v315-tab");
     localStorage.setItem("fiala.pending.v1", JSON.stringify({ tab: "v315-tab", owner: "coach@x.com", dirty: ["trainings/" + W], recs: [["trainings/" + W, other]] }));
     fns.persistPending();                                                 // this page writes the queue: it takes the other page's on first

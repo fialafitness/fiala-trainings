@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="modulepreload" href="./app/win.js">
-<link rel="modulepreload" href="./app/main.js?v=414">
+<link rel="modulepreload" href="./app/main.js?v=415">
 <link rel="modulepreload" href="./app/sync.js">
 <link rel="modulepreload" href="./app/model.js">
 <link rel="modulepreload" href="./app/catalog.js">
@@ -1728,7 +1728,6 @@
   .plan-title { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
   .plan-glyph { width: 18px; height: 18px; flex: none; display: block; }
   #planName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* his own package names as he typed them (round 1, R1-6) */
-  #planName.appname { text-transform: capitalize; }   /* the app's own names as a card's title: "10 sessions" reads "10 Sessions", "4-week plan" "4-Week Plan" */
   .plan-head #planRight { flex: none; font-size: 0.8125rem; font-weight: 500; letter-spacing: 0; color: var(--text-tertiary); }
   .plan-bar { position: relative; height: 6px; border-radius: 3px; margin: 10px 0; background: color-mix(in srgb, var(--brand) 16%, transparent); overflow: hidden; }   /* v359: one smooth line (his pick, C's line) on a light purple track, for every package size and the 4-week plans */
   .plan-bar[hidden] { display: none; }
@@ -2551,7 +2550,7 @@
   .tpl-pill[hidden] { display: none; }
   .tpl-pill span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 0 1 auto; }   /* a long template name ends in an ellipsis, never pushes the page wider */
   .tpl-pill .chev { color: var(--text-tertiary); flex: none; font-size: 1rem; line-height: 1; }
-  .list li.last-used button .pri::after { content: " \00b7  last used"; font-size: 0.8125rem; color: var(--text-tertiary); font-weight: 400; }
+  .list li.last-used button .pri::after { content: " \00b7  Last Used"; font-size: 0.8125rem; color: var(--text-tertiary); font-weight: 400; }
   .list li.flash { animation: flash 1200ms ease var(--lit, 0ms); }   /* --lit: a row drawn anew goes on with the light from where it was (lightRow) */
   .list li.swipe-row.flash > :not(.swipe-acts) { animation: flash-row 1200ms ease var(--lit, 0ms); }   /* a swipe row's own part is solid over the row: the same light, laid over it (the v283 review) */
   @keyframes flash-row { 0% { box-shadow: inset 0 0 0 100vmax rgba(111,107,153,0.28); } 100% { box-shadow: inset 0 0 0 100vmax rgba(111,107,153,0); } }
@@ -3047,28 +3046,28 @@
 <div id="edgeNudge" aria-hidden="true"></div>
 
 <main>
-  <div class="save-banner" id="saveBanner" role="alert" hidden><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 5.2a1.2 1.2 0 0 0-1.2 1.3l.4 5.6a.8.8 0 0 0 1.6 0l.4-5.6A1.2 1.2 0 0 0 12 7.2zm0 8.9a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg><p class="sb-text"><b>Couldn’t save</b><span id="saveWhy"></span></p><button type="button" id="saveAgain">Try again</button></div>
+  <div class="save-banner" id="saveBanner" role="alert" hidden><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 5.2a1.2 1.2 0 0 0-1.2 1.3l.4 5.6a.8.8 0 0 0 1.6 0l.4-5.6A1.2 1.2 0 0 0 12 7.2zm0 8.9a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg><p class="sb-text"><b>Couldn’t Save</b><span id="saveWhy"></span></p><button type="button" id="saveAgain">Try Again</button></div>
   <section id="vLogin" hidden>
-    <h1>Sign in</h1>
+    <h1>Sign In</h1>
     <form id="loginForm" class="stack">
       <ul class="list sign-rows">
         <li><label><span class="lab">Email</span><input id="loginEmail" type="email" placeholder="name@example.com" autocomplete="username" inputmode="email" autocapitalize="none" required></label></li>
         <li><label><span class="lab">Password</span><input id="loginPassword" type="password" placeholder="Required" autocomplete="current-password" required></label></li>
       </ul>
       <div class="sign-privacy"><svg class="sp-glyph" viewBox="0 0 29 24" width="29" height="24" aria-hidden="true" fill="currentColor"><path d="M2.3 4.2A4.2 4.2 0 1 1 10.7 4.2A4.2 4.2 0 1 1 2.3 4.2ZM0 16A6.5 6 0 0 1 13 16V22A2 2 0 0 1 11 24H2A2 2 0 0 1 0 22Z"/><path class="two" d="M18.3 4.2A4.2 4.2 0 1 1 26.7 4.2A4.2 4.2 0 1 1 18.3 4.2ZM16 16A6.5 6 0 0 1 29 16V22A2 2 0 0 1 27 24H18A2 2 0 0 1 16 22Z"/></svg><p>Your coach uses your information to plan and track your training.<a class="sp-link" href="privacy.html">Privacy Policy</a><a class="sp-link" href="health-privacy.html">Consumer Health Data Privacy Policy</a></p></div>
-      <button class="btn" type="submit" id="loginBtn" style="width:100%">Sign in</button>
+      <button class="btn" type="submit" id="loginBtn" style="width:100%">Sign In</button>
       <p class="muted" id="loginMsg" aria-live="polite"></p>
-      <button class="btn quiet" type="button" id="forgotBtn" style="width:100%">Forgot password?</button>
+      <button class="btn quiet" type="button" id="forgotBtn" style="width:100%">Forgot Password?</button>
     </form>
-    <div class="auth-split"><span class="muted">First time here?</span><button class="btn quiet link" type="button" id="createBtn">Create an account</button></div>
+    <div class="auth-split"><span class="muted">First time here?</span><button class="btn quiet link" type="button" id="createBtn">Create an Account</button></div>
   </section>
 
   <section id="vSignup" hidden>
     <div id="suForm">
-      <h1>Create your account</h1>
+      <h1>Create Your Account</h1>
       <form id="signupForm" class="stack">
         <ul class="list sign-rows">
-          <li><label><span class="lab">Name</span><input id="suName" placeholder="First and last name" autocomplete="name" autocapitalize="words" required></label></li>
+          <li><label><span class="lab">Name</span><input id="suName" placeholder="First and Last Name" autocomplete="name" autocapitalize="words" required></label></li>
           <li><label><span class="lab">Email</span><input id="suEmail" type="email" placeholder="name@example.com" autocomplete="username" inputmode="email" autocapitalize="none" required></label></li>
           <li><label><span class="lab">Phone</span><input id="suPhone" type="tel" placeholder="Required" autocomplete="tel" inputmode="tel" required></label></li>
         </ul>
@@ -3080,15 +3079,15 @@
           <p class="sign-foot" id="suRule">At least 8 characters.</p>
         </div>
         <div class="sign-privacy"><svg class="sp-glyph" viewBox="0 0 29 24" width="29" height="24" aria-hidden="true" fill="currentColor"><path d="M2.3 4.2A4.2 4.2 0 1 1 10.7 4.2A4.2 4.2 0 1 1 2.3 4.2ZM0 16A6.5 6 0 0 1 13 16V22A2 2 0 0 1 11 24H2A2 2 0 0 1 0 22Z"/><path class="two" d="M18.3 4.2A4.2 4.2 0 1 1 26.7 4.2A4.2 4.2 0 1 1 18.3 4.2ZM16 16A6.5 6 0 0 1 29 16V22A2 2 0 0 1 27 24H18A2 2 0 0 1 16 22Z"/></svg><p>Your coach uses your information to plan and track your training.<a class="sp-link" href="privacy.html">Privacy Policy</a><a class="sp-link" href="health-privacy.html">Consumer Health Data Privacy Policy</a></p></div>
-        <button class="btn" type="submit" id="suBtn" style="width:100%">Create account</button>
+        <button class="btn" type="submit" id="suBtn" style="width:100%">Create Account</button>
         <p class="muted" id="suMsg"></p>
       </form>
-      <div class="auth-split"><span class="muted">Already have an account?</span><button class="btn quiet link" type="button" id="suBack">Sign in</button></div>
+      <div class="auth-split"><span class="muted">Already have an account?</span><button class="btn quiet link" type="button" id="suBack">Sign In</button></div>
     </div>
     <div id="suDone" hidden>
-      <h1>Check your email</h1>
+      <h1>Check Your Email</h1>
       <p id="suDoneText" style="max-width:420px"></p>
-      <button class="btn" type="button" id="suDoneBtn" style="width:100%;max-width:360px;margin-top:16px">Back to sign in</button>
+      <button class="btn" type="button" id="suDoneBtn" style="width:100%;max-width:360px;margin-top:16px">Back to Sign In</button>
     </div>
   </section>
 
@@ -3100,14 +3099,14 @@
       <li><label class="cell"><span class="cap">Video</span><input id="exVideo" type="url" placeholder="Paste a YouTube link" autocomplete="off" autocapitalize="none" inputmode="url"></label></li>
     </ul>
     <p class="group-foot" id="exHint"></p>
-    <div class="foot"><button class="btn danger wide" id="exDelete" type="button">Delete exercise</button></div>
+    <div class="foot"><button class="btn danger wide" id="exDelete" type="button">Delete Exercise</button></div>
   </section>
   <section id="vExercises" hidden>
     <h1>Exercises</h1>
-    <input id="exSearch" type="search" placeholder="Search exercises" autocomplete="off" autocapitalize="none" autocorrect="off">
+    <input id="exSearch" type="search" placeholder="Search Exercises" autocomplete="off" autocapitalize="none" autocorrect="off">
     <div class="muted" id="exCount" style="margin:10px 2px 8px;font-size:0.8125rem"></div>
     <ul class="list" id="exList"></ul>
-    <button class="btn quiet add" id="exMore" type="button" hidden>Show more</button>
+    <button class="btn quiet add" id="exMore" type="button" hidden>Show More</button>
     <div class="empty" id="exEmpty" hidden></div>
   </section>
 
@@ -3122,24 +3121,24 @@
     <ul class="list settings-list"><li><div class="srow sw-row"><span id="remindOnLabel">Send Reminders</span><button type="button" class="ios-switch" id="remindOn" role="switch" aria-labelledby="remindOnLabel" aria-checked="false"></button></div></li></ul>
     <p class="list-foot">A heads-up before a package runs out.</p>
     <div id="remindMore">
-      <h2 class="list-head" id="remindToHead">Send to</h2>
-      <ul class="list settings-list rm-to" role="radiogroup" aria-labelledby="remindToHead"><li><button type="button" class="rm-opt" role="radio" data-to="coach" aria-checked="false"><svg class="rm-tick" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.6 6.2 12.2 13.6 3.9"/></svg><span>Coach only</span></button></li><li><button type="button" class="rm-opt" role="radio" data-to="both" aria-checked="false"><svg class="rm-tick" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.6 6.2 12.2 13.6 3.9"/></svg><span>Coach and client</span></button></li></ul>
+      <h2 class="list-head" id="remindToHead">Send To</h2>
+      <ul class="list settings-list rm-to" role="radiogroup" aria-labelledby="remindToHead"><li><button type="button" class="rm-opt" role="radio" data-to="coach" aria-checked="false"><svg class="rm-tick" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.6 6.2 12.2 13.6 3.9"/></svg><span>Coach Only</span></button></li><li><button type="button" class="rm-opt" role="radio" data-to="both" aria-checked="false"><svg class="rm-tick" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.6 6.2 12.2 13.6 3.9"/></svg><span>Coach and Client</span></button></li></ul>
       <h2 class="list-head" id="remindWhenHead">When</h2>
-      <ul class="list settings-list" id="remindWhen"><li id="rmSessRow"><div class="srow"><span id="rmSessLabel">Sessions left</span><button type="button" class="pk-num pk-pill" id="rmSess" aria-expanded="false" aria-labelledby="rmSessLabel rmSess"></button></div></li><li id="rmDaysRow"><div class="srow"><span id="rmDaysLabel">Days left</span><button type="button" class="pk-num pk-pill" id="rmDays" aria-expanded="false" aria-labelledby="rmDaysLabel rmDays"></button></div></li></ul>
+      <ul class="list settings-list" id="remindWhen"><li id="rmSessRow"><div class="srow"><span id="rmSessLabel">Sessions Left</span><button type="button" class="pk-num pk-pill" id="rmSess" aria-expanded="false" aria-labelledby="rmSessLabel rmSess"></button></div></li><li id="rmDaysRow"><div class="srow"><span id="rmDaysLabel">Days Left</span><button type="button" class="pk-num pk-pill" id="rmDays" aria-expanded="false" aria-labelledby="rmDaysLabel rmDays"></button></div></li></ul>
       <p class="list-foot">You see them in Notifications. Clients see them on their package card, and get an alert if they&rsquo;ve allowed notifications.</p>
     </div>
   </section>
 
   <section id="vSettings" hidden>
     <h1>Settings</h1>
-    <div class="photo-hero client-only" id="meHero"><button class="avatar-btn" id="mePhotoBtn" type="button" aria-hidden="true" tabindex="-1"><span class="avatar xl" aria-hidden="true"></span></button><button class="hero-edit" id="mePhotoEdit" type="button">Add photo</button><b class="hero-name" id="meHeroName"></b></div>
+    <div class="photo-hero client-only" id="meHero"><button class="avatar-btn" id="mePhotoBtn" type="button" aria-hidden="true" tabindex="-1"><span class="avatar xl" aria-hidden="true"></span></button><button class="hero-edit" id="mePhotoEdit" type="button">Add Photo</button><b class="hero-name" id="meHeroName"></b></div>
     <ul class="list settings-list client-only">
       <li><button type="button" id="mePersonal"><span>Personal Details</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li>
       <li><button type="button" id="meHealth"><span>Health Details</span><span class="sub"><span class="val" id="meHealthVal"></span><span class="chev">&rsaquo;</span></span></button></li>
       <li><button type="button" id="meSafety"><span>Health &amp; Safety</span><span class="sub"><span class="val" id="meSafetyVal"></span><span class="chev">&rsaquo;</span></span></button></li>
     </ul>
     <ul class="list settings-list trainer-only">
-      <li><button type="button" id="setNumber"><span>My number</span><span class="sub"><span class="val" id="setNumberVal"></span><span class="chev">&rsaquo;</span></span></button></li>
+      <li><button type="button" id="setNumber"><span>My Number</span><span class="sub"><span class="val" id="setNumberVal"></span><span class="chev">&rsaquo;</span></span></button></li>
       <li><div class="srow"><span>Email</span><span class="sub"><span class="val" id="setEmail"></span></span></div></li>
     </ul>
     <ul class="list settings-list" id="notifCard"><li><button type="button" id="setNotif"><span>Notifications</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li></ul>
@@ -3148,22 +3147,22 @@
       <li class="client-only"><button type="button" id="meUnits"><span>Units &amp; Time</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li>
       <li><div class="srow wrap"><span>Appearance</span><div class="seg" id="themeSeg" role="radiogroup" aria-label="Appearance"><button type="button" role="radio" data-theme="auto" class="on">Auto</button><button type="button" role="radio" data-theme="light">Light</button><button type="button" role="radio" data-theme="dark">Dark</button></div></div></li>
       <li class="trainer-only"><button type="button" id="setUnits"><span>Units &amp; Time</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li>
-      <li class="trainer-only"><div class="srow wrap"><span>Open workouts in</span><div class="seg" id="openSeg" role="radiogroup" aria-label="Open workouts in"><button type="button" role="radio" data-open="coach" class="on">Coach</button><button type="button" role="radio" data-open="client">Client</button></div></div></li>
+      <li class="trainer-only"><div class="srow wrap"><span>Open Workouts In</span><div class="seg" id="openSeg" role="radiogroup" aria-label="Open Workouts In"><button type="button" role="radio" data-open="coach" class="on">Coach</button><button type="button" role="radio" data-open="client">Client</button></div></div></li>
     </ul>
     <ul class="list settings-list client-only"><li><button type="button" id="mePrivacy"><span>Privacy</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li></ul>
     <ul class="list settings-list">
       <li class="client-only"><div class="srow"><span>Email</span><span class="sub"><span class="val" id="meEmail"></span></span></div></li>
-      <li><button type="button" id="changePw"><span>Change password</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li>
+      <li><button type="button" id="changePw"><span>Change Password</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li>
     </ul>
     <ul class="list settings-list">
       <li><a class="row-link" href="privacy.html"><span>Privacy Policy</span><span class="sub"><span class="chev">&rsaquo;</span></span></a></li>
       <li><a class="row-link" href="health-privacy.html"><span>Consumer Health Data Privacy Policy</span><span class="sub"><span class="chev">&rsaquo;</span></span></a></li>
     </ul>
-    <div class="foot"><button class="btn tint" id="signout" type="button">Sign out</button></div>
+    <div class="foot"><button class="btn tint" id="signout" type="button">Sign Out</button></div>
     <p class="muted version" id="appVersion"></p>
   </section>
   <section id="vClientCard" hidden>
-    <div class="photo-hero" id="cardHero"><button class="avatar-btn" id="cardPhotoBtn" type="button" aria-hidden="true" tabindex="-1"><span class="avatar xl" aria-hidden="true"></span></button><button class="hero-edit" id="cardPhotoEdit" type="button">Add photo</button></div>
+    <div class="photo-hero" id="cardHero"><button class="avatar-btn" id="cardPhotoBtn" type="button" aria-hidden="true" tabindex="-1"><span class="avatar xl" aria-hidden="true"></span></button><button class="hero-edit" id="cardPhotoEdit" type="button">Add Photo</button></div>
     <h1 class="pagetitle" id="cardName"></h1>
     <p class="card-email" id="cardEmailLine" hidden></p>
     <div class="card-lists" id="detailsBody">
@@ -3175,7 +3174,7 @@
       <p class="list-foot" id="cardHealthLine" hidden></p>
       <ul class="list settings-list">
         <li><button type="button" id="cardGoals"><span>Goals</span><span class="sub"><span class="val" id="cardGoalsVal"></span><span class="chev">&rsaquo;</span></span></button></li>
-        <li><div class="srow wrap"><span>Weights in</span><div class="seg" id="unitSeg" role="radiogroup" aria-label="Weights in"><button type="button" role="radio" data-unit="lb" class="on">lb</button><button type="button" role="radio" data-unit="kg">kg</button></div></div></li>
+        <li><div class="srow wrap"><span>Weights In</span><div class="seg" id="unitSeg" role="radiogroup" aria-label="Weights In"><button type="button" role="radio" data-unit="lb" class="on">lb</button><button type="button" role="radio" data-unit="kg">kg</button></div></div></li>
       </ul>
       <ul class="list settings-list">
         <li><button type="button" id="cardPlanAccess"><span>Plan &amp; Access</span><span class="sub"><span class="val" id="cardPlanVal"></span><span class="chev">&rsaquo;</span></span></button></li>
@@ -3189,16 +3188,16 @@
   <section id="vPersonal" hidden>
     <h1 class="pagetitle">Personal Details</h1>
     <ul class="list settings-list hd-list">
-      <li><label class="srow"><span>First name</span><input class="row-field" id="cFirst" placeholder="Required" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false"></label></li><li><label class="srow"><span>Last name</span><input class="row-field" id="cLast" placeholder="Required" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false"></label></li>
-      <li><label class="srow"><span>Sign-in email</span><input class="row-field" id="cEmail" type="email" placeholder="Add" autocomplete="off" inputmode="email" autocapitalize="none"></label></li>
+      <li><label class="srow"><span>First Name</span><input class="row-field" id="cFirst" placeholder="Required" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false"></label></li><li><label class="srow"><span>Last Name</span><input class="row-field" id="cLast" placeholder="Required" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false"></label></li>
+      <li><label class="srow"><span>Sign-In Email</span><input class="row-field" id="cEmail" type="email" placeholder="Add" autocomplete="off" inputmode="email" autocapitalize="none"></label></li>
       <li><label class="srow"><span>Phone</span><input class="row-field" id="cPhone" type="tel" placeholder="Add" autocomplete="off" inputmode="tel"></label></li>
-      <li class="hd-row" data-k="dob" id="cDobRow"><button type="button" aria-expanded="false"><span>Date of birth</span><span class="hd-val">Not set</span></button></li>
+      <li class="hd-row" data-k="dob" id="cDobRow"><button type="button" aria-expanded="false"><span>Date of Birth</span><span class="hd-val">Not Set</span></button></li>
     </ul>
     <p class="list-foot" id="cTeenFoot" hidden></p>
-    <ul class="list settings-list" id="cParentList" hidden><li><button type="button" id="cParentRow"><span>Parent or guardian</span><span class="sub"><span class="val" id="cParentVal"></span><span class="chev">&rsaquo;</span></span></button></li><li id="cPPhoneLi" hidden><div class="srow vwrap"><span>Phone</span><span class="sub"><span class="val" id="cPPhoneVal"></span></span></div></li><li id="cPEmailLi" hidden><div class="srow vwrap"><span>Email</span><span class="sub"><span class="val" id="cPEmailVal"></span></span></div></li><li id="cPNameLi" hidden><label class="srow"><span>Parent&rsquo;s name</span><input class="row-field" id="cPName" placeholder="Required" maxlength="80" autocomplete="off" autocapitalize="words" spellcheck="false"></label></li><li id="cPPhoneIn" hidden><label class="srow"><span>Parent&rsquo;s phone</span><input class="row-field" id="cPPhone" type="tel" placeholder="Add" maxlength="30" autocomplete="off" inputmode="tel"></label></li><li id="cPEmailIn" hidden><label class="srow"><span>Parent&rsquo;s email</span><input class="row-field" id="cPEmail" type="email" placeholder="Add" maxlength="120" autocomplete="off" inputmode="email" autocapitalize="none"></label></li><li hidden><button type="button" class="brand-row" id="cParentChange"><span>Change Parent or Guardian</span></button></li></ul>
+    <ul class="list settings-list" id="cParentList" hidden><li><button type="button" id="cParentRow"><span>Parent or Guardian</span><span class="sub"><span class="val" id="cParentVal"></span><span class="chev">&rsaquo;</span></span></button></li><li id="cPPhoneLi" hidden><div class="srow vwrap"><span>Phone</span><span class="sub"><span class="val" id="cPPhoneVal"></span></span></div></li><li id="cPEmailLi" hidden><div class="srow vwrap"><span>Email</span><span class="sub"><span class="val" id="cPEmailVal"></span></span></div></li><li id="cPNameLi" hidden><label class="srow"><span>Parent&rsquo;s Name</span><input class="row-field" id="cPName" placeholder="Required" maxlength="80" autocomplete="off" autocapitalize="words" spellcheck="false"></label></li><li id="cPPhoneIn" hidden><label class="srow"><span>Parent&rsquo;s Phone</span><input class="row-field" id="cPPhone" type="tel" placeholder="Add" maxlength="30" autocomplete="off" inputmode="tel"></label></li><li id="cPEmailIn" hidden><label class="srow"><span>Parent&rsquo;s Email</span><input class="row-field" id="cPEmail" type="email" placeholder="Add" maxlength="120" autocomplete="off" inputmode="email" autocapitalize="none"></label></li><li hidden><button type="button" class="brand-row" id="cParentChange"><span>Change Parent or Guardian</span></button></li></ul>
     <p class="list-foot" id="cParentFoot" hidden></p>
     <ul class="list settings-list">
-      <li><div class="srow wrap"><span>Messages via</span><div class="seg" id="chatSeg" role="radiogroup" aria-label="Messaging app"><button type="button" role="radio" data-chat="sms" class="on">Messages</button><button type="button" role="radio" data-chat="whatsapp">WhatsApp</button></div></div></li>
+      <li><div class="srow wrap"><span>Messages Via</span><div class="seg" id="chatSeg" role="radiogroup" aria-label="Messaging app"><button type="button" role="radio" data-chat="sms" class="on">Messages</button><button type="button" role="radio" data-chat="whatsapp">WhatsApp</button></div></div></li>
     </ul>
   </section>
   <section id="vUnitsTime" hidden>
@@ -3235,11 +3234,11 @@
   <section id="vMePersonal" hidden>
     <h1 class="pagetitle">Personal Details</h1>
     <ul class="list settings-list hd-list" id="mePdList">
-      <li><div class="srow vwrap"><span>First name</span><span class="sub"><span class="val" id="mePdFirst"></span></span></div></li>
-      <li><div class="srow vwrap"><span>Last name</span><span class="sub"><span class="val" id="mePdLast"></span></span></div></li>
-      <li><div class="srow vwrap"><span>Sign-in email</span><span class="sub"><span class="val" id="mePdEmail"></span></span></div></li>
+      <li><div class="srow vwrap"><span>First Name</span><span class="sub"><span class="val" id="mePdFirst"></span></span></div></li>
+      <li><div class="srow vwrap"><span>Last Name</span><span class="sub"><span class="val" id="mePdLast"></span></span></div></li>
+      <li><div class="srow vwrap"><span>Sign-In Email</span><span class="sub"><span class="val" id="mePdEmail"></span></span></div></li>
       <li><div class="srow vwrap"><span>Phone</span><span class="sub"><span class="val" id="mePdPhone"></span></span></div></li>
-      <li class="hd-row" data-k="dob" id="meDobRow"><button type="button" aria-expanded="false"><span>Date of birth</span><span class="hd-val">Not set</span></button></li>
+      <li class="hd-row" data-k="dob" id="meDobRow"><button type="button" aria-expanded="false"><span>Date of Birth</span><span class="hd-val">Not Set</span></button></li>
     </ul>
     <p class="list-foot">Your coach changes your name, email and phone. You can change your date of birth.</p>
   </section>
@@ -3247,12 +3246,12 @@
     <h1 class="pagetitle">Privacy</h1>
     <p class="page-intro">Your choices about health details, sharing in an emergency and your time zone.</p>
     <ul class="list settings-list client-only" id="meChoices">
-      <li><div class="srow sw-row"><span id="meHealthSwLabel">Store health details</span><button type="button" class="ios-switch" id="meHealthSw" role="switch" aria-labelledby="meHealthSwLabel" aria-describedby="meChoicesFoot" aria-checked="false"></button></div></li>
-      <li id="meShareRow" hidden><div class="srow sw-row"><span id="meShareSwLabel">Share in an emergency</span><button type="button" class="ios-switch" id="meShareSw" role="switch" aria-labelledby="meShareSwLabel" aria-describedby="meChoicesFoot" aria-checked="false"></button></div></li>
-      <li><div class="srow sw-row"><span id="meZoneSwLabel">Share time zone with coach</span><button type="button" class="ios-switch" id="meZoneSw" role="switch" aria-labelledby="meZoneSwLabel" aria-describedby="meChoicesFoot" aria-checked="false"></button></div></li>
-      <li id="meZoneRow" hidden><div class="srow"><span>Time zone</span><span class="sub"><span class="val" id="meZoneVal"></span></span></div></li>
+      <li><div class="srow sw-row"><span id="meHealthSwLabel">Store Health Details</span><button type="button" class="ios-switch" id="meHealthSw" role="switch" aria-labelledby="meHealthSwLabel" aria-describedby="meChoicesFoot" aria-checked="false"></button></div></li>
+      <li id="meShareRow" hidden><div class="srow sw-row"><span id="meShareSwLabel">Share in an Emergency</span><button type="button" class="ios-switch" id="meShareSw" role="switch" aria-labelledby="meShareSwLabel" aria-describedby="meChoicesFoot" aria-checked="false"></button></div></li>
+      <li><div class="srow sw-row"><span id="meZoneSwLabel">Share Time Zone with Coach</span><button type="button" class="ios-switch" id="meZoneSw" role="switch" aria-labelledby="meZoneSwLabel" aria-describedby="meChoicesFoot" aria-checked="false"></button></div></li>
+      <li id="meZoneRow" hidden><div class="srow"><span>Time Zone</span><span class="sub"><span class="val" id="meZoneVal"></span></span></div></li>
     </ul>
-    <p class="list-foot client-only" id="meChoicesFoot">Turning off Store health details or Share time zone deletes what’s saved.<span id="meOldDob" hidden> Your date of birth goes with your health details too: it was saved before it became part of your profile.</span><span id="meShareWords"> Share in an emergency lets your coach give your health details to emergency services, your emergency contact or your doctor if there’s an emergency during training, to get you help.</span> Your coach sees your time zone’s main city and your local time, from your phone’s time-zone setting, not GPS. Each finished workout keeps its time zone only to file it under the right day. See the <a href="privacy.html">Privacy Policy</a> and the <a href="health-privacy.html">Consumer Health Data Privacy Policy</a>.</p>
+    <p class="list-foot client-only" id="meChoicesFoot">Turning off Store Health Details or Share Time Zone deletes what’s saved.<span id="meOldDob" hidden> Your date of birth goes with your health details too: it was saved before it became part of your profile.</span><span id="meShareWords"> Share in an Emergency lets your coach give your health details to emergency services, your emergency contact or your doctor if there’s an emergency during training, to get you help.</span> Your coach sees your time zone’s main city and your local time, from your phone’s time-zone setting, not GPS. Each finished workout keeps its time zone only to file it under the right day. See the <a href="privacy.html">Privacy Policy</a> and the <a href="health-privacy.html">Consumer Health Data Privacy Policy</a>.</p>
     <p class="list-foot" id="meHealthNote" hidden></p>
   </section>
   <section id="vPlanAccess" hidden>
@@ -3271,26 +3270,26 @@
   <section id="vPrivacy" hidden>
     <h1 class="pagetitle">Privacy</h1>
     <p class="page-intro" id="privacyIntro"></p>
-    <ul class="list settings-list" id="childPrivList" hidden><li><div class="srow wrap"><span>Parent&rsquo;s agreement</span><span class="sub"><span class="val" id="childPrivVal"></span></span></div></li><li id="childAgreeLi" hidden><button type="button" class="brand-row" id="childAgreeBtn"><span>Agree on This Phone</span></button></li><li id="childChooseLi" hidden><button type="button" class="brand-row" id="childChooseBtn"><span>Choose Parent or Guardian</span></button></li></ul>
+    <ul class="list settings-list" id="childPrivList" hidden><li><div class="srow wrap"><span>Parent&rsquo;s Agreement</span><span class="sub"><span class="val" id="childPrivVal"></span></span></div></li><li id="childAgreeLi" hidden><button type="button" class="brand-row" id="childAgreeBtn"><span>Agree on This Phone</span></button></li><li id="childChooseLi" hidden><button type="button" class="brand-row" id="childChooseBtn"><span>Choose Parent or Guardian</span></button></li></ul>
     <p class="list-foot" id="childPrivFoot" hidden></p>
     <div class="del-row" id="childDelRow" hidden><button type="button" class="btn danger wide" id="childDelBtn">Delete Client</button></div>
     <ul class="list settings-list" id="cardPrivList">
-      <li id="cardStoreRow"><div class="srow wrap"><span>Store health details</span><span class="sub"><span class="val" id="cardStoreVal"></span></span></div></li>
-      <li id="cardPaperRow"><div class="srow sw-row"><span id="cardPaperLabel">Signed a paper form</span><button type="button" class="ios-switch" id="cardPaper" role="switch" aria-labelledby="cardPaperLabel" aria-describedby="cardHealthNote" aria-checked="false"></button></div></li>
-      <li id="cardSharePaperRow" hidden><div class="srow sw-row"><span id="cardSharePaperLabel">Share in an emergency</span><button type="button" class="ios-switch" id="cardSharePaper" role="switch" aria-labelledby="cardSharePaperLabel" aria-describedby="cardHealthNote" aria-checked="false"></button></div></li>
+      <li id="cardStoreRow"><div class="srow wrap"><span>Store Health Details</span><span class="sub"><span class="val" id="cardStoreVal"></span></span></div></li>
+      <li id="cardPaperRow"><div class="srow sw-row"><span id="cardPaperLabel">Signed a Paper Form</span><button type="button" class="ios-switch" id="cardPaper" role="switch" aria-labelledby="cardPaperLabel" aria-describedby="cardHealthNote" aria-checked="false"></button></div></li>
+      <li id="cardSharePaperRow" hidden><div class="srow sw-row"><span id="cardSharePaperLabel">Share in an Emergency</span><button type="button" class="ios-switch" id="cardSharePaper" role="switch" aria-labelledby="cardSharePaperLabel" aria-describedby="cardHealthNote" aria-checked="false"></button></div></li>
       <li><div class="srow sw-row"><span id="cardMinorLabel">Under 18</span><button type="button" class="ios-switch" id="cardMinor" role="switch" aria-labelledby="cardMinorLabel" aria-checked="false"></button></div></li>
     </ul>
     <p class="list-foot" id="cardHealthNote"></p>
-    <div class="del-row" id="cardHealthDelRow" hidden><button type="button" class="btn danger wide" id="cardHealthDel">Delete health details</button></div>
+    <div class="del-row" id="cardHealthDelRow" hidden><button type="button" class="btn danger wide" id="cardHealthDel">Delete Health Details</button></div>
     <ul class="list settings-list" id="cardShareList" hidden>
-      <li><div class="srow wrap"><span>Share in an emergency</span><span class="sub"><span class="val" id="cardShareVal"></span></span></div></li>
+      <li><div class="srow wrap"><span>Share in an Emergency</span><span class="sub"><span class="val" id="cardShareVal"></span></span></div></li>
     </ul>
     <p class="list-foot" id="cardShareFoot" hidden></p>
-    <div class="del-row" id="cardShareStopRow" hidden><button type="button" class="btn danger wide" id="cardShareStop">Stop sharing in an emergency</button></div>
+    <div class="del-row" id="cardShareStopRow" hidden><button type="button" class="btn danger wide" id="cardShareStop">Stop Sharing in an Emergency</button></div>
     <ul class="list settings-list" id="cardZoneList" hidden>
-      <li><div class="srow"><span>Time zone</span><span class="sub"><span class="val" id="cardZoneVal"></span></span></div></li>
+      <li><div class="srow"><span>Time Zone</span><span class="sub"><span class="val" id="cardZoneVal"></span></span></div></li>
     </ul>
-    <div class="del-row" id="cardZoneStopRow" hidden><button type="button" class="btn danger wide" id="cardZoneStop">Stop sharing time zone</button></div>
+    <div class="del-row" id="cardZoneStopRow" hidden><button type="button" class="btn danger wide" id="cardZoneStop">Stop Sharing Time Zone</button></div>
   </section>
   <section id="vHealth" hidden>
     <h1>Health Details</h1>
@@ -3306,7 +3305,7 @@
     <p class="list-foot" id="safetyFoot"></p>
     <div class="kicker list-cap">Medical</div>
     <ul class="list settings-list" id="safetyMedical"></ul>
-    <div class="kicker list-cap">In an emergency</div>
+    <div class="kicker list-cap">In an Emergency</div>
     <ul class="list settings-list" id="safetyEmergency"></ul>
     <p class="list-foot"><a href="health-privacy.html">Consumer Health Data Privacy Policy</a></p>
   </section>
@@ -3327,7 +3326,7 @@
   </section>
   <section id="vBests" hidden>
     <h1 class="pagetitle">Bests</h1>
-    <div class="ov-pick pg-find"><svg class="ov-mag" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M10.5 2.5a8 8 0 0 1 6.4 12.8l4.4 4.4a1.3 1.3 0 0 1-1.85 1.85l-4.4-4.4A8 8 0 1 1 10.5 2.5zm0 2.6a5.4 5.4 0 1 0 0 10.8 5.4 5.4 0 0 0 0-10.8z"/></svg><input id="bestsFind" placeholder="Look up an exercise" autocomplete="off" autocapitalize="sentences" aria-label="Look up an exercise"><button class="ov-clear" id="bestsClear" type="button" aria-label="Clear" hidden>&times;</button></div>
+    <div class="ov-pick pg-find"><svg class="ov-mag" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M10.5 2.5a8 8 0 0 1 6.4 12.8l4.4 4.4a1.3 1.3 0 0 1-1.85 1.85l-4.4-4.4A8 8 0 1 1 10.5 2.5zm0 2.6a5.4 5.4 0 1 0 0 10.8 5.4 5.4 0 0 0 0-10.8z"/></svg><input id="bestsFind" placeholder="Look Up an Exercise" autocomplete="off" autocapitalize="sentences" aria-label="Look Up an Exercise"><button class="ov-clear" id="bestsClear" type="button" aria-label="Clear" hidden>&times;</button></div>
     <ul class="list" id="bestsList"></ul>
     <div class="empty" id="bestsEmpty" hidden></div>
   </section>
@@ -3337,7 +3336,7 @@
     <ul class="list settings-list">
       <li><button type="button" id="goalsWeek" aria-haspopup="dialog"><span>Workouts a Week</span><span class="sub"><span class="val" id="goalsWeekVal"></span><span class="chev">&rsaquo;</span></span></button></li>
     </ul>
-    <h2 class="list-head" id="goalsTextHead">Other goals</h2>
+    <h2 class="list-head" id="goalsTextHead">Other Goals</h2>
     <ul class="list settings-list"><li><label class="goals-box"><textarea id="goalsText" rows="3" maxlength="500" placeholder="Add goals in your own words" aria-labelledby="goalsTextHead" autocomplete="off" autocapitalize="sentences"></textarea></label></li></ul>
   </section>
   <section id="vAbout" hidden>
@@ -3350,19 +3349,19 @@
     <p class="list-foot" id="aboutFoot"></p>
     <div class="kicker list-cap">Medical</div>
     <ul class="list settings-list ab-list" id="aboutMedical"></ul>
-    <div class="kicker list-cap">In an emergency</div>
+    <div class="kicker list-cap">In an Emergency</div>
     <ul class="list settings-list ab-list" id="aboutEmergency"></ul>
     <p class="list-foot"><a href="health-privacy.html">Consumer Health Data Privacy Policy</a></p>
   </section>
   <section id="vCoachNotes" hidden>
     <h1 class="pagetitle">Notes</h1>
-    <div class="coach-seg trainer-only" id="coachSeg" role="radiogroup" aria-label="Show"><button type="button" role="radio" data-side="with" id="coachWith" class="on" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 11.2a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8zm7.6.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 13c-4 0-7 2-7 4.5 0 .9.7 1.5 1.5 1.5h11c.8 0 1.5-.6 1.5-1.5C16 15 13 13 9 13zm7.6.3c-.6 0-1.2.1-1.8.2 1.3 1 2.2 2.4 2.2 4 0 .5-.1 1-.4 1.5h4.3c.8 0 1.4-.6 1.4-1.3 0-2.4-2.5-4.4-5.7-4.4z"/></svg><span id="coachWithText">With client</span><i class="seg-dot" id="coachWithDot" hidden></i></button><button type="button" role="radio" data-side="own" id="coachOwn" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5a4.5 4.5 0 0 1 4.5 4.5v2.5h.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h.5V7A4.5 4.5 0 0 1 12 2.5zm0 2A2.5 2.5 0 0 0 9.5 7v2.5h5V7A2.5 2.5 0 0 0 12 4.5z"/></svg><span>Only you</span></button></div>
+    <div class="coach-seg trainer-only" id="coachSeg" role="radiogroup" aria-label="Show"><button type="button" role="radio" data-side="with" id="coachWith" class="on" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 11.2a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8zm7.6.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 13c-4 0-7 2-7 4.5 0 .9.7 1.5 1.5 1.5h11c.8 0 1.5-.6 1.5-1.5C16 15 13 13 9 13zm7.6.3c-.6 0-1.2.1-1.8.2 1.3 1 2.2 2.4 2.2 4 0 .5-.1 1-.4 1.5h4.3c.8 0 1.4-.6 1.4-1.3 0-2.4-2.5-4.4-5.7-4.4z"/></svg><span id="coachWithText">With Client</span><i class="seg-dot" id="coachWithDot" hidden></i></button><button type="button" role="radio" data-side="own" id="coachOwn" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5a4.5 4.5 0 0 1 4.5 4.5v2.5h.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h.5V7A4.5 4.5 0 0 1 12 2.5zm0 2A2.5 2.5 0 0 0 9.5 7v2.5h5V7A2.5 2.5 0 0 0 12 4.5z"/></svg><span>Only You</span></button></div>
     <div id="noteList"></div>
     <p class="coach-empty" id="coachEmpty" hidden></p>
   </section>
   <section id="vCoachVideos" hidden>
     <h1 class="pagetitle">Videos</h1>
-    <div class="coach-seg trainer-only" id="videoSeg" role="radiogroup" aria-label="Show"><button type="button" role="radio" data-side="with" id="vidWith" class="on" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 11.2a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8zm7.6.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 13c-4 0-7 2-7 4.5 0 .9.7 1.5 1.5 1.5h11c.8 0 1.5-.6 1.5-1.5C16 15 13 13 9 13zm7.6.3c-.6 0-1.2.1-1.8.2 1.3 1 2.2 2.4 2.2 4 0 .5-.1 1-.4 1.5h4.3c.8 0 1.4-.6 1.4-1.3 0-2.4-2.5-4.4-5.7-4.4z"/></svg><span id="vidWithText">With client</span></button><button type="button" role="radio" data-side="own" id="vidOwn" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5a4.5 4.5 0 0 1 4.5 4.5v2.5h.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h.5V7A4.5 4.5 0 0 1 12 2.5zm0 2A2.5 2.5 0 0 0 9.5 7v2.5h5V7A2.5 2.5 0 0 0 12 4.5z"/></svg><span>Only you</span></button></div>
+    <div class="coach-seg trainer-only" id="videoSeg" role="radiogroup" aria-label="Show"><button type="button" role="radio" data-side="with" id="vidWith" class="on" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 11.2a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8zm7.6.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 13c-4 0-7 2-7 4.5 0 .9.7 1.5 1.5 1.5h11c.8 0 1.5-.6 1.5-1.5C16 15 13 13 9 13zm7.6.3c-.6 0-1.2.1-1.8.2 1.3 1 2.2 2.4 2.2 4 0 .5-.1 1-.4 1.5h4.3c.8 0 1.4-.6 1.4-1.3 0-2.4-2.5-4.4-5.7-4.4z"/></svg><span id="vidWithText">With Client</span></button><button type="button" role="radio" data-side="own" id="vidOwn" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5a4.5 4.5 0 0 1 4.5 4.5v2.5h.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h.5V7A4.5 4.5 0 0 1 12 2.5zm0 2A2.5 2.5 0 0 0 9.5 7v2.5h5V7A2.5 2.5 0 0 0 12 4.5z"/></svg><span>Only You</span></button></div>
     <div id="videoList"></div>
     <p class="coach-empty" id="videoEmpty" hidden></p>
   </section>
@@ -3408,47 +3407,47 @@
   <section id="vData" hidden>
     <h1>Data</h1>
     <ul class="list settings-list">
-      <li><button type="button" id="backup"><span>Back up</span><span class="sub"><span class="val">Save a copy to this device</span></span></button></li>
+      <li><button type="button" id="backup"><span>Back Up</span><span class="sub"><span class="val">Save a copy to this device</span></span></button></li>
       <li><button type="button" id="restore"><span>Restore</span><span class="sub"><span class="val">From a backup file</span></span></button></li>
     </ul>
     <p class="muted" id="dataNote" style="margin:16px 0 0 2px">Saved on this device</p>
   </section>
 
   <section id="vNumber" hidden>
-    <h1>My number</h1>
+    <h1>My Number</h1>
     <p class="muted" style="margin:0 0 16px;max-width:420px">Clients get a <b style="font-weight:500;color:var(--text-primary)">Message Michal</b> button that opens a conversation with this number, in the app you chose for them (Messages or WhatsApp).</p>
-    <input id="myPhone" type="tel" placeholder="Your phone number" autocomplete="tel" inputmode="tel" style="max-width:360px">
+    <input id="myPhone" type="tel" placeholder="Your Phone Number" autocomplete="tel" inputmode="tel" style="max-width:360px">
     <p class="muted" id="myPhoneMsg" style="margin-top:12px"></p>
   </section>
 
   <section id="vPassword" hidden>
-    <h1>Change password</h1>
+    <h1>Change Password</h1>
     <form id="passwordForm" class="stack">
       <input id="pwUser" class="vh" type="email" autocomplete="username" readonly tabindex="-1" aria-hidden="true">
       <div class="sign-group">
         <ul class="list sign-rows">
-          <li><label><span class="lab">New</span><input id="pwNew" type="password" placeholder="Required" autocomplete="new-password" aria-label="New password" aria-describedby="pwRule" required></label></li>
+          <li><label><span class="lab">New</span><input id="pwNew" type="password" placeholder="Required" autocomplete="new-password" aria-label="New Password" aria-describedby="pwRule" required></label></li>
           <li><label><span class="lab">Verify</span><input id="pwNew2" type="password" placeholder="Required" autocomplete="new-password" aria-label="Verify password" aria-describedby="pwRule" required></label></li>
         </ul>
         <p class="sign-foot" id="pwRule">At least 8 characters.</p>
       </div>
-      <button class="btn" type="submit" id="pwBtn" style="width:100%">Save new password</button>
+      <button class="btn" type="submit" id="pwBtn" style="width:100%">Save New Password</button>
       <p class="muted" id="pwMsg"></p>
     </form>
   </section>
 
   <section id="vRecovery" hidden>
-    <h1>New password</h1>
+    <h1>New Password</h1>
     <form id="recoveryForm" class="stack">
       <input id="recoveryUser" class="vh" type="email" autocomplete="username" readonly tabindex="-1" aria-hidden="true">
       <div class="sign-group">
         <ul class="list sign-rows">
-          <li><label><span class="lab">New</span><input id="recoveryPassword" type="password" placeholder="Required" autocomplete="new-password" aria-label="New password" aria-describedby="recRule" required></label></li>
+          <li><label><span class="lab">New</span><input id="recoveryPassword" type="password" placeholder="Required" autocomplete="new-password" aria-label="New Password" aria-describedby="recRule" required></label></li>
           <li><label><span class="lab">Verify</span><input id="recoveryPassword2" type="password" placeholder="Required" autocomplete="new-password" aria-label="Verify password" aria-describedby="recRule" required></label></li>
         </ul>
         <p class="sign-foot" id="recRule">At least 8 characters.</p>
       </div>
-      <button class="btn" type="submit" id="recoveryBtn" style="width:100%">Save password</button>
+      <button class="btn" type="submit" id="recoveryBtn" style="width:100%">Save Password</button>
       <p class="muted" id="recoveryMsg"></p>
     </form>
   </section>
@@ -3459,20 +3458,20 @@
       <h1>Congratulations</h1>
       <p id="celeText"></p>
       <div class="cele-actions">
-        <button class="btn ink" id="celeBack" type="button">Back to workouts</button>
+        <button class="btn ink" id="celeBack" type="button">Back to Workouts</button>
         <a class="btn" id="celeMsg" href="#" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.58 2 11c0 2.37 1.28 4.5 3.32 5.97-.1 1.44-.62 2.8-1.52 3.93-.13.17-.01.42.2.4 2.06-.2 3.94-1.05 5.4-2.33.84.18 1.71.28 2.6.28 5.52 0 10-3.58 10-8S17.52 3 12 3z"/></svg><span id="celeMsgText">Message</span></a>
       </div>
     </div>
   </section>
 
   <section id="vWaiting" hidden>
-    <h1>Almost there</h1>
+    <h1>Almost There</h1>
     <p id="waitingText" style="max-width:420px"></p>
-    <div class="foot"><button class="btn tint" id="retryBtn" type="button">Try again</button><button class="btn tint" id="signout3" type="button">Sign out</button></div>
+    <div class="foot"><button class="btn tint" id="retryBtn" type="button">Try Again</button><button class="btn tint" id="signout3" type="button">Sign Out</button></div>
   </section>
 
   <section id="vClients" hidden>
-    <div class="cl-top" id="clTop"><p class="cl-date" id="clDate"></p><h1 id="clTitle">Today</h1><p class="cl-none" id="clNone" hidden>No workouts today</p><div class="cl-pins" id="clPins" role="list" aria-label="Today's workouts"></div></div>
+    <div class="cl-top" id="clTop"><p class="cl-date" id="clDate"></p><h1 id="clTitle">Today</h1><p class="cl-none" id="clNone" hidden>No Workouts Today</p><div class="cl-pins" id="clPins" role="list" aria-label="Today's workouts"></div></div>
     <ul class="list" id="clientList"></ul>
     <div class="cs-none" id="csNone" hidden><b id="csNoneT"></b><span>Check the spelling or try a new search.</span></div>
     <div class="empty" id="clientEmpty" hidden>No clients yet. Tap &hellip; at the top, then Add Client.</div>
@@ -3485,13 +3484,13 @@
 
   <section id="vClient" hidden>
     <div class="kicker" id="tplKicker" hidden></div>
-    <div class="kicker trainer-only" id="pausedKicker" hidden>Access paused</div>
+    <div class="kicker trainer-only" id="pausedKicker" hidden>Access Paused</div>
     <div class="name-row">
       <h1 id="cName" class="pagetitle"></h1>
     </div>
     <p class="name-sub" id="cSub" hidden></p>
-    <button class="btn wide gym-btn" id="gymBtn" type="button" data-tab="workouts" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4.2 7.2h2.9l1.4-2.1c.3-.4.7-.6 1.2-.6h4.6c.5 0 .9.2 1.2.6l1.4 2.1h2.9c1.2 0 2.2 1 2.2 2.2v8.4c0 1.2-1 2.2-2.2 2.2H4.2c-1.2 0-2.2-1-2.2-2.2V9.4c0-1.2 1-2.2 2.2-2.2zM12 9.3a4.3 4.3 0 1 0 0 8.6 4.3 4.3 0 0 0 0-8.6zm0 1.7a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2z"/></svg><span>Record your gym</span></button>
-    <div class="paused-card client-only" id="pausedCard" hidden><b>Access paused</b><span id="pausedText"></span></div>
+    <button class="btn wide gym-btn" id="gymBtn" type="button" data-tab="workouts" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4.2 7.2h2.9l1.4-2.1c.3-.4.7-.6 1.2-.6h4.6c.5 0 .9.2 1.2.6l1.4 2.1h2.9c1.2 0 2.2 1 2.2 2.2v8.4c0 1.2-1 2.2-2.2 2.2H4.2c-1.2 0-2.2-1-2.2-2.2V9.4c0-1.2 1-2.2 2.2-2.2zM12 9.3a4.3 4.3 0 1 0 0 8.6 4.3 4.3 0 0 0 0-8.6zm0 1.7a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2z"/></svg><span>Record Your Gym</span></button>
+    <div class="paused-card client-only" id="pausedCard" hidden><b>Access Paused</b><span id="pausedText"></span></div>
     <div class="paused-card child-card trainer-only" id="childCard" hidden><b id="childCardTitle"></b><span id="childCardText"></span><button class="btn wide" id="childCardBtn" type="button"></button></div>
     <div data-tab="workouts" class="plan-card" id="planCard" role="button" tabindex="0" hidden>
       <div class="plan-head"><span class="plan-title"><svg class="plan-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="4" fill="currentColor"/><rect x="6.6" y="2.2" width="2.4" height="5" rx="1.2" fill="currentColor"/><rect x="15" y="2.2" width="2.4" height="5" rx="1.2" fill="currentColor"/><path d="M8 13.6l2.7 2.7 5.4-5.6" fill="none" stroke="var(--card)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="planName"></span><span class="plan-away" id="planAway" role="img" aria-label="Away" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M21.2 15.6v-1.7l-7.6-4.8V4.1c0-.9-.7-1.6-1.6-1.6s-1.6.7-1.6 1.6v5l-7.6 4.8v1.7l7.6-2.4v5.1l-2 1.5v1.5l3.6-1 3.6 1v-1.5l-2-1.5v-5.1z"/></svg></span></span><span id="planRight"></span></div>
@@ -3503,15 +3502,15 @@
     <div data-tab="profile" class="overview" id="overview" hidden>
       <div class="pg-notes trainer-only" id="pgNotes"></div>
       <div class="pg-tiles">
-        <button type="button" class="pg-card pg-tile" id="pgMonth"><span class="pg-head"><span class="pg-title"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M-0.35 8.29C-0.35 7.49 0.25 6.88 1.04 6.88C1.83 6.88 2.43 7.49 2.43 8.29V15.7C2.43 16.5 1.83 17.11 1.04 17.11C0.25 17.11 -0.35 16.5 -0.35 15.7ZM3.48 6.89C3.48 5.59 4.36 4.72 5.68 4.72C7 4.72 7.88 5.59 7.88 6.89V17.11C7.88 18.41 7 19.28 5.68 19.28C4.36 19.28 3.48 18.41 3.48 17.11ZM9.02 10.1H15.08V13.9H9.02ZM16.22 6.89C16.22 5.59 17.1 4.72 18.42 4.72C19.74 4.72 20.62 5.59 20.62 6.89V17.11C20.62 18.41 19.74 19.28 18.42 19.28C17.1 19.28 16.22 18.41 16.22 17.11ZM21.57 8.29C21.57 7.49 22.17 6.88 22.96 6.88C23.75 6.88 24.35 7.49 24.35 8.29V15.7C24.35 16.5 23.75 17.11 22.96 17.11C22.17 17.11 21.57 16.5 21.57 15.7Z"/></svg><span>This month</span></span><span class="pg-go" aria-hidden="true">&rsaquo;</span></span><span class="pg-val"><b id="ovMonth">0</b><small id="ovMonthUnit">workouts</small></span><span class="pg-mini days" id="pgMonthChart" aria-hidden="true"></span></button>
+        <button type="button" class="pg-card pg-tile" id="pgMonth"><span class="pg-head"><span class="pg-title"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M-0.35 8.29C-0.35 7.49 0.25 6.88 1.04 6.88C1.83 6.88 2.43 7.49 2.43 8.29V15.7C2.43 16.5 1.83 17.11 1.04 17.11C0.25 17.11 -0.35 16.5 -0.35 15.7ZM3.48 6.89C3.48 5.59 4.36 4.72 5.68 4.72C7 4.72 7.88 5.59 7.88 6.89V17.11C7.88 18.41 7 19.28 5.68 19.28C4.36 19.28 3.48 18.41 3.48 17.11ZM9.02 10.1H15.08V13.9H9.02ZM16.22 6.89C16.22 5.59 17.1 4.72 18.42 4.72C19.74 4.72 20.62 5.59 20.62 6.89V17.11C20.62 18.41 19.74 19.28 18.42 19.28C17.1 19.28 16.22 18.41 16.22 17.11ZM21.57 8.29C21.57 7.49 22.17 6.88 22.96 6.88C23.75 6.88 24.35 7.49 24.35 8.29V15.7C24.35 16.5 23.75 17.11 22.96 17.11C22.17 17.11 21.57 16.5 21.57 15.7Z"/></svg><span>This Month</span></span><span class="pg-go" aria-hidden="true">&rsaquo;</span></span><span class="pg-val"><b id="ovMonth">0</b><small id="ovMonthUnit">workouts</small></span><span class="pg-mini days" id="pgMonthChart" aria-hidden="true"></span></button>
         <button type="button" class="pg-card pg-tile" id="pgTotal"><span class="pg-head"><span class="pg-title"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M-0.35 8.29C-0.35 7.49 0.25 6.88 1.04 6.88C1.83 6.88 2.43 7.49 2.43 8.29V15.7C2.43 16.5 1.83 17.11 1.04 17.11C0.25 17.11 -0.35 16.5 -0.35 15.7ZM3.48 6.89C3.48 5.59 4.36 4.72 5.68 4.72C7 4.72 7.88 5.59 7.88 6.89V17.11C7.88 18.41 7 19.28 5.68 19.28C4.36 19.28 3.48 18.41 3.48 17.11ZM9.02 10.1H15.08V13.9H9.02ZM16.22 6.89C16.22 5.59 17.1 4.72 18.42 4.72C19.74 4.72 20.62 5.59 20.62 6.89V17.11C20.62 18.41 19.74 19.28 18.42 19.28C17.1 19.28 16.22 18.41 16.22 17.11ZM21.57 8.29C21.57 7.49 22.17 6.88 22.96 6.88C23.75 6.88 24.35 7.49 24.35 8.29V15.7C24.35 16.5 23.75 17.11 22.96 17.11C22.17 17.11 21.57 16.5 21.57 15.7Z"/></svg><span>Total</span></span><span class="pg-go" aria-hidden="true">&rsaquo;</span></span><span class="pg-val"><b id="ovTotal">0</b><small id="ovTotalUnit">workouts</small></span><span class="pg-mini" id="pgTotalChart" aria-hidden="true"></span></button>
       </div>
-      <button type="button" class="pg-card pg-week" id="pgWeek"><span class="pg-head"><span class="pg-title"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" fill-rule="evenodd"><path d="M7 1.5a1 1 0 0 1 1 1V4h8V2.5a1 1 0 1 1 2 0V4h.5A3.5 3.5 0 0 1 22 7.5v11a3.5 3.5 0 0 1-3.5 3.5h-13A3.5 3.5 0 0 1 2 18.5v-11A3.5 3.5 0 0 1 5.5 4H6V2.5a1 1 0 0 1 1-1zM4 9.5v9A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-9zm3.2 2.7h2.6v2.6H7.2zm4.4 0h2.6v2.6h-2.6zm4.4 0h2.6v2.6H16zm-8.8 4.2h2.6V19H7.2zm4.4 0h2.6V19h-2.6z"/></svg><span>This week</span></span><span class="pg-when"><span id="pgWeekDates"></span><span class="pg-go" aria-hidden="true">&rsaquo;</span></span></span><span class="pg-val"><b id="pgWeekN">0 of 0</b><small id="pgWeekUnit">workouts</small></span><span class="pg-days" id="pgDays" aria-hidden="true"></span><span class="pg-foot" id="pgAvg" hidden></span></button>
+      <button type="button" class="pg-card pg-week" id="pgWeek"><span class="pg-head"><span class="pg-title"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" fill-rule="evenodd"><path d="M7 1.5a1 1 0 0 1 1 1V4h8V2.5a1 1 0 1 1 2 0V4h.5A3.5 3.5 0 0 1 22 7.5v11a3.5 3.5 0 0 1-3.5 3.5h-13A3.5 3.5 0 0 1 2 18.5v-11A3.5 3.5 0 0 1 5.5 4H6V2.5a1 1 0 0 1 1-1zM4 9.5v9A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-9zm3.2 2.7h2.6v2.6H7.2zm4.4 0h2.6v2.6h-2.6zm4.4 0h2.6v2.6H16zm-8.8 4.2h2.6V19H7.2zm4.4 0h2.6V19h-2.6z"/></svg><span>This Week</span></span><span class="pg-when"><span id="pgWeekDates"></span><span class="pg-go" aria-hidden="true">&rsaquo;</span></span></span><span class="pg-val"><b id="pgWeekN">0 of 0</b><small id="pgWeekUnit">workouts</small></span><span class="pg-days" id="pgDays" aria-hidden="true"></span><span class="pg-foot" id="pgAvg" hidden></span></button>
       <div class="pg-card pg-gap" id="pgAttend" hidden></div>
-      <h2 class="pg-sec" id="pgStrongCap" hidden>Getting stronger</h2>
+      <h2 class="pg-sec" id="pgStrongCap" hidden>Getting Stronger</h2>
       <button type="button" class="pg-card" id="pgStrong" hidden></button>
       <ul class="list pg-gap" id="pgStrongList" hidden></ul>
-      <div class="ov-pick"><svg class="ov-mag" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M10.5 2.5a8 8 0 0 1 6.4 12.8l4.4 4.4a1.3 1.3 0 0 1-1.85 1.85l-4.4-4.4A8 8 0 1 1 10.5 2.5zm0 2.6a5.4 5.4 0 1 0 0 10.8 5.4 5.4 0 0 0 0-10.8z"/></svg><input id="ovEx" placeholder="Look up an exercise" autocomplete="off" autocapitalize="sentences" aria-label="Look up an exercise"><button class="ov-clear" id="ovClear" type="button" aria-label="Clear" hidden>&times;</button><ul class="sugg" id="ovSugg" hidden></ul></div>
+      <div class="ov-pick"><svg class="ov-mag" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M10.5 2.5a8 8 0 0 1 6.4 12.8l4.4 4.4a1.3 1.3 0 0 1-1.85 1.85l-4.4-4.4A8 8 0 1 1 10.5 2.5zm0 2.6a5.4 5.4 0 1 0 0 10.8 5.4 5.4 0 0 0 0-10.8z"/></svg><input id="ovEx" placeholder="Look Up an Exercise" autocomplete="off" autocapitalize="sentences" aria-label="Look Up an Exercise"><button class="ov-clear" id="ovClear" type="button" aria-label="Clear" hidden>&times;</button><ul class="sugg" id="ovSugg" hidden></ul></div>
       <div class="ov-best" id="ovBest" hidden><button type="button" class="ov-tile best" id="ovBestBtn"><b id="ovBestVal"></b><span>Best</span></button><span class="ov-none" id="ovNone" hidden></span></div>
       <ul class="list pg-bests" id="pgBests" hidden></ul>
       <div class="pg-card pg-gap" id="pgSessions" hidden></div>
@@ -3528,15 +3527,15 @@
     <div data-tab="workouts" id="tplList" hidden></div>
     <h2 data-tab="workouts" class="card-head" id="partHead" hidden>Unfinished</h2>
     <ul data-tab="workouts" class="list" id="partList" hidden></ul>
-    <div data-tab="workouts" class="card-head miss-head" id="missHead" hidden><h2>Missed</h2><button type="button" class="miss-all" id="skipAll" hidden>Skip all</button></div>
+    <div data-tab="workouts" class="card-head miss-head" id="missHead" hidden><h2>Missed</h2><button type="button" class="miss-all" id="skipAll" hidden>Skip All</button></div>
     <ul data-tab="workouts" class="list" id="missList" hidden></ul>
-    <div data-tab="workouts" class="card-head miss-head ip-head" id="todayHead" hidden><h2>Today</h2><span class="ip" id="todayGoing" hidden>In progress</span></div>
+    <div data-tab="workouts" class="card-head miss-head ip-head" id="todayHead" hidden><h2>Today</h2><span class="ip" id="todayGoing" hidden>In Progress</span></div>
     <ul data-tab="workouts" class="list" id="todayList" hidden></ul>
-    <div data-tab="workouts" class="card-head miss-head" id="nextHead" hidden><h2>Up next</h2><button type="button" class="next-fold" id="nextFold" aria-label="Show less" aria-expanded="true" aria-controls="nextList" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div data-tab="workouts" class="card-head miss-head" id="nextHead" hidden><h2>Up Next</h2><button type="button" class="next-fold" id="nextFold" aria-label="Show Less" aria-expanded="true" aria-controls="nextList" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <ul data-tab="workouts" class="list" id="nextList" hidden></ul>
     <ul data-tab="workouts" class="list" id="histCard" hidden><li><button type="button" id="histBtn"><span style="min-width:0"><span class="pri">History</span><span class="sec" id="histSub"></span></span><span class="chev">&rsaquo;</span></button></li></ul>
     <div data-tab="workouts" class="empty" id="trainingEmpty" hidden>No workouts yet.</div>
-    <div data-tab="profile" class="foot-pills reports trainer-only" id="reportWrap"><span class="rep-cap">Report PDF</span><button class="pill" type="button" id="reportBtn" aria-haspopup="dialog">Monthly report</button></div>
+    <div data-tab="profile" class="foot-pills reports trainer-only" id="reportWrap"><span class="rep-cap">Report PDF</span><button class="pill" type="button" id="reportBtn" aria-haspopup="dialog">Monthly Report</button></div>
     <div data-tab="notes" id="notesWrap">
       <div class="co-tiles" id="coachTiles"><button type="button" class="co-tile" id="tileGoals"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.4" y="4.6" width="19.2" height="14.8" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="8.5" cy="10.3" r="2.2" fill="currentColor"/><path fill="currentColor" d="M4.9 16.3c.5-1.9 1.9-3 3.6-3s3.1 1.1 3.6 3z"/><path d="M14.2 10h4.4M14.2 13.6h3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span><span class="tn" id="tileGoalsN"></span><span class="tw">About</span></button><button type="button" class="co-tile" id="tileNotes"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6.5 3h8.1c.5 0 1 .2 1.4.6l3.4 3.4c.4.4.6.9.6 1.4V19a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1.6 9.1a.8.8 0 0 0 0 1.6h7.8a.8.8 0 0 0 0-1.6zm0 3.6a.8.8 0 0 0 0 1.6h5.4a.8.8 0 0 0 0-1.6z"/></svg></span><span class="tn" id="tileNotesN"></span><span class="tw">Notes</span></button><button type="button" class="co-tile" id="tileVideos"><span class="ti"><svg viewBox="0 0 24 22" aria-hidden="true" fill="currentColor"><rect x="2.4" y="5.4" width="13.4" height="11.2" rx="3"/><path d="M16.6 9.2l3.8-2.3c.5-.3 1.1.1 1.1.6v7c0 .5-.6.9-1.1.6l-3.8-2.3z"/></svg></span><span class="tn" id="tileVideosN"></span><span class="tw">Videos</span></button></div>
       <h2 class="co-head ur-head" id="unreadHead">Unread<button type="button" class="ur-clear" id="unreadClear" hidden>Clear All</button></h2>
@@ -3556,19 +3555,19 @@
     <button class="notice limits-note trainer-only" id="limitsNote" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-45 12 12)"><path fill="currentColor" fill-rule="evenodd" d="M6.5 7h11a5 5 0 0 1 0 10h-11a5 5 0 0 1 0-10zM8.3 8.1h1.05v7.8H8.3zM14.65 8.1h1.05v7.8h-1.05zM10.95 11a.75.75 0 1 1 0-.01zM13.8 11a.75.75 0 1 1 0-.01zM10.95 13.05a.75.75 0 1 1 0-.01zM13.8 13.05a.75.75 0 1 1 0-.01z"/></g></svg><span class="lim-text" id="limitsText"></span><span class="chev" aria-hidden="true">&rsaquo;</span></button>
     <input type="checkbox" switch id="hapticSwitch" class="vh" tabindex="-1" aria-hidden="true">
     <div class="rows" id="rows"></div>
-    <div class="start-row" id="startRow" hidden><button class="btn ink trainer-only" id="addRow" type="button">+ Add exercise</button><button class="btn outline trainer-only" id="tplFill" type="button" hidden>From template</button></div>
+    <div class="start-row" id="startRow" hidden><button class="btn ink trainer-only" id="addRow" type="button">+ Add Exercise</button><button class="btn outline trainer-only" id="tplFill" type="button" hidden>From Template</button></div>
     <div class="finish" id="finishWrap" hidden>
-      <button class="btn wide" id="finishBtn">Finish workout</button>
-      <div class="finished fin-col" id="finishedLine" hidden><span id="finishedText"></span><p class="fin-help" id="finHelp" hidden>Tap an exercise to change a weight or reps, or add a note.</p><button class="btn tint wide soft" id="unfinishBtn" type="button">Resume workout</button></div>
-      <div class="finished" id="skipLine"><button class="btn tint wide soft" id="skipBtn" type="button">Skip workout</button></div>
-      <div class="finished fin-col" id="skippedLine" hidden><span class="muted" id="skippedText" style="font-size:1.0625rem"></span><button class="btn tint wide soft" id="unskipBtn" type="button">Undo skip</button></div>
+      <button class="btn wide" id="finishBtn">Finish Workout</button>
+      <div class="finished fin-col" id="finishedLine" hidden><span id="finishedText"></span><p class="fin-help" id="finHelp" hidden>Tap an exercise to change a weight or reps, or add a note.</p><button class="btn tint wide soft" id="unfinishBtn" type="button">Resume Workout</button></div>
+      <div class="finished" id="skipLine"><button class="btn tint wide soft" id="skipBtn" type="button">Skip Workout</button></div>
+      <div class="finished fin-col" id="skippedLine" hidden><span class="muted" id="skippedText" style="font-size:1.0625rem"></span><button class="btn tint wide soft" id="unskipBtn" type="button">Undo Skip</button></div>
     </div>
     <div class="use trainer-only" id="useWrap" hidden>
-      <button class="btn" id="useBtn" type="button" style="width:100%">Use for a client</button>
+      <button class="btn" id="useBtn" type="button" style="width:100%">Use for a Client</button>
       <ul class="list" id="usePick" hidden style="margin-top:12px"></ul>
     </div>
     <div class="foot stack trainer-only">
-      <button class="btn danger wide" id="delTraining" type="button">Delete workout</button>
+      <button class="btn danger wide" id="delTraining" type="button">Delete Workout</button>
     </div>
   </section>
 </main>
@@ -3581,7 +3580,7 @@
       <ul class="list settings-list">
         <li><div class="srow wrap"><span id="awFromLabel">Starts</span><button type="button" class="aw-day" id="awFrom" aria-labelledby="awFromLabel awFrom"></button></div></li>
         <li><div class="srow wrap"><span id="awEndsLabel">Ends</span><span class="pop-sel"><button type="button" class="pop-btn" id="awEnds" value="off" aria-haspopup="menu" aria-labelledby="awEndsLabel awEndsV"><span class="pop-v" id="awEndsV"></span><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></button></span></div></li>
-        <li id="awUntilRow" hidden><div class="srow wrap"><span id="awUntilLabel">Last day</span><button type="button" class="aw-day" id="awUntil" aria-labelledby="awUntilLabel awUntil"></button></div></li>
+        <li id="awUntilRow" hidden><div class="srow wrap"><span id="awUntilLabel">Last Day</span><button type="button" class="aw-day" id="awUntil" aria-labelledby="awUntilLabel awUntil"></button></div></li>
       </ul>
       <ul class="list settings-list" id="awUsesList">
         <li><div class="srow wrap"><span id="awUsesLabel">Uses</span><span class="pop-sel"><button type="button" class="pop-btn" id="awUses" value="none" aria-haspopup="menu" aria-labelledby="awUsesLabel awUsesV"><span class="pop-v" id="awUsesV"></span><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></button></span></div></li>
@@ -3607,8 +3606,8 @@
   <button type="button" data-tab="profile"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M1.79 8.54H4.65Q6.7 8.54 6.7 10.5V19.22Q6.7 21.18 4.65 21.18H1.79Q-0.26 21.18 -0.26 19.22V10.5Q-0.26 8.54 1.79 8.54ZM10.56 5.69H13.44Q15.49 5.69 15.49 7.65V19.22Q15.49 21.18 13.44 21.18H10.56Q8.51 21.18 8.51 19.22V7.65Q8.51 5.69 10.56 5.69ZM19.35 2.82H22.21Q24.26 2.82 24.26 4.78V19.22Q24.26 21.18 22.21 21.18H19.35Q17.3 21.18 17.3 19.22V4.78Q17.3 2.82 19.35 2.82Z"/></svg><span>Progress</span></button>
   <button type="button" data-tab="notes"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4.5 3.5h9.8a2.6 2.6 0 0 1 2.6 2.6v5.6a2.6 2.6 0 0 1-2.6 2.6H9.2l-3.3 2.6c-.5.4-1.2 0-1.2-.6v-2.1a2.5 2.5 0 0 1-2.4-2.5V6.1a2.6 2.6 0 0 1 2.2-2.6zm14 4.6h.9a2.4 2.4 0 0 1 2.4 2.4v5a2.4 2.4 0 0 1-2.2 2.4v1.8c0 .6-.7.9-1.1.5l-2.8-2.3h-4.1a2.4 2.4 0 0 1-2.2-1.4h4.2a4.9 4.9 0 0 0 4.9-4.9z"/></svg><span>Coaching</span><i class="tab-badge" id="notesBadge" hidden></i></button>
 </nav>
-<button class="dock-add trainer-only" id="addBtn" type="button" aria-label="New workout" hidden><svg class="dk-plus" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5.25v13.5M5.25 12h13.5"/></svg><svg class="dk-note" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6"/><path d="M18.4 2.6a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></button>
-<button class="dock-add trainer-only" id="addExBtn" type="button" aria-label="Add exercise" title="Add exercise" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5.25v13.5M5.25 12h13.5"/></svg></button>
+<button class="dock-add trainer-only" id="addBtn" type="button" aria-label="New Workout" hidden><svg class="dk-plus" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5.25v13.5M5.25 12h13.5"/></svg><svg class="dk-note" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6"/><path d="M18.4 2.6a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></button>
+<button class="dock-add trainer-only" id="addExBtn" type="button" aria-label="Add Exercise" title="Add Exercise" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5.25v13.5M5.25 12h13.5"/></svg></button>
 </div>
 <div class="csearch trainer-only" id="cSearch" role="search" hidden><label class="cs-field"><svg class="cs-mag" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M10.5 2.5a8 8 0 0 1 6.4 12.8l4.4 4.4a1.3 1.3 0 0 1-1.85 1.85l-4.4-4.4A8 8 0 1 1 10.5 2.5zm0 2.6a5.4 5.4 0 1 0 0 10.8 5.4 5.4 0 0 0 0-10.8z"/></svg><input id="cSearchIn" type="search" placeholder="Search" aria-label="Search clients" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"></label><button class="cs-x" id="cSearchX" type="button" aria-label="Cancel" hidden><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button></div>
 <div id="selFoot" class="trainer-only" hidden><div class="dock-add sel-count" role="status"><span id="selWords">Select Notes</span></div><button class="dock-add sel-trash" id="selTrash" type="button" aria-label="Delete"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M9.5 6.5V4.8c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2v1.7M6.2 6.5l.9 12.3c.1 1 .9 1.7 1.9 1.7h6c1 0 1.8-.7 1.9-1.7l.9-12.3M10 10v7M14 10v7"/></svg></button></div>
@@ -3618,11 +3617,11 @@
 <div id="addedNote" role="status" hidden><span class="an-text"><span id="addedWho"></span><span id="addedWhat"></span></span><button type="button" id="addedGo"></button></div>
 <div id="ctxDim" hidden></div><div id="ctxLift" hidden aria-hidden="true" inert></div><div id="whenBg" hidden><div id="whenPop" role="dialog" aria-live="polite"></div></div>
 <input type="file" id="photoInput" accept="image/*" hidden>
-<div class="sheet-bg" id="pvSheet" hidden><div class="sheet pv-sheet" id="pvBox" role="dialog" aria-modal="true" aria-labelledby="pvTitle" tabindex="-1"><div class="pv-bar" id="pvBar"><button class="pv-x" id="pvX" type="button" aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><p class="pv-bar-title" id="pvBarTitle" aria-hidden="true"></p><div class="pv-tools"><button class="pv-x pv-more" id="pvMore" type="button" aria-label="More" aria-haspopup="menu"><svg viewBox="0 0 22 22" aria-hidden="true" fill="currentColor"><circle cx="3.13" cy="11" r="1.97"/><circle cx="11" cy="11" r="1.97"/><circle cx="18.87" cy="11" r="1.97"/></svg></button><button class="pv-edit" id="pvEdit" type="button" hidden>Edit</button><div class="pv-pager" role="group" aria-label="Workouts"><button id="pvPrev" type="button" aria-label="Previous workout"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 3.2 5.7 9l5.8 5.8"/></svg></button><button id="pvNext" type="button" aria-label="Next workout"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.2 12.3 9l-5.8 5.8"/></svg></button></div></div></div><div class="pv-scroll" id="pvScroll" tabindex="0" role="group" aria-labelledby="pvTitle"><h3 id="pvTitle"></h3><p class="pv-day" id="pvDay"></p><div class="pv-cards" id="pvCards" role="group" aria-label="Exercises"></div></div><div class="ask-actions"><button class="btn" id="pvGo" type="button">Start workout</button></div><div class="pv-miss" id="pvMiss" hidden><button class="btn tint wide soft" id="pvMissMove" type="button">Reschedule</button><button class="btn tint wide soft" id="pvMissSkip" type="button">Skip</button></div><p class="vh" id="pvSay" aria-live="polite"></p></div></div>
+<div class="sheet-bg" id="pvSheet" hidden><div class="sheet pv-sheet" id="pvBox" role="dialog" aria-modal="true" aria-labelledby="pvTitle" tabindex="-1"><div class="pv-bar" id="pvBar"><button class="pv-x" id="pvX" type="button" aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><p class="pv-bar-title" id="pvBarTitle" aria-hidden="true"></p><div class="pv-tools"><button class="pv-x pv-more" id="pvMore" type="button" aria-label="More" aria-haspopup="menu"><svg viewBox="0 0 22 22" aria-hidden="true" fill="currentColor"><circle cx="3.13" cy="11" r="1.97"/><circle cx="11" cy="11" r="1.97"/><circle cx="18.87" cy="11" r="1.97"/></svg></button><button class="pv-edit" id="pvEdit" type="button" hidden>Edit</button><div class="pv-pager" role="group" aria-label="Workouts"><button id="pvPrev" type="button" aria-label="Previous workout"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 3.2 5.7 9l5.8 5.8"/></svg></button><button id="pvNext" type="button" aria-label="Next workout"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.2 12.3 9l-5.8 5.8"/></svg></button></div></div></div><div class="pv-scroll" id="pvScroll" tabindex="0" role="group" aria-labelledby="pvTitle"><h3 id="pvTitle"></h3><p class="pv-day" id="pvDay"></p><div class="pv-cards" id="pvCards" role="group" aria-label="Exercises"></div></div><div class="ask-actions"><button class="btn" id="pvGo" type="button">Start Workout</button></div><div class="pv-miss" id="pvMiss" hidden><button class="btn tint wide soft" id="pvMissMove" type="button">Reschedule</button><button class="btn tint wide soft" id="pvMissSkip" type="button">Skip</button></div><p class="vh" id="pvSay" aria-live="polite"></p></div></div>
 <div class="sheet-bg mid" id="askSheet" hidden><div class="sheet ask confirm-sheet" role="alertdialog" aria-modal="true" aria-labelledby="askTitle" aria-describedby="askText"><div class="ask-words" id="askWords"><h3 id="askTitle"></h3><p class="lead" id="askText"></p></div><input class="ask-input" id="askInput" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-labelledby="askTitle" hidden><div class="ask-actions"><button class="btn danger" id="askYes" type="button">Delete</button><button class="btn quiet" id="askNo" type="button">Cancel</button></div></div></div>
-<div class="sheet-bg" id="repSheet" hidden><div class="sheet tall ask confirm-sheet rep-sheet" role="dialog" aria-modal="true" aria-labelledby="repTitle" aria-describedby="repLead"><div class="sheet-head x-head"><button class="pv-x" id="repNo" type="button" aria-label="Cancel"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><h3 id="repTitle">Monthly report</h3><span class="x-head-sp" aria-hidden="true"></span></div><p class="lead" id="repLead"></p><ul class="list settings-list"><li><div class="srow"><span id="repMonthLabel">Month</span><span class="pop-sel"><button type="button" class="pop-btn" id="repMonth" value="" aria-haspopup="menu" aria-labelledby="repMonthLabel repMonthV"><span class="pop-v" id="repMonthV"></span><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></button></span></div></li><li><div class="srow sw-row"><span id="repNotesLabel">Include your notes</span><button class="ios-switch" id="repNotes" type="button" role="switch" aria-checked="false" aria-labelledby="repNotesLabel" aria-describedby="repFoot"></button></div></li></ul><p class="rep-foot" id="repFoot"></p><div class="ask-actions"><button class="btn" id="repShare" type="button">Share</button></div></div></div>
+<div class="sheet-bg" id="repSheet" hidden><div class="sheet tall ask confirm-sheet rep-sheet" role="dialog" aria-modal="true" aria-labelledby="repTitle" aria-describedby="repLead"><div class="sheet-head x-head"><button class="pv-x" id="repNo" type="button" aria-label="Cancel"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><h3 id="repTitle">Monthly Report</h3><span class="x-head-sp" aria-hidden="true"></span></div><p class="lead" id="repLead"></p><ul class="list settings-list"><li><div class="srow"><span id="repMonthLabel">Month</span><span class="pop-sel"><button type="button" class="pop-btn" id="repMonth" value="" aria-haspopup="menu" aria-labelledby="repMonthLabel repMonthV"><span class="pop-v" id="repMonthV"></span><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></button></span></div></li><li><div class="srow sw-row"><span id="repNotesLabel">Include Your Notes</span><button class="ios-switch" id="repNotes" type="button" role="switch" aria-checked="false" aria-labelledby="repNotesLabel" aria-describedby="repFoot"></button></div></li></ul><p class="rep-foot" id="repFoot"></p><div class="ask-actions"><button class="btn" id="repShare" type="button">Share</button></div></div></div>
 <div class="sheet-bg" id="altSheet" hidden><div class="sheet tall ask confirm-sheet pick-sheet alt-sheet" role="dialog" aria-modal="true" aria-labelledby="altTitle" tabindex="-1"><div class="sheet-head x-head"><button class="pv-x" id="altX" type="button" aria-label="Cancel"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><h3 id="altTitle">Alternatives</h3><span class="x-head-sp" aria-hidden="true"></span></div><p class="lead" id="altLead"></p><ul class="list" id="altRows"></ul><div class="ask-actions"><button class="btn quiet" id="altDone" type="button">Done</button></div></div></div>
-<div class="sheet-bg" id="noteSheet" hidden><div class="sheet tall ask confirm-sheet note-sheet" role="dialog" aria-modal="true" aria-labelledby="noteTitle"><div class="sheet-head x-head"><button class="pv-x" id="noteNo" type="button" aria-label="Cancel"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><h3 id="noteTitle">Add instructions</h3><span class="x-head-sp" aria-hidden="true"></span></div><p class="lead" id="noteLead"></p><textarea class="note-input" id="noteField" rows="5" maxlength="500" placeholder="Instructions for the client" autocomplete="off" autocapitalize="sentences" aria-labelledby="noteTitle" aria-describedby="noteLead"></textarea><div class="ask-actions"><button class="btn" id="noteOk" type="button">Add</button></div></div></div>
+<div class="sheet-bg" id="noteSheet" hidden><div class="sheet tall ask confirm-sheet note-sheet" role="dialog" aria-modal="true" aria-labelledby="noteTitle"><div class="sheet-head x-head"><button class="pv-x" id="noteNo" type="button" aria-label="Cancel"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><h3 id="noteTitle">Add Instructions</h3><span class="x-head-sp" aria-hidden="true"></span></div><p class="lead" id="noteLead"></p><textarea class="note-input" id="noteField" rows="5" maxlength="500" placeholder="Instructions for the client" autocomplete="off" autocapitalize="sentences" aria-labelledby="noteTitle" aria-describedby="noteLead"></textarea><div class="ask-actions"><button class="btn" id="noteOk" type="button">Add</button></div></div></div>
 <div class="sheet-bg" id="textSheet" hidden><div class="sheet tall ask confirm-sheet note-sheet" role="dialog" aria-modal="true" aria-labelledby="textTitle"><div class="sheet-head x-head"><button class="pv-x" id="textNo" type="button" aria-label="Cancel"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><h3 id="textTitle"></h3><span class="x-head-sp" aria-hidden="true"></span></div><p class="lead" id="textLead"></p><textarea class="note-input" id="textField" rows="5" maxlength="500" autocomplete="off" autocapitalize="sentences" aria-labelledby="textTitle" aria-describedby="textLead"></textarea><div class="ask-actions"><button class="btn" id="textOk" type="button">Save</button></div></div></div>
 <div class="sheet-bg" id="pickSheet" hidden><div class="sheet tall ask confirm-sheet pick-sheet" role="dialog" aria-modal="true" aria-labelledby="pickTitle"><div class="sheet-head x-head"><button class="pv-x pick-up" id="pickUp" type="button" hidden><svg viewBox="0 0 10.7 17.9" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 1.2 1.2 8.95 9.5 16.7"/></svg><span id="pickUpName"></span></button><button class="pv-x" id="pickNo" type="button" aria-label="Cancel"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><h3 id="pickTitle"></h3><span class="x-head-sp" aria-hidden="true"></span></div><div class="x-body" id="pickBody"><ul class="list" id="pickList"></ul></div></div></div>
 <div class="sheet-bg" id="skipSheet" hidden>
@@ -3631,16 +3630,16 @@
     <p class="lead" id="skLead">It stays in the list as skipped, with the reason. Undo is on the workout<span id="skFor" hidden> for 24 hours</span>.</p>
     <p class="lead" id="skLate" hidden></p>
     <hr>
-    <p class="cap">Reason (optional)</p>
+    <p class="cap">Reason (Optional)</p>
     <div class="reasons" id="skReasons" role="group" aria-label="Reason">
       <button type="button" data-reason="Sick" aria-pressed="false">Sick</button>
       <button type="button" data-reason="Injury" aria-pressed="false">Injury</button>
-      <button type="button" data-reason="No time" aria-pressed="false">No time</button>
+      <button type="button" data-reason="No time" aria-pressed="false">No Time</button>
       <button type="button" data-reason="Travelling" aria-pressed="false">Travelling</button>
-      <button type="button" data-reason="Rest day" aria-pressed="false">Rest day</button>
+      <button type="button" data-reason="Rest day" aria-pressed="false">Rest Day</button>
       <button type="button" data-reason="Other" aria-pressed="false">Other</button>
     </div>
-    <button class="btn" id="skGo" type="button">Skip workout</button>
+    <button class="btn" id="skGo" type="button">Skip Workout</button>
     <button class="btn quiet" id="skKeep" type="button">Cancel</button>
   </div>
 </div>
@@ -3649,7 +3648,7 @@
     <button class="pv-x" id="goalX" type="button" aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button>
     <h3 id="goalTitle">Workouts a Week</h3>
     <p class="goal-intro" id="goalIntro"></p>
-    <div class="goal-mid"><div class="goal-row"><button type="button" class="goal-step" id="goalMinus" aria-label="One fewer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5.5 12h13"/></svg></button><span class="goal-num" id="goalNum" aria-live="polite">3</span><button type="button" class="goal-step" id="goalPlus" aria-label="One more"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg></button></div><div class="goal-unit" id="goalUnit">Workouts a week</div></div>
+    <div class="goal-mid"><div class="goal-row"><button type="button" class="goal-step" id="goalMinus" aria-label="One fewer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5.5 12h13"/></svg></button><span class="goal-num" id="goalNum" aria-live="polite">3</span><button type="button" class="goal-step" id="goalPlus" aria-label="One more"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg></button></div><div class="goal-unit" id="goalUnit">Workouts a Week</div></div>
     <button class="btn" id="goalSet" type="button">Set Goal</button>
     <button class="btn danger" id="goalOff" type="button" hidden>Remove Goal</button>
   </div>
@@ -3667,15 +3666,15 @@
     <div id="pkStore" hidden>
       <ul>
         <li id="pkNameRow"><label class="srow"><span>Name</span><input class="pk-in" id="pkName" type="text" maxlength="60" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label></li>
-        <li id="pkClientRow"><label class="srow"><span>Client sees</span><input class="pk-in" id="pkClient" type="text" maxlength="60" placeholder="Same as name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label></li>
+        <li id="pkClientRow"><label class="srow"><span>Client Sees</span><input class="pk-in" id="pkClient" type="text" maxlength="60" placeholder="Same as Name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label></li>
         <li id="pkSizeRow"><div class="srow"><span id="pkSizeLabel">Sessions</span><input type="hidden" id="pkSize"><button type="button" class="pk-num pk-pill" id="pkSizeBtn" aria-expanded="false" aria-labelledby="pkSizeLabel pkSizeBtn"></button></div></li>
         <li id="pkPriceRow"><label class="srow"><span>Price</span><span class="pk-num pk-money"><span aria-hidden="true">$</span><input id="pkPrice" type="text" inputmode="numeric" maxlength="9" placeholder="0" autocomplete="off" enterkeyhint="done" aria-label="Price in dollars"></span></label></li>
         <li id="pkLenRow"><div class="srow"><span id="pkLenLabel">Length</span><input type="hidden" id="pkLen"><input type="hidden" id="pkUnit"><button type="button" class="pk-num pk-pill" id="pkLenBtn" aria-expanded="false" aria-labelledby="pkLenLabel pkLenBtn"></button></div></li>
-        <li id="pkIncRow"><div class="srow sw-row"><span id="pkIncLabel">Sessions included</span><button type="button" class="ios-switch" id="pkInc" role="switch" aria-labelledby="pkIncLabel" aria-checked="false"></button></div></li>
-        <li id="pkTypeRow"><div class="srow wrap"><span id="pkTypeLabel">Session type</span><span class="pop-sel"><button type="button" class="pop-btn" id="pkType" value="person" aria-haspopup="menu" aria-labelledby="pkTypeLabel pkTypeV"><span class="pop-v" id="pkTypeV"></span><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></button></span></div></li>
-        <li id="pkDefRow"><div class="srow sw-row"><span id="pkDefLabel">In person by default</span><button type="button" class="ios-switch" id="pkDef" role="switch" aria-labelledby="pkDefLabel" aria-checked="true"></button></div></li>
-        <li id="pkCarryRow"><div class="srow sw-row"><span id="pkCarryLabel">Carry over unused sessions</span><button type="button" class="ios-switch" id="pkCarry" role="switch" aria-labelledby="pkCarryLabel" aria-checked="false"></button></div></li>
-        <li id="pkDoneRow"><div class="srow wrap"><span id="pkDoneLabel">When it&rsquo;s done</span><span class="pop-sel"><button type="button" class="pop-btn" id="pkDone" value="renew" aria-haspopup="menu" aria-labelledby="pkDoneLabel pkDoneV"><span class="pop-v" id="pkDoneV"></span><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></button></span></div></li>
+        <li id="pkIncRow"><div class="srow sw-row"><span id="pkIncLabel">Sessions Included</span><button type="button" class="ios-switch" id="pkInc" role="switch" aria-labelledby="pkIncLabel" aria-checked="false"></button></div></li>
+        <li id="pkTypeRow"><div class="srow wrap"><span id="pkTypeLabel">Session Type</span><span class="pop-sel"><button type="button" class="pop-btn" id="pkType" value="person" aria-haspopup="menu" aria-labelledby="pkTypeLabel pkTypeV"><span class="pop-v" id="pkTypeV"></span><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></button></span></div></li>
+        <li id="pkDefRow"><div class="srow sw-row"><span id="pkDefLabel">In Person by Default</span><button type="button" class="ios-switch" id="pkDef" role="switch" aria-labelledby="pkDefLabel" aria-checked="true"></button></div></li>
+        <li id="pkCarryRow"><div class="srow sw-row"><span id="pkCarryLabel">Carry Over Unused Sessions</span><button type="button" class="ios-switch" id="pkCarry" role="switch" aria-labelledby="pkCarryLabel" aria-checked="false"></button></div></li>
+        <li id="pkDoneRow"><div class="srow wrap"><span id="pkDoneLabel">When It&rsquo;s Done</span><span class="pop-sel"><button type="button" class="pop-btn" id="pkDone" value="renew" aria-haspopup="menu" aria-labelledby="pkDoneLabel pkDoneV"><span class="pop-v" id="pkDoneV"></span><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></button></span></div></li>
       </ul>
       <p class="list-foot" id="pkFootName"></p><p class="list-foot" id="pkFootSize"></p><p class="list-foot" id="pkFootPrice"></p><p class="list-foot" id="pkFootType"></p><p class="list-foot" id="pkFootDone"></p>
       <div class="del-row" id="pkDelRow"><button type="button" class="btn danger wide" id="pkDel">Delete Package</button></div>
@@ -3686,9 +3685,9 @@
   <div class="sheet ib-sheet pk-sheet nc-sheet" role="dialog" aria-modal="true" aria-labelledby="ncTitle">
     <div class="ib-head"><button class="pv-x" id="ncX" type="button" aria-label="Cancel"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><h3 id="ncTitle">New Client</h3><span class="ib-right"><button class="pk-ok nc-ok" id="ncOk" type="button" aria-label="Done" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6l4.6 4.6L19.2 7.4"/></svg></button></span></div>
     <div class="ib-body" id="ncBody">
-      <ul class="list settings-list nc-list nc-first"><li><input class="nc-in" id="ncFirst" type="text" placeholder="First name" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-label="First name"></li><li><input class="nc-in" id="ncLast" type="text" placeholder="Last name" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-label="Last name"></li></ul>
-      <ul class="list settings-list nc-list hd-list"><li><input class="nc-in" id="ncEmail" type="email" placeholder="Email" maxlength="120" autocomplete="off" autocapitalize="none" inputmode="email" spellcheck="false" enterkeyhint="next" aria-label="Email" aria-describedby="ncFoot"></li><li><input class="nc-in" id="ncPhone" type="tel" placeholder="Phone" maxlength="30" autocomplete="off" inputmode="tel" enterkeyhint="done" aria-label="Phone"></li><li class="hd-row" data-k="dob" id="ncDobRow"><button type="button" aria-expanded="false"><span>Date of birth</span><span class="hd-val">Not set</span></button></li></ul>
-      <ul class="list settings-list nc-list" id="ncParentList" hidden><li><button type="button" id="ncParentRow"><span>Parent or guardian</span><span class="sub"><span class="val" id="ncParentVal">Choose</span><span class="chev">&rsaquo;</span></span></button></li><li id="ncPPhoneLi" hidden><div class="srow"><span>Phone</span><span class="sub"><span class="val" id="ncPPhoneVal"></span></span></div></li><li id="ncPEmailLi" hidden><div class="srow"><span>Email</span><span class="sub"><span class="val" id="ncPEmailVal"></span></span></div></li><li id="ncPNameLi" hidden><input class="nc-in" id="ncPName" type="text" placeholder="Parent&rsquo;s name" maxlength="80" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-label="Parent&rsquo;s name"></li><li id="ncPPhoneIn" hidden><input class="nc-in" id="ncPPhone" type="tel" placeholder="Parent&rsquo;s phone" maxlength="30" autocomplete="off" inputmode="tel" enterkeyhint="next" aria-label="Parent&rsquo;s phone"></li><li id="ncPEmailIn" hidden><input class="nc-in" id="ncPEmail" type="email" placeholder="Parent&rsquo;s email" maxlength="120" autocomplete="off" autocapitalize="none" inputmode="email" spellcheck="false" enterkeyhint="done" aria-label="Parent&rsquo;s email"></li></ul>
+      <ul class="list settings-list nc-list nc-first"><li><input class="nc-in" id="ncFirst" type="text" placeholder="First Name" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-label="First Name"></li><li><input class="nc-in" id="ncLast" type="text" placeholder="Last Name" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-label="Last Name"></li></ul>
+      <ul class="list settings-list nc-list hd-list"><li><input class="nc-in" id="ncEmail" type="email" placeholder="Email" maxlength="120" autocomplete="off" autocapitalize="none" inputmode="email" spellcheck="false" enterkeyhint="next" aria-label="Email" aria-describedby="ncFoot"></li><li><input class="nc-in" id="ncPhone" type="tel" placeholder="Phone" maxlength="30" autocomplete="off" inputmode="tel" enterkeyhint="done" aria-label="Phone"></li><li class="hd-row" data-k="dob" id="ncDobRow"><button type="button" aria-expanded="false"><span>Date of Birth</span><span class="hd-val">Not Set</span></button></li></ul>
+      <ul class="list settings-list nc-list" id="ncParentList" hidden><li><button type="button" id="ncParentRow"><span>Parent or Guardian</span><span class="sub"><span class="val" id="ncParentVal">Choose</span><span class="chev">&rsaquo;</span></span></button></li><li id="ncPPhoneLi" hidden><div class="srow"><span>Phone</span><span class="sub"><span class="val" id="ncPPhoneVal"></span></span></div></li><li id="ncPEmailLi" hidden><div class="srow"><span>Email</span><span class="sub"><span class="val" id="ncPEmailVal"></span></span></div></li><li id="ncPNameLi" hidden><input class="nc-in" id="ncPName" type="text" placeholder="Parent&rsquo;s Name" maxlength="80" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-label="Parent&rsquo;s Name"></li><li id="ncPPhoneIn" hidden><input class="nc-in" id="ncPPhone" type="tel" placeholder="Parent&rsquo;s Phone" maxlength="30" autocomplete="off" inputmode="tel" enterkeyhint="next" aria-label="Parent&rsquo;s Phone"></li><li id="ncPEmailIn" hidden><input class="nc-in" id="ncPEmail" type="email" placeholder="Parent&rsquo;s Email" maxlength="120" autocomplete="off" autocapitalize="none" inputmode="email" spellcheck="false" enterkeyhint="done" aria-label="Parent&rsquo;s Email"></li></ul>
       <p class="list-foot" id="ncFoot">Your client signs in to the app with this email.</p>
       <p class="list-foot nc-err" id="ncErr" role="alert" hidden></p>
     </div>
@@ -3706,11 +3705,11 @@
     <div class="ps-top noseg" id="psTop">
     <div class="ps-head">
       <button class="pv-x" id="psX" type="button" aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button>
-      <h3 id="psTitle">Note to your coach</h3>
+      <h3 id="psTitle">Note to Your Coach</h3>
       <div class="ps-ctitle" id="psCTitle" aria-hidden="true"></div>
       <button class="ps-ok" id="psOk" type="button" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 12.6l4.6 4.6 9.8-10.4"/></svg></button>
     </div>
-    <div class="coach-seg ps-seg" id="psSeg" role="radiogroup" aria-label="Who sees it" hidden><button type="button" role="radio" data-side="with" id="psWith" class="on" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 11.2a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8zm7.6.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 13c-4 0-7 2-7 4.5 0 .9.7 1.5 1.5 1.5h11c.8 0 1.5-.6 1.5-1.5C16 15 13 13 9 13zm7.6.3c-.6 0-1.2.1-1.8.2 1.3 1 2.2 2.4 2.2 4 0 .5-.1 1-.4 1.5h4.3c.8 0 1.4-.6 1.4-1.3 0-2.4-2.5-4.4-5.7-4.4z"/></svg><span id="psWithText">With client</span></button><button type="button" role="radio" data-side="own" id="psOwn" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5a4.5 4.5 0 0 1 4.5 4.5v2.5h.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h.5V7A4.5 4.5 0 0 1 12 2.5zm0 2A2.5 2.5 0 0 0 9.5 7v2.5h5V7A2.5 2.5 0 0 0 12 4.5z"/></svg><span>Only you</span></button></div>
+    <div class="coach-seg ps-seg" id="psSeg" role="radiogroup" aria-label="Who sees it" hidden><button type="button" role="radio" data-side="with" id="psWith" class="on" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M9 11.2a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 0 0 0 7.8zm7.6.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 13c-4 0-7 2-7 4.5 0 .9.7 1.5 1.5 1.5h11c.8 0 1.5-.6 1.5-1.5C16 15 13 13 9 13zm7.6.3c-.6 0-1.2.1-1.8.2 1.3 1 2.2 2.4 2.2 4 0 .5-.1 1-.4 1.5h4.3c.8 0 1.4-.6 1.4-1.3 0-2.4-2.5-4.4-5.7-4.4z"/></svg><span id="psWithText">With Client</span></button><button type="button" role="radio" data-side="own" id="psOwn" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5a4.5 4.5 0 0 1 4.5 4.5v2.5h.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h.5V7A4.5 4.5 0 0 1 12 2.5zm0 2A2.5 2.5 0 0 0 9.5 7v2.5h5V7A2.5 2.5 0 0 0 12 4.5z"/></svg><span>Only You</span></button></div>
     </div>
     <div class="ps-body" id="psBody"></div>
     <div class="ps-tools" id="psTools">
@@ -3733,32 +3732,32 @@
       <ul class="list settings-list es-list" id="esList" aria-label="Exercises"></ul>
     </div>
     <hr>
-    <p class="cap">Reason (optional)</p>
+    <p class="cap">Reason (Optional)</p>
     <div class="reasons" id="esReasons" role="group" aria-label="Reason">
-      <button type="button" data-reason="Short on time" aria-pressed="false">Short on time</button>
+      <button type="button" data-reason="Short on time" aria-pressed="false">Short on Time</button>
       <button type="button" data-reason="Fatigue" aria-pressed="false">Fatigue</button>
       <button type="button" data-reason="Discomfort" aria-pressed="false">Discomfort</button>
       <button type="button" data-reason="Other" aria-pressed="false">Other</button>
     </div>
     <p class="es-hint" id="esHint" hidden></p>
-    <button class="btn" id="esGo" type="button">Finish &amp; move on</button>
-    <button class="btn" id="esSkipAll" type="button" hidden>Skip superset</button>
+    <button class="btn" id="esGo" type="button">Finish &amp; Move On</button>
+    <button class="btn" id="esSkipAll" type="button" hidden>Skip Superset</button>
     <button class="btn quiet" id="esKeep" type="button">Cancel</button>
   </div>
 </div>
-<div id="draftBar" hidden><span class="draft-text">Unsaved changes</span><button class="btn quiet" id="draftDiscard" type="button">Discard</button><button class="btn sm" id="draftSave" type="button">Save template</button></div>
+<div id="draftBar" hidden><span class="draft-text">Unsaved Changes</span><button class="btn quiet" id="draftDiscard" type="button">Discard</button><button class="btn sm" id="draftSave" type="button">Save Template</button></div>
 <div id="kbbar" hidden aria-label="Keyboard options"><button class="kb-mode" type="button" tabindex="-1" aria-label="Letters or numbers">Aa</button><div class="kb-chips"></div><button class="kb-next" type="button" tabindex="-1">Next</button><button class="kb-done" type="button" tabindex="-1" aria-label="Done"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
 
 <section id="oneWin" hidden aria-labelledby="owTitle">
   <svg class="ow-glyph" viewBox="0 0 59 48" aria-hidden="true"><rect width="45" height="35" rx="7" fill="currentColor" opacity="0.5"/><rect class="ow-cut" x="10.5" y="9.5" width="52" height="42" rx="10.5"/><rect x="14" y="13" width="45" height="35" rx="7" fill="currentColor"/><circle class="ow-cut" cx="21.5" cy="20.4" r="2.25"/><circle class="ow-cut" cx="27.9" cy="20.4" r="2.25"/><circle class="ow-cut" cx="34.3" cy="20.4" r="2.25"/></svg>
   <h1 id="owTitle">Fiala is open in another window</h1>
   <p class="ow-line">Fiala works in one window at a time. It&nbsp;continues here when you close the other one.</p>
-  <div class="ow-act"><button class="btn" id="owUse" type="button">Use here</button><p class="ow-moving" id="owMoving" aria-live="polite"></p></div>
+  <div class="ow-act"><button class="btn" id="owUse" type="button">Use Here</button><p class="ow-moving" id="owMoving" aria-live="polite"></p></div>
 </section>
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=414").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=415").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

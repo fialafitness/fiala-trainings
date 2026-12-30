@@ -17,7 +17,7 @@ const stop = () => { for (const t of maps.timers.values()) clearTimeout(t); maps
 const settle = async () => { const until = Date.now() + 15000; do await tick(5); while ((app.get().inflight > 0 || maps.timers.size) && Date.now() < until); };
 const PK = { id: "pa", name: "In-home 10", kind: "sessions", size: 10, inPerson: true };
 const plan10 = (extra = {}) => ({ id: "pa", name: "In-home 10", kind: "sessions", size: 10, startedOn: day(-60), adjust: 4, ...extra });
-const row = (id, extra = {}) => ({ id, label: "1", name: "Back squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "", ...extra });
+const row = (id, extra = {}) => ({ id, label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "", ...extra });
 const wk = (id, date, extra = {}) => ({ id, clientId: "c1", title: "Legs " + id, date, createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [row("r" + id)], ...extra });
 function page(plan, { packages = [PK], list = [] } = {}) {
   stop(); fns.closeAway(); app.reset(); fns.setPreview(false);

@@ -11,7 +11,7 @@ await runScene(async (p) => {
   await p.evalJs(`window.__meas = (field, send) => { if (!field || !send) return null; const fb = field.getBoundingClientRect(), sb = send.getBoundingClientRect(); return { field: +fb.height.toFixed(2), top: +(sb.top - fb.top).toFixed(2), foot: +(fb.bottom - sb.bottom).toFixed(2), side: +(fb.right - sb.right).toFixed(2), arrow: [+sb.width.toFixed(1), +sb.height.toFixed(1)] }; }; true`);
   // the conversation page's answer box
   await own("page", () => p.evalJs(`(async () => { const i = __i, f = i.fns;
-    __seed({ rows: [{ id: "a", label: "1", name: "Back squat", posts: [{ id: "herpost0001", at: new Date(Date.now() - 3600000).toISOString(), by: "client", text: "Felt my lower back round. Can you check?" }] }] }); await __wait(200);
+    __seed({ rows: [{ id: "a", label: "1", name: "Back Squat", posts: [{ id: "herpost0001", at: new Date(Date.now() - 3600000).toISOString(), by: "client", text: "Felt my lower back round. Can you check?" }] }] }); await __wait(200);
     f.openPost("t1", "a", null); await __wait(500);
     const m = __meas(document.querySelector("#postCompose .pc-field"), document.getElementById("pcSend")); f.goBackNow(); await __wait(300); return m; })()`));
   // the opened banner's answer box (her note came in while the app was open)

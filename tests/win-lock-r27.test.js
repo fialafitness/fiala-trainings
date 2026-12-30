@@ -55,7 +55,7 @@ test("(v321, R26-TW-7) index.html starts main.js only through app/win.js, bootin
 test("(v321) the page as approved: its words (the owner's pick A), and nothing of the account showing over it (its bars and sheets sit above it, inert but still to be seen)", () => {
   assert.ok(html.includes('<h1 id="owTitle">Fiala is open in another window</h1>'));
   assert.ok(html.includes('<p class="ow-line">Fiala works in one window at a time. It&nbsp;continues here when you close the other one.</p>'));
-  assert.ok(html.includes('<button class="btn" id="owUse" type="button">Use here</button>'));
+  assert.ok(html.includes('<button class="btn" id="owUse" type="button">Use Here</button>'));
   assert.ok(winJs.includes('"Moving here…"'));
   assert.ok(/\n  body\.ow-on > :not\(header\):not\(#oneWin\):not\(#topEdge\):not\(#edgeNudge\):not\(script\) \{ display: none !important; \}/.test(html), "the rule hiding the rest of the page under body.ow-on");
 });

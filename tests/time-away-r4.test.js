@@ -12,7 +12,7 @@ const stop = () => { for (const t of maps.timers.values()) clearTimeout(t); maps
 const settle = async () => { const until = Date.now() + 15000; do await tick(5); while ((app.get().inflight > 0 || maps.timers.size) && Date.now() < until); };
 const PK = { id: "pa", name: "In-home 10", kind: "sessions", size: 10, inPerson: true };
 const plan10 = (extra = {}) => ({ id: "pa", name: "In-home 10", kind: "sessions", size: 10, startedOn: day(-60), adjust: 4, ...extra });
-const row = (id, extra = {}) => ({ id, label: "1", name: "Back squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "", ...extra });
+const row = (id, extra = {}) => ({ id, label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "", ...extra });
 const C = "5a1f0c2a-3d4e-4f5a-8b6c-7d8e9f0a1b2c", W1 = "7c2a1b3d-4e5f-4a6b-9c7d-8e9f0a1b2c3d", W2 = "9d3b2c4e-5f6a-4b7c-8d8e-9f0a1b2c3d4e";
 const wkS = (id, date, extra = {}) => ({ id, clientId: C, title: "Legs", date, createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [row("r" + id.slice(0, 4))], ...extra });
 async function cloud(plan, workouts) {                                 // the Mac (this app) and the server; the server's seeds stand in for his iPad

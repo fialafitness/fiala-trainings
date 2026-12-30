@@ -116,8 +116,8 @@ const typeNumber = async (id, to) => {                                   // the 
   return { rows: maps.trainings.get("t1").rows.map((r) => r.label + " " + r.name), unsaved: !!(td && td.dirty), sent: maps.dirty.has("trainings/t1") };
 };
 const out = {};
-openTemplate([R("b", "1a", "Bench press"), R("r", "1b", "Row"), R("c", "2", "Curl")]); out.top = await typeNumber("r", "1a");   // Row typed 1a: to the top of its superset
-openTemplate([R("b", "1a", "Bench press"), R("r", "1b", "Row"), R("f", "1c", "Face pull"), R("c", "2", "Curl")]); out.third = await typeNumber("b", "1c");   // Bench press typed 1c: to the superset's third place
+openTemplate([R("b", "1a", "Bench Press"), R("r", "1b", "Row"), R("c", "2", "Curl")]); out.top = await typeNumber("r", "1a");   // Row typed 1a: to the top of its superset
+openTemplate([R("b", "1a", "Bench Press"), R("r", "1b", "Row"), R("f", "1c", "Face Pull"), R("c", "2", "Curl")]); out.third = await typeNumber("b", "1c");   // Bench press typed 1c: to the superset's third place
 await new Promise((r) => setImmediate(r));
 out.rejected = rejected;
 console.log(JSON.stringify(out));

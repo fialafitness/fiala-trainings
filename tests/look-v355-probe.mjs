@@ -19,7 +19,7 @@ await runScene(async (p) => {
   await p.evalJs(`window.__five = async (view) => { const i = __i, f = i.fns;
     const day = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k); return f.localIso(d); };
     __seed({ view: "client", c: { plan: { id: "p1", name: "10 sessions", kind: "sessions", size: 10, startedOn: day(-20) } }, t: { title: "Planned", date: day(1) } }); await __wait(100);
-    const W = (id, title, extra) => i.maps.trainings.set(id, { id, clientId: "c1", title, createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "a", label: "1", name: "Back squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false }], ...extra });
+    const W = (id, title, extra) => i.maps.trainings.set(id, { id, clientId: "c1", title, createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "a", label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false }], ...extra });
     const now = new Date().toISOString();
     W("tDone", "Finished", { date: day(0), completedAt: now }); W("tSkip", "Skipped", { date: day(0), skippedAt: now, skipReason: "Sick" }); W("tLate", "Late", { date: day(2), skippedAt: now, lateCancel: now }); W("tMiss", "Missed", { date: day(-1) });
     i.set({ view: view === "client" ? { name: "client", id: "c1" } : { name: "training", id: view }, renderedTraining: null }); f.render(); await __wait(300); return true; };

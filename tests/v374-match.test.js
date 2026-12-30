@@ -34,7 +34,7 @@ test("v374 match list: the markup: her Settings (three boxes as his card), her P
   assert.ok(st.indexOf('id="themeSeg"') < st.indexOf('id="mePrivacy"') && st.indexOf('id="mePrivacy"') < st.indexOf('id="meEmail"') && !st.includes('id="meChoices"') && !st.includes('id="meChoicesFoot"'), "Privacy ›, a box of its own after Weights in and Appearance; the switches leave Settings");
   assert.ok(mp.includes('<h1 class="pagetitle">Privacy</h1>') && mp.includes('<p class="page-intro">Your choices about health details, sharing in an emergency and your time zone.</p>') && mp.indexOf('id="meChoices"') > 0 && mp.indexOf('id="meChoicesFoot"') > mp.indexOf('id="meChoices"') && mp.indexOf('id="meHealthNote"') > mp.indexOf('id="meChoicesFoot"'), "her Privacy page: the intro, the switches, their foot, her own line");
   assert.ok(!html.includes('id="vUnits"') && !html.includes('id="cardUnits"') && !html.includes("Units of Measure"), "no Units of Measure page or row");
-  assert.ok(/<li><button type="button" id="cardGoals">[^\n]*\n        <li><div class="srow wrap"><span>Weights in<\/span><div class="seg" id="unitSeg" role="radiogroup" aria-label="Weights in">/.test(card), "his card: Weights in, lb | kg, right under Goals");
+  assert.ok(/<li><button type="button" id="cardGoals">[^\n]*\n        <li><div class="srow wrap"><span>Weights In<\/span><div class="seg" id="unitSeg" role="radiogroup" aria-label="Weights In">/.test(card), "his card: Weights in, lb | kg, right under Goals");
   { const ids = ['id="cardPrivList"', 'id="cardStoreRow"', 'id="cardMinor"', 'id="cardHealthNote"', 'id="cardHealthDelRow"', 'id="cardShareList"', 'id="cardShareFoot"', 'id="cardZoneList"'].map((x) => priv.indexOf(x)); assert.ok(ids.every((n, k) => n > 0 && (k === 0 || n > ids[k - 1])), "his Privacy page: her answer first, Under 18, the line, Delete health details, then sharing in an emergency and the time zone: " + ids); }
   assert.ok(sec("vHealth").includes("<h1>Health Details</h1>") && sec("vSafety").includes("<h1>Health &amp; Safety</h1>"), "the shared pages' titles, as the rows");
   { const nc = html.slice(html.indexOf('id="ncBody"'), html.indexOf('id="ncFoot"')); assert.ok(nc.indexOf('id="ncEmail"') < nc.indexOf('id="ncPhone"') && nc.indexOf('id="ncPhone"') < nc.indexOf('id="ncDobRow"') && /id="ncEmail"[^>]*enterkeyhint="next"/.test(nc) && /id="ncPhone"[^>]*enterkeyhint="done"/.test(nc), "New Client: Email, Phone, Date of birth, as Personal Details"); }
@@ -60,7 +60,7 @@ test("v374 match list: his Privacy page's first row in his Share row's words; he
   assert.deepStrictEqual([
     fns.storeWords(c({ health: { state: "agreed", at: AT, by: "client" } })), fns.storeWords(c({ health: { state: "paper", at: AT, by: "coach" } })), fns.storeWords(c({ health: { state: "declined", at: AT, by: "client" } })),
     fns.storeWords(c({})), fns.storeWords(c({ health: { state: "legacy", at: AT } })), fns.storeWords(c({ health: { state: "agreed", at: AT, by: "client" } }, { birthday: (Y - 15) + "-01-01" }))],
-    ["Agreed", "Paper form", "Not agreed", "Not asked yet", "Not asked yet", "Waiting for a parent"]);
+    ["Agreed", "Paper Form", "Not Agreed", "Not Asked Yet", "Not Asked Yet", "Waiting for a Parent"]);
   assert.deepStrictEqual([
     fns.meHealthNote(c({ health: { state: "agreed", at: AT, by: "client" } })),
     fns.meHealthNote(c({ health: { state: "agreed", at: AT, by: "client", parent: { name: "Jane Smith", at: AT } } }, { birthday: (Y - 15) + "-01-01" })),
@@ -78,12 +78,12 @@ test("v374 match list: the words send her to Settings → Privacy, in the app an
   try {
     assert.strictEqual(fns.healthLockLine(maps.clients.get("c1")), "You chose not to store health details. Turn it on in Settings → Privacy.");
     maps.clients.get("c1").paused = true; maps.clients.get("c1").choices = { health: { state: "agreed", at: AT, by: "client" } }; maps.clients.get("c1").sex = "male";
-    assert.strictEqual(fns.healthLockLine(maps.clients.get("c1")), "Your coach has paused your access, so these can’t change now. To delete them, turn off Store health details in Settings → Privacy.");
+    assert.strictEqual(fns.healthLockLine(maps.clients.get("c1")), "Your coach has paused your access, so these can’t change now. To delete them, turn off Store Health Details in Settings → Privacy.");
   } finally { quiet(); app.reset(); }
-  for (const w of ["turn off Store health details in Settings \\u2192 Privacy, which deletes them.", "You can change this anytime in Settings \\u2192 Privacy.\"]", "\\u2019s Settings \\u2192 Privacy deletes them.", " can share it again in Settings \\u2192 Privacy\""]) assert.ok(src.includes(w), w);
-  assert.ok(!/in Settings\."\]|Store health details in Settings[.,]/.test(src.replace(/Settings \\u2192 Privacy/g, "")), "no word left sending her to Settings for a switch");
-  for (const w of ["with the Share in an emergency switch in Settings → Privacy:", "turn off Store health details in Settings → Privacy, which is as easy as agreeing", "with the Share time zone with coach switch in Settings → Privacy (while", "Either of you can turn it off in Settings → Privacy;", "Turn off Store health details in Settings → Privacy on your phone,", "in Settings → Privacy, turn off Store health details to delete all your health details.", "Share time zone with coach in Settings → Privacy, or remove your photo.", "- **Health Details:** your sex, height and body weight", "- **Health & Safety:** your injuries"]) assert.ok(pol.includes(w), w);
-  for (const w of ["under Health Details and Health & Safety, where you can see and change them.", "Turning off Store health details in Settings → Privacy withdraws your consent"]) assert.ok(hpol.includes(w), w);
+  for (const w of ["turn off Store Health Details in Settings \\u2192 Privacy, which deletes them.", "You can change this anytime in Settings \\u2192 Privacy.\"]", "\\u2019s Settings \\u2192 Privacy deletes them.", " can share it again in Settings \\u2192 Privacy\""]) assert.ok(src.includes(w), w);
+  assert.ok(!/in Settings\."\]|Store Health Details in Settings[.,]/.test(src.replace(/Settings \\u2192 Privacy/g, "")), "no word left sending her to Settings for a switch");
+  for (const w of ["with the Share in an Emergency switch in Settings → Privacy:", "turn off Store Health Details in Settings → Privacy, which is as easy as agreeing", "with the Share Time Zone with Coach switch in Settings → Privacy (while", "Either of you can turn it off in Settings → Privacy;", "Turn off Store Health Details in Settings → Privacy on your phone,", "in Settings → Privacy, turn off Store Health Details to delete all your health details.", "Share Time Zone with Coach in Settings → Privacy, or remove your photo.", "- **Health Details:** your sex, height and body weight", "- **Health & Safety:** your injuries"]) assert.ok(pol.includes(w), w);
+  for (const w of ["under Health Details and Health & Safety, where you can see and change them.", "Turning off Store Health Details in Settings → Privacy withdraws your consent"]) assert.ok(hpol.includes(w), w);
   const built = fs.readFileSync(new URL("../privacy.html", import.meta.url), "utf8"); assert.ok(built.includes("Settings → Privacy"), "the page built from it");
 });
 
@@ -96,11 +96,11 @@ test("v374 match list in the real page (v374-match-probe.mjs): her Settings and 
   assert.deepStrictEqual(P.priv.links, ["privacy.html", "health-privacy.html"], "the foot's two policies");
   assert.deepStrictEqual(P.notStored, ["", ""], "no values while nothing is stored");
   assert.deepStrictEqual(P.his, { first: true, line: "0px" }, "his Settings: Appearance first, no line over it");
-  assert.deepStrictEqual(P.card, { box: ["Goals", "Weights in"], on: "lb", units: false, after: { unit: "kg", on: "kg", card: true } }, "his card: " + JSON.stringify(P.card));
-  assert.deepStrictEqual(P.cardPriv, { intro: "Sam’s choices about health details, sharing in an emergency and their time zone.", first: ["Store health details", "Agreed"], order: true, del: true, share: "Allowed", paper: "Paper form", declined: "Not agreed", none: "Not asked yet", waiting: "Waiting for a parent" }, "his Privacy page: " + JSON.stringify(P.cardPriv));
+  assert.deepStrictEqual(P.card, { box: ["Goals", "Weights In"], on: "lb", units: false, after: { unit: "kg", on: "kg", card: true } }, "his card: " + JSON.stringify(P.card));
+  assert.deepStrictEqual(P.cardPriv, { intro: "Sam’s choices about health details, sharing in an emergency and their time zone.", first: ["Store Health Details", "Agreed"], order: true, del: true, share: "Allowed", paper: "Paper Form", declined: "Not Agreed", none: "Not Asked Yet", waiting: "Waiting for a Parent" }, "his Privacy page: " + JSON.stringify(P.cardPriv));
   assert.deepStrictEqual(P.titles, ["Health Details", "Health & Safety"]);
   assert.deepStrictEqual([P.workout.date, P.workout.tap, P.workout.her.date], ["Wednesday, Nov 4", true, "Wednesday, Nov 4"], "the long date in his look too, still his to tap");
-  assert.ok(/^In person · Session \d+ of 10$/.test(P.workout.row) && /^In person · Session \d+ of 10$/.test(P.workout.her.row), JSON.stringify(P.workout));
+  assert.ok(/^In Person · Session \d+ of 10$/.test(P.workout.row) && /^In Person · Session \d+ of 10$/.test(P.workout.her.row), JSON.stringify(P.workout));
   assert.deepStrictEqual(P.fits.map((f) => [f.w, /Session/.test(f.text), f.cut]), [[320, false, false], [402, true, false]], "a 320-point phone: the count alone, never cut; a 402: Session: " + JSON.stringify(P.fits));
   assert.deepStrictEqual(P.nc, { order: ["ncFirst", "ncLast", "ncEmail", "ncPhone"], foot: "ncParentList", next: "ncPhone" }, "New Client: " + JSON.stringify(P.nc));
   assert.deepStrictEqual(P.errs, [], "no errors");

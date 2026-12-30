@@ -11,18 +11,18 @@ import { test, assert } from "./assert.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const r = JSON.parse(execFileSync(process.execPath, [path.join(here, "finish-part-probe.mjs")], { encoding: "utf8", timeout: 90000 }).trim().split("\n").pop());
 const html = fs.readFileSync(path.join(here, "..", "index.html"), "utf8");
-const NONE = (word) => ({ title: "Finish early", fine: "What you logged stays saved.", go: "words: Select exercises to finish", skip: "Skip " + word + " [btn]" });   // v340 (his idea, 4 Dec 2026): nothing ticked, words in the button's place
+const NONE = (word) => ({ title: "Finish Early", fine: "What you logged stays saved.", go: "words: Select Exercises to Finish", skip: "Skip " + word + " [btn]" });   // v340 (his idea, 4 Dec 2026): nothing ticked, words in the button's place
 
 test("a giant set after 2 rounds: Finish early lists its 4 exercises, nothing ticked; Skip giant set is the purple one, Finish selected grey and does nothing", () => {
   const o = r.opened;
-  assert.deepStrictEqual({ title: o.title, fine: o.fine, go: o.go, skip: o.skip }, NONE("giant set"));
+  assert.deepStrictEqual({ title: o.title, fine: o.fine, go: o.go, skip: o.skip }, NONE("Giant Set"));
   assert.deepStrictEqual([o.up, o.list, o.all], [true, ["g1:false", "g2:false", "g3:false", "g4:false"], "Select All"]);
   assert.deepStrictEqual(r.nothingTicked, { sheet: true, rows: ["sq:4:done:4", "g1:2:open:2", "g2:2:open:2", "g3:2:open:2", "g4:2:open:2"] }, "Finish selected with nothing ticked: the sheet stays, nothing changes");
 });
 
 test("ticking swaps the colours and the words follow: one, then two exercises", () => {
-  assert.deepStrictEqual([r.oneTicked.title, r.oneTicked.fine, r.oneTicked.go, r.oneTicked.skip], ["Finish 1 exercise?", "Romanian deadlift, Step-up and Plank keep going. What you logged stays saved.", "Finish selected [btn]", "Skip giant set [btn tint]"]);   // v340 (his pick C): the button always says Finish selected
-  assert.deepStrictEqual([r.twoTicked.title, r.twoTicked.fine, r.twoTicked.go, r.twoTicked.skip, r.twoTicked.list], ["Finish 2 exercises?", "Romanian deadlift and Plank keep going. What you logged stays saved.", "Finish selected [btn]", "Skip giant set [btn tint]", ["g1:false", "g2:true", "g3:true", "g4:false"]]);
+  assert.deepStrictEqual([r.oneTicked.title, r.oneTicked.fine, r.oneTicked.go, r.oneTicked.skip], ["Finish 1 exercise?", "Romanian Deadlift, Step-Up and Plank keep going. What you logged stays saved.", "Finish Selected [btn]", "Skip Giant Set [btn tint]"]);   // v340 (his pick C): the button always says Finish selected
+  assert.deepStrictEqual([r.twoTicked.title, r.twoTicked.fine, r.twoTicked.go, r.twoTicked.skip, r.twoTicked.list], ["Finish 2 exercises?", "Romanian Deadlift and Plank keep going. What you logged stays saved.", "Finish Selected [btn]", "Skip Giant Set [btn tint]", ["g1:false", "g2:true", "g3:true", "g4:false"]]);
 });
 
 test("Finish 2 & keep going: only those two finish early, with the reason, queued for the server's rule; the card stays open on set 3, the two greyed with their line", () => {
@@ -39,27 +39,27 @@ test("Complete set logs set 3 for the two still going only; then every exercise 
 
 test("Skip giant set finishes every exercise at once, ticks or not; Select All, then Finish & move on, the same", () => {
   assert.deepStrictEqual(r.skipWhole, { up: false, rows: ["sq:4:done:4", "g1:2:done:2", "g2:2:done:2", "g3:2:done:2", "g4:2:done:2"] });
-  assert.deepStrictEqual([r.selectAll.title, r.selectAll.go, r.selectAll.skip, r.selectAll.all, r.selectAll.list], ["Finish this giant set?", "Finish selected [btn]", "Skip giant set [btn tint]", "Deselect All", ["g1:true", "g2:true", "g3:true", "g4:true"]]);
-  assert.deepStrictEqual([r.deselectAll.title, r.deselectAll.go, r.deselectAll.skip, r.deselectAll.all], ["Finish early", "words: Select exercises to finish", "Skip giant set [btn]", "Select All"]);
+  assert.deepStrictEqual([r.selectAll.title, r.selectAll.go, r.selectAll.skip, r.selectAll.all, r.selectAll.list], ["Finish this giant set?", "Finish Selected [btn]", "Skip Giant Set [btn tint]", "Deselect All", ["g1:true", "g2:true", "g3:true", "g4:true"]]);
+  assert.deepStrictEqual([r.deselectAll.title, r.deselectAll.go, r.deselectAll.skip, r.deselectAll.all], ["Finish Early", "words: Select Exercises to Finish", "Skip Giant Set [btn]", "Select All"]);
   assert.deepStrictEqual(r.allTicked, ["sq:4:done:4", "g1:2:done:2", "g2:2:done:2", "g3:2:done:2", "g4:2:done:2"]);
 });
 
 test("a superset: the same list of two, Skip superset; one finished early, the other goes on to set 2", () => {
-  assert.deepStrictEqual({ title: r.superset.title, fine: r.superset.fine, go: r.superset.go, skip: r.superset.skip }, NONE("superset"));
-  assert.deepStrictEqual([r.supersetOne.title, r.supersetOne.fine, r.supersetOne.go], ["Finish 1 exercise?", "Romanian deadlift keeps going. What you logged stays saved.", "Finish selected [btn]"]);
+  assert.deepStrictEqual({ title: r.superset.title, fine: r.superset.fine, go: r.superset.go, skip: r.superset.skip }, NONE("Superset"));
+  assert.deepStrictEqual([r.supersetOne.title, r.supersetOne.fine, r.supersetOne.go], ["Finish 1 exercise?", "Romanian Deadlift keeps going. What you logged stays saved.", "Finish Selected [btn]"]);
   assert.deepStrictEqual(r.supersetAfter, { rows: ["a:1:open:1", "b:1:done:1"], cur: "2 of 3", b: { boxes: false, short: "Finished early, ✓ 1 of 3 sets", grey: true } });
 });
 
 test("unchanged: a single exercise's Finish early has no list and no second button; v340 (his ask, 4 Dec 2026): a card not started has the list from the start, Skip selected, and one exercise skipped leaves the other going, the skipped one greyed \"Skipped\"", () => {
-  assert.deepStrictEqual(r.single, { up: true, title: "Finish this exercise?", fine: "What you logged stays saved. The remaining 2 sets will stay incomplete.", list: null, all: null, go: "Finish & move on [btn]", skip: null });
-  assert.deepStrictEqual(r.skipMode, { up: true, title: "Skip exercises", fine: null, list: ["a:false", "b:false"], all: "Select All", go: "words: Select exercises to skip", skip: "Skip superset [btn]" });
-  assert.deepStrictEqual(r.skipOne, { up: true, title: "Skip 1 exercise?", fine: "Romanian deadlift keeps going.", list: ["a:false", "b:true"], all: "Select All", go: "Skip selected [btn]", skip: "Skip superset [btn tint]" });
+  assert.deepStrictEqual(r.single, { up: true, title: "Finish this exercise?", fine: "What you logged stays saved. The remaining 2 sets will stay incomplete.", list: null, all: null, go: "Finish & Move On [btn]", skip: null });
+  assert.deepStrictEqual(r.skipMode, { up: true, title: "Skip Exercises", fine: null, list: ["a:false", "b:false"], all: "Select All", go: "words: Select Exercises to Skip", skip: "Skip Superset [btn]" });
+  assert.deepStrictEqual(r.skipOne, { up: true, title: "Skip 1 exercise?", fine: "Romanian Deadlift keeps going.", list: ["a:false", "b:true"], all: "Select All", go: "Skip Selected [btn]", skip: "Skip Superset [btn tint]" });
   assert.deepStrictEqual(r.skipAfter, { rows: ["a:0:open:0", "b:0:done:0"], cur: "1 of 3", b: { boxes: false, short: "Skipped", grey: true } });
 });
 
 test("the coach's Client view and the coach's own look get the same list; the coach's pick is his own save", () => {
   assert.deepStrictEqual(r.previewOpened.list, ["g1:false", "g2:false", "g3:false", "g4:false"]);
-  assert.deepStrictEqual(r.coachOpened.skip, "Skip giant set [btn]");
+  assert.deepStrictEqual(r.coachOpened.skip, "Skip Giant Set [btn]");
   assert.deepStrictEqual(r.coachAfter, { rows: ["sq:4:done:4", "g1:2:open:2", "g2:2:done:2", "g3:2:open:2", "g4:2:open:2"], touched: ["g2"] });
 });
 
@@ -69,7 +69,7 @@ test("a tri-set of 4, Lunge finished early after round 2: Mark set 3 as not done
 
 test("the sheet's markup and styles: the list, the second button, one size for both buttons, the greyed exercise", () => {
   assert.ok(html.includes('<div class="es-pick" id="esPick" hidden>') && html.includes('<ul class="list settings-list es-list" id="esList" aria-label="Exercises"></ul>'));
-  assert.ok(html.includes('<button class="btn" id="esSkipAll" type="button" hidden>Skip superset</button>'));
+  assert.ok(html.includes('<button class="btn" id="esSkipAll" type="button" hidden>Skip Superset</button>'));
   assert.ok(html.includes("#earlySheet .btn.tint { width: 100%; min-height: 50px; padding: 12px 32px; font-size: 1.0625rem; font-weight: 400; letter-spacing: 0.01em; }"), "the grey button the purple one's size: a swap moves nothing");
   assert.ok(html.includes(".group.multi .row.out-early > :not(.setlog-short) { opacity: 0.5; }"));
 });
@@ -91,12 +91,12 @@ test("the check round (F3): past its own sets an exercise finished early still s
 test("the second check round: a finished card's added exercise starts at set 1 (one finished early made it start at 2, two sets nobody lifted); Finish selected with nothing ticked eats no press; the folded card names every reason", () => {
   assert.deepStrictEqual(r.r2join, { rows: ["a:3:done:3", "b:3:done:3", "c:1:done:Discomfort:1", "e:0:open:0"], cur: "1 of 3" });
   assert.deepStrictEqual(r.r2tick, ["g1:false", "g2:true", "g3:false", "g4:false"], "a tick 150 ms after the grey button counts");
-  assert.deepStrictEqual(r.r2sum, { rows: ["sq:4:done:4", "g1:2:done:Short on time:2", "g2:2:done:Discomfort:2", "g3:2:done:Discomfort:2", "g4:2:done:Short on time:2"], sum: ["Finished early, ✓ 2 of 3 sets / Short on time", "Finished early, ✓ 2 of 3 sets / Discomfort", "Finished early, ✓ 2 of 3 sets / Discomfort", "Finished early, ✓ 2 of 3 sets / Short on time"] }, "Discomfort is never hidden behind a later Short on time (the stand-in joins the two lines)");
+  assert.deepStrictEqual(r.r2sum, { rows: ["sq:4:done:4", "g1:2:done:Short on time:2", "g2:2:done:Discomfort:2", "g3:2:done:Discomfort:2", "g4:2:done:Short on time:2"], sum: ["Finished early, ✓ 2 of 3 sets / Short on Time", "Finished early, ✓ 2 of 3 sets / Discomfort", "Finished early, ✓ 2 of 3 sets / Discomfort", "Finished early, ✓ 2 of 3 sets / Short on Time"] }, "Discomfort is never hidden behind a later Short on time (the stand-in joins the two lines)");
 });
 
 // v336 (the owner's pick, 3 Dec 2026, after the picture Finish-early-leftovers): the three leftovers of v334
 test("Resume at the end of a stopped exercise's line while the card runs: it joins again at the card's set, its reason gone, sent as a set log (the client's rule)", () => {
-  assert.deepStrictEqual(r.resumeShown, [null, "Resume Walking lunge", "Resume Step-up", null], "only on the two stopped, each named for VoiceOver");
+  assert.deepStrictEqual(r.resumeShown, [null, "Resume Walking Lunge", "Resume Step-Up", null], "only on the two stopped, each named for VoiceOver");
   assert.deepStrictEqual(r.resumed, { rows: ["sq:4:done:4", "g1:2:open:2", "g2:2:open:2", "g3:2:done:Discomfort:2", "g4:2:open:2"], cur: "3 of 3", g2: { boxes: true, short: null, grey: false }, queued: ["g2"], early: true });
   assert.deepStrictEqual(r.resumedComplete, ["sq:4:done:4", "g1:3:done:3", "g2:3:done:3", "g3:2:done:Discomfort:2", "g4:3:done:3"], "Complete set logs set 3 for it too");
 });
@@ -111,7 +111,7 @@ test("the folded card when some exercises stopped and the others did all their s
   assert.deepStrictEqual(r.sum.mixed, ["✓ 3 of 3 sets", "✓ 2 of 3 sets / Discomfort", "✓ 2 of 3 sets / Discomfort", "✓ 3 of 3 sets"]);   // v395 (his pick, 26 Dec 2026, the picture Superset-checkmarks): each exercise its own count under its own name (green all done, orange some), its reason under it
   assert.deepStrictEqual(r.sum.differ, ["✓ 3 of 3 sets", "✓ 2 of 3 sets / Discomfort", "✓ 1 of 3 sets / Fatigue"]);
   assert.deepStrictEqual(r.sum.none, ["✓ 3 of 3 sets", "Skipped · Discomfort"], "v340: one skipped before its first set, the other done (v395: it says Skipped under its own name)");
-  assert.deepStrictEqual([r.sum.allStopped, r.sum.allFull, r.sum.skipped], [["✓ 2 of 3 sets / Short on time", "✓ 2 of 3 sets / Short on time"], ["✓ 3 of 3 sets", "✓ 3 of 3 sets"], ["Skipped · Injury", "Skipped · Injury"]]);
+  assert.deepStrictEqual([r.sum.allStopped, r.sum.allFull, r.sum.skipped], [["✓ 2 of 3 sets / Short on Time", "✓ 2 of 3 sets / Short on Time"], ["✓ 3 of 3 sets", "✓ 3 of 3 sets"], ["Skipped · Injury", "Skipped · Injury"]]);
 });
 
 test("the check round (v336): Resume joins at the card's set though the exercise stopped earlier (the card never goes back); no Resume when it has no set left there; the coach's sets menu counts the card's most as shown", () => {
@@ -140,7 +140,7 @@ test("the v340 check round: an exercise skipped before its first set never makes
 test("detail check A (4 Dec 2026): Mark set 2 as not done on the set where Lunge stopped, Squat still going: Lunge stays finished early (1 of 3, Discomfort kept), and the next Complete set logs Squat alone; both views", () => {
   const want = { after: { rows: ["a:1:open:1", "b:1:done:Discomfort:1"], cur: "2 of 3", b: { boxes: false, short: "Finished early, ✓ 1 of 3 sets · Discomfort", grey: true } }, next: ["a:2:open:2", "b:1:done:Discomfort:1"] };
   assert.deepStrictEqual(r.markStopClient, want); assert.deepStrictEqual(r.markStopCoach, want);
-  assert.deepStrictEqual(r.markStopOne, { rows: ["a:0:open:0", "b:0:done:Discomfort:0", "c:0:done:Fatigue:0"], cur: "1 of 3", btn: "Skip tri-set", b: { boxes: false, short: "Skipped · Discomfort", grey: true } }, "set 1 marked not done: the two stopped read Skipped, with their reasons");
+  assert.deepStrictEqual(r.markStopOne, { rows: ["a:0:open:0", "b:0:done:Discomfort:0", "c:0:done:Fatigue:0"], cur: "1 of 3", btn: "Skip Tri-Set", b: { boxes: false, short: "Skipped · Discomfort", grey: true } }, "set 1 marked not done: the two stopped read Skipped, with their reasons");
 });
 test("detail check A (4 Dec 2026): a v341 banner up when Skip superset opens its sheet goes, unread (it stood over the sheet's foot)", () => {
   assert.deepStrictEqual(r.bannerSheet.up, { cur: r.bannerSheet.up.cur, shown: true }); assert.ok(r.bannerSheet.up.cur, "(the setup) the banner is up");

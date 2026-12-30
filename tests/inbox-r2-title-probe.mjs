@@ -11,7 +11,7 @@ await runScene(async (p) => {
     const R = (id, name, posts) => ({ id, label: "1", name, sets: 3, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], posts });
     maps.trainings.set("t1", { id: "t1", clientId: "c1", title: "Legs", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null,
       rows: [R("r1", ${JSON.stringify(EXN)}, [{ id: "p1", at: new Date(Date.now() - 60e3).toISOString(), by: "client", text: "Knee felt off" }])] });
-    maps.trainings.set("t2", { id: "t2", clientId: "c1", title: "Upper body B", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: new Date(Date.now() - 30e3).toISOString(), completedBy: "client", skippedAt: null, rows: [R("r2", "Bench press", [])] });
+    maps.trainings.set("t2", { id: "t2", clientId: "c1", title: "Upper body B", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: new Date(Date.now() - 30e3).toISOString(), completedBy: "client", skippedAt: null, rows: [R("r2", "Bench Press", [])] });
     i.set({ view: { name: "clients" }, renderedTraining: null, tab: "workouts" }); fns.render(); return true; })()`);
   await sleep(300);
   const M = `(() => { const box = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.right]; }, bar = document.querySelector("header .bar").getBoundingClientRect(), mid = bar.left + bar.width / 2;

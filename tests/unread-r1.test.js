@@ -13,7 +13,7 @@ let n = 0; const bump = (s) => { s.updated_at = "2026-12-03T19:" + String(10 + M
 const server = () => {
   const sb = makeSupabase();
   sb.seed("ft_clients", C, { id: C, name: "Ava Example", unit: "lb", email: "ava@x.com" });
-  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(-3), createdAt: "2026-12-01T16:00:00.000Z", completedAt: "2026-12-01T18:00:00.000Z", completedBy: "client", skippedAt: null, rows: [ex("sq", "1", "Back squat", { setsDone: 3, done: true, weights: ["100", "100", "100"], repsDone: ["8", "8", "8"], posts: [{ id: "avpost00001", at: "2026-12-02T17:40:00.000Z", by: "client", text: "Old one" }] })] });
+  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(-3), createdAt: "2026-12-01T16:00:00.000Z", completedAt: "2026-12-01T18:00:00.000Z", completedBy: "client", skippedAt: null, rows: [ex("sq", "1", "Back Squat", { setsDone: 3, done: true, weights: ["100", "100", "100"], repsDone: ["8", "8", "8"], posts: [{ id: "avpost00001", at: "2026-12-02T17:40:00.000Z", by: "client", text: "Old one" }] })] });
   return sb;
 };
 const quiet = () => { for (const tm of maps.timers.values()) clearTimeout(tm); maps.timers.clear(); clearTimeout(app.get().syncTimer); };
@@ -21,7 +21,7 @@ const asCoach = async (sb) => { quiet(); app.reset(); fns.leaveSettings(); local
 const W2 = "7b2e4d6f-5555-4a3c-9e5b-2d4f6a8c0e1b";
 test("U1: Unread read on two devices before either synced (skips read on the iPad and on the Mac, a finish read by opening it): all stay read", async () => {
   const sb = server(); const s0 = sb.tables.ft_trainings.get(W).data; s0.completedAt = null; s0.completedBy = undefined; s0.rows[0].setsDone = 0; s0.rows[0].done = false; s0.skippedAt = "2026-12-02T18:00:00.000Z"; s0.skipReason = "Busy";
-  sb.seed("ft_trainings", W2, { id: W2, clientId: C, title: "Push", date: day(-2), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: "2026-12-02T19:00:00.000Z", rows: [ex("bp", "1", "Bench press")] });
+  sb.seed("ft_trainings", W2, { id: W2, clientId: C, title: "Push", date: day(-2), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: "2026-12-02T19:00:00.000Z", rows: [ex("bp", "1", "Bench Press")] });
   await asCoach(sb);
   const c = maps.clients.get(C), n = fns.clientNews(c); console.log("    unread others here:", JSON.stringify(n.others.map((o) => o.mark)));
   const m1 = n.others.find((o) => o.t.id === W).mark, m2 = n.others.find((o) => o.t.id === W2).mark;

@@ -14,10 +14,10 @@ await runScene(async (p) => p.evalJs(`(async () => {
   const AGREED = { child: { state: "agreed", at: "2026-12-11T10:00:00.000Z", by: "parent", name: "Jane Smith", via: "coach" } };
   const kid = { name: "Mia Smith", first: "Mia", last: "Smith", email: undefined, phone: undefined, birthday: (Y - 9) + "-05-02", dobAt: "2026-12-11T10:00:00.000Z", parent: { id: "c2" }, choices: AGREED };
   const calls = [], stub = { rpc: (name, args) => { calls.push({ name, args: JSON.parse(JSON.stringify(args)) }); return Promise.resolve({ data: null, error: null }); } };
-  /* B-2: an agreed child's workout: no Add note; the sheet opened another way stays shut. The contrast: an adult's workout has it */
-  __seed({ view: "training", rows: [{ id: "a", label: "1", name: "Goblet squat" }], c: kid }); jane(); fns.render(); await __wait(300);
+  /* B-2: an agreed child's workout: no Add Note; the sheet opened another way stays shut. The contrast: an adult's workout has it */
+  __seed({ view: "training", rows: [{ id: "a", label: "1", name: "Goblet Squat" }], c: kid }); jane(); fns.render(); await __wait(300);
   { const b = document.querySelector("#rows .add-note"); o.b2 = { view: i.get().view.name, addNote: !!b && vis(b) }; const t = maps.trainings.get("t1"); fns.openPosts(t, { rows: t.rows }); await __wait(400); o.b2.sheet = !$("postSheet").hidden; }
-  __seed({ view: "training", rows: [{ id: "a", label: "1", name: "Goblet squat" }] }); fns.render(); await __wait(300);
+  __seed({ view: "training", rows: [{ id: "a", label: "1", name: "Goblet Squat" }] }); fns.render(); await __wait(300);
   { const b = document.querySelector("#rows .add-note"); o.b2.adult = !!b && vis(b); }
   /* B-5: the bar's copy of a child's page: no red dot (the page has none) */
   __seed({ view: "client", c: kid }); jane(); fns.render(); await __wait(250);

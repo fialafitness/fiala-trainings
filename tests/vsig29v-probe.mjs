@@ -132,8 +132,8 @@ function world({ held = null, link = null, firstMs = 0, eventSession = true, cle
   sb.seed("ft_clients", C, { id: C, name: "Jane Testperson", unit: "lb", email: JANE, ...HEALTH });
   sb.seed("ft_clients", C2, { id: C2, name: "Mia Testperson", unit: "kg", email: MIA, ...HEALTH });
   const ROW = (id, name) => ({ id, label: "1", name, sets: 3, reps: "8", rest: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb" });
-  sb.seed("ft_trainings", WK, { id: WK, clientId: C, title: "Legs", date: day(2), createdAt: "2026-11-10T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ROW("sq", "Back squat")] }, { client_id: C });
-  sb.seed("ft_trainings", WK2, { id: WK2, clientId: C2, title: "Upper", date: day(2), createdAt: "2026-11-10T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ROW("bp", "Bench press")] }, { client_id: C2 });
+  sb.seed("ft_trainings", WK, { id: WK, clientId: C, title: "Legs", date: day(2), createdAt: "2026-11-10T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ROW("sq", "Back Squat")] }, { client_id: C });
+  sb.seed("ft_trainings", WK2, { id: WK2, clientId: C2, title: "Upper", date: day(2), createdAt: "2026-11-10T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ROW("bp", "Bench Press")] }, { client_id: C2 });
   sb.rpcs.client_my_data = async () => { const me = [...sb.tables.ft_clients.values()].find((c) => c.data.email === sb.stored()); if (!me) return { clients: [], trainings: [] }; return { clients: [{ id: me.id, data: (({ notes, ...rest }) => rest)(clone(me.data)), updated_at: me.updated_at }], trainings: [...sb.tables.ft_trainings.values()].filter((t) => t.client_id === me.id).map((t) => ({ id: t.id, data: clone(t.data), updated_at: t.updated_at })) }; };
   sb.rpcs.client_set_zone = async () => null; sb.rpcs.client_set_profile = async () => null;
   globalThis.supabase = { createClient: () => sb };

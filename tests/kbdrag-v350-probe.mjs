@@ -17,7 +17,7 @@ await runScene(async (p) => {
   const open = (many) => p.evalJs(`(async () => { const i = __i, f = i.fns; if (f.closePosts) f.closePosts(); await __wait(100);
     const at = (k) => new Date(Date.now() - (90 - k) * 60000).toISOString();
     const posts = Array.from({ length: ${many} }, (_, k) => ({ id: "herpost" + String(k).padStart(4, "0"), at: at(k), by: "client", text: "Set " + (k + 1) + " felt heavy on the way up, should I drop the weight a little next time?" }));
-    __seed({ rows: [{ id: "a", label: "1", name: "Back squat", posts }] }); await __wait(200);
+    __seed({ rows: [{ id: "a", label: "1", name: "Back Squat", posts }] }); await __wait(200);
     if (!window.__kb) { window.__kb = 336; const d = Object.getOwnPropertyDescriptor(VisualViewport.prototype, "height"); Object.defineProperty(VisualViewport.prototype, "height", { configurable: true, get() { return d.get.call(this) - (window.__kbOn ? window.__kb : 0); } }); }
     window.__kbOn = false; visualViewport.dispatchEvent(new Event("resize")); await __wait(100);
     const t = i.maps.trainings.get("t1"); f.openPosts(t, { rows: t.rows }); await __wait(500);

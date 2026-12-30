@@ -151,7 +151,7 @@ test("the markup: the cards are buttons, the page is a section of <main>, and th
   const fs = await import("node:fs"); const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
   for (const id of ["pgMonth", "pgTotal", "pgWeek"]) assert.ok(new RegExp('<button type="button" class="pg-card[^"]*" id="' + id + '">').test(html), id);
   assert.ok(/<\/section>\n  <section id="vWorkouts" hidden>\n    <h1 class="pagetitle">Workouts<\/h1>/.test(html), "after History, inside <main>");
-  assert.ok(html.includes("<span>This month</span>") && html.includes("<span>Total</span>") && html.includes("<span>This week</span>"));
+  assert.ok(html.includes("<span>This Month</span>") && html.includes("<span>Total</span>") && html.includes("<span>This Week</span>"));
   assert.ok(!html.includes('class="ov-tiles"'), "the old two tiles are gone");
   assert.ok(html.includes('data-range="W" aria-label="Week"') && html.includes('data-range="6M" aria-label="6 months"'), "VoiceOver hears the ranges' words");
   assert.ok(/\$\("vWorkouts"\)|"vWorkouts"/.test(fs.readFileSync(new URL("../app/main.js", import.meta.url), "utf8")), "main.js names it");

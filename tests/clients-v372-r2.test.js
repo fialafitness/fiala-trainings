@@ -46,11 +46,11 @@ test("v372 (check round 2, A-2): a one-word client: a stray letter typed in Last
 test("v372 (check round 2, A-5): the kept workout's alert waits while New Client is up, so nothing typed there is lost", async () => {
   const sb = makeSupabase(), C = "6b1f0c2a-3d4e-4f5a-8b6c-7d8e9f0a1b2c", W = "8c2a1b3d-4e5f-4a6b-9c7d-8e9f0a1b2c3d"; coach(sb, { name: "client", id: C });
   const row = (id, label, name, extra = {}) => ({ id, label, name, sets: 3, reps: "10", weights: [], repsDone: [], setsDone: 0, done: false, note: "", ...extra });
-  const legs = (extra = {}) => ({ id: W, clientId: C, title: "Legs", date: "2026-11-25", createdAt: "2026-11-18T08:00:00.000Z", completedAt: null, skippedAt: null, rows: [row("r1", "1", "Back squat")], ...extra });
+  const legs = (extra = {}) => ({ id: W, clientId: C, title: "Legs", date: "2026-11-25", createdAt: "2026-11-18T08:00:00.000Z", completedAt: null, skippedAt: null, rows: [row("r1", "1", "Back Squat")], ...extra });
   sb.seed("ft_clients", C, { id: C, name: "Ava Example", unit: "lb" }); sb.seed("ft_trainings", W, legs(), { client_id: C });
   try {
     await fns.syncDownNow(); await settle();
-    await sb.from("ft_trainings").update({ data: legs({ completedAt: "2026-11-25T18:20:00.000Z", completedBy: "client", rows: [row("r1", "1", "Back squat", { weights: ["100", "100", "100"], repsDone: ["10", "10", "10"], setsDone: 3, done: true })] }) }).eq("id", W);
+    await sb.from("ft_trainings").update({ data: legs({ completedAt: "2026-11-25T18:20:00.000Z", completedBy: "client", rows: [row("r1", "1", "Back Squat", { weights: ["100", "100", "100"], repsDone: ["10", "10", "10"], setsDone: 3, done: true })] }) }).eq("id", W);
     const p = fns.keptOnTap(W, null);                                    // his Delete: the read of the server's copy is out
     app.set({ view: { name: "clients" } }); fns.render();                // he goes to Clients and starts a new client meanwhile
     $("ncSheet").hidden = true; fns.ncOpen(); $("ncFirst").value = "Jamie"; $("ncFirst").dispatchEvent(new Event("input")); $("ncLast").value = "Santos"; $("ncLast").dispatchEvent(new Event("input"));
@@ -75,7 +75,7 @@ test("v372 (check round 2, A-4, B-2a, B-2b, B-7, B-4): the swipe back's pictures
   assert.deepStrictEqual([P.onClient, P.fresh.top, P.fresh.y, P.landed.searching], ["client", "none", P.landed.y, true], "the home drawn fresh while words are typed: no top, the first row where Back lands it");
   assert.deepStrictEqual([P.emptyOn, P.emptyLeft], [true, { view: "client", on: false }], "an empty search ends before a row is left (pictured and landed in the page's own look)");
   assert.strictEqual(P.ncShot, true, "the new client's row is in the picture of the page left");
-  assert.deepStrictEqual(P.onlyPaused, { none: true, words: "No workouts today", inactive: true }, "only paused clients: the words under Today too");
+  assert.deepStrictEqual(P.onlyPaused, { none: true, words: "No Workouts Today", inactive: true }, "only paused clients: the words under Today too");
 });
 
 test("v372 (check round 2, A-3, B-3, B-9): his Mac: the hidden bar out of the Tab order while searching, Tab to the ✕ keeps the search, a slow press opens its row; the pointer and the ring; the row in the column", () => {

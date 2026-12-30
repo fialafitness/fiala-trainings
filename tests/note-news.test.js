@@ -24,7 +24,7 @@ const done = () => { quiet(); app.set({ templateDraft: null, view: { name: "clie
 const JANE = (more = {}) => ({ id: C, name: "Jane Sample", unit: "lb", email: "jane@x.com", phone: "3105550142", notes: { log: [] }, ...more });
 const T1 = "2026-11-24T17:01:00.000Z", T2 = "2026-11-25T08:15:00.000Z", T3 = "2026-11-24T17:02:00.000Z";   // when she wrote: her first note, her new words, her note on Leg curl
 const ex = (id, label, name, note, at) => ({ id, label, name, sets: 3, reps: "10", weights: [], repsDone: [], setsDone: 0, done: false, note: "", ...(note ? { clientNote: note, clientNoteBy: "client", clientNoteAt: at } : {}) });
-const legs = (curl) => ({ id: W1, clientId: C, title: "Legs", date: day(0), createdAt: "2026-11-20T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("r1", "1", "Leg press", "Knee felt tight", T1), ex("r2", "2", "Leg curl", curl, T3)] });   // Jane's Legs today: her note on Leg press (and with curl, one on Leg curl)
+const legs = (curl) => ({ id: W1, clientId: C, title: "Legs", date: day(0), createdAt: "2026-11-20T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("r1", "1", "Leg Press", "Knee felt tight", T1), ex("r2", "2", "Leg Curl", curl, T3)] });   // Jane's Legs today: her note on Leg press (and with curl, one on Leg curl)
 const herNote = (sb, rid, text, at) => { const s = sb.tables.ft_trainings.get(W1), r = s.data.rows.find((x) => x.id === rid); if (text) Object.assign(r, { clientNote: text, clientNoteBy: "client", clientNoteAt: at }); else { delete r.clientNote; delete r.clientNoteBy; delete r.clientNoteAt; } bump(s); };   // her phone: Save note (the words, by client, the time) or Delete (client_row_note)
 const noteId = (rid) => "row/" + W1 + "/" + rid;                          // main.js noteId: the exercise
 const mark = (rid, at) => noteId(rid) + "@" + at;                         // main.js noteMark: the note as read, its exercise and its time
@@ -48,7 +48,7 @@ const HER = {                                                             // wha
   "she deletes her note, his Mac syncs, and she writes a new one there": async (sb) => { herNote(sb, "r1", null); await sync(); herNote(sb, "r1", "Left knee hurts on the way down", T2); await sync(); },
   "she deletes her note, he taps Clear All in her Coaching tab (nothing new there), and she writes a new one there": async (sb) => { herNote(sb, "r1", null); await sync(); READ["taps Clear All in her Coaching tab"](); await settle(); herNote(sb, "r1", "Left knee hurts on the way down", T2); await sync(); },
 };
-for (const [her, act] of Object.entries(HER)) for (const way of Object.keys(READ)) test("a note the coach read, rewritten, is news again on his Mac (one device, no merge): Jane wrote Knee felt tight on Leg press and he " + way + "; then " + her + ": her new words are listed as new and her Coaching tab counts 1, and once he reads them nothing is new and her record keeps one mark, of the note as it is now (the twenty-fifth check round, R25-MRG-5: the mark named the exercise alone, so her new words were never news, and the coach could miss a pain report)", async () => {
+for (const [her, act] of Object.entries(HER)) for (const way of Object.keys(READ)) test("a note the coach read, rewritten, is news again on his Mac (one device, no merge): Jane wrote Knee felt tight on Leg Press and he " + way + "; then " + her + ": her new words are listed as new and her Coaching tab counts 1, and once he reads them nothing is new and her record keeps one mark, of the note as it is now (the twenty-fifth check round, R25-MRG-5: the mark named the exercise alone, so her new words were never news, and the coach could miss a pain report)", async () => {
   held();
   const sb = makeSupabase(); coach(sb); const log = {};
   sb.seed("ft_clients", C, JANE()); sb.seed("ft_trainings", W1, legs(), { client_id: C });
@@ -60,7 +60,7 @@ for (const [her, act] of Object.entries(HER)) for (const way of Object.keys(READ
   } finally { done(); }
   const shown = (x) => ({ count: x.count, notes: x.notes });
   assert.deepStrictEqual(log.before, { count: "1", notes: ["Knee felt tight"] }, "(the setup: her note is new on the Mac): " + JSON.stringify(log));
-  assert.deepStrictEqual([shown(log.read), log.after, shown(log.again)], [NONE, { count: "1", notes: ["Left knee hurts on the way down"] }, NONE], "her new words on Leg press are not news (no count on the Notes tab), or a read of his did not count: " + JSON.stringify(log));
+  assert.deepStrictEqual([shown(log.read), log.after, shown(log.again)], [NONE, { count: "1", notes: ["Left knee hurts on the way down"] }, NONE], "her new words on Leg Press are not news (no count on the Notes tab), or a read of his did not count: " + JSON.stringify(log));
   assert.deepStrictEqual([log.read.seen, log.again.seen], [[mark("r1", T1)], [mark("r1", T2)]], "her record does not keep one mark, of her note as it is now: " + JSON.stringify(log));
 });
 
@@ -74,10 +74,10 @@ test("no change for a note the coach read and Jane left alone: his Mac syncs, sh
     herNote(sb, "r2", "Hamstring cramp", T3); await sync(); log.after = shows();   // her first note on Leg curl
     READ["taps Clear All in her Coaching tab"](); await settle(); log.again = { ...shows(), seen: seenOf(sb) };
   } finally { done(); }
-  assert.deepStrictEqual(log, { synced: NONE, after: { count: "1", notes: ["Hamstring cramp"] }, again: { ...NONE, seen: [mark("r1", T1), mark("r2", T3)] } }, "a note he read came back as new, or her new note on Leg curl was not news: " + JSON.stringify(log));
+  assert.deepStrictEqual(log, { synced: NONE, after: { count: "1", notes: ["Hamstring cramp"] }, again: { ...NONE, seen: [mark("r1", T1), mark("r2", T3)] } }, "a note he read came back as new, or her new note on Leg Curl was not news: " + JSON.stringify(log));
 });
 
-for (const way of Object.keys(READ)) test("a note read before the twenty-fifth check round (its mark the exercise alone) stays read, and his next read marks it with its time: Jane's note on Leg press was read on the release before; on this one only her note on Leg curl is new; he " + way.replace("taps it", "taps that one") + "; then she taps Edit on her Leg press note and saves new words: they are news (the twenty-fifth check round, R25-MRG-5: a mark from before named the exercise alone and kept every later note there read)", async () => {
+for (const way of Object.keys(READ)) test("a note read before the twenty-fifth check round (its mark the exercise alone) stays read, and his next read marks it with its time: Jane's note on Leg Press was read on the release before; on this one only her note on Leg Curl is new; he " + way.replace("taps it", "taps that one") + "; then she taps Edit on her Leg Press note and saves new words: they are news (the twenty-fifth check round, R25-MRG-5: a mark from before named the exercise alone and kept every later note there read)", async () => {
   held();
   const sb = makeSupabase(); coach(sb); const log = {};
   sb.seed("ft_clients", C, JANE({ seenNotes: [noteId("r1")] })); sb.seed("ft_trainings", W1, legs("Hamstring cramp"), { client_id: C });
@@ -87,7 +87,7 @@ for (const way of Object.keys(READ)) test("a note read before the twenty-fifth c
     await settle(); log.read = { ...shows(), seen: seenOf(sb) };
     herNote(sb, "r1", "Left knee hurts on the way down", T2); await sync(); log.after = shows();
   } finally { done(); }
-  assert.deepStrictEqual(log.before, { count: "1", notes: ["Hamstring cramp"] }, "a note read on the release before shows as new (or her Leg curl note is not new): " + JSON.stringify(log));
-  assert.deepStrictEqual([{ count: log.read.count, notes: log.read.notes }, log.after], [NONE, { count: "1", notes: ["Left knee hurts on the way down"] }], "her new words on Leg press are not news, or his read did not count: " + JSON.stringify(log));
+  assert.deepStrictEqual(log.before, { count: "1", notes: ["Hamstring cramp"] }, "a note read on the release before shows as new (or her Leg Curl note is not new): " + JSON.stringify(log));
+  assert.deepStrictEqual([{ count: log.read.count, notes: log.read.notes }, log.after], [NONE, { count: "1", notes: ["Left knee hurts on the way down"] }], "her new words on Leg Press are not news, or his read did not count: " + JSON.stringify(log));
   assert.deepStrictEqual(log.read.seen, [mark("r1", T1), mark("r2", T3)], "the old mark was not made her note's own mark at his read: " + JSON.stringify(log));
 });

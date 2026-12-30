@@ -19,7 +19,7 @@ test("in Europe (Weights in kg): last time's 135 lb reads 61.2 kg in the grey nu
 
 test("the bubble under Last time and Best says how a set in the other unit was logged, and says nothing more when it was not", () => {
   const row = (k, v) => [["wk", k], ["", v], ["wd", r.bubble[0][2][1]], ["wo", "Logged as 135 lb × 5"]];
-  assert.deepStrictEqual(r.bubble, [row("Personal best", "61.2 kg × 5"), row("Last time", "61.2 kg × 5")]);
+  assert.deepStrictEqual(r.bubble, [row("Personal Best", "61.2 kg × 5"), row("Last Time", "61.2 kg × 5")]);
   assert.deepStrictEqual(r.home.bubble.map((x) => x[3]), [["wo", "Logged as 60 kg × 5"], ["wo", "Logged as 60 kg × 5"]], "home again: the Europe session says it was 60 kg");
   assert.ok(r.sameUnit.bubble.every((x) => x.length === 3), "never switched: no extra line");
 });

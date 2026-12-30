@@ -330,7 +330,7 @@ const r = JSON.parse(execFileSync(process.execPath, [probe], { encoding: "utf8",
 
 test("in the browser: his Settings has Notifications on a card of its own under My number and Email; hers has none before the server has said how her switches stand, and her app then opens no such page", () => {
   assert.ok(!r.error, r.error);
-  assert.deepStrictEqual(r.hisCards.slice(0, 3), [["My number", "Email"], ["Notifications"], ["Appearance", "Units & Time", "Open workouts in"]], JSON.stringify(r.hisCards));
+  assert.deepStrictEqual(r.hisCards.slice(0, 3), [["My Number", "Email"], ["Notifications"], ["Appearance", "Units & Time", "Open Workouts In"]], JSON.stringify(r.hisCards));
   assert.ok(!r.herCards.flat().includes("Notifications"), JSON.stringify(r.herCards));
   assert.strictEqual(r.herOpen, false);
 });

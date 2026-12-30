@@ -4,7 +4,7 @@
 // apple does it in their callendar ... the moment I click on it it becomes selected .. if I click on the same dte again it unselects", his pick
 // "After a number" and his "Yes, build it" after the picture Copy-several-days-your-way.jpg). A tap selects a date (the purple circle), a tap
 // again takes it off, every date alike; Repeat is Apple's Calendar's (Never, Every Day, Every Week, Every 2 Weeks, Every Month) with its End After
-// row (- 4 times +); only the dates tapped are drawn; the button names what it makes ("Copy 3 workouts"), with words in its place until a date is
+// row (- 4 times +); only the dates tapped are drawn; the button names what it makes ("Copy 3 Workouts"), with words in its place until a date is
 // selected. One day: as before (Copy's copy opens, a template's note says Open). Several: the page stays, with the note (Show: her calendar on the
 // first one's week), and Back from there goes back one step at a time. The pickers that take one day (Move to, Reschedule, Starts, Ends, Time
 // Away, a week of templates) are as they were.
@@ -26,11 +26,11 @@ test("v387: Copy workout's days take several: a tap selects a date, a second tak
   assert.ok(!copy.error, copy.error);
   const { d3, d5, d10 } = copy.days, f = copy.fmt;
   assert.deepStrictEqual([copy.opened.up, copy.opened.multi, copy.opened.title], [true, true, "Copy to Bob Stone"], "Bob picked: his calendar, several days at once (v386: one tap copied to that day)");
-  assert.deepStrictEqual(foot(copy.opened), { rep: "Never", times: null, line: "", done: null, hint: "Select days to copy to", ticks: [], reps: [], drawn: 0 }, "nothing selected: Repeat Never, no End After, no button, words in its place");
-  assert.deepStrictEqual(foot(copy.one), { rep: "Never", times: null, line: "", done: "Copy workout", hint: null, ticks: [d3], reps: [], drawn: 0 }, "one day: its circle and Copy workout (v389, the owner's pick B: no line under the month)");
+  assert.deepStrictEqual(foot(copy.opened), { rep: "Never", times: null, line: "", done: null, hint: "Select Days to Copy To", ticks: [], reps: [], drawn: 0 }, "nothing selected: Repeat Never, no End After, no button, words in its place");
+  assert.deepStrictEqual(foot(copy.one), { rep: "Never", times: null, line: "", done: "Copy Workout", hint: null, ticks: [d3], reps: [], drawn: 0 }, "one day: its circle and Copy workout (v389, the owner's pick B: no line under the month)");
   assert.deepStrictEqual(copy.one.pressed, [d3], "a toggle to VoiceOver: pressed");
-  assert.deepStrictEqual(foot(copy.three), { rep: "Never", times: null, line: "", done: "Copy 3 workouts", hint: null, ticks: [d3, d5, d10], reps: [], drawn: 0 }, "three days: the count on the button");
-  assert.deepStrictEqual(foot(copy.offAgain), { rep: "Never", times: null, line: "", done: "Copy 2 workouts", hint: null, ticks: [d3, d5], reps: [], drawn: 0 }, "a date selected, tapped again: off");
+  assert.deepStrictEqual(foot(copy.three), { rep: "Never", times: null, line: "", done: "Copy 3 Workouts", hint: null, ticks: [d3, d5, d10], reps: [], drawn: 0 }, "three days: the count on the button");
+  assert.deepStrictEqual(foot(copy.offAgain), { rep: "Never", times: null, line: "", done: "Copy 2 Workouts", hint: null, ticks: [d3, d5], reps: [], drawn: 0 }, "a date selected, tapped again: off");
   assert.deepStrictEqual(copy.again.ticks, [d3, d5, d10]);
   assert.deepStrictEqual(copy.noteUnder, { during: { inert: true, up: true }, after: { inert: false } }, "a note still up from before is out of reach under the days, and back after (check round 2, D-4, older: Tab reached its Show)");
   assert.strictEqual(copy.rewrites, 0, "a sync's redraws leave the spoken line untouched (check round 2, D-5)");
@@ -42,14 +42,14 @@ test("v387 (his redesign of 20 Dec 2026): Repeat as Apple's Calendar's, Never, E
   assert.deepStrictEqual(copy.menu, ["✓ Never", "Every Day", "Every Week", "Every 2 Weeks", "Every Month"], "the menu, Never ticked (Apple's Calendar's Repeat, less Every Year and Custom)");
   assert.deepStrictEqual(copy.escape, { menu: null, days: true }, "Escape: the menu goes, the days stay");
   const all = plan(picks, 4);
-  assert.deepStrictEqual(foot(copy.weeks4), { rep: "Every Week", times: "4 times", line: "", done: "Copy " + all.length + " workouts", hint: null, ticks: picks, reps: reps(picks, 4), drawn: 0 }, "Every Week, 4 times: each date selected and its weeks; only the dates selected drawn (the repeats said by Repeat, End After and the button: v389, no line)");
+  assert.deepStrictEqual(foot(copy.weeks4), { rep: "Every Week", times: "4 times", line: "", done: "Copy " + all.length + " Workouts", hint: null, ticks: picks, reps: reps(picks, 4), drawn: 0 }, "Every Week, 4 times: each date selected and its weeks; only the dates selected drawn (the repeats said by Repeat, End After and the button: v389, no line)");
   assert.strictEqual(all[0] === d3 && all[all.length - 1] === copy.days.last, true, "the line's first and last day");
   const with17 = plan([...picks, d17], 4);
-  assert.deepStrictEqual(foot(copy.repOff), { rep: "Every Week", times: "4 times", line: "", done: "Copy " + with17.length + " workouts", hint: null, ticks: [...picks, d17], reps: reps([...picks, d17], 4), drawn: 0 }, "a date a repeat falls on, tapped: selected as a date of its own, its own repeats with it");
+  assert.deepStrictEqual(foot(copy.repOff), { rep: "Every Week", times: "4 times", line: "", done: "Copy " + with17.length + " Workouts", hint: null, ticks: [...picks, d17], reps: reps([...picks, d17], 4), drawn: 0 }, "a date a repeat falls on, tapped: selected as a date of its own, its own repeats with it");
   assert.deepStrictEqual(foot(copy.repOn), foot(copy.weeks4), "tapped again: off");
   assert.deepStrictEqual(copy.menu4[2], "✓ Every Week", "the menu ticks the choice in effect");
   const afterBoth = plan([d3, d5], 4);
-  assert.deepStrictEqual([copy.bothOff.ticks, copy.bothOff.reps, copy.bothOff.done], [[d3, d5], reps([d3, d5], 4), "Copy " + afterBoth.length + " workouts"], "a date selected that is also a repeat of another (d3's next week): off as a date of its own, still made as d3's repeat");
+  assert.deepStrictEqual([copy.bothOff.ticks, copy.bothOff.reps, copy.bothOff.done], [[d3, d5], reps([d3, d5], 4), "Copy " + afterBoth.length + " Workouts"], "a date selected that is also a repeat of another (d3's next week): off as a date of its own, still made as d3's repeat");
   assert.deepStrictEqual(foot(copy.bothOn), foot(copy.weeks4), "tapped again: selected again");
 });
 
@@ -69,7 +69,7 @@ test("v387: Copy N workouts makes a copy on each day of the workout as it is (Bo
 test("v387: Copy workout to one day: the copy opens, as before", () => {
   const r = run("one");
   assert.ok(!r.error, r.error);
-  assert.deepStrictEqual([r.foot.done, r.foot.ticks], ["Copy workout", [r.after.day]]);
+  assert.deepStrictEqual([r.foot.done, r.foot.ticks], ["Copy Workout", [r.after.day]]);
   assert.deepStrictEqual(r.after, { view: "training", title: ["c2", "Upper body", r.after.day], day: r.after.day, note: null, n: 1 }, "Bob's copy, opened; no note");
   assert.deepStrictEqual(r.errors, []);
 });
@@ -77,7 +77,7 @@ test("v387: Copy workout to one day: the copy opens, as before", () => {
 test("v387: Copy workout from the preview over Jane's own page, to Jane, on two days: the preview closes, the note; Show stays on her page (Back as before)", () => {
   const r = run("preview");
   assert.ok(!r.error, r.error);
-  assert.deepStrictEqual([r.pv, r.pvMenu, r.opened.title, r.opened.hint, r.two.done], [true, true, "Copy to Jane Smith", "Select days to copy to", "Copy 2 workouts"]);
+  assert.deepStrictEqual([r.pv, r.pvMenu, r.opened.title, r.opened.hint, r.two.done], [true, true, "Copy to Jane Smith", "Select Days to Copy To", "Copy 2 Workouts"]);
   assert.deepStrictEqual(r.after, { view: "client", id: "c1", back: "Clients", pv: false, note: { who: "Added to Jane Smith", what: "Upper body · 2 days", go: "Show" }, made: 2 });
   assert.deepStrictEqual([r.shown, r.back], [{ view: "client", id: "c1", back: "Clients" }, { view: "clients", id: null, back: "Clients" }], "her page, on the week; Back: Clients");
   assert.deepStrictEqual(r.errors, []);
@@ -96,9 +96,9 @@ test("v387: Copy workout from a finished workout's preview opened from History, 
 test("v387: a template's Use for client takes several days too (his \"Both\"): from the Templates list, two days, two workouts and the note's Show; from the template's own page, one day, the note's Open, as before", () => {
   const r = run("templates");
   assert.ok(!r.error, r.error);
-  assert.deepStrictEqual([r.opened.title, r.opened.hint, r.opened.done, r.two.done], ["Add Push day to Bob Stone", "Select days to add to", null, "Add 2 workouts"]);
+  assert.deepStrictEqual([r.opened.title, r.opened.hint, r.opened.done, r.two.done], ["Add Push day to Bob Stone", "Select Days to Add To", null, "Add 2 Workouts"]);
   assert.deepStrictEqual([r.list.view, r.list.id === r.list.templates, r.list.note, r.list.made.map((w) => w.date)], ["client", true, { who: "Added to Bob Stone", what: "Push day · 2 days", go: "Show" }, r.two.ticks], "the Templates page stays, Bob has both");
-  assert.deepStrictEqual([r.page.title, r.page.hint, r.pageOne.done], ["Add to Jane Smith", "Select days to add to", "Add workout"]);
+  assert.deepStrictEqual([r.page.title, r.page.hint, r.pageOne.done], ["Add to Jane Smith", "Select Days to Add To", "Add Workout"]);
   assert.deepStrictEqual([r.pageAfter.view, r.pageAfter.id, r.pageAfter.note.go, r.pageAfter.note.who, r.pageAfter.made.length, r.pageAfter.made[0].date], ["training", "tp", "Open", "Added to Jane Smith", 1, r.pageAfter.day]);
   assert.ok(/^ \u00b7 \w{3}, \w{3} \d+/.test(r.pageAfter.tail || ""), "check round 5, J-3: the one-day note keeps its day apart, so a long name gives way to it: " + r.pageAfter.tail);
   assert.deepStrictEqual(r.errors, []);
@@ -169,7 +169,7 @@ test("v387 (his redesign of 20 Dec 2026) and check round 46, CE-4: a date select
   assert.ok(!r.error, r.error);
   assert.deepStrictEqual([r.offFirst.ticks, r.offFirst.reps, r.offFirst.done], [[], [], null], "a date selected, tapped again: off, its repeats with it");
   assert.deepStrictEqual([r.later.ticks, r.later.reps, r.later.times], [[d10], reps([d10], 4), "4 times"], "a new date: its repeats whole, End After as it was left");
-  assert.deepStrictEqual([r.lastMonth.shown, r.atEndSet, r.atEnd.ticks, r.atEnd.reps, r.atEnd.done, r.atEnd.times, r.atEndPlus], [r.lastMonth.last, true, [r.lastMonth.end], [1, 2, 3, 4, 5, 6, 7].map((w) => add(r.lastMonth.end, 7 * w)), "Copy 8 workouts", "8 times", null], "the last day drawn, Every Week, 8 times: eight copies, as End After says (CE-4)");
+  assert.deepStrictEqual([r.lastMonth.shown, r.atEndSet, r.atEnd.ticks, r.atEnd.reps, r.atEnd.done, r.atEnd.times, r.atEndPlus], [r.lastMonth.last, true, [r.lastMonth.end], [1, 2, 3, 4, 5, 6, 7].map((w) => add(r.lastMonth.end, 7 * w)), "Copy 8 Workouts", "8 times", null], "the last day drawn, Every Week, 8 times: eight copies, as End After says (CE-4)");
 });
 
 test("v387 check round 1, B-4: on his Mac the Repeat row is as wide as the button, its value written as a sheet's pop-up buttons write theirs", () => {
@@ -183,7 +183,7 @@ test("v387 check round 1, B-6, B-8, B-9 (402 x 874, the largest Text Size): the 
   const r = run("r1-more", "24", "402x874");
   assert.ok(!r.error, r.error);
   assert.strictEqual(r.line.text, "", "B-6 (v389, the owner's pick B): no line under the month; the count is the button's: " + JSON.stringify(r.line));
-  assert.deepStrictEqual([r.value, r.times, r.done], [{ text: "Every Week", whole: true }, { text: "8 times", whole: true }, "Copy 24 workouts"], "B-9: Repeat's value and End After's whole (it read \"8 we\u2026\")");
+  assert.deepStrictEqual([r.value, r.times, r.done], [{ text: "Every Week", whole: true }, { text: "8 times", whole: true }, "Copy 24 Workouts"], "B-9: Repeat's value and End After's whole (it read \"8 we\u2026\")");
   assert.deepStrictEqual(r.after, { note: { who: "Added to Bob Stone", what: "Upper body \u00b7 24 days", go: "Show" }, made: 24, rows: 2 }, "B-8: the second press, eaten, beside the note: the note stays (it vanished at once), the workout copied unchanged");
   assert.strictEqual(r.open.pos, "sticky", "a phone upright: the foot keeps to the sheet's foot (B-3)");
 });
@@ -235,7 +235,7 @@ for (const [why, root, size] of [["an iPhone SE, Text Size two steps up", "20", 
   assert.deepStrictEqual([r.before.month, r.back.month], [r.back.month, r.before.month]);
   for (const g of [r.before, r.after, r.prev, r.back, r.bigger]) assert.strictEqual(g.under, g.hidden, "F-2: the hairline exactly when a day of the month shown is under the foot (it showed over blank space when only another month was taller): " + JSON.stringify(g));
   assert.deepStrictEqual(r.labels.pressed, ["true", "false"], "the date selected on; the date its repeat falls on drawn as any other (his redesign of 20 Dec 2026)");
-  assert.ok(/^[^:]*, repeats every 2 weeks(:|$)/.test(r.labels.tick) && !/repeat/i.test(r.labels.rep), "F-3: the date selected says how it repeats, in words, not by colour alone; its repeat's date says nothing of it: " + JSON.stringify(r.labels));
+  assert.ok(/^[^:]*, repeats every 2 weeks(:|$)/.test(r.labels.tick) && !/repeat/i.test(r.labels.rep), "F-3: the date Selected says how it repeats, in words, not by colour alone; its repeat's date says nothing of it: " + JSON.stringify(r.labels));
   assert.deepStrictEqual(r.bigger.pad, r.footH + "px", "F-4: after a Text Size change with no resize: the padding is the foot's new height (and the hairline follows it, above)");
 });
 
@@ -290,7 +290,7 @@ for (const size of ["440x956", "1280x800"]) test("v387 check round 5 (" + size +
   assert.ok(aboveBar(r.j.note, r.j.tabbar, r.j.add), "J-1, and v389 (the owner's idea, \"above the glass bar\"): the note from her tab bar's left edge to the round +'s right edge, 10 points above them (it took the tab bar's own box, the bar hidden under it): " + JSON.stringify(r.j));
   assert.deepStrictEqual([r.chip, r.j.focus], [true, "today"], "J-2: the keyboard's place back on her day (it fell to the page's body)");
   assert.deepStrictEqual([r.i1.note, r.i1.anUp], [false, false], "I-1: the note gone as her card opens, the tab bar given back (it stayed over the card)");
-  assert.ok(r.i2.reps.includes(r.i2.d24) && r.i2.done === "Copy 4 workouts" && r.i2.times === "2 times", "End After 4 times to 2, then a new date: every date repeats twice, the new one's repeat with it (his redesign of 20 Dec 2026): " + JSON.stringify(r.i2));
+  assert.ok(r.i2.reps.includes(r.i2.d24) && r.i2.done === "Copy 4 Workouts" && r.i2.times === "2 times", "End After 4 times to 2, then a new date: every date repeats twice, the new one's repeat with it (his redesign of 20 Dec 2026): " + JSON.stringify(r.i2));
   assert.deepStrictEqual([r.i3.view, r.i3.id, r.i3.back], ["client", "c2", "Jane Smith"], "I-3: Back named for her page (it said Templates)");
   assert.deepStrictEqual(r.errors, []);
 });
@@ -376,7 +376,7 @@ for (const [why, root, size] of [["his phone's size", "light", "402x874"], ["a 3
   assert.ok((!r.p4.tailOver || r.p4.twrap) && new RegExp(r.p4.ahead.slice(0, 4) + "|/" + r.p4.ahead.slice(2, 4) + "$").test(r.p4.tail), "P-4: a week from a day a year on keeps its year (\"from Dec 20\" read as tomorrow): " + JSON.stringify(r.p4));
   assert.ok(!r.v2.tailOver || r.v2.twrap, "the near week's day whole: " + JSON.stringify(r.v2));
   assert.ok(!r.v2.twrap || !/\S \S/.test(r.v2.tail.replace(/^\s*(\u00b7\s*)?from /, "")), "round 11, V-2: wrapping, the day in one piece (\"from Jan\" over \"14\"): " + JSON.stringify(r.v2));
-  assert.ok(near(r.p5.bar - r.p5.plus, 14) && near(r.p5.bar - r.p5.note, 14), "P-5: the round + and the note 14 above the Unsaved changes bar, however tall the Text Size makes it (they sat 79 from the foot, over Save template): " + JSON.stringify(r.p5));
+  assert.ok(near(r.p5.bar - r.p5.plus, 14) && near(r.p5.bar - r.p5.note, 14), "P-5: the round + and the note 14 above the Unsaved Changes bar, however tall the Text Size makes it (they sat 79 from the foot, over Save Template): " + JSON.stringify(r.p5));
   assert.deepStrictEqual([r.o1.before.up, r.o1.after.up, r.o1.after.anUp], [true, false, false], "O-1: over History, the note's client deleted on his other device: a sync's redraw takes the note away (it stayed, its Show doing nothing)");
   assert.deepStrictEqual([r.o1b.before.go, r.o1b.after.up, r.o1b.after.anUp], ["Open", false, false], "O-1b: Open's workout deleted on his other device: the note goes (older, since v333)");
   assert.deepStrictEqual(r.errors, []);
@@ -399,7 +399,7 @@ for (const [why, root, size] of [["his phone's size", "light", "402x874"], ["the
   assert.deepStrictEqual([r.r2.at24.short, r.r2.at24.wrap, r.r2.at24.clip], [r.r2.fresh.short, r.r2.fresh.wrap, false], "R-2: after the Text Size changed, the words as a fresh note at that size has them, nothing cut (it kept the smaller size's words, cut): " + JSON.stringify(r.r2));
   assert.ok(r.r2.at24.note.h > r.r2.at16.note.h, "the note grew with the larger words: " + JSON.stringify(r.r2));
   assert.ok(!r.q3.tailOver && new RegExp(r.q3.far.slice(0, 4) + "|/" + r.q3.far.slice(2, 4) + "$").test(r.q3.tail), "Q-3: a day eleven months on keeps its year (\"from Nov 29\" read as last month): " + JSON.stringify(r.q3));
-  for (const k of ["at0", "at34", "back0"]) assert.ok(near(r.q1[k].bar - r.q1[k].plus, 14) && near(r.q1[k].bar - r.q1[k].note, 14), "Q-1: 14 above the Unsaved changes bar as the home indicator's room comes and goes (20 over it, then 48 above it): " + k + " " + JSON.stringify(r.q1));
+  for (const k of ["at0", "at34", "back0"]) assert.ok(near(r.q1[k].bar - r.q1[k].plus, 14) && near(r.q1[k].bar - r.q1[k].note, 14), "Q-1: 14 above the Unsaved Changes bar as the home indicator's room comes and goes (20 over it, then 48 above it): " + k + " " + JSON.stringify(r.q1));
   assert.deepStrictEqual(r.errors, []);
 });
 test("v387 check round 9, Q-2: a copy to her own self from her History: Back lands History where it was, and the Back after it her page where it was under History (her month folding moved it again)", () => {
@@ -419,8 +419,8 @@ for (const [why, root, size] of [["the smallest phone, the largest Text Size", "
   assert.ok(open.hint && scrolled.hint && !ticked.hint && !eight.hint, "the words, then the button: " + JSON.stringify(r.t3));
   assert.ok(eight.endH > 0 && near(scrolled.foot, ticked.foot) && near(ticked.foot, eight.foot - eight.endH) && near(scrolled.grid, ticked.grid) && near(ticked.grid, eight.grid), "T-3: the foot keeps its height and the days stay under the finger as a day is ticked, and Every Week with End After 8 times adds only End After's own row, as Apple's End Repeat (they jumped 39 points): " + JSON.stringify(r.t3));
   assert.ok(r.t3.every((x) => !x.cut), "nothing in \"…\": " + JSON.stringify(r.t3));
-  assert.ok((eight.text === "Copy 24 workouts" && eight.label === null) || eight.label === "Copy 24 workouts", "VoiceOver hears the button's whole words: " + JSON.stringify(eight));
-  assert.deepStrictEqual([r.u1.up, r.u1.text, r.u1.label], [true, "Done", null], "round 11, U-1: a package's Starts picker after a shortened Copy: VoiceOver hears Done (it heard \"Copy 24 workouts\"): " + JSON.stringify(r.u1));
+  assert.ok((eight.text === "Copy 24 Workouts" && eight.label === null) || eight.label === "Copy 24 Workouts", "VoiceOver hears the button's whole words: " + JSON.stringify(eight));
+  assert.deepStrictEqual([r.u1.up, r.u1.text, r.u1.label], [true, "Done", null], "round 11, U-1: a package's Starts picker after a shortened Copy: VoiceOver hears Done (it heard \"Copy 24 Workouts\"): " + JSON.stringify(r.u1));
   if (r.s1.far) {
     assert.ok(new RegExp(r.s1.far.slice(0, 4) + "|/" + r.s1.far.slice(2, 4) + "$").test(r.s1.seen), "S-1: a day of this year more than half a year away keeps its year in sight (\"from Dec 28\" read as last week's): " + JSON.stringify(r.s1));
     assert.ok(r.s1.read.includes(r.s1.far.slice(0, 4)), "and VoiceOver hears its year: " + JSON.stringify(r.s1));
@@ -456,10 +456,10 @@ test("v387 check round 13, Y-1: an empty template's Use for client takes one day
 test("v387 check round 14, AB-2: a date selected is heard as repeating only while it repeats (Repeat back to Never; its repeat past the last month drawn); the date its repeat falls on is heard as any other (his redesign of 20 Dec 2026)", () => {
   const r = run("r14", "light", "402x874");
   assert.ok(!r.error, r.error);
-  assert.ok(/, repeats every week/.test(r.ab2.both) && r.ab2.bLabel && !/repeat/i.test(r.ab2.bLabel), "Every Week: the date selected says so, its repeat's date says nothing of it: " + JSON.stringify(r.ab2));
+  assert.ok(/, repeats every week/.test(r.ab2.both) && r.ab2.bLabel && !/repeat/i.test(r.ab2.bLabel), "Every Week: the date Selected says so, its repeat's date says nothing of it: " + JSON.stringify(r.ab2));
   assert.ok(r.ab2.off && !/repeats/.test(r.ab2.off), "AB-2: Repeat back to Never: no longer \"repeats every week\" (the button makes one copy): " + JSON.stringify(r.ab2));
-  assert.strictEqual(r.ab2.done, "Copy workout", "one copy");
-  assert.ok(r.ab2.month === r.ab2.last.slice(0, 7) && r.ab2.lastLabel && r.ab2.lastLabel.pressed === "true" && /, repeats every week/.test(r.ab2.lastLabel.label), "the last day drawn, selected, Every Week: its repeat past the last month is made, so it is heard as repeating (check round 46, CE-4): " + JSON.stringify(r.ab2));
+  assert.strictEqual(r.ab2.done, "Copy Workout", "one copy");
+  assert.ok(r.ab2.month === r.ab2.last.slice(0, 7) && r.ab2.lastLabel && r.ab2.lastLabel.pressed === "true" && /, repeats every week/.test(r.ab2.lastLabel.label), "the last day drawn, Selected, Every Week: its repeat past the last month is made, so it is heard as repeating (check round 46, CE-4): " + JSON.stringify(r.ab2));
   assert.deepStrictEqual(r.errors, []);
 });
 
@@ -516,7 +516,7 @@ test("v387 check round 19 (the smallest phone, the largest Text Size): AL-1 a pr
   assert.strictEqual(r.al1.month, r.al1.today, "AL-1: a double press's second on \u203a as the days come up: the month unturned (they opened on next month): " + JSON.stringify(r.al1));
   assert.notStrictEqual(r.al1.later, r.al1.today, "a press once the days have settled turns it: " + JSON.stringify(r.al1));
   assert.deepStrictEqual([r.al3.menu, r.al3.after.menu, r.al3.after.month], [true, false, r.al3.month], "AL-3: the menu closed, the months where they were (they slid under the menu): " + JSON.stringify(r.al3));
-  assert.ok(r.al2.hint.read === "Select days to copy to" && r.al2.hint.seen.length <= r.al2.hint.read.length, "AL-2: the hint whole for VoiceOver: " + JSON.stringify(r.al2));
+  assert.ok(r.al2.hint.read === "Select Days to Copy To" && r.al2.hint.seen.length <= r.al2.hint.read.length, "AL-2: the hint whole for VoiceOver: " + JSON.stringify(r.al2));
   assert.deepStrictEqual([r.al2.line.read, r.al2.line.seen], ["", ""], "AL-2 (v389, the owner's pick B): no line under the month, so nothing of it to hear: " + JSON.stringify(r.al2));
   assert.deepStrictEqual(r.errors, []);
 });
@@ -709,7 +709,7 @@ test("v387 check round 35, BR-1: late in December, two days of next January tick
 test("v387 check round 36: BS-4 four days on a 320 phone at the largest Text Size: the line gives the first and last day, not the count the button already says; BS-1 a day of this year more than half a year on keeps its year in the line (it read as last year's)", () => {
   const a = run("r37", "24", "320x568", "today=2026-12-20");
   assert.ok(!a.error, a.error);
-  assert.deepStrictEqual([a.ticks.length, a.done], [4, "Copy 4 workouts"], JSON.stringify(a));
+  assert.deepStrictEqual([a.ticks.length, a.done], [4, "Copy 4 Workouts"], JSON.stringify(a));
   assert.strictEqual(a.line.seen, "", "BS-4 (v389, the owner's pick B): no line under the month: " + JSON.stringify(a.line));
   const b = run("r38", "16", "402x874", "today=2026-01-02");
   assert.ok(!b.error, b.error);
@@ -728,7 +728,7 @@ test("v387, his answer of 20 Dec 2026 (\"I don't need past days\"): the several 
   assert.deepStrictEqual([r.bare.multi, r.bare.yesterday], [false, { off: false, disabled: false }], "an empty workout's one day: as before: " + JSON.stringify(r.bare));
   assert.deepStrictEqual([r.page.multi, r.page.yesterday], [true, { off: true, disabled: true }], "round 39, BX-4: the template page's own Use for client too: " + JSON.stringify(r.page));
   assert.deepStrictEqual([r.show.view, r.show.weekOff], ["client/c2", 2], "round 39, BX-2: Show lands on the first copy's week, two weeks on: " + JSON.stringify(r.show));
-  assert.deepStrictEqual([r.mid.before.ticks, r.mid.before.done, r.mid.todayNow, r.mid.tickedGone, r.mid.after.done, r.mid.bob.includes("2026-12-20"), r.mid.bob.includes("2026-12-22")], [["2026-12-20", "2026-12-22"], "Copy 2 workouts", "2026-12-21", { tick: false, off: true }, "Copy workout", false, true], "round 39, BX-1: past midnight, the day gone by greyed with no tick, out of the count and the copies (a copy was made on yesterday): " + JSON.stringify(r.mid));
+  assert.deepStrictEqual([r.mid.before.ticks, r.mid.before.done, r.mid.todayNow, r.mid.tickedGone, r.mid.after.done, r.mid.bob.includes("2026-12-20"), r.mid.bob.includes("2026-12-22")], [["2026-12-20", "2026-12-22"], "Copy 2 Workouts", "2026-12-21", { tick: false, off: true }, "Copy Workout", false, true], "round 39, BX-1: past midnight, the day gone by greyed with no tick, out of the count and the copies (a copy was made on yesterday): " + JSON.stringify(r.mid));
   assert.deepStrictEqual(r.keys, { month: "2026-12", place: "dpPrev" }, "round 39, BX-5 (round 40, BY-4): the keyboard's place stays on the arrow pressed, dimmed at the first month (it fell to the page): " + JSON.stringify(r.keys));
   assert.deepStrictEqual(r.errors, []);
 });
@@ -737,7 +737,7 @@ test("v387, his answer of 20 Dec 2026 (\"I don't need past days\"): the several 
 test("v387 check round 40: BY-1 Done pressed past midnight before the minute's redraw draws the days anew first, then makes what is left; BY-2 a day gone by holds nothing against a tap on the dim and feeds no Repeat; BY-4 from the keyboard the last month's arrow keeps the place, dimmed, and a held Enter turns nothing back", () => {
   const r = run("r40", "light", "1280x800", "today=2026-12-20");
   assert.ok(!r.error, r.error);
-  assert.deepStrictEqual([r.by1.today, r.by1.first.up, r.by1.first.bob, r.by1.first.foot.ticks, r.by1.first.foot.done], ["2026-12-21", true, r.by1.bob0, ["2026-12-22"], "Copy workout"], "BY-1: the first Done drew the days anew, nothing made (it made the rest at once): " + JSON.stringify(r.by1));
+  assert.deepStrictEqual([r.by1.today, r.by1.first.up, r.by1.first.bob, r.by1.first.foot.ticks, r.by1.first.foot.done], ["2026-12-21", true, r.by1.bob0, ["2026-12-22"], "Copy Workout"], "BY-1: the first Done drew the days anew, nothing made (it made the rest at once): " + JSON.stringify(r.by1));
   assert.ok(r.by1.second.bob.includes("2026-12-22") && !r.by1.second.bob.includes("2026-12-20"), "the second Done makes Dec 22 alone: " + JSON.stringify(r.by1.second));
   assert.deepStrictEqual([r.by2.holds.ticks, r.by2.closedByDim, r.by2.afterRepeat.reps, r.by2.afterRepeat.done], [0, true, [], null], "BY-2: nothing in sight holds the days, and Repeat adds no week from a day gone by: " + JSON.stringify(r.by2));
   assert.deepStrictEqual([r.by4.month, r.by4.place, r.by4.dimmed], [r.by4.last, "dpNext", "true"], "BY-4: " + JSON.stringify(r.by4));
@@ -748,8 +748,8 @@ test("v387 check round 40: BY-1 Done pressed past midnight before the minute's r
 test("v387 check round 41: BZ-2 a change of Repeat's weeks past midnight counts only the days in sight (round 42's one rule: the day gone by goes with its weeks at the next drawing); BZ-3 a tap on another day past midnight before the minute's redraw draws the days anew first; BZ-1 the dimmed last-month arrow keeps its keyboard ring at full strength", () => {
   const r = run("r41", "light", "1280x800", "today=2026-12-20");
   assert.ok(!r.error, r.error);
-  assert.deepStrictEqual([r.bz2.before, r.bz2.past, r.bz2.after, r.bz2.sundays], ["Copy 12 workouts", "Copy 8 workouts", "Copy 12 workouts", []], "BZ-2 (round 42, CA-1: one rule): the day gone by goes at the next drawing with its weeks, what is in sight is what Done makes, a change of weeks counting no day out of sight: " + JSON.stringify(r.bz2));
-  assert.deepStrictEqual([r.bz3.gone, r.bz3.foot.ticks, r.bz3.foot.done], [{ off: true, tick: false }, ["2026-12-22"], "Copy workout"], "BZ-3: the days drawn anew, the tap on Dec 23 spent on that (it went on unseen): " + JSON.stringify(r.bz3));
+  assert.deepStrictEqual([r.bz2.before, r.bz2.past, r.bz2.after, r.bz2.sundays], ["Copy 12 Workouts", "Copy 8 Workouts", "Copy 12 Workouts", []], "BZ-2 (round 42, CA-1: one rule): the day gone by goes at the next drawing with its weeks, what is in sight is what Done makes, a change of weeks counting no day out of sight: " + JSON.stringify(r.bz2));
+  assert.deepStrictEqual([r.bz3.gone, r.bz3.foot.ticks, r.bz3.foot.done], [{ off: true, tick: false }, ["2026-12-22"], "Copy Workout"], "BZ-3: the days drawn anew, the tap on Dec 23 spent on that (it went on unseen): " + JSON.stringify(r.bz3));
   assert.deepStrictEqual([r.bz1.dimmed, r.bz1.focused, r.bz1.opacity, r.bz1.ring !== "none"], ["true", true, "1", true], "BZ-1: the arrow's glyph dimmed, not its ring: " + JSON.stringify(r.bz1));
   assert.notStrictEqual(r.bz1.color, r.bz1.otherColor, "the dimmed arrow looks dimmed: " + JSON.stringify(r.bz1));
   assert.deepStrictEqual(r.errors, []);
@@ -759,8 +759,8 @@ test("v387 check round 41: BZ-2 a change of Repeat's weeks past midnight counts 
 test("v387 check round 42, CA-1: past midnight before the minute's redraw, a Repeat picked or a window resized draws the days anew first (the day gone by greyed, its tick and weeks gone), so what is in sight is what Done makes; CA-2 a dimmed arrow takes no hover fade", () => {
   const r = run("r42", "light", "1280x800", "today=2026-12-20");
   assert.ok(!r.error, r.error);
-  assert.deepStrictEqual([r.rep.gone, r.rep.foot.ticks, r.rep.foot.reps, r.rep.foot.done], [{ off: true, tick: false }, ["2026-12-22"], ["2026-12-29", "2027-01-05", "2027-01-12"], "Copy 4 workouts"], "a Repeat picked: " + JSON.stringify(r.rep));
-  assert.deepStrictEqual([r.resize.gone, r.resize.foot.ticks, r.resize.foot.done], [{ off: true, tick: false }, ["2026-12-22"], "Copy workout"], "a window resized: " + JSON.stringify(r.resize));
+  assert.deepStrictEqual([r.rep.gone, r.rep.foot.ticks, r.rep.foot.reps, r.rep.foot.done], [{ off: true, tick: false }, ["2026-12-22"], ["2026-12-29", "2027-01-05", "2027-01-12"], "Copy 4 Workouts"], "a Repeat picked: " + JSON.stringify(r.rep));
+  assert.deepStrictEqual([r.resize.gone, r.resize.foot.ticks, r.resize.foot.done], [{ off: true, tick: false }, ["2026-12-22"], "Copy Workout"], "a window resized: " + JSON.stringify(r.resize));
   assert.ok(/\.mnav\[aria-disabled="true"\], \.mnav\[aria-disabled="true"\]:hover \{ opacity: 1;/.test(fs.readFileSync(path.join(here, "..", "index.html"), "utf8")), "CA-2: no hover fade on a dimmed arrow");
   assert.deepStrictEqual(r.errors, []);
 });
@@ -772,7 +772,7 @@ test("v387 check round 43: CB-1 past midnight a tap or Done with no tick gone go
   assert.deepStrictEqual(r.cb1.tap, ["2026-12-22", "2026-12-23", "2026-12-24"], "CB-1, a tap: " + JSON.stringify(r.cb1));
   assert.deepStrictEqual([r.cb1.done.up, r.cb1.done.bob], [false, ["2026-12-22", "2026-12-23"]], "CB-1, Done: " + JSON.stringify(r.cb1));
   assert.deepStrictEqual([r.cb2.up, r.cb2.bob, r.cb2.ticks], [true, [], ["2026-12-22"]], "CB-2: " + JSON.stringify(r.cb2));
-  assert.deepStrictEqual([r.cb3.before, r.cb3.after.done, r.cb3.after.times, r.cb3.after.ticks, r.cb3.after.reps, r.cb3.gone], ["Copy 6 workouts", "Copy 4 workouts", "4 times", ["2026-12-22"], ["2026-12-29", "2027-01-05", "2027-01-12"], { off: true, tick: false }], "End After's + past midnight before the minute's redraw (his redesign of 20 Dec 2026): the days drawn anew first, Sunday gone with its repeats, then the step: " + JSON.stringify(r.cb3));
+  assert.deepStrictEqual([r.cb3.before, r.cb3.after.done, r.cb3.after.times, r.cb3.after.ticks, r.cb3.after.reps, r.cb3.gone], ["Copy 6 Workouts", "Copy 4 Workouts", "4 times", ["2026-12-22"], ["2026-12-29", "2027-01-05", "2027-01-12"], { off: true, tick: false }], "End After's + past midnight before the minute's redraw (his redesign of 20 Dec 2026): the days drawn anew first, Sunday gone with its repeats, then the step: " + JSON.stringify(r.cb3));
   assert.ok(/@media \(forced-colors: active\) \{ \.mnav\[aria-disabled="true"\], \.mnav\[aria-disabled="true"\]:hover \{ color: GrayText; \} \}/.test(fs.readFileSync(path.join(here, "..", "index.html"), "utf8")), "CB-4");
   assert.deepStrictEqual(r.errors, []);
 });
@@ -805,7 +805,7 @@ test("v387 (his redesign of 20 Dec 2026): Every Day, Every 2 Weeks and Every Mon
   assert.deepStrictEqual([r.plus2.days.length, r.plus2.end.v], [6, "6 times"], "+ twice: 6");
   assert.deepStrictEqual([r.min.days, r.min.end.v, r.min.end.minus, r.min.end.plus], [[d3, add(d3, 1)], "2 times", "true", null], "- down to 2 and no further, - dimmed there");
   assert.deepStrictEqual(r.two.days, [d3, add(d3, 14)], "Every 2 Weeks, 2 times");
-  assert.deepStrictEqual([r.none.days, r.none.done, r.none.hint], [[], null, "Select days to copy to"], "the one date taken off: nothing to make, the words in the button's place");
+  assert.deepStrictEqual([r.none.days, r.none.done, r.none.hint], [[], null, "Select Days to Copy To"], "the one date taken off: nothing to make, the words in the button's place");
   const [y, m] = r.last.split("-").map(Number), want = [];
   for (let k = 0; want.length < 3 && k < 24; k++) { const x = new Date(y, m - 1 + k, r.lastN, 12); if (x.getDate() === r.lastN) want.push(x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(r.lastN).padStart(2, "0")); }
   assert.deepStrictEqual([r.month.days, r.month.end.v], [want, "3 times"], "Every Month from the month's last day (" + r.last + "), 3 times: a month with no such day has none, as Apple's Calendar");
@@ -883,11 +883,11 @@ test("v387 check round 49 by a mouse (his Mac): CH-2 a hold slid off + and back 
 });
 
 // ---------- check round 50 (20 Dec 2026; fixed) ----------
-test("v387 check round 50 by a finger: CI-1 + held across midnight shows each step, and Done right after the lift makes what it says (the number froze while the count went on: \"Copy 6 workouts\" made 15); CI-2 the days closed under a held + by a sync (Bob shut on his other device; the workout copied deleted, many clients listed): the release lands on nothing (it opened the note sheet, or a client's page)", () => {
+test("v387 check round 50 by a finger: CI-1 + held across midnight shows each step, and Done right after the lift makes what it says (the number froze while the count went on: \"Copy 6 Workouts\" made 15); CI-2 the days closed under a held + by a sync (Bob shut on his other device; the workout copied deleted, many clients listed): the release lands on nothing (it opened the note sheet, or a client's page)", () => {
   const r = run("r50-touch", "light", "402x874");
   assert.ok(!r.error, r.error);
   const n = parseInt(r.ci1.held, 10);
-  assert.ok(n >= 8 && r.ci1.done === "Copy " + n + " workouts" && r.ci1.shown === "Copy " + r.ci1.made + " workouts" && r.ci1.made >= n, "CI-1: the number and the button agree while held, and Done makes what the button says as it is tapped (the hold may step once more before the lift): " + JSON.stringify(r.ci1));
+  assert.ok(n >= 8 && r.ci1.done === "Copy " + n + " Workouts" && r.ci1.shown === "Copy " + r.ci1.made + " Workouts" && r.ci1.made >= n, "CI-1: the number and the button agree while held, and Done makes what the button says as it is tapped (the hold may step once more before the lift): " + JSON.stringify(r.ci1));
   assert.deepStrictEqual([r.ci2.shut.closed, r.ci2.shut.after], [true, { sheets: [], view: "training/t1" }], "CI-2, Bob shut: " + JSON.stringify(r.ci2.shut));
   assert.deepStrictEqual([r.ci2.gone.closed, r.ci2.gone.after], [true, { sheets: [], view: "clients/" }], "CI-2, the workout deleted: " + JSON.stringify(r.ci2.gone));
   assert.deepStrictEqual(r.errors, []);
@@ -921,7 +921,7 @@ test("v387 check round 51 by a finger: CJ-2 + held over an exercise's name box a
 test("v387 check rounds 52 and 53 by a finger: CK-1 a quick tap on Repeat as a sync shuts Bob, its redraw drawn at the finger's release before its click (v386's wait): the days closed under the tap, its click lands on nothing (Jane's Complete set under it logged a set)", () => {
   const r = run("r52-rep", "light", "402x874");
   assert.ok(!r.error, r.error);
-  assert.ok(/^(LABEL|BUTTON)\./.test(r.under) && r.before.sets === 0, "the setup: a control of Jane's under Repeat's button (Complete set; v389's regular month lifts Repeat over Add note), no set logged: " + JSON.stringify(r));
+  assert.ok(/^(LABEL|BUTTON)\./.test(r.under) && r.before.sets === 0, "the setup: a control of Jane's under Repeat's button (Complete set; v389's regular month lifts Repeat over Add Note), no set logged: " + JSON.stringify(r));
   assert.deepStrictEqual([r.upDuring, r.after.up, r.after.view, r.after.sheets, r.after.sets], [true, false, "training/t1", [], 0], "CK-1: " + JSON.stringify(r.after));
   assert.deepStrictEqual(r.errors, []);
 });

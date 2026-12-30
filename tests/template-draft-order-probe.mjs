@@ -130,12 +130,12 @@ async function typedWhileSaving({ rows, into, to, ipad }) {
   const s = sb.tables.ft_trainings.get(TP).data; out.server = { rows: order(s.rows), folder: s.template.folder };
   return out;
 }
-const SUPERSET = [["b", "1a", "Bench press"], ["r", "1b", "Row"], ["c", "2", "Curl"]];
+const SUPERSET = [["b", "1a", "Bench Press"], ["r", "1b", "Row"], ["c", "2", "Curl"]];
 const out = {
   rowFirst: await typedWhileSaving({ rows: SUPERSET, into: "r", to: "1a", ipad: true }),             // Row typed 1a: to the top of its superset
   benchSecond: await typedWhileSaving({ rows: SUPERSET, into: "b", to: "1b", ipad: true }),          // Bench press given the next exercise's letter
-  triSet: await typedWhileSaving({ rows: [["b", "1a", "Bench press"], ["r", "1b", "Row"], ["f", "1c", "Fly"], ["c", "2", "Curl"]], into: "r", to: "1c", ipad: true }),   // a tri-set: Row to its third place
-  warmUp: await typedWhileSaving({ rows: [["k", "Wa", "Cat cow"], ["p", "Wb", "Band pull-apart"], ["s", "1", "Back squat"]], into: "p", to: "Wa", ipad: true }),   // the warm-up's second exercise first
+  triSet: await typedWhileSaving({ rows: [["b", "1a", "Bench Press"], ["r", "1b", "Row"], ["f", "1c", "Fly"], ["c", "2", "Curl"]], into: "r", to: "1c", ipad: true }),   // a tri-set: Row to its third place
+  warmUp: await typedWhileSaving({ rows: [["k", "Wa", "Cat Cow"], ["p", "Wb", "Band pull-apart"], ["s", "1", "Back Squat"]], into: "p", to: "Wa", ipad: true }),   // the warm-up's second exercise first
   alone: await typedWhileSaving({ rows: SUPERSET, into: "r", to: "1a", ipad: false }),               // no other device: the Save lands with nothing to merge
 };
 await new Promise((r) => setImmediate(r));

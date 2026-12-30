@@ -8,8 +8,8 @@ await runScene(async (p) => {
   const own = async (k, fn) => { try { out[k] = await fn(); } catch (e) { out[k] = { error: String((e && e.message) || e).slice(0, 500) }; } };
   await p.evalJs(`(() => {
     window.__notesSeed = async () => { const i = __i, f = i.fns; if (f.closePosts) f.closePosts(); await __wait(60);
-      const d = f.today(), W = { id: "t1", title: "Upper body", date: d }, EX = { id: "a", name: "Back squat" }, at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
-      __seed({ view: "client", c: { notes: { log: [{ id: "noten00001", at: at(1), text: "Lower back rounds after rep 6. Drop to 95 lb next time.", workout: W, ex: EX }] } }, rows: [{ id: "a", label: "1", name: "Back squat", posts: [{ id: "herpost0001", at: at(5), by: "client", text: "Felt my lower back round. Can you check?" }] }, { id: "b", label: "2", name: "Leg curl" }] });
+      const d = f.today(), W = { id: "t1", title: "Upper body", date: d }, EX = { id: "a", name: "Back Squat" }, at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
+      __seed({ view: "client", c: { notes: { log: [{ id: "noten00001", at: at(1), text: "Lower back rounds after rep 6. Drop to 95 lb next time.", workout: W, ex: EX }] } }, rows: [{ id: "a", label: "1", name: "Back Squat", posts: [{ id: "herpost0001", at: at(5), by: "client", text: "Felt my lower back round. Can you check?" }] }, { id: "b", label: "2", name: "Leg Curl" }] });
       await __wait(250); return true; };
     window.__incoming = () => [...document.querySelectorAll("header .bar #barThread")].filter((x) => !x.hidden && getComputedStyle(x).display !== "none").map((x) => (x.querySelector("#btName") || {}).textContent);
     return true; })()`);

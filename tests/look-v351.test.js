@@ -17,7 +17,7 @@ const near = (a, b, what) => assert.ok(typeof a === "number" && Math.abs(a - b) 
 test("v351: Record your gym on the client's page (his view and hers): a purple button as wide as the cards, white words with a camera before them, under the name and its line, above the sessions card", () => {
   for (const who of ["his", "her"]) {
     const b = scene("button_" + who); assert.ok(b.shown, who + ": the button is on the page");
-    assert.strictEqual(b.text, "Record your gym", who + ": its words");
+    assert.strictEqual(b.text, "Record Your Gym", who + ": its words");
     assert.deepStrictEqual([b.bg, b.ink], [b.brand, b.white], who + ": the app's purple, white words");
     assert.ok(b.icon && b.icon.w >= 20 && b.icon.r <= b.box.x + b.box.w / 2, who + ": the camera before the words (" + JSON.stringify(b.icon) + ")");
     assert.ok(b.plan, who + ": (the setup) the sessions card shows");
@@ -46,7 +46,7 @@ test("v351 (check round 29, F1): on the Notes page's Only you side, Messages and
 
 test("v351 (check rounds 30 R30-4, R30-5 and 31 R31-2): the gym's words name pictures: her sheet and his, a full gym, a picture's line in the chat, Save picture, and a touch and hold on it asks \"Delete this picture?\"", () => {
   const her = scene("sheet_her"); assert.ok(!her.noGym, "her gym's sheet");
-  assert.strictEqual(her.title, "Gym & equipment");
+  assert.strictEqual(her.title, "Gym & Equipment");
   assert.strictEqual(her.hint, "Show your coach where you train: a short video or pictures of the equipment, or a few words.", "her sheet invites pictures");
   assert.strictEqual(her.placeholder, "Describe your gym, or add a picture or video of it");
   assert.ok(her.text.includes("pictures and videos are deleted 7 days after your coach opens them"), "her foot: " + her.text);
@@ -56,7 +56,7 @@ test("v351 (check rounds 30 R30-4, R30-5 and 31 R31-2): the gym's words name pic
   assert.ok(his.text.includes("Jane sees your notes, pictures and videos in the Coaching tab."), "his foot says what Jane sees (R31-2): " + his.text);
   assert.strictEqual(scene("full").full, "Your gym holds 300 notes, pictures and videos, the most it can. Delete one to add another.", "a full gym counts pictures too (R31-2)");
   const hp = scene("pic_his"); assert.ok(hp.thumb, "his chat shows her picture");
-  assert.deepStrictEqual([hp.label, hp.caption, hp.save], ["Open picture", "Deletes 7 days after you open it", "Save picture"], "his: a picture's words");
+  assert.deepStrictEqual([hp.label, hp.caption, hp.save], ["Open picture", "Deletes 7 days after you open it", "Save Picture"], "his: a picture's words");
   assert.deepStrictEqual(hp.hold, { up: true, title: "Delete this picture?" }, "his touch and hold on it: its menu's Delete asks about a picture (v363: Delete in the hold's menu)");
   const sp = scene("pic_her"); assert.ok(sp.thumb, "her chat shows her picture");
   assert.deepStrictEqual([sp.label, sp.caption], ["Open picture", "Deletes 7 days after your coach opens it"], "hers: a picture's words");
@@ -87,5 +87,5 @@ test("v351: the gym in copper (his pick: \"as long as copper is different from g
   assert.ok(s.videos.length === 1 && s.videos[0].bg === s.copper && s.videos[0].svg && s.videos[0].box.w === 18, "his Videos: a copper mark with a camera on the picture: " + JSON.stringify(s.videos));
   for (const k of ["hisUnread", "herUnread"]) assert.deepStrictEqual(s[k], [{ bg: s.copper, ink: s.white, svg: true }], k + ": the camera on copper");
   assert.ok(s.banner.up && s.banner.msg === "Gym: Found a squat rack too.", "the banner: \"Gym\" where an exercise stands: " + JSON.stringify(s.banner));
-  assert.ok(/^Gym & equipment · /.test(s.banner.where), "opened: the gym's sheet named, no workout: " + s.banner.where);
+  assert.ok(/^Gym & Equipment · /.test(s.banner.where), "opened: the gym's sheet named, no workout: " + s.banner.where);
 });

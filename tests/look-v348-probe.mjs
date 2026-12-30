@@ -5,7 +5,7 @@ import { runScene } from "./chrome-page.js";
 const dark = process.argv[2] === "dark";
 await runScene(async (p) => p.evalJs(`(async () => { const i = __i, f = i.fns;
     const at = (k) => new Date(Date.now() - (90 - k) * 60000).toISOString();
-    __seed({ rows: [{ id: "a", label: "1", name: "Back squat", posts: [{ id: "herpost0001", at: at(1), by: "client", text: "Felt my lower back round. Can you check?" }] }] }); await __wait(200);
+    __seed({ rows: [{ id: "a", label: "1", name: "Back Squat", posts: [{ id: "herpost0001", at: at(1), by: "client", text: "Felt my lower back round. Can you check?" }] }] }); await __wait(200);
     const t = i.maps.trainings.get("t1"); f.openPosts(t, { rows: t.rows }); await __wait(450);
     const field = document.querySelector("#psChatBar .pc-field"), send = document.getElementById("psChatSend"), ta = document.getElementById("psChatText");
     if (!field || !send || !ta) return { noBar: true };

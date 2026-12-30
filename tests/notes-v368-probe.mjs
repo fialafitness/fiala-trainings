@@ -13,8 +13,8 @@ await runScene(async (p) => {
   const own = async (k, fn) => { try { out[k] = await fn(); } catch (e) { out[k] = { error: String((e && e.message) || e).slice(0, 500) }; } };
   await p.evalJs(`(() => {
     window.__notesSeed = async () => { const i = __i, f = i.fns; if (f.closePosts) f.closePosts(); await __wait(60);
-      const d = f.today(), W = { id: "t1", title: "Back & Bicep", date: d }, EX = { id: "a", name: "Neutral-grip pull-up" }, at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
-      __seed({ view: "client", c: { notes: { log: [{ id: "noten00001", at: at(1), text: "Test", workout: W, ex: EX }, { id: "notelong01", at: at(2), text: ${JSON.stringify(LONG)} }] } }, t: { title: "Back & Bicep" }, rows: [{ id: "a", label: "1", name: "Neutral-grip pull-up" }, { id: "b", label: "2", name: "Close-grip pull-up" }] });
+      const d = f.today(), W = { id: "t1", title: "Back & Bicep", date: d }, EX = { id: "a", name: "Neutral-Grip Pull-Up" }, at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
+      __seed({ view: "client", c: { notes: { log: [{ id: "noten00001", at: at(1), text: "Test", workout: W, ex: EX }, { id: "notelong01", at: at(2), text: ${JSON.stringify(LONG)} }] } }, t: { title: "Back & Bicep" }, rows: [{ id: "a", label: "1", name: "Neutral-Grip Pull-Up" }, { id: "b", label: "2", name: "Close-Grip Pull-Up" }] });
       i.set({ tab: "notes" }); f.render(); await __wait(250); document.getElementById("tileNotes").click(); await __wait(300); document.querySelector('#coachSeg button[data-side="own"]').click(); await __wait(300); return true; };
     window.__btn = (root, id) => { const el = root.querySelector("#" + id); if (!el || el.hidden) return null; const cs = getComputedStyle(el); if (cs.display === "none") return null; const r = el.getBoundingClientRect(); return { x: Math.round(r.left), vis: cs.visibility, op: +(+cs.opacity).toFixed(2), anim: el.getAnimations().length }; };
     window.__bars = () => { const bars = [...document.querySelectorAll("header .bar")], live = document.querySelector("header .bar"); return bars.map((b) => ({ live: b === live, msg: __btn(b, "barMsg"), sel: __btn(b, "selBtn"), done: __btn(b, "noteSave"), back: __btn(b, "back") })); };
@@ -25,7 +25,7 @@ await runScene(async (p) => {
   // the note's own page (an exercise's note: its name in the bar, Messages, ✓) swiped back to Notes, Only you (Messages, Select)
   await own("noteToNotes", async () => {
     await p.evalJs(`(() => { __i.fns.forceSwipe(true); return true; })()`);
-    await p.evalJs(`(async () => { await __notesSeed(); [...document.querySelectorAll("#noteList button.co-row")].find((x) => /Neutral-grip/.test(x.textContent)).click(); await __wait(700); return true; })()`);
+    await p.evalJs(`(async () => { await __notesSeed(); [...document.querySelectorAll("#noteList button.co-row")].find((x) => /Neutral-Grip/.test(x.textContent)).click(); await __wait(700); return true; })()`);
     const onNote = await p.evalJs(`__bars()`), sw = await swipe();
     const r = { onNote, ...sw, page: await p.evalJs(`__i.fns.settingsPage().open || ""`) };
     await p.evalJs(`(() => { __i.fns.forceSwipe(false); return true; })()`); return r; });

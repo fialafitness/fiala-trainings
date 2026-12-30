@@ -22,7 +22,7 @@ const stop = () => { for (const t of maps.timers.values()) clearTimeout(t); maps
 const settle = async () => { const until = Date.now() + 15000; do await tick(5); while ((app.get().inflight > 0 || maps.timers.size) && Date.now() < until); };
 const PK = { id: "pa", name: "In-home 10", kind: "sessions", size: 10, inPerson: true };
 const plan10 = (extra = {}) => ({ id: "pa", name: "In-home 10", kind: "sessions", size: 10, startedOn: day(-60), adjust: 4, ...extra });
-const wk = (id, date, extra = {}) => ({ id, clientId: "c1", title: "Legs " + id, date, createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "r" + id, label: "1", name: "Back squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "" }], ...extra });
+const wk = (id, date, extra = {}) => ({ id, clientId: "c1", title: "Legs " + id, date, createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "r" + id, label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "" }], ...extra });
 const done = (id, date) => wk(id, date, { inPerson: true, completedAt: new Date(date + "T15:00:00").toISOString(), completedBy: "trainer" });
 
 function page(plan, { client = false, packages = [PK], list = [] } = {}) {   // his app (or hers) on Jane's page, with this plan
@@ -103,7 +103,7 @@ test("Time Away, the defaults: from today until he turns it off, using nothing; 
   sheet();
   assert.deepStrictEqual(fns.awState(), { cid: "c1", from: day(0), until: day(6), ends: "off", uses: "none", holds: false });
   assert.deepStrictEqual([$("awSheet").hidden, $("awWho").textContent, $("awFrom").textContent, $("awUntilRow").hidden, $("awUsesList").hidden], [false, "Jane Smith · In-home 10", "Today", true, false]);
-  assert.strictEqual($("awFoot").textContent, "While Jane is away, new workouts start with In person off, and planned In person workouts on these days switch off. Finished workouts don’t change. The time away uses no sessions.");
+  assert.strictEqual($("awFoot").textContent, "While Jane is away, new workouts start with In Person off, and planned In Person workouts on these days switch off. Finished workouts don’t change. The time away uses no sessions.");
   fns.awSave(tap);
   assert.deepStrictEqual([$("awSheet").hidden, aways(c)], [true, [{ from: day(0) }]]);
   assert.deepStrictEqual([ip("t1"), ip("t2"), ip("t3"), ip("t4")], [false, false, true, true], "planned today and on: off; finished: as it was; before the first day: as it was");
@@ -173,10 +173,10 @@ test("one still to come: the menu says Cancel Time Away with its first day; Canc
 
 test("a package with In person off by default switches nothing; a Time package has no Uses (and never uses a session)", () => {
   let c = page(plan10(), { packages: [{ ...PK, inPerson: false }], list: [wk("t1", day(1), { inPerson: true })] });
-  sheet(); assert.strictEqual($("awFoot").textContent, "In person isn’t on by default in this package, so no workout switches. The time away uses no sessions.");
+  sheet(); assert.strictEqual($("awFoot").textContent, "In Person isn’t on by default in this package, so no workout switches. The time away uses no sessions.");
   fns.awSave(tap); assert.deepStrictEqual([ip("t1"), card().away], [true, true], "his own In person workout stays; she still shows away");
   c = page({ id: "pm", name: "4-week plan", kind: "monthly", until: day(19) }, { packages: [{ id: "pm", name: "4-week plan", kind: "monthly", size: null }] });
-  sheet({ awUses: "week" }); assert.deepStrictEqual([$("awUsesList").hidden, $("awFoot").textContent], [true, "In person isn’t on by default in this package, so no workout switches."]);
+  sheet({ awUses: "week" }); assert.deepStrictEqual([$("awUsesList").hidden, $("awFoot").textContent], [true, "In Person isn’t on by default in this package, so no workout switches."]);
   fns.awSave(tap); assert.deepStrictEqual([aways(c), card().away, card().line], [[{ from: day(0) }], true, true], "the plane and the line on a Time plan too");
 });
 
@@ -220,7 +220,7 @@ test("on the real page (headless Chrome): the \"…\" disc, the real menu, the s
   assert.deepStrictEqual(out.disc, { w: 36, h: 36, hit: 44, label: "More", bg: out.disc.bg, right: true }, "36 points, a 44-point target, at the card's right edge where Change was");
   assert.deepStrictEqual(out.menu, ["Change Count", "Time Away", "Plan Time Away"], "the app's own menu, under the disc");
   assert.deepStrictEqual(out.quick, { sheet: false, dot: true, menu: ["Change Count", "End Time Away"], off: false }, "Time Away in one tap: no sheet, the plane at once; End Time Away, with no line under it, turns it off in one tap");
-  assert.deepStrictEqual(out.sheet, { open: true, title: "Time Away", who: "Jane Smith · In-home 10", starts: "Today", ends: "When I turn it off", uses: "Nothing", pill: true, focusX: true });
+  assert.deepStrictEqual(out.sheet, { open: true, title: "Time Away", who: "Jane Smith · In-home 10", starts: "Today", ends: "When I Turn It Off", uses: "Nothing", pill: true, focusX: true });
   assert.deepStrictEqual(out.picker, { open: true, onTop: true, sheetInert: true, before: true, escKeepsSheet: true }, "the day picker over the sheet; Escape closes the picker only");
   assert.deepStrictEqual(out.saved.closed, true);
   assert.ok(out.saved.mid > 0.05 && out.saved.mid < 0.95, "the line turns Steel blue in half a second (" + out.saved.mid + " at 120 ms)");
@@ -233,5 +233,5 @@ test("on the real page (headless Chrome): the \"…\" disc, the real menu, the s
   assert.deepStrictEqual(out.dark, { dot: "rgb(94, 140, 167)", track: "rgba(94, 140, 167, 0.18)" }, "dark: the same Steel blue");
   assert.deepStrictEqual(out.double, { open: true, steps: false, ends: "off", uses: "none" }, "a double tap on the menu's Time Away: the sheet, nothing more (its rows take nothing in their first 350 ms)");
   assert.deepStrictEqual(out.voice, { open: "Away", until: "Away until " + fmtDate(day(6)) }, "VoiceOver hears the plane: Away, and until when");
-  assert.deepStrictEqual(out.pill, { virtual: "Virtual · Session 5 of 10", person: "In person · Session 5 of 10" }, "the workout's one button, named by her package (his pick)");
+  assert.deepStrictEqual(out.pill, { virtual: "Virtual · Session 5 of 10", person: "In Person · Session 5 of 10" }, "the workout's one button, named by her package (his pick)");
 });

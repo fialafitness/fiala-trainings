@@ -18,7 +18,7 @@ const ex = (id, label, name) => ({ id, label, name, sets: 3, reps: "8", weights:
 const server = () => {
   const sb = makeSupabase();
   sb.seed("ft_clients", C, { id: C, name: "Avery Sample", unit: "lb", email: "avery@x.com", choices: { zone: { state: "deny", at: "2026-12-01T16:00:00.000Z" } } });
-  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back squat"), ex("lp", "2", "Leg press")] }, { client_id: C });
+  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back Squat"), ex("lp", "2", "Leg Press")] }, { client_id: C });
   // as client_my_data: the client record without his private notes
   sb.rpcs.client_my_data = async () => ({ clients: [{ id: C, data: (({ notes, ...rest }) => rest)(JSON.parse(JSON.stringify(sb.tables.ft_clients.get(C).data))) }], trainings: [...sb.tables.ft_trainings.values()].map((t) => ({ id: t.id, data: JSON.parse(JSON.stringify(t.data)), updated_at: t.updated_at })) });
   return sb;
@@ -163,7 +163,7 @@ test("her play of his video goes through client_video_played (queued on the phon
 
 test("a copied workout or a template never carries the plays (freshRow)", async () => {
   const { freshRow } = await import("../app/model.js");
-  const x = freshRow({ id: "sq", name: "Back squat", played: { a: "2026-12-04T10:00:00.000Z" }, answers: [{ id: "a", text: "x" }] });
+  const x = freshRow({ id: "sq", name: "Back Squat", played: { a: "2026-12-04T10:00:00.000Z" }, answers: [{ id: "a", text: "x" }] });
   assert.deepStrictEqual([x.played, x.answers], [undefined, undefined]);
 });
 

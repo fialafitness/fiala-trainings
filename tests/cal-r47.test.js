@@ -11,11 +11,11 @@ const r = JSON.parse(execFileSync(process.execPath, [path.join(here, "cal-r47-pr
 
 test("round 47: the workout page's \"Also on\" pill lists what it counts (the planned and finished), in his Coach and Client views alike: never a skipped one, never \"Late cancel\" in the client's look; the calendar's busy day still lists every chip, his Late cancel by name in his look", () => {
   for (const v of ["coach", "clientView"]) assert.deepStrictEqual(r.pill[v], { pill: "Also: B", rows: ["a:planned", "b:planned"] }, v);
-  assert.deepStrictEqual(r.calendarDay, { label: "A; B; S, skipped", rows: ["a:planned", "b:planned", "s:Late cancel"] });
+  assert.deepStrictEqual(r.calendarDay, { label: "A; B; S, skipped", rows: ["a:planned", "b:planned", "s:Late Cancel"] });
 });
 
 test("round 47: his Late cancel's grey chip opens a grey preview (his pick \"Same as skipped\"), filed after a week or not; the client's look as her chip: Missed red once filed, else Skipped grey; a plain filed missed one red for both", () => {
-  const p = r.preview, grey = { chip: "skip", day: "st-skip", word: "skipped:Late cancel", cards: "st-skip" };
+  const p = r.preview, grey = { chip: "skip", day: "st-skip", word: "skipped:Late Cancel", cards: "st-skip" };
   assert.deepStrictEqual([p.coachFiled, p.coachFresh], [grey, grey]);
   assert.deepStrictEqual(p.clientFiled, { chip: "miss", day: "st-miss", word: "missed:Missed", cards: "st-miss" });
   assert.deepStrictEqual(p.clientFresh, { chip: "skip", day: "st-skip", word: "skipped:Skipped", cards: "st-skip" });

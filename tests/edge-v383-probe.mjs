@@ -25,7 +25,7 @@ await runScene(async (p) => {
       document.body.classList.remove("client");
       for (let n = 0; n < 24; n++) maps.clients.set("c" + n, { id: "c" + n, name: "Test Client " + String(n + 1).padStart(2, "0"), email: "c" + n + "@example.com", phone: "", unit: "lb", sort: n, notes: { log: [] } });
       const R = (id, label, name) => ({ id, label, name, sets: 4, reps: "8", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] });
-      for (let d = 0; d < 20; d++) { const day = new Date(); day.setHours(12); day.setDate(day.getDate() + d - 3); maps.trainings.set("t" + d, { id: "t" + d, clientId: "c0", title: "Workout " + (d + 1), date: fns.localIso(day), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [R("a" + d, "1", "Back squat"), R("b" + d, "2", "Bench press")] }); }
+      for (let d = 0; d < 20; d++) { const day = new Date(); day.setHours(12); day.setDate(day.getDate() + d - 3); maps.trainings.set("t" + d, { id: "t" + d, clientId: "c0", title: "Workout " + (d + 1), date: fns.localIso(day), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [R("a" + d, "1", "Back Squat"), R("b" + d, "2", "Bench Press")] }); }
       i.set({ view: view === "client" ? { name: "client", id: "c0" } : { name: "clients" } }); fns.render(); window.scrollTo(0, 300);
       return true;
     };

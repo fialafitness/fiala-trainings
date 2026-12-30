@@ -6,8 +6,8 @@ await runScene(async (p) => {
   const own = async (k, fn) => { try { out[k] = await fn(); } catch (e) { out[k] = { error: String((e && e.message) || e).slice(0, 500) }; } };
   await p.evalJs(`(() => {
     window.__notesSeed = async ({ view = "training", title = "Upper body", rows = null } = {}) => { const i = __i, f = i.fns; if (f.closePosts) f.closePosts(); await __wait(60);
-      const d = f.today(), W = { id: "t1", title: "Upper body", date: d }, EX = { id: "a", name: "Back squat" }, at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
-      __seed({ view, t: { title }, c: { notes: { log: [{ id: "noten00001", at: at(1), text: "Lower back rounds after rep 6. Drop to 95 lb next time.", workout: W, ex: EX }, { id: "noten00004", at: at(4), text: "Low energy today, slept 5 hours.", workout: W }] } }, rows: rows || [{ id: "a", label: "1", name: "Back squat" }, { id: "b", label: "2", name: "Leg curl" }] });
+      const d = f.today(), W = { id: "t1", title: "Upper body", date: d }, EX = { id: "a", name: "Back Squat" }, at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
+      __seed({ view, t: { title }, c: { notes: { log: [{ id: "noten00001", at: at(1), text: "Lower back rounds after rep 6. Drop to 95 lb next time.", workout: W, ex: EX }, { id: "noten00004", at: at(4), text: "Low energy today, slept 5 hours.", workout: W }] } }, rows: rows || [{ id: "a", label: "1", name: "Back Squat" }, { id: "b", label: "2", name: "Leg Curl" }] });
       await __wait(250); return true; };
     window.__type = (s) => { const b = document.getElementById("cNotes"); b.value = s; b.dispatchEvent(new Event("input", { bubbles: true })); return true; };
     window.__st = () => { const bt = document.getElementById("barThread"); return { view: __i.get().view.name, from: __i.get().view.from || null, note: !document.getElementById("vNote").hidden, pill: bt.hidden ? null : [document.getElementById("btName").textContent, document.getElementById("btSub").textContent.replace(/ \\u00b7 .*$/, "")], label: document.getElementById("backLabel").textContent, notes: !document.getElementById("vCoachNotes").hidden }; };
@@ -29,7 +29,7 @@ await runScene(async (p) => {
 
   // R3-2: the bar names the exercise as its card is called now (a swap, a new name), the workout's title and day as they are now; the stored name once the card is gone
   await own("names", async () => {
-    await p.evalJs(`(async () => { await __notesSeed({ view: "client" }); const t = __i.maps.trainings.get("t1"); t.rows[0].name = "Goblet squat"; t.title = "Lower body"; await __coachNote(/Lower back/); return true; })()`);
+    await p.evalJs(`(async () => { await __notesSeed({ view: "client" }); const t = __i.maps.trainings.get("t1"); t.rows[0].name = "Goblet Squat"; t.title = "Lower body"; await __coachNote(/Lower back/); return true; })()`);
     const r = { renamed: (await p.evalJs(`__st()`)).pill, aria: await p.evalJs(`document.getElementById("barThread").getAttribute("aria-label")`) }; await p.evalJs(`__leave()`);
     await p.evalJs(`(async () => { await __notesSeed({ view: "client" }); const t = __i.maps.trainings.get("t1"); t.rows = t.rows.filter((x) => x.id !== "a"); await __coachNote(/Lower back/); return true; })()`);
     r.cardGone = (await p.evalJs(`__st()`)).pill; await p.evalJs(`__leave()`); return r; });

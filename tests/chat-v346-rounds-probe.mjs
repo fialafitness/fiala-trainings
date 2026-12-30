@@ -10,21 +10,21 @@ await runScene(async (p) => {
   const own = async (k, fn) => { try { out[k] = await fn(); } catch (e) { out[k] = { error: String((e && e.message) || e).slice(0, 500) }; } };
   await p.evalJs(`window.__at = (k) => new Date(Date.now() - (90 - k) * 60000).toISOString();
     window.__fresh = async (o) => { const f = __i.fns; if (f.closePosts) f.closePosts(); await __wait(50); __seed(o); await __wait(200); return true; };
-    window.__dot = () => { const b = [...document.querySelectorAll("#rows .block button")].find((x) => /See note|Add note|Note or video/.test(x.textContent)); const d = b && b.querySelector("i.badge"); return b ? { text: b.textContent.trim(), dot: d ? (d.classList.contains("read") ? "purple" : "red") : null, ink: d ? getComputedStyle(d).backgroundColor : null } : null; };
+    window.__dot = () => { const b = [...document.querySelectorAll("#rows .block button")].find((x) => /See Note|Add Note|Note or Video/.test(x.textContent)); const d = b && b.querySelector("i.badge"); return b ? { text: b.textContent.trim(), dot: d ? (d.classList.contains("read") ? "purple" : "red") : null, ink: d ? getComputedStyle(d).backgroundColor : null } : null; };
     window.__ps = () => { const s = __i.fns.postSheetNow ? __i.fns.postSheetNow() : null; return s ? { rid: s.rid, chat: !!s.chat, own: !!s.own } : null; };
     window.__vid = (name) => { const file = new File([new Uint8Array(64)], name, { type: "video/quicktime" }); return { file, meta: { secs: 9, w: 1080, h: 1920 }, url: URL.createObjectURL(file), more: [] }; };
     true`);
   // round 10 F1: a superset, 1a holding something new (her note for him, his answer for her); See note opens 1a's chat, the name switched to 1b, X
   for (const who of ["his", "her"]) await own("f1_" + who, () => p.evalJs(`(async () => { const i = __i, client = ${who === "her"};
-    await __fresh({ client, rows: [{ id: "a", label: "1a", name: "Back squat", posts: [{ id: "herpost0001", at: __at(1), by: "client", text: "Felt my lower back round. Can you check?" }], answers: client ? [{ id: "ans0000001", text: "Brace first.", at: __at(2) }] : [] }, { id: "b", label: "1b", name: "Leg curl" }] });
-    const before = __dot(), btn = [...document.querySelectorAll("#rows .block button")].find((x) => /See note/.test(x.textContent));
+    await __fresh({ client, rows: [{ id: "a", label: "1a", name: "Back Squat", posts: [{ id: "herpost0001", at: __at(1), by: "client", text: "Felt my lower back round. Can you check?" }], answers: client ? [{ id: "ans0000001", text: "Brace first.", at: __at(2) }] : [] }, { id: "b", label: "1b", name: "Leg Curl" }] });
+    const before = __dot(), btn = [...document.querySelectorAll("#rows .block button")].find((x) => /See Note/.test(x.textContent));
     if (btn) btn.click(); await __wait(450); const opened = __ps();
     const sel = document.querySelector("#psBody .ps-card .ps-pick select"); if (sel) { sel.value = "b"; sel.dispatchEvent(new Event("change", { bubbles: true })); } await __wait(300); const switched = __ps();
     document.getElementById("psX").click(); await __wait(500);
     return { before, opened, switched, after: __dot(), red: __color("var(--danger)"), purple: __color("var(--brand)") }; })()`));
   // round 10 F3: her chat with one of her videos that could not go ("Not sent"); she deletes it
   await own("f3", () => p.evalJs(`(async () => { const i = __i;
-    await __fresh({ client: true, rows: [{ id: "a", label: "1", name: "Back squat", posts: [{ id: "herpost0001", at: __at(1), by: "client", text: "Felt my lower back round. Can you check?" }, { id: "herlost0002", at: __at(5), by: "client", text: "", video: { secs: 9, w: 1080, h: 1920, type: "mp4" }, q: "lost", why: "prep" }], answers: [{ id: "ans0000001", text: "Brace first.", at: __at(10) }] }] });
+    await __fresh({ client: true, rows: [{ id: "a", label: "1", name: "Back Squat", posts: [{ id: "herpost0001", at: __at(1), by: "client", text: "Felt my lower back round. Can you check?" }, { id: "herlost0002", at: __at(5), by: "client", text: "", video: { secs: 9, w: 1080, h: 1920, type: "mp4" }, q: "lost", why: "prep" }], answers: [{ id: "ans0000001", text: "Brace first.", at: __at(10) }] }] });
     const t = i.maps.trainings.get("t1"); i.fns.openPosts(t, { rows: t.rows }); await __wait(450);
     const body = document.getElementById("psBody"), look = () => ({ notSent: [...body.querySelectorAll(".ps-meta.bad")].map((x) => x.textContent), deletes: body.querySelectorAll("button.ps-del").length, posts: (i.maps.trainings.get("t1").rows[0].posts || []).map((x) => x.id) });
     const before = look(), del = body.querySelector("button.ps-del"); if (del) del.click(); await __wait(450);
@@ -33,13 +33,13 @@ await runScene(async (p) => {
     return { before, ask, after: look(), sheet: !document.getElementById("postSheet").hidden }; })()`));
   // round 10 F4: his superset, nothing on 1a, his own private note on 1b; See note on the card
   await own("f4", () => p.evalJs(`(async () => { const i = __i;
-    await __fresh({ rows: [{ id: "a", label: "1a", name: "Back squat" }, { id: "b", label: "1b", name: "Leg curl" }], c: { notes: { log: [{ id: "n1", at: __at(1), text: "Watch her left knee.", workout: { id: "t1", title: "Upper body", date: i.fns.today() }, ex: { id: "b", name: "Leg curl" } }] } } });
-    const card = __dot(), btn = [...document.querySelectorAll("#rows .block button")].find((x) => /See note/.test(x.textContent)); if (btn) btn.click(); await __wait(500);
+    await __fresh({ rows: [{ id: "a", label: "1a", name: "Back Squat" }, { id: "b", label: "1b", name: "Leg Curl" }], c: { notes: { log: [{ id: "n1", at: __at(1), text: "Watch her left knee.", workout: { id: "t1", title: "Upper body", date: i.fns.today() }, ex: { id: "b", name: "Leg Curl" } }] } } });
+    const card = __dot(), btn = [...document.querySelectorAll("#rows .block button")].find((x) => /See Note/.test(x.textContent)); if (btn) btn.click(); await __wait(500);
     const seg = document.getElementById("psSeg"), pick = document.querySelector("#psBody .ps-pick select");
     return { card, ps: __ps(), title: document.getElementById("psTitle").textContent, body: document.getElementById("psBody").textContent, side: seg && !seg.hidden ? [...seg.querySelectorAll("button")].filter((b) => b.getAttribute("aria-checked") === "true").map((b) => b.dataset.side) : null, pick: pick ? pick.value : null }; })()`));
   // round 10 F5, round 11 G2, round 12 H1: words and a picked video left in the first-note box; the other one writes on that exercise; then the chat empties
   for (const who of ["his", "her"]) await own("f5_" + who, () => p.evalJs(`(async () => { const i = __i, f = i.fns, client = ${who === "her"};
-    await __fresh({ client, rows: [{ id: "a", label: "1", name: "Back squat" }] });
+    await __fresh({ client, rows: [{ id: "a", label: "1", name: "Back Squat" }] });
     const t = () => i.maps.trainings.get("t1"), r = () => t().rows[0];
     f.openPosts(t(), { rows: [r()] }); await __wait(400); const s0 = f.postSheetNow(); const first = { chat: !!s0.chat, box: !!s0.ta };
     s0.ta.value = "Knee felt fine on these."; s0.ta.dispatchEvent(new Event("input"));
@@ -61,7 +61,7 @@ await runScene(async (p) => {
   // round 11 G3: a video picked with the chat's + and sent with the arrow: its picked-file address is let go
   for (const who of ["his", "her"]) await own("g3_" + who, async () => {
     const s = await p.evalJs(`(async () => { const i = __i, f = i.fns;
-      await __fresh({ client: ${who === "her"}, rows: [{ id: "a", label: "1", name: "Back squat", posts: [{ id: "herpost0001", at: __at(1), by: "client", text: "Felt my lower back round. Can you check?" }], answers: [{ id: "ans0000001", text: "Brace first.", at: __at(2) }] }] });
+      await __fresh({ client: ${who === "her"}, rows: [{ id: "a", label: "1", name: "Back Squat", posts: [{ id: "herpost0001", at: __at(1), by: "client", text: "Felt my lower back round. Can you check?" }], answers: [{ id: "ans0000001", text: "Brace first.", at: __at(2) }] }] });
       if (!f.chatVids) return { noChatVideos: true };
       const v = __vid("IMG_2.MOV"); window.__u = v.url; f.chatVids().set("t1/a", v);
       const t = i.maps.trainings.get("t1"); f.openPosts(t, { rows: t.rows }); await __wait(450); await __cardHome();

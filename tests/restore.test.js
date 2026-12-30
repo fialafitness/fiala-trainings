@@ -18,11 +18,11 @@ const AT = "2026-11-10T16:00:00.000Z";
 let n = 0; const bump = (s) => { s.updated_at = "2026-11-22T10:" + String(10 + Math.floor(n / 50) % 50).padStart(2, "0") + ":" + String(10 + (n++ % 50)).padStart(2, "0") + ".000Z"; };
 const coach = (sb) => { app.reset(); fns.leaveSettings(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: "coach@x.com", view: { name: "clients" } }); };
 const backupNow = () => clone({ app: "fiala-trainings", format: 1, exported: new Date().toISOString(), clients: Object.fromEntries(maps.clients), trainings: Object.fromEntries(maps.trainings) });
-const row = (extra) => ({ id: "r1", label: "1", name: "Back squat", sets: 3, reps: "8", rest: "", tempo: "", weights: ["135", "135", "135"], repsDone: ["8", "8", "8"], setsDone: 3, done: true, note: "", unit: "lb", ...extra });
+const row = (extra) => ({ id: "r1", label: "1", name: "Back Squat", sets: 3, reps: "8", rest: "", tempo: "", weights: ["135", "135", "135"], repsDone: ["8", "8", "8"], setsDone: 3, done: true, note: "", unit: "lb", ...extra });
 const file = (cs, ts) => ({ app: "fiala-trainings", format: 1, clients: Object.fromEntries(cs.map((c) => [c.id, c])), trainings: Object.fromEntries(ts.map((t) => [t.id, t])) });
 const put = (kind, r) => { (kind === "clients" ? maps.clients : maps.trainings).set(r.id, clone(r)); maps.seenAt.set(kind + "/" + r.id, "S1"); };
 const signal = async (sb) => { sb.setFail(null); app.set({ offline: false }); for (const k of [...maps.dirty.keys()]) { const [kind, id] = k.split("/"); fns.scheduleSave(kind, id, 0); } await settle(); };
-const KEPT = "Dates of birth, health details, Health & safety, goals, photos, Weights in, notes from deleted workouts and Under 18 stay as they are in the app now. In a client’s workout in both the backup and the app, a finish or skip taken back stays taken back, and a reason for skipping taken back or changed to another stays that way. On its exercises in both, notes stay as they are now, and weights and reps cleared, sets marked not done, exercises resumed and reasons for finishing early taken back or changed to another stay that way.";
+const KEPT = "Dates of birth, health details, Health & Safety, goals, photos, Weights In, notes from deleted workouts and Under 18 stay as they are in the app now. In a client’s workout in both the backup and the app, a finish or skip taken back stays taken back, and a reason for skipping taken back or changed to another stays that way. On its exercises in both, notes stay as they are now, and weights and reps cleared, sets marked not done, exercises resumed and reasons for finishing early taken back or changed to another stay that way.";
 const JANE = { id: C, name: "Jane Testperson", unit: "lb", choices: { health: { state: "agreed", at: "2026-11-01T08:00:00.000Z", by: "client" } }, sex: "female", birthday: "1990-03-14", health: { allergies: "Latex" } };
 
 // ---------- Weights in: a weight with no unit of its own ----------
@@ -34,7 +34,7 @@ const serverSwitch = (sb, cid, unit) => {                             // client_
 test("a restore after the client switched Weights in to kilograms (the seventeenth check round): a backup's 135 lb, logged before rows carried a unit, stays 135 lb (read as 61.2 kg, never 135 kg), and a workout that differs only by the stamp is no change; a switch while the question is up too", async () => {
   for (const when of ["before the restore", "while the question is up"]) {
     const sb = makeSupabase(); coach(sb);
-    const bench = (x) => row({ id: "b1", name: "Bench press", unit: undefined, ...x });
+    const bench = (x) => row({ id: "b1", name: "Bench Press", unit: undefined, ...x });
     sb.seed("ft_clients", C, { id: C, name: "Jane Testperson", unit: "lb" });
     sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Push", date: "2026-10-15", createdAt: AT, completedAt: "2026-10-15T17:00:00.000Z", skippedAt: null, rows: [bench({})] }, { client_id: C });   // logged before rows carried a unit of their own
     sb.seed("ft_trainings", W2, { id: W2, clientId: C, title: "Legs", date: "2026-10-17", createdAt: AT, completedAt: null, skippedAt: null, rows: [row({ id: "s1", unit: undefined, weights: ["185", "185", "185"], repsDone: ["", "", ""], setsDone: 0, done: false })] }, { client_id: C });   // the coach's planned 185, no unit
@@ -96,7 +96,7 @@ test("a Delete client still waiting to reach the server goes before a restore of
     if (deletes === "working") sb.setFail(null);                        // the signal is back by the tap, the Delete still waiting
     const ready = await fns.restoreReady(backup);
     assert.deepStrictEqual([ready, sb.tables.ft_clients.has(S1)], deletes === "failing" ? [false, true] : [true, false], deletes + ": " + (deletes === "failing" ? "no restore while it waits" : "the Delete went first"));
-    if (ready) { const plan = fns.planRestore(backup); assert.ok(plan.text.includes("Back in the app: Sam Lee, without health details, Health & safety or photo (the app asks again)."), plan.text); fns.applyRestore(plan); await settle(); const d = sb.tables.ft_clients.get(S1).data; assert.deepStrictEqual([d.name, d.health, d.birthday, d.choices], ["Sam Lee", undefined, undefined, undefined], "back with none of them: both questions asked again"); }
+    if (ready) { const plan = fns.planRestore(backup); assert.ok(plan.text.includes("Back in the app: Sam Lee, without health details, Health & Safety or photo (the app asks again)."), plan.text); fns.applyRestore(plan); await settle(); const d = sb.tables.ft_clients.get(S1).data; assert.deepStrictEqual([d.name, d.health, d.birthday, d.choices], ["Sam Lee", undefined, undefined, undefined], "back with none of them: both questions asked again"); }
     sb.setFail(null); app.reset(); localStorage.clear();
   }
   app.reset(); app.set({ sb: null, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: "coach@x.com" });
@@ -165,7 +165,7 @@ test("a workout only opened is no change (the seventeenth check round: the empty
   for (const id of [W, W2, W3, E]) fns.deleteRec("trainings", id); fns.deleteRec("trainings", L); fns.deleteRec("clients", C3); await settle();   // the coach deletes the workouts, and Lea with hers
   await fns.syncDownNow(); await settle();
   const plan = fns.planRestore(clone(backup));
-  assert.strictEqual(plan.text, "1 client and 4 workouts from the file go into the app. Back in the app: Lea Example, without health details, Health & safety or photo (the app asks again). Workouts back in the app: Jane Testperson (1 workout) and Omar Sample (2 workouts). Everything else stays as it is.");
+  assert.strictEqual(plan.text, "1 client and 4 workouts from the file go into the app. Back in the app: Lea Example, without health details, Health & Safety or photo (the app asks again). Workouts back in the app: Jane Testperson (1 workout) and Omar Sample (2 workouts). Everything else stays as it is.");
   assert.ok(!plan.ts.some((t) => t.id === E), "the empty workout stays out");
   app.reset(); localStorage.clear();
 });
@@ -223,7 +223,7 @@ test("each thing a restore keeps, alone, is told as Nothing to restore (the seve
   const tpl = { id: TP, clientId: TEMPLATES_ID, title: "Upper A", date: "2026-01-01", createdAt: AT, completedAt: null, skippedAt: null, rows: [row({ weights: ["", "", ""], repsDone: ["", "", ""], setsDone: 0, done: false })] }; put("trainings", tpl);
   assert.strictEqual(fns.planRestore(file([], [{ ...tpl, rows: [row({ weights: ["95", "95", "95"], repsDone: ["", "", ""], setsDone: 0, done: false })] }])).text, "1 template from the file goes into the app. It replaces a copy already here. Everything else stays as it is.", "a template is the coach's own: no client words, and no logged sets (the nineteenth check round)");
   coach(makeSupabase());
-  assert.ok(fns.planRestore(file([{ id: C2, name: "Omar Sample", unit: "lb" }, { id: C3, name: "Lea Example", unit: "kg" }], [])).text.includes("Back in the app: Omar Sample and Lea Example, without health details, Health & safety or photos (the app asks again)."));
+  assert.ok(fns.planRestore(file([{ id: C2, name: "Omar Sample", unit: "lb" }, { id: C3, name: "Lea Example", unit: "kg" }], [])).text.includes("Back in the app: Omar Sample and Lea Example, without health details, Health & Safety or photos (the app asks again)."));
   app.reset(); localStorage.clear();
 });
 
@@ -247,29 +247,29 @@ let probeOut = null;                                                   // restor
 const probe = () => probeOut || (probeOut = JSON.parse(execFileSync(process.execPath, [path.join(path.dirname(fileURLToPath(import.meta.url)), "restore-probe.mjs")], { encoding: "utf8", timeout: 90000 }).trim().split("\n").pop()));
 test("the restore picker itself (the seventeenth check round): a backup differing only by what a restore keeps opens Nothing to restore with the words; one the same says so in the status line; signed in, a Delete client still waiting refuses, one landed is named, and with no cloud library it says what to do", () => {
   const r = probe();
-  assert.deepStrictEqual(r.kept.alert, { title: "Nothing to restore", text: [KEPT + " Everything else in that backup is already here."] });
+  assert.deepStrictEqual(r.kept.alert, { title: "Nothing to Restore", text: [KEPT + " Everything else in that backup is already here."] });
   assert.deepStrictEqual([r.same.alert, r.same.status], [null, "Everything in that backup is already here"]);
-  assert.deepStrictEqual([r.waits.alert && r.waits.alert.title, r.waits.alert && r.waits.alert.text, r.waits.question, r.waits.samOnServer], ["Couldn\u2019t restore", ["The server didn\u2019t answer. Try again later."], null, true], "signed in, a Delete client of a client the backup holds still waiting: no restore (the eighteenth check round: no test drove the picker's call)");
+  assert.deepStrictEqual([r.waits.alert && r.waits.alert.title, r.waits.alert && r.waits.alert.text, r.waits.question, r.waits.samOnServer], ["Couldn\u2019t Restore", ["The server didn\u2019t answer. Try again later."], null, true], "signed in, a Delete client of a client the backup holds still waiting: no restore (the eighteenth check round: no test drove the picker's call)");
   assert.ok(r.lands.question && r.lands.question.text.includes("Back in the app: Sam Lee, without health details") && !r.lands.samOnServer, "the Delete went first: " + JSON.stringify(r.lands));
   assert.deepStrictEqual([r.nolib.alert && r.nolib.alert.text, r.nolib.question], [["Restore needs the server. Close the app, then open it again when you\u2019re online."], null], "the cloud library never loaded: trying again on this page cannot work, and the words say so");
   assert.ok(r.race.question.includes("Workouts back in the app: Jane Roe (1 workout) and Omar Sample (1 workout)."), r.race.question);
   assert.deepStrictEqual([r.race.legsOnServer, r.race.pushOnServer, r.race.janeOnServer, r.race.janeHere, r.race.legsHere], [false, true, false, false, false], "Jane deleted on the iPad while the question was up, this page syncing nothing meanwhile: the sync after the tap keeps her deleted, and her Legs is never written (the nineteenth check round)");
   assert.deepStrictEqual([r.raceInFlight.legsOnServer, r.raceInFlight.pushOnServer, r.raceInFlight.janeOnServer, r.raceInFlight.janeHere, r.raceInFlight.legsHere, r.raceInFlight.said], [false, true, false, false, false, null], "the same with the minute's sync already out at the tap, its reads made before her Delete landed: the handler waits for it and reads once more (the twentieth check round: it took that sync's answer, wrote her Legs after her deletion and showed her again)");
   assert.deepStrictEqual([r.raceBefore.question.includes("Back in the app: Jane Roe, without health details"), r.raceBefore.janeOnServer, r.raceBefore.legsOnServer, r.raceBefore.pushOnServer], [true, true, true, true], "Jane deleted on the iPad just before the file is picked, the minute's sync already out: the question is planned on a read begun after it, so it names her as back, and Restore brings her back as it said (the twentieth check round)");
-  assert.deepStrictEqual([r.raceFails.said, r.raceFails.legsOnServer, r.raceFails.pushOnServer, r.raceFails.janeOnServer, r.raceFails.legsHere, r.raceFails.pageInert, r.raceFails.bar], [["Couldn\u2019t restore", "The server didn\u2019t answer. Try again later."], false, false, false, false, false, "Offline"], "the sync after the tap fails (the signal drops as Restore is tapped): no restore, and the words said before the question (the twentieth check round: its answer was thrown away, and her Legs was written after her deletion); the bar keeps the failed sync's own word (the twenty-second check round)");
+  assert.deepStrictEqual([r.raceFails.said, r.raceFails.legsOnServer, r.raceFails.pushOnServer, r.raceFails.janeOnServer, r.raceFails.legsHere, r.raceFails.pageInert, r.raceFails.bar], [["Couldn\u2019t Restore", "The server didn\u2019t answer. Try again later."], false, false, false, false, false, "Offline"], "the sync after the tap fails (the signal drops as Restore is tapped): no restore, and the words said before the question (the twentieth check round: its answer was thrown away, and her Legs was written after her deletion); the bar keeps the failed sync's own word (the twenty-second check round)");
   assert.deepStrictEqual([r.raceSlow.during, r.raceSlow.pageInert, r.raceSlow.legsOnServer, r.raceSlow.pushOnServer, r.raceSlow.janeHere, r.raceSlow.said], [{ pageInert: true, bar: "Saving\u2026", headInert: false, backInert: true, statusInert: false, held: true, flags: { restoreRead: true, restoring: 1 } }, false, false, true, false, null], "on one bar of signal the page is out of reach and the bar says Saving… until the restore lands, then in reach again (the twentieth check round: a set logged in those seconds was replaced by the file's copy, here and on the server)");
   assert.deepStrictEqual([r.raceSeeding.said, r.raceSeeding.legsOnServer, r.raceSeeding.pushOnServer, r.raceSeeding.janeHere], [null, false, true, false], "the built-in templates' seeding under way at the tap (a sync's end starts it on an account below TEMPLATES_VERSION, and it refuses every read): the read after the tap waits for it, and the restore goes ahead");
-  assert.deepStrictEqual([r.raceSeedingStuck.said, r.raceSeedingStuck.pushOnServer, r.raceSeedingStuck.pageInert, r.raceSeedingStuck.bar], [["Couldn\u2019t restore", "The server didn\u2019t answer. Try again later."], false, false, "Couldn\u2019t sync"], "a seeding that never ends: after 10 s no restore, the words said before the question, and the bar says Couldn't sync, no longer Saving… (the twenty-second check round: it said Saved beside Couldn't restore)");
+  assert.deepStrictEqual([r.raceSeedingStuck.said, r.raceSeedingStuck.pushOnServer, r.raceSeedingStuck.pageInert, r.raceSeedingStuck.bar], [["Couldn\u2019t Restore", "The server didn\u2019t answer. Try again later."], false, false, "Couldn\u2019t Sync"], "a seeding that never ends: after 10 s no restore, the words said before the question, and the bar says Couldn't sync, no longer Saving… (the twenty-second check round: it said Saved beside Couldn't restore)");
   assert.deepStrictEqual(r.signout, { question: true, clientsHere: 0, trainingsHere: 0, dirty: 0, serverWrites: 0, copyHolds: false, pageInert: false }, "signed out while the sync after the tap is out: nothing of the restore lands on the wiped device or the server (the twentieth check round: no test held it)");
-  { const after = { headInert: false, backInert: false, statusInert: false, liftInert: true, flags: { restoreRead: false, restoring: 0 } }, NA0 = ["Couldn\u2019t restore", "The server didn\u2019t answer. Try again later."];   // the twenty-first check round
+  { const after = { headInert: false, backInert: false, statusInert: false, liftInert: true, flags: { restoreRead: false, restoring: 0 } }, NA0 = ["Couldn\u2019t Restore", "The server didn\u2019t answer. Try again later."];   // the twenty-first check round
     for (const k of ["race", "raceInFlight", "raceFails", "raceSlow", "raceSeedingStuck", "offlineAtTap", "server500", "barSyncOut", "barBanner", "raceAllGone"]) { const { focusBack, ...rest } = r[k].after; assert.deepStrictEqual(rest, after, k + ": nothing left out of reach after the read, landed or failed (and what was inert before it, as #ctxLift in the markup, stays so)"); }
     assert.strictEqual(r.raceSlow.after.focusBack, true, "a keyboard's focus, taken by the inert page, goes back to Restore once the read is in (it stayed on the page itself)");
     assert.ok(r.barSyncOut.bars.filter(([, inert]) => inert).length >= 8 && r.barSyncOut.bars.every(([bar, inert]) => !inert || bar === "Saving…"), "a sync already out at the tap ends during the read: the bar says Saving… for as long as the page is out of reach (it said Saved over the frozen page): " + JSON.stringify(r.barSyncOut.bars));
     assert.deepStrictEqual([r.barSyncOut.said, r.barSyncOut.pushOnServer, r.barSyncOut.janeHere], [null, true, false]);
     assert.deepStrictEqual(["race", "raceInFlight", "raceSlow", "raceSeeding", "seedAfterSync", "barSyncOut", "raceAllGone"].map((k) => [k, r[k].bar]), ["race", "raceInFlight", "raceSlow", "raceSeeding", "seedAfterSync", "barSyncOut", "raceAllGone"].map((k) => [k, "Saved"]), "a restore that landed ends on Saved in the bar (the twenty-second check round: only a read that failed with no words of its own says Couldn't sync)");
     assert.deepStrictEqual([r.raceAllGone.question.includes("Workouts back in the app: Jane Roe (1 workout)."), r.raceAllGone.said, r.raceAllGone.legsOnServer, r.raceAllGone.janeOnServer, r.raceAllGone.legsHere], [true, null, false, false, false], "a backup of Jane's alone, Jane deleted on the iPad under the question: nothing written and no alert, and the bar above says Saved with no save of the restore's own to say it (its read went well)");
-    assert.deepStrictEqual([r.server500.said, r.server500.bar, r.server500.pushOnServer], [["Couldn’t restore", "The server didn’t answer. Try again later."], "Couldn’t sync · Internal Server Error", false], "a server error on the read after the tap: no restore, and the bar keeps the sync's own words (it said Saved beside Couldn't restore)");
-    assert.deepStrictEqual([r.offlineAtTap.said, r.offlineAtTap.bar, r.offlineAtTap.pushOnServer], [["Couldn’t restore", "Restore needs a connection. Try again when you’re online."], "Offline", false], "offline at the tap: the words for no connection (no test held them)");
+    assert.deepStrictEqual([r.server500.said, r.server500.bar, r.server500.pushOnServer], [["Couldn’t Restore", "The server didn’t answer. Try again later."], "Couldn’t sync · Internal Server Error", false], "a server error on the read after the tap: no restore, and the bar keeps the sync's own words (it said Saved beside Couldn't restore)");
+    assert.deepStrictEqual([r.offlineAtTap.said, r.offlineAtTap.bar, r.offlineAtTap.pushOnServer], [["Couldn’t Restore", "Restore needs a connection. Try again when you’re online."], "Offline", false], "offline at the tap: the words for no connection (no test held them)");
     assert.ok(r.seedAfterSync.seedingSeen > 0, "the seeding ran after the tap, started by the end of the sync already out: " + r.seedAfterSync.seedingSeen);
     assert.deepStrictEqual([r.seedAfterSync.said, r.seedAfterSync.legsOnServer, r.seedAfterSync.pushOnServer, r.seedAfterSync.janeHere], [null, false, true, false], "the minute's sync out at the tap, its end starting the seeding: the read after the tap waits for both, in that order, and the restore lands");
     assert.deepStrictEqual([r.localRestore.question, r.localRestore.name, r.localRestore.said, r.localRestore.pageInert], ["Restore this backup?", "Jane T. Person", null, false], "the device alone (no account): Restore restores at once, nothing to read first");
@@ -278,17 +278,17 @@ test("the restore picker itself (the seventeenth check round): a backup differin
     assert.ok(r.secondPick.first && r.secondPick.during.length > 4 && r.secondPick.during.every((x) => !x), "the backup picked twice: the second question never opens while the first restore's read is out (it opened inside the page made inert): " + JSON.stringify(r.secondPick));
     assert.deepStrictEqual([r.secondPick.later, r.secondPick.end], [{ asking: true, pageInert: true, headInert: true, legsHere: true }, { asking: false, pageInert: false, flags: { restoreRead: false, restoring: 0 } }], "it comes up once the first restore has landed, the page behind it blocked as for any question");
     assert.deepStrictEqual(r.release, { beforeQuestion: 0, duringRead: 0, landed: true, afterLanding: 1 }, "a newer release on the device: no reload while a backup is being restored (it dropped the restore he had confirmed); the next time he leaves the app after it, the page comes back new");
-    const g = r.guards, NA = ["Couldn’t restore", "The server didn’t answer. Try again later."];
+    const g = r.guards, NA = ["Couldn’t Restore", "The server didn’t answer. Try again later."];
     assert.deepStrictEqual([g.throwBefore.alert, g.throwBefore.question, g.throwBefore.value], [NA, "", ""], "a read that throws before the question: the server's words, never \"not a Fiala backup\"; the picker emptied");
     assert.deepStrictEqual([g.throwOut.alert, g.throwOut.question], [NA, ""], "a sync already out that throws: the same");
     assert.deepStrictEqual([g.heldBefore.question, g.heldBefore.questionLater], ["", "Restore this backup?"], "a sheet up as the read before the question ends: the question waits for it");
     assert.deepStrictEqual([g.barClass.barClassDuring, g.barClass.barDuring], ["", "Saving…"], "the bar's red goes while it says Saving…");
-    assert.deepStrictEqual([g.throwAfter.barDuring, g.throwAfter.alertAfter], ["Couldn’t sync", NA], "the read after the tap throws: no restore, the alert says so, and the bar says Couldn't sync (the twenty-second check round: it said Saved beside Couldn't restore)");
+    assert.deepStrictEqual([g.throwAfter.barDuring, g.throwAfter.alertAfter], ["Couldn’t Sync", NA], "the read after the tap throws: no restore, the alert says so, and the bar says Couldn't sync (the twenty-second check round: it said Saved beside Couldn't restore)");
     assert.deepStrictEqual([g.failHeld.alertHeld, g.failHeld.alertAfter], [null, NA], "the read after the tap fails with a sheet up: the alert waits for it");
     assert.deepStrictEqual([g.failLeft.alertHeld, g.failLeft.alertAfter], [null, null], "signed out while the alert waited: no alert"); }
   assert.deepStrictEqual(r.rejected, [], "nothing thrown that nobody handled, in any case of the picker");
 });
-const NA22 = ["Couldn’t restore", "The server didn’t answer. Try again later."], ASKS = [true, "Restore this backup?"];
+const NA22 = ["Couldn’t Restore", "The server didn’t answer. Try again later."], ASKS = [true, "Restore this backup?"];
 test("on a computer, a step off the Clients page while a picked backup is read before its question (a client's row; the Settings, Catalog and Data pills) goes where it should, and the restore still asks and lands; the file input's value is never copied into the page's picture (the twenty-second check round: the picture copied it, which a browser refuses, so the row did nothing, a pill left the page half-changed and the restore said the server had not answered)", () => {
   const { shots, ...r } = probe().navDuringRead;
   assert.deepStrictEqual(r, { steps: { row: "ok", rowOpens: "client", back: "ok", settingsBtn: "ok", settingsBtnOpens: "settings", settingsBtnBack: "ok", catalogBtn: "ok", catalogBtnOpens: "catalog", catalogBtnBack: "ok", dataBtn: "ok", dataBtnOpens: "data" }, question: "Restore this backup?", alert: null, fileEmptied: true, landed: [true, true], said: null, copied: [] }, "each step goes through (none throws), the question comes, Restore lands, and nothing is copied into the picture's file input");
@@ -301,7 +301,7 @@ test("a date box typed into by keys (a Mac's Active until) holds the Restore que
   assert.deepStrictEqual([b.tap, b.readonly], [{ whileIn: ASKS, afterLeaving: ASKS }, { whileIn: ASKS, afterLeaving: ASKS }], "a date wheel tapped on a phone, or a read-only box in focus: no typing, the question comes at once");
 });
 test("the alerts for a file the Restore picker cannot take wait while a box is being typed in, as its other alerts do: not a Fiala backup, as a weight is typed; from a newer version, as a date box is typed by keys (the twenty-second check round: they came at once, though CLAUDE.md promised the wait)", () => {
-  assert.deepStrictEqual(probe().badFile, { notBackup: { whileTyping: null, afterTyping: ["Couldn’t restore", "That file is not a Fiala backup."] }, newer: { whileTyping: null, afterTyping: ["Couldn’t restore", "That backup is from a newer version of the app."] } }, "no alert pops up under his typing; it comes once he leaves the box");
+  assert.deepStrictEqual(probe().badFile, { notBackup: { whileTyping: null, afterTyping: ["Couldn’t Restore", "That file is not a Fiala backup."] }, newer: { whileTyping: null, afterTyping: ["Couldn’t Restore", "That backup is from a newer version of the app."] } }, "no alert pops up under his typing; it comes once he leaves the box");
 });
 test("a failed save's banner up as Restore is tapped, a sync out: the bar says Saving… for as long as the page is out of reach (the twenty-second check round: no test held the order of setStatus's lines; with the failed save's line first, the bar would go blank over the frozen page)", () => {
   const bars = probe().barBanner.bars;
@@ -329,7 +329,7 @@ test("the Restore question and a box in focus, each of keysIn's own rules throug
   for (const [where, got] of [["phone", phone], ["computer", desk.keyKinds]]) for (const k of Object.keys(words)) assert.deepStrictEqual(got[k], want[where][k], "on a " + where + ", " + words[k] + ": " + (want[where][k] === WAITS ? "the question waits until he leaves the box, then comes" : "nothing to wait for, the question comes at once"));
 });
 test("the bar says Couldn't sync beside Couldn't restore, never Saved, when the read before the question fails with no words of its own (the built-in templates' seeding stuck past its 10 s, or a read that throws) and after the tap when a save still out lands after the alert; the next good sync says Saved, and a clock set back never holds Couldn't sync (the twenty-third check round: the bar said Saved beside the alert)", () => {
-  const { bar23: b, guards: g } = probe(), CS = "Couldn\u2019t sync", SAVING = "Saving\u2026", ok = { restoreRead: false, restoring: 0 };
+  const { bar23: b, guards: g } = probe(), CS = "Couldn\u2019t Sync", SAVING = "Saving\u2026", ok = { restoreRead: false, restoring: 0 };
   const said = { beforeStuck: "the seeding stuck before the question", beforeThrows: "every read throwing before the question", beforeStuckSave: "the seeding stuck before the question, Omar's save still out", afterSave: "the seeding stuck after the tap, Omar's save still out", clockBack: "the same after the tap, the Mac's clock then set back 2 hours" };
   assert.deepStrictEqual([g.throwBefore.alert, g.throwBefore.bar], [NA22, CS], "a read that throws before the question: the alert, and Couldn't sync in the bar (it said Saved)");
   assert.deepStrictEqual([g.throwOut.alert, g.throwOut.bar], [NA22, CS], "a sync already out at the pick that throws, then the read before the question too: the same");
@@ -350,7 +350,7 @@ test("the bar says Couldn't sync beside Couldn't restore, never Saved, when the 
 });
 // ---------- the twenty-fourth check round ----------
 test("on the Data page, whose bar starts blank, a read before the Restore question that fails with no words of its own (the built-in templates' seeding stuck past its 10 s, or every read throwing) says Couldn't sync beside Couldn't restore, and keeps saying it 2.5 s later, after OK, after Back on the Clients list and after the minute's sync, still failing; the next good sync says Saved (the twenty-fourth check round: the bar stayed blank, as the rule only took a bar that said Saved)", () => {
-  const d24 = probe().data24, CS = "Couldn\u2019t sync";
+  const d24 = probe().data24, CS = "Couldn\u2019t Sync";
   for (const how of ["stuck", "throws"]) {
     const d = d24[how], w = how === "stuck" ? "the seeding stuck" : "every read throwing";
     assert.deepStrictEqual([d.onClients, d.onData], ["Saved", { bar: "", page: "data" }], w + ": Saved on the Clients page, and the Data page opens with its bar blank");
@@ -375,7 +375,7 @@ test("Sign out while the read before the Restore question is still out (on the D
   assert.deepStrictEqual(mid.flags, { restoreRead: false, restoring: 0 }, "nothing of the restore stays counted");
 });
 test("after a restore's read fails (Couldn't sync beside Couldn't restore, as designed), OK and Sign out, the next sign-in on this page, another coach or the same, never says Couldn't sync: Saved before its first sync lands and after (the twenty-fourth check round: the failed read outlived the sign-out, and the next sign-in said Couldn't sync until its first sync landed, 5 s on one bar of signal)", () => {
-  const { after, afterSame } = probe().signOut24, CS = "Couldn\u2019t sync";
+  const { after, afterSame } = probe().signOut24, CS = "Couldn\u2019t Sync";
   for (const [o, as, w] of [[after, "second.coach@example.com", "another coach"], [afterSame, "coach@test", "the same coach"]]) {
     assert.deepStrictEqual([o.question, o.atAlert, o.pressedOK, o.beforeSignOut], ["Restore this backup?", { alert: NA22, bar: CS }, true, CS], w + ": Restore tapped and its read failing, Couldn't sync beside Couldn't restore, and still after OK");
     assert.deepStrictEqual(o.signedOut, { done: true, login: true, signedIn: false, bar: "" }, w + ": Sign out: the sign-in page, its bar blank");
@@ -388,7 +388,7 @@ test("after a restore's read fails (Couldn't sync beside Couldn't restore, as de
 // R25-HND-3: Couldn't sync went beside Couldn't restore only over a bar saying Saved or nothing, so the restore's own earlier words stayed there;
 // R25-HND-4: a backup picked before Sign out came back after the same coach signed in again, its read still out (left() compared only the email).
 test("on the Data page, this morning's backup (nothing new: the bar says Everything in that backup is already here), then an older one whose read before the question fails with no words of its own (every read throwing, or the built-in templates' seeding stuck past its 10 s): the bar says Couldn't sync beside Couldn't restore, and keeps saying it 2.5 s later, after OK, back on the Clients list and after the minute's sync, still failing; a good sync says Saved; with no connection it says Offline (the twenty-fifth check round, R25-HND-3: the bar kept saying Everything in that backup is already here beside the alert until a sync succeeded)", () => {
-  const a = probe().already25, CS = "Couldn’t sync", ALREADY = "Everything in that backup is already here", NC = ["Couldn’t restore", "Restore needs a connection. Try again when you’re online."];
+  const a = probe().already25, CS = "Couldn’t Sync", ALREADY = "Everything in that backup is already here", NC = ["Couldn’t Restore", "Restore needs a connection. Try again when you’re online."];
   for (const [how, w, said, bar] of [["throws", "every read throwing", NA22, CS], ["stuck", "the seeding stuck", NA22, CS], ["offline", "no connection", NC, "Offline"]]) {
     const o = a[how];
     assert.deepStrictEqual([o.onData, o.first], ["", { bar: ALREADY, alert: null, question: "" }], w + ": the Data page opens with its bar blank, and this morning's backup says Everything in that backup is already here, with no question");
@@ -419,7 +419,7 @@ test("a workout whose client is gone never stops a restore (the eighteenth check
   sb.seed("ft_clients", C, { id: C, name: "Jane Testperson", unit: "lb" }); sb.seed("ft_clients", TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates" });
   sb.seed("ft_trainings", W, plainW(), { client_id: C });
   sb.seed("ft_trainings", TP, { id: TP, clientId: TEMPLATES_ID, title: "Upper A", date: "2026-01-01", createdAt: AT, completedAt: null, skippedAt: null, rows: [row({ weights: [], repsDone: [], setsDone: 0, done: false })] }, { client_id: TEMPLATES_ID });
-  sb.seed("ft_trainings", ORPHAN, { id: ORPHAN, clientId: SAM, title: "Pull B", date: "2026-11-27", createdAt: AT, completedAt: null, skippedAt: null, rows: [row({ id: "n1", name: "Pull-up", weights: [], repsDone: [], setsDone: 0, done: false })] }, { client_id: SAM });   // Sam deleted, his new workout landed after
+  sb.seed("ft_trainings", ORPHAN, { id: ORPHAN, clientId: SAM, title: "Pull B", date: "2026-11-27", createdAt: AT, completedAt: null, skippedAt: null, rows: [row({ id: "n1", name: "Pull-Up", weights: [], repsDone: [], setsDone: 0, done: false })] }, { client_id: SAM });   // Sam deleted, his new workout landed after
   await fns.syncDownNow(); await settle();
   assert.ok(maps.trainings.has(ORPHAN) && !maps.clients.has(SAM), "in the device copy, shown nowhere");
   const b = fns.backupData();
@@ -435,7 +435,7 @@ test("an exercise the coach deleted since the backup comes back with what the cl
   const sb = makeSupabase(); coach(sb);
   sb.seed("ft_clients", C, { id: C, name: "Jane Testperson", unit: "lb" });
   sb.seed("ft_trainings", W, { ...plainW({ clientNote: "knee sore after my fall", clientNoteBy: "client", clientNoteAt: AT }), rows: [row({ clientNote: "knee sore after my fall", clientNoteBy: "client", clientNoteAt: AT }), row({ id: "r2", label: "2", name: "Romanian deadlift", weights: ["95", "95", "95"], repsDone: ["", "", ""], setsDone: 0, done: false, clientNote: "slow down", clientNoteBy: "coach" })] }, { client_id: C });
-  sb.seed("ft_trainings", W2, { id: W2, clientId: C, title: "Upper", date: "2026-11-20", createdAt: AT, completedAt: null, skippedAt: null, rows: [row({ id: "u1", name: "Bench press", done: false, setsDone: 0, repsDone: ["", "", ""] })] }, { client_id: C });
+  sb.seed("ft_trainings", W2, { id: W2, clientId: C, title: "Upper", date: "2026-11-20", createdAt: AT, completedAt: null, skippedAt: null, rows: [row({ id: "u1", name: "Bench Press", done: false, setsDone: 0, repsDone: ["", "", ""] })] }, { client_id: C });
   await fns.syncDownNow(); await settle();
   const backup = backupNow();
   { const s = sb.tables.ft_trainings.get(W), r = s.data.rows[0]; delete r.clientNote; delete r.clientNoteBy; delete r.clientNoteAt; bump(s); } await fns.syncDownNow(); await settle();   // Jane deletes her note
@@ -519,7 +519,7 @@ test("a client deleted on the coach's other device while the Restore question is
     const sb = makeSupabase(); coach(sb);
     sb.seed("ft_clients", C, { id: C, name: "Jane Roe", unit: "lb" }); sb.seed("ft_clients", C2, { id: C2, name: "Omar Sample", unit: "lb" });
     sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: "2026-11-20", createdAt: AT, completedAt: "2026-11-20T17:00:00.000Z", skippedAt: null, rows: [row({ clientNote: "knee sore after my fall", clientNoteBy: "client", clientNoteAt: "2026-11-20T17:00:00.000Z" })] }, { client_id: C });
-    sb.seed("ft_trainings", W2, { id: W2, clientId: C2, title: "Push", date: "2026-11-21", createdAt: AT, completedAt: null, skippedAt: null, rows: [blankRow("p1", { name: "Bench press" })] }, { client_id: C2 });
+    sb.seed("ft_trainings", W2, { id: W2, clientId: C2, title: "Push", date: "2026-11-21", createdAt: AT, completedAt: null, skippedAt: null, rows: [blankRow("p1", { name: "Bench Press" })] }, { client_id: C2 });
     await fns.syncDownNow(); await settle();
     const backup = clone(fns.backupData());
     if (renamed) { maps.clients.get(C).name = "Jane R."; fns.scheduleSave("clients", C, 0); await settle(); }
@@ -546,7 +546,7 @@ test("a finish or a skip the client took back since the backup stays taken back,
     const sb = makeSupabase(); coach(sb);
     sb.seed("ft_clients", C, { id: C, name: "Jane Testperson", unit: "lb" });
     sb.seed("ft_trainings", LEGS, { id: LEGS, clientId: C, title: "Legs", date: daysAgo(10), createdAt: AT, completedAt: null, skippedAt: null, ...was, rows: [blankRow("q1", {})] }, { client_id: C });
-    sb.seed("ft_trainings", UPPER, { id: UPPER, clientId: C, title: "Upper", date: daysAgo(9), createdAt: AT, completedAt: daysAgo(9) + "T17:00:00.000Z", skippedAt: null, rows: [row({ id: "u1", name: "Bench press" })] }, { client_id: C });
+    sb.seed("ft_trainings", UPPER, { id: UPPER, clientId: C, title: "Upper", date: daysAgo(9), createdAt: AT, completedAt: daysAgo(9) + "T17:00:00.000Z", skippedAt: null, rows: [row({ id: "u1", name: "Bench Press" })] }, { client_id: C });
     await fns.syncDownNow(); await settle();
     const backup = clone(fns.backupData());
     { const s = sb.tables.ft_trainings.get(LEGS); undo(s.data); bump(s); } await fns.syncDownNow(); await settle();   // on her phone (client_skip, client_finish), synced here
@@ -607,11 +607,11 @@ test("the coach's Under 18 is as the app has it, both ways (the nineteenth check
 
 test("Back up writes a template open as a draft as it was saved (the nineteenth check round: a second tab's Back up wrote the half-typed draft, its empty exercise and all, which a restore then made the saved template)", () => {
   coach(makeSupabase()); maps.clients.set(TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates" });
-  const saved = { id: TP, clientId: TEMPLATES_ID, title: "Upper A", date: null, createdAt: AT, completedAt: null, skippedAt: null, rows: [row({ name: "Bench press", weights: ["95", "95", "95"], repsDone: ["", "", ""], setsDone: 0, done: false })] };
+  const saved = { id: TP, clientId: TEMPLATES_ID, title: "Upper A", date: null, createdAt: AT, completedAt: null, skippedAt: null, rows: [row({ name: "Bench Press", weights: ["95", "95", "95"], repsDone: ["", "", ""], setsDone: 0, done: false })] };
   maps.trainings.set(TP, { ...clone(saved), title: "Upper A (half-edited)", rows: [{ ...saved.rows[0], name: "Incline press" }, blankRow("r2", { name: "" })] });
   let b;
   try { app.set({ templateDraft: { id: TP, dirty: true, snapshot: JSON.stringify(saved) } }); b = fns.backupData().trainings[TP]; } finally { app.set({ templateDraft: null }); app.reset(); localStorage.clear(); }
-  assert.deepStrictEqual([b.title, b.rows.map((r) => r.name)], ["Upper A", ["Bench press"]]);
+  assert.deepStrictEqual([b.title, b.rows.map((r) => r.name)], ["Upper A", ["Bench Press"]]);
 });
 
 test("a backup from before the built-in programs became folders (its Templates record has no builtinsAdopted) is no change when the rest is the same (the nineteenth check round: it said the packages list went in, nothing changing)", async () => {
@@ -665,7 +665,7 @@ test("the smaller parts of the eighteenth round's restore (the nineteenth check 
   const fs = await import("node:fs"), read = (f) => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8");
   const SAM = "2a1b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d", ORPHAN = "6e5f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b";
   coach(makeSupabase()); put("clients", { id: C, name: "Jane Testperson", unit: "lb" });
-  const orphan = { id: ORPHAN, clientId: SAM, title: "Pull B", date: "2026-11-27", createdAt: AT, completedAt: null, skippedAt: null, rows: [row({ id: "n1", name: "Pull-up", weights: [], repsDone: [], setsDone: 0, done: false })] };
+  const orphan = { id: ORPHAN, clientId: SAM, title: "Pull B", date: "2026-11-27", createdAt: AT, completedAt: null, skippedAt: null, rows: [row({ id: "n1", name: "Pull-Up", weights: [], repsDone: [], setsDone: 0, done: false })] };
   const p = fns.planRestore(file([{ id: C, name: "Jane Testperson", unit: "lb" }], [orphan]));
   assert.deepStrictEqual([p.ts.length, p.text], [0, ""], "not in the app: left out");
   app.reset(); localStorage.clear();
@@ -739,7 +739,7 @@ test("the coach changes the reason for a skip after the tap while the restore wa
 
 test("Back up with a template open as a draft changes only that template, and only while it holds unsaved changes (the twentieth check round: the draft written for every record, or an untouched draft written, passed every test)", () => {
   coach(makeSupabase()); maps.clients.set(TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates" }); maps.clients.set(C, { id: C, name: "Jane Testperson", unit: "lb" });
-  const saved = { id: TP, clientId: TEMPLATES_ID, title: "Upper A", date: "2026-01-01", createdAt: AT, completedAt: null, skippedAt: null, rows: [row({ name: "Bench press", weights: ["95", "95", "95"], repsDone: ["", "", ""], setsDone: 0, done: false })] };
+  const saved = { id: TP, clientId: TEMPLATES_ID, title: "Upper A", date: "2026-01-01", createdAt: AT, completedAt: null, skippedAt: null, rows: [row({ name: "Bench Press", weights: ["95", "95", "95"], repsDone: ["", "", ""], setsDone: 0, done: false })] };
   const legs = { id: W, clientId: C, title: "Legs", date: "2026-11-20", createdAt: AT, completedAt: "2026-11-20T17:00:00.000Z", skippedAt: null, rows: [row({})] };
   maps.trainings.set(TP, { ...clone(saved), title: "Upper A (half-edited)" }); maps.trainings.set(W, clone(legs));
   let b, c;
@@ -769,7 +769,7 @@ test("a finish or a skip the coach makes after the tap is his own, never one tak
     const sb = makeSupabase(); coach(sb);
     sb.seed("ft_clients", C, { id: C, name: "Jane Testperson", unit: "lb", plan: PACK });
     sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: yday, createdAt: AT, completedAt: null, skippedAt: null, rows: [blankRow("q1", {})] }, { client_id: C });
-    sb.seed("ft_trainings", W2, { id: W2, clientId: C, title: "Push", date: daysAgo(3), createdAt: AT, completedAt: daysAgo(3) + "T17:00:00.000Z", inPerson: true, skippedAt: null, rows: [row({ id: "p1", name: "Bench press" })] }, { client_id: C });
+    sb.seed("ft_trainings", W2, { id: W2, clientId: C, title: "Push", date: daysAgo(3), createdAt: AT, completedAt: daysAgo(3) + "T17:00:00.000Z", inPerson: true, skippedAt: null, rows: [row({ id: "p1", name: "Bench Press" })] }, { client_id: C });
     await fns.syncDownNow(); await settle();
     const backup = clone(fns.backupData());
     maps.trainings.get(W).title = "Legs B"; fns.scheduleSave("trainings", W, 0); await settle(); await fns.syncDownNow(); await settle();   // renamed since the backup: Legs goes back
@@ -805,8 +805,8 @@ test("a workout or an exercise the coach deletes on his other device while the R
   const NOTE = "my knee hurts on these", out = {};
   const seedAll = async (sb) => {
     sb.seed("ft_clients", C, { id: C, name: "Jane Testperson", unit: "lb" });
-    sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: daysAgo(4), createdAt: AT, completedAt: daysAgo(4) + "T17:00:00.000Z", skippedAt: null, rows: [row({ id: "e1", label: "1", clientNote: NOTE, clientNoteBy: "client", clientNoteAt: AT }), row({ id: "e2", label: "2a", name: "Leg press" }), row({ id: "e3", label: "2b", name: "Leg curl" }), row({ id: "e4", label: "3", name: "Calf raise" })] }, { client_id: C });
-    sb.seed("ft_trainings", W2, { id: W2, clientId: C, title: "Push", date: daysAgo(3), createdAt: AT, completedAt: null, skippedAt: null, rows: [blankRow("p1", { name: "Bench press" })] }, { client_id: C });
+    sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: daysAgo(4), createdAt: AT, completedAt: daysAgo(4) + "T17:00:00.000Z", skippedAt: null, rows: [row({ id: "e1", label: "1", clientNote: NOTE, clientNoteBy: "client", clientNoteAt: AT }), row({ id: "e2", label: "2a", name: "Leg Press" }), row({ id: "e3", label: "2b", name: "Leg Curl" }), row({ id: "e4", label: "3", name: "Calf raise" })] }, { client_id: C });
+    sb.seed("ft_trainings", W2, { id: W2, clientId: C, title: "Push", date: daysAgo(3), createdAt: AT, completedAt: null, skippedAt: null, rows: [blankRow("p1", { name: "Bench Press" })] }, { client_id: C });
     await fns.syncDownNow(); await settle();
   };
   for (const what of ["workout", "exercise", "two exercises"]) {
@@ -847,12 +847,12 @@ test("Back up with a template's unsaved draft writes the template as the server 
   for (const how of ["taken at this tab's launch", "begun on this page", "saved here since"]) {
     const sb = makeSupabase(); coach(sb);
     sb.seed("ft_clients", TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates", folders: [{ id: "f1", name: "Strength", parent: null, kind: "folder", at: AT }, { id: "f2", name: "Rehab", parent: null, kind: "folder", at: AT }], builtinsAdopted: 1 });
-    sb.seed("ft_trainings", TP, { id: TP, clientId: TEMPLATES_ID, title: "Upper A", date: "2026-01-01", createdAt: AT, completedAt: null, skippedAt: null, template: { program: "My templates", phase: 0, stage: 0, n: 1, folder: "f1" }, rows: [blankRow("t1", { label: "1", name: "Bench press" })] });
+    sb.seed("ft_trainings", TP, { id: TP, clientId: TEMPLATES_ID, title: "Upper A", date: "2026-01-01", createdAt: AT, completedAt: null, skippedAt: null, template: { program: "My templates", phase: 0, stage: 0, n: 1, folder: "f1" }, rows: [blankRow("t1", { label: "1", name: "Bench Press" })] });
     await fns.syncDownNow(); await settle();
     const saved = clone(maps.trainings.get(TP)), draft = { ...clone(saved), title: "Upper A (half-typed)", rows: [...clone(saved.rows), blankRow("t9", { label: "2", name: "" })] };
     if (how === "taken at this tab's launch") { app.set({ templateDraft: { id: TP, snapshot: JSON.stringify(saved), dirty: true, saving: false } }); maps.trainings.set(TP, draft); }   // as boot takes fiala.trainings.draft
     else { app.set({ view: { name: "training", id: TP }, templateDraft: { id: TP, snapshot: JSON.stringify(saved), dirty: false, saving: false } }); maps.trainings.set(TP, draft); fns.scheduleSave("trainings", TP, 0); app.set({ view: { name: "clients" } }); }
-    { const s = sb.tables.ft_trainings.get(TP); s.data.template.folder = "f2"; s.data.rows.push(blankRow("t2", { label: "2", name: "Pull-up" })); bump(s); }   // the iPad: Move to Rehab, Add exercise Pull-up, saved there
+    { const s = sb.tables.ft_trainings.get(TP); s.data.template.folder = "f2"; s.data.rows.push(blankRow("t2", { label: "2", name: "Pull-Up" })); bump(s); }   // the iPad: Move to Rehab, Add exercise Pull-up, saved there
     await fns.syncDownNow(); await settle();
     if (how === "saved here since") { fns.saveDraft(); await settle(); maps.trainings.get(TP).title = "Upper A (typed again)"; fns.scheduleSave("trainings", TP); out.server = [sb.tables.ft_trainings.get(TP).data.title, sb.tables.ft_trainings.get(TP).data.template.folder, sb.tables.ft_trainings.get(TP).data.rows.map((r) => r.name)]; }   // Save template (its write meets the iPad's and merges: its folder taken, the rows changed here kept), then typed again, no sync yet (the twenty-first check round: a snapshot set by hand never met the merge)
     const b = fns.backupData().trainings[TP];
@@ -860,10 +860,10 @@ test("Back up with a template's unsaved draft writes the template as the server 
     app.set({ templateDraft: null }); app.reset(); localStorage.clear();
   }
   assert.deepStrictEqual(out, {
-    "taken at this tab's launch": [true, "Upper A", "f2", ["Bench press", "Pull-up"]],
-    "begun on this page": [true, "Upper A", "f2", ["Bench press", "Pull-up"]],
-    "saved here since": [true, "Upper A (half-typed)", "f2", ["Bench press", ""]],
-    server: ["Upper A (half-typed)", "f2", ["Bench press", ""]],
+    "taken at this tab's launch": [true, "Upper A", "f2", ["Bench Press", "Pull-Up"]],
+    "begun on this page": [true, "Upper A", "f2", ["Bench Press", "Pull-Up"]],
+    "saved here since": [true, "Upper A (half-typed)", "f2", ["Bench Press", ""]],
+    server: ["Upper A (half-typed)", "f2", ["Bench Press", ""]],
   });
 });
 
@@ -886,7 +886,7 @@ test("the coach moves a finished workout after the tap (Move to: the day he gave
 test("an exercise the coach deleted here since the backup (before the question) comes back when Restore is tapped, here and on the server, as the question says (rowsHere spares it: the twenty-first check round, no test applied it)", async () => {
   const sb = makeSupabase(); coach(sb);
   sb.seed("ft_clients", C, { id: C, name: "Riley Example", unit: "lb" });
-  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: "2026-11-26", createdAt: AT, completedAt: null, skippedAt: null, rows: [blankRow("r1", { label: "1", name: "Back squat" }), blankRow("r2", { label: "2", name: "Romanian deadlift", clientNote: "felt my hamstring", clientNoteBy: "client", clientNoteAt: AT })] }, { client_id: C });
+  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: "2026-11-26", createdAt: AT, completedAt: null, skippedAt: null, rows: [blankRow("r1", { label: "1", name: "Back Squat" }), blankRow("r2", { label: "2", name: "Romanian deadlift", clientNote: "felt my hamstring", clientNoteBy: "client", clientNoteAt: AT })] }, { client_id: C });
   let out;
   try {
     await fns.syncDownNow(); await settle();
@@ -902,7 +902,7 @@ test("an exercise the coach deleted here since the backup (before the question) 
 for (const what of ["the template", "its first exercise"]) test("a template, or an exercise of one, deleted on the iPad while the Restore question is up stays deleted, as a client's workout does (rowsHere covers templates: the twenty-first check round, no test held it): " + what, async () => {
   const sb = makeSupabase(); coach(sb);
   sb.seed("ft_clients", TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates", builtinsAdopted: 1, templatesVersion: 3 });
-  sb.seed("ft_trainings", TP, { id: TP, clientId: TEMPLATES_ID, title: "Upper A", date: "2026-01-01", createdAt: AT, completedAt: null, skippedAt: null, template: { program: "My templates", phase: 0, stage: 0, n: 1 }, rows: [blankRow("t1", { label: "1", name: "Bench press", weights: [], repsDone: [] }), blankRow("t2", { label: "2", name: "Row", weights: [], repsDone: [] })] }, { client_id: TEMPLATES_ID });
+  sb.seed("ft_trainings", TP, { id: TP, clientId: TEMPLATES_ID, title: "Upper A", date: "2026-01-01", createdAt: AT, completedAt: null, skippedAt: null, template: { program: "My templates", phase: 0, stage: 0, n: 1 }, rows: [blankRow("t1", { label: "1", name: "Bench Press", weights: [], repsDone: [] }), blankRow("t2", { label: "2", name: "Row", weights: [], repsDone: [] })] }, { client_id: TEMPLATES_ID });
   let out;
   try {
     await fns.syncDownNow(); await settle();
@@ -920,7 +920,7 @@ for (const what of ["the template", "its first exercise"]) test("a template, or 
 });
 
 const cardsOf = (id) => { const { openBlocks, setSel } = fns.cardSets(); return { open: [...openBlocks].filter((k) => k.startsWith(id + "/")).map((k) => k.slice(id.length + 1)).sort(), sel: [...setSel].filter(([k]) => k.startsWith(id + "/")).map(([k, v]) => [k.slice(id.length + 1), v]).sort() }; };
-const legsOf4 = () => [blankRow("r1", { label: "1", name: "Back squat", sets: 4 }), blankRow("r2", { label: "2", name: "Leg press", sets: 4 }), blankRow("r3", { label: "3", name: "Leg curl", sets: 4 }), blankRow("r4", { label: "4", name: "Calf raise", sets: 4 })];
+const legsOf4 = () => [blankRow("r1", { label: "1", name: "Back Squat", sets: 4 }), blankRow("r2", { label: "2", name: "Leg Press", sets: 4 }), blankRow("r3", { label: "3", name: "Leg Curl", sets: 4 }), blankRow("r4", { label: "4", name: "Calf raise", sets: 4 })];
 test("the card state (the set looked at, a card opened) follows each exercise through a restore that drops one the iPad deleted under the question (the twenty-first check round: renumbering the file's copy moved it a second time, Calf raise's set onto Leg curl)", async () => {
   const sb = makeSupabase(); coach(sb);
   sb.seed("ft_clients", C, { id: C, name: "Jane Testperson", unit: "lb" });
@@ -937,7 +937,7 @@ test("the card state (the set looked at, a card opened) follows each exercise th
     fns.applyRestore(plan); await settle();
     log.after = cardsOf(W); log.rows = maps.trainings.get(W).rows.map((r) => r.label + " " + r.name);
   } finally { app.reset(); localStorage.clear(); }
-  assert.deepStrictEqual(log, { beforeTap: { open: ["2"], sel: [["3", 2]] }, after: { open: ["2"], sel: [["3", 2]] }, rows: ["1 Back squat", "2 Leg curl", "3 Calf raise"] });
+  assert.deepStrictEqual(log, { beforeTap: { open: ["2"], sel: [["3", 2]] }, after: { open: ["2"], sel: [["3", 2]] }, rows: ["1 Back Squat", "2 Leg Curl", "3 Calf raise"] });
 });
 
 test("a restore brings back an exercise deleted here since the backup: the card state follows each exercise into the file's numbers, and a card the file has none of goes with its state (an exercise added here since: its number is another exercise's now)", async () => {
@@ -955,7 +955,7 @@ test("a restore brings back an exercise deleted here since the backup: the card 
     fns.applyRestore(plan); await settle();
     log.after = cardsOf(W); log.rows = maps.trainings.get(W).rows.map((r) => r.label + " " + r.name);
   } finally { app.reset(); localStorage.clear(); }
-  assert.deepStrictEqual(log, { before: { open: ["2", "4"], sel: [["3", 2]] }, after: { open: ["3"], sel: [["4", 2]] }, rows: ["1 Back squat", "2 Leg press", "3 Leg curl", "4 Calf raise"] });
+  assert.deepStrictEqual(log, { before: { open: ["2", "4"], sel: [["3", 2]] }, after: { open: ["3"], sel: [["4", 2]] }, rows: ["1 Back Squat", "2 Leg Press", "3 Leg Curl", "4 Calf raise"] });
 });
 
 test("a restore that splits a superset (the twenty-second check round): since the backup, Row went into Bench press's superset (1a Bench press, 1b Row, 2 Fly; the backup has 1 Bench press, 2a Row, 2b Fly), and card 1 is open on Set 3: its state stays on Bench press's card, the first exercise of the card here, never sent to Row's new card; the same when the list here is not in number order (Row stored before Bench press)", async () => {
@@ -963,18 +963,18 @@ test("a restore that splits a superset (the twenty-second check round): since th
   for (const order of ["in number order", "Row stored first"]) {
     const sb = makeSupabase(); coach(sb);
     sb.seed("ft_clients", C, { id: C, name: "Jane Testperson", unit: "lb" });
-    sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Upper", date: day, createdAt: AT, completedAt: null, skippedAt: null, rows: [ex("r1", "1", "Bench press"), ex("r2", "2a", "Row"), ex("r3", "2b", "Fly")] }, { client_id: C });
+    sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Upper", date: day, createdAt: AT, completedAt: null, skippedAt: null, rows: [ex("r1", "1", "Bench Press"), ex("r2", "2a", "Row"), ex("r3", "2b", "Fly")] }, { client_id: C });
     const { openBlocks, setSel } = fns.cardSets(); openBlocks.clear(); setSel.clear();
     try {
       await fns.syncDownNow(); await settle();
       const backup = clone(fns.backupData());
-      { const s = sb.tables.ft_trainings.get(W); s.data.rows = [ex("r1", "1a", "Bench press"), ex("r2", "1b", "Row"), ex("r3", "2", "Fly")]; bump(s); } await fns.syncDownNow(); await settle();   // since the backup: Row into Bench press's superset, Fly alone (on his iPad), synced here
+      { const s = sb.tables.ft_trainings.get(W); s.data.rows = [ex("r1", "1a", "Bench Press"), ex("r2", "1b", "Row"), ex("r3", "2", "Fly")]; bump(s); } await fns.syncDownNow(); await settle();   // since the backup: Row into Bench press's superset, Fly alone (on his iPad), synced here
       if (order === "Row stored first") { const t = maps.trainings.get(W); t.rows = [t.rows[1], t.rows[0], t.rows[2]]; }   // the list here not in number order (a typed number changes the label, not the list's order: the page draws by number)
       openBlocks.add(W + "/1"); setSel.set(W + "/1", 2);              // card 1 (Bench press and Row) open, on "Set 3 of 4"
       fns.applyRestore(fns.planRestore(clone(backup))); await settle();
       out[order] = { ...cardsOf(W), rows: maps.trainings.get(W).rows.map((r) => r.label + " " + r.name) };
     } finally { app.reset(); localStorage.clear(); }
   }
-  const want = { open: ["1"], sel: [["1", 2]], rows: ["1 Bench press", "2a Row", "2b Fly"] };
+  const want = { open: ["1"], sel: [["1", 2]], rows: ["1 Bench Press", "2a Row", "2b Fly"] };
   assert.deepStrictEqual(out, { "in number order": want, "Row stored first": want }, "card 1 stays open on Set 3 with Bench press; Row and Fly's card is as it was");
 });

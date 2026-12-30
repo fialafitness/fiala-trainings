@@ -53,7 +53,7 @@ test("v374 round 12 (L-2): Goals (and Health details) refuse a shut record and l
 test("v374 round 12 (L-3): her workouts' actions refuse a shut record (Reschedule, Skip, Skip all, the \"Added to\" note), and a day picker for them closes when it shuts", () => {
   try {
     const c = setup(); app.set({ view: { name: "client", id: "l1k" } });
-    fns.openDatePicker({ clientId: "l1k", title: "Move to", onPick: () => {} });
+    fns.openDatePicker({ clientId: "l1k", title: "Move To", onPick: () => {} });
     assert.ok(fns.datePicker(), "(the setup: a day picker for her workout up)");
     shut(c); fns.render();
     assert.strictEqual(fns.datePicker(), null, "the day picker closed");

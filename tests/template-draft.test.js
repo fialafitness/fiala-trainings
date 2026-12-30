@@ -29,12 +29,12 @@ let n = 0; const bump = (s) => { s.updated_at = "2026-11-24T10:" + String(10 + M
 const ex = (id, label, name) => ({ id, label, name, sets: 3, reps: "8", rest: "", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
 const coach = (sb) => { app.reset(); fns.leaveSettings(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: "coach@x.com", view: { name: "clients" }, templateDraft: null }); };
 const PLACE = { program: "My templates", phase: 0, stage: 0, n: 1, folder: "f1" };
-const seed = (sb, rows = [ex("t1", "1", "Bench press")], place = PLACE) => {
+const seed = (sb, rows = [ex("t1", "1", "Bench Press")], place = PLACE) => {
   sb.seed("ft_clients", TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates", templatesVersion: 3, folders: [{ id: "f1", name: "Strength", parent: null, kind: "folder", at: AT }, { id: "f2", name: "Rehab", parent: null, kind: "folder", at: AT }, { id: "f3", name: "Mobility", parent: null, kind: "folder", at: AT }], builtinsAdopted: 1 });
   sb.seed("ft_trainings", TP, { id: TP, clientId: TEMPLATES_ID, title: "Upper A", date: "2026-01-01", createdAt: AT, completedAt: null, skippedAt: null, template: clone(place), rows });
 };
 const ipad = (sb, f) => { const s = sb.tables.ft_trainings.get(TP); f(s.data); bump(s); };
-const moveAndPullUp = (d) => { d.template.folder = "f2"; d.rows.push(ex("t2", "2", "Pull-up")); };   // the iPad: Move to Rehab, Add exercise Pull-up, Save template there
+const moveAndPullUp = (d) => { d.template.folder = "f2"; d.rows.push(ex("t2", "2", "Pull-Up")); };   // the iPad: Move to Rehab, Add exercise Pull-up, Save template there
 const drawn = () => { const t = maps.trainings.get(TP); t.rows.sort((a, b) => cmpLabel(a.label, b.label)); for (const r of t.rows) { const k = Math.max(1, parseInt(r.sets, 10) || 4); r.weights = (r.weights || []).slice(0, k); while (r.weights.length < k) r.weights.push(""); r.repsDone = (r.repsDone || []).slice(0, k); } };   // what the page's drawing does to the exercises: in the order of their numbers (renderTraining), each with its sets' boxes (renderWeights)
 const open = () => { fns.draftFor(maps.trainings.get(TP)); drawn(); };   // the template's page: its draft first, then the cards (env.js draws no card, so the drawing is done here as renderTraining and renderWeights do it)
 const type = (title) => { maps.trainings.get(TP).title = title; fns.scheduleSave("trainings", TP); };   // as the name box's input handler does
@@ -74,7 +74,7 @@ const atRequest = (sb, op, nth, what) => {                             // the st
   };
   return () => { sb.from = real; };
 };
-const WANT = ["f2", "Bench press+Pull-up"];
+const WANT = ["f2", "Bench Press+Pull-Up"];
 
 test("a template looked at earlier (or left open) with nothing typed, then saved on the iPad and synced in: Discard goes back to the iPad's copy, Back up writes it, and Discard then Save keeps the iPad's move and exercise on the server (the twenty-first check round: the draft kept the template as its page was first drawn)", async () => {
   for (const how of ["looked at earlier, Back, opened again", "page left open"]) {
@@ -110,33 +110,33 @@ test("Save template meets the iPad's newer copy and merges it: that merged copy 
 });
 
 test("the first Save after the iPad's: a template's exercises as the page draws them (empty sets added, an empty list where there was none) are no change of this device's, so the iPad's new exercise is kept (a template's exercises merge as one field)", async () => {
-  for (const rows of [[ex("t1", "1", "Bench press")], [{ id: "t1", label: "1", name: "Bench press", sets: 3, reps: "8" }], [{ ...ex("t1", "1", "Bench press"), weights: ["", "", "", "", ""] }]]) {
+  for (const rows of [[ex("t1", "1", "Bench Press")], [{ id: "t1", label: "1", name: "Bench Press", sets: 3, reps: "8" }], [{ ...ex("t1", "1", "Bench Press"), weights: ["", "", "", "", ""] }]]) {
     const sb = makeSupabase(); coach(sb); seed(sb, rows); let got;
     try { await sync(); open(); type("Upper A1"); ipad(sb, moveAndPullUp); await sync(); await save(); got = server(sb); } finally { done(); }
     assert.deepStrictEqual(got, ["Upper A1", ...WANT], JSON.stringify(rows[0]));
   }
   { const sb = makeSupabase(); coach(sb); seed(sb); let got;
     try { await sync(); open(); maps.trainings.get(TP).rows[0].reps = "10"; fns.scheduleSave("trainings", TP); ipad(sb, moveAndPullUp); await sync(); await save(); got = [server(sb), sb.tables.ft_trainings.get(TP).data.rows.map((r) => r.reps)]; } finally { done(); }
-    assert.deepStrictEqual(got, [["Upper A", "f2", "Bench press"], ["10"]], "an exercise changed here is a change: ours stands, the whole list (as CLAUDE.md says of a template's exercises)"); }
+    assert.deepStrictEqual(got, [["Upper A", "f2", "Bench Press"], ["10"]], "an exercise changed here is a change: ours stands, the whole list (as CLAUDE.md says of a template's exercises)"); }
 });
 
 test("the iPad saves twice (Pull-up, then Bench press deleted) around the Mac's sync that passed over its unsaved draft: Discard takes the copy the sync kept, and the next Save measures against it (Bench press stays deleted)", async () => {
   for (const relaunched of [false, true]) {
-    const sb = makeSupabase(); coach(sb); seed(sb, [ex("t1", "1", "Bench press"), ex("t3", "2", "Row")]); let log = {};
+    const sb = makeSupabase(); coach(sb); seed(sb, [ex("t1", "1", "Bench Press"), ex("t3", "2", "Row")]); let log = {};
     try {
       await sync(); open(); type("Upper A1");
       if (relaunched) await relaunch(sb);
-      ipad(sb, (d) => d.rows.push(ex("t2", "3", "Pull-up"))); await sync();
+      ipad(sb, (d) => d.rows.push(ex("t2", "3", "Pull-Up"))); await sync();
       ipad(sb, (d) => { d.rows = d.rows.filter((r) => r.id !== "t1"); d.rows.forEach((r, i) => { r.label = String(i + 1); }); });
       await discard(); log.afterDiscard = here();
       type("Upper A2"); await save(); log.server = server(sb);
     } finally { done(); }
-    assert.deepStrictEqual(log, { afterDiscard: ["Upper A", "f1", "Bench press+Row+Pull-up"], server: ["Upper A2", "f1", "Row+Pull-up"] }, relaunched ? "after a relaunch" : "the same page");
+    assert.deepStrictEqual(log, { afterDiscard: ["Upper A", "f1", "Bench Press+Row+Pull-Up"], server: ["Upper A2", "f1", "Row+Pull-Up"] }, relaunched ? "after a relaunch" : "the same page");
   }
 });
 
 test("a relaunch with the template's changes unsaved while the iPad saved its move and exercise: Discard, or Save template alone, keeps them; so does a Save tapped before the first sync (the draft taken back measures against the template as saved here: boot's draftBase)", async () => {
-  for (const how of ["Discard, then a change and Save", "Save template alone", "Save before the first sync"]) {
+  for (const how of ["Discard, then a change and Save", "Save Template alone", "Save before the first sync"]) {
     const sb = makeSupabase(); coach(sb); seed(sb); const log = {};
     try {
       await sync(); open(); type("Upper A1");
@@ -146,7 +146,7 @@ test("a relaunch with the template's changes unsaved while the iPad saved its mo
       if (how.startsWith("Discard")) { await discard(); log.afterDiscard = here(); type("Upper A2"); log.backupAfter = shape(fns.backupData().trainings[TP]); }
       await save(); log.server = server(sb);
     } finally { done(); }
-    const want = how.startsWith("Discard") ? { base: true, backup: ["Upper A", ...WANT], afterDiscard: ["Upper A", ...WANT], backupAfter: ["Upper A", ...WANT], server: ["Upper A2", ...WANT] } : how === "Save template alone" ? { base: true, backup: ["Upper A", ...WANT], server: ["Upper A1", ...WANT] } : { base: true, server: ["Upper A1", ...WANT] };
+    const want = how.startsWith("Discard") ? { base: true, backup: ["Upper A", ...WANT], afterDiscard: ["Upper A", ...WANT], backupAfter: ["Upper A", ...WANT], server: ["Upper A2", ...WANT] } : how === "Save Template alone" ? { base: true, backup: ["Upper A", ...WANT], server: ["Upper A1", ...WANT] } : { base: true, server: ["Upper A1", ...WANT] };
     assert.deepStrictEqual(log, want, how + ": after the relaunch the iPad's move and exercise were lost (base false: boot took the draft back with no copy to measure its Save against)");
   }
 });
@@ -164,7 +164,7 @@ test("Save template with no signal, then typed again before the signal came back
       await discard(); log.afterDiscard = here();
       await sync(); log.afterSync = [here(), server(sb)];
     } finally { done(); }
-    assert.deepStrictEqual(log, { offline: [true, true, ["Upper A", "f1", "Bench press"]], dirtyDraft: true, server: ["Upper A1", "f1", "Bench press"], stillUnsaved: [true, ["Upper A1 (not saved)", "f1", "Bench press"]], afterDiscard: ["Upper A1", "f1", "Bench press"], afterSync: [["Upper A1", "f1", "Bench press"], ["Upper A1", "f1", "Bench press"]] }, relaunched ? "after a relaunch" : "the same page");
+    assert.deepStrictEqual(log, { offline: [true, true, ["Upper A", "f1", "Bench Press"]], dirtyDraft: true, server: ["Upper A1", "f1", "Bench Press"], stillUnsaved: [true, ["Upper A1 (not saved)", "f1", "Bench Press"]], afterDiscard: ["Upper A1", "f1", "Bench Press"], afterSync: [["Upper A1", "f1", "Bench Press"], ["Upper A1", "f1", "Bench Press"]] }, relaunched ? "after a relaunch" : "the same page");
   }
 });
 
@@ -177,7 +177,7 @@ test("a template saved on the Mac's list (a move, tidySave) while its draft is c
     open(); type("Upper A (typing)");
     out = { server: server(sb), snap: snap(), backup: shape(fns.backupData().trainings[TP]) };
   } finally { done(); }
-  const want = ["Upper A (iPad)", "f3", "Bench press"];
+  const want = ["Upper A (iPad)", "f3", "Bench Press"];
   assert.deepStrictEqual(out, { server: want, snap: want, backup: want });
 });
 
@@ -200,7 +200,7 @@ test("Save template with no signal, the iPad moves the template meanwhile, the a
     ipad(sb, (d) => { d.template.folder = "f2"; });                               // the iPad: Move to Rehab
     sb.setFail(null); app.set({ offline: false }); fns.flushOne("trainings", TP); await settle(); got = server(sb);
   } finally { done(); }
-  assert.deepStrictEqual(got, ["Upper A1", "f2", "Bench press"], "the name saved on the Mac went back to the iPad's (the waiting save measured against the template as saved, not the copy it read)");
+  assert.deepStrictEqual(got, ["Upper A1", "f2", "Bench Press"], "the name saved on the Mac went back to the iPad's (the waiting save measured against the template as saved, not the copy it read)");
 });
 
 // ---------- the twenty-second check round ----------
@@ -218,7 +218,7 @@ test("a reps typed into a card just after Save template merged the iPad's copy (
       got[when] = { template: reps(maps.trainings.get(TP)), unsaved: unsaved() };
       await save(); got[when].server = reps(sb.tables.ft_trainings.get(TP).data);
     } finally { done(); }
-    want[when] = { template: ["Bench press 12", "Pull-up 8"], unsaved: true, server: ["Bench press 12", "Pull-up 8"] };
+    want[when] = { template: ["Bench Press 12", "Pull-Up 8"], unsaved: true, server: ["Bench Press 12", "Pull-Up 8"] };
   }
   assert.deepStrictEqual(got, want, "the 12 typed into Bench press's card was lost: the template kept 8, and Save template sent 8");
 });
@@ -244,7 +244,7 @@ test("Save template meets the iPad's newer copy, merges it, then loses the signa
 
 test("a name typed while a Save template that merges the iPad's copy was on its way, then the app closed: after the relaunch, Save template (at once or after a sync) keeps the iPad's move and exercise, and Discard goes back to the merged copy (the twenty-second check round: the draft kept on the device was the one from before the merge)", async () => {
   const got = {}, want = {};
-  for (const how of ["Save template at once", "a sync, then Save template", "Discard"]) {
+  for (const how of ["Save Template at once", "a sync, then Save Template", "Discard"]) {
     const sb = makeSupabase(); coach(sb); seed(sb);
     try {
       await sync(); open(); type("Upper A1"); ipad(sb, moveAndPullUp);
@@ -308,17 +308,17 @@ test("two windows of the app on one device (one storage; a second tab or window 
       log.server = how.endsWith("in a card") ? [...server(sb).slice(0, 2), ...reps(sb.tables.ft_trainings.get(TP).data)] : server(sb);
     } finally { done(); }
     got[how] = log;
-    want[how] = how === "the first window types on, then saves" ? { follows: [["Upper A 1 2", "f1", "Bench press"], true], after: [["Upper A 1 2", "f1", "Bench press"], false], server: ["Upper A 1 2", "f1", "Bench press"] }
-      : how.endsWith("as its tab wakes") ? { after: [["Upper A 1 2", "f1", "Bench press"], false], server: ["Upper A 1 2", "f1", "Bench press"] }
-      : how.startsWith("typed in the second") ? { after: [["Upper A 1 (B)", "f1", "Bench press"], true], server: ["Upper A 1 (B)", "f2", "Bench press"] }
-      : { after: [["Upper A 1 2", "f1", "Bench press"], true], server: ["Upper A 1 2", "f1", "Bench press 12"] };
+    want[how] = how === "the first window types on, then saves" ? { follows: [["Upper A 1 2", "f1", "Bench Press"], true], after: [["Upper A 1 2", "f1", "Bench Press"], false], server: ["Upper A 1 2", "f1", "Bench Press"] }
+      : how.endsWith("as its tab wakes") ? { after: [["Upper A 1 2", "f1", "Bench Press"], false], server: ["Upper A 1 2", "f1", "Bench Press"] }
+      : how.startsWith("typed in the second") ? { after: [["Upper A 1 (B)", "f1", "Bench Press"], true], server: ["Upper A 1 (B)", "f2", "Bench Press"] }
+      : { after: [["Upper A 1 2", "f1", "Bench Press"], true], server: ["Upper A 1 2", "f1", "Bench Press 12"] };
   }
   assert.deepStrictEqual(got, want, "the second window kept older typing (or dropped its own): what its Save template wrote was not the template as the coach left it");
 });
 
 test("a template deleted on the iPad takes its unsaved draft with it, the open one and the one kept on the device, whether a sync or a waiting Save template finds it gone: a later restore of the template (from a backup here, or on the iPad) brings no old typing back as unsaved changes, and this page takes the restored template in (the twenty-second check round: days-old typing came back at the next launch)", async () => {
   const got = {}, want = {};
-  for (const how of ["a sync finds it gone, restored here", "a sync finds it gone, restored on the iPad", "a sync finds it gone, restored on the iPad, the page still open", "a waiting Save template finds it gone, restored here"]) {
+  for (const how of ["a sync finds it gone, restored here", "a sync finds it gone, restored on the iPad", "a sync finds it gone, restored on the iPad, the page still open", "a waiting Save Template finds it gone, restored here"]) {
     const sb = makeSupabase(); coach(sb); seed(sb); const log = {};
     const stays = how.endsWith("the page still open");
     try {
@@ -336,7 +336,7 @@ test("a template deleted on the iPad takes its unsaved draft with it, the open o
       if (!stays) { fns.localBackend.save(); await relaunch(sb); log.next = [here(), unsaved()]; }
     } finally { done(); }
     got[how] = log;
-    want[how] = { gone: { here: null, kept: null, open: false }, restored: [["Upper A", "f1", "Bench press"], false], ...(stays ? {} : { next: [["Upper A", "f1", "Bench press"], false] }) };
+    want[how] = { gone: { here: null, kept: null, open: false }, restored: [["Upper A", "f1", "Bench Press"], false], ...(stays ? {} : { next: [["Upper A", "f1", "Bench Press"], false] }) };
   }
   assert.deepStrictEqual(got, want, "the deleted template's unsaved draft outlived it: its old typing came back as unsaved changes, or the restored template was passed over");
 });
@@ -359,7 +359,7 @@ const yesArmed = () => {                                               // the qu
 
 test("two windows, one template: window B took A's typed draft at its launch and typed in it; A's Save template, or its Discard, leaves B's typing on the device (also when B typed on while its own Save template merged the iPad's copy), and B's window, closed before its own Save, opens again with it unsaved (the twenty-second check round: A's Save cleared the draft kept on the device, and B's typing was lost)", async () => {
   const got = {}, want = {};
-  for (const how of ["A's Save template", "A's Discard", "B typed on while its own Save template merged the iPad's copy, then A's Save template"]) {
+  for (const how of ["A's Save Template", "A's Discard", "B typed on while its own Save Template merged the iPad's copy, then A's Save Template"]) {
     const sb = makeSupabase(); coach(sb); seed(sb); const merged = how.startsWith("B typed on");
     try {
       await sync(); open(); type("Upper A 1");                               // window A types
@@ -372,15 +372,15 @@ test("two windows, one template: window B took A's typed draft at its launch and
       got[how] = { server: server(sb), kept: keptFor(TP) };
       fns.localBackend.save(); await relaunch(sb); got[how].b = draftHere(); // B's window, closed before its own Save (iOS), opens again
     } finally { done(); }
-    const typed = merged ? ["Upper A 1 (B) 2", ...WANT] : ["Upper A 1 (B)", "f1", "Bench press"];
-    want[how] = { server: how === "A's Discard" ? ["Upper A", "f1", "Bench press"] : ["Upper A 1", ...(merged ? WANT : ["f1", "Bench press"])], kept: typed, b: [typed, true] };
+    const typed = merged ? ["Upper A 1 (B) 2", ...WANT] : ["Upper A 1 (B)", "f1", "Bench Press"];
+    want[how] = { server: how === "A's Discard" ? ["Upper A", "f1", "Bench Press"] : ["Upper A 1", ...(merged ? WANT : ["f1", "Bench Press"])], kept: typed, b: [typed, true] };
   }
   assert.deepStrictEqual(got, want, "B's typing was cleared off the device by A's Save or Discard, so B's window opened again without it");
 });
 
 test("two windows, two templates: A's Save template or Discard of Upper A never clears B's typing of Lower B kept on the device (B on this release, or a page still on the release before, whose draft names no page), and B's window opens again with it unsaved (the twenty-second check round: A's Save cleared it)", async () => {
   const got = {}, want = {};
-  for (const a of ["Save template", "Discard"]) for (const b of ["on this release", "still on the release before"]) {
+  for (const a of ["Save Template", "Discard"]) for (const b of ["on this release", "still on the release before"]) {
     const how = "A's " + a + ", B " + b, sb = makeSupabase(); coach(sb); seed(sb); seedLower(sb);
     try {
       await sync(); open(); type("Upper A (A)");                             // window A types in Upper A
@@ -389,14 +389,14 @@ test("two windows, two templates: A's Save template or Discard of Upper A never 
       got[how] = { server: server(sb), kept: keptFor(TQ) };
       fns.localBackend.save(); await relaunch(sb); got[how].b = draftHere(); // B's window, closed before its own Save, opens again
     } finally { done(); }
-    want[how] = { server: [a === "Discard" ? "Upper A" : "Upper A (A)", "f1", "Bench press"], kept: ["Lower B (B)", "f1", "Squat"], b: [["Lower B (B)", "f1", "Squat"], true] };
+    want[how] = { server: [a === "Discard" ? "Upper A" : "Upper A (A)", "f1", "Bench Press"], kept: ["Lower B (B)", "f1", "Squat"], b: [["Lower B (B)", "f1", "Squat"], true] };
   }
   assert.deepStrictEqual(got, want, "A's Save or Discard of Upper A took B's typing of Lower B off the device, so B's window opened again without it");
 });
 
 test("one window: a draft only taken back at a launch, then Save template or Discard (at once, or after a sync), is gone at the next launch, and so is one typed in after it was taken back, then saved (the draft kept on the device names the page that typed it, here the page before the relaunch: a Save or Discard keeps another window's typing, never a draft this page only took back)", async () => {
   const got = {}, want = {};
-  for (const how of ["Save template", "Discard", "a sync, then Save template", "a sync, then Discard", "typed in here, then Save template"]) {
+  for (const how of ["Save Template", "Discard", "a sync, then Save Template", "a sync, then Discard", "typed in here, then Save Template"]) {
     const sb = makeSupabase(); coach(sb); seed(sb);
     try {
       await sync(); open(); type("Upper A1");
@@ -408,7 +408,7 @@ test("one window: a draft only taken back at a launch, then Save template or Dis
       got[how] = { server: server(sb), kept: keptFor(TP) };
       fns.localBackend.save(); await relaunch(sb); got[how].next = [here(), draftHere()];
     } finally { done(); }
-    const left = [how.endsWith("Discard") ? "Upper A" : how.startsWith("typed in") ? "Upper A1 2" : "Upper A1", "f1", "Bench press"];
+    const left = [how.endsWith("Discard") ? "Upper A" : how.startsWith("typed in") ? "Upper A1 2" : "Upper A1", "f1", "Bench Press"];
     want[how] = { server: left, kept: null, next: [left, null] };
   }
   assert.deepStrictEqual(got, want, "the draft saved or discarded here was still kept on the device, and came back at the next launch as unsaved changes");
@@ -431,7 +431,7 @@ test("a restore of Upper A here, or its Delete here (on its row, or on its page)
       got[how] = { ...got[how], kept: keptFor(id) };
       fns.localBackend.save(); await relaunch(sb); got[how].next = [here(), draftHere()];
     } finally { done(); }
-    const upper = act === "restored here" ? ["Upper A", "f1", "Bench press"] : null, lower = ["Lower B (B)", "f1", "Squat"];
+    const upper = act === "restored here" ? ["Upper A", "f1", "Bench Press"] : null, lower = ["Lower B (B)", "f1", "Squat"];
     want[how] = { ...(act.startsWith("Delete") ? { deleted: true } : {}), ...(typed === "Upper A" ? { kept: null, next: [upper, null] } : { kept: lower, next: [upper, [lower, true]] }) };
   }
   assert.deepStrictEqual(got, want, "a restore or a Delete of Upper A left B's old typing of it on the device (back over the restored template at the next launch), or took B's typing of Lower B");
@@ -443,20 +443,20 @@ const NUMBERS = [   // saved numbers, the numbers the page shows (its tidying), 
   { saved: ["1a", "2a", "2b", "2c", "2d", "3a", "3b"], shown: ["1", "2a", "2b", "2c", "2d", "3a", "3b"], add: "4", why: "a lone 1a (Hypertrophy's other)" },
   { saved: ["1", "1a", "2"], shown: ["1b", "1a", "2"], add: "3", why: "a superset exercise with no letter (shown last in its superset: the cards' order is not the saved one)" },
 ];
-const NAMES = ["Bench press", "Row", "Curl", "Shrug", "Push press", "Face pull", "Lateral raise"];
+const NAMES = ["Bench Press", "Row", "Curl", "Shrug", "Push Press", "Face Pull", "Lateral Raise"];
 const seedNumbers = (sb, saved) => seed(sb, saved.map((l, i) => built("e" + i, l, NAMES[i])), { program: "Hypertrophy", phase: 3, stage: 4, n: 1, folder: "f1" });
-const ipadAddsTo = (sb, shown, add) => ipad(sb, (d) => { d.rows.forEach((r, i) => { r.label = shown[i]; r.weights = ["", "", ""]; r.repsDone = []; }); d.rows.sort((a, b) => cmpLabel(a.label, b.label)); d.rows.push({ ...built("p9", add, "Pull-up"), weights: ["", "", ""], repsDone: [] }); });   // the iPad's page tidied the numbers and drew the boxes too; then Add exercise, Save template
+const ipadAddsTo = (sb, shown, add) => ipad(sb, (d) => { d.rows.forEach((r, i) => { r.label = shown[i]; r.weights = ["", "", ""]; r.repsDone = []; }); d.rows.sort((a, b) => cmpLabel(a.label, b.label)); d.rows.push({ ...built("p9", add, "Pull-Up"), weights: ["", "", ""], repsDone: [] }); });   // the iPad's page tidied the numbers and drew the boxes too; then Add exercise, Save template
 const rowsOn = (sb) => sb.tables.ft_trainings.get(TP).data.rows.map((r) => r.label + " " + r.name);
 
 test("a template saved with numbers the page tidies (a lone 2a shown as 2, as two built-in programs are saved; a superset exercise with no letter): the Mac's first Save after the iPad's Add exercise keeps the iPad's exercise, from the template's page with a name typed and from the list's Move to (the twenty-second check round: the tidied numbers counted as the Mac's own change to the exercises, and the iPad's exercise was taken away)", async () => {
   const got = {}, want = {};
-  for (const c of NUMBERS) for (const how of ["its page, a name typed", "the list's Move to, before any sync"]) {
+  for (const c of NUMBERS) for (const how of ["its page, a name typed", "the list's Move To, before any sync"]) {
     const sb = makeSupabase(); coach(sb); seedNumbers(sb, c.saved); const k = c.why + ", " + how;
     try {
       await sync(); open();                                                  // the Mac opens it: the page tidies the numbers (not saved: "the tidying the build does is not an edit")
       if (how.startsWith("its page")) { type("Upper A (Mac)"); ipadAddsTo(sb, c.shown, c.add); await sync(); await save(); }
       else { app.set({ view: { name: "client", id: TEMPLATES_ID, folder: "f1" } }); ipadAddsTo(sb, c.shown, c.add); fns.placeTemplate(maps.trainings.get(TP), "f2"); await settle(); }
-      got[k] = rowsOn(sb).includes(c.add + " Pull-up");
+      got[k] = rowsOn(sb).includes(c.add + " Pull-Up");
     } finally { done(); }
     want[k] = true;
   }
@@ -466,10 +466,10 @@ test("a template saved with numbers the page tidies (a lone 2a shown as 2, as tw
 test("real changes of the numbers on the Mac still count as its own (ours stands, for the whole list, as CLAUDE.md says of a template's exercises): an exercise put into the superset, its letters swapped, a number in words, made a warm-up, taken out of the superset; from saved numbers that are tidy and from ones the page tidies", async () => {
   const edits = {
     "Curl into the superset (2 to 1c)": (rows) => { rows.find((r) => r.name === "Curl").label = "1c"; },
-    "the superset's letters swapped": (rows) => { rows.find((r) => r.name === "Bench press").label = "1b"; rows.find((r) => r.name === "Row").label = "1a"; },
+    "the superset's letters swapped": (rows) => { rows.find((r) => r.name === "Bench Press").label = "1b"; rows.find((r) => r.name === "Row").label = "1a"; },
     "a number in words": (rows) => { rows.find((r) => r.name === "Curl").label = "Finisher"; },
     "Curl made a warm-up": (rows) => { rows.find((r) => r.name === "Curl").label = "W"; },
-    "Row taken out of the superset": (rows) => { rows.find((r) => r.name === "Row").label = "3"; rows.find((r) => r.name === "Bench press").label = "1"; },
+    "Row taken out of the superset": (rows) => { rows.find((r) => r.name === "Row").label = "3"; rows.find((r) => r.name === "Bench Press").label = "1"; },
   };
   const got = {}, want = {};
   for (const saved of [["1a", "1b", "2"], ["1a", "1b", "2a"]]) for (const [e, f] of Object.entries(edits)) {
@@ -485,40 +485,49 @@ test("real changes of the numbers on the Mac still count as its own (ours stands
 test("an alternative under an old exercise name, renamed by the page into the unsaved draft (a draft kept from before a release renamed the exercise): no change of the Mac's, so Save template keeps the iPad's new exercise", async () => {
   const old = "Band face-pull";
   assert.ok(ALIASES[old] && ALIASES[old] !== old, "the catalog still renames " + old);
-  const sb = makeSupabase(); coach(sb); seed(sb, [{ ...ex("t1", "1", "Face pull"), alts: [old] }, ex("t3", "2", "Row")]); let got;
+  const sb = makeSupabase(); coach(sb); seed(sb, [{ ...ex("t1", "1", "Face Pull"), alts: [old] }, ex("t3", "2", "Row")]); let got;
   try {
     await sync(); open(); type("Upper A1");
     await relaunch(sb);                                                      // the app opened again on the new release, the draft taken back
     { const r = maps.trainings.get(TP).rows[0]; r.alts = r.alts.map((a) => ALIASES[a] || a); fns.scheduleSave("trainings", TP); }   // its page drawn: rowEl renames the alternative and saves through tidySave, which on an unsaved draft is the draft's
-    ipad(sb, (d) => d.rows.push(ex("t2", "3", "Pull-up"))); await sync(); await save(); got = server(sb);
+    ipad(sb, (d) => d.rows.push(ex("t2", "3", "Pull-Up"))); await sync(); await save(); got = server(sb);
   } finally { done(); }
-  assert.deepStrictEqual(got, ["Upper A1", "f1", "Face pull+Row+Pull-up"], "the iPad's Pull-up was taken away: the renamed alternative counted as the Mac's own change");
+  assert.deepStrictEqual(got, ["Upper A1", "f1", "Face Pull+Row+Pull-Up"], "the iPad's Pull-up was taken away: the renamed alternative counted as the Mac's own change");
 });
 
 test("a template still holding an old exercise name (the page shows its new one): the first Save after the iPad's keeps the iPad's move and new exercise (an old name's new one is no change of the Mac's: normRow in bareRows)", async () => {
   const sb = makeSupabase(); coach(sb); seed(sb, [ex("t1", "1", "Band face-pull")]); let got;
   try {
     await sync(); open(); type("Upper A1");
-    ipad(sb, (d) => { d.template.folder = "f2"; d.rows.push(ex("t2", "2", "Pull-up")); }); await sync();   // the iPad: Move to Rehab, Add exercise Pull-up
+    ipad(sb, (d) => { d.template.folder = "f2"; d.rows.push(ex("t2", "2", "Pull-Up")); }); await sync();   // the iPad: Move to Rehab, Add exercise Pull-up
     await save(); got = server(sb);
   } finally { done(); }
-  assert.deepStrictEqual(got, ["Upper A1", "f2", "Band face-pull+Pull-up"], "the iPad's move and Pull-up were taken away: the page's new name for the exercise counted as the Mac's own change");   // (the server's rows: the old name as saved there)
+  assert.deepStrictEqual(got, ["Upper A1", "f2", "Band face-pull+Pull-Up"], "the iPad's move and Pull-up were taken away: the page's new name for the exercise counted as the Mac's own change");   // (the server's rows: the old name as saved there)
+});
+
+test("the same template opened before the update that brought the capitals (v415), its exercise in the small letters that version gave it (Band face pull): capitals alone are no change of the Mac's either, in the name or in an alternative, so the iPad's new exercise is kept (caseless in bareRows)", async () => {
+  const sb = makeSupabase(); coach(sb); seed(sb, [{ ...ex("t1", "1", "Band face-pull"), alts: ["Bench-press"] }]); let got;
+  try {
+    await sync(); open(); type("Upper A1"); { const r = maps.trainings.get(TP).rows[0]; assert.deepStrictEqual([ALIASES["Band face-pull"], ALIASES["Bench-press"]], ["Band Face Pull", "Bench Press"]); r.name = "Band face pull"; r.alts = ["Bench press"]; }   // as v414 drew them
+    ipad(sb, (d) => { d.template.folder = "f2"; d.rows.push(ex("t2", "2", "Pull-Up")); }); await sync(); await save(); got = server(sb);
+  } finally { done(); }
+  assert.deepStrictEqual(got, ["Upper A1", "f2", "Band face-pull+Pull-Up"], "the iPad's Pull-Up was taken away: the capitals counted as the Mac's own change");
 });
 
 test("what the Mac wrote itself comes back from the server with its keys in Postgres's order (shortest first, the stand-in's too) and stays the Mac's own object: no change of the Mac's, so the iPad's Move to (the template's place) and its new exercise (the exercises) are kept at the Mac's next Save (the twenty-second check round: the template went back to the Mac's folder)", async () => {
   const got = {}, want = {};
   for (const what of ["the template's place", "the exercises"]) {
-    const sb = makeSupabase(); coach(sb); seed(sb, [ex("t1", "1", "Bench press")], { program: "My templates", phase: 0, stage: 0, n: 1 });
+    const sb = makeSupabase(); coach(sb); seed(sb, [ex("t1", "1", "Bench Press")], { program: "My templates", phase: 0, stage: 0, n: 1 });
     try {
       await sync();
       if (what === "the template's place") { fns.placeTemplate(maps.trainings.get(TP), "f1"); await settle(); }   // Move to Strength on the Mac's list: its copy writes the folder last
       else { open(); maps.trainings.get(TP).rows.push(ex("t3", "2", "Row")); fns.scheduleSave("trainings", TP); await save(); }   // Add exercise Row on the Mac, Save template: its copy writes the exercise in its own key order
       await sync();                                                          // nothing new: the server's copy says the same, so the Mac keeps its own object (the copy it measures against is the server's)
       open(); type("Upper A1");
-      ipad(sb, (d) => { if (what === "the template's place") d.template.folder = "f2"; else d.rows.push(ex("t2", "3", "Pull-up")); }); await sync();
+      ipad(sb, (d) => { if (what === "the template's place") d.template.folder = "f2"; else d.rows.push(ex("t2", "3", "Pull-Up")); }); await sync();
       await save(); got[what] = server(sb);
     } finally { done(); }
-    want[what] = what === "the template's place" ? ["Upper A1", "f2", "Bench press"] : ["Upper A1", undefined, "Bench press+Row+Pull-up"];
+    want[what] = what === "the template's place" ? ["Upper A1", "f2", "Bench Press"] : ["Upper A1", undefined, "Bench Press+Row+Pull-Up"];
   }
   assert.deepStrictEqual(got, want, "the iPad's change was undone by the Mac's Save");
 });
@@ -526,7 +535,7 @@ test("what the Mac wrote itself comes back from the server with its keys in Post
 test("a sync or a save of another workout (a client's) leaves a template's clean draft as it was: Back up and Discard keep the template, never that workout (the twenty-first check round's follow is for the draft's own template only; the twenty-third: also a save that meets her newer copy and merges it, round 22's draftFollows)", async () => {
   const W = "5e7a2b3c-6d4e-4f5a-9b8c-0d1e2f3a4b5c", C = "3d6f1a2b-4c5d-4e6f-8a7b-9c0d1e2f3a4b", got = {}, want = {};
   for (const how of ["a sync brings Jane's workout changed elsewhere", "a save of Jane's workout lands", "a save of Jane's workout meets her newer copy and merges it"]) {
-    const sb = makeSupabase(); coach(sb); seed(sb); sb.seed("ft_clients", C, { id: C, name: "Jane Testperson", unit: "lb" }); sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: fns.localIso(new Date(Date.now() + 2 * 864e5)), createdAt: AT, completedAt: null, skippedAt: null, rows: [ex("w1", "1", "Back squat")] }, { client_id: C });
+    const sb = makeSupabase(); coach(sb); seed(sb); sb.seed("ft_clients", C, { id: C, name: "Jane Testperson", unit: "lb" }); sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: fns.localIso(new Date(Date.now() + 2 * 864e5)), createdAt: AT, completedAt: null, skippedAt: null, rows: [ex("w1", "1", "Back Squat")] }, { client_id: C });
     try {
       await sync(); open(); app.set({ view: { name: "client", id: how.startsWith("a sync") ? TEMPLATES_ID : C } });   // looked at Upper A, then Back (nothing typed: the draft stays, clean)
       if (how.startsWith("a sync")) { const s = sb.tables.ft_trainings.get(W); s.data.title = "Legs (moved)"; bump(s); await sync(); }
@@ -534,7 +543,7 @@ test("a sync or a save of another workout (a client's) leaves a template's clean
       open(); type("Upper A1");
       got[how] = { backup: shape(fns.backupData().trainings[TP]) }; await discard(); got[how].afterDiscard = here();
     } finally { done(); }
-    want[how] = { backup: ["Upper A", "f1", "Bench press"], afterDiscard: ["Upper A", "f1", "Bench press"] };
+    want[how] = { backup: ["Upper A", "f1", "Bench Press"], afterDiscard: ["Upper A", "f1", "Bench Press"] };
   }
   assert.deepStrictEqual(got, want, "the template turned into Jane's workout");
 });
@@ -543,8 +552,8 @@ test("the page puts an exercise whose number was just typed where its letter ask
   const dir = path.dirname(fileURLToPath(import.meta.url));
   const r = JSON.parse(execFileSync(process.execPath, [path.join(dir, "template-draft-labels-probe.mjs")], { encoding: "utf8", timeout: 90000 }).trim().split("\n").pop());
   assert.deepStrictEqual(r, {
-    top: { rows: ["1a Row", "1b Bench press", "2 Curl"], unsaved: true, sent: false },
-    third: { rows: ["1a Row", "1b Face pull", "1c Bench press", "2 Curl"], unsaved: true, sent: false },
+    top: { rows: ["1a Row", "1b Bench Press", "2 Curl"], unsaved: true, sent: false },
+    third: { rows: ["1a Row", "1b Face Pull", "1c Bench Press", "2 Curl"], unsaved: true, sent: false },
     rejected: [],
   }, "the typed letter did not move the exercise (the page tidied it back to where it was), or the change did not wait in the template's draft");
 });
@@ -562,7 +571,7 @@ test("the page puts an exercise whose number was just typed where its letter ask
 const KT = "trainings/" + TP, JANE = "8a2c4e6f-1b3d-4f5a-8c7e-9d1f3b5a7c9e", LEGS = "2f4a6c8e-3b5d-4e7f-9a1c-5e7a9c1e3b5d";
 const FOLDER = { name: "client", id: TEMPLATES_ID, folder: "f1" };   // Upper A's folder (Strength), where its page's Back goes
 const inDays = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k); return fns.localIso(d); };   // a local day (never UTC: after 4 pm in Los Angeles, UTC is already tomorrow)
-const seedJane = (sb) => { sb.seed("ft_clients", JANE, { id: JANE, name: "Jane Testperson", unit: "lb" }); sb.seed("ft_trainings", LEGS, { id: LEGS, clientId: JANE, title: "Legs", date: inDays(2), createdAt: AT, completedAt: null, skippedAt: null, rows: [ex("w1", "1", "Back squat")] }, { client_id: JANE }); };
+const seedJane = (sb) => { sb.seed("ft_clients", JANE, { id: JANE, name: "Jane Testperson", unit: "lb" }); sb.seed("ft_trainings", LEGS, { id: LEGS, clientId: JANE, title: "Legs", date: inDays(2), createdAt: AT, completedAt: null, skippedAt: null, rows: [ex("w1", "1", "Back Squat")] }, { client_id: JANE }); };
 const janeLogs = (sb) => { const s = sb.tables.ft_trainings.get(LEGS); s.data.rows[0].weights = ["135"]; s.data.rows[0].repsDone = ["8"]; bump(s); };   // her phone logs Set 1 (the server's copy moves on)
 const renameLegs = async (title = "Legs B") => { maps.trainings.get(LEGS).title = title; fns.scheduleSave("trainings", LEGS, 0); await settle(); };   // the Mac renames her workout (on her page, or its Up next row)
 const noSignal = (sb) => sb.setFail({ times: 100000, message: "Failed to fetch" });
@@ -586,7 +595,7 @@ test("a typed template draft taken back at a launch, the app then on Jane's page
     log.draft = { snap: snap(), kept: keptFor(TP), keptHers: keptFor(LEGS), unsaved: unsaved() };
     open(); await discard(); log.afterDiscard = here(); log.legs = shape(sb.tables.ft_trainings.get(LEGS).data);
   } finally { done(); }
-  assert.deepStrictEqual(log, { draft: { snap: ["Upper A", "f1", "Bench press"], kept: ["Upper A1", "f1", "Bench press"], keptHers: null, unsaved: true }, afterDiscard: ["Upper A", "f1", "Bench press"], legs: ["Legs B", null, "Back squat"] }, "the template's draft took Jane's workout: Discard would write her workout into Upper A, or the draft kept on the device became hers");
+  assert.deepStrictEqual(log, { draft: { snap: ["Upper A", "f1", "Bench Press"], kept: ["Upper A1", "f1", "Bench Press"], keptHers: null, unsaved: true }, afterDiscard: ["Upper A", "f1", "Bench Press"], legs: ["Legs B", null, "Back Squat"] }, "the template's draft took Jane's workout: Discard would write her workout into Upper A, or the draft kept on the device became hers");
 });
 
 test("Save template meets the iPad's newer copy and merges it, nothing typed while it is out: no unsaved draft is kept on the device, and the next launch shows no unsaved changes (round 22's draftFollows keeps a typed draft only)", async () => {
@@ -640,7 +649,7 @@ test("two windows: window B took A's typed draft at its launch and follows A's t
     sb.setFail(null); app.set({ offline: false }); fns.flushOne("trainings", TP); await settle();
     log.server = [...server(sb), sb.tables.ft_trainings.get(TP).data.rows[0].reps];
   } finally { sb.setFail(null); done(); }
-  assert.deepStrictEqual(log, { follows: [["Upper A 1 2", "f1", "Bench press"], true], after: [["Upper A", "f1", "Bench press"], false], server: ["Upper A", "f1", "Bench press", "10"] }, "the other window's discarded typing stayed on this window as the saved template, and its Save sent it");
+  assert.deepStrictEqual(log, { follows: [["Upper A 1 2", "f1", "Bench Press"], true], after: [["Upper A", "f1", "Bench Press"], false], server: ["Upper A", "f1", "Bench Press", "10"] }, "the other window's discarded typing stayed on this window as the saved template, and its Save sent it");
 });
 
 test("two windows: window B follows A's typed draft of Upper A; a third window types Lower B, and the draft kept on the device becomes Lower B's: B's Upper A goes back to as saved, never Lower B's content (round 22's onStorage: the same template only)", async () => {
@@ -650,11 +659,11 @@ test("two windows: window B follows A's typed draft of Upper A; a third window t
     writeAs(DRAFT, JSON.stringify({ id: TQ, doc: { ...clone(sb.tables.ft_trainings.get(TQ).data), title: "Lower B 1" }, at: null, tab: "window C" })); clearTimeout(app.get().syncTimer);   // window C types in Lower B
     log.upper = [here(), maps.trainings.get(TP).id, unsaved()]; log.lower = shape(maps.trainings.get(TQ));
   } finally { done(); }
-  assert.deepStrictEqual(log, { upper: [["Upper A", "f1", "Bench press"], TP, false], lower: ["Lower B", "f1", "Squat"] }, "Upper A on this window took Lower B's typed content");
+  assert.deepStrictEqual(log, { upper: [["Upper A", "f1", "Bench Press"], TP, false], lower: ["Lower B", "f1", "Squat"] }, "Upper A on this window took Lower B's typed content");
 });
 
 test("the iPad switches off an exercise's add-weight sign (its key deleted) while the Mac types a name: the Mac's merging Save takes the sign off here too, and its next Save never puts it back (round 22's keepRows: the old keys go)", async () => {
-  const sb = makeSupabase(); coach(sb); seed(sb, [{ ...ex("t1", "1", "Bench press"), ramp: true }]); const log = {};
+  const sb = makeSupabase(); coach(sb); seed(sb, [{ ...ex("t1", "1", "Bench Press"), ramp: true }]); const log = {};
   try {
     await sync(); open(); type("Upper A1"); ipad(sb, (d) => { delete d.rows[0].ramp; });   // the iPad: the sign tapped off, Save template there
     await save(); log.first = ["ramp" in maps.trainings.get(TP).rows[0], "ramp" in sb.tables.ft_trainings.get(TP).data.rows[0]];
@@ -666,29 +675,29 @@ test("the iPad switches off an exercise's add-weight sign (its key deleted) whil
 test("Leg press's (2) and Leg curl's (3) cards open on a template's page; the iPad deletes Leg press (Leg curl becomes 2); the Mac's merging Save, after a conflict, after the server refused its stamp (it reads first) and for a draft an older build kept (read first): Leg press's card state goes and Leg curl's follows it to 2 (round 22's relabelLive: the card numbers read before the merge, on both save paths)", async () => {
   const got = {}, want = {}, { openBlocks } = fns.cardSets();
   for (const how of ["a conflict", "the stamp refused, read first", "a draft kept by an older build, read first"]) {
-    const sb = makeSupabase(); coach(sb); seed(sb, [ex("t1", "1", "Back squat"), ex("t2", "2", "Leg press"), ex("t3", "3", "Leg curl")]);
+    const sb = makeSupabase(); coach(sb); seed(sb, [ex("t1", "1", "Back Squat"), ex("t2", "2", "Leg Press"), ex("t3", "3", "Leg Curl")]);
     try {
       await sync(); open(); type("Upper A1");
       if (how.startsWith("a draft kept")) { const d = JSON.parse(localStorage.getItem(DRAFT)); delete d.at; delete d.tab; localStorage.setItem(DRAFT, JSON.stringify(d)); await relaunch(sb); drawn(); }
       openBlocks.add(TP + "/2"); openBlocks.add(TP + "/3");                // the two cards opened
-      ipad(sb, (d) => { d.rows = [ex("t1", "1", "Back squat"), ex("t3", "2", "Leg curl")]; });   // the iPad: Delete exercise on Leg press, Save template there
+      ipad(sb, (d) => { d.rows = [ex("t1", "1", "Back Squat"), ex("t3", "2", "Leg Curl")]; });   // the iPad: Delete exercise on Leg press, Save template there
       if (how.startsWith("the stamp refused")) sb.setFail({ table: "ft_trainings", op: "update", times: 1, code: "22007", message: "invalid input syntax for type timestamp with time zone" });
       await save(); got[how] = { server: server(sb), open: [...openBlocks].filter((k) => k.startsWith(TP + "/")).map((k) => k.slice(TP.length + 1)).sort() };
     } finally { sb.setFail(null); openBlocks.clear(); done(); }
-    want[how] = { server: ["Upper A1", "f1", "Back squat+Leg curl"], open: ["2"] };
+    want[how] = { server: ["Upper A1", "f1", "Back Squat+Leg Curl"], open: ["2"] };
   }
   assert.deepStrictEqual(got, want, "a card's open state stayed on its old number after the merging Save: Leg press's on Leg curl's card, and a card 3 left with no exercise");
 });
 
 test("two windows: window B follows A's typed draft, and B's Back is held (the Unsaved changes bar asks Save or Discard); A's Save template, or its Discard: B's draft ends, the held move is forgotten (a later Save template of another template stays on its page), and B asks for a sync (round 22's onStorage)", async () => {
   const got = {}, want = {};
-  for (const how of ["A's Save template", "A's Discard"]) {
+  for (const how of ["A's Save Template", "A's Discard"]) {
     const sb = makeSupabase(); coach(sb); seed(sb); seedLower(sb); const log = {};
     try {
       await sync(); open(); type("Upper A 1"); asA(); await relaunch(sb); await sync();   // window B, A's draft taken at its launch
       app.set({ view: { name: "training", id: TP }, renderedTraining: TP }); fns.go(FOLDER, true);   // B's Back on Upper A's page: held
       log.held = [app.get().view.name, !!app.get().pendingGo, unsaved()];
-      if (how === "A's Save template") { const a = JSON.parse(localStorage.getItem(DRAFT)); ipad(sb, (d) => Object.assign(d, clone(a.doc))); }   // A's Save landed
+      if (how === "A's Save Template") { const a = JSON.parse(localStorage.getItem(DRAFT)); ipad(sb, (d) => Object.assign(d, clone(a.doc))); }   // A's Save landed
       clearTimeout(app.get().syncTimer); app.set({ syncTimer: 0, view: { name: "clients" } });   // (env.js cannot draw a template's page: the redraw onStorage asks for is drawn on the list)
       writeAs(DRAFT, "null");                                                // A's draft cleared, by its Save or its Discard
       log.end = [unsaved(), app.get().pendingGo, !!app.get().syncTimer]; clearTimeout(app.get().syncTimer);
@@ -703,25 +712,25 @@ test("two windows: window B follows A's typed draft, and B's Back is held (the U
 test("two windows: window A's Save template, or its Delete, made with no signal and A then closed, reaches the server when window B only looked at Upper A (opened, then Back), had its page open, or only took A's typed draft at its launch (A typed on, B followed): B shows it at once, keeps it waiting through its own edit (Jane's workout renamed, no signal), and sends it once the signal is back, B still open or opened again (the twenty-third check round: B passed over any template it held as a draft, and its next write of the queue dropped A's Save or Delete)", async () => {
   const windowA = async (sb, act, typed) => {                            // window A, run for real on this page before B's opens: it read the templates, typed in Upper A (each draft kept on the device, as A's page names it), then, with no signal, Save template or Delete template (its page's "…", asked first); what it left in the shared storage
     coach(sb); await sync(); const drafts = [];
-    if (act === "Save template" || typed.length) open();
+    if (act === "Save Template" || typed.length) open();
     for (const title of typed) { type(title); drafts.push(JSON.stringify(asPage("window A"))); }
     noSignal(sb);
-    if (act === "Save template") { if (!typed.length) type("Upper A (saved in A)"); await save(); } else { fns.deleteTraining(TP); await settle(); }
+    if (act === "Save Template") { if (!typed.length) type("Upper A (saved in A)"); await save(); } else { fns.deleteTraining(TP); await settle(); }
     const q = JSON.parse(localStorage.getItem("fiala.pending.v1")); q.tab = "window A";
     done(); sb.setFail(null); return { drafts, queue: JSON.stringify(q) };
   };
   const got = {}, want = {};
-  for (const act of ["Save template", "Delete template"]) for (const b of ["looked at Upper A earlier", "has Upper A's page open, nothing typed", "took A's typed draft at its launch", "never opened Upper A"]) for (const end of ["the signal back, B still open", "B closed, then opened again with the signal back"]) {
-    if (act === "Save template" && b.startsWith("has")) continue;          // (env.js cannot draw a template's page: the redraw A's Save brings)
+  for (const act of ["Save Template", "Delete Template"]) for (const b of ["looked at Upper A earlier", "has Upper A's page open, nothing typed", "took A's typed draft at its launch", "never opened Upper A"]) for (const end of ["the signal back, B still open", "B closed, then opened again with the signal back"]) {
+    if (act === "Save Template" && b.startsWith("has")) continue;          // (env.js cannot draw a template's page: the redraw A's Save brings)
     const how = act + ", B " + b + ", " + end, taken = b.startsWith("took"), sb = makeSupabase(); seed(sb); seedJane(sb); const log = {};
     try {
-      const a = await windowA(sb, act, taken ? (act === "Save template" ? ["Upper A 1", "Upper A 1 2"] : ["Upper A 1"]) : []);
+      const a = await windowA(sb, act, taken ? (act === "Save Template" ? ["Upper A 1", "Upper A 1 2"] : ["Upper A 1"]) : []);
       coach(sb); await sync();                                               // window B, signed in on the same account
       if (b.startsWith("looked")) { open(); app.set({ view: FOLDER }); }      // opened, then Back to its folder: its draft held, clean
       if (b.startsWith("has")) { open(); app.set({ view: { name: "training", id: TP }, renderedTraining: TP }); }
       if (taken) { fns.localBackend.save(); localStorage.setItem(DRAFT, a.drafts[0]); await relaunch(sb); await sync(); }   // B opened while A had typed: its boot took A's draft
       noSignal(sb);
-      if (act === "Save template") { if (taken) writeAs(DRAFT, a.drafts[1]); writeAs("fiala.pending.v1", a.queue); writeAs(DRAFT, "null"); }   // A typed on (B follows), then Save template: its queue, then its draft cleared
+      if (act === "Save Template") { if (taken) writeAs(DRAFT, a.drafts[1]); writeAs("fiala.pending.v1", a.queue); writeAs(DRAFT, "null"); }   // A typed on (B follows), then Save template: its queue, then its draft cleared
       else { writeAs(DRAFT, "null"); writeAs("fiala.pending.v1", a.queue); }   // A's Delete template: its draft goes, then its queue
       clearTimeout(app.get().syncTimer); await settle();                     // (the sync B asks for as it follows would find no signal)
       log.heard = { here: here(), draft: draftHere(), ...(b.startsWith("has") ? { view: viewNow() } : {}) };
@@ -732,8 +741,8 @@ test("two windows: window A's Save template, or its Delete, made with no signal 
       log.server = server(sb); log.legs = sb.tables.ft_trainings.get(LEGS).data.title;
     } finally { sb.setFail(null); done(); }
     got[how] = log;
-    const saved = taken ? "Upper A 1 2" : "Upper A (saved in A)", upper = [saved, "f1", "Bench press"];
-    want[how] = act === "Save template"
+    const saved = taken ? "Upper A 1 2" : "Upper A (saved in A)", upper = [saved, "f1", "Bench Press"];
+    want[how] = act === "Save Template"
       ? { heard: { here: upper, draft: b.startsWith("never") ? null : [upper, false] }, afterB: { dirty: true, gone: false, title: saved }, server: upper, legs: "Legs (B)" }
       : { heard: { here: null, draft: null, ...(b.startsWith("has") ? { view: FOLDER } : {}) }, afterB: { dirty: true, gone: true, title: null }, server: null, legs: "Legs (B)" };
   }
@@ -770,16 +779,16 @@ test("two windows: window A taps Save template with no signal and types on; wind
     fns.localBackend.save(); await relaunch(sb); log.next = [here(), unsaved()];
   } finally { sb.setFail(null); done(); }
   assert.deepStrictEqual(log, {
-    opened: [["Upper A 1 2", "f1", "Bench press"], true, ["Upper A 1", "f1", "Bench press"]],
-    sent: { server: ["Upper A 1", "f2", "Bench press"], kept: ["Upper A 1 2", "f2", "Bench press"], by: "window A" },
-    aSaved: { kept: null, unsaved: false, here: ["Upper A 1 2", "f2", "Bench press"] },
-    next: [["Upper A 1 2", "f2", "Bench press"], false],
+    opened: [["Upper A 1 2", "f1", "Bench Press"], true, ["Upper A 1", "f1", "Bench Press"]],
+    sent: { server: ["Upper A 1", "f2", "Bench Press"], kept: ["Upper A 1 2", "f2", "Bench Press"], by: "window A" },
+    aSaved: { kept: null, unsaved: false, here: ["Upper A 1 2", "f2", "Bench Press"] },
+    next: [["Upper A 1 2", "f2", "Bench Press"], false],
   }, "the draft kept on the device took the name of the window that only sent the Save, so A's Save left it behind: Unsaved changes on B and at the next launch");
 });
 
 test("a template deleted on the iPad while its page is up here with a name typed: the page goes to the template's folder (where its Back goes) when a sync finds it gone and when Save template finds it gone (drawn at once), a Discard question up closes, and a Back held by the Unsaved changes bar leaves no move behind (a later Save template of another template stays on its page); its draft goes, the one kept on the device too (the twenty-third check round: the page landed on the Clients list with the question still up over it; round 22's redraw after the Save and the held move dropped)", async () => {
   const got = {}, want = {};
-  for (const how of ["a sync finds it gone", "a sync finds it gone, the Discard question up", "a sync finds it gone, a Back held", "Save template finds it gone"]) {
+  for (const how of ["a sync finds it gone", "a sync finds it gone, the Discard question up", "a sync finds it gone, a Back held", "Save Template finds it gone"]) {
     const sb = makeSupabase(); coach(sb); seed(sb); seedLower(sb); const log = {};
     try {
       await sync(); open(); app.set({ view: { name: "training", id: TP }, renderedTraining: TP }); type("Upper A1");   // Upper A's page, a name typed
@@ -787,7 +796,7 @@ test("a template deleted on the iPad while its page is up here with a name typed
       if (how.endsWith("question up")) { answer = "still up"; fns.askFirst({ title: "Discard the unsaved changes?", text: "The template stays as it was.", yes: "Discard" }).then((v) => { answer = v; }); }   // the Discard button's question
       if (how.endsWith("a Back held")) { fns.go(FOLDER, true); log.held = [app.get().view.name, !!app.get().pendingGo]; }
       sb.tables.ft_trainings.delete(TP);                                     // the iPad: Delete template
-      if (how.startsWith("Save template")) await save(); else await sync();
+      if (how.startsWith("Save Template")) await save(); else await sync();
       log.after = { view: viewNow(), drawn: app.get().renderedTraining, draft: draftHere(), kept: stored(), pendingGo: app.get().pendingGo, asking: !!app.get().asking, answer };
       if (how.endsWith("a Back held")) log.later = await saveLower(sb);
     } finally { done(); }
@@ -811,7 +820,7 @@ test("a queue entry whose record is not the record its key names (an empty one, 
       await discard(); log.afterDiscard = here();
     } finally { sb.setFail(null); done(); }
     got[bad] = log;
-    want[bad] = { snap: ["Upper A1", "f1", "Bench press"], server: ["Upper A1", "f1", "Bench press", true], afterDiscard: ["Upper A1", "f1", "Bench press"] };
+    want[bad] = { snap: ["Upper A1", "f1", "Bench Press"], server: ["Upper A1", "f1", "Bench Press", true], afterDiscard: ["Upper A1", "f1", "Bench Press"] };
   }
   assert.deepStrictEqual(got, want, "a damaged queue entry was taken as the template as saved: sent over the template on the server, or Discard went back to it");
 });
@@ -828,7 +837,7 @@ test("a queue entry another window wrote whose record is not the record its key 
       got[how] = { here: here(), id: maps.trainings.get(TP).id, taken: maps.dirty.has(KT) };
       await sync(); got[how].server = server(sb);
     } finally { done(); }
-    want[how] = { here: ["Upper A", "f1", "Bench press"], id: TP, taken: false, server: ["Upper A", "f1", "Bench press"] };
+    want[how] = { here: ["Upper A", "f1", "Bench Press"], id: TP, taken: false, server: ["Upper A", "f1", "Bench Press"] };
   }
   assert.deepStrictEqual(got, want, "a damaged queue entry from another window replaced Upper A here, or was sent over it");
 });
@@ -838,11 +847,11 @@ test("a superset's order typed into an exercise's number box while Save template
   const r = JSON.parse(execFileSync(process.execPath, [path.join(dir, "template-draft-order-probe.mjs")], { encoding: "utf8", timeout: 90000 }).trim().split("\n").pop());
   const kept = (typed, rows, folder = "f2") => ({ landed: { typed, box: typed, unsaved: true, folder }, left: { rows, unsaved: true }, server: { rows, folder } });
   assert.deepStrictEqual(r, {
-    rowFirst: kept("1a", ["1a Row", "1b Bench press", "2 Curl"]),
-    benchSecond: kept("1b", ["1a Row", "1b Bench press", "2 Curl"]),
-    triSet: kept("1c", ["1a Bench press", "1b Fly", "1c Row", "2 Curl"]),
-    warmUp: kept("Wa", ["Wa Band pull-apart", "Wb Cat cow", "1 Back squat"]),
-    alone: kept("1a", ["1a Row", "1b Bench press", "2 Curl"], "f1"),
+    rowFirst: kept("1a", ["1a Row", "1b Bench Press", "2 Curl"]),
+    benchSecond: kept("1b", ["1a Row", "1b Bench Press", "2 Curl"]),
+    triSet: kept("1c", ["1a Bench Press", "1b Fly", "1c Row", "2 Curl"]),
+    warmUp: kept("Wa", ["Wa Band pull-apart", "Wb Cat Cow", "1 Back Squat"]),
+    alone: kept("1a", ["1a Row", "1b Bench Press", "2 Curl"], "f1"),
     rejected: [],
   }, "the number typed while the merging Save was out went back to the server's (the page drew the old order, and the next Save sent it), or the iPad's move was lost");
 });
@@ -864,15 +873,15 @@ test("two windows: window A typed in Upper A and has not saved; window B, opened
     if (act.startsWith("B")) { open(); type("Upper A 1"); asA(); fns.localBackend.save(); await relaunch(sb); await sync(); app.set({ view: { name: "training", id: TP }, renderedTraining: null }); }   // A's typing on the device; window B opens on it (its boot takes A's draft), on Upper A's page (not drawn: env.js cannot draw it)
     else app.set({ view: FOLDER, renderedTraining: null });            // window C on Upper A's folder, never having opened it
     noSignal(sb);
-    if (act === "B's Save template") { fns.saveDraft(); await settle(); }
+    if (act === "B's Save Template") { fns.saveDraft(); await settle(); }
     else { const yes = yesArmed(), p = act.startsWith("B") ? fns.askDelete(TP) : fns.deleteTemplateRow(TP); await yes(); await p; await settle(); }   // its page's "…" or its row: asked first, then Delete
     await renameLegs("Legs (" + act[0] + ")");                         // and Jane's workout renamed, still no signal
     const q = JSON.parse(localStorage.getItem("fiala.pending.v1")); q.tab = "window " + act[0];
     done(); sb.setFail(null); return JSON.stringify(q);
   };
-  const got = {}, want = {}, up = ["Upper A 1", "f1", "Bench press"];
-  for (const act of ["B's Save template", "B's Delete on its page", "C's Delete on its row"]) for (const end of ["A does nothing more, then closed", "A types on, then closed", "A taps Discard while it still asks, then closed", "A stays open, the signal back"]) {
-    const saved = act.endsWith("Save template"); if (!saved && (end.startsWith("A types") || end.startsWith("A taps"))) continue;   // (deleted: its page has gone, nothing to type in or discard)
+  const got = {}, want = {}, up = ["Upper A 1", "f1", "Bench Press"];
+  for (const act of ["B's Save Template", "B's Delete on its page", "C's Delete on its row"]) for (const end of ["A does nothing more, then closed", "A types on, then closed", "A taps Discard while it still asks, then closed", "A stays open, the signal back"]) {
+    const saved = act.endsWith("Save Template"); if (!saved && (end.startsWith("A types") || end.startsWith("A taps"))) continue;   // (deleted: its page has gone, nothing to type in or discard)
     const how = act + "; " + end, sb = makeSupabase(); seed(sb); seedJane(sb); const log = {}, by = "window " + act[0];
     try {
       const queue = await other(sb, act);
@@ -887,7 +896,7 @@ test("two windows: window A typed in Upper A and has not saved; window B, opened
     } finally { sb.setFail(null); done(); }
     got[how] = log;
     const typedOn = end.startsWith("A types on");
-    want[how] = { heard: { here: saved ? up : null, unsaved: false, queued: { dirty: true, gone: !saved, title: saved ? "Upper A 1" : null } }, ...(end.endsWith("then closed") ? { relaunched: saved ? [typedOn ? ["Upper A 1 2", "f1", "Bench press"] : up, typedOn] : [null, false] } : {}), server: saved ? up : null, legs: "Legs (" + act[0] + ")" };
+    want[how] = { heard: { here: saved ? up : null, unsaved: false, queued: { dirty: true, gone: !saved, title: saved ? "Upper A 1" : null } }, ...(end.endsWith("then closed") ? { relaunched: saved ? [typedOn ? ["Upper A 1 2", "f1", "Bench Press"] : up, typedOn] : [null, false] } : {}), server: saved ? up : null, legs: "Legs (" + act[0] + ")" };
   }
   assert.deepStrictEqual(got, want, "window A dropped the other window's waiting Save template of A's own typing, or its Delete, from the queue (the server kept Upper A as it was, or still has it), or A still showed Unsaved changes for typing already saved");
 });
@@ -1049,7 +1058,7 @@ test("this window's sync is out on a slow connection when window A deletes Upper
 test("the same for a client's workout, made 3 hours ago elsewhere: window A fills it while it is still empty on the server, or a window behind writes its old empty copy over the server's full one (the iPad's exercise, her logged set); this window takes A's copy while its sync is out, gives it up once A's queue no longer lists it, the answer read before comes back, and her page is drawn (its tidying of old empty workouts): the workout stays on the server with its exercise, here too after the next sync (the twenty-fourth check round: the answer brought the empty copy back and the tidying deleted the filled workout on the server; a copy given up counted as this window's own confirmed write took the hold off the empty copy taken, and the tidying deleted the full one)", async () => {
   const W = "9b1d3f5a-7c9e-4b1d-8f3a-5c7e9b1d3f5a", KW = "trainings/" + W, got = {}, want = {};
   const empty = () => ({ id: W, clientId: JANE, title: "", date: inDays(1), createdAt: new Date(Date.now() - 3 * 3600e3).toISOString(), completedAt: null, skippedAt: null, rows: [] });   // made 3 hours ago on another device, nothing in it yet
-  const full = () => ({ ...empty(), title: "Legs day", rows: [{ ...ex("s1", "1", "Back squat"), weights: ["135"], repsDone: ["8"] }] });   // the iPad's exercise, her Set 1 logged
+  const full = () => ({ ...empty(), title: "Legs day", rows: [{ ...ex("s1", "1", "Back Squat"), weights: ["135"], repsDone: ["8"] }] });   // the iPad's exercise, her Set 1 logged
   const data = (r) => { const { id: _, ...d } = r; return d; };
   for (const how of ["window A fills it", "a window behind writes its old empty copy"]) {
     const sb = makeSupabase(); coach(sb); seed(sb); seedJane(sb); const fills = how.startsWith("window A"); let held = null;
@@ -1066,14 +1075,14 @@ test("the same for a client's workout, made 3 hours ago elsewhere: window A fill
       got[how] = { server: sb.tables.ft_trainings.get(W) ? sb.tables.ft_trainings.get(W).data.rows.map((r) => r.name) : "deleted" };
       await sync(); got[how].next = maps.trainings.get(W) ? maps.trainings.get(W).rows.map((r) => r.name) : "gone";
     } finally { if (held) held.release(); done(); }
-    want[how] = { server: ["Back squat"], next: ["Back squat"] };
+    want[how] = { server: ["Back Squat"], next: ["Back Squat"] };
   }
   assert.deepStrictEqual(got, want, "her filled workout was tidied away as empty and deleted on the server");
 });
 
 test("the cursor in the name box with nothing typed (clicked into it): another window's Save template of a rename made with no signal, or a sync bringing the iPad's rename, on a template's page (and on Jane's workout's page): the box shows the new name, and the letter typed next goes after it, never back over the rename; a box typed in keeps what was typed (the twenty-fourth check round: the box kept the old name under the cursor, and the next letter wrote it back over the rename)", async () => {
   const W = "3f5a7c9e-1b3d-4f5a-8c7e-9d1f3b5a7c9f", got = {}, want = {}, tb = document.getElementById("tTitle");
-  for (const how of ["another window's Save template", "a sync", "a sync, on Jane's workout", "typed in the box, saved, then a sync"]) {
+  for (const how of ["another window's Save Template", "a sync", "a sync, on Jane's workout", "typed in the box, saved, then a sync"]) {
     const sb = makeSupabase(); coach(sb); seed(sb, []); const log = {}, jane = how.endsWith("Jane's workout"), id = jane ? W : TP;   // (no exercises: env.js draws the page)
     if (jane) { sb.seed("ft_clients", JANE, { id: JANE, name: "Jane Testperson", unit: "lb" }); sb.seed("ft_trainings", W, { id: W, clientId: JANE, title: "Legs", date: inDays(2), createdAt: AT, completedAt: null, skippedAt: null, rows: [] }, { client_id: JANE }); }
     const was = jane ? "Legs" : "Upper A", renamed = was + (how.startsWith("another") ? " (A)" : " (iPad)"), typeBox = (s) => { tb.value = s; maps.trainings.get(id).title = s; fns.scheduleSave("trainings", id); };   // a letter typed into the box (as its input handler does)

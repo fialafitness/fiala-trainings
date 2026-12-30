@@ -8,7 +8,7 @@ await runScene(async (p) => {
   const own = async (k, fn) => { try { out[k] = await fn(); } catch (e) { out[k] = { error: String((e && e.message) || e).slice(0, 600) }; } };
   const SEED = `(async () => { const i = window.__i, f = i.fns;
     const day = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return f.localIso(d); };
-    const rows = [["a", "1", "Back squat"], ["b", "2a", "Romanian deadlift"], ["c", "2b", "Walking lunge"], ["d", "3", "Leg press"], ["e", "4", "Leg curl"], ["f", "5", "Calf raise"], ["g", "6", "Plank"], ["h", "7", "Row"], ["i", "8", "Curl"]].map(([id, label, name]) => ({ id, label, name }));
+    const rows = [["a", "1", "Back Squat"], ["b", "2a", "Romanian deadlift"], ["c", "2b", "Walking Lunge"], ["d", "3", "Leg Press"], ["e", "4", "Leg Curl"], ["f", "5", "Calf raise"], ["g", "6", "Plank"], ["h", "7", "Row"], ["i", "8", "Curl"]].map(([id, label, name]) => ({ id, label, name }));
     __seed({ view: "client", rows, c: { plan: { id: "pk1", name: "10 Sessions", kind: "sessions", size: 10, startedOn: day(-40) } }, t: { title: "Legs", inPerson: true } });
     const c = i.maps.clients.get("c1"); c.choices = { health: { state: "agreed", at: "2026-11-01T10:00:00.000Z", by: "client" } }; c.health = { limits: [{ id: "h1", text: "Left knee: no deep squats", at: "2026-11-01T10:00:00.000Z" }] };
     f.go({ name: "training", id: "t1" }); f.forceSwipe(true); window.scrollTo(0, 0); window.dispatchEvent(new Event("scroll")); await __wait(300); return true; })()`;

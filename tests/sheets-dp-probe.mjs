@@ -55,7 +55,7 @@ const px = () => { const m = /translate3d\(([-\d.e]+)px/.exec((track() && track(
 const look = () => { const d = fns.datePicker(); return { open: !bg.hidden, sheet: box.style.transform || "", months: px(), month: d ? d.month : null }; };
 const open = () => {
   maps.clients.set("c1", { id: "c1", name: "Jane", unit: "lb" }); app.set({ signedIn: true, clientMode: false, view: { name: "client", id: "c1" } });
-  fns.openDatePicker({ clientId: "c1", title: "Move to", selected: "2026-12-10", onPick: () => {} }); bg.hidden = false;
+  fns.openDatePicker({ clientId: "c1", title: "Move To", selected: "2026-12-10", onPick: () => {} }); bg.hidden = false;
 };
 const out = {};
 // a finger at 45 degrees, down and to the right: its first move a hair more sideways (9 right, 8 down: the months take it), its next a hair more

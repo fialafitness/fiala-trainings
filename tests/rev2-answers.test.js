@@ -13,7 +13,7 @@ const server = () => {
   const sb = makeSupabase();
   sb.seed("ft_clients", C, { id: C, name: "Avery Sample", unit: "lb", email: "avery@x.com", choices: { zone: { state: "deny", at: "2026-12-01T16:00:00.000Z" } } });
   sb.seed("ft_clients", C2, { id: C2, name: "Blake Other", unit: "lb", email: "blake@x.com", choices: { zone: { state: "deny", at: "2026-12-01T16:00:00.000Z" } } });
-  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back squat", { posts: [{ id: "avpost00001", at: now(-600), by: "client", text: "Knee pain?" }], answers: [{ id: "ansold00001", text: "Avery, go light on the knee.", at: now(-300) }] }), ex("lp", "2", "Leg press")] }, { client_id: C });
+  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back Squat", { posts: [{ id: "avpost00001", at: now(-600), by: "client", text: "Knee pain?" }], answers: [{ id: "ansold00001", text: "Avery, go light on the knee.", at: now(-300) }] }), ex("lp", "2", "Leg Press")] }, { client_id: C });
   return sb;
 };
 const quiet = () => { for (const tm of maps.timers.values()) clearTimeout(tm); maps.timers.clear(); clearTimeout(app.get().syncTimer); };

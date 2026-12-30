@@ -116,7 +116,7 @@ test("v374 round 2 in the real page (v374-r2-probe.mjs): no Add note on a child'
   assert.deepStrictEqual(P.b2, { view: "training", addNote: false, sheet: false, adult: true }, "B-2: " + JSON.stringify(P.b2));
   assert.deepStrictEqual(P.b5, { page: false, copy: false }, "B-5");
   assert.deepStrictEqual(P.b3, { canPlan: false, card: true, title: "Jane didn’t agree", btn: "Delete Client", gym: false, coaching: false, dot: false, sub: "13 years old · Jane Smith’s child", teen: false, email: false, change: false, childList: true, val: "Jane didn’t agree", del: true, consent: false }, "B-3: " + JSON.stringify(P.b3));
-  assert.deepStrictEqual({ ...P.b11, text: null }, { canPlan: false, card: true, title: "Mia is 13 now", text: null, btn: "Delete Client", shown: 0, gym: false, coaching: false, dot: false, sub: "13 years old · Jane Smith’s child", val: "No answer", del: true, agree: false }, "B-11: " + JSON.stringify(P.b11));
+  assert.deepStrictEqual({ ...P.b11, text: null }, { canPlan: false, card: true, title: "Mia is 13 now", text: null, btn: "Delete Client", shown: 0, gym: false, coaching: false, dot: false, sub: "13 years old · Jane Smith’s child", val: "No Answer", del: true, agree: false }, "B-11: " + JSON.stringify(P.b11));
   assert.ok(/No parent or guardian answered while Mia was under 13/.test(P.b11.text), P.b11.text);
   assert.deepStrictEqual(P.b6, { days: true, alert: null, chips: 0 }, "B-6: " + JSON.stringify(P.b6));
   assert.deepStrictEqual(P.b10, { ask: "Change Leo’s parent or guardian?", pick: false, calls: 0, parent: "Chris Lee", state: "agreed" }, "B-10: " + JSON.stringify(P.b10));

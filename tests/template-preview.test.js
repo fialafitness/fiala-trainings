@@ -13,12 +13,12 @@ import { test, assert } from "./assert.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const r = JSON.parse(execFileSync(process.execPath, [path.join(here, "template-preview-probe.mjs")], { encoding: "utf8", timeout: 60000 }).trim().split("\n").pop());
-const seen = (id, title, day, extra = {}) => ({ id, title, day, bar: title, go: "Use for client", purple: true, edit: true, more: false, prev: false, next: false, ...extra });
+const seen = (id, title, day, extra = {}) => ({ id, title, day, bar: title, go: "Use for Client", purple: true, edit: true, more: false, prev: false, next: false, ...extra });
 
 test("a template's row opens its preview: its name as its row writes it (\"Workout 1 · Legs\"), under it the page it is on in place of a day; Edit beside the arrows and no \"…\"; Use for client at the foot, in the purple", () => {
   assert.deepStrictEqual(r.rowTap, { found: true, ...seen("t1", "Workout 1 · Legs", "Phase 1 · Week 1", { next: true }), say: "" }, "his folder's slide: the folder and the slide");
   assert.deepStrictEqual(r.plain, seen("t2", "Workout 2", "Phase 1 · Week 1", { prev: true, next: true }), "no name of its own: its number");
-  assert.deepStrictEqual(r.root, seen("t5", "Workout 1", "My templates", { next: true }), "the Templates page: My templates");
+  assert.deepStrictEqual(r.root, seen("t5", "Workout 1", "My Templates", { next: true }), "the Templates page: My templates");
   assert.deepStrictEqual(r.folder, seen("t7", "Workout 1", "Summer block"), "a folder with no slides: the folder");
   assert.deepStrictEqual(r.fat, seen("b1", "Workout 1", "Phase 1 · Base · Week 1", { next: true }), "a built-in program's week page kept from before the programs became folders: its page's name and its week");
   assert.deepStrictEqual(r.browseRow, { pick: false, kids: ["BUTTON.", "DIV.swipe-acts"] }, "the row: the card (its chevron in it) and its swipe's actions, as before");
@@ -40,14 +40,14 @@ test("Edit: the template's own page in the coach's view, as a tap on its row ope
 });
 
 test("Use for client (his pick, 13 Nov): which client (his list's order, the last one used first next time), the day in that client's calendar, then the page stays with the note, whose Open opens the new workout in the coach's view (v333: it opened at once); nothing added when he went Back, the template or the client went meanwhile, or he has no clients", () => {
-  assert.deepStrictEqual(r.use.sheet, { up: true, title: "Add Workout 1 to", rows: [["c1", "", ""], ["c2", "", ""]], preview: false }, "the clients, the preview gone");
+  assert.deepStrictEqual(r.use.sheet, { up: true, title: "Add Workout 1 To", rows: [["c1", "", ""], ["c2", "", ""]], preview: false }, "the clients, the preview gone");
   assert.deepStrictEqual(r.use.days, { title: "Add Workout 1 to Bob", ok: true }, "Bob's days");
   assert.deepStrictEqual(r.use.bob, [["2026-12-07", "Legs", "t1", ""]], "on the day picked, by the template's name");
   assert.deepStrictEqual([r.use.view, r.use.note, r.use.made], [["client", "B"], ["Added to Bob", "Open"], ["c2", "Legs", "t1"]], "the page stays, with the note (it opened the workout until v333)");
   assert.deepStrictEqual(r.use.open, { view: "training", same: true, coach: true }, "Open: the new workout, the coach's view (still being made), whatever Settings say");
   assert.deepStrictEqual(r.use.again, [["c2", "", ""], ["c1", "", ""]], "Bob first the next time");
   assert.deepStrictEqual([r.useLeft, r.useGone, r.useGoneDays], [{ days: false, jane: 0 }, { days: false }, { ok: false, jane: 0 }]);
-  assert.deepStrictEqual(r.noClients, { title: "Add Workout 1 to", rows: [["empty", "Add a client first."]], days: false });
+  assert.deepStrictEqual(r.noClients, { title: "Add Workout 1 To", rows: [["empty", "Add a client first."]], days: false });
 });
 
 test("choosing a template for a client (From template on their empty workout): the card opens the preview, whose purple button says Use (no Edit while choosing: the client's own copy opens to be changed once used); Use, the row's or the preview's, asks the day first (his pick, 13 Nov: \"if I click use it will take me to pick a date and then opens up in my coaches view\"), the client's days opened on the workout's own with it outlined, then it takes the template on the day picked and opens as the coach", () => {
@@ -75,7 +75,7 @@ test("a template's touch and hold lifts its card; the lifted card tapped does wh
 });
 
 test("a client's workout keeps its own preview: its day, its \"…\", Start workout, no Edit", () => {
-  assert.deepStrictEqual(r.client, { id: "w1", title: "Push", day: r.client.day, bar: "Push", go: "Start workout", purple: true, edit: false, more: true, prev: false, next: false });
+  assert.deepStrictEqual(r.client, { id: "w1", title: "Push", day: r.client.day, bar: "Push", go: "Start Workout", purple: true, edit: false, more: true, prev: false, next: false });
   assert.ok(/\d/.test(r.client.day), "its day");
 });
 

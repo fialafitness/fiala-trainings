@@ -15,7 +15,7 @@ const day = (n) => { const d = new Date(BASE + "T12:00:00"); d.setDate(d.getDate
 const at = (n, h = 10) => new Date(Date.parse(day(n) + "T" + String(h).padStart(2, "0") + ":00:00")).toISOString();
 const stop = () => { for (const t of maps.timers.values()) clearTimeout(t); maps.timers.clear(); clearTimeout(app.get().syncTimer); };
 const P40 = { id: "p40", name: "40 days", kind: "monthly", length: 40, unit: "days", size: null };
-const row = (id) => ({ id, label: "1", name: "Back squat", sets: 3, reps: "5", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
+const row = (id) => ({ id, label: "1", name: "Back Squat", sets: 3, reps: "5", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
 const w = (id, n) => ({ id, clientId: "c1", title: id, date: day(n), createdAt: at(-30), completedAt: null, skippedAt: null, rows: [row("r" + id)] });
 function page(c, { client = false, list = [] } = {}) {
   stop(); app.reset(); fns.setPreview(false);

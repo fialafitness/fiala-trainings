@@ -15,13 +15,13 @@ test("(round 29, F4) a field changed, its save applied with the answer lost, the
   assert.deepStrictEqual(r.late, { server: "1", here: "1" }, "the answer given up at the deadline, the server applying it after");
 });
 test("(round 29, F4) an exercise added, its save applied with the answer lost, then deleted: it stays deleted, on a client's workout and on a template (it came back)", () => {
-  assert.deepStrictEqual(r.del, { mid: ["Back squat", "Calf raise"], server: ["Back squat"], here: ["Back squat"], waiting: false });
-  assert.deepStrictEqual(r.tpl, { server: ["Bench press"], here: ["Bench press"] });
+  assert.deepStrictEqual(r.del, { mid: ["Back Squat", "Calf raise"], server: ["Back Squat"], here: ["Back Squat"], waiting: false });
+  assert.deepStrictEqual(r.tpl, { server: ["Bench Press"], here: ["Bench Press"] });
 });
 test("(round 29, F4) a server copy that is not the one sent merges as before: the client's set logged after it and the iPad's change stay; a restore's own write and a new workout's first write are unchanged", () => {
   assert.deepStrictEqual(pick(r.herset, ["herWeights", "setsDone", "hereWeights"]), { herWeights: ["100"], setsDone: 1, hereWeights: ["100"] });
   assert.deepStrictEqual(pick(r.twodev, ["email", "hereEmail"]), { email: "ava.new@x.com", hereEmail: "ava.new@x.com" });
   assert.deepStrictEqual(r.file, { server: "1", here: "1", waiting: false, fromFile: false });
-  assert.deepStrictEqual(r.new, { mid: ["Back squat", "Calf raise"], server: ["Back squat"], here: ["Back squat"] });
+  assert.deepStrictEqual(r.new, { mid: ["Back Squat", "Calf raise"], server: ["Back Squat"], here: ["Back Squat"] });
 });
 function pick(o, ks) { return Object.fromEntries(ks.map((k) => [k, o[k]])); }

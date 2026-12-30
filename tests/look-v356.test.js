@@ -20,7 +20,7 @@ test("v356 (the test audit; v304's #22 never held): History files a workout skip
   for (const a of ["Legs", "Mobility"]) {
     for (const d of ["Upper", "Core"]) assert.ok(at(a) > at(d), a + " (skipped ahead) under today's " + d + ": " + all);
     assert.ok(at(a) < at("Pull"), a + " above yesterday's Pull: " + all);
-    assert.deepStrictEqual([h.rows[at(a)].group, h.rows[at(a)].line], ["This week", "Skipped · Travel"], a);
+    assert.deepStrictEqual([h.rows[at(a)].group, h.rows[at(a)].line], ["This Week", "Skipped · Travel"], a);
   }
 });
 

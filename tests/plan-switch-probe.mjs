@@ -18,7 +18,7 @@ const P5 = { id: "p5", name: "5 sessions", kind: "sessions", size: 5, inPerson: 
 const tplRec = { id: TPL, name: "Templates", kind: "templates", templatesVersion: 999, builtinsAdopted: true, packages: [P5, P10, P20, PM] };
 const client = (plan) => ({ id: "c1", name: "Jane", unit: "lb", plan });
 const marks = Array.from({ length: 5 }, (_, i) => ({ id: "m" + i, clientId: "c1", title: "Full body", date: dayAgo(12 - 2 * i), createdAt: new Date(dayAgo(20) + "T12:00:00").toISOString(), completedAt: new Date(dayAgo(12 - 2 * i) + "T18:00:00").toISOString(), skippedAt: null, inPerson: true,
-  rows: [{ id: "r" + i, label: "1", name: "Goblet squat", sets: 3, reps: "10", rest: "60 sec", tempo: "", weights: ["25", "25", "25"], repsDone: ["10", "10", "10"], setsDone: 3, done: true, unit: "lb", note: "", alts: [] }] }));   // 5 finished In person
+  rows: [{ id: "r" + i, label: "1", name: "Goblet Squat", sets: 3, reps: "10", rest: "60 sec", tempo: "", weights: ["25", "25", "25"], repsDone: ["10", "10", "10"], setsDone: 3, done: true, unit: "lb", note: "", alts: [] }] }));   // 5 finished In person
 const strip = (h) => String(h || "").replace(/<[^>]+>/g, "|").replace(/\|+/g, "|");
 const card = () => ({ big: $("planBig").textContent, right: $("planRight").textContent, steps: !$("planSteps").hidden });
 const sessions = () => (/\|Sessions\|(?:Package \d+\|)?(\d+)\|/.exec(strip($("pgSessions").innerHTML)) || [])[1] || null;

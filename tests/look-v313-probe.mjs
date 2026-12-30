@@ -5,7 +5,7 @@ import { runScene } from "./chrome-page.js";
 await runScene(async (p) => {
   const out = {};
   const own = async (k, fn) => { try { out[k] = await fn(); } catch (e) { out[k] = { error: String((e && e.message) || e).slice(0, 400) }; } };
-  const SS = `[{ id: "a", label: "1a", name: "Bench press", sets: 4 }, { id: "b", label: "1b", name: "Seated row", sets: 4 }, { id: "c", label: "2", name: "Plank", sets: 3 }]`;
+  const SS = `[{ id: "a", label: "1a", name: "Bench Press", sets: 4 }, { id: "b", label: "1b", name: "Seated Row", sets: 4 }, { id: "c", label: "2", name: "Plank", sets: 3 }]`;
   // the menu: the Sets row with its choice under its name, then its list over the menu, the menu dimmed by half
   await own("menu", () => p.evalJs(`(async () => { __seed({ rows: ${SS} }); await __wait(200);
     const more = document.querySelector('#rows .row[data-id="b"] .more-btn'); if (!more) return { error: "no …" }; more.click(); await __wait(400);
@@ -38,10 +38,10 @@ await runScene(async (p) => {
   // the client's look: a superset on set 4, its shorter exercise (3 sets) done: the Done tick in fern and "3 sets", in the open card only
   await own("client", () => p.evalJs(`(async () => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); await __wait(200);
     const L = (n) => ({ weights: Array(n).fill("100"), repsDone: Array(n).fill("8"), setsDone: n });
-    __seed({ client: true, rows: [{ id: "a", label: "1a", name: "Bench press", sets: 4, ...L(3) }, { id: "b", label: "1b", name: "Seated row", sets: 3, ...L(3), done: true }, { id: "c", label: "2", name: "Plank", sets: 3 }] }); await __wait(300);
+    __seed({ client: true, rows: [{ id: "a", label: "1a", name: "Bench Press", sets: 4, ...L(3) }, { id: "b", label: "1b", name: "Seated Row", sets: 3, ...L(3), done: true }, { id: "c", label: "2", name: "Plank", sets: 3 }] }); await __wait(300);
     const rb = document.querySelector('#rows .row[data-id="b"]'), done = rb && rb.querySelector(".short-done"), svg = done && done.querySelector("svg"), sets = rb && rb.querySelector(".sum .sum-sets");
     const open = rb && rb.closest(".block"), sa = document.querySelector('#rows .row[data-id="a"] .sum .sum-sets'); const r1 = { other: sa ? !!sa.getClientRects().length : null, sep: (() => { const n = sets && sets.nextElementSibling; return n ? getComputedStyle(n, "::before").content : null; })(), tick: svg ? { shown: !!svg.getClientRects().length, color: getComputedStyle(svg).color } : null, doneText: done ? done.textContent.trim() : null, sets: sets ? { shown: !!sets.getClientRects().length, text: sets.textContent.trim() } : null, blockOpen: open ? open.className : null, fern: __color("var(--done)") };
-    __seed({ client: true, rows: [{ id: "c", label: "1", name: "Plank", sets: 3 }, { id: "a", label: "2a", name: "Bench press", sets: 4 }, { id: "b", label: "2b", name: "Seated row", sets: 3 }] }); await __wait(300);   /* the superset still to come */
+    __seed({ client: true, rows: [{ id: "c", label: "1", name: "Plank", sets: 3 }, { id: "a", label: "2a", name: "Bench Press", sets: 4 }, { id: "b", label: "2b", name: "Seated Row", sets: 3 }] }); await __wait(300);   /* the superset still to come */
     const ra = document.querySelector('#rows .row[data-id="b"]'), s2 = ra && ra.querySelector(".sum .sum-sets"); r1.ahead = { block: ra ? ra.closest(".block").className : null, sets: s2 ? !!s2.getClientRects().length : null };
     return r1; })()`));
   return out;

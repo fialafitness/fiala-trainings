@@ -60,8 +60,8 @@ test("v388: the note sheet's chat keeps its own lift (v346): its box takes the t
 
 test("v388: every other sheet's box the same: New folder's name, Add instructions, a package's Name (and its label) and Price, New Client", () => {
   const r = probe(); assert.ok(!r.error, r.error);
-  still(r.ask, "askInput", "New folder's name");
-  still(r.instructions, "noteField", "Add instructions");
+  still(r.ask, "askInput", "New Folder's name");
+  still(r.instructions, "noteField", "Add Instructions");
   still(r.pkName, "pkName", "a package's Name");
   assert.strictEqual(r.pkOrder.coarse, true, "a touch screen");
   assert.deepStrictEqual(r.pkOrder.typing, ["-1", "-1"], "while Name is typed in, Client sees and Price leave the keyboard's order: iOS's \u02c4 \u02c5 greyed (check round 1, F8: its \u02c5 slid the sheet 25, then 176 points)");
@@ -71,7 +71,7 @@ test("v388: every other sheet's box the same: New folder's name, Add instruction
   still(r.pkPrice, "pkPrice", "a package's Price");
   assert.ok(r.pkPrice.reveal.startedUnder, "Price began under the keys' top less 56");
   assert.ok(r.pkPrice.reveal.scrolled > 0 && r.pkPrice.reveal.bottom <= 416 - 56, "its list scrolled it up into sight, never the page (bottom " + r.pkPrice.reveal.bottom + ", scrolled " + r.pkPrice.reveal.scrolled + ")");
-  still(r.newClient, "ncFirst", "New Client's First name (its own since v372)");
+  still(r.newClient, "ncFirst", "New Client's First Name (its own since v372)");
 });
 
 test("v388: a box on a page (not over it) is left to the browser, as before: an iPhone scrolls a page's own box into sight", () => {
@@ -120,7 +120,7 @@ test("v388 check round 2: Add instructions holding a long text, a tap on its lin
 
 test("v388 check round 2: New Client's boxes go by the same rule (the cursor where the finger meets the words); a menu's dismissing tap on Search opens nothing; a tap that only stops a coasting list puts no keyboard up", () => {
   const r = probe(); assert.ok(!r.error, r.error);
-  still(r.ncCaret, "ncFirst", "New Client's First name holding Johnathan, tapped after its third letter", true);
+  still(r.ncCaret, "ncFirst", "New Client's First Name holding Johnathan, tapped after its third letter", true);
   assert.ok(r.ncCaret.caret >= 2 && r.ncCaret.caret <= 4, "the cursor where the finger met the words (" + r.ncCaret.caret + "; L1: its own touchend put it after them)");
   assert.strictEqual(r.searchUnderMenu.menuUp, true, "the Clients page's menu up");
   assert.strictEqual(r.searchUnderMenu.after.menuUp, false, "the tap closes the menu");

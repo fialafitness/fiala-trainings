@@ -16,7 +16,7 @@ const made = new Map();                                   // file -> when it wen
 const server = () => {
   const sb = makeSupabase();
   sb.seed("ft_clients", C, { id: C, name: "Avery Sample", unit: "lb", email: "avery@x.com", choices: { zone: { state: "deny", at: "2026-12-01T16:00:00.000Z" } } });
-  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back squat"), ex("lp", "2", "Leg press"), ex("cr", "3", "Calf raise")] }, { client_id: C });
+  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back Squat"), ex("lp", "2", "Leg Press"), ex("cr", "3", "Calf raise")] }, { client_id: C });
   sb.rpcs.client_my_data = async () => ({ clients: [{ id: C, data: (({ notes, ...rest }) => rest)(JSON.parse(JSON.stringify(sb.tables.ft_clients.get(C).data))) }], trainings: [...sb.tables.ft_trainings.values()].map((t) => ({ id: t.id, data: JSON.parse(JSON.stringify(t.data)), updated_at: t.updated_at })) });
   sb.storage.from = ((orig) => (b) => { const o = orig(b), up = o.upload; o.upload = async (path, ...rest) => { const r = await up(path, ...rest); if (!r.error) made.set(b + "/" + path, made.get(b + "/" + path) || new Date().toISOString()); return r; };
     o.list = async (prefix) => { const head = b + "/" + (prefix ? prefix + "/" : ""), seen = new Map(); for (const k of sb.storage.files.keys()) { if (!k.startsWith(head)) continue; const rest = k.slice(head.length), i = rest.indexOf("/"); if (i < 0) seen.set(rest, { name: rest, id: "f-" + rest, created_at: made.get(k) || new Date().toISOString() }); else seen.set(rest.slice(0, i), { name: rest.slice(0, i), id: null }); } return { data: [...seen.values()], error: null }; }; return o; })(sb.storage.from);
@@ -58,7 +58,7 @@ test("R3-1: the two statements a // comment swallowed run again (Save video's bu
   const src = readFileSync(new URL("../app/main.js", import.meta.url), "utf8"), code = (l) => l.split("   //")[0];
   const lines = src.split("\n");
   assert.ok(lines.some((l) => code(l).includes('$("psTools").hidden = full; $("psLibBtn").disabled = $("psCamBtn").disabled = full || ps.busy;')), "psLibBtn/psCamBtn disabled in code");
-  assert.ok(lines.some((l) => code(l).includes("const blob = await videoBlob(folder || n.t.clientId, n.p); btn.disabled = false; word.textContent = isPhoto(n.p) ? \"Save picture\" : \"Save video\";")), "Save video's button back in code");
+  assert.ok(lines.some((l) => code(l).includes("const blob = await videoBlob(folder || n.t.clientId, n.p); btn.disabled = false; word.textContent = isPhoto(n.p) ? \"Save Picture\" : \"Save Video\";")), "Save video's button back in code");
 });
 
 test("his two devices: the iPad's sweep keeps the Mac's files that are up but not yet on the record; once saved the iPad has the note and keeps its files 7 days from then", async () => {

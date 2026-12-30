@@ -7,7 +7,7 @@ await runScene(async (p) => {
     maps.clients.clear(); maps.trainings.clear();
     for (let k = 1; k <= 30; k++) maps.clients.set("c" + k, { id: "c" + k, name: "Client " + String(k).padStart(2, "0"), unit: "lb", createdAt: "2026-11-01T10:00:00.000Z", seenFinished: [], seenNotes: [], seenOther: [], notes: { log: [] } });
     maps.trainings.set("t1", { id: "t1", clientId: "c20", title: "Legs", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null,
-      rows: [{ id: "r1", label: "1", name: "Back squat", sets: 3, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], posts: [{ id: "p1", at: new Date(Date.now() - 60e3).toISOString(), by: "client", text: "Knee felt off" }] }] });
+      rows: [{ id: "r1", label: "1", name: "Back Squat", sets: 3, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], posts: [{ id: "p1", at: new Date(Date.now() - 60e3).toISOString(), by: "client", text: "Knee felt off" }] }] });
     i.set({ view: { name: "clients" }, renderedTraining: null, tab: "workouts" }); fns.render(); return true; })()`;
   // A: from the list itself (the client's row), then Back
   out.list = await p.evalJs(`(async () => { ${seed}; await __wait(200); window.scrollTo(0, 600); await __wait(100); const y0 = window.scrollY;

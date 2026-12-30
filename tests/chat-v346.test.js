@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { test, assert } from "./assert.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const P = JSON.parse(execFileSync(process.execPath, [path.join(here, "chat-v346-probe.mjs")], { encoding: "utf8", timeout: 150000 }).trim().split("\n").pop());
-const LONG = "Single-arm dumbbell Romanian deadlift to overhead press with a pause";
+const LONG = "Single-Arm Dumbbell Romanian Deadlift to Overhead Press with a Pause";
 const scene = (k) => { assert.ok(!P.error, P.error); const s = P[k]; assert.ok(s && !s.error, k + ": " + (s && s.error)); return s; };
 
 test("v346: the chat's exercise name heads it (a long name on several lines, its pop-up over the words); scrolled past it, the title is that name, cut short with …, with its switch, whose menu names each exercise whole; scrolled back, the title again", () => {
@@ -35,7 +35,7 @@ test("v346: the chat's top-right button, Show Conversation, closes the sheet and
     const s = scene("page_" + who);
     assert.strictEqual(s.before.label, "Show Conversation", who + ": the button VoiceOver hears");
     assert.ok(s.before.box && s.before.box.r > 380 && s.before.box.y < 100, who + ": at the top right (" + JSON.stringify(s.before.box) + ")");
-    assert.deepStrictEqual([s.after.sheet, s.after.page, s.after.workout, s.after.name], [false, true, false, "Back squat"], who + ": the sheet closed, Back squat's conversation page up");
+    assert.deepStrictEqual([s.after.sheet, s.after.page, s.after.workout, s.after.name], [false, true, false, "Back Squat"], who + ": the sheet closed, Back Squat's conversation page up");
     assert.ok(s.after.thread.includes(me) && s.after.thread.includes(them), who + ": the conversation, as the chat held it: " + s.after.thread);
     assert.deepStrictEqual([s.back.page, s.back.workout, s.back.view], [false, true, { name: "training", id: "t1" }], who + ": Back: the workout again");
   }

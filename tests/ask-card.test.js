@@ -161,13 +161,13 @@ const asks = (by = "askFirst") => { const out = []; for (const m of src.matchAll
   out.push({ n: src.slice(0, m.index).split("\n").length, s: src.slice(from, i - 1).replace(/\\u2019/g, "’").replace(/\\u201c/g, "“").replace(/\\u201d/g, "”") }); } return out; };
 
 test("nor through the app's two other small cards: askChoice (a permission, a message with an OK) never offers to delete, and the bubble on a card's X only ever asks whether to discard what was typed", () => {
-  const goes = /\b(?:yes|no): (?:[^{},]*[^\w ] ?)?["'`](?:Delete|Remove|Erase|Discard|Drop|Stop|Turn off|Replace|Restore)\b/, own = asks("askChoice"), bubbles = asks("askDiscard"); assert.ok(own.length >= 25 && bubbles.length >= 7, own.length + ", " + bubbles.length);
+  const goes = /\b(?:yes|no): (?:[^{},]*[^\w ] ?)?["'`](?:Delete|Remove|Erase|Discard|Drop|Stop|Turn Off|Replace|Restore)\b/, own = asks("askChoice"), bubbles = asks("askDiscard"); assert.ok(own.length >= 25 && bubbles.length >= 7, own.length + ", " + bubbles.length);
   assert.deepStrictEqual(own.filter((a) => goes.test(a.s) || (/\btitle: (?:[^{},]*[^\w ] ?)?["'`](?:Delete|Remove|Erase)\b/.test(a.s) && !/\bone: true\b/.test(a.s))).map((a) => a.n + ": " + a.s), []);   // (one: true, a message with an OK: how a sign-in is deleted by hand)
   assert.deepStrictEqual([...new Set(own.filter((a) => !/^\s*\{/.test(a.s)).map((a) => /^\s*(\w+)/.exec(a.s)[1]))].sort(), ["CHOICE_WORDS", "KID_WORDS", "PAUSED_NOTE", "healthState", "keptWords", "minor", "youngRec"], "words made elsewhere, each looked at by eye: none deletes"); const words = src.slice(src.indexOf("const CHOICE_WORDS = {"), src.indexOf("const PRIV_GLYPH")); assert.ok(words.length > 3000 && !goes.test(words), "nor any of the questions kept in one place"); assert.deepStrictEqual(bubbles.flatMap((a) => [...a.s.matchAll(/"([^"]*\?)"/g)].map((m) => m[1])).filter((w) => !w.startsWith("Discard ")), []);
 });
 
 test("the red button is for what takes something away (Delete, Remove, Discard, Drop, Stop storing ...), the app's purple for what does not: Start over, Finish early, Skip all (they move to History)", () => {
-  const all = asks().filter((a) => a.s.trim().startsWith("{") && !/input: \{/.test(a.s)), takes = (s) => /(?:title|yes): (?:[^{}]*[^\w ] ?)?"(?:Delete|Remove|Discard|Drop|Mark|Stop|Turn off|Replace|Restore|Sign Out)\b/.test(s), red = (s) => !/red: false/.test(s);
+  const all = asks().filter((a) => a.s.trim().startsWith("{") && !/input: \{/.test(a.s)), takes = (s) => /(?:title|yes): (?:[^{}]*[^\w ] ?)?"(?:Delete|Remove|Discard|Drop|Mark|Stop|Turn [Oo]ff|Replace|Restore|Sign Out)\b/.test(s), red = (s) => !/red: false/.test(s);
   assert.deepStrictEqual(all.filter((a) => red(a.s) && !takes(a.s)).map((a) => a.n + ": " + a.s), [], "red, though it takes nothing away"); const calm = all.filter((a) => !red(a.s)).map((a) => a.s); assert.ok(calm.length >= 5, "purple ones: " + calm.length); assert.deepStrictEqual(calm.filter(takes), [], "purple, though it takes something away");
   for (const w of ['"Skip "', '"Start over "', '"Finish this workout early?"']) assert.ok(calm.some((s) => s.includes("title: " + w)), w + " is purple");
 });

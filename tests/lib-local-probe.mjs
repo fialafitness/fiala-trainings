@@ -13,7 +13,7 @@ const STAND_IN = `(() => {
   const user = { id: uid, aud: "authenticated", role: "authenticated", email, email_confirmed_at: "2026-11-01T10:00:00Z", app_metadata: { provider: "email" }, user_metadata: {}, identities: [], created_at: "2026-11-01T10:00:00Z" };
   const session = { access_token: b64({ alg: "HS256", typ: "JWT" }) + "." + b64({ sub: uid, email, role: "authenticated", aud: "authenticated", exp: now + 3600, iat: now }) + ".c3RhbmQtaW4", token_type: "bearer", expires_in: 3600, expires_at: now + 3600, refresh_token: "made-up-refresh", user };
   const row = (id, name) => ({ id, label: "1", name, sets: 3, reps: "8", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] });
-  const data = { clients: [{ id: "c-jane", data: { name: "Jane Testperson", email, unit: "lb" } }], trainings: [{ id: "t1", data: { clientId: "c-jane", title: "Lower Body A", date: iso(0), createdAt: "2026-12-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [row("r1", "Back squat")] } }] };
+  const data = { clients: [{ id: "c-jane", data: { name: "Jane Testperson", email, unit: "lb" } }], trainings: [{ id: "t1", data: { clientId: "c-jane", title: "Lower Body A", date: iso(0), createdAt: "2026-12-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [row("r1", "Back Squat")] } }] };
   const answer = (status, body) => new Response(body === undefined ? null : JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
   window.fetch = async (input, init) => {
     const url = String((input && input.url) || input);

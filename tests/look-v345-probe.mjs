@@ -12,7 +12,7 @@ await runScene(async (p) => {
   // the coach's page of the client: today's workout and 20 more to come, so Up next folds ("17 more")
   await p.evalJs(`window.__upnext = async () => { const i = __i; __seed({ view: "client" });
     for (let k = 1; k <= 20; k++) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k);
-      i.maps.trainings.set("n" + k, { id: "n" + k, clientId: "c1", title: "Workout " + k, date: i.fns.localIso(d), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "a", label: "1", name: "Back squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false }] }); }
+      i.maps.trainings.set("n" + k, { id: "n" + k, clientId: "c1", title: "Workout " + k, date: i.fns.localIso(d), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "a", label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false }] }); }
     i.fns.render(); await __wait(200); window.scrollTo(0, 0); await __wait(50); return true; };
   window.__nf = () => { const head = document.getElementById("nextHead"), list = document.getElementById("nextList"), nf = document.getElementById("nextFold"), row = list.children[0], f = list.querySelector("li.more button.fold");
     return { head: __box(head), h2: __box(head && head.querySelector("h2")), fold: nf && !nf.hidden ? { box: __box(nf), svg: __box(nf.querySelector("svg")), label: nf.getAttribute("aria-label"), opacity: getComputedStyle(nf).opacity } : null,

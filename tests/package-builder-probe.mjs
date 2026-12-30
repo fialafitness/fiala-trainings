@@ -99,7 +99,7 @@ await runScene(async (p) => {
     __seed({ client: true, view: "training", c: { plan }, t: { inPerson: true } }); await __wait(300); out.hers = $("bx").hidden ? null : $("bxText").textContent;
     __seed({ client: true, view: "training", c: { plan: { ...plan, sessionType: undefined, name: "In-home 10" } }, t: { inPerson: true } }); await __wait(300); out.inPerson = $("bx").hidden ? null : $("bxText").textContent;
     const done = (n) => { const d = new Date(Date.now() - n * 864e5); d.setHours(12, 0, 0, 0); return { inPerson: true, date: i.fns.localIso(d), completedAt: d.toISOString(), completedBy: "trainer" }; };
-    __seed({ view: "client", c: { plan }, t: done(9) }); i.set({ tab: "profile" }); i.fns.render(); await __wait(300); const at = $("pgAttend"); out.progress = at && !at.hidden ? (at.textContent.match(/(Virtual|In person)[^0-9a-z]?[0-9]+/) || [""])[0].replace(/[^ -~]/g, " ") : null;
+    __seed({ view: "client", c: { plan }, t: done(9) }); i.set({ tab: "profile" }); i.fns.render(); await __wait(300); const at = $("pgAttend"); out.progress = at && !at.hidden ? (at.textContent.match(/(Virtual|In Person)[^0-9a-z]?[0-9]+/) || [""])[0].replace(/[^ -~]/g, " ") : null;
     i.set({ tab: "workouts" }); return out; })()`);
   const v362a = await p.evalJs(`(async () => {   /* v362, his pick A: Change Count on a Time package with sessions inside, by the real taps */
     const i = window.__i, f = i.fns, $ = (id) => document.getElementById(id), d = new Date(Date.now() - 864e5); d.setHours(12, 0, 0, 0); const s0 = new Date(Date.now() - 30 * 864e5); s0.setHours(12, 0, 0, 0);

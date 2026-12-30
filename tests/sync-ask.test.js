@@ -13,7 +13,7 @@ const app = await load();
 const { fns, maps } = app;
 const quiet = () => { for (const tm of maps.timers.values()) clearTimeout(tm); maps.timers.clear(); clearTimeout(app.get().syncTimer); };
 const settle = async () => { const until = Date.now() + 15000; do await tick(5); while ((app.get().inflight > 0 || maps.timers.size) && Date.now() < until); };
-const W = (id, title) => ({ id, clientId: "c1", title: title || "Legs", date: "2026-11-27", createdAt: "2026-11-10T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "sq", label: "1", name: "Back squat", sets: 4, reps: "8", note: "x".repeat(300), weights: [], repsDone: [], setsDone: 0, done: false, alts: [] }] });
+const W = (id, title) => ({ id, clientId: "c1", title: title || "Legs", date: "2026-11-27", createdAt: "2026-11-10T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "sq", label: "1", name: "Back Squat", sets: 4, reps: "8", note: "x".repeat(300), weights: [], repsDone: [], setsDone: 0, done: false, alts: [] }] });
 const CATS = ["ft_exercises", "ft_exercise_videos", "ft_exercise_hidden", "ft_exercise_subtitles"], BIG = ["ft_clients", "ft_trainings"];
 const start = async (opts = {}) => {                                   // the coach's device, everything read once (opts.n workouts, 30 unless said)
   quiet(); app.reset(); const sb = makeSupabase(); sb.counts = opts.counts !== false;

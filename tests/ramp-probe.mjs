@@ -96,7 +96,7 @@ function seed({ client = false, preview = false, rows = null } = {}) {
   app.set({ signedIn: true, clientMode: client, myClientId: client ? "c1" : null, tab: "workouts" });
   maps.clients.set("c1", { id: "c1", name: "Jane", unit: "lb" });
   maps.trainings.set("t1", { id: "t1", clientId: "c1", title: "Arms", date: today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null,
-    rows: rows || [R("a", "1", "Close-grip bench press", { ramp: true }), R("b", "2", "Curl"), R("c", "3", "Leg press", { reps: "12-4", pyramid: true }), R("d", "4", "Row", { ramp: true, pyramid: true })] });
+    rows: rows || [R("a", "1", "Close-Grip Bench Press", { ramp: true }), R("b", "2", "Curl"), R("c", "3", "Leg Press", { reps: "12-4", pyramid: true }), R("d", "4", "Row", { ramp: true, pyramid: true })] });
   byId.get("whenPop").replaceChildren(); fns.setPreview(preview); app.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render();
   byId.get("whenPop").offsetWidth = 250; byId.get("whenPop").offsetHeight = 60; whenBg.hidden = true;
 }

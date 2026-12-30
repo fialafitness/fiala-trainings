@@ -9,7 +9,7 @@ await runScene(async (p) => {
   const own = async (k, fn) => { try { out[k] = await fn(); } catch (e) { out[k] = { error: String((e && e.message) || e).slice(0, 500) }; } };
   await p.evalJs(`(() => {
     window.__notesSeed = async () => { const i = __i, f = i.fns; if (f.closePosts) f.closePosts(); await __wait(60);
-      __seed({ view: "client", c: { notes: { log: [{ id: "notelong01", at: new Date().toISOString(), text: ${JSON.stringify(LONG)} }] } }, rows: [{ id: "a", label: "1", name: "Back squat" }, { id: "b", label: "2", name: "Leg curl" }] });
+      __seed({ view: "client", c: { notes: { log: [{ id: "notelong01", at: new Date().toISOString(), text: ${JSON.stringify(LONG)} }] } }, rows: [{ id: "a", label: "1", name: "Back Squat" }, { id: "b", label: "2", name: "Leg Curl" }] });
       await __wait(250); return true; };
     return true; })()`);
   const T = (type, x, y) => p.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 9 }] });

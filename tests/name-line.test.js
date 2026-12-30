@@ -225,10 +225,10 @@ test("a workout deleted here, then restored: the backup's copy comes back whole 
   for (const how of ["signal", "no signal", "no signal, the client logging on the deleted copy"]) {
     const sb = makeSupabase(); app.reset(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend });
     sb.seed("ft_clients", C, { id: C, name: "Jane", unit: "lb" });
-    sb.seed("ft_trainings", T1, { id: T1, clientId: C, date: "2026-11-24", title: "Legs", rows: [{ id: "r1", name: "Back squat", label: "1", sets: 3, reps: "10", weights: [], done: false }, { id: "r2", name: "Leg press", label: "2", sets: 3, reps: "12", weights: [], done: false }] }, { client_id: C });
+    sb.seed("ft_trainings", T1, { id: T1, clientId: C, date: "2026-11-24", title: "Legs", rows: [{ id: "r1", name: "Back Squat", label: "1", sets: 3, reps: "10", weights: [], done: false }, { id: "r2", name: "Leg Press", label: "2", sets: 3, reps: "12", weights: [], done: false }] }, { client_id: C });
     await fns.syncDownNow(); await settle();
     const backup = { app: "fiala-trainings", format: 1, clients: {}, trainings: { [T1]: copy(maps.trainings.get(T1)) } }, want = sum(backup.trainings[T1]);
-    const t = maps.trainings.get(T1); t.rows[0].name = "Front squat"; t.rows[0].alts = ["Goblet squat"]; t.rows[0].reps = "6"; t.date = "2026-11-26"; t.skippedAt = "2026-11-18T10:00:00.000Z"; t.skipReason = "Travel";
+    const t = maps.trainings.get(T1); t.rows[0].name = "Front Squat"; t.rows[0].alts = ["Goblet Squat"]; t.rows[0].reps = "6"; t.date = "2026-11-26"; t.skippedAt = "2026-11-18T10:00:00.000Z"; t.skipReason = "Travel";
     fns.touchState(T1, "date", "skippedAt", "skipReason"); fns.scheduleSave("trainings", T1, 0); await settle();   // later the coach reworks it and skips it: all of it saves
     if (how.includes("logging")) { const r = sb.tables.ft_trainings.get(T1), x = r.data.rows[0]; x.sets = 5; x.weights = ["100", "105", "110", "115", "120"]; x.repsDone = ["10", "10", "8", "8", "6"]; x.setsDone = 5; x.done = true; r.updated_at = "2099-01-01T00:00:00Z"; }   // after this device last read it
     try {
@@ -248,7 +248,7 @@ test("a workout deleted here, then restored: the backup's copy comes back whole 
 test("a restored workout this device holds a stamp for but no longer has (a sign-out keeps the stamps) is written again, never taken for a deletion made on another device", async () => {
   const C = "1b4e28ba-2fa1-41d2-883f-0016d3cca427", T1 = "2b4e28ba-2fa1-41d2-883f-0016d3cca427", K = "trainings/" + T1;
   const sb = makeSupabase(); app.reset(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend });
-  sb.seed("ft_clients", C, { id: C, name: "Jane", unit: "lb" }); sb.seed("ft_trainings", T1, { id: T1, clientId: C, date: "2026-11-24", title: "Legs", rows: [{ id: "r1", name: "Back squat", label: "1", sets: 3, reps: "10", weights: [], done: false }] }, { client_id: C });
+  sb.seed("ft_clients", C, { id: C, name: "Jane", unit: "lb" }); sb.seed("ft_trainings", T1, { id: T1, clientId: C, date: "2026-11-24", title: "Legs", rows: [{ id: "r1", name: "Back Squat", label: "1", sets: 3, reps: "10", weights: [], done: false }] }, { client_id: C });
   await fns.syncDownNow(); await settle();
   const backup = { app: "fiala-trainings", format: 1, clients: {}, trainings: { [T1]: JSON.parse(JSON.stringify(maps.trainings.get(T1))) } };
   maps.trainings.delete(T1); sb.tables.ft_trainings.delete(T1);           // signed out (the records go, the stamps stay), then deleted on another device before the next sign-in here
@@ -264,7 +264,7 @@ test("a restore's own write lands with its answer lost, after a deletion whose a
   const relaunch = (sb) => { const q = localStorage.getItem("fiala.pending.v1"), dev = localStorage.getItem("fiala.trainings.v1"); for (const tm of maps.timers.values()) clearTimeout(tm); resetState(); maps.seenDoc.clear(); localStorage.clear(); if (q) localStorage.setItem("fiala.pending.v1", q); if (dev) localStorage.setItem("fiala.trainings.v1", dev); fns.localBackend.load(); fns.restorePending(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend }); };   // only the device copy and the queue are left
   for (const reopen of [false, true]) {
     const sb = makeSupabase(); app.reset(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend });
-    sb.seed("ft_clients", C, { id: C, name: "Jane", unit: "lb" }); sb.seed("ft_trainings", T1, { id: T1, clientId: C, date: "2026-11-24", title: "Legs", rows: [{ id: "r1", name: "Back squat", label: "1", sets: 3, reps: "10", weights: [], done: false }] }, { client_id: C });
+    sb.seed("ft_clients", C, { id: C, name: "Jane", unit: "lb" }); sb.seed("ft_trainings", T1, { id: T1, clientId: C, date: "2026-11-24", title: "Legs", rows: [{ id: "r1", name: "Back Squat", label: "1", sets: 3, reps: "10", weights: [], done: false }] }, { client_id: C });
     await fns.syncDownNow(); await settle();
     const backup = { app: "fiala-trainings", format: 1, clients: {}, trainings: { [T1]: { ...copy(maps.trainings.get(T1)), title: "From the file" } } };
     let back = lose(sb, ["delete"]);
@@ -286,7 +286,7 @@ test("an earlier save still out when Restore is tapped, finding no copy on the s
   const C = "1b4e28ba-2fa1-41d2-883f-0016d3cca427", T1 = "2b4e28ba-2fa1-41d2-883f-0016d3cca427", K = "trainings/" + T1, copy = (x) => JSON.parse(JSON.stringify(x));
   const sb = makeSupabase(); app.reset(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend });
   sb.seed("ft_clients", C, { id: C, name: "Jane", unit: "lb" }); await fns.syncDownNow(); await settle();
-  const file = { id: T1, clientId: C, date: "2026-11-24", title: "From the file", rows: [{ id: "r1", name: "Back squat", label: "1", sets: 3, reps: "10", weights: [], done: false }] };
+  const file = { id: T1, clientId: C, date: "2026-11-24", title: "From the file", rows: [{ id: "r1", name: "Back Squat", label: "1", sets: 3, reps: "10", weights: [], done: false }] };
   maps.trainings.set(T1, { ...copy(file), title: "Made here" }); sb.delayMs = 40; fns.scheduleSave("trainings", T1, 0); await tick(10);   // made here, never sent: its save is out, reading the server first
   fns.applyRestore(fns.planRestore({ app: "fiala-trainings", format: 1, clients: {}, trainings: { [T1]: copy(file) } }));
   const until = Date.now() + 5000; while (!sb.tables.ft_trainings.has(T1) && Date.now() < until) await tick(1);   // the earlier save landed
@@ -302,7 +302,7 @@ test("the app closed while a restore's own write is out (it lands; the deletion 
   const C = "1b4e28ba-2fa1-41d2-883f-0016d3cca427", T1 = "2b4e28ba-2fa1-41d2-883f-0016d3cca427", copy = (x) => JSON.parse(JSON.stringify(x));
   const wrap = (sb, ops, answer) => { const realFrom = sb.from; sb.from = (table) => { const b = realFrom(table); for (const op of ops) { const o = b[op]; b[op] = (...a) => { o(...a); const go = b.then; b.then = (res, rej) => go(() => answer(res), rej); return b; }; } return b; }; return () => { sb.from = realFrom; }; };   // the request lands; its answer is lost, or never comes
   const sb = makeSupabase(); app.reset(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend });
-  sb.seed("ft_clients", C, { id: C, name: "Jane", unit: "lb" }); sb.seed("ft_trainings", T1, { id: T1, clientId: C, date: "2026-11-24", title: "Legs", rows: [{ id: "r1", name: "Back squat", label: "1", sets: 3, reps: "10", weights: [], done: false }] }, { client_id: C });
+  sb.seed("ft_clients", C, { id: C, name: "Jane", unit: "lb" }); sb.seed("ft_trainings", T1, { id: T1, clientId: C, date: "2026-11-24", title: "Legs", rows: [{ id: "r1", name: "Back Squat", label: "1", sets: 3, reps: "10", weights: [], done: false }] }, { client_id: C });
   await fns.syncDownNow(); await settle();
   const backup = { app: "fiala-trainings", format: 1, clients: {}, trainings: { [T1]: { ...copy(maps.trainings.get(T1)), title: "From the file" } } };
   let back = wrap(sb, ["delete"], (res) => res({ data: null, error: { message: "network timeout" } }));
@@ -323,7 +323,7 @@ test("the app closed while a restore's own write is out (it lands; the deletion 
 test("a workout deleted on another device, this one holding its stamp (no sync since), restored: its write finds no copy after a conflict and goes as a join, so a send again after a lost answer keeps the client's sets, and an app closed with the write out lands it on reopening", async () => {
   const C = "1b4e28ba-2fa1-41d2-883f-0016d3cca427", T1 = "2b4e28ba-2fa1-41d2-883f-0016d3cca427", K = "trainings/" + T1, copy = (x) => JSON.parse(JSON.stringify(x));
   const wrap = (sb, ops, answer) => { const realFrom = sb.from; sb.from = (table) => { const b = realFrom(table); for (const op of ops) { const o = b[op]; b[op] = (...a) => { o(...a); const go = b.then; b.then = answer === "never sent" ? () => new Promise(() => {}) : (res, rej) => go(() => answer(res), rej); return b; }; } return b; }; return () => { sb.from = realFrom; }; };
-  const start = async () => { const sb = makeSupabase(); app.reset(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend }); sb.seed("ft_clients", C, { id: C, name: "Jane", unit: "lb" }); sb.seed("ft_trainings", T1, { id: T1, clientId: C, date: "2026-11-24", title: "Legs", rows: [{ id: "r1", name: "Back squat", label: "1", sets: 3, reps: "10", weights: [], done: false }] }, { client_id: C }); await fns.syncDownNow(); await settle(); return sb; };
+  const start = async () => { const sb = makeSupabase(); app.reset(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend }); sb.seed("ft_clients", C, { id: C, name: "Jane", unit: "lb" }); sb.seed("ft_trainings", T1, { id: T1, clientId: C, date: "2026-11-24", title: "Legs", rows: [{ id: "r1", name: "Back Squat", label: "1", sets: 3, reps: "10", weights: [], done: false }] }, { client_id: C }); await fns.syncDownNow(); await settle(); return sb; };
   let sb = await start(); let backup = { app: "fiala-trainings", format: 1, clients: {}, trainings: { [T1]: { ...copy(maps.trainings.get(T1)), title: "From the file" } } };
   sb.tables.ft_trainings.delete(T1); assert.ok(maps.seenAt.has(K), "the coach's other device deletes it; this one still holds its stamp");
   let back = wrap(sb, ["upsert"], (res) => res({ data: null, error: { message: "network timeout" } }));
@@ -349,7 +349,7 @@ test("a restore clears the coach's marks on the copy it replaces: after an edit,
   const lose = (sb, ops) => { const realFrom = sb.from; sb.from = (table) => { const b = realFrom(table); for (const op of ops) { const o = b[op]; b[op] = (...a) => { o(...a); const go = b.then; b.then = (res, rej) => go(() => res({ data: null, error: { message: "network timeout" } }), rej); return b; }; } return b; }; return () => { sb.from = realFrom; }; };
   for (const signal of [true, false]) {
     const sb = makeSupabase(); app.reset(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend });
-    sb.seed("ft_clients", C, { id: C, name: "Jane", unit: "lb" }); sb.seed("ft_trainings", T1, { id: T1, clientId: C, date: "2026-11-24", title: "Legs", rows: [{ id: "r1", name: "Back squat", label: "1", sets: 3, reps: "10", weights: [], done: false }, { id: "r2", name: "Leg press", label: "2", sets: 3, reps: "12", weights: [], done: false }] }, { client_id: C });
+    sb.seed("ft_clients", C, { id: C, name: "Jane", unit: "lb" }); sb.seed("ft_trainings", T1, { id: T1, clientId: C, date: "2026-11-24", title: "Legs", rows: [{ id: "r1", name: "Back Squat", label: "1", sets: 3, reps: "10", weights: [], done: false }, { id: "r2", name: "Leg Press", label: "2", sets: 3, reps: "12", weights: [], done: false }] }, { client_id: C });
     await fns.syncDownNow(); await settle();
     const backup = { app: "fiala-trainings", format: 1, clients: {}, trainings: { [T1]: copy(maps.trainings.get(T1)) } };
     let back = signal ? () => {} : lose(sb, ["update", "upsert", "delete"]);   // one bar: every request lands, no answer comes back

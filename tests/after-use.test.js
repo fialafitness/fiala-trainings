@@ -17,7 +17,7 @@ const TPL = TEMPLATES_ID;
 const quiet = () => { for (const t of maps.timers.values()) clearTimeout(t); maps.timers.clear(); fns.setPreview(false); fns.setPickFor(null); fns.setFillFor(null); fns.addedOff(); };
 const at = (m) => "2026-11-12T10:" + String(m).padStart(2, "0") + ":00.000Z";
 const node = (id, name, parent, kind, m) => ({ id, name, parent, kind, at: at(m) });
-const T = (id, n, folder) => ({ id, clientId: TPL, title: "", date: "2026-01-01", createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "r" + id, label: "1", name: "Back squat", sets: 3, reps: "8", rest: "90 sec", tempo: "", note: "", alts: [] }], template: { program: "My templates", phase: 0, stage: 0, n, folder } });
+const T = (id, n, folder) => ({ id, clientId: TPL, title: "", date: "2026-01-01", createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "r" + id, label: "1", name: "Back Squat", sets: 3, reps: "8", rest: "90 sec", tempo: "", note: "", alts: [] }], template: { program: "My templates", phase: 0, stage: 0, n, folder } });
 const FOLDERS = [node("A", "Strength block", null, "folder", 5), node("S1", "Week 1", "A", "slide", 7), node("S2", "Week 2", "A", "slide", 8)];
 const TPLS = [T("t1", 1, "S1"), T("t2", 2, "S1"), T("t3", 3, "S1"), T("u1", 1, "S2"), T("u2", 2, "S2")];
 const WEEK1 = { name: "client", id: TPL, folder: "A", slide: "S1" };

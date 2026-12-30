@@ -132,7 +132,7 @@ for (const variant of ["title", "undo"]) {
 }
 // C: the coach typing in a client's workout; a sync brings a change to ANOTHER workout of that client (the client logged a set there)
 for (const variant of ["control", "sibling"]) {
-  const sib0 = { id: "s0", clientId: "c1", title: "Legs", date: day(-1), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [R("b", "1", "Back squat", { weights: ["", "", ""] })] };
+  const sib0 = { id: "s0", clientId: "c1", title: "Legs", date: day(-1), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [R("b", "1", "Back Squat", { weights: ["", "", ""] })] };
   seed({ client: false, others: [sib0] });
   maps.dirty.clear(); await advance(2000); maps.dirty.clear();
   const el0 = rowOf("a"), name = el0.qs[".name"]; type(name, "Barbell bench pres");
@@ -144,7 +144,7 @@ for (const variant of ["control", "sibling"]) {
   out["C_" + variant] = { renderedTrainingAfterMerge: rt, rebuiltUnderTypingFinger: rowOf("a") !== el0, focusedFieldStillInPage: rowsEl.contains(name) };
 }
 // C2: the same, the coach's own copy differing from the server's only in key order (jsonb sorts keys): replaced while typed in
-{ const sib0 = { id: "s0", clientId: "c1", title: "Legs", date: day(-1), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [R("b", "1", "Back squat", { weights: ["", "", ""] })] };
+{ const sib0 = { id: "s0", clientId: "c1", title: "Legs", date: day(-1), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [R("b", "1", "Back Squat", { weights: ["", "", ""] })] };
   seed({ client: false, others: [sib0] }); await advance(2000); maps.dirty.clear();
   const el0 = rowOf("a"), name = el0.qs[".name"]; type(name, "Barbell bench pres"); await advance(2000); maps.dirty.clear();
   const sib = JSON.parse(JSON.stringify(maps.trainings.get("s0"))); sib.rows[0].setsDone = 1; sib.rows[0].repsDone = ["5"];

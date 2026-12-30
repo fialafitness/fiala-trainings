@@ -54,7 +54,7 @@ setup({ preview: true }); out.menuPreview = tap(); bg.hidden = true;
 setup({ client: true }); out.menuClient = tap(); bg.hidden = true;
 
 // Late cancel from his Coach view: the sheet, a reason, the tap, the page, the count; Undo
-setup(); out.usedBefore = used(); tap(); out.picked = pick("Late cancel"); await wait(10); out.sheet = sheetNow();
+setup(); out.usedBefore = used(); tap(); out.picked = pick("Late Cancel"); await wait(10); out.sheet = sheetNow();
 reasons.fire("click", { target: { closest: () => sick }, detail: 0 });
 await wait(400); go.fire("click", { detail: 1, stopPropagation() {}, preventDefault() {} });
 out.closed = sheetNow();
@@ -68,13 +68,13 @@ out.menuAfter = tap(); bg.hidden = true;
   setup({}, keepT); unskip.fire("click", {}); const t = T(); out.undo = { skipped: !!t.skippedAt, late: "lateCancel" in t, reason: t.skipReason || null, used: used(), line: pageNow().line }; }
 
 // Cancel leaves the workout as it was and the sheet's words as Skip's
-setup(); tap(); pick("Late cancel"); await wait(400); keep.fire("click", { detail: 0 }); out.cancel = { sheet: sheetNow(), skipped: !!T().skippedAt, used: used() };
+setup(); tap(); pick("Late Cancel"); await wait(400); keep.fire("click", { detail: 0 }); out.cancel = { sheet: sheetNow(), skipped: !!T().skippedAt, used: used() };
 
 // a missed workout: overdue in its first week (no skip yet), and one filed as missed after a week
-setup({}, { date: day(-3) }); out.menuOverdue = tap(); bg.hidden = true; tap(); pick("Late cancel"); await wait(10); out.sheetOverdue = sheetNow().late;
+setup({}, { date: day(-3) }); out.menuOverdue = tap(); bg.hidden = true; tap(); pick("Late Cancel"); await wait(10); out.sheetOverdue = sheetNow().late;
 await wait(400); go.fire("click", { detail: 1, stopPropagation() {}, preventDefault() {} }); out.overdue = { skipped: !!T().skippedAt, missed: T().missed, late: lateCancelled(T()), used: used(), line: pageNow().line };
 setup({}, { date: day(-12), skippedAt: day(-5) + "T09:00:00.000Z", missed: true }); out.usedFiledBefore = used(); out.menuFiled = tap(); bg.hidden = true;
-tap(); pick("Late cancel"); await wait(10); out.sheetFiled = sheetNow().late; await wait(400); go.fire("click", { detail: 1, stopPropagation() {}, preventDefault() {} });
+tap(); pick("Late Cancel"); await wait(10); out.sheetFiled = sheetNow().late; await wait(400); go.fire("click", { detail: 1, stopPropagation() {}, preventDefault() {} });
 { const t = T(); out.filed = { skippedAt: t.skippedAt, missed: t.missed, late: lateCancelled(t), used: used(), line: pageNow().line }; out.filedMark = t.lateCancel === day(-5) + "T09:00:00.000Z";
   const keepT = JSON.parse(JSON.stringify(t)); setup({ client: true }, keepT); out.filedClient = pageNow();
   setup({}, keepT); unskip.fire("click", {}); const u = T(); out.filedUndo = { skippedAt: u.skippedAt, missed: u.missed, late: "lateCancel" in u, used: used() }; }

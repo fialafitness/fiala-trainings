@@ -28,11 +28,11 @@ test("v374, her Personal Details: the markup: no date box of its own in her Sett
   assert.ok(page.length > 0, "her own page");
   const ids = ["mePdFirst", "mePdLast", "mePdEmail", "mePdPhone", "meDobRow"].map((id) => page.indexOf('id="' + id + '"'));
   assert.ok(ids.every((n, k) => n > 0 && (k === 0 || n > ids[k - 1])), "First name, Last name, Sign-in email, Phone, Date of birth, in that order");
-  for (const [label, id] of [["First name", "mePdFirst"], ["Last name", "mePdLast"], ["Sign-in email", "mePdEmail"], ["Phone", "mePdPhone"]]) assert.ok(page.includes('<li><div class="srow vwrap"><span>' + label + '</span><span class="sub"><span class="val" id="' + id + '"></span></span></div></li>'), label + ": a grey value, no box to type in");
+  for (const [label, id] of [["First Name", "mePdFirst"], ["Last Name", "mePdLast"], ["Sign-In Email", "mePdEmail"], ["Phone", "mePdPhone"]]) assert.ok(page.includes('<li><div class="srow vwrap"><span>' + label + '</span><span class="sub"><span class="val" id="' + id + '"></span></span></div></li>'), label + ": a grey value, no box to type in");
   assert.ok(!/<input|<textarea|<select|contenteditable/.test(page), "nothing to type in on her page");
-  assert.ok(page.includes('<li class="hd-row" data-k="dob" id="meDobRow"><button type="button" aria-expanded="false"><span>Date of birth</span><span class="hd-val">Not set</span></button></li>'), "the date's row: v373's, a button that opens the wheel");
+  assert.ok(page.includes('<li class="hd-row" data-k="dob" id="meDobRow"><button type="button" aria-expanded="false"><span>Date of Birth</span><span class="hd-val">Not Set</span></button></li>'), "the date's row: v373's, a button that opens the wheel");
   assert.ok(page.includes('<p class="list-foot">Your coach changes your name, email and phone. You can change your date of birth.</p>'), "the foot's words (the approved picture)");
-  assert.ok(!page.includes("chatSeg") && !page.includes("Messages via"), "no Messages via row");
+  assert.ok(!page.includes("chatSeg") && !page.includes("Messages Via"), "no Messages via row");
 });
 
 test("v374, her Personal Details: opened from her Settings only, Back one step to Settings (its picture under the swipe), a redraw keeps it and repaints her values, a reload reopens it; never the coach's", async () => {
@@ -44,7 +44,7 @@ test("v374, her Personal Details: opened from her Settings only, Back one step t
     assert.strictEqual(fns.backKey(), "client/c1/////|settings|", "Back's picture is her Settings");
     assert.deepStrictEqual(JSON.parse(localStorage.getItem("fiala.trainings.page")), { open: "mepd", from: "settings" }, "a reload reopens it");
     maps.clients.set("c1", { ...maps.clients.get("c1"), name: "Samantha Rivera", first: "Samantha", phone: "", email: "" }); fns.render();
-    assert.deepStrictEqual([$("vMePersonal").hidden, $("mePdFirst").textContent, $("mePdPhone").textContent, $("mePdEmail").textContent], [false, "Samantha", "Not set", "sam@example.com"], "a sync's redraw keeps the page and shows her coach's change (no email on her record: the one she signs in with)");
+    assert.deepStrictEqual([$("vMePersonal").hidden, $("mePdFirst").textContent, $("mePdPhone").textContent, $("mePdEmail").textContent], [false, "Samantha", "Not Set", "sam@example.com"], "a sync's redraw keeps the page and shows her coach's change (no email on her record: the one she signs in with)");
     await fns.goBackNow(); assert.deepStrictEqual([fns.settingsPage().open, $("vSettings").hidden, $("vMePersonal").hidden], ["settings", false, true], "Back: her Settings, one step");
     await fns.goBackNow(); assert.deepStrictEqual([fns.settingsPage(), $("vSettings").hidden], [{ open: false, from: false }, true], "then her page");
     assert.strictEqual(fns.showSub("mepd", "card"), false, "not from anywhere but her Settings");
@@ -67,18 +67,18 @@ const P = JSON.parse(execFileSync(process.execPath, [path.join(here, "v374-mepd-
 test("v374, her Personal Details in the real page (v374-mepd-probe.mjs, headless Chrome, a 375-point phone): her Settings, the page, the date saved from there (also when left with the wheel open), Delete asks first, under 13 refused, paused", () => {
   assert.ok(!P.error, P.error);
   assert.deepStrictEqual(P.settings, { lone: false, dobList: false, afterHero: true, rows: ["Personal Details", "Health Details", "Health & Safety"], msg: true }, "her Settings: no date box; Personal Details first under the photo (the match list: Goals moved down, the names as his card's)");
-  assert.deepStrictEqual({ ...P.page, rows: null }, { shown: true, settings: true, title: "Personal Details", back: "Settings", msg: true, rows: null, foot: "Your coach changes your name, email and phone. You can change your date of birth.", inputs: 0, buttons: ["Date of birth"], grey: true, stored: { open: "mepd", from: "settings" }, backKey: "client/c1/////|settings|", footGap: 8 }, "the page (the foot 8 under the card, as on his Personal Details): " + JSON.stringify(P.page));
-  assert.deepStrictEqual(P.page.rows.slice(0, 4), [["First name", "Sam"], ["Last name", "Rivera"], ["Sign-in email", "c3@example.com"], ["Phone", "(310) 555-0142"]], "name, email and phone: grey, read only");
-  assert.ok(P.page.rows[4][0] === "Date of birth" && /^Mar 14, 1991 \(\d+\)$/.test(P.page.rows[4][1]), JSON.stringify(P.page.rows[4]));
+  assert.deepStrictEqual({ ...P.page, rows: null }, { shown: true, settings: true, title: "Personal Details", back: "Settings", msg: true, rows: null, foot: "Your coach changes your name, email and phone. You can change your date of birth.", inputs: 0, buttons: ["Date of Birth"], grey: true, stored: { open: "mepd", from: "settings" }, backKey: "client/c1/////|settings|", footGap: 8 }, "the page (the foot 8 under the card, as on his Personal Details): " + JSON.stringify(P.page));
+  assert.deepStrictEqual(P.page.rows.slice(0, 4), [["First Name", "Sam"], ["Last Name", "Rivera"], ["Sign-In Email", "c3@example.com"], ["Phone", "(310) 555-0142"]], "name, email and phone: grey, read only");
+  assert.ok(P.page.rows[4][0] === "Date of Birth" && /^Mar 14, 1991 \(\d+\)$/.test(P.page.rows[4][1]), JSON.stringify(P.page.rows[4]));
   assert.deepStrictEqual(P.wheel, { open: true, under: true, del: true, page: true }, "the wheel right under her row, Delete Date of Birth under it");
   assert.deepStrictEqual({ ...P.saved, row: null }, { birthday: "1990-03-14", queued: true, stamped: true, row: null, wheel: false }, "a turn, then a tap on the row: the date kept, for her rule");
   assert.ok(/^Mar 14, 1990/.test(P.saved.row), P.saved.row);
   assert.deepStrictEqual(P.left, { before: "1991-03-14", birthday: "1989-03-14", queued: true, settings: true, pageHidden: true, wheel: false, second: { client: true, settingsHidden: true } }, "left with the wheel open: Back lands on Settings with the date kept; a second Back, her page");
   assert.deepStrictEqual(P.swiped, { birthday: "1988-03-14", settings: true }, "the swipe back's way out keeps it too");
-  assert.deepStrictEqual(P.del, { title: "Delete Date of Birth?", text: "Your date of birth is deleted. You can enter it again at any time.", kept: "1991-03-14", after: null, row: "Not set" }, "Delete Date of Birth asks first: Cancel keeps it, Delete deletes it");
+  assert.deepStrictEqual(P.del, { title: "Delete Date of Birth?", text: "Your date of birth is deleted. You can enter it again at any time.", kept: "1991-03-14", after: null, row: "Not Set" }, "Delete Date of Birth asks first: Cancel keeps it, Delete deletes it");
   assert.ok(/13 and up/.test(P.young.alerts) && P.young.birthday === "1991-03-14" && P.young.after === "1991-03-14", "under 13 refused, the date as it was: " + JSON.stringify(P.young));
-  assert.deepStrictEqual(P.paused, { wheel: false, alert: "Access is paused", page: true }, "paused: nothing new stored, and she is told why");
-  assert.deepStrictEqual(P.redraw, { first: "Samantha", phone: "Not set", shown: true }, "a sync's redraw shows her coach's change at once");
+  assert.deepStrictEqual(P.paused, { wheel: false, alert: "Access Is Paused", page: true }, "paused: nothing new stored, and she is told why");
+  assert.deepStrictEqual(P.redraw, { first: "Samantha", phone: "Not Set", shown: true }, "a sync's redraw shows her coach's change at once");
   assert.deepStrictEqual(P.long, { inside: true, oneLine: 1 }, "a long sign-in email stays inside its row");
   assert.deepStrictEqual(P.errs, [], "no errors");
 });

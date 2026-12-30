@@ -16,7 +16,7 @@ const at = (n) => { const d = new Date(BASE + "T12:00:00"); d.setDate(d.getDate(
 const stop = () => { for (const t of maps.timers.values()) clearTimeout(t); maps.timers.clear(); };
 const PKS = [{ id: "pc", name: "Concierge Month", kind: "monthly", size: 8, inPerson: true, whenDone: "renew" }, { id: "pa", name: "In-home 10", kind: "sessions", size: 10, inPerson: true }, { id: "pp", name: "Monthly 8", kind: "monthly", size: 8, inPerson: true, whenDone: "pause" }];
 const month = (extra = {}) => ({ id: "pc", name: "Concierge Month", kind: "monthly", size: 8, startedOn: day(-30), whenDone: "renew", ...extra });   // this stretch began 2 days ago
-const row = (id) => ({ id, label: "1", name: "Back squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
+const row = (id) => ({ id, label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
 const done = (id, n, extra = {}) => ({ id, clientId: "c1", title: "Legs " + id, date: day(n), createdAt: at(n - 3), completedAt: at(n), completedBy: "trainer", inPerson: true, skippedAt: null, rows: [row("r" + id)], ...extra });
 const planned = (id, n, extra = {}) => ({ id, clientId: "c1", title: "Legs " + id, date: day(n), createdAt: at(-5), completedAt: null, inPerson: true, skippedAt: null, rows: [row("r" + id)], ...extra });
 function page(plan, list = [], { remind = null } = {}) {
@@ -62,9 +62,9 @@ test("R1-5: a Pause Time package given more time before it ends (Ends a length l
 
 test("R1-6: a session on a Pause Time package's last day stays in that stretch when he gives it more time that day: counted once", () => {
   const c = page({ id: "pp", name: "Monthly 8", kind: "monthly", size: 8, startedOn: day(-27), until: day(0), whenDone: "pause" }, [done("a", -20), done("b", 0)]);   /* (v364: 4 weeks from day -27 end today) */
-  assert.strictEqual(card(), "2 of 8 | Ends today");
+  assert.strictEqual(card(), "2 of 8 | Ends Today");
   fns.endsTo("c1", "pp", day(-27), day(28)); fns.render();   /* (v364: Ends a length later; + before) */
-  assert.strictEqual(card(), "2 of 8 | Ends today", "today's session is the stretch that ends today's (tomorrow the next starts at 0; round 2, R2-9: this month's own days)");
+  assert.strictEqual(card(), "2 of 8 | Ends Today", "today's session is the stretch that ends today's (tomorrow the next starts at 0; round 2, R2-9: this month's own days)");
   stop();
 });
 
@@ -72,7 +72,7 @@ test("R1-8: Late cancel's question and line name its session on a Time package w
   page(month(), [done("a", -1), planned("p", 0)]);
   assert.ok(fns.lateWords(maps.trainings.get("p")).includes("as session 2 of 8"), fns.lateWords(maps.trainings.get("p")));
   const t = maps.trainings.get("p"); t.skippedAt = at(0); t.lateCancel = at(0); t.skipReason = "Sick";
-  assert.strictEqual(fns.lateLine(t), "Late cancel · Session 2 of 8 · Sick");
+  assert.strictEqual(fns.lateLine(t), "Late Cancel · Session 2 of 8 · Sick");
   stop();
 });
 

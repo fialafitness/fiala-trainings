@@ -11,11 +11,11 @@ const same = (a, b) => ["x", "y", "w", "h"].every((k) => Math.abs(a[k] - b[k]) <
 
 test("v340: Skip on a superset not begun: \"Select exercises to skip\" stands where the button goes, at its height; one ticked, \"Skip selected\" takes exactly that place, and nothing below moves", () => {
   assert.ok(!P.error, P.error);
-  assert.strictEqual(P.skip, "Skip superset"); assert.ok(P.sheet, "the Skip sheet opens");
+  assert.strictEqual(P.skip, "Skip Superset"); assert.ok(P.sheet, "the Skip sheet opens");
   const words = P.none.find((x) => x.id === "esHint"), go = P.one.find((x) => x.id === "esGo");
-  assert.ok(words && words.text === "Select exercises to skip", "nothing ticked: the words, no button: " + JSON.stringify(P.none.map((x) => x.text)));
+  assert.ok(words && words.text === "Select Exercises to Skip", "nothing ticked: the words, no button: " + JSON.stringify(P.none.map((x) => x.text)));
   assert.ok(!P.none.some((x) => x.id === "esGo"), "no Skip selected button yet");
-  assert.ok(go && go.text === "Skip selected", "one ticked: the button: " + JSON.stringify(P.one.map((x) => x.text)));
+  assert.ok(go && go.text === "Skip Selected", "one ticked: the button: " + JSON.stringify(P.one.map((x) => x.text)));
   assert.ok(!P.one.some((x) => x.id === "esHint"), "the words gone");
   assert.ok(same(words.box, go.box), "the words' place and height are the button's: " + JSON.stringify([words.box, go.box]));
   assert.strictEqual(words.font, go.font, "in the button's size of words");

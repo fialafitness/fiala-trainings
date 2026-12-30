@@ -1,6 +1,6 @@
 // The monthly client report: overview, progress, sessions, notes, laid out on US Letter.
-import { today, localIso, fmtDay, clamp, hc } from "./util.js";
-import { effDate, isEmptyWorkout, openState, measurePlan, topSet as modelTop, setCounts, setsOf, toTimeUnit, weightIn, betterSet, sameSet, kgOf, repsWords } from "./model.js";
+import { today, localIso, fmtDay, clamp, hc, titled } from "./util.js";
+import { effDate, isEmptyWorkout, openState, measurePlan, topSet as modelTop, setCounts, setsOf, toTimeUnit, weightIn, betterSet, sameSet, kgOf, repsWords, reasonText } from "./model.js";
 import { noteEntries } from "./notes.js";
 import { pdfDoc } from "./pdf.js";
 
@@ -16,14 +16,14 @@ export function buildReport(kind, fonts, c, allTrainings, opts) {               
   const inRange = (day) => day >= r.from && day <= r.to, unit = c.unit || "lb";
   const sessions = allTrainings.filter((x) => inRange(effDate(x)) && !(isEmptyWorkout(x) && effDate(x) < t)).sort((a, b) => effDate(a).localeCompare(effDate(b)));   // v316 (the nineteenth check round): never an empty workout whose day has gone (nothing in it to miss: it read "Workout, Not done" and cut Attendance, as the app shows it nowhere)
   const notes = opts && opts.notes === true ? noteEntries(c).filter((n) => n.at && inRange(localIso(new Date(n.at)))).sort((a, b) => a.at.localeCompare(b.at)) : null;
-  const status = (x) => x.completedAt ? "Finished" : x.skippedAt ? (x.missed === true ? "Missed" : "Skipped") : { miss: "Not done", part: "Unfinished" }[openState(x, t)] || (effDate(x) < t ? "Unfinished" : "Planned");   // v397: one begun whose day has gone is unfinished until it is finished or missed: counted in neither
+  const status = (x) => x.completedAt ? "Finished" : x.skippedAt ? (x.missed === true ? "Missed" : "Skipped") : { miss: "Not Done", part: "Unfinished" }[openState(x, t)] || (effDate(x) < t ? "Unfinished" : "Planned");   // v397: one begun whose day has gone is unfinished until it is finished or missed: counted in neither
   const totals = { finished: 0, missed: 0, skipped: 0, planned: 0, unfinished: 0 };
   for (const x of sessions) { const st = status(x); totals[st === "Finished" ? "finished" : st === "Skipped" ? "skipped" : st === "Planned" ? "planned" : st === "Unfinished" ? "unfinished" : "missed"]++; }
   const when = (d) => d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
   // the header
   doc.text("FIALA TRAININGS", { size: 9, bold: true, color: brand, gap: 10 });
   doc.text(c.name || "Client", { size: 26, bold: true, gap: 5 });
-  doc.row([{ x: M, text: r.title + "  ·  Monthly report", color: grey }, { right: R, text: "Made " + when(made), size: 9, color: grey }], { size: 12, gap: 8 });
+  doc.row([{ x: M, text: r.title + "  ·  Monthly Report", color: grey }, { right: R, text: "Made " + when(made), size: 9, color: grey }], { size: 12, gap: 8 });
   // overview: the month in three figures
   doc.section("Overview");
   const held = totals.finished + totals.missed + totals.skipped;
@@ -40,7 +40,7 @@ export function buildReport(kind, fonts, c, allTrainings, opts) {               
     : (st.w == null && st.rp == null ? "–" : repsWords(st.w != null ? wOf(st) : "", st, unit));   // "50 lb × 8", "BW × 12", "12 reps": the card's own words (repsWords)
   const prog = new Map(), kindOf = (tm) => (!tm ? "reps" : tm.unit === "m" ? "m" : "time");   // a result is reps, a hold or a carry, as the Progress tab sorts them (model.js liftsOf)
   for (const x of sessions) if (x.completedAt) for (const row of x.rows || []) {
-    let top = topSet(row); const name = String(row.name || "").trim(); if (!top || !name) continue;
+    let top = topSet(row); const name = titled(row.name).trim(); if (!top || !name) continue;
     let tm = measurePlan(row.reps); top.u = row.unit || unit; if (tm && tm.unit === "min") { top = toTimeUnit(top, "min", "sec"); tm = { ...tm, unit: "sec" }; }   // one unit per column: the client's weight unit, holds in seconds
     const nk = name.toLowerCase(), k = nk + "\n" + kindOf(tm);   // v322 (the outside audit of 20 Nov 2026, its #9): a line for each kind of result an exercise has that month. One line, labelled by its newest plan, printed a carry of 40 m planned in seconds since as "40 sec", and 10 reps before a 45-second hold as "10 sec"; a start in metres was compared with an end in seconds
     if (!prog.has(k)) prog.set(k, { name, nk, first: top, last: top, best: top, day: effDate(x), n: 0, tm });
@@ -63,12 +63,12 @@ export function buildReport(kind, fonts, c, allTrainings, opts) {               
   if (!sessions.length) doc.text("No sessions this month.", { size: 10.5, color: grey });
   for (const x of sessions) {
     const st = status(x); doc.keep(42);                                      // a session's line stays with its first logged sets
-    doc.row([{ x: M, text: fmtDay(effDate(x)), bold: true }, { x: M + 92, text: x.title || "Workout", bold: true, maxW: 290 }, { right: R, text: st, color: st === "Finished" ? fern : st === "Missed" || st === "Not done" ? warn : st === "Unfinished" ? part : grey }], { size: 10.5, gap: 3 });
+    doc.row([{ x: M, text: fmtDay(effDate(x)), bold: true }, { x: M + 92, text: x.title || "Workout", bold: true, maxW: 290 }, { right: R, text: st, color: st === "Finished" ? fern : st === "Missed" || st === "Not Done" ? warn : st === "Unfinished" ? part : grey }], { size: 10.5, gap: 3 });
     if (x.completedAt) for (const row of x.rows || []) {
       const sets = [], tm = measurePlan(row.reps);
       for (let i = 0; i < setsOf(row); i++) { if (!setCounts(row, i)) continue; const w = String((row.weights || [])[i] || "").trim(), rp = String((row.repsDone || [])[i] || "").trim(); const shown = weightIn(w, row.unit || unit, unit), wt = w ? (/^\d+(?:[.,]\d+)?$/.test(shown) ? shown + " " + unit : shown) : ""; sets.push(tm ? (wt ? wt + " × " : "") + (rp ? rp + " " + tm.unit : "–") : (wt ? wt + (rp ? " × " + rp : "") : (rp ? rp + " reps" : "–"))); }
-      const lines = doc.wrap((sets.length ? sets.join(", ") : row.done === true ? "skipped" : "not started") + (row.earlyReason ? "  ·  " + (sets.length ? "finished early: " : "") + row.earlyReason : "") + (row.clientNote ? "  ·  note from " + (row.clientNoteBy === "coach" ? "coach" : (String(c.name || "").trim().split(/\s+/)[0] || "client")) + ": " + row.clientNote : ""), 9.5, false, R - (M + 252));
-      doc.row([{ x: M + 92, text: row.name || "Exercise", color: soft, maxW: 150 }, { x: M + 252, text: lines[0], color: soft }], { size: 9.5, gap: 2 });
+      const lines = doc.wrap((sets.length ? sets.join(", ") : row.done === true ? "skipped" : "not started") + (row.earlyReason ? "  ·  " + (sets.length ? "finished early: " : "") + reasonText(row.earlyReason) : "") + (row.clientNote ? "  ·  note from " + (row.clientNoteBy === "coach" ? "coach" : (String(c.name || "").trim().split(/\s+/)[0] || "client")) + ": " + row.clientNote : ""), 9.5, false, R - (M + 252));
+      doc.row([{ x: M + 92, text: titled(row.name) || "Exercise", color: soft, maxW: 150 }, { x: M + 252, text: lines[0], color: soft }], { size: 9.5, gap: 2 });
       for (const ln of lines.slice(1)) doc.text(ln, { size: 9.5, indent: 198, gap: 2, color: soft });
     }
     doc.space(5);

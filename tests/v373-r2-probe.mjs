@@ -16,7 +16,7 @@ await runScene(async (p) => {
     __seed({ view: "clients" }); await __wait(100); fns.ncOpen(); await __wait(450);
     $("ncDobRow").querySelector("button").click(); await __wait(250); yearCol($("ncDobRow").parentElement).dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true })); await __wait(250);
     $("ncDobRow").querySelector("button").click(); await __wait(200); $("ncDobRow").querySelector("button").click(); await __wait(250); o.ncReopen = place($("ncDobRow").parentElement); fns.ncClose(); await __wait(300);
-    /* E-4: the client's own Stop storing, a date of birth saved before v373 (no stamp) and one since */
+    /* E-4: the client's own Stop Storing, a date of birth saved before v373 (no stamp) and one since */
     for (const [k, extra] of [["old", {}], ["since", { dobAt: "2026-12-10T10:00:00.000Z" }]]) {
       __seed({ client: true, view: "client", c: { birthday: "1991-03-14", sex: "female", ...extra, choices: { zone: { state: "deny", at: "2026-11-18T08:00:00.000Z", by: "client" }, health: { state: "agreed", at: "2026-11-30T18:00:00.000Z", by: "client" }, share: { state: "allow", at: "2026-11-30T18:00:00.000Z", by: "client" } } } }); fns.resetAsked(); await __wait(150);
       fns.showSettings(); await __wait(200); $("meHealthSw").click(); await __wait(400); o["stop_" + k] = T($("askText")); document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); await __wait(300); fns.leaveSettings(); await __wait(100);

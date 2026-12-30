@@ -17,7 +17,7 @@ const seed = () => {
   const first = new Date(); first.setDate(1); const inMonth = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(Math.max(1, d.getDate() - n)); return fns.localIso(d); };
   app.reset(); const c = { id: "c1", name: "Jiří Novák", unit: "lb", notes: { log: [{ id: "n1", at: new Date(inMonth(1) + "T19:00:00").toISOString(), text: "Twinge on set 2.", workout: { id: "a", title: "Lower", date: inMonth(1) } }] } }; maps.clients.set("c1", c);   // v316 (the twentieth check round): the note in this month too (dated yesterday, the 1st of every month failed)
   maps.trainings.set("a", { id: "a", clientId: "c1", title: "Lower", date: inMonth(1), createdAt: "2026-10-01T10:00:00.000Z", completedAt: new Date(inMonth(1) + "T18:00:00").toISOString(), skippedAt: null,
-    rows: [{ id: "r1", name: "Back squat", setsDone: 2, weights: ["140", "140"], repsDone: ["5", "5"], earlyReason: "Short on time" }, { id: "r2", name: "Plank", setsDone: 1, weights: ["60 sec"], repsDone: [""] }] });
+    rows: [{ id: "r1", name: "Back Squat", setsDone: 2, weights: ["140", "140"], repsDone: ["5", "5"], earlyReason: "Short on time" }, { id: "r2", name: "Plank", setsDone: 1, weights: ["60 sec"], repsDone: [""] }] });
   maps.trainings.set("b", { id: "b", clientId: "c1", title: "Push", date: inMonth(0), createdAt: "2026-10-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "r3", name: "Bench", setsDone: 0 }] });
   return c;
 };
@@ -61,8 +61,8 @@ test("a row logged in pounds prints in kilos after the client switched to kilos 
 
 test("the PDF's Best is the heavier of two sets the same within 0.06 kg, so it never reads lower than End (61.2 kg, then 135 lb at home)", () => {
   const c = seed(); const a = maps.trainings.get("a"), b = maps.trainings.get("b");   // fixed days in October 2026: the order holds on any day the tests run
-  Object.assign(a, { date: "2026-10-06", completedAt: new Date("2026-10-06T18:00:00").toISOString(), rows: [{ id: "r1", name: "Back squat", setsDone: 1, weights: ["61.2"], repsDone: ["5"], unit: "kg" }] });
-  Object.assign(b, { date: "2026-10-14", completedAt: new Date("2026-10-14T18:00:00").toISOString(), rows: [{ id: "r3", name: "Back squat", setsDone: 1, weights: ["135"], repsDone: ["5"], unit: "lb" }] });
+  Object.assign(a, { date: "2026-10-06", completedAt: new Date("2026-10-06T18:00:00").toISOString(), rows: [{ id: "r1", name: "Back Squat", setsDone: 1, weights: ["61.2"], repsDone: ["5"], unit: "kg" }] });
+  Object.assign(b, { date: "2026-10-14", completedAt: new Date("2026-10-14T18:00:00").toISOString(), rows: [{ id: "r3", name: "Back Squat", setsDone: 1, weights: ["135"], repsDone: ["5"], unit: "lb" }] });
   const { text } = checkPdf(fns.buildReport("2026-10", null, c).bytes);
   const cells = [...text.matchAll(/\(([^)]*lb[^)]*)\)/g)].map((m) => m[1]); assert.deepStrictEqual(cells.slice(0, 3), ["134.9 lb × 5", "135 lb × 5", "135 lb × 5"], "START, END, BEST: BEST is 135 lb, as END");
 });
@@ -72,10 +72,10 @@ const onDay = (t, d, rows) => Object.assign(t, { date: d, completedAt: new Date(
 const set1 = (id, name, reps, w, done) => ({ id, name, reps, setsDone: 1, weights: [w], repsDone: [done], unit: "lb" });
 test("(v322, the outside audit's #9) an exercise planned in metres, then in seconds, has a line for each in the monthly report: a 40 m carry is never printed as 40 sec, nor compared with a hold", () => {
   const c = seed(), a = maps.trainings.get("a"), b = maps.trainings.get("b");
-  onDay(a, "2026-10-06", [set1("r1", "Farmer carry", "40 m", "45", "40"), set1("r2", "Back squat", "5", "140", "5")]);
-  onDay(b, "2026-10-14", [set1("r3", "Farmer carry", "30 sec", "45", "30"), set1("r4", "Back squat", "5", "145", "5")]);
+  onDay(a, "2026-10-06", [set1("r1", "Farmer carry", "40 m", "45", "40"), set1("r2", "Back Squat", "5", "140", "5")]);
+  onDay(b, "2026-10-14", [set1("r3", "Farmer carry", "30 sec", "45", "30"), set1("r4", "Back Squat", "5", "145", "5")]);
   const { text } = checkPdf(fns.buildReport("2026-10", null, c).bytes);
-  assert.deepStrictEqual(progRows(text), [["Back squat", "2", "140 lb × 5", "145 lb × 5", "145 lb × 5"], ["Farmer carry", "1", "45 lb × 40 m", "?", "45 lb × 40 m"], ["Farmer carry", "1", "45 lb × 30 sec", "?", "45 lb × 30 sec"]],
+  assert.deepStrictEqual(progRows(text), [["Back Squat", "2", "140 lb × 5", "145 lb × 5", "145 lb × 5"], ["Farmer Carry", "1", "45 lb × 40 m", "?", "45 lb × 40 m"], ["Farmer Carry", "1", "45 lb × 30 sec", "?", "45 lb × 30 sec"]],
     "the carry in metres and the carry in seconds each on a line of their own, the older first; an exercise of one kind as before");
   assert.ok(!text.includes("40 sec") && !text.includes("30 m"), "no result under the other plan's unit, anywhere in the report (it printed 45 lb × 40 sec as the start and the best)");
 });
@@ -94,10 +94,10 @@ test("(v322) holds planned in minutes and in seconds still share one line of the
   const c = seed(), a = maps.trainings.get("a"), b = maps.trainings.get("b");
   onDay(a, "2026-10-06", [set1("r1", "Plank", "1 min", "", "1")]); onDay(b, "2026-10-14", [set1("r3", "Plank", "90 sec", "", "90")]);
   assert.deepStrictEqual(progRows(checkPdf(fns.buildReport("2026-10", null, c).bytes).text), [["Plank", "2", "60 sec", "90 sec", "90 sec"]], "one line: a minute is 60 seconds, and 90 seconds is the end and the best");
-  onDay(a, "2026-10-06", [set1("r1", "Farmer carry", "40 m", "45", "40"), set1("r2", "Back squat", "5", "140", "5")]);
-  onDay(b, "2026-10-14", [set1("r3", "Farmer carry", "40 m", "45", "50"), set1("r4", "Back squat", "5", "145", "5")]);
+  onDay(a, "2026-10-06", [set1("r1", "Farmer carry", "40 m", "45", "40"), set1("r2", "Back Squat", "5", "140", "5")]);
+  onDay(b, "2026-10-14", [set1("r3", "Farmer carry", "40 m", "45", "50"), set1("r4", "Back Squat", "5", "145", "5")]);
   maps.trainings.set("x", onDay({ id: "x", clientId: "c1", title: "Carry", createdAt: "2026-10-01T10:00:00.000Z" }, "2026-10-20", [set1("r5", "Farmer carry", "30 sec", "45", "30")]));
-  assert.deepStrictEqual(progRows(checkPdf(fns.buildReport("2026-10", null, c).bytes).text).map((r) => r.slice(0, 3)), [["Farmer carry", "2", "45 lb × 40 m"], ["Farmer carry", "1", "45 lb × 30 sec"], ["Back squat", "2", "140 lb × 5"]],
+  assert.deepStrictEqual(progRows(checkPdf(fns.buildReport("2026-10", null, c).bytes).text).map((r) => r.slice(0, 3)), [["Farmer Carry", "2", "45 lb × 40 m"], ["Farmer Carry", "1", "45 lb × 30 sec"], ["Back Squat", "2", "140 lb × 5"]],
     "the carry's three sessions put both its lines first, together, the one with more sessions on top; the squat's two after them");
 });
 test("(v307, the audit's #6) his private notes are left out of the report unless he asks for them: no Notes section at all by default; with { notes: true } they are there, under their heading", () => {

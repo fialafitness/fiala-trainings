@@ -23,7 +23,7 @@ const SOON = (n, x = {}) => base(n, "soon", { training: uid(800 + n), title: "Up
 const LEFT = (n, x = {}) => base(n, "left", { training: uid(800 + n), title: "Upper Body", n: 14, of: 25, ...x });
 const NEW = (n, x = {}) => base(n, "new", { n: 1, training: uid(800 + n), title: "Upper Body", date: "2026-12-31", last: "2026-12-31", time: "17:30", had: "", ...x });
 const SHIFT = (n, x = {}) => base(n, "shift", { n: 1, training: uid(800 + n), title: "Upper Body", date: "2027-01-01", last: "2027-01-01", time: "17:30", had: "09:00", ...x });
-const SAY = (n, x = {}) => base(n, "say", { training: uid(800 + n), title: "Upper Body", row: "r1", post: "p" + n, gym: false, exercise: "Bench press", text: "Great set.", media: "", ...x });
+const SAY = (n, x = {}) => base(n, "say", { training: uid(800 + n), title: "Upper Body", row: "r1", post: "p" + n, gym: false, exercise: "Bench Press", text: "Great set.", media: "", ...x });
 const PACK = (n, x = {}) => base(n, "pack", { k: "s", n: 2, renew: false, ...x });
 const said = (a) => { const m = fn.herAlertOf(a); return [m.title, m.body]; };
 
@@ -34,8 +34,8 @@ test("a client's alerts, word for word as in the pictures of 23 to 29 Dec 2026",
   assert.deepStrictEqual(said(NEW(1, { n: 8, last: "2027-01-23" })), ["Michal", "Added 8 workouts \u00b7 Dec 31 to Jan 23"]);
   assert.deepStrictEqual(said(NEW(1)), ["Michal", "Added Upper Body \u00b7 Thu, Dec 31 at 5:30 PM"]);
   assert.deepStrictEqual(said(SHIFT(1)), ["Michal", "Moved Upper Body \u00b7 to Fri, Jan 1 at 5:30 PM"]);
-  assert.deepStrictEqual(said(SAY(1, { text: "Great set. Keep your elbows a little closer next time." })), ["Michal", "Note on Bench press: Great set. Keep your elbows a little closer next time."]);
-  assert.deepStrictEqual(said(SAY(1, { exercise: "Lat pulldown", text: "", media: "mp4" })), ["Michal", "Video on Lat pulldown"]);
+  assert.deepStrictEqual(said(SAY(1, { text: "Great set. Keep your elbows a little closer next time." })), ["Michal", "Note on Bench Press: Great set. Keep your elbows a little closer next time."]);
+  assert.deepStrictEqual(said(SAY(1, { exercise: "Lat Pulldown", text: "", media: "mp4" })), ["Michal", "Video on Lat Pulldown"]);
   assert.deepStrictEqual(said(PACK(1)), ["2 sessions left", "Your package is almost used up. Message Michal about the next one."]);
   assert.deepStrictEqual(said(LEFT(1)), ["Did you finish Upper Body?", "14 of 25 sets done"]);
 });
@@ -63,7 +63,7 @@ test("added and moved: today and tomorrow by name, one day or several, a time ta
 });
 
 test("notes, videos and pictures, the gym's too; the package by sessions and by days, renewing or not", () => {
-  assert.strictEqual(said(SAY(1, { media: "jpg", text: "See?" }))[1], "Picture on Bench press: See?"); assert.strictEqual(said(SAY(1, { media: "webm", text: "" , exercise: " " }))[1], "Video on Exercise"); assert.strictEqual(said(SAY(1, { gym: true, exercise: "Gym & equipment", text: "Nice rack" }))[1], "Gym note: Nice rack");
+  assert.strictEqual(said(SAY(1, { media: "jpg", text: "See?" }))[1], "Picture on Bench Press: See?"); assert.strictEqual(said(SAY(1, { media: "webm", text: "" , exercise: " " }))[1], "Video on Exercise"); assert.strictEqual(said(SAY(1, { gym: true, exercise: "Gym & equipment", text: "Nice rack" }))[1], "Gym note: Nice rack");
   assert.ok([...said(SAY(1, { text: "\u{1F3CB}".repeat(400) }))[1]].length === 300, "one push carries 4 KB: cut by whole characters");
   assert.deepStrictEqual([[1, "s", false], [2, "s", true], [3, "d", false], [1, "d", false], [3, "d", true], [1, "d", true]].map(([n, k, renew]) => said(PACK(1, { n, k, renew })).join(" | ")), [
     "1 session left | Your package is almost used up. Message Michal about the next one.", "2 sessions left | Your package is almost used up. The next one starts by itself.",
@@ -84,7 +84,7 @@ test("each alert goes to its own addresses alone, for as long as the database sa
   const w = net({ alerts: [DONE(1, { to: [PHONE] }), SOON(2, { to: [MAC], ttl: 3480 }), SAY(3, { to: [CHROME], client: uid(902) }), NEW(4, { to: [MAC], ttl: 20 })], devices: [dev(PHONE), dev(MAC), dev(CHROME)] });
   const { out, lines } = await quietly(async () => (await fn.handle(ask(), env, w.net)).json()); assert.deepStrictEqual(out, { alerts: 4, devices: 3, sent: 4, busy: 0, gone: 0, refused: 0 });
   const got = (url) => w.sent.filter((s) => s.url === url).map((s) => [s.message.body, s.o.headers.TTL]);
-  assert.deepStrictEqual(got(PHONE), [["Finished Upper Body \u00b7 0 of 0 exercises", "86400"]]); assert.deepStrictEqual(got(CHROME), [["Note on Bench press: Great set.", "86400"]]);
+  assert.deepStrictEqual(got(PHONE), [["Finished Upper Body \u00b7 0 of 0 exercises", "86400"]]); assert.deepStrictEqual(got(CHROME), [["Note on Bench Press: Great set.", "86400"]]);
   assert.deepStrictEqual(got(MAC), [["Upper Body \u00b7 Today at 9:40 AM", "3480"], ["Added Upper Body \u00b7 Thu, Dec 31 at 5:30 PM", "60"]], "a reminder is worth showing until the workout starts, a minute at least");
   assert.deepStrictEqual(w.said().args.p_sent, [1, 2, 3, 4].map((n) => ({ event: uid(n), again: [] }))); assert.ok(!/Bench|Upper|Jane|phone-1/.test(lines.join()), lines.join());
 });
@@ -359,7 +359,7 @@ test("the page, word for word as in the pictures of 23 and 29 Dec 2026: Allow No
     "From Michal", "New Workouts", "Notes & Videos", "Package Reminders", "Get an alert when Michal adds workouts to your plan or sends you a note or video, and when your package is running out."]); assert.deepStrictEqual(P.allowed.sw, BASE);
   assert.deepStrictEqual(P.allowed.log.map((x) => x[0]), ["push_save", "client_alerts"]); assert.deepStrictEqual(P.allowed.log[1][1], { p_set: null, p_zone: P.allowed.zone }, "the reminders come by the phone's own clock");
   assert.deepStrictEqual(P.slow.map((x) => (Array.isArray(x) ? x.map((c) => [c[0], c[1].p_zone]) : x)), [[["client_alerts", null], ["push_save", undefined]], [["client_alerts", P.allowed.zone]], P.allowed.zone], "allowed while the page's own question was out: the zone right after its answer (check round 1)");
-  assert.deepStrictEqual(P.apart, { hers: [false, true], row: P.apart.row, his: [true, false] }); assert.deepStrictEqual(P.apart.row.slice(0, 2), [["My number", "Email"], ["Notifications"]]);
+  assert.deepStrictEqual(P.apart, { hers: [false, true], row: P.apart.row, his: [true, false] }); assert.deepStrictEqual(P.apart.row.slice(0, 2), [["My Number", "Email"], ["Notifications"]]);
 });
 
 test("a switch each, at once and to the server; Alert's list with the one in force ticked; no Alert row without reminders", () => {
@@ -396,7 +396,7 @@ test("a tap on each kind: the reminder's workout in its preview, or itself once 
 test("\"Did you finish?\": the workout itself, at the exercise they stopped at; at Finish workout with every set done; as it is once finished; Back to Workouts", () => {
   const at = (h, why, card = "4") => { on(h, LEFTAT, why); assert.strictEqual(h.title, "Upper Body"); assert.deepStrictEqual(h.cur && h.cur[0], card, why); assert.ok(Math.abs(h.cur[1]) <= 24 || (h.end && h.cur[1] > 0 && h.cur[1] < 250), (why || "") + " its card right under the bar, or as far up as the page's end lets it: " + JSON.stringify(h.cur)); assert.ok(h.y > 300, "the finished ones above it: " + h.y); };
   at(K.left[0], "from Coaching"); on(K.left[1], HOME, "Back");
-  on(K.leftAll[0], LEFTAT); assert.strictEqual(K.leftAll[0].cur, null); assert.ok(K.leftAll[0].finish && K.leftAll[0].finish[0] === "Finish workout" && K.leftAll[0].finish[1] > 100 && K.leftAll[0].finish[2] <= 812, "in sight: " + JSON.stringify(K.leftAll[0].finish)); on(K.leftAll[1], HOME, "Back");
+  on(K.leftAll[0], LEFTAT); assert.strictEqual(K.leftAll[0].cur, null); assert.ok(K.leftAll[0].finish && K.leftAll[0].finish[0] === "Finish Workout" && K.leftAll[0].finish[1] > 100 && K.leftAll[0].finish[2] <= 812, "in sight: " + JSON.stringify(K.leftAll[0].finish)); on(K.leftAll[1], HOME, "Back");
   on(K.leftOver[0], LEFTAT, "finished since"); assert.strictEqual(K.leftOver[0].finish, null); on(K.leftOver[1], HOME, "Back"); on(K.leftGone, HOME, "deleted since");
   on(X.leftFar[0], HOME, "their other device, with the plan and none of the sets (check round 3, SB-2)"); at(X.leftFar[1], "...the workout itself with the sync"); on(X.leftFar[2], HOME, "Back"); on(X.leftNone[0], HOME); on(X.leftNone[1], PREVIEW, "every set taken back: to do again"); on(X.leftDark, PREVIEW, "no signal: what this device knows");
   at(K.leftThere[0], "on that workout already, up at its top"); on(K.leftThere[1], LEFTAT + " postSheet", "a note being written: left as it is"); assert.strictEqual(K.leftThere[1].y, 0); on(K.leftThere[2], HOME, "Back");

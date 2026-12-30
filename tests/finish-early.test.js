@@ -13,14 +13,14 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const got = JSON.parse(execFileSync(process.execPath, [path.join(here, "finish-early-probe.mjs")], { encoding: "utf8", timeout: 60000 }).trim().split("\n").pop());
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const src = fs.readFileSync(new URL("../app/main.js", import.meta.url), "utf8");
-const EARLY = { label: "Finish early", quiet: true, finish: true, skip: false };   // a quiet pill like Skip workout; v395 (his rule, 26 Dec 2026): alone, once a set is logged
-const ASK = (text) => ({ up: true, title: "Finish this workout early?", text, yes: "Finish early", red: false });
+const EARLY = { label: "Finish Early", quiet: true, finish: true, skip: false };   // a quiet pill like Skip workout; v395 (his rule, 26 Dec 2026): alone, once a set is logged
+const ASK = (text) => ({ up: true, title: "Finish this workout early?", text, yes: "Finish Early", red: false });
 
 test("one button at the bottom (v395, his rule of 26 Dec 2026: \"before anything filled I want skip workout only and after at least one set is logged it changes to Finish early\"): Skip workout alone before a set, Finish early alone after one, Finish workout alone (purple, no Skip) once every exercise is done; in the coach's view, the client's and the coach's Client view", () => {
   assert.deepStrictEqual(got.coachPaint, EARLY, "the coach's own view, a set logged (it was the purple Finish workout there)");
-  assert.deepStrictEqual(got.clientPaint, { label: "Finish early", quiet: true, finish: false, skip: true }, "the client's, nothing logged yet: Skip workout alone");
+  assert.deepStrictEqual(got.clientPaint, { label: "Finish Early", quiet: true, finish: false, skip: true }, "the client's, nothing logged yet: Skip workout alone");
   assert.deepStrictEqual(got.previewPaint, EARLY, "the coach looking as the client");
-  assert.deepStrictEqual(got.allDonePaint, { label: "Finish workout", quiet: false, finish: true, skip: false }, "every exercise done: the purple Finish workout across the whole width, no Skip under it");
+  assert.deepStrictEqual(got.allDonePaint, { label: "Finish Workout", quiet: false, finish: true, skip: false }, "every exercise done: the purple Finish workout across the whole width, no Skip under it");
   assert.deepStrictEqual([got.skippedPaint.finish, got.skippedPaint.skip], [false, false], "a skipped workout: its line with Undo, no button");
   assert.deepStrictEqual([got.coachYes.paint.finish, got.coachYes.paint.skip], [false, false], "finished: the buttons go");
 });

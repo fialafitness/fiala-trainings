@@ -22,7 +22,7 @@ test("the owner's tri-set as it is on record (A and B with 3 sets, done; C with 
 });
 
 test("a program's exercise with fewer sets on purpose (a tri-set of 4, 4 and 3) stays as it is (the owner: \"all of my templates can stay the way they are\"): Done on set 4, and Complete last set never logs a made-up 4th set", () => {
-  assert.deepStrictEqual(r.planned, { c: done, button: "Complete last set →", after: ["a:4:4:done:40/10", "b:4:4:done:30/10", "c:3:3:done:/"] });
+  assert.deepStrictEqual(r.planned, { c: done, button: "Complete Last Set →", after: ["a:4:4:done:40/10", "b:4:4:done:30/10", "c:3:3:done:/"] });
 });
 
 test("Done only for an exercise done with its own sets: one finished early (fewer done) says \"3 sets only\"; a finished workout says Done in the coach's own look (the client's look holds its unfinished card as one still to come, where the line hides); a card of 5 with an exercise of 3 says Done on sets 4 and 5; nothing threw", () => {
@@ -46,7 +46,7 @@ test("the card's sets button on a superset where one exercise has fewer: the sup
 });
 
 test("Sets in the exercise's \"…\" (the coach's own look, a superset only): the choice in effect under the name, a list of its own over the dimmed menu (Default, a line, then fewer), its head closes it again; a pick sets that exercise alone and saves", () => {
-  assert.deepStrictEqual(r.menuMixed, { rows: ["Add alternatives", "Add instructions", "Sets3 sets", "Delete exercise"], list: ["Sets3 sets", "Default (4 sets)", "3 sets ✓", "2 sets", "1 set"], state: { sub: true, dimmed: true, expanded: "true" }, sets: [4, 4, 4], saved: true, open: false });
+  assert.deepStrictEqual(r.menuMixed, { rows: ["Add Alternatives", "Add Instructions", "Sets3 sets", "Delete Exercise"], list: ["Sets3 sets", "Default (4 sets)", "3 sets ✓", "2 sets", "1 set"], state: { sub: true, dimmed: true, expanded: "true" }, sets: [4, 4, 4], saved: true, open: false });
   assert.deepStrictEqual(r.menuDefault, ["SetsDefault (4 sets)", "Default (4 sets) ✓", "3 sets", "2 sets", "1 set"]);
   assert.deepStrictEqual(r.menuFewer, [[2, 4, 3], "1 of 4", { fewer: true, own: "2 sets" }], "the one at the superset's number given fewer: the others keep the 4");
   assert.deepStrictEqual(r.menuHead, { sub: false, dimmed: false, subopen: false, open: true });
@@ -54,7 +54,7 @@ test("Sets in the exercise's \"…\" (the coach's own look, a superset only): th
 });
 
 test("no Sets for an exercise on its own, in the client's app or in the coach's Client view", () => {
-  for (const k of ["menuSingle", "menuClient", "menuPreview"]) assert.deepStrictEqual(r[k], ["Add alternatives", "Add instructions", "Delete exercise"], k);
+  for (const k of ["menuSingle", "menuClient", "menuPreview"]) assert.deepStrictEqual(r[k], ["Add Alternatives", "Add Instructions", "Delete Exercise"], k);
 });
 
 test("fewer with something logged on a set that goes asks first, naming the sets (as the sets button does); Cancel keeps everything", () => {
@@ -88,13 +88,13 @@ test("after the v313 review: a keyboard's pick comes back to the exercise's \"�
   assert.deepStrictEqual(r.keysFold, [["a:4:done", "b:3:done"], "block done per-st", "card-chev"]);   // (v395: per-st, a superset's lines under its exercises)
   assert.deepStrictEqual(r.arrows, ["wopt:3 sets", "wopt:2 sets", "wopt:1 set", "wopt:1 set", "wopt:2 sets", "wopt:3 sets", "wopt:Default (4 sets)", "wopt.mhead:Sets3 sets", "wopt.mhead:Sets3 sets"]);
   assert.deepStrictEqual(r.doubleTap, [true, false, true], "kept through the second tap; a later tap on its head closes it, the menu stays");
-  assert.deepStrictEqual(r.mixedFocus, ["wopt:Add alternatives", "wopt:3 sets"]);
+  assert.deepStrictEqual(r.mixedFocus, ["wopt:Add Alternatives", "wopt:3 sets"]);
 });
 
 test("after the v313 review: an exercise finished before the set counter keeps its own sets done when given more, the added ones open; a number typed into the label and then an alternative picked joins first (the superset's sets); a right-click's menu (the Mac) has Sets too", () => {
   assert.deepStrictEqual(r.legacy, [4, 3, false]);
-  assert.deepStrictEqual(r.altJoin, [true, ["a:3", "b:3", "n:3"], "Cable row"]);
-  assert.deepStrictEqual(r.rightClick, { rows: ["Add alternatives", "Add instructions", "Sets3 sets", "Delete exercise"], list: ["Sets3 sets", "Default (4 sets)", "3 sets ✓", "2 sets", "1 set"], sets: [4, 4, 2], open: false });
+  assert.deepStrictEqual(r.altJoin, [true, ["a:3", "b:3", "n:3"], "Cable Row"]);
+  assert.deepStrictEqual(r.rightClick, { rows: ["Add Alternatives", "Add Instructions", "Sets3 sets", "Delete Exercise"], list: ["Sets3 sets", "Default (4 sets)", "3 sets ✓", "2 sets", "1 set"], sets: [4, 4, 2], open: false });
 });
 
 test("after the second review: an exercise already begun keeps its count when it joins a superset (a finished one is not opened again, and nothing is marked done on the others), and put back it is as it was; a pointer's click on the list's head keeps the keyboard's place (back on Sets); a menu that fits neither under nor over its button (the \"…\" with Sets on a phone turned sideways) stays on the screen", async () => {

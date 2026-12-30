@@ -41,16 +41,16 @@ test("one tap turns a sign on and saves; the other sign goes off as it comes on 
 
 test("the client sees the sign after the reps; a tap anywhere on the phrase, words or sign, opens Last and Best's bubble with what it means, and the card does not take the tap", () => {
   assert.deepStrictEqual(r.clientStart, { a: on("ramp"), b: off, c: on("pyramid") });
-  assert.deepStrictEqual(r.clientRamp, { open: true, stopped: true, words: ["Add weight each set | Start lighter and go up a little every set"] });
-  assert.deepStrictEqual(r.clientPyr, { open: true, stopped: true, words: ["Fewer reps, more weight | Each set, drop the reps and go a little heavier"] });
+  assert.deepStrictEqual(r.clientRamp, { open: true, stopped: true, words: ["Add Weight Each Set | Start lighter and go up a little every set"] });
+  assert.deepStrictEqual(r.clientPyr, { open: true, stopped: true, words: ["Fewer Reps, More Weight | Each set, drop the reps and go a little heavier"] });
 });
 
 test("only the coach turns a sign on or off: not the client, and not the coach looking through the client's eyes", () => {
   assert.deepStrictEqual(r.clientCannot, { data: [false, false], saved: false });
   assert.deepStrictEqual(r.previewView, { a: "ramp", b: null, c: "pyramid" }, "the coach's Client view shows the client's signs");
   assert.deepStrictEqual(r.previewCannot, { data: [false, false], saved: false });
-  assert.deepStrictEqual(r.previewTip, { open: true, stopped: true, words: ["Fewer reps, more weight | Each set, drop the reps and go a little heavier"] }, "the coach in the Client view taps the phrase and reads what his client will");
-  assert.match(src, /<button class="ramp-btn trainer-only" type="button" aria-pressed="false" aria-label="Add weight each set" title="Add weight each set">\$\{RAMP_ICON\}<\/button><button class="pyr-btn trainer-only" type="button" aria-pressed="false" aria-label="Fewer reps, more weight" title="Fewer reps, more weight">\$\{PYR_ICON\}<\/button>/, "the client's look hides the buttons (trainer-only); VoiceOver reads each as a switch with its name");
+  assert.deepStrictEqual(r.previewTip, { open: true, stopped: true, words: ["Fewer Reps, More Weight | Each set, drop the reps and go a little heavier"] }, "the coach in the Client view taps the phrase and reads what his client will");
+  assert.match(src, /<button class="ramp-btn trainer-only" type="button" aria-pressed="false" aria-label="Add Weight Each Set" title="Add Weight Each Set">\$\{RAMP_ICON\}<\/button><button class="pyr-btn trainer-only" type="button" aria-pressed="false" aria-label="Fewer Reps, More Weight" title="Fewer Reps, More Weight">\$\{PYR_ICON\}<\/button>/, "the client's look hides the buttons (trainer-only); VoiceOver reads each as a switch with its name");
   assert.match(html, /body\.client \.trainer-only \{ display: none !important; \}/);
 });
 
@@ -70,8 +70,8 @@ test("the two buttons sit together, left of play: an outline when off, the ink d
   assert.ok(html.includes("  .ramp-tip { display: inline; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; appearance: none; font: inherit; color: inherit; letter-spacing: inherit; text-align: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }"), "the phrase in the line's own type, no box of its own");
   assert.ok(!html.includes(".ramp-tip::before"), "no tap area grown round a small arrow: the phrase is wide enough, and stays inside its line");
   assert.ok(html.includes("  @media (hover: none) { .ex-icons .ramp-btn:hover:not(.pr), .ex-icons .pyr-btn:hover:not(.pr) { opacity: 1; } }"), "on a touch screen a tap's hover stays: a switch must not stay dimmed after it (v399: pressed, it dims as the discs beside it)");
-  assert.match(src, /const RAMP_TIP = \["Add weight each set", "Start lighter and go up a little every set"\];/);
-  assert.match(src, /const PYR_TIP = \["Fewer reps, more weight", "Each set, drop the reps and go a little heavier"\];/);
+  assert.match(src, /const RAMP_TIP = \["Add Weight Each Set", "Start lighter and go up a little every set"\];/);
+  assert.match(src, /const PYR_TIP = \["Fewer Reps, More Weight", "Each set, drop the reps and go a little heavier"\];/);
   assert.ok(src.includes("const PYR_ICON = '<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M5.85 3.95A0.7 0.7 0 0 1 6.55 3.25"), "his pick A, Tiers: our own solid path on the arrow's grid");
 });
 

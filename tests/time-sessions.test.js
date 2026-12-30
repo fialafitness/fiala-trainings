@@ -13,7 +13,7 @@ const stop = () => { for (const t of maps.timers.values()) clearTimeout(t); maps
 const tap = { detail: 0, isTrusted: false, preventDefault() {}, stopPropagation() {} };
 const PK = { id: "pc", name: "Concierge Month", clientName: "Concierge Membership", kind: "monthly", size: 8, inPerson: true, whenDone: "renew" };
 const month = (extra = {}) => ({ id: "pc", name: "Concierge Month", clientName: "Concierge Membership", kind: "monthly", size: 8, startedOn: day(-30), whenDone: "renew", ...extra });   // 4 weeks from 30 days ago: this stretch began 2 days ago, 26 days left
-const row = (id) => ({ id, label: "1", name: "Back squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
+const row = (id) => ({ id, label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
 const done = (id, n, extra = {}) => ({ id, clientId: "c1", title: "Legs " + id, date: day(n), createdAt: at(n - 3), completedAt: at(n), completedBy: "trainer", inPerson: true, skippedAt: null, rows: [row("r" + id)], ...extra });
 const planned = (id, n, extra = {}) => ({ id, clientId: "c1", title: "Legs " + id, date: day(n), createdAt: at(-5), completedAt: null, inPerson: true, skippedAt: null, rows: [row("r" + id)], ...extra });
 function page(plan, list = [], { client = false } = {}) {
@@ -37,7 +37,7 @@ test("the card counts the sessions of the stretch it is in, sessions first: \"2 
 
 test("all used before the stretch ends: \"All used\"; a Late cancel counts as one; a skip or a missed workout never does", () => {
   page(month(), Array.from({ length: 8 }, (_, k) => done("s" + k, -1 - (k % 2))));
-  assert.strictEqual(card(), "8 of 8 | All used · 26 days left");
+  assert.strictEqual(card(), "8 of 8 | All Used · 26 days left");
   page(month(), [done("a", -1), planned("l", -1, { skippedAt: at(-1), lateCancel: at(-1), skipReason: "Sick" }), planned("k", 0, { skippedAt: at(0), skipReason: "Travel" }), planned("m", -1, { missed: true })]);
   assert.strictEqual(card(), "2 of 8 | 26 days left");
   assert.ok(fns.lateOn ? true : true);

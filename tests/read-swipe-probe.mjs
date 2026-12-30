@@ -7,8 +7,8 @@ const SEED = `(() => { const i = window.__i, { fns, maps } = i;
   const ago = (m) => new Date(Date.now() - m * 60e3).toISOString();
   for (const [id, name] of [["c1", "Jordan Lee"], ["c2", "Sam Rivera"], ["c3", "Ava Chen"]]) maps.clients.set(id, { id, name, unit: "lb", createdAt: "2026-11-01T10:00:00.000Z", seenFinished: [], seenNotes: [], seenOther: [], notes: { log: [] } });
   const R = (id, name, posts) => ({ id, label: "1", name, sets: 3, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], posts });
-  maps.trainings.set("t1", { id: "t1", clientId: "c1", title: "Back", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: ago(20), completedBy: "client", skippedAt: null, rows: [R("r1", "Lat pulldown", [])] });
-  maps.trainings.set("t2", { id: "t2", clientId: "c2", title: "Push", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [R("r2", "Bench press", [{ id: "p1", at: ago(40), by: "client", text: "Felt a pinch in my left shoulder" }])] });
+  maps.trainings.set("t1", { id: "t1", clientId: "c1", title: "Back", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: ago(20), completedBy: "client", skippedAt: null, rows: [R("r1", "Lat Pulldown", [])] });
+  maps.trainings.set("t2", { id: "t2", clientId: "c2", title: "Push", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [R("r2", "Bench Press", [{ id: "p1", at: ago(40), by: "client", text: "Felt a pinch in my left shoulder" }])] });
   maps.trainings.set("t3", { id: "t3", clientId: "c3", title: "Legs", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: ago(60), skipReason: "Sick", rows: [R("r3", "Squat", [])] });
   i.set({ view: { name: "clients" }, renderedTraining: null, tab: "workouts" }); fns.render(); fns.openInbox(); return true; })()`;
 await runScene(async (p) => {
@@ -147,8 +147,8 @@ await runScene(async (p) => {
     return { atDown, atUp, after };
   }
   if (SCENE === "noteesc") {                                           // check round 2, R2-2: Escape on the note sheet with one of his notes swiped open (two fingers on a Mac)
-    await p.evalJs(`(async () => { const i = __i, f = i.fns; f.closeInbox(); const d = f.today(), W = { id: "t1", title: "Upper body", date: d }, EX = { id: "a", name: "Back squat" }, at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
-      __seed({ view: "training", c: { notes: { log: [{ id: "noten00001", at: at(1), text: "Lower back rounds after rep 6. Drop to 95 lb next time.", workout: W, ex: EX }, { id: "noten00002", at: at(2), text: "Second private note", workout: W, ex: EX }] } }, rows: [{ id: "a", label: "1", name: "Back squat" }] });
+    await p.evalJs(`(async () => { const i = __i, f = i.fns; f.closeInbox(); const d = f.today(), W = { id: "t1", title: "Upper body", date: d }, EX = { id: "a", name: "Back Squat" }, at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
+      __seed({ view: "training", c: { notes: { log: [{ id: "noten00001", at: at(1), text: "Lower back rounds after rep 6. Drop to 95 lb next time.", workout: W, ex: EX }, { id: "noten00002", at: at(2), text: "Second private note", workout: W, ex: EX }] } }, rows: [{ id: "a", label: "1", name: "Back Squat" }] });
       await __wait(250); const t = i.maps.trainings.get("t1"); f.openPosts(t, { rows: [t.rows[0]] }); await __wait(400); const b = document.querySelector('#psSeg button[data-side="own"]'); if (b) b.click(); await __wait(400); return true; })()`);
     const b = await box("#psBody .ps-rows li"); if (!b) return { error: "no private rows" };
     for (let k = 0; k < 12; k++) { await p.send("Input.dispatchMouseEvent", { type: "mouseWheel", x: b.x + b.w / 2, y: b.y + b.h / 2, deltaX: 12, deltaY: 0 }); await sleep(16); } await sleep(500);

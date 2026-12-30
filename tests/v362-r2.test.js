@@ -19,7 +19,7 @@ const tap = { detail: 0, isTrusted: false, preventDefault() {}, stopPropagation(
 const PKS = [{ id: "pc", name: "Concierge Month", kind: "monthly", size: 8, inPerson: true, whenDone: "renew", carry: true }, { id: "pp", name: "Monthly 8", kind: "monthly", size: 8, inPerson: true, whenDone: "pause" }];
 const pause = (s0, u, extra = {}) => ({ id: "pp", name: "Monthly 8", kind: "monthly", size: 8, startedOn: day(s0), until: day(u), whenDone: "pause", ...extra });
 const renew = (s0, extra = {}) => ({ id: "pc", name: "Concierge Month", kind: "monthly", size: 8, startedOn: day(s0), whenDone: "renew", ...extra });
-const row = (id) => ({ id, label: "1", name: "Back squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
+const row = (id) => ({ id, label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
 const done = (id, n) => ({ id, clientId: "c1", title: "Legs " + id, date: day(n), createdAt: at(n - 3), completedAt: at(n), completedBy: "trainer", inPerson: true, skippedAt: null, rows: [row("r" + id)] });
 const planned = (id, n) => ({ id, clientId: "c1", title: "Legs " + id, date: day(n), createdAt: at(-5), completedAt: null, inPerson: true, skippedAt: null, rows: [row("r" + id)] });
 function page(plan, list = []) {

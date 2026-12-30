@@ -94,10 +94,10 @@ test("(#18) a renamed exercise stays renamed: on a workout whose save meets the 
     const sb = makeSupabase(); app.reset(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, syncedOnce: true });
     maps.hiddenKeys.clear(); maps.customNames.clear(); maps.customVideos.clear(); fns.refreshNames();
     maps.clients.set("c1", { id: "c1", name: "Jane", unit: "lb" });
-    const doc = { id: "T", clientId: "c1", title: "Arms", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "r1", label: "1", name: "Tricep pushdown", sets: 3, reps: "10", weights: [], repsDone: [], setsDone: 0, alts: [] }] };
+    const doc = { id: "T", clientId: "c1", title: "Arms", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "r1", label: "1", name: "Tricep Pushdown", sets: 3, reps: "10", weights: [], repsDone: [], setsDone: 0, alts: [] }] };
     sb.seed("ft_trainings", "T", doc, { client_id: "c1" }); maps.trainings.set("T", JSON.parse(JSON.stringify(doc))); maps.seenAt.set("trainings/T", "S0");
     const srv = sb.tables.ft_trainings.get("T"); srv.data.rows[0].weights = ["40"]; srv.data.rows[0].repsDone = ["10"]; srv.data.rows[0].setsDone = 1;   // the client logged a set since his last read
-    await fns.renameExercise("triceppushdown", "Tricep pushdown", "Cable pushdown"); await settle();
+    await fns.renameExercise("triceppushdown", "Tricep Pushdown", "Cable pushdown"); await settle();
     const s = sb.tables.ft_trainings.get("T").data.rows[0];
     assert.strictEqual(s.name, "Cable pushdown"); assert.strictEqual(maps.trainings.get("T").rows[0].name, "Cable pushdown"); assert.deepStrictEqual(s.weights, ["40"], "and her set stays");
   }
@@ -105,10 +105,10 @@ test("(#18) a renamed exercise stays renamed: on a workout whose save meets the 
     const sb = makeSupabase(); app.reset(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, syncedOnce: true });
     maps.hiddenKeys.clear(); maps.customNames.clear(); maps.customVideos.clear(); fns.refreshNames();
     maps.clients.set(TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates" });
-    const tdoc = { id: "P", clientId: TEMPLATES_ID, title: "Day 1", date: "2026-01-01", createdAt: "2026-01-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "r1", label: "1", name: "Tricep pushdown", sets: 3, reps: "10", weights: [], repsDone: [], alts: [] }] };
+    const tdoc = { id: "P", clientId: TEMPLATES_ID, title: "Day 1", date: "2026-01-01", createdAt: "2026-01-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "r1", label: "1", name: "Tricep Pushdown", sets: 3, reps: "10", weights: [], repsDone: [], alts: [] }] };
     sb.seed("ft_trainings", "P", tdoc, { client_id: TEMPLATES_ID }); maps.trainings.set("P", JSON.parse(JSON.stringify(tdoc))); maps.seenAt.set("trainings/P", sb.tables.ft_trainings.get("P").updated_at);
     app.set({ templateDraft: { id: "P", snapshot: JSON.stringify(maps.trainings.get("P")), dirty: false, saving: false } });   // the clean draft its page leaves behind
-    await fns.renameExercise("triceppushdown", "Tricep pushdown", "Cable pushdown"); await settle();
+    await fns.renameExercise("triceppushdown", "Tricep Pushdown", "Cable pushdown"); await settle();
     assert.strictEqual(sb.tables.ft_trainings.get("P").data.rows[0].name, "Cable pushdown", "saved, not parked");
     assert.strictEqual(app.get().templateDraft.dirty, false, "no Unsaved changes on the template");
   }

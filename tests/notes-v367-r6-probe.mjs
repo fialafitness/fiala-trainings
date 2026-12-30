@@ -9,8 +9,8 @@ await runScene(async (p) => {
   const own = async (k, fn) => { try { out[k] = await fn(); } catch (e) { out[k] = { error: String((e && e.message) || e).slice(0, 500) }; } };
   await p.evalJs(`(() => {
     window.__notesSeed = async ({ view = "training" } = {}) => { const i = __i, f = i.fns; if (f.closePosts) f.closePosts(); await __wait(60);
-      const d = f.today(), W = { id: "t1", title: "Upper body", date: d }, EX = { id: "a", name: "Back squat" }, at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
-      __seed({ view, c: { notes: { log: [{ id: "noten00001", at: at(1), text: "Lower back rounds after rep 6. Drop to 95 lb next time.", workout: W, ex: EX }, { id: "noten00009", at: at(9), text: ${JSON.stringify(LONG)} }] } }, rows: [{ id: "a", label: "1", name: "Back squat" }, { id: "b", label: "2", name: "Leg curl" }] });
+      const d = f.today(), W = { id: "t1", title: "Upper body", date: d }, EX = { id: "a", name: "Back Squat" }, at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
+      __seed({ view, c: { notes: { log: [{ id: "noten00001", at: at(1), text: "Lower back rounds after rep 6. Drop to 95 lb next time.", workout: W, ex: EX }, { id: "noten00009", at: at(9), text: ${JSON.stringify(LONG)} }] } }, rows: [{ id: "a", label: "1", name: "Back Squat" }, { id: "b", label: "2", name: "Leg Curl" }] });
       const M = __i.maps; M.clients.set("c2", { id: "c2", name: "Mia Lee", email: "mia@example.com", phone: "+1 555 0101", unit: "lb", notes: { log: [] } });
       M.trainings.set("t2", { id: "t2", clientId: "c2", title: "Legs", date: f.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "m", label: "1", name: "Deadlift", sets: 3, reps: "5", rest: "", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], posts: [] }] });
       i.set({ syncedOnce: true }); f.render(); await __wait(200); f.bnNews(); await __wait(100); return true; };

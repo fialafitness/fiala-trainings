@@ -20,9 +20,9 @@ const stop = () => { for (const t of maps.timers.values()) clearTimeout(t); maps
 const C = "6b1f0c2a-3d4e-4f5a-8b6c-7d8e9f0a1b2c", W = "8c2a1b3d-4e5f-4a6b-9c7d-8e9f0a1b2c3d", T = TEMPLATES_ID;
 const AT = "2026-11-18T08:00:00.000Z", DONE = "2026-11-25T18:20:00.000Z";
 const row = (id, label, name, extra = {}) => ({ id, label, name, sets: 3, reps: "10", weights: [], repsDone: [], setsDone: 0, done: false, note: "", ...extra });
-const legs = (extra = {}) => ({ id: W, clientId: C, title: "Legs", date: "2026-11-25", createdAt: AT, completedAt: null, skippedAt: null, rows: [row("r1", "1", "Back squat"), row("r2", "2", "Leg curl"), row("r3", "3", "Seated calf raise")], ...extra });
+const legs = (extra = {}) => ({ id: W, clientId: C, title: "Legs", date: "2026-11-25", createdAt: AT, completedAt: null, skippedAt: null, rows: [row("r1", "1", "Back Squat"), row("r2", "2", "Leg Curl"), row("r3", "3", "Seated Calf Raise")], ...extra });
 const logged = (n) => ({ weights: Array(n).fill("100"), repsDone: Array(n).fill("10"), setsDone: n, done: n >= 3 });
-const finishedLegs = () => legs({ completedAt: DONE, completedBy: "client", rows: [row("r1", "1", "Back squat", logged(3)), row("r2", "2", "Leg curl", logged(3)), row("r3", "3", "Seated calf raise", logged(3))] });
+const finishedLegs = () => legs({ completedAt: DONE, completedBy: "client", rows: [row("r1", "1", "Back Squat", logged(3)), row("r2", "2", "Leg Curl", logged(3)), row("r3", "3", "Seated Calf Raise", logged(3))] });
 const deletes = (sb) => sb.log.filter((e) => e.op === "delete").length;
 let told = [];
 const spy = () => { told = []; const was = ui.keptWorkout; ui.keptWorkout = (id, kept, how) => told.push({ id, how, finished: kept.finished, skipped: kept.skipped, sets: kept.sets }); return () => { ui.keptWorkout = was; }; };
@@ -51,9 +51,9 @@ test("his Delete of a workout the client finished since this device read it: the
 
 test("a set logged or a skip since: kept the same way; a change of his other device only (a new name): the Delete goes", async () => {
   for (const [what, data, gone] of [
-    ["two sets logged", legs({ rows: [row("r1", "1", "Back squat", logged(2)), row("r2", "2", "Leg curl"), row("r3", "3", "Seated calf raise")] }), false],
+    ["two sets logged", legs({ rows: [row("r1", "1", "Back Squat", logged(2)), row("r2", "2", "Leg Curl"), row("r3", "3", "Seated Calf Raise")] }), false],
     ["skipped, with her reason", legs({ skippedAt: DONE, skipReason: "Sick" }), false],
-    ["an exercise finished early, nothing logged", legs({ rows: [row("r1", "1", "Back squat", { done: true }), row("r2", "2", "Leg curl"), row("r3", "3", "Seated calf raise")] }), false],
+    ["an exercise finished early, nothing logged", legs({ rows: [row("r1", "1", "Back Squat", { done: true }), row("r2", "2", "Leg Curl"), row("r3", "3", "Seated Calf Raise")] }), false],
     ["his iPad renamed it", legs({ title: "Legs and core" }), true],
   ]) {
     const sb = makeSupabase(); await coachOn(sb); const undo = spy();

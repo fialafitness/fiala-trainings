@@ -8,7 +8,7 @@ await runScene(async (p) => {
   const out = { pins: {} };
   await p.evalJs(`(() => { window.__mk = (n, extra) => { const i = window.__i, { fns, maps } = i; __seed({ view: "clients" }); maps.clients.clear(); maps.trainings.clear();
     for (let k = 0; k < n; k++) { const id = "c" + k; maps.clients.set(id, { id, name: ["Alex Moreno", "Jordan Lee", "Sam Rivera", "Taylor Brooks", "Maya Chen", "Chris Walker", "Emma Davis", "Noah Patel", "Olivia Grant", "Ethan Brooks", "Ava Johnson", "Liam Smith"][k % 12], unit: "lb", sort: k, notes: { log: [] }, ...(extra || {}) });
-      if (!(extra && extra.paused)) maps.trainings.set("t" + k, { id: "t" + k, clientId: id, title: "Legs", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "r" + k, label: "1", name: "Back squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] }); }
+      if (!(extra && extra.paused)) maps.trainings.set("t" + k, { id: "t" + k, clientId: id, title: "Legs", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "r" + k, label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] }); }
     maps.clients.set("00000000-0000-4000-8000-0000000000f1", { id: "00000000-0000-4000-8000-0000000000f1", name: "Templates", kind: "templates", sort: -1 });
     i.set({ view: { name: "clients" }, renderedTraining: null }); fns.render(); return true; }; return true; })()`);
   for (const w of [320, 375, 390, 393, 402, 430, 440]) {

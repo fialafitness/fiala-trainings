@@ -19,13 +19,13 @@ const canon = (x) => squash(x);
 
 // the made-up client of the pictures: a goblet squat from 30 Sep (before reps were logged: its weight alone) to today, a push-up, a plank, a deadlift once in kg
 const sessions = () => [
-  done("w1", "2026-09-30", [row("Goblet squat", ["25", "25", "25"], [])], { title: "Full body", inPerson: true }),
-  done("w2", "2026-10-09", [row("Goblet squat", ["30", "30", "30"], ["10", "10", "10"]), row("Push-up", [], ["10", "10"]), row("Romanian deadlift", ["65"], ["10"])], { inPerson: true }),
-  done("w3", "2026-10-19", [row("Goblet squat", ["35", "35", "35"], ["10", "10", "10"]), row("Plank", [], ["30"], { reps: "45 sec" })], { inPerson: true }),
-  done("w4", "2026-11-09", [row("Goblet squat", ["35", "35", "35"], ["10", "10", "10"]), row("Push-up", [], ["12", "12"])], { inPerson: true }),
+  done("w1", "2026-09-30", [row("Goblet Squat", ["25", "25", "25"], [])], { title: "Full body", inPerson: true }),
+  done("w2", "2026-10-09", [row("Goblet Squat", ["30", "30", "30"], ["10", "10", "10"]), row("Push-Up", [], ["10", "10"]), row("Romanian deadlift", ["65"], ["10"])], { inPerson: true }),
+  done("w3", "2026-10-19", [row("Goblet Squat", ["35", "35", "35"], ["10", "10", "10"]), row("Plank", [], ["30"], { reps: "45 sec" })], { inPerson: true }),
+  done("w4", "2026-11-09", [row("Goblet Squat", ["35", "35", "35"], ["10", "10", "10"]), row("Push-Up", [], ["12", "12"])], { inPerson: true }),
   done("w6", "2026-11-13", [row("Romanian deadlift", ["30"], ["10"], { unit: "kg" })]),
-  done("w5", T0, [row("Goblet squat", ["35", "40", "40"], ["10", "10", "10"]), row("Plank", [], ["60"], { reps: "45 sec" })], { inPerson: true }),
-  { id: "later", clientId: "c1", title: "Lower body", date: "2026-11-18", createdAt: at(T0), completedAt: null, skippedAt: null, rows: [row("Goblet squat", ["50"], [], { setsDone: 0, done: false })] },   // planned with a weight typed in, nothing done: not a session
+  done("w5", T0, [row("Goblet Squat", ["35", "40", "40"], ["10", "10", "10"]), row("Plank", [], ["60"], { reps: "45 sec" })], { inPerson: true }),
+  { id: "later", clientId: "c1", title: "Lower body", date: "2026-11-18", createdAt: at(T0), completedAt: null, skippedAt: null, rows: [row("Goblet Squat", ["50"], [], { setsDone: 0, done: false })] },   // planned with a weight typed in, nothing done: not a session
 ];
 
 test("Attendance: the 4 whole weeks before this one, finished of all but the still planned (a past one never done is missed), the skips' reasons, in person or on their own", () => {
@@ -48,7 +48,7 @@ test("Attendance: the 4 whole weeks before this one, finished of all but the sti
 test("the lifts: each exercise's sessions, oldest first, its top set by the card's rules, and a new best where the card says NEW BEST", () => {
   const L = liftsOf(sessions(), canon, T0, "lb"), g = L.get("gobletsquat");
   assert.deepStrictEqual(g.points.map((p) => [p.date, p.top.w, p.top.rp, p.gold]), [["2026-09-30", 25, null, false], ["2026-10-09", 30, 10, true], ["2026-10-19", 35, 10, true], ["2026-11-09", 35, 10, false], [T0, 40, 10, true]], "a planned one with nothing done is not a session");
-  const ahead = liftsOf([...sessions(), done("ahead", "2026-11-18", [row("Goblet squat", ["45"], ["10"])], { completedAt: null })], canon, T0, "lb").get("gobletsquat");
+  const ahead = liftsOf([...sessions(), done("ahead", "2026-11-18", [row("Goblet Squat", ["45"], ["10"])], { completedAt: null })], canon, T0, "lb").get("gobletsquat");
   assert.deepStrictEqual(ahead.points.slice(-1).map((p) => [p.date, p.top.w, p.gold]), [["2026-11-18", 45, true]], "sets logged in a workout ahead of its day count, as on the card's Best and the Look up (the v311 review)");
   assert.deepStrictEqual(g.points[4].sets.map((s) => s.w + "x" + s.rp), ["35x10", "40x10", "40x10"]);
   assert.deepStrictEqual([L.get("plank").kind, L.get("plank").tunit, L.get("plank").points.map((p) => p.top.rp)], ["time", "sec", [30, 60]]);
@@ -56,9 +56,9 @@ test("the lifts: each exercise's sessions, oldest first, its top set by the card
   assert.strictEqual(bestOf(g).date, T0);
   const tie = { timed: false, points: [{ date: "2026-11-02", top: { w: 61.2, rp: 5, u: "kg" } }, { date: "2026-11-09", top: { w: 135, rp: 5, u: "lb" } }] };
   assert.deepStrictEqual([bestOf(tie).top.w, bestOf(tie).top.u], [135, "lb"], "the card's Best: of the same set in two units the heavier, 135 lb, never 134.9 (the v311 review)");
-  const again = liftsOf([...sessions(), done("rep", "2026-11-18", [row("Goblet squat", ["40", "40"], ["10", "10"])])], canon, T0, "lb").get("gobletsquat");
+  const again = liftsOf([...sessions(), done("rep", "2026-11-18", [row("Goblet Squat", ["40", "40"], ["10", "10"])])], canon, T0, "lb").get("gobletsquat");
   assert.deepStrictEqual([bestOf(again).top.w, bestOf(again).date], [40, T0], "a best matched again later keeps the day it was set (the v311 check: a repeated top set read Today)");
-  const twice = liftsOf([done("t1", "2026-11-02", [row("Dumbbell bench press", ["11.3"], ["10"], { unit: "kg" }), row("Dumbbell bench press", ["11.25"], ["12"], { unit: "kg" })]), done("t2", "2026-11-09", [row("Dumbbell bench press", ["25", "25"], ["8", "8"])])], canon, T0, "lb").get("dumbbellbenchpress");
+  const twice = liftsOf([done("t1", "2026-11-02", [row("Dumbbell Bench Press", ["11.3"], ["10"], { unit: "kg" }), row("Dumbbell Bench Press", ["11.25"], ["12"], { unit: "kg" })]), done("t2", "2026-11-09", [row("Dumbbell Bench Press", ["25", "25"], ["8", "8"])])], canon, T0, "lb").get("dumbbellbenchpress");
   assert.deepStrictEqual([bestOf(twice).top.w, bestOf(twice).top.rp], [11.25, 12], "an exercise twice in one workout: every row folded, as the card's Best (the band is not transitive)");
   const mins = liftsOf([done("h1", "2026-11-02", [row("Plank", [], ["100"], { reps: "60 sec" })]), done("h2", "2026-11-09", [row("Plank", [], ["1.67"], { reps: "2 min" })])], canon, T0, "lb").get("plank");
   assert.deepStrictEqual([mins.tunit, mins.points.map((p) => [p.top.rp, p.gold])], ["min", [[1.67, false], [1.67, false]]], "holds in the newest plan's unit, rounded as the card rounds them: 100 sec is 1.67 min, no new best");
@@ -66,12 +66,12 @@ test("the lifts: each exercise's sessions, oldest first, its top set by the card
 
 test("Getting stronger: done in the last 8 weeks and better than the first time, the most done first; New bests: this month's, one an exercise, newest first", () => {
   const L = liftsOf(sessions(), canon, T0, "lb");
-  assert.deepStrictEqual(strongerLifts(L, T0).map((x) => x.e.name + " " + x.recent), ["Goblet squat 5", "Plank 2", "Romanian deadlift 2", "Push-up 2"]);
-  assert.deepStrictEqual(monthBests(L, T0).map((x) => x.e.name + " " + x.p.date), ["Goblet squat " + T0, "Plank " + T0, "Romanian deadlift 2026-11-13", "Push-up 2026-11-09"]);
+  assert.deepStrictEqual(strongerLifts(L, T0).map((x) => x.e.name + " " + x.recent), ["Goblet Squat 5", "Plank 2", "Romanian Deadlift 2", "Push-Up 2"]);
+  assert.deepStrictEqual(monthBests(L, T0).map((x) => x.e.name + " " + x.p.date), ["Goblet Squat " + T0, "Plank " + T0, "Romanian Deadlift 2026-11-13", "Push-Up 2026-11-09"]);
   assert.deepStrictEqual(strongerLifts(L, "2027-03-01"), [], "nothing done for 8 weeks: nothing listed");
-  const same = liftsOf([done("o1", "2026-09-30", [row("Goblet squat", ["25", "25"], [])]), done("o2", "2026-11-09", [row("Goblet squat", ["25", "25"], ["8", "8"])])], canon, T0, "lb");
+  const same = liftsOf([done("o1", "2026-09-30", [row("Goblet Squat", ["25", "25"], [])]), done("o2", "2026-11-09", [row("Goblet Squat", ["25", "25"], ["8", "8"])])], canon, T0, "lb");
   assert.deepStrictEqual(strongerLifts(same, T0), [], "the same weight as before reps were logged is not stronger (the v311 review)");
-  const day = liftsOf([done("y1", T0, [row("Goblet squat", ["25"], ["10"])]), done("y2", T0, [row("Goblet squat", ["30"], ["10"])], { createdAt: at(T0).replace("12:", "13:") })], canon, T0, "lb");
+  const day = liftsOf([done("y1", T0, [row("Goblet Squat", ["25"], ["10"])]), done("y2", T0, [row("Goblet Squat", ["30"], ["10"])], { createdAt: at(T0).replace("12:", "13:") })], canon, T0, "lb");
   assert.deepStrictEqual(strongerLifts(day, T0), [], "two sessions on one day are no first time to grow from");
   assert.deepStrictEqual(L.get("gobletsquat") && strongerLifts(L, T0)[0].gain.by, "weight");
 });
@@ -88,8 +88,8 @@ test("what grew: a hold longer, a carry farther, heavier past the band (no weigh
 });
 
 test("Discomfort: an exercise cut short for it on two days within 4 weeks; a complete one, an older one or one day alone is not", () => {
-  const cut = (d, setsDone, more = {}) => done("d" + d + setsDone, d, [row("Push-up", [], [], { sets: 3, setsDone, earlyReason: "Discomfort", ...more })]);
-  assert.deepStrictEqual(discomforts([cut("2026-11-04", 1), cut("2026-11-11", 1), cut("2026-11-12", 3)], canon, T0), [{ key: "pushup", name: "Push-up", days: ["2026-11-04", "2026-11-11"], skipped: false, early: true }]);
+  const cut = (d, setsDone, more = {}) => done("d" + d + setsDone, d, [row("Push-Up", [], [], { sets: 3, setsDone, earlyReason: "Discomfort", ...more })]);
+  assert.deepStrictEqual(discomforts([cut("2026-11-04", 1), cut("2026-11-11", 1), cut("2026-11-12", 3)], canon, T0), [{ key: "pushup", name: "Push-Up", days: ["2026-11-04", "2026-11-11"], skipped: false, early: true }]);
   assert.deepStrictEqual(discomforts([cut("2026-10-10", 1), cut("2026-11-11", 0)], canon, T0), [], "one is older than 4 weeks");
   assert.deepStrictEqual(discomforts([cut("2026-11-11", 3), cut("2026-11-12", 3)], canon, T0), [], "a stale reason on complete rows");
   assert.deepStrictEqual(discomforts([cut("2026-11-10", 0), cut("2026-11-12", 0)], canon, T0)[0].skipped, true);
@@ -119,19 +119,19 @@ const scroller = () => {
 const page = () => { try { return JSON.parse(localStorage.getItem("fiala.trainings.page")); } catch (_) { return null; } };
 const ENT = { "&rsaquo;": "›", "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
 const text = (h) => String(h).replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "|").replace(/\|+/g, "|").replace(/&\w+;|&#39;/g, (m) => ENT[m] || m);   // the words a person reads, each piece between bars
-const discomfort = [done("x1", "2026-11-04", [row("Push-up", [], ["8"], { sets: 3, setsDone: 1, earlyReason: "Discomfort" })], { title: "Upper body" }), done("x2", "2026-11-11", [row("Push-up", [], ["6"], { sets: 3, setsDone: 1, earlyReason: "Discomfort" })], { title: "Upper body" })];
+const discomfort = [done("x1", "2026-11-04", [row("Push-Up", [], ["8"], { sets: 3, setsDone: 1, earlyReason: "Discomfort" })], { title: "Upper body" }), done("x2", "2026-11-11", [row("Push-Up", [], ["6"], { sets: 3, setsDone: 1, earlyReason: "Discomfort" })], { title: "Upper body" })];
 
 test("the coach's view: the Discomfort note on top, Attendance, Getting stronger in the client's first name (no he or she), New bests, Sessions with the package", () => pinned(() => {
   setup(false, discomfort);
-  assert.strictEqual(text($("pgNotes").innerHTML), "|Discomfort twice on Push-up|Finished it early on Nov 4 and Nov 11|›|");
+  assert.strictEqual(text($("pgNotes").innerHTML), "|Discomfort twice on Push-Up|Finished it early on Nov 4 and Nov 11|›|");
   assert.strictEqual($("pgAttend").hidden, false);
-  assert.strictEqual(text($("pgAttend").innerHTML), "|Attendance|Last 4 weeks|100%|of planned workouts|5|finished|In person\u00a02 · On their own\u00a03|", "the five of the 4 weeks, each finished; In person inside the bar, the longest");
-  assert.ok(/<span class="pg-bar done" style="--w:100\.0%"><span>In person\u00a02/.test($("pgAttend").innerHTML));
+  assert.strictEqual(text($("pgAttend").innerHTML), "|Attendance|Last 4 Weeks|100%|of planned workouts|5|finished|In Person\u00a02 · On Their Own\u00a03|", "the five of the 4 weeks, each finished; In person inside the bar, the longest");
+  assert.ok(/<span class="pg-bar done" style="--w:100\.0%"><span>In Person\u00a02/.test($("pgAttend").innerHTML));
   assert.deepStrictEqual([$("pgStrongCap").hidden, $("pgStrong").hidden, $("pgStrong").dataset.key], [false, false, "gobletsquat"]);
-  assert.strictEqual(text($("pgStrong").innerHTML), "|Goblet squat|›|Jane is lifting 15 lb more than the first time, Sep 30.|40 lb × 10|Today|25 lb|Sep 30|");
+  assert.strictEqual(text($("pgStrong").innerHTML), "|Goblet Squat|›|Jane is lifting 15 lb more than the first time, Sep 30.|40 lb × 10|Today|25 lb|Sep 30|");
   assert.ok(/class="pg-bar now" style="--w:100\.0%"/.test($("pgStrong").innerHTML) && /class="pg-bar then" style="--w:62\.5%"/.test($("pgStrong").innerHTML), "the bars as long as their weights");
-  assert.strictEqual(text($("pgStrongList").innerHTML), "|Plank|from 30 sec|60 sec|›|Romanian deadlift|from 65 lb × 10|66.1 lb × 10|›|", "the rest, each from its first time to its latest (the push-up, cut short twice since its best, is not getting stronger)");
-  assert.strictEqual(text($("pgBests").innerHTML), "|New bests|November|4|this month|Goblet squat|Today|40 lb × 10|›|Plank|Today|60 sec|›|Romanian deadlift|Fri, Nov 13|66.1 lb × 10|›|All bests|›|", "four this month, the three newest shown");
+  assert.strictEqual(text($("pgStrongList").innerHTML), "|Plank|from 30 sec|60 sec|›|Romanian Deadlift|from 65 lb × 10|66.1 lb × 10|›|", "the rest, each from its first time to its latest (the push-up, cut short twice since its best, is not getting stronger)");
+  assert.strictEqual(text($("pgBests").innerHTML), "|New Bests|November|4|this month|Goblet Squat|Today|40 lb × 10|›|Plank|Today|60 sec|›|Romanian Deadlift|Fri, Nov 13|66.1 lb × 10|›|All Bests|›|", "four this month, the three newest shown");
   assert.strictEqual(text($("pgSessions").innerHTML), "|Sessions|Package 2|13|with you|This package: 3 of 10|", "8 before the app and 5 in it: the 13th, the 3rd of package 2 (the number the package's own, its correction included: the v311 check)");
   assert.ok(!/\b(he|she|his|her|him)\b/i.test(text($("pgStrong").innerHTML + $("pgAttend").innerHTML + $("pgSessions").innerHTML)));
 }));
@@ -140,7 +140,7 @@ test("the client's own app: no Discomfort note, You’re … than on your first 
   setup(true, discomfort);
   assert.strictEqual($("pgNotes").innerHTML, "", "the coach's alone");
   assert.ok(text($("pgStrong").innerHTML).includes("|You’re lifting 15 lb more than on your first time, Sep 30.|"));
-  assert.ok(text($("pgAttend").innerHTML).includes("|In person\u00a02 · On your own\u00a03|"));
+  assert.ok(text($("pgAttend").innerHTML).includes("|In Person\u00a02 · On Your Own\u00a03|"));
   assert.ok(text($("pgSessions").innerHTML).includes("|13|with your coach|"));
 }));
 
@@ -148,15 +148,15 @@ test("missed and skipped in Attendance: their bars as long as their counts, the 
   const skip = (id, d, why, missed) => ({ id, clientId: "c1", title: "Legs", date: d, createdAt: at("2026-10-01"), completedAt: null, skippedAt: at(d), skipReason: why, missed, rows: [] });
   setup(false, [skip("k1", "2026-10-26", "Travelling"), skip("k2", "2026-10-27", "Travelling"), skip("k3", "2026-10-28", "Sick"), skip("k4", "2026-10-29", null, true), skip("k5", "2026-10-30", null, true), skip("k6", "2026-10-31", null, true), skip("k7", "2026-11-01", null, true), skip("k8", "2026-11-03", null, true), skip("k9", "2026-11-05", null, true)]);
   const h = $("pgAttend").innerHTML;
-  assert.strictEqual(text(h), "|Attendance|Last 4 weeks|25%|of planned workouts|3|finished|In person\u00a02 · On their own\u00a01|3|skipped · Travelling\u00a02, Sick|6|missed|", "the commonest reason first");
+  assert.strictEqual(text(h), "|Attendance|Last 4 Weeks|25%|of planned workouts|3|finished|In Person\u00a02 · On Their Own\u00a01|3|skipped · Travelling\u00a02, Sick|6|missed|", "the commonest reason first");
   assert.deepStrictEqual([...h.matchAll(/pg-bar (\w+)" style="--w:([\d.]+)%"/g)].map((m) => m[1] + " " + m[2]), ["done 50.0", "skip 50.0", "miss 100.0"]);
-  assert.ok(/<span class="pg-sub">In person\u00a02/.test(h), "under the finished bar: it is not the longest");
+  assert.ok(/<span class="pg-sub">In Person\u00a02/.test(h), "under the finished bar: it is not the longest");
 }));
 
 test("words a person typed are escaped: an exercise's name never becomes markup", () => pinned(() => {
   setup(false, [done("evil", "2026-11-14", [row('<img src=x onerror="alert(1)">', ["10"], ["10"])])]);
   const all = $("pgBests").innerHTML + $("pgStrongList").innerHTML;
-  assert.ok(!all.includes("<img"), "no tag"); fns.showBests(); assert.ok(!$("bestsList").innerHTML.includes("<img") && $("bestsList").innerHTML.includes("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;"));
+  assert.ok(!all.includes("<img"), "no tag"); fns.showBests(); assert.ok(!$("bestsList").innerHTML.includes("<img") && $("bestsList").innerHTML.toLowerCase().includes("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;"));
   fns.leaveSettings();
 }));
 
@@ -165,8 +165,8 @@ test("All bests opens the Bests page over the client's page: each exercise's bes
   try {
     sc.put(420); fns.openBests(); await tick();
     assert.deepStrictEqual([fns.settingsPage(), $("vBests").hidden, $("vClient").hidden, page()], [{ open: "bests", from: false }, false, true, { open: "bests", from: false }]);
-    assert.strictEqual(text($("bestsList").innerHTML), "|Goblet squat|Today|40 lb × 10|›|Plank|Today|60 sec|›|Romanian deadlift|Fri, Nov 13|66.1 lb × 10|›|Push-up|Mon, Nov 9|12 reps|›|");
-    $("bestsFind").value = "squat"; fns.paintBests(); assert.strictEqual(text($("bestsList").innerHTML), "|Goblet squat|Today|40 lb × 10|›|");
+    assert.strictEqual(text($("bestsList").innerHTML), "|Goblet Squat|Today|40 lb × 10|›|Plank|Today|60 sec|›|Romanian Deadlift|Fri, Nov 13|66.1 lb × 10|›|Push-Up|Mon, Nov 9|12 reps|›|");
+    $("bestsFind").value = "squat"; fns.paintBests(); assert.strictEqual(text($("bestsList").innerHTML), "|Goblet Squat|Today|40 lb × 10|›|");
     $("bestsFind").value = "row"; fns.paintBests(); assert.deepStrictEqual([$("bestsList").hidden, $("bestsEmpty").hidden, $("bestsEmpty").textContent], [true, false, "No exercise by that name yet."]);
     fns.render(); assert.deepStrictEqual([$("vBests").hidden, $("vPassword").hidden], [false, true], "a sync's redraw keeps it");
     await fns.goBackNow(); await tick();
@@ -179,10 +179,10 @@ test("a lift's own page: from the Progress tab Back lands there; from Bests Back
   setup(); const sc = scroller();
   try {
     sc.put(300); fns.openLift("gobletsquat", false); await tick();
-    assert.deepStrictEqual([fns.settingsPage(), fns.liftPage(), $("vLift").hidden, $("backLabel").textContent], [{ open: "lift", from: false }, { key: "gobletsquat", name: "Goblet squat" }, false, "Back"]);
-    assert.deepStrictEqual([$("liftName").textContent, $("liftBest").textContent, $("liftDates").textContent], ["Goblet squat", "40 lb × 10", "Sep 30 – Nov 16, 2026"]);
+    assert.deepStrictEqual([fns.settingsPage(), fns.liftPage(), $("vLift").hidden, $("backLabel").textContent], [{ open: "lift", from: false }, { key: "gobletsquat", name: "Goblet Squat" }, false, "Back"]);
+    assert.deepStrictEqual([$("liftName").textContent, $("liftBest").textContent, $("liftDates").textContent], ["Goblet Squat", "40 lb × 10", "Sep 30 – Nov 16, 2026"]);
     assert.strictEqual(text($("liftList").innerHTML), "|Today · Lower body|35 lb × 10 · 40 lb × 10 · 40 lb × 10|Mon, Nov 9 · Lower body|35 lb × 10 · 35 lb × 10 · 35 lb × 10|Mon, Oct 19 · Lower body|35 lb × 10 · 35 lb × 10 · 35 lb × 10|Fri, Oct 9 · Lower body|30 lb × 10 · 30 lb × 10 · 30 lb × 10|Wed, Sep 30 · Full body|25 lb · 25 lb · 25 lb|", "every session, newest first; before reps were logged, the weights alone");
-    assert.deepStrictEqual([page(), $("liftKey").hidden, $("liftKeyText").textContent], [{ open: "lift", from: false, name: "Goblet squat", key: "gobletsquat" }, false, "New best: heavier, or more reps"]);
+    assert.deepStrictEqual([page(), $("liftKey").hidden, $("liftKeyText").textContent], [{ open: "lift", from: false, name: "Goblet Squat", key: "gobletsquat" }, false, "New best: heavier, or more reps"]);
     await fns.goBackNow(); await tick();
     assert.deepStrictEqual([fns.settingsPage().open, $("vClient").hidden, sc.ys[sc.ys.length - 1]], [false, false, 300]);
     sc.put(500); fns.openBests(); sc.put(140); fns.openLift("plank", "bests"); await tick();
@@ -214,22 +214,22 @@ test("after the review: a weight typed far too big draws a few lines, not thousa
   assert.deepStrictEqual([...flat.matchAll(/class="yl"[^>]*>([^<]+)</g)].map((m) => m[1]), ["30 lb", "40 lb", "50 lb"], "equal weights: the line in the middle of round values");
   setup(false, [done("am", T0, [row("Lunge", ["20"], ["10"])], { createdAt: "2026-11-16T17:00:00.000Z" }), done("pm", T0, [row("Lunge", ["25"], ["10"])], { createdAt: "2026-11-16T23:00:00.000Z" })]);
   fns.showLift("lunge", false); assert.strictEqual($("liftDates").textContent, "Mon, Nov 16", "never Nov 16–16"); fns.leaveSettings();
-  setup(false, [done("p1", "2026-11-02", [row("Side plank", [], ["1.5"], { reps: "2 min" })]), done("p2", "2026-11-09", [row("Side plank", [], ["2"], { reps: "2 min" })])]);
+  setup(false, [done("p1", "2026-11-02", [row("Side Plank", [], ["1.5"], { reps: "2 min" })]), done("p2", "2026-11-09", [row("Side Plank", [], ["2"], { reps: "2 min" })])]);
   fns.showLift("sideplank", false); assert.deepStrictEqual([$("liftBest").textContent, text($("liftList").innerHTML)], ["2 min", "|Mon, Nov 9 · Lower body|2 min|Mon, Nov 2 · Lower body|90 sec|"], "as the card writes them"); fns.leaveSettings();
-  setup(false); maps.trainings.clear(); for (const t of [done("b1", "2026-10-21", [row("Pull-up", [], ["15"])]), done("b2", "2026-11-11", [row("Pull-up", ["10"], ["8"])])]) maps.trainings.set(t.id, t); fns.render(); quiet();
-  assert.strictEqual(text($("pgStrong").innerHTML), "|Pull-up|›|Jane is lifting 10 lb more than the first time, Oct 21.|10 lb × 8|Wed, Nov 11|15 reps|Oct 21|", "from bodyweight to 10 lb added");
+  setup(false); maps.trainings.clear(); for (const t of [done("b1", "2026-10-21", [row("Pull-Up", [], ["15"])]), done("b2", "2026-11-11", [row("Pull-Up", ["10"], ["8"])])]) maps.trainings.set(t.id, t); fns.render(); quiet();
+  assert.strictEqual(text($("pgStrong").innerHTML), "|Pull-Up|›|Jane is lifting 10 lb more than the first time, Oct 21.|10 lb × 8|Wed, Nov 11|15 reps|Oct 21|", "from bodyweight to 10 lb added");
   assert.deepStrictEqual([...$("pgStrong").innerHTML.matchAll(/pg-bar (\w+)" style="--w:([\d.]+)%"/g)].map((m) => m[1] + " " + m[2]), ["now 100.0", "then 12.0"], "the bars measure the weight the sentence speaks of, not the reps (the v311 review)");
 }));
 
 test("after the second review: every tap that opens a lift carries its name (an exercise never logged is titled by its name, not its key); bars never cut their words; the axis has room", () => pinned(() => {
-  const skipped = (id, d) => done(id, d, [row("Bulgarian split squat", [], [], { sets: 3, setsDone: 0, earlyReason: "Discomfort" })], { title: "Legs" });
+  const skipped = (id, d) => done(id, d, [row("Bulgarian Split Squat", [], [], { sets: 3, setsDone: 0, earlyReason: "Discomfort" })], { title: "Legs" });
   setup(false, [skipped("q1", "2026-11-04"), skipped("q2", "2026-11-11")]);
-  assert.ok(/data-key="bulgariansplitsquat" data-name="Bulgarian split squat"/.test($("pgNotes").innerHTML));
-  fns.pgTap({ target: { closest: () => ({ dataset: { key: "bulgariansplitsquat", name: "Bulgarian split squat" } }) } });
-  assert.deepStrictEqual([fns.settingsPage().open, $("liftName").textContent, $("liftBest").textContent, fns.liftPage()], ["lift", "Bulgarian split squat", "Nothing logged yet", { key: "bulgariansplitsquat", name: "Bulgarian split squat" }]);
-  assert.strictEqual(JSON.parse(localStorage.getItem("fiala.trainings.page")).name, "Bulgarian split squat", "a reload titles it the same");
+  assert.ok(/data-key="bulgariansplitsquat" data-name="Bulgarian Split Squat"/.test($("pgNotes").innerHTML));
+  fns.pgTap({ target: { closest: () => ({ dataset: { key: "bulgariansplitsquat", name: "Bulgarian Split Squat" } }) } });
+  assert.deepStrictEqual([fns.settingsPage().open, $("liftName").textContent, $("liftBest").textContent, fns.liftPage()], ["lift", "Bulgarian Split Squat", "Nothing logged yet", { key: "bulgariansplitsquat", name: "Bulgarian Split Squat" }]);
+  assert.strictEqual(JSON.parse(localStorage.getItem("fiala.trainings.page")).name, "Bulgarian Split Squat", "a reload titles it the same");
   fns.leaveSettings();
-  assert.ok(/data-key="gobletsquat" data-name="Goblet squat"/.test($("pgBests").innerHTML) && $("pgStrong").dataset.name === "Goblet squat");
+  assert.ok(/data-key="gobletsquat" data-name="Goblet Squat"/.test($("pgBests").innerHTML) && $("pgStrong").dataset.name === "Goblet Squat");
   const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.ok(html.includes("width: fit-content; min-width: var(--w, 24px); max-width: 100%;") && html.includes(".pg-bar > span { min-width: 0; overflow-wrap: break-word; }"), "as long as its count, never shorter than its words, never wider than the card (its words wrap at large Text Sizes)");
   assert.ok(html.includes(".pg-lift-chart .plot { position: absolute; left: 6px; right: calc(var(--gut, 6ch) + 10px); top: 10px; bottom: 0; font-size: 0.8125rem; }") && html.includes(".pg-lift-chart .yl { position: absolute; right: calc(-1 * (var(--gut, 6ch) + 10px)); transform") && !/\.pg-lift-chart \.yl \{[^}]*width: 40px/.test(html), "the labels as wide as their words, the room as wide as the longest");
@@ -240,30 +240,30 @@ test("after the second review: every tap that opens a lift carries its name (an 
 
 test("after the deeper check: Getting stronger never claims a load typed in words or more help on an assisted machine, grows from the first time with reps, and words a gain as its labels show it", () => pinned(() => {
   const L = (rows) => liftsOf(rows, canon, T0, "lb"), names = (l) => strongerLifts(l, T0).map((x) => x.e.name);
-  assert.deepStrictEqual(names(L([done("a", "2026-10-20", [row("Pull-up", ["BW+10"], ["8"])]), done("b", "2026-11-09", [row("Pull-up", ["10"], ["8"])])])), [], "BW+10 then 10: no 10 lb gained");
+  assert.deepStrictEqual(names(L([done("a", "2026-10-20", [row("Pull-Up", ["BW+10"], ["8"])]), done("b", "2026-11-09", [row("Pull-Up", ["10"], ["8"])])])), [], "BW+10 then 10: no 10 lb gained");
   assert.deepStrictEqual(names(L([done("a", "2026-10-20", [row("Dip", ["BW+20"], ["10"])]), done("b", "2026-11-09", [row("Dip", ["BW+10"], ["12"])])])), [], "the load went down");
-  assert.deepStrictEqual(names(L([done("a", "2026-10-20", [row("Assisted pull-up", ["40"], ["8"])]), done("b", "2026-11-09", [row("Assisted pull-up", ["60"], ["8"])])])), [], "more help is not more strength");
-  assert.deepStrictEqual(names(L([done("a", "2026-10-20", [row("Assisted pull-up", ["40"], ["6"])]), done("b", "2026-11-09", [row("Assisted pull-up", ["40"], ["9"])])])), ["Assisted pull-up"], "more reps with the same help is");
-  const old = strongerLifts(L([done("a", "2026-09-28", [row("Goblet squat", ["25"], [])]), done("b", "2026-10-20", [row("Goblet squat", ["25"], ["8"])]), done("c", "2026-11-09", [row("Goblet squat", ["25"], ["12"])])]), T0)[0];
+  assert.deepStrictEqual(names(L([done("a", "2026-10-20", [row("Assisted Pull-Up", ["40"], ["8"])]), done("b", "2026-11-09", [row("Assisted Pull-Up", ["60"], ["8"])])])), [], "more help is not more strength");
+  assert.deepStrictEqual(names(L([done("a", "2026-10-20", [row("Assisted Pull-Up", ["40"], ["6"])]), done("b", "2026-11-09", [row("Assisted Pull-Up", ["40"], ["9"])])])), ["Assisted Pull-Up"], "more reps with the same help is");
+  const old = strongerLifts(L([done("a", "2026-09-28", [row("Goblet Squat", ["25"], [])]), done("b", "2026-10-20", [row("Goblet Squat", ["25"], ["8"])]), done("c", "2026-11-09", [row("Goblet Squat", ["25"], ["12"])])]), T0)[0];
   assert.deepStrictEqual([old.first.date, old.firstTime, old.gain], ["2026-10-20", false, { by: "reps", d: 4 }], "the first time kept no reps: from the first with reps");
-  setup(false); maps.trainings.clear(); for (const t of [done("a", "2026-09-28", [row("Goblet squat", ["25"], [])]), done("b", "2026-10-20", [row("Goblet squat", ["25"], ["8"])]), done("c", "2026-11-09", [row("Goblet squat", ["25"], ["12"])])]) maps.trainings.set(t.id, t); fns.render(); quiet();
+  setup(false); maps.trainings.clear(); for (const t of [done("a", "2026-09-28", [row("Goblet Squat", ["25"], [])]), done("b", "2026-10-20", [row("Goblet Squat", ["25"], ["8"])]), done("c", "2026-11-09", [row("Goblet Squat", ["25"], ["12"])])]) maps.trainings.set(t.id, t); fns.render(); quiet();
   assert.ok(text($("pgStrong").innerHTML).includes("|Jane is doing 4 more reps at 25 lb than on Oct 20.|"), text($("pgStrong").innerHTML));
   maps.clients.get("c1").unit = "kg"; maps.trainings.clear(); for (const t of [done("a", "2026-10-20", [row("Curl", ["20"], ["10"])]), done("b", "2026-11-09", [row("Curl", ["25"], ["10"])])]) maps.trainings.set(t.id, t); fns.render(); quiet();
   assert.ok(text($("pgStrong").innerHTML).includes("|Jane is lifting 2.2 kg more than the first time, Oct 20.|11.3 kg × 10|Mon, Nov 9|9.1 kg × 10|"), "the difference of the two weights shown (11.3 - 9.1), never 2.3: " + text($("pgStrong").innerHTML));
-  maps.clients.get("c1").unit = "lb"; maps.trainings.clear(); for (const t of [done("a", "2026-10-20", [row("Sprint", [], ["20"], { reps: "20 m" })]), done("b", "2026-11-09", [row("Sprint", [], ["40"], { reps: "20 m" })]), done("c", "2026-10-21", [row("Mountain climber", [], ["30"], { reps: "30 sec" })]), done("d", "2026-11-10", [row("Mountain climber", [], ["45"], { reps: "30 sec" })])]) maps.trainings.set(t.id, t); fns.render(); quiet();
+  maps.clients.get("c1").unit = "lb"; maps.trainings.clear(); for (const t of [done("a", "2026-10-20", [row("Sprint", [], ["20"], { reps: "20 m" })]), done("b", "2026-11-09", [row("Sprint", [], ["40"], { reps: "20 m" })]), done("c", "2026-10-21", [row("Mountain Climber", [], ["30"], { reps: "30 sec" })]), done("d", "2026-11-10", [row("Mountain Climber", [], ["45"], { reps: "30 sec" })])]) maps.trainings.set(t.id, t); fns.render(); quiet();
   const all = text($("pgStrong").innerHTML);
   assert.ok(/going (20 m farther|15 sec longer)/.test(all) && !/carrying|holding/.test(all), "words that fit any timed or distance plan: " + all);
-  maps.trainings.clear(); for (const t of [done("a", "2026-10-20", [row("Push-up", ["0"], ["10"])]), done("b", "2026-11-09", [row("Push-up", ["0"], ["12"])])]) maps.trainings.set(t.id, t); fns.render(); quiet();
+  maps.trainings.clear(); for (const t of [done("a", "2026-10-20", [row("Push-Up", ["0"], ["10"])]), done("b", "2026-11-09", [row("Push-Up", ["0"], ["12"])])]) maps.trainings.set(t.id, t); fns.render(); quiet();
   assert.ok(text($("pgStrong").innerHTML).includes("|Jane is doing 2 more reps than the first time, Oct 20.|"), "never at 0 lb");
 }));
 
 test("after the deeper check: holds judged as the card judges them, minutes to seconds rounded, the Look up's tile in the card's words, the search by the name shown", () => pinned(() => {
   const P = liftsOf([done("h1", "2026-10-20", [row("Plank", [], ["100"], { reps: "60 sec" })]), done("h2", "2026-11-09", [row("Plank", [], ["1.67"], { reps: "2 min" })]), done("h3", "2026-11-13", [row("Plank", [], ["90"], { reps: "90 sec" })])], canon, T0, "lb").get("plank");
   assert.deepStrictEqual(P.points.map((p) => [p.date, p.top.rp, p.gold]), [["2026-10-20", 100, false], ["2026-11-09", 100.2, false], ["2026-11-13", 90, false]], "1.67 min on a minutes plan is the card's 1.67 against 100 sec's 1.67: no new best; shown as 100.2 sec, never 100.19999999999999");
-  setup(false, [done("s1", "2026-11-02", [row("Side plank", [], ["1.5"], { reps: "2 min" })])]);
+  setup(false, [done("s1", "2026-11-02", [row("Side Plank", [], ["1.5"], { reps: "2 min" })])]);
   const c = maps.clients.get("c1"); assert.strictEqual(fns.fmtSetFor(c, fns.loggedExercises(c).get("sideplank")), "90 sec", "the tile says what the page it opens says");
   setup(false, [done("al", "2026-11-12", [row("Barbell one-arm row", ["50"], ["10"])])]);   // an older spelling (catalog alias of "Barbell single-arm row"): its key is the new name's
-  fns.showBests(); $("bestsFind").value = "one-arm"; fns.paintBests(); assert.ok(text($("bestsList").innerHTML).includes("|Barbell one-arm row|"), "found by the name shown (the v311 check)"); fns.leaveSettings();
+  fns.showBests(); $("bestsFind").value = "one-arm"; fns.paintBests(); assert.ok(text($("bestsList").innerHTML).includes("|Barbell One-Arm Row|"), "found by the name shown (the v311 check)"); fns.leaveSettings();
 }));
 
 test("after the deeper check: the chart counts in whole steps, a part of a minute in seconds, room for its longest label, and the bests alone once sessions crowd", () => pinned(() => {
@@ -292,12 +292,12 @@ test("after the deeper check: Sessions without a package counts the In person ma
 
 test("after the second round of checks: the Bodyweight key is no load in words, the fallback needs the same weight, more assisted spellings, a best dated by the day that very set was lifted", () => pinned(() => {
   const L = (rows) => liftsOf(rows, canon, T0, "lb"), names = (l) => strongerLifts(l, T0).map((x) => x.e.name);
-  assert.deepStrictEqual(names(L([done("a", "2026-10-20", [row("Push-up", ["BW"], ["10"])]), done("b", "2026-11-09", [row("Push-up", ["BW", "BW"], ["15", "16"])])])), ["Push-up"], "BW, the keyboard's Bodyweight key, is none added");
+  assert.deepStrictEqual(names(L([done("a", "2026-10-20", [row("Push-Up", ["BW"], ["10"])]), done("b", "2026-11-09", [row("Push-Up", ["BW", "BW"], ["15", "16"])])])), ["Push-Up"], "BW, the keyboard's Bodyweight key, is none added");
   assert.deepStrictEqual(names(L([done("a", "2026-10-20", [row("Dip", ["BW+10"], ["8"])]), done("b", "2026-11-09", [row("Dip", ["BW+10"], ["10"])])])), [], "a load in words stays out");
-  assert.deepStrictEqual(names(L([done("a", "2026-09-28", [row("Goblet squat", ["60"], [])]), done("b", "2026-10-20", [row("Goblet squat", ["20"], ["8"])]), done("c", "2026-11-09", [row("Goblet squat", ["20"], ["12"])])])), [], "60 lb then 20 lb is not growing from Oct 20");
+  assert.deepStrictEqual(names(L([done("a", "2026-09-28", [row("Goblet Squat", ["60"], [])]), done("b", "2026-10-20", [row("Goblet Squat", ["20"], ["8"])]), done("c", "2026-11-09", [row("Goblet Squat", ["20"], ["12"])])])), [], "60 lb then 20 lb is not growing from Oct 20");
   assert.deepStrictEqual(names(L([done("a", "2026-10-20", [row("Gravitron pull-up", ["40"], ["8"])]), done("b", "2026-11-09", [row("Gravitron pull-up", ["60"], ["8"])])])), [], "Gravitron: more help");
   assert.deepStrictEqual(names(L([done("a", "2026-10-20", [row("Asst. dip", ["40"], ["8"])]), done("b", "2026-11-09", [row("Asst. dip", ["60"], ["8"])])])), [], "Asst.: more help");
-  const tie = L([done("k", "2026-11-02", [row("Bench press", ["61.2"], ["5"], { unit: "kg" })]), done("l", "2026-11-09", [row("Bench press", ["135"], ["5"])])]).get("benchpress");
+  const tie = L([done("k", "2026-11-02", [row("Bench Press", ["61.2"], ["5"], { unit: "kg" })]), done("l", "2026-11-09", [row("Bench Press", ["135"], ["5"])])]).get("benchpress");
   assert.deepStrictEqual([bestOf(tie).top.w, bestOf(tie).date], [135, "2026-11-09"], "135 lb beside the day 135 lb was lifted");
 }));
 
@@ -308,7 +308,7 @@ test("after the second round of checks: the chart keeps the bodyweight sessions,
   const hp = fns.liftChart(pull, "lb"); assert.ok(dots(hp) === 9 && labs(hp)[0] === "0 lb" && labs(hp).every((t) => / lb$/.test(t)), "bodyweight, then a weighted best: charted by the weight (0 added before), rising as its sentence says (the v312 checks): " + labs(hp));
   const bw = P([["2026-10-05", null, 10], ["2026-10-12", null, 12], ["2026-10-19", null, 15]]); assert.ok(labs(fns.liftChart(bw, "lb")).every((t) => / reps?$/.test(t)), "bodyweight alone: the reps");
   const mostly = P([["2026-10-05", 20, 10], ["2026-10-12", 20, 10], ["2026-10-19", 25, 10], ["2026-10-26", null, 12], ["2026-11-02", 25, 10]]);
-  const hm = fns.liftChart(mostly, "lb"); assert.ok(dots(hm) === 5 && labs(hm)[0] === "0 lb" && labs(hm).every((t) => / lb$/.test(t)), "a session with no weight after weighted ones is none added, as logged and as Getting stronger reads it: 0 lb (the last check: a Bodyweight-key session left out stopped the line early, while one before the first weight was drawn): " + labs(hm));
+  const hm = fns.liftChart(mostly, "lb"); assert.ok(dots(hm) === 5 && labs(hm)[0] === "0 lb" && labs(hm).every((t) => / lb$/.test(t)), "a session with no weight after weighted ones is none added, as logged and as Getting Stronger reads it: 0 lb (the last check: a Bodyweight-key session left out stopped the line early, while one before the first weight was drawn): " + labs(hm));
   const mwf = (n) => P(Array.from({ length: n }, (_, k) => [fns.localIso(new Date(2026, 8, 7 + [0, 2, 4][k % 3] + 7 * Math.floor(k / 3), 12)), 20 + k, 10]));
   const lefts = (h) => [...h.matchAll(/class="pt[^"]*" style="left:([\d.]+)%/g)].map((m) => Number(m[1])).sort((p, q) => p - q);
   assert.strictEqual(dots(fns.liftChart(mwf(12), "lb")), 12, "Mon/Wed/Fri for a month: every ring has room");
@@ -325,7 +325,7 @@ test("after the second round of checks: the chart keeps the bodyweight sessions,
 }));
 
 test("after the third round: a best repeated after a switch of units keeps its first day (the app's own copy of 25 lb in kg is a hair heavier)", () => pinned(() => {
-  const L = liftsOf([done("s1", "2026-11-02", [row("Goblet squat", ["25"], ["10"])]), done("s2", "2026-11-09", [row("Goblet squat", ["25"], ["10"])]), done("s3", T0, [row("Goblet squat", ["11.34"], ["10"], { unit: "kg" })])], canon, T0, "kg").get("gobletsquat");
+  const L = liftsOf([done("s1", "2026-11-02", [row("Goblet Squat", ["25"], ["10"])]), done("s2", "2026-11-09", [row("Goblet Squat", ["25"], ["10"])]), done("s3", T0, [row("Goblet Squat", ["11.34"], ["10"], { unit: "kg" })])], canon, T0, "kg").get("gobletsquat");
   assert.deepStrictEqual([bestOf(L, "kg").date, bestOf(L, "lb").date], ["2026-11-02", "2026-11-02"], "25 lb and 11.34 kg read the same in either unit: the first day");
 }));
 

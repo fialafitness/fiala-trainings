@@ -24,9 +24,9 @@ test("the walk: every workout of the client by its day and then as made, History
 });
 
 test("the \"…\": Reschedule, Add Time (v407) and Skip on any workout still to do, none of them on a missed one (Reschedule and Skip are its own buttons, his pick of 29 Dec 2026: missed-buttons.test.js); the coach's own view adds Copy workout, Save as template (his pick, 12 Nov) and, last and red, Delete workout; on a finished one the coach's own view has Copy workout and Save as template alone (his ask, 12 Nov), the client's still nothing, the \"…\" not there at all (his rule, 11 Nov)", () => {
-  assert.deepStrictEqual(r.items, { coach: ["Reschedule", "Add Time", "Skip", "Copy workout", "Save as template", "!Delete workout"], coachMissed: ["Copy workout", "Save as template", "!Delete workout"], coachFinished: ["Copy workout", "Save as template"],
+  assert.deepStrictEqual(r.items, { coach: ["Reschedule", "Add Time", "Skip", "Copy Workout", "Save as Template", "!Delete Workout"], coachMissed: ["Copy Workout", "Save as Template", "!Delete Workout"], coachFinished: ["Copy Workout", "Save as Template"],
     client: ["Reschedule", "Add Time", "Skip"], clientMissed: [], clientFinished: [] });
-  assert.deepStrictEqual(r.menu, { rows: ["Reschedule", "Add Time", "Skip", "Copy workout", "Save as template", "!Delete workout"], bgHidden: false, closedOnSlide: true }, "the menu opens over the preview with those rows, and a slide closes it");
+  assert.deepStrictEqual(r.menu, { rows: ["Reschedule", "Add Time", "Skip", "Copy Workout", "Save as Template", "!Delete Workout"], bgHidden: false, closedOnSlide: true }, "the menu opens over the preview with those rows, and a slide closes it");
 });
 
 test("the arrows: dimmed at the first and the last workout; nothing in the sheet's first 350 ms (a double tap's second tap); a tap slides on the month view's curve: the workout it goes to is the preview's at once (its name, its list at its top, still, VoiceOver hears it), as the month view takes its month at the let-go; a copy of the page going out slides away over it and the incoming one comes in beside that (each from its top, out of reach of taps and VoiceOver), the header's veil leaving with the page under it; it lands at 360 ms at the latest (or on the page going out's own transitionend), the copies gone", () => {
@@ -109,7 +109,7 @@ test("Copy workout (the coach's): which client gets it, over the preview; then t
 
 test("Reschedule: the days over the preview (the preview waits; the page behind stays held), then the same workout on its new day, among its new neighbours; a missed one brought to today: the same workout, no longer missed, its \"…\" back", () => {
   assert.deepStrictEqual(r.resched, { during: { open: true, pvInert: true }, closed: { pvInert: false, mainInert: true, asking: true }, now: at("a", false, false), date: true, day: true, near: { prev: "c", next: "d" } });
-  assert.deepStrictEqual(r.today, { before: "Missed", now: at("m1", false, false), date: true, items: ["Reschedule", "Add Time", "Skip", "Copy workout", "Save as template", "!Delete workout"] });
+  assert.deepStrictEqual(r.today, { before: "Missed", now: at("m1", false, false), date: true, items: ["Reschedule", "Add Time", "Skip", "Copy Workout", "Save as Template", "!Delete Workout"] });
 });
 
 test("a missed workout says so before its day, the one red word (as its row says it), and VoiceOver hears it", () => {
@@ -156,7 +156,7 @@ test("an arrow's slide (a key's, the one after Skip or Delete) writes no height 
 
 test("a sync that takes the workout away while a question is up over the preview: the question goes with it (as UIKit dismisses what is above a sheet it takes away), nothing held or asking; the menu goes with the preview; one that only changes what the \"…\" offers closes its menu; the next preview opened is not left held", () => {
   const none = { open: false, ask: false, pick: false, skip: false, days: false, asking: false, mainInert: false, headerInert: false };
-  assert.deepStrictEqual(r.syncGone, { "Delete workout": none, Skip: none, "Copy workout": none, Reschedule: none });
+  assert.deepStrictEqual(r.syncGone, { "Delete Workout": none, Skip: none, "Copy Workout": none, Reschedule: none });
   assert.deepStrictEqual(r.g09, { was: true, open: false, menu: false });
   assert.deepStrictEqual(r.g35, { was: true, menu: false, open: "a" });
   assert.deepStrictEqual(r.g08, { pv: false, days: false, open: "b", pvInert: false });
@@ -246,7 +246,7 @@ test("the \"…\"'s menu and the sheet's own moves: a sync's redraw keeps the me
 test("the slide into History: each workout says what it is first, in its colour on the whole day line and its cards, as History's own page draws a finished one: finished green (\"✓ Finished\"), skipped grey, missed red (filed after a week, or this week's), still to do plain; History's say Show in History, the ones still to do Start workout; VoiceOver hears which", () => {
   const S = (id, st, word, go) => ({ id, day: "pv-day" + (st ? " st-" + st : ""), word, cards: "pv-cards" + (st ? " st-" + st : ""), go });
   const want = [S("f", "done", "finished:✓ Finished", "Show in History"), S("s", "skip", "skipped:Skipped", "Show in History"), S("om", "miss", "missed:Missed", "Show in History"),
-    S("m2", "miss", "missed:Missed", "Start workout"), S("m1", "miss", "missed:Missed", "Start workout"), S("a", "", null, "Start workout")];
+    S("m2", "miss", "missed:Missed", "Start Workout"), S("m1", "miss", "missed:Missed", "Start Workout"), S("a", "", null, "Start Workout")];
   assert.deepStrictEqual(r.states.map(({ say, more, goCls, ...x }) => x), want);
   assert.deepStrictEqual(r.states.map((x) => [x.id, x.goCls]), [["f", "soft tint wide"], ["s", "soft tint wide"], ["om", "soft tint wide"], ["m2", ""], ["m1", ""], ["a", ""]],
     "Show in History in the grey capsule, as Skip workout's and Undo's (his ask, 11 Nov: \"not purple but our Apple transparent because it's not an action\"); Start workout keeps the purple of an act (sliding on out of History onto one still to do takes the grey off)");
@@ -281,5 +281,5 @@ test("the header's name gets its room back when the \"…\" goes (rule: \"the na
 test("a sync that makes the previewed workout History while a keyboard is in its \"…\" menu, or among the days picked from it (Reschedule): the menu or the days go with the \"…\", and the keyboard lands on an arrow, never on the page (a review's catch: it fell to the page)", () => {
   assert.deepStrictEqual(r.menuSync, { before: { menu: true, inMenu: true }, menu: false, more: false, focus: "prev" });
   assert.deepStrictEqual(r.daysSync, { open: true, back: true, closed: true, more: false, focus: "prev" });
-  assert.deepStrictEqual(r.menuFinish, { menu: false, more: true, items: ["Copy workout", "Save as template"], focus: "more" }, "a finish meanwhile, in the coach's own view: the menu goes (its rows changed), the \"…\" stays with Copy workout and Save as template, the keyboard back on it");
+  assert.deepStrictEqual(r.menuFinish, { menu: false, more: true, items: ["Copy Workout", "Save as Template"], focus: "more" }, "a finish meanwhile, in the coach's own view: the menu goes (its rows changed), the \"…\" stays with Copy workout and Save as template, the keyboard back on it");
 });

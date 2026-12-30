@@ -52,7 +52,7 @@ const r = JSON.parse(execFileSync(process.execPath, [probe], { encoding: "utf8",
 
 test("her Settings: Units & Time in Weights in's place (after Goals, before Appearance); his under Appearance; Weights in gone from Settings", () => {
   assert.deepStrictEqual(r.herRows, ["Personal Details", "Health Details", "Health & Safety", "Goals", "Units & Time", "Appearance"], JSON.stringify(r.herRows));
-  assert.deepStrictEqual(r.hisRows, ["My number", "Notifications", "Appearance", "Units & Time", "Open workouts in"], JSON.stringify(r.hisRows));   /* v398: his Notifications under My number and Email (his pick, 23 Dec 2026) */
+  assert.deepStrictEqual(r.hisRows, ["My Number", "Notifications", "Appearance", "Units & Time", "Open Workouts In"], JSON.stringify(r.hisRows));   /* v398: his Notifications under My number and Email (his pick, 23 Dec 2026) */
   assert.strictEqual(r.herSettingsWeights, false, "no lb | kg left on her Settings");
 });
 

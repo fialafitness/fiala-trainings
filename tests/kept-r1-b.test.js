@@ -13,7 +13,7 @@ let n = 0; const bump = (s) => { s.updated_at = "2026-12-03T19:" + String(10 + M
 const server = () => {
   const sb = makeSupabase();
   sb.seed("ft_clients", C, { id: C, name: "Ava Example", unit: "lb", email: "ava@x.com" });
-  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(-3), createdAt: "2026-12-01T16:00:00.000Z", completedAt: "2026-12-01T18:00:00.000Z", completedBy: "client", skippedAt: null, rows: [ex("sq", "1", "Back squat", { setsDone: 3, done: true, weights: ["100", "100", "100"], repsDone: ["8", "8", "8"], posts: [{ id: "avpost00001", at: "2026-12-02T17:40:00.000Z", by: "client", text: "Old one" }] })] });
+  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(-3), createdAt: "2026-12-01T16:00:00.000Z", completedAt: "2026-12-01T18:00:00.000Z", completedBy: "client", skippedAt: null, rows: [ex("sq", "1", "Back Squat", { setsDone: 3, done: true, weights: ["100", "100", "100"], repsDone: ["8", "8", "8"], posts: [{ id: "avpost00001", at: "2026-12-02T17:40:00.000Z", by: "client", text: "Old one" }] })] });
   return sb;
 };
 const quiet = () => { for (const tm of maps.timers.values()) clearTimeout(tm); maps.timers.clear(); clearTimeout(app.get().syncTimer); };
@@ -24,7 +24,7 @@ test("B1: his offline Delete refused (her sets since), she deletes her note, he 
   sb.setFail({ table: "ft_trainings", times: 1000, message: "Failed to fetch" });
   fns.deleteRec("trainings", W, "asked"); await settle(); await tick(50);
   console.log("    after the offline tap, kept here:", JSON.stringify(keptOf(maps.clients.get(C).notes).map((k) => k.text)));
-  s.data.rows.push(ex("lp", "2", "Leg press", { setsDone: 1, weights: ["200"], repsDone: ["10"] })); bump(s);   // her work since: the Delete will be refused
+  s.data.rows.push(ex("lp", "2", "Leg Press", { setsDone: 1, weights: ["200"], repsDone: ["10"] })); bump(s);   // her work since: the Delete will be refused
   sb.setFail(null); quiet(); await fns.flushOne("trainings", W); await settle();
   console.log("    refused, workout back here:", maps.trainings.has(W), " on server:", sb.tables.ft_trainings.has(W));
   // her own Delete of her note on her phone (client_row_post_del): gone from the row, its id in postsGone ("It's deleted for you and your coach.")
@@ -42,7 +42,7 @@ test("B2: as B1, but HE deletes her card note in the card's own note box (not Se
   const sb = server(); sb.tables.ft_trainings.get(W).data.rows[0].clientNote = "Knees hurt on the way down."; sb.tables.ft_trainings.get(W).data.rows[0].clientNoteBy = "client"; await asCoach(sb); const s = sb.tables.ft_trainings.get(W);
   sb.setFail({ table: "ft_trainings", times: 1000, message: "Failed to fetch" });
   fns.deleteRec("trainings", W, "asked"); await settle(); await tick(50);
-  s.data.rows.push(ex("lp", "2", "Leg press", { setsDone: 1, weights: ["200"], repsDone: ["10"] })); bump(s);
+  s.data.rows.push(ex("lp", "2", "Leg Press", { setsDone: 1, weights: ["200"], repsDone: ["10"] })); bump(s);
   sb.setFail(null); quiet(); await fns.flushOne("trainings", W); await settle();
   const lr = maps.trainings.get(W).rows.find((r) => r.id === "sq"); delete lr.clientNote; delete lr.clientNoteBy; delete lr.clientNoteAt; if (!maps.trainerNoted.has(W)) maps.trainerNoted.set(W, new Set()); maps.trainerNoted.get(W).add("sq");   // what writeNote("") does on his card
   fns.scheduleSave("trainings", W); await settle();

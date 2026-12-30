@@ -12,7 +12,7 @@ await runScene(async (p) => {
     window.open = (u, t, f) => { __opened.push([String(u), String(t), String(f)]); return null; };
     window.__chat = async ({ client = false, sheet = false } = {}) => { const i = __i, f = i.fns; if (f.closePosts) f.closePosts(); await __wait(80);
       const at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
-      __seed({ client, view: sheet ? "training" : "client", rows: [{ id: "a", label: "1", name: "Back squat", posts: [{ id: "herpost0001", at: at(1), by: "client", text: "Felt my lower back round. Can you check?" }, { id: "herpost0002", at: at(3), by: "client", text: "Is my form close to this one? https://youtu.be/Fr2pTqYk3cM" }], answers: [{ id: "ans0000001", text: "Brace first.", at: at(2) }] }] }); await __wait(200);
+      __seed({ client, view: sheet ? "training" : "client", rows: [{ id: "a", label: "1", name: "Back Squat", posts: [{ id: "herpost0001", at: at(1), by: "client", text: "Felt my lower back round. Can you check?" }, { id: "herpost0002", at: at(3), by: "client", text: "Is my form close to this one? https://youtu.be/Fr2pTqYk3cM" }], answers: [{ id: "ans0000001", text: "Brace first.", at: at(2) }] }] }); await __wait(200);
       if (sheet) { const t = i.maps.trainings.get("t1"); f.openPosts(t, { rows: t.rows }); } else f.openPost("t1", "a", null, null, false);
       await __wait(500); await __cardHome(); return true; };
     window.__bubbles = () => [...document.querySelectorAll(document.getElementById("postSheet").hidden ? "#postThread .th-b" : "#psBody .ps-chat .th-b")].map((e) => ({ text: e.textContent.trim(), box: __box(e), hold: e.classList.contains("th-hold"), links: [...e.querySelectorAll("a.th-link")].map((a) => [a.textContent, a.getAttribute("href")]), desc: e.getAttribute("aria-description") }));
@@ -69,15 +69,15 @@ await runScene(async (p) => {
     const r = r1;
     await p.evalJs(`(async () => { const i = __i, f = i.fns; if (f.closePosts) f.closePosts(); await __wait(80);
       const at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
-      __seed({ view: "client", rows: [{ id: "a", label: "1", name: "Back squat", posts: [{ id: "herpost0009", at: at(1), by: "client", text: "Is my depth ok on this one?", video: { secs: 12, w: 406, h: 720, type: "mp4" } }] }] });
-      const c = i.maps.clients.get("c1"); c.notes = { log: [{ id: "own00000001", at: at(5), text: "Only for me", workout: { id: "t1", title: "Upper body", date: f.today() }, ex: { id: "a", name: "Back squat" } }] }; await __wait(150);
+      __seed({ view: "client", rows: [{ id: "a", label: "1", name: "Back Squat", posts: [{ id: "herpost0009", at: at(1), by: "client", text: "Is my depth ok on this one?", video: { secs: 12, w: 406, h: 720, type: "mp4" } }] }] });
+      const c = i.maps.clients.get("c1"); c.notes = { log: [{ id: "own00000001", at: at(5), text: "Only for me", workout: { id: "t1", title: "Upper body", date: f.today() }, ex: { id: "a", name: "Back Squat" } }] }; await __wait(150);
       f.openPost("t1", "a", null, null, false); await __wait(500); return true; })()`);
     const bs = await p.evalJs(`__bubbles()`), words = find(bs, /depth ok/), mine = find(bs, /Only for me/);
     await hold(words); await tapRow("Delete"); r.vidAsk = await p.evalJs(`(async () => { const t = document.getElementById("askTitle").textContent, up = !document.getElementById("askSheet").hidden; if (up) { document.getElementById("askNo").click(); await __wait(400); } return { up, title: t }; })()`);
     r.ownInChat = !!mine;   /* v367 (his picks of 8 Dec 2026): his notes only he sees are never in a conversation; R1-2 is now his row's, held on the sheet's Only you side */
     await p.evalJs(`(async () => { const i = __i, f = i.fns; const at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString(); if (f.leaveSettings) f.leaveSettings(); await __wait(150);
-      __seed({ view: "training", rows: [{ id: "a", label: "1", name: "Back squat" }] });
-      i.maps.clients.get("c1").notes = { log: [{ id: "own00000001", at: at(5), text: "Only for me", workout: { id: "t1", title: "Upper body", date: f.today() }, ex: { id: "a", name: "Back squat" } }] }; await __wait(150);
+      __seed({ view: "training", rows: [{ id: "a", label: "1", name: "Back Squat" }] });
+      i.maps.clients.get("c1").notes = { log: [{ id: "own00000001", at: at(5), text: "Only for me", workout: { id: "t1", title: "Upper body", date: f.today() }, ex: { id: "a", name: "Back Squat" } }] }; await __wait(150);
       const t = i.maps.trainings.get("t1"); f.openPosts(t, { rows: [t.rows[0]] }); await __wait(400); const b = document.querySelector('#psSeg button[data-side="own"]'); if (b) b.click(); await __wait(400); return true; })()`);
     const ownRow = await p.evalJs(`__box([...document.querySelectorAll("#psBody .ps-rows li")].find((li) => /Only for me/.test(li.textContent)))`);
     if (ownRow) { await hold({ box: ownRow }); r.ownGround = await p.evalJs(`(() => { const c = document.getElementById("ctxLift"); return !c || c.hidden ? null : getComputedStyle(c).backgroundColor; })()`); await closeMenu(); }
@@ -168,8 +168,8 @@ await runScene(async (p) => {
   await own("r4a", async () => {
     await p.evalJs(`(async () => { const i = __i, f = i.fns; if (f.closePosts) f.closePosts(); await __wait(80);
       const at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
-      __seed({ view: "client", rows: [{ id: "a", label: "1", name: "Back squat", posts: [{ id: "herpost0019", at: at(1), by: "client", text: "Felt my lower back round." }] }] });
-      const c = i.maps.clients.get("c1"); c.notes = { log: [{ id: "own00000019", at: at(5), text: "Only for me", workout: { id: "t1", title: "Upper body", date: f.today() }, ex: { id: "a", name: "Back squat" } }] }; await __wait(150);
+      __seed({ view: "client", rows: [{ id: "a", label: "1", name: "Back Squat", posts: [{ id: "herpost0019", at: at(1), by: "client", text: "Felt my lower back round." }] }] });
+      const c = i.maps.clients.get("c1"); c.notes = { log: [{ id: "own00000019", at: at(5), text: "Only for me", workout: { id: "t1", title: "Upper body", date: f.today() }, ex: { id: "a", name: "Back Squat" } }] }; await __wait(150);
       f.openPost("t1", "a", null, null, false); await __wait(500); return true; })()`);
     const bs = await p.evalJs(`__bubbles()`), mine = find(bs, /Only for me/), hers = find(bs, /Felt my/); const m = await hold(hers);   /* (v367: his note only he sees is never in the conversation, so its dashed outline went with it: R4-2's corners on a message held) */
     r4.own = await p.evalJs(`(() => { const c = document.querySelector("#ctxLift > .th-b");
@@ -186,7 +186,7 @@ await runScene(async (p) => {
       for (let k = 0; k < 14; k++) posts.push({ id: "longpost" + String(k).padStart(4, "0"), at: at(2 * k), by: "client", text: "Set " + (k + 1) + " felt fine, the bar moved well." });
       for (let k = 0; k < 4; k++) answers.push({ id: "longans" + String(k).padStart(5, "0"), at: at(2 * k + 1), text: "Good, keep the brace." });
       posts.push({ id: "longpost0099", at: at(40), by: "client", text: "See you then." });
-      __seed({ view: ${sheet ? '"training"' : '"client"'}, rows: [{ id: "a", label: "1", name: "Back squat", posts, answers }] }); await __wait(200);
+      __seed({ view: ${sheet ? '"training"' : '"client"'}, rows: [{ id: "a", label: "1", name: "Back Squat", posts, answers }] }); await __wait(200);
       if (${sheet}) { const t = i.maps.trainings.get("t1"); f.openPosts(t, { rows: t.rows }); } else f.openPost("t1", "a", null, null, false); await __wait(500);
       if (!window.__kb) { window.__kb = 336; const d = Object.getOwnPropertyDescriptor(VisualViewport.prototype, "height"); Object.defineProperty(VisualViewport.prototype, "height", { configurable: true, get() { return d.get.call(this) - (window.__kbOn ? window.__kb : 0); } }); }
       const box = document.getElementById(${sheet ? '"psChatText"' : '"pcText"'}); window.__blurs = 0;

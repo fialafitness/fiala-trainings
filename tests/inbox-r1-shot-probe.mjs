@@ -8,7 +8,7 @@ await runScene(async (p) => {
     maps.clients.clear(); maps.trainings.clear();
     for (let k = 1; k <= 3; k++) maps.clients.set("c" + k, { id: "c" + k, name: "Client " + k, unit: "lb", createdAt: "2026-11-01T10:00:00.000Z", seenFinished: [], seenNotes: [], seenOther: [], notes: { log: [] } });
     maps.trainings.set("t1", { id: "t1", clientId: "c2", title: "Legs", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null,
-      rows: [{ id: "r1", label: "1", name: "Back squat", sets: 3, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], posts: [{ id: "p1", at: new Date(Date.now() - 60e3).toISOString(), by: "client", text: "Knee felt off" }] }] });
+      rows: [{ id: "r1", label: "1", name: "Back Squat", sets: 3, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], posts: [{ id: "p1", at: new Date(Date.now() - 60e3).toISOString(), by: "client", text: "Knee felt off" }] }] });
     maps.trainings.set("t2", { id: "t2", clientId: "c3", title: "Pull", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: new Date(Date.now() - 120e3).toISOString(), completedBy: "client", skippedAt: null, rows: [] });
     i.set({ view: { name: "clients" }, renderedTraining: null, tab: "workouts" }); fns.render(); return true; })()`;
   out.inboxNote = await p.evalJs(`(async () => { ${seed}; await __wait(200); const f = window.__i.fns;

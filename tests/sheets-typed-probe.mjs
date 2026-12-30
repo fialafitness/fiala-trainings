@@ -84,7 +84,7 @@ const focusIn = (f) => { f.blurs = 0; f.blur = () => { f.blurs++; if (document.a
 // 2. The coach's instructions (editNote): a long text, scrolled back to its top with one flick (its own scroll), then a second flick a moment
 // after it came to rest: the second pulls the sheet away, and his new words are gone
 { maps.clients.set("c1", { id: "c1", name: "Jane", unit: "lb" });
-  maps.trainings.set("w1", { id: "w1", clientId: "c1", title: "Legs", date: "2026-12-05", createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "r1", label: "1", name: "Back squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "Brace first.", alts: [], unit: "lb" }] });
+  maps.trainings.set("w1", { id: "w1", clientId: "c1", title: "Legs", date: "2026-12-05", createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "r1", label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "Brace first.", alts: [], unit: "lb" }] });
   app.set({ signedIn: true, clientMode: false, view: { name: "training", id: "w1" } });
   fns.editNote("w1", "r1", false); await advance(400);
   $f("noteField").value = "Brace first. Sit back to a box at knee height, drive through the whole foot, keep the chest up. Three seconds down, no bounce at the bottom; stop a rep short of failure.";

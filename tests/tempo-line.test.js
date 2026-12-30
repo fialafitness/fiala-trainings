@@ -27,10 +27,10 @@ test("tempo: narrower than an iPhone mini it is the symbols and the seconds, wit
     assert.strictEqual(l.seen, said, w + " points wide"); assert.strictEqual(l.signs.join(" "), signs, "an arrow down, two bars for a hold, an arrow up"); assert.deepStrictEqual([l.lines, l.plain, l.button], [1, true, false]);
     assert.deepStrictEqual([l.gap, ...l.sym], [18, -2, ...signs.split(" ").map(() => 4)], "18 between two parts, 4 between a symbol and its seconds, the first arrow's own edge under the words above"); });
 });
-test("tempo: VoiceOver hears one sentence, the same on every phone; \"Controlled\" still reads Controlled tempo, and Normal, none or a code of another shape shows nothing", () => {
+test("tempo: VoiceOver hears one sentence, the same on every phone; \"Controlled\" still reads Controlled Tempo, and Normal, none or a code of another shape shows nothing", () => {
   const { words } = get();
   for (const w of [402, 375, 374, 320]) { SAY.forEach((s, i) => { assert.strictEqual(words[w][i].say, "Tempo: " + s); assert.strictEqual(words[w][i].hush, true, "the pieces in sight are not read one by one"); assert.strictEqual(words[w][i].veil, "0", w + ": the sentence itself is never drawn over them (check round 3, D-1)"); assert.deepStrictEqual(words[w][i].touch, ["Tempo: " + s], w + ": a finger anywhere on the line finds the sentence (check round 2, C-1: in Chrome it found nothing, the sentence a point square at the line's edge; Safari found it either way)"); });
-    assert.strictEqual(words[w][6].seen, "Controlled tempo"); assert.deepStrictEqual(words[w].slice(7), [null, null, null]); }
+    assert.strictEqual(words[w][6].seen, "Controlled Tempo"); assert.deepStrictEqual(words[w].slice(7), [null, null, null]); }
 });
 test("tempo: the line is the secondary grey, light and dark, under the reps' own ink", () => {
   const { colors } = get(); for (const m of ["light", "dark"]) { assert.strictEqual(colors[m].line, colors[m].want, m); assert.notStrictEqual(colors[m].line, colors[m].reps, m + ": quieter than the reps"); assert.deepStrictEqual(colors[m].dot, colors[m].wantDot, m + ": the bullets smaller, and quieter still"); }
@@ -56,7 +56,7 @@ test("tempo: a first open whose Inter comes after the workout is drawn, asked fo
   assert.ok(r.before.asked !== null && r.before.asked < r.before.listening, "Inter asked for before the app was there to hear it, as on a real first open: " + JSON.stringify(r.before)); assert.strictEqual(r.before.status, "loading", "still on its way as the workout is drawn"); assert.strictEqual(r.after.inter, true, "then in");
   for (const l of [...r.before.lines, ...r.after.lines]) { assert.strictEqual(l.lines, 1); assert.ok(l.spare >= -0.05, "inside its room: " + JSON.stringify(r)); }
   assert.notDeepStrictEqual(r.after.lines, r.before.lines, "measured again in Inter");
-  for (const at of ["before", "after"]) { assert.deepStrictEqual(r[at].lifts.map((l) => l.words), ["BW+12.5 kg \u00d7 12", "BW+12.5 kg \u00d7 12"]); for (const l of r[at].lifts) assert.ok(l.spare >= 0, "Last time and Best under the boxes, " + at + ": never cut, " + JSON.stringify(l)); } assert.notDeepStrictEqual(r.after.lifts, r.before.lifts, "measured again in Inter too");
+  for (const at of ["before", "after"]) { assert.deepStrictEqual(r[at].lifts.map((l) => l.words), ["BW+12.5 kg \u00d7 12", "BW+12.5 kg \u00d7 12"]); for (const l of r[at].lifts) assert.ok(l.spare >= 0, "Last Time and Best under the boxes, " + at + ": never cut, " + JSON.stringify(l)); } assert.notDeepStrictEqual(r.after.lifts, r.before.lifts, "measured again in Inter too");
   for (const at of ["before", "after"]) { assert.strictEqual(r[at].boxes[0].words, "Bodyweight"); for (const l of r[at].boxes) assert.ok(l.spare >= 0, "what a set's boxes say, " + at + ": never cut, " + JSON.stringify(l)); } assert.ok(r.after.boxes[0].px < 30 && r.after.boxes[0].px !== r.before.boxes[0].px, "measured again in Inter too: " + JSON.stringify([r.before.boxes[0], r.after.boxes[0]]));
 });
 test("the reps' signs: a purple circle of 20 points, 18 on a card still to come, the glyph in its middle; the same in a superset and on a small phone; no card is taller for it", () => {
@@ -78,7 +78,7 @@ test("the reps' signs: a phrase too long for its line takes its last word down w
 test("the coach's Client view shows both as hers; his Coach view keeps his own box of tiles, with no sign", () => {
   const { mine } = get();
   assert.strictEqual(mine.client.line.seen, WORDS[0]); assert.strictEqual(mine.client.sign.w, 20);
-  assert.deepStrictEqual(mine.coach, { words: false, parts: 0, tiles: ["Lower", "Bottom pause", "Lift", "Top pause"], sign: false });
+  assert.deepStrictEqual(mine.coach, { words: false, parts: 0, tiles: ["Lower", "Bottom Pause", "Lift", "Top Pause"], sign: false });
 });
 test("the swipe back to a workout from a message opened over it, his Client view and her app, the Text Size changed since its picture was taken: the tempo lines under the finger are already as the page lands (check round 2, C-2: up to 67 points past their room until it landed)", () => {
   const { swipe } = get(); assert.deepStrictEqual(swipe.map((s) => s.at), [["m1", "training/t1/////||"], ["m2", "training/t1/////||"], ["vPost", "training/sw3/////||"]], "from the other client's page, or her coach's message, the workout next");

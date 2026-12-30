@@ -13,12 +13,12 @@ let n = 0; const bump = (s) => { s.updated_at = "2026-12-03T19:" + String(10 + M
 const server = () => {
   const sb = makeSupabase();
   sb.seed("ft_clients", C, { id: C, name: "Ava Example", unit: "lb", email: "ava@x.com" });
-  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(-3), createdAt: "2026-12-01T16:00:00.000Z", completedAt: "2026-12-01T18:00:00.000Z", completedBy: "client", skippedAt: null, rows: [ex("sq", "1", "Back squat", { setsDone: 3, done: true, weights: ["100", "100", "100"], repsDone: ["8", "8", "8"], posts: [{ id: "avpost00001", at: "2026-12-02T17:40:00.000Z", by: "client", text: "Old one" }] })] });
+  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(-3), createdAt: "2026-12-01T16:00:00.000Z", completedAt: "2026-12-01T18:00:00.000Z", completedBy: "client", skippedAt: null, rows: [ex("sq", "1", "Back Squat", { setsDone: 3, done: true, weights: ["100", "100", "100"], repsDone: ["8", "8", "8"], posts: [{ id: "avpost00001", at: "2026-12-02T17:40:00.000Z", by: "client", text: "Old one" }] })] });
   return sb;
 };
 const quiet = () => { for (const tm of maps.timers.values()) clearTimeout(tm); maps.timers.clear(); clearTimeout(app.get().syncTimer); };
 const asCoach = async (sb) => { quiet(); app.reset(); fns.leaveSettings(); localStorage.clear(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: "coach@x.com", view: { name: "clients" }, tab: "workouts", offline: false, templateDraft: null }); await fns.syncDownNow(); await settle(); };
-const K = (id, text, wid = "w9") => ({ id, at: "2026-10-09T17:05:00.000Z", text, by: "client", exercise: "Back squat", workout: { id: wid, title: "Lower body", date: "2026-10-09" } });
+const K = (id, text, wid = "w9") => ({ id, at: "2026-10-09T17:05:00.000Z", text, by: "client", exercise: "Back Squat", workout: { id: wid, title: "Lower body", date: "2026-10-09" } });
 
 test("R1: a backup holding a kept note he deleted since: Restore never brings it back, and says the notes stay as here", async () => {
   const sb = server(); sb.tables.ft_clients.get(C).data.notes = { log: [], kept: [K("post/w9/sq/avpost00007", "Her words A"), K("post/w9/sq/avpost00008", "Her words B")] };

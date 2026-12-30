@@ -13,7 +13,7 @@ const usual = (width, size, hint) => (hint ? 17 : width <= 400 ? 20 : 22) * size
 const states = (o) => Object.entries(o.all).map(([k, boxes]) => { const [w, f, name] = k.split(" "); return { k, w: Number(w), f: Number(f), name, boxes: boxes.map(([says, cut, room, px, unit, hint, tall, label, foot, left, ufoot]) => ({ says, cut, room, px, unit, hint, tall, label, foot, left, ufoot })) }; });
 
 test("a set's Weight and Reps boxes say every word whole, at every width and Text Size: Bodyweight, a long weight with its unit, a band's name, a hold's time, the ask \"Log weight\"; alone and in a superset, in the Coach view and in the client's app", () => {
-  const SAYS = { bw: ["Bodyweight", "8"], grey: ["Bodyweight", "12"], kilos: ["102.5 kg", "8"], long: ["1002.5 kg", "8"], plus: ["BW+102.5", "8"], band: ["Purple band", "8"], sixteen: ["Heavy green band", "8"], ask: ["Log weight", "10"], hold: ["Bodyweight", "45 sec"], minutes: ["Bodyweight", "1200 sec"], walk: ["Bodyweight", "1200 m"], askHold: ["Bodyweight", "Log time"], pair: ["BW+102.5", "8", "25 kg", "8"], short: ["5 kg", "8"] };
+  const SAYS = { bw: ["Bodyweight", "8"], grey: ["Bodyweight", "12"], kilos: ["102.5 kg", "8"], long: ["1002.5 kg", "8"], plus: ["BW+102.5", "8"], band: ["Purple band", "8"], sixteen: ["Heavy green band", "8"], ask: ["Log Weight", "10"], hold: ["Bodyweight", "45 sec"], minutes: ["Bodyweight", "1200 sec"], walk: ["Bodyweight", "1200 m"], askHold: ["Bodyweight", "Log Time"], pair: ["BW+102.5", "8", "25 kg", "8"], short: ["5 kg", "8"] };
   for (const [who, o] of views) {
     assert.ok(!o.error, who + ": " + o.error); const all = states(o); assert.strictEqual(all.length, 3 * 4 * 14, who);
     for (const { k, name, boxes } of all) { assert.deepStrictEqual(boxes.map((b) => b.says), SAYS[name], who + " " + k); for (const b of boxes) assert.ok(b.cut <= HAIR && b.room >= -HAIR, who + ", " + k + ": \"" + b.says + "\" is " + Math.max(b.cut, -b.room) + " points longer than its box"); }
@@ -43,7 +43,7 @@ test("the mark that keeps a smaller word's line is the full size itself, as the 
 });
 test("typed in and left: the box is the phone's own field meanwhile, its letters and its unit the usual size; left, the word is whole; a short one after it is as large as ever, and an emptied box asks again", () => {
   for (const [who, { typed }] of views) {
-    assert.deepStrictEqual(typed.map((b) => (b.typing != null ? ["typing", b.typing, b.px] : b.says)), ["Bodyweight", ["typing", "BW", 27.28], ["typing", "BW+102.5", 27.28], "BW+102.5", "5 kg", "Log weight"], who);
+    assert.deepStrictEqual(typed.map((b) => (b.typing != null ? ["typing", b.typing, b.px] : b.says)), ["Bodyweight", ["typing", "BW", 27.28], ["typing", "BW+102.5", 27.28], "BW+102.5", "5 kg", "Log Weight"], who);
     for (const b of typed) if (b.typing == null) assert.ok(b.cut <= HAIR && b.room >= -HAIR, who + ": \"" + b.says + "\""); assert.ok(typed[0].px < 24 && typed[3].px < 27.2, who); assert.deepStrictEqual([typed[4].px, typed[4].unit], [27.28, 18.6], who);
   }
 });

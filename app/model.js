@@ -1,5 +1,5 @@
 // The workout model: what a training, a row and the templates entry are, with no app state.
-import { uid, clamp, localIso, daysLater, hc } from "./util.js";
+import { uid, clamp, localIso, daysLater, hc, titled } from "./util.js";
 
 export const TEMPLATES_ID = "00000000-0000-4000-8000-0000000000f1";
 export const isTemplateClient = (id) => id === TEMPLATES_ID;
@@ -529,6 +529,10 @@ export const ownLine = (c, nowMs, here, todayIso) => {                // v316 (t
 };
 export const daysLeft = (until, days) => Math.round((Date.parse(until) - Date.parse(days.slice().sort().pop())) / 864e5);   // v315: a monthly plan's days left, counted from the later of these days (the device's and the server's, Los Angeles), as planOver ends it
 export const planOver = (c, days) => !!c && (!!c.paused || days.some((d) => !planActive(c.plan, d)));   // v315: paused by hand, or a monthly plan past its day on any of these clocks (the page passes its own day and the server's, Los Angeles: a phone in Hawaii past Los Angeles midnight gets no workouts from the server, so its page says Plan ended too, never an empty list)
+// v415 (his rule of 30 Dec 2026, Apple's capitals on every label): a reason is kept as it always was (the chips' data-reason: "No time", counted by the Attendance
+// card, compared for the Discomfort note, sent in his alerts as it is) and shown with Apple's capitals; any other words are shown as they were kept.
+const REASON_SHOWN = new Map([["No time", "No Time"], ["Rest day", "Rest Day"], ["Short on time", "Short on Time"]]);
+export const reasonText = (r) => { const s = String(r || "").trim(); return REASON_SHOWN.get(s) || s; };
 export const setsOf = (r) => Math.max(1, clamp(parseInt(r.sets, 10) || 4, 0, 20));
 // v395 (the owner's extra sets design, 26 Dec 2026): the sets she added herself on top of his plan (r.extra, from the + beside her last planned set); his planned
 // sets are the rest, never fewer than one. Copies, Copy to several days and Save as template go back to his number (freshRow); her History keeps hers.
@@ -539,7 +543,7 @@ export const plannedOf = (r) => setsOf(r) - extraOf(r);
 // "0 of 2 extra sets", no checkmark), each green when all were done and orange ("part") when only some were; line 2 = the reason, grey, only when she stopped
 // short; nothing done at all = "Skipped \u00b7 <reason>", grey. Parts keep no-break spaces inside, so a narrow line breaks only between them.
 export const rowStatus = (r, closed = !!(r && r.done)) => {
-  const n = setsOf(r), x = extraOf(r), p = n - x, d = Math.min(doneCount(r), n), why = String((r && r.earlyReason) || "").trim(), nb = (s) => s.replace(/ /g, "\u00a0");
+  const n = setsOf(r), x = extraOf(r), p = n - x, d = Math.min(doneCount(r), n), why = reasonText(r && r.earlyReason), nb = (s) => s.replace(/ /g, "\u00a0");
   if (d === 0) return { skipped: closed, short: true, lines: closed ? [[{ t: "Skipped" + (why ? " \u00b7 " + why : ""), k: "" }]] : [] };
   const line = [{ t: nb("\u2713 " + Math.min(d, p) + " of " + p + (p === 1 ? " set" : " sets")), k: d >= p ? "ok" : "part", mark: true }];
   if (x > 0) { const e = Math.max(0, d - p); line.push({ t: nb((e ? "\u2713 " : "") + e + " of " + x + " extra " + (x === 1 ? "set" : "sets")), k: e >= x ? "ok" : "part", mark: e > 0 }); }
@@ -857,7 +861,7 @@ export function liftsOf(list, canon, todayIso, clientUnit) {
     for (const r of t.rows || []) {
       const k = canon(r.name); if (!k) continue;
       const mu = measurePlan(r.reps), kind = kindOf(mu), raw = topSet(r, kind !== "reps"); if (!raw) continue;
-      let e = by.get(k); if (!e) by.set(k, (e = { key: k, name: String(r.name || "").trim(), kind, tunit: kind === "time" ? mu.unit : null, timed: kind !== "reps", points: [] }));   // tunit: a hold shows in its newest plan's unit, as the card's Best
+      let e = by.get(k); if (!e) by.set(k, (e = { key: k, name: titled(r.name).trim(), kind, tunit: kind === "time" ? mu.unit : null, timed: kind !== "reps", points: [] }));   // tunit: a hold shows in its newest plan's unit, as the card's Best
       if (kind !== e.kind) continue;
       const own = { ...raw, u: r.unit || clientUnit || "lb" }, ou = kind === "time" ? mu.unit : null, st = ou ? toTimeUnit(own, ou, e.tunit) : own;   // the card converts each hold to its plan's unit (2 decimals): the same numbers, the same bests
       let s = here.get(k); if (!s) here.set(k, (s = { date: effDate(t), tid: t.id, title: String(t.title || "").trim(), top: null, tops: [], rows: [], sets: [], words: false }));
@@ -935,7 +939,7 @@ export function discomforts(list, canon, todayIso, days = 28) {
   for (const t of ws) for (const r of t.rows || []) {
     if (r.earlyReason !== "Discomfort" || r.done !== true || Math.min(doneCount(r), setsOf(r)) >= setsOf(r)) continue;
     const k = canon(r.name); if (!k) continue;
-    let x = by.get(k); if (!x) by.set(k, (x = { key: k, name: String(r.name || "").trim(), days: new Map() }));
+    let x = by.get(k); if (!x) by.set(k, (x = { key: k, name: titled(r.name).trim(), days: new Map() }));
     if (!x.days.has(effDate(t))) x.days.set(effDate(t), doneCount(r) === 0 ? "skipped" : "early");
   }
   return [...by.values()].filter((x) => x.days.size >= 2).map((x) => ({ key: x.key, name: x.name, days: [...x.days.keys()].sort(), skipped: [...x.days.values()].every((v) => v === "skipped"), early: [...x.days.values()].every((v) => v === "early") }));

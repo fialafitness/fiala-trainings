@@ -37,7 +37,7 @@ test("v374 round 13 (M-1): her Workouts a week sheet: Set refuses once her recor
 test("v374 round 13 (M-2): a question up on her page for her workouts closes as her record shuts", async () => {
   try {
     const c = setup(); fns.render();
-    const q = fns.askFirst({ title: "Skip 2 missed workouts?", text: "They move to History as skipped.", yes: "Skip all" });
+    const q = fns.askFirst({ title: "Skip 2 missed workouts?", text: "They move to History as skipped.", yes: "Skip All" });
     assert.strictEqual(app.get().asking, true, "(the setup: the question up)");
     c.choices.log.push(LATE_NO()); fns.render();
     assert.strictEqual(await Promise.race([q, new Promise((res) => setTimeout(() => res("still up"), 300))]), false, "closed, unanswered");

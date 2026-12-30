@@ -28,7 +28,7 @@ const done = () => { quiet(); app.set({ templateDraft: null, view: { name: "clie
 const AVA = () => ({ id: C, name: "Ava Example", unit: "lb", email: "ava@example.com", phone: "3105550111", notes: { log: [] } });
 const legs = (rows) => ({ id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-11-20T16:00:00.000Z", rows, completedAt: null, skippedAt: null });
 const ex = (id, label, name) => ({ id, label, name, sets: 3, reps: "10", tempo: "", rest: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
-const FOUR = () => [ex("bs", "1", "Back squat"), ex("lc", "2", "Leg curl"), ex("cr", "3", "Calf raise"), ex("pk", "4", "Plank")];
+const FOUR = () => [ex("bs", "1", "Back Squat"), ex("lc", "2", "Leg Curl"), ex("cr", "3", "Calf raise"), ex("pk", "4", "Plank")];
 // the cards as the page draws them (numbers tidied, a superset one card), each exercise's sets done and weights
 const cards = (rows) => { const ys = JSON.parse(JSON.stringify(rows || [])); tidyLabels(ys); ys.sort((a, b) => cmpLabel(a.label, b.label)); return fns.groupsOf(ys).map((g) => g.rows.map((r) => { const ws = (r.weights || []).filter((w) => String(w == null ? "" : w).trim()), sd = Number(r.setsDone) || 0; return r.label + " " + r.name + (sd || r.done ? " " + sd + "/" + r.sets + (r.done ? " done" : "") : "") + (ws.length ? " [" + ws.join(",") + "]" : ""); }).join(" + ")); };
 const together = (cs) => cs.map((c) => c.split(" + ").map((x) => x.replace(/^\S+ /, "").replace(/ \d+\/\d+.*$/, "")).sort().join(" + ")).sort();   // which exercises share a card, whatever its number
@@ -40,7 +40,7 @@ const other = {
   start: (rid) => (d) => {                                                                                       // her Start this exercise (main.js's own, on a copy under its own id, in client mode)
     const t = { ...JSON.parse(JSON.stringify(d)), id: "phone-" + W }, key = String(t.rows.find((x) => x.id === rid).label).match(/^\d+/)[0];
     app.set({ clientMode: true }); let res; try { res = fns.startExerciseNow(t, key); } finally { app.set({ clientMode: false }); maps.pendingOrder.delete(t.id); const k = "trainings/" + t.id; clearTimeout(maps.timers.get(k)); maps.timers.delete(k); maps.dirty.delete(k); }
-    if (!res || !res.changed) throw new Error("(the setup) her Start this exercise changed nothing");
+    if (!res || !res.changed) throw new Error("(the setup) her Start This Exercise changed nothing");
     const lab = new Map(t.rows.map((x) => [x.id, x.label])); for (const x of d.rows) if (lab.has(x.id)) x.label = lab.get(x.id);
   },
   set: (rid) => (d) => { const r = d.rows.find((x) => x.id === rid); r.weights = ["30"]; r.repsDone = ["10"]; r.setsDone = 1; r.unit = "lb"; r.logSeq = (r.logSeq || 0) + 1; },   // her set 1 (client_log_set's fields)
@@ -73,24 +73,24 @@ assert.ok(CLAIM !== undefined, "(the setup) main.js's deleteRow no longer reads 
 
 test("R28-DAT-1: the iPad makes Plank the warm-up, Ava starts Calf raise and logs a set, the Mac (not synced since) deletes Leg curl: W Plank, 1 Calf raise with her set, 2 Back squat, by every route; never Back squat and Calf raise made one card, never a set marked done on Back squat that nobody did, and the iPad's warm-up stays (round 27's claim left the order to the exercise-by-exercise merge, which read his Delete's close-up as his own numbering: 1a Back squat 1/3 + 1b Calf raise 1/3, 2 Plank)", async () => {
   each(await crossed(FOUR(), other.all(other.pick("pk", "W"), other.start("cr"), other.set("cr")), macDel("lc")), (l, route) => {
-    assert.deepStrictEqual(l.server, ["W Plank", "1 Calf raise 1/3 [30]", "2 Back squat"], route);
-    assert.strictEqual(l.bs, 0, route + ": no set marked done on Back squat");
+    assert.deepStrictEqual(l.server, ["W Plank", "1 Calf raise 1/3 [30]", "2 Back Squat"], route);
+    assert.strictEqual(l.bs, 0, route + ": no set marked done on Back Squat");
   });
 });
 test("R28-DAT-1, the same with her Start and no set yet, and with five exercises (Bike the warm-up): her order and the iPad's warm-up stand, no superset nobody made", async () => {
-  each(await crossed(FOUR(), other.all(other.pick("pk", "W"), other.start("cr")), macDel("lc")), (l, route) => assert.deepStrictEqual(l.server, ["W Plank", "1 Calf raise", "2 Back squat"], route));
-  each(await crossed([...FOUR(), ex("bk", "5", "Bike")], other.all(other.pick("bk", "W"), other.start("cr"), other.set("cr")), macDel("lc")), (l, route) => assert.deepStrictEqual(l.server, ["W Bike", "1 Calf raise 1/3 [30]", "2 Back squat", "3 Plank"], route));
+  each(await crossed(FOUR(), other.all(other.pick("pk", "W"), other.start("cr")), macDel("lc")), (l, route) => assert.deepStrictEqual(l.server, ["W Plank", "1 Calf raise", "2 Back Squat"], route));
+  each(await crossed([...FOUR(), ex("bk", "5", "Bike")], other.all(other.pick("bk", "W"), other.start("cr"), other.set("cr")), macDel("lc")), (l, route) => assert.deepStrictEqual(l.server, ["W Bike", "1 Calf raise 1/3 [30]", "2 Back Squat", "3 Plank"], route));
 });
 test("R28-DAT-2: the iPad's change of cards after the exercise the Mac deletes stands: its join (Plank into Calf raise's card), its word (Finisher on Plank), its warm-up with its own Delete of Calf raise (round 27's claim gave way, but the merge still put the Mac's numbers back: 1 Back squat, 2 Calf raise, 3 Plank)", async () => {
-  each(await crossed(FOUR(), other.pick("pk", 3), macDel("lc")), (l, route) => assert.deepStrictEqual(l.server, ["1 Back squat", "2a Calf raise + 2b Plank"], route));
-  each(await crossed(FOUR(), other.word("pk", "Finisher"), macDel("lc")), (l, route) => assert.deepStrictEqual(l.server, ["1 Back squat", "2 Calf raise", "Finisher Plank"], route));
-  each(await crossed(FOUR(), other.all(other.del("cr"), other.pick("pk", "W")), macDel("lc")), (l, route) => assert.deepStrictEqual(l.server, ["W Plank", "1 Back squat"], route));
+  each(await crossed(FOUR(), other.pick("pk", 3), macDel("lc")), (l, route) => assert.deepStrictEqual(l.server, ["1 Back Squat", "2a Calf raise + 2b Plank"], route));
+  each(await crossed(FOUR(), other.word("pk", "Finisher"), macDel("lc")), (l, route) => assert.deepStrictEqual(l.server, ["1 Back Squat", "2 Calf raise", "Finisher Plank"], route));
+  each(await crossed(FOUR(), other.all(other.del("cr"), other.pick("pk", "W")), macDel("lc")), (l, route) => assert.deepStrictEqual(l.server, ["W Plank", "1 Back Squat"], route));
 });
 test("R28-DAT-2: a join on the iPad before the exercise the Mac deletes stands too (Calf raise into Back squat's card), and the place the deleted exercise held closes up as his Delete closed it: the iPad's join of Calf raise into Plank's card (4a, 4b) with Back squat deleted on the Mac starts at 1 (1 Leg curl, then Plank and Calf raise together), never at 2", async () => {
-  each(await crossed(FOUR(), other.pick("cr", 1), macDel("lc")), (l, route) => assert.deepStrictEqual(together(l.server), ["Back squat + Calf raise", "Plank"], route));
-  each(await crossed(FOUR(), other.pick("cr", 4), macDel("bs")), (l, route) => { assert.deepStrictEqual(together(l.server), ["Calf raise + Plank", "Leg curl"], route); assert.ok(/^1 Leg curl$/.test(l.server[0]), route + ": the first card is 1, " + l.server.join(", ")); });
+  each(await crossed(FOUR(), other.pick("cr", 1), macDel("lc")), (l, route) => assert.deepStrictEqual(together(l.server), ["Back Squat + Calf raise", "Plank"], route));
+  each(await crossed(FOUR(), other.pick("cr", 4), macDel("bs")), (l, route) => { assert.deepStrictEqual(together(l.server), ["Calf raise + Plank", "Leg Curl"], route); assert.ok(/^1 Leg Curl$/.test(l.server[0]), route + ": the first card is 1, " + l.server.join(", ")); });
 });
 test("R28-DAT-1's guards: her Start and a set crossing his Delete with no iPad keeps the card she began (R26-MRG-3); her set on the exercise he deleted brings it back finished early in its place (R27-MRG-7), the iPad's warm-up kept", async () => {
-  each(await crossed(FOUR(), other.all(other.start("pk"), other.set("pk")), macDel("lc")), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank 1/3 [30]", "2 Back squat", "3 Calf raise"], route));
-  each(await crossed(FOUR(), other.all(other.pick("pk", "W"), other.set("lc")), macDel("lc")), (l, route) => assert.deepStrictEqual(l.server, ["W Plank", "1 Back squat", "2 Leg curl 1/3 done [30]", "3 Calf raise"], route));
+  each(await crossed(FOUR(), other.all(other.start("pk"), other.set("pk")), macDel("lc")), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank 1/3 [30]", "2 Back Squat", "3 Calf raise"], route));
+  each(await crossed(FOUR(), other.all(other.pick("pk", "W"), other.set("lc")), macDel("lc")), (l, route) => assert.deepStrictEqual(l.server, ["W Plank", "1 Back Squat", "2 Leg Curl 1/3 done [30]", "3 Calf raise"], route));
 });

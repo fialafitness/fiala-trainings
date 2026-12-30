@@ -19,7 +19,7 @@ await runScene(async (p) => {
     if (i.fns.closePosts) i.fns.closePosts(); await __wait(50);
     const at = (k) => new Date(Date.now() - (90 - k) * 60000).toISOString();
     const posts = Array.from({ length: many }, (_, k) => ({ id: "herpost" + String(k).padStart(4, "0"), at: at(k), by: "client", text: k ? "Set " + (k + 1) + " felt heavy on the way up, should I drop the weight a little next time?" : "Felt my lower back round. Can you check?" }));
-    const name = long ? "Single-arm dumbbell Romanian deadlift to overhead press with a pause" : "Back squat";
+    const name = long ? "Single-Arm Dumbbell Romanian Deadlift to Overhead Press with a Pause" : "Back Squat";
     __seed({ client, rows: [{ id: "a", label: "1a", name, posts, answers: [{ id: "ans0000001", text: "Brace first.", at: at(80) }] }, { id: "b", label: "1b", name: "Plank" }] }); await __wait(150);
     const t = i.maps.trainings.get("t1"); i.fns.openPosts(t, { rows: t.rows }); await __wait(450); await __cardHome(); return !document.getElementById("postSheet").hidden; };
   window.__ps = () => { const s = __i.fns.postSheetNow ? __i.fns.postSheetNow() : null; return s ? { rid: s.rid, chat: !!s.chat } : null; };

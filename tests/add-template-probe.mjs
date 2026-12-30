@@ -14,11 +14,11 @@ await runScene(async (p) => {
   };
   const mid = (sel, scroll = true) => ev(`const el = ${sel}; if (!el || !el.getClientRects().length) return null; ${scroll ? 'el.scrollIntoView({ block: "center" }); await __wait(150);' : ""} const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`);
   const out = {};
-  const seed = (pv) => ev(`__seed({ client: false, view: "training", rows: [{ id: "a", label: "1", name: "Barbell bench press" }, { id: "b", label: "2a", name: "Lat pulldown" }, { id: "c", label: "2b", name: "Seated row" }, { id: "d", label: "3", name: "Face pull" }, { id: "e", label: "4", name: "Plank" }] });
+  const seed = (pv) => ev(`__seed({ client: false, view: "training", rows: [{ id: "a", label: "1", name: "Barbell bench press" }, { id: "b", label: "2a", name: "Lat Pulldown" }, { id: "c", label: "2b", name: "Seated Row" }, { id: "d", label: "3", name: "Face Pull" }, { id: "e", label: "4", name: "Plank" }] });
     const TPL = "00000000-0000-4000-8000-0000000000f1", R = (id, label, name) => ({ id, label, name, sets: 3, reps: "10", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] });
     maps.clients.set(TPL, { id: TPL, name: "Templates", kind: "templates", unit: "lb", notes: "", email: "" });
-    maps.trainings.set("tp1", { id: "tp1", clientId: TPL, title: "Arms", date: "2026-01-01", createdAt: "2026-12-01T10:00:00.000Z", completedAt: null, skippedAt: null, template: { program: "My templates", phase: 0, stage: 0, n: 7 }, rows: [R("x1", "1", "Biceps curl"), R("x2", "2a", "Triceps pushdown"), R("x3", "2b", "Hammer curl")] });
-    maps.trainings.set("tp2", { id: "tp2", clientId: TPL, title: "Core", date: "2026-01-01", createdAt: "2026-12-01T10:00:00.000Z", completedAt: null, skippedAt: null, template: { program: "My templates", phase: 0, stage: 0, n: 8 }, rows: [R("y1", "1", "Dead bug")] });
+    maps.trainings.set("tp1", { id: "tp1", clientId: TPL, title: "Arms", date: "2026-01-01", createdAt: "2026-12-01T10:00:00.000Z", completedAt: null, skippedAt: null, template: { program: "My templates", phase: 0, stage: 0, n: 7 }, rows: [R("x1", "1", "Biceps curl"), R("x2", "2a", "Triceps pushdown"), R("x3", "2b", "Hammer Curl")] });
+    maps.trainings.set("tp2", { id: "tp2", clientId: TPL, title: "Core", date: "2026-01-01", createdAt: "2026-12-01T10:00:00.000Z", completedAt: null, skippedAt: null, template: { program: "My templates", phase: 0, stage: 0, n: 8 }, rows: [R("y1", "1", "Dead Bug")] });
     fns.setPreview(${pv ? "true" : "false"}); i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); window.scrollTo(0, 0); await __wait(400); return true;`);
   const openAdd = async () => {                                           // the "…" pressed, then its Add Template row
     const m = await mid(`$("tMore")`, false); if (!m) return { error: "no …" }; await press(m); await sleep(450);

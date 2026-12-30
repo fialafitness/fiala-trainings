@@ -16,7 +16,7 @@ test("v357: Complete set records when the set was completed (loggedAt), in his C
 });
 
 test("v357: the app's own finish on the real page: \"Finished automatically\" with Undo in his Coach view; \"Finished\" in his Client view and her app, with her Undo though her last set was two days ago (v397: a workout with exercises left is finished at the second midnight after its last set)", () => {
-  assert.deepStrictEqual(ok("autoCoach"), { by: "auto", at: true, line: "✓ Finished automatically", undo: true }, "his Coach view");
+  assert.deepStrictEqual(ok("autoCoach"), { by: "auto", at: true, line: "✓ Finished Automatically", undo: true }, "his Coach view");
   assert.deepStrictEqual(ok("autoClientView"), { by: "auto", at: true, line: "✓ Finished", undo: true }, "his Client view: as she sees it");
   assert.deepStrictEqual(ok("autoHer"), { by: "auto", at: true, line: "✓ Finished", undo: true }, "her app: 24 hours of Undo from now");
 });

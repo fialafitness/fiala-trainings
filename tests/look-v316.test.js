@@ -16,7 +16,7 @@ const both = (x, what) => {
 
 test("v316: the sign-in and Create account show both privacy policies' links (Privacy Policy, Consumer Health Data Privacy Policy) above their main button, each opening its page", () => {
   assert.ok(!P.error, P.error);
-  for (const [k, what] of [["signin", "Sign in"], ["signup", "Create account"]]) {
+  for (const [k, what] of [["signin", "Sign In"], ["signup", "Create Account"]]) {
     const x = P[k]; both(x, what);
     assert.deepStrictEqual(x.links.map((l) => l.text), ["Privacy Policy", "Consumer Health Data Privacy Policy"], what);
     assert.ok(x.btn && x.links.every((l) => l.box.b <= x.btn.y + 0.5), what + ": above its main button");
@@ -33,10 +33,10 @@ test("v316: a second window of the browser shows only the empty state: the glyph
   assert.ok(!P.error, P.error); const s = P.second; assert.ok(s && s.opened && s.shown, JSON.stringify(s));
   assert.deepStrictEqual([s.glyph.box.w, s.glyph.box.h, s.glyph.color], [59, 48, s.chev]);
   const mid = s.vw / 2, cx = (b) => b.x + b.w / 2;
-  for (const [n, b] of [["glyph", s.glyph.box], ["title", s.title.box], ["line", s.line.box], ["Use here", s.act.box]]) assert.ok(Math.abs(cx(b) - mid) <= 1, n + " centred");
+  for (const [n, b] of [["glyph", s.glyph.box], ["title", s.title.box], ["line", s.line.box], ["Use Here", s.act.box]]) assert.ok(Math.abs(cx(b) - mid) <= 1, n + " centred");
   assert.deepStrictEqual([s.title.text, s.title.size, s.title.weight, s.title.align], ["Fiala is open in another window", "22px", "700", "center"]);
   assert.ok(Math.abs(s.title.box.y - s.glyph.box.b - 17) <= 1, "17 under the glyph");
   assert.ok(s.line.box.y >= s.title.box.b - 0.5 && s.line.color === s.line.grey, "the line under it, grey");
-  assert.ok(s.act.text === "Use here" && s.act.box.y > s.line.box.b, "Use here under it");
+  assert.ok(s.act.text === "Use Here" && s.act.box.y > s.line.box.b, "Use here under it");
   assert.deepStrictEqual(s.page, [false, false, false], "no page, no tab bar, no sheet");
 });

@@ -35,12 +35,12 @@ function form(values, flags) {                                       // what he 
 }
 
 test("the Packages page: each package says what it is in a grey line (packages made before v360 read as before: Sessions renew, a 4-week plan pauses)", () => {
-  assert.strictEqual(fns.pkSummary({ name: "In-home 10", kind: "sessions", size: 10, inPerson: true, price: 1500 }), "10 sessions · In person · Renews · $1,500");
-  assert.strictEqual(fns.pkSummary({ name: "4-Week Program", kind: "monthly", size: null, inPerson: false, whenDone: "pause", length: 4, unit: "weeks", price: 350 }), "4 weeks · On their own · Pauses · $350");
-  assert.strictEqual(fns.pkSummary({ name: "Concierge Month", kind: "monthly", size: 8, inPerson: true, length: 1, unit: "months", whenDone: "renew", price: 1200 }), "1 month · 8 sessions · In person · Renews · $1,200");
+  assert.strictEqual(fns.pkSummary({ name: "In-home 10", kind: "sessions", size: 10, inPerson: true, price: 1500 }), "10 sessions · In Person · Renews · $1,500");
+  assert.strictEqual(fns.pkSummary({ name: "4-Week Program", kind: "monthly", size: null, inPerson: false, whenDone: "pause", length: 4, unit: "weeks", price: 350 }), "4 weeks · On Their Own · Pauses · $350");
+  assert.strictEqual(fns.pkSummary({ name: "Concierge Month", kind: "monthly", size: 8, inPerson: true, length: 1, unit: "months", whenDone: "renew", price: 1200 }), "1 month · 8 sessions · In Person · Renews · $1,200");
   assert.strictEqual(fns.pkSummary({ name: "Virtual 10", kind: "sessions", size: 10, inPerson: true, sessionType: "virtual", whenDone: "pause" }), "10 sessions · Virtual · Pauses");
-  assert.strictEqual(fns.pkSummary({ name: "Solo 10", kind: "sessions", size: 10, inPerson: false }), "10 sessions · In person off by default · Renews");
-  assert.strictEqual(fns.pkSummary({ name: "4-week plan", kind: "monthly", size: null }), "4 weeks · On their own · Pauses", "made before v360: 4 weeks, and it pauses on its day");
+  assert.strictEqual(fns.pkSummary({ name: "Solo 10", kind: "sessions", size: 10, inPerson: false }), "10 sessions · In Person Off by Default · Renews");
+  assert.strictEqual(fns.pkSummary({ name: "4-week plan", kind: "monthly", size: null }), "4 weeks · On Their Own · Pauses", "made before v360: 4 weeks, and it pauses on its day");
 });
 
 test("New Package asks the kind first; its details come next; the purple check saves every setting", () => {
@@ -53,7 +53,7 @@ test("New Package asks the kind first; its details come next; the purple check s
   form({ pkName: "In-home 10", pkClient: "10 Sessions", pkSize: "10", pkPrice: "1500", pkType: "virtual", pkDone: "pause" });
   assert.strictEqual(fns.pkState().holds, true, "something typed: a pull down springs back");
   assert.strictEqual($("pkFootPrice").textContent, "$150 a session. Only you see the price.");
-  assert.strictEqual($("pkDefLabel").textContent, "Virtual by default");
+  assert.strictEqual($("pkDefLabel").textContent, "Virtual by Default");
   fns.pkSave(tap);
   assert.deepStrictEqual([$("pkSheet").hidden, fns.pkState(), pks().length], [true, null, 1]);
   assert.ok(pks()[0].id);
@@ -170,14 +170,14 @@ test("the card: a Time plan that renews shows its days left and the day it renew
 test("a Sessions package that pauses: on hold once every session is used (Renew on his card), the next package starts at 0; her app says Package complete", () => {
   const plan = { id: "s", name: "In-home 10", kind: "sessions", size: 10, startedOn: "2026-01-01", adjust: 10, whenDone: "pause", packs: 1 };
   const r = card(plan);
-  assert.deepStrictEqual([r.big, r.small, r.renew, r.change, r.kicker], ["10 of 10", "Complete · On\u00a0hold", true, false, "Package complete"]);
+  assert.deepStrictEqual([r.big, r.small, r.renew, r.change, r.kicker], ["10 of 10", "Complete · On\u00a0Hold", true, false, "Package Complete"]);
   const h = card(plan, { client: true });
   assert.deepStrictEqual([h.paused, $("pausedText").textContent], [true, "You’ve used all the sessions in your package. Message Michal to start the next one."]);
   const n = card({ ...plan, packs: 2 });
   assert.deepStrictEqual([n.right, n.big, n.small, n.renew, n.change, n.paused, n.kicker], ["Package 2", "0 of 10", "10 sessions left", false, true, false, ""], "renewed: Package 2 starts at 0, and her app opens again");
   assert.strictEqual(card({ ...plan, packs: 2 }, { client: true }).paused, false);
   const auto = card({ ...plan, whenDone: undefined, packs: undefined });
-  assert.deepStrictEqual([auto.small, auto.renew, auto.kicker], ["Package complete", false, ""], "a package that renews by itself: as before, never on hold");
+  assert.deepStrictEqual([auto.small, auto.renew, auto.kicker], ["Package Complete", false, ""], "a package that renews by itself: as before, never on hold");
 });
 
 test("a backup with the builder's settings is a backup; a wrong kind of value is not", () => {
@@ -194,9 +194,9 @@ test("a backup with the builder's settings is a backup; a wrong kind of value is
 test("the sheet on the real page: its two steps, its cards and rows, Save, change, Delete (headless Chrome)", () => {
   const out = JSON.parse(execFileSync(process.execPath, [path.join(here, "package-builder-probe.mjs")], { encoding: "utf8", timeout: 90000 }));
   assert.deepStrictEqual(out.step1, { open: true, title: "New Package", cards: ["Sessions", "Time"], ok: false });
-  assert.deepStrictEqual(out.sessions, { big: "Sessions", back: true, ok: true, cards: [["Name", "Client sees"], ["Sessions", "Price"], ["Session type", "In person by default"], ["When it’s done"]] });
-  assert.deepStrictEqual(out.time, { cards: [["Name", "Client sees"], ["Length", "Sessions included"], ["Price"], ["When it’s done"]], inc: [["Name", "Client sees"], ["Length", "Sessions included", "Sessions", "Session type", "In person by default"], ["Price"], ["When it’s done"]] });
-  assert.deepStrictEqual(out.saved, { closed: true, rows: [["In-home 10", "10 sessions · In person · Pauses · $1,500"]] });
+  assert.deepStrictEqual(out.sessions, { big: "Sessions", back: true, ok: true, cards: [["Name", "Client Sees"], ["Sessions", "Price"], ["Session Type", "In Person by Default"], ["When It’s Done"]] });
+  assert.deepStrictEqual(out.time, { cards: [["Name", "Client Sees"], ["Length", "Sessions Included"], ["Price"], ["When It’s Done"]], inc: [["Name", "Client Sees"], ["Length", "Sessions Included", "Sessions", "Session Type", "In Person by Default"], ["Price"], ["When It’s Done"]] });
+  assert.deepStrictEqual(out.saved, { closed: true, rows: [["In-home 10", "10 sessions · In Person · Pauses · $1,500"]] });
   assert.deepStrictEqual(out.edit, { open: true, big: "In-home 10", back: false, del: true, size: "10" });
   assert.deepStrictEqual(out.typedKeepsFocus, true, "typing a number keeps the keyboard (the rows are not drawn again under it)");
   assert.deepStrictEqual(out.pull, { registered: true, holdsWhenTyped: true });
@@ -204,14 +204,14 @@ test("the sheet on the real page: its two steps, its cards and rows, Save, chang
   assert.deepStrictEqual(out.r2, { ring: true, wraps: [true, true], delFocus: true, renewTwice: { packs: 2, steps: false, view: "client", page: false } }, "check round 2: R2-1, R2-4, R2-2, R2-5");
   assert.deepStrictEqual(out.r4, { inert: false, open: false }, "check round 4, R4-1 (round 5's R5-1: what the page does): once Fiala has left this window, Delete's Cancel opens no sheet over the other-window page");
   assert.deepStrictEqual(out.r6, { before: { row: true, ends: true }, menu: ["Today", "Select Date"], after: { whenDone: "renew", noEnd: true, startsToday: true, row: true, paused: false, menu: false } }, "check round 6, R6-1 (v364: Starts' Today, where + was): on the real page, a person's double press on Starts opens its menu and picks nothing, and on Today starts her again today, renewing with the others; nothing else opens (check round 7, R7-1: the second press paused her)");
-  assert.ok(out.r3 && out.r3.carryRight <= 24 && out.r3.wrapped, "check round 3, R3-1: on a 320-point phone at a large Text Size, Session type's value wraps and stays at the right (v362: Unused sessions, the row it was measured on, is gone): " + JSON.stringify(out.r3));
+  assert.ok(out.r3 && out.r3.carryRight <= 24 && out.r3.wrapped, "check round 3, R3-1: on a 320-point phone at a large Text Size, Session Type's value wraps and stays at the right (v362: Unused sessions, the row it was measured on, is gone): " + JSON.stringify(out.r3));
   assert.deepStrictEqual(out.v362a, { menu: ["Change Count", "Plan & Access"], steps: true, card: "3 of 8", adjust: [2, true] }, "v362, his pick A: Change Count on a Time package with sessions inside: + + Save put its stretch's count right");
   assert.deepStrictEqual(out.v362, { plus: { shown: true, label: "New Package", row: false }, plusOpens: "New Package", selects: 0, size: "10",
-    menu: { rows: ["In person (ticked)", "Virtual"], onTop: true }, escape: { menu: false, sheet: true }, picked: ["virtual", "Virtual", "Virtual by default"],
+    menu: { rows: ["In Person (ticked)", "Virtual"], onTop: true }, escape: { menu: false, sheet: true }, picked: ["virtual", "Virtual", "Virtual by Default"],
     wheel: { open: true, under: true, expanded: "true" }, turned: ["12", "12"], price: "1,200", len: { pill: "4 weeks", cols: 2 } },
     "v362 (his rule of 7 Dec 2026): New Package is the + in the bar; every choice is the app's own pop-up (its menu over the sheet, the choice ticked, Escape closes the menu alone); Sessions and Length are pills opening Health details' wheel under their row; the price with its comma");
   assert.deepStrictEqual(out.v362bar, { over: [true, true, true], rest: ["0", "0", "Concierge Month"], scrolled: ["1", "1"], back: ["0", "0"] }, "v362 (his rule, 7 Dec 2026): Notifications, a package and Time Away wear the workout preview's bar: over the list, nothing at rest, the list under it blurred and veiled once scrolled, and the package's name in it once its big title has gone under");
-  assert.deepStrictEqual(out.v362w, { hers: "Virtual \u00b7 Session 5 of 10", inPerson: "In person \u00b7 Session 5 of 10", progress: "Virtual 1" }, "v362: a Virtual package says so in her app (the agreed picture) and on Progress's Attendance; an In person package reads as before (v366: in the top bar's row, the kind first)");
+  assert.deepStrictEqual(out.v362w, { hers: "Virtual \u00b7 Session 5 of 10", inPerson: "In Person \u00b7 Session 5 of 10", progress: "Virtual 1" }, "v362: a Virtual package says so in her app (the agreed picture) and on Progress's Attendance; an In person package reads as before (v366: in the top bar's row, the kind first)");
 });
 
 // ---------- v360's check round 1 (checks-v316/v360/findings-r1/R1.txt): each test fails on the build before its fix ----------
@@ -238,14 +238,14 @@ test("R1-7: a 4-week plan made before v360 with In person on starts new workouts
   app.set({ view: { name: "client", id: "c1" } }); fns.addTraining("c1", null, day(1), true);
   const made = [...maps.trainings.values()].filter((x) => x.clientId === "c1");
   assert.deepStrictEqual([made.length, !!made[0].inPerson], [1, false]);
-  assert.strictEqual(fns.pkSummary(pks()[0]), "4 weeks \u00b7 On their own \u00b7 Pauses");
+  assert.strictEqual(fns.pkSummary(pks()[0]), "4 weeks \u00b7 On Their Own \u00b7 Pauses");
 });
 test("R1-12: the app's own Time names read as titles on the card, as \"4-Week Plan\"", () => {
-  for (const name of ["10-day plan", "1-month plan", "4-week plan"]) { card({ id: "m", name, kind: "monthly", startedOn: day(-1), until: day(5) }); assert.strictEqual($("planName").classList.contains("appname"), true, name); }
+  for (const [name, title] of [["10-day plan", "10-Day Plan"], ["1-month plan", "1-Month Plan"], ["4-week plan", "4-Week Plan"]]) { card({ id: "m", name, kind: "monthly", startedOn: day(-1), until: day(5) }); assert.strictEqual($("planName").textContent, title, name); }
 });
 test("R1-13: on hold with a session trained before she paid: his card says the package bought is complete and on hold, never \"1 of 10 \u00b7 9 sessions left\"", () => {
   const r = card({ id: "s", name: "In-home 10", kind: "sessions", size: 10, startedOn: "2026-01-01", adjust: 11, whenDone: "pause", packs: 1 });
-  assert.deepStrictEqual([r.right, r.big, r.small, r.renew], ["", "10 of 10", "Complete \u00b7 On\u00a0hold", true]);
+  assert.deepStrictEqual([r.right, r.big, r.small, r.renew], ["", "10 of 10", "Complete \u00b7 On\u00a0Hold", true]);
 });
 
 // ---------- v360's check round 2 (checks-v316/v360/findings-r2/R2.txt) ----------

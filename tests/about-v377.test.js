@@ -17,7 +17,7 @@ const r = JSON.parse(execFileSync(process.execPath, [path.join(here, "about-v377
 test("v377, About: the markup: the tile reads About with a card icon (the same tile, Notes and Videos after it); the page's four lists under Goals, Training, Medical, In an emergency, the line under Training, the health policy's link", () => {
   assert.ok(/<button type="button" class="co-tile" id="tileGoals"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect [^>]+\/>.*?<\/svg><\/span><span class="tn" id="tileGoalsN"><\/span><span class="tw">About<\/span><\/button><button type="button" class="co-tile" id="tileNotes">/.test(html), "the first tile: a card icon and About");
   assert.ok(page.length > 0 && html.includes('<section id="vAbout" hidden>'), "the page");
-  const order = ['id="aboutTitle"', 'id="aboutIntro"', ">Goals<", 'id="aboutGoals"', ">Training<", 'id="aboutTraining"', 'id="aboutFoot"', ">Medical<", 'id="aboutMedical"', ">In an emergency<", 'id="aboutEmergency"', 'href="health-privacy.html"'].map((x) => page.indexOf(x));
+  const order = ['id="aboutTitle"', 'id="aboutIntro"', ">Goals<", 'id="aboutGoals"', ">Training<", 'id="aboutTraining"', 'id="aboutFoot"', ">Medical<", 'id="aboutMedical"', ">In an Emergency<", 'id="aboutEmergency"', 'href="health-privacy.html"'].map((x) => page.indexOf(x));
   assert.ok(order.every((n, k) => n > 0 && (k === 0 || n > order[k - 1])), "in that order: " + order.join(","));
   assert.ok(!/<input|<textarea|<select/.test(page), "nothing to type in on the page: a row opens its sheet");
 });
@@ -26,9 +26,9 @@ test("v377, About: the tile opens it, his app: About <first>, who sees it, the r
   assert.ok(!r.error, r.error);
   assert.deepStrictEqual(r.tile, { label: "About", aria: "About", card: true, target: false });
   assert.deepStrictEqual([r.page.shown, r.page.others, r.page.title, r.page.intro, r.page.back, r.page.msg], [true, [], "About Jane", "Only you and Jane can see this. Jane can change it too.", "Back", true]);
-  assert.deepStrictEqual(r.page.rows.map((x) => [x.f, x.name, x.off]), [["week", "Workouts a Week", false], ["goals", "Goals", false], ["limits", "Injuries and limits", false], ["conditions", "Conditions", false], ["medications", "Medications", false], ["allergies", "Allergies", false], ["emergency", "Emergency contact", false], ["doctor", "Doctor", false]]);
+  assert.deepStrictEqual(r.page.rows.map((x) => [x.f, x.name, x.off]), [["week", "Workouts a Week", false], ["goals", "Goals", false], ["limits", "Injuries and Limits", false], ["conditions", "Conditions", false], ["medications", "Medications", false], ["allergies", "Allergies", false], ["emergency", "Emergency Contact", false], ["doctor", "Doctor", false]]);
   assert.strictEqual(r.page.rows[0].val, "3"); assert.strictEqual(r.page.rows[4].sub.split("\n").length, 3, "every medication on its own line");
-  assert.deepStrictEqual(r.page.heads, ["Goals", "Training", "Medical", "In an emergency"]);
+  assert.deepStrictEqual(r.page.heads, ["Goals", "Training", "Medical", "In an Emergency"]);
   assert.strictEqual(r.page.foot, "Shown at the top of Jane’s workouts while you build them.");
   assert.deepStrictEqual(r.page.calls, [["tel:+13105550137", "Call Sam Smith"], ["tel:+13105550110", "Call Dr. Priya Shah"]], "the emergency contact and the doctor: a call button each");
   assert.deepStrictEqual(r.page.preg, { label: "Pregnant", on: "false", off: false });
@@ -57,7 +57,7 @@ test("v377, About: his card keeps Goals and Health & Safety, each opening its ow
 });
 
 test("v377, About: nothing agreed yet: the goals as ever, the health rows Not set, greyed and closed, no call buttons, the line under Training says why", () => {
-  assert.deepStrictEqual(r.waiting.rows, [["week", "3", false], ["goals", "Ski all day in March\nLose 10 lb by June", false], ["limits", "Not set", true], ["conditions", "Not set", true], ["medications", "Not set", true], ["allergies", "Not set", true], ["emergency", "Not set", true], ["doctor", "Not set", true]]);
+  assert.deepStrictEqual(r.waiting.rows, [["week", "3", false], ["goals", "Ski all day in March\nLose 10 lb by June", false], ["limits", "Not Set", true], ["conditions", "Not Set", true], ["medications", "Not Set", true], ["allergies", "Not Set", true], ["emergency", "Not Set", true], ["doctor", "Not Set", true]]);
   assert.deepStrictEqual([r.waiting.greyed, r.waiting.preg, r.waiting.calls, r.waiting.dim], [[false, true, true, true], true, 0, "0.45"]);
   assert.strictEqual(r.waiting.foot, "Waiting for Jane to agree in the app. Injuries, medical details and who to call show here once Jane agrees.");
 });

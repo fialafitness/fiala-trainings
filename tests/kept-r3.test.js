@@ -15,7 +15,7 @@ let n = 0; const bump = (s) => { s.updated_at = "2026-12-03T21:" + String(10 + M
 const server = () => {
   const sb = makeSupabase();
   sb.seed("ft_clients", C, { id: C, name: "Ava Example", unit: "lb", email: "ava@x.com" });
-  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(-3), createdAt: "2026-12-01T16:00:00.000Z", completedAt: "2026-12-01T18:00:00.000Z", completedBy: "client", skippedAt: null, rows: [ex("sq", "1", "Back squat", { setsDone: 3, done: true, weights: ["100", "100", "100"], repsDone: ["8", "8", "8"], posts: [{ id: "avpost00001", at: "2026-12-02T17:40:00.000Z", by: "client", text: "Old one" }] })] });
+  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(-3), createdAt: "2026-12-01T16:00:00.000Z", completedAt: "2026-12-01T18:00:00.000Z", completedBy: "client", skippedAt: null, rows: [ex("sq", "1", "Back Squat", { setsDone: 3, done: true, weights: ["100", "100", "100"], repsDone: ["8", "8", "8"], posts: [{ id: "avpost00001", at: "2026-12-02T17:40:00.000Z", by: "client", text: "Old one" }] })] });
   return sb;
 };
 const quiet = () => { for (const tm of maps.timers.values()) clearTimeout(tm); maps.timers.clear(); clearTimeout(app.get().syncTimer); };
@@ -34,7 +34,7 @@ test("R3-5 after a Restore of an older backup (her newer words kept, R2D-5), his
   const afterRestore = { kept: keptSrv(sb), shown: shown() };
   sb.setFail({ table: "ft_trainings", times: 1000, message: "Failed to fetch" });
   fns.deleteRec("trainings", W, "asked"); await settle(); await tick(50);          // he deletes it again with no signal (or keepCheck gets no answer)
-  const s = sb.tables.ft_trainings.get(W); s.data.rows.push(ex("lp", "2", "Leg press", { setsDone: 1, weights: ["200"], repsDone: ["10"] })); bump(s);   // meanwhile she logs a set on it: his Delete will be refused
+  const s = sb.tables.ft_trainings.get(W); s.data.rows.push(ex("lp", "2", "Leg Press", { setsDone: 1, weights: ["200"], repsDone: ["10"] })); bump(s);   // meanwhile she logs a set on it: his Delete will be refused
   sb.setFail(null); quiet(); await fns.flushOne("trainings", W); await settle(); await fns.syncDownNow(); await settle();
   console.log("    after Restore: kept on server:", JSON.stringify(afterRestore.kept), "| shown:", JSON.stringify(afterRestore.shown));
   console.log("    his Delete refused: workout back:", maps.trainings.has(W), "| on its card:", JSON.stringify((maps.trainings.get(W) || { rows: [{}] }).rows[0].posts.map((p) => p.text)), "| kept on server:", JSON.stringify(keptSrv(sb)), "| shown to him anywhere:", JSON.stringify(shown()));

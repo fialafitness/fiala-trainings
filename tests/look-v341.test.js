@@ -40,10 +40,10 @@ test("v341 (check round F2): the banner's conversation icon while a template has
 
 test("v341 (check round F5): leaving an exercise page with unsaved changes through the banner's conversation icon asks first, as Back does; Cancel keeps the page and the change", () => {
   const r = ok("exercise");
-  assert.deepStrictEqual(r.ready, { page: "exercise", name: "Back squat (high bar)" });
+  assert.deepStrictEqual(r.ready, { page: "exercise", name: "Back Squat (high bar)" });
   assert.ok(r.opened.open);
   assert.strictEqual(r.asked, "Discard the changes?");
-  assert.deepStrictEqual(r.cancel, { page: "exercise", name: "Back squat (high bar)", shown: ["vExercise"] });
+  assert.deepStrictEqual(r.cancel, { page: "exercise", name: "Back Squat (high bar)", shown: ["vExercise"] });
 });
 
 test("v341 (check round F9): his answer typed in the opened banner stays, the banner up, when its workout was deleted meanwhile (it vanished without a word)", () => {

@@ -90,7 +90,7 @@ test("(#2) a set both changed: the coach's value wins; one he changed from a val
 
 test("(#4) a second device's stale copy keeps the exercises removed and added on the first; its own added exercise stays", async () => {
   const sb = makeSupabase(); coach(sb);
-  const squat = row("r1", [], [], 0, { name: "Squat" }), press = row("r2", [], [], 0, { name: "Leg press", label: "2" }), bridge = row("r3", [], [], 0, { name: "Glute bridge", label: "2" });
+  const squat = row("r1", [], [], 0, { name: "Squat" }), press = row("r2", [], [], 0, { name: "Leg Press", label: "2" }), bridge = row("r3", [], [], 0, { name: "Glute bridge", label: "2" });
   const base = training("T", { rows: [squat, press] });
   const stamp = sb.seed("ft_trainings", "T", base, { client_id: "c1" });
   maps.trainings.set("T", clone(base)); maps.seenAt.set("trainings/T", stamp); maps.seenDoc.set("trainings/T", JSON.stringify(base));
@@ -152,7 +152,7 @@ test("(#11) a changed sibling repaints the open workout through histVer, and nev
 
 test("(#11) a server copy that differs only in key order, empty sets at the end, or an old exercise name for its new one keeps the very same object", () => {
   app.reset(); app.set({ clientMode: false, renderedTraining: "A" });
-  const a = training("A"); a.rows[0].weights = ["", "", ""]; a.rows[0].name = "Alternating dumbbell bench press"; maps.trainings.set("A", a);
+  const a = training("A"); a.rows[0].weights = ["", "", ""]; a.rows[0].name = "Alternating Dumbbell Bench Press"; maps.trainings.set("A", a);
   const srv = training("A"); srv.rows[0].weights = []; srv.rows[0].name = "Alternating dumbbell bench-press";
   const reordered = Object.fromEntries(Object.keys(srv).reverse().map((k) => [k, srv[k]]));
   const v0 = app.get().histVer;

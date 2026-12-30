@@ -35,7 +35,7 @@ const tick = setInterval(() => { for (const v of vids) if (!v.paused && !v.ended
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // a row to post on
 const { maps } = app; app.set({ clientMode: true, signedIn: false });
-maps.trainings.set("w1", { id: "w1", clientId: "c1", title: "Legs", date: "2026-12-05", rows: [{ id: "sq", name: "Back squat", sets: 3 }] });
+maps.trainings.set("w1", { id: "w1", clientId: "c1", title: "Legs", date: "2026-12-05", rows: [{ id: "sq", name: "Back Squat", sets: 3 }] });
 const f1 = new File(["a"], "A.MOV", { type: "video/quicktime" }), f2 = new File(["b"], "B.MOV", { type: "video/quicktime" });
 addPost("w1", "sq", { text: "", file: f1, meta: { secs: 10, w: 1080, h: 1920 } });
 addPost("w1", "sq", { text: "", file: f2, meta: { secs: 10, w: 1080, h: 1920 } });

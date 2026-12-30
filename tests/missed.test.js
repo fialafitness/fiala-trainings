@@ -37,7 +37,7 @@ function drawing(fn) {
   try { return fn(got); } finally { document.createElement = make; for (const l of lists) { delete l.replaceChildren; delete l.appendChild; } }
 }
 const tids = (lis) => lis.filter((li) => li.dataset && li.dataset.tid).map((li) => li.dataset.tid);
-const isMissedRow = (li) => /\bmiss\b/.test(li.className) && li.classList.contains("swipe-row") && li.kids.some((k) => k.className === "miss-more") && li._ctx().map((it) => it.label).join() === "Do it today,Reschedule,Skip,Preview" + (app.get().clientMode ? "" : ",Delete") && li.kids.find((k) => k.className === "swipe-acts").kids.map((a) => a.className).join() === "swipe-act sa-skip,swipe-act sa-resched";
+const isMissedRow = (li) => /\bmiss\b/.test(li.className) && li.classList.contains("swipe-row") && li.kids.some((k) => k.className === "miss-more") && li._ctx().map((it) => it.label).join() === "Do It Today,Reschedule,Skip,Preview" + (app.get().clientMode ? "" : ",Delete") && li.kids.find((k) => k.className === "swipe-acts").kids.map((a) => a.className).join() === "swipe-act sa-skip,swipe-act sa-resched";
 const foldOf = (lis) => { const li = lis.find((x) => x.className === "more only"); if (!li) return null; const f = li.kids[0].kids[0]; return { cls: f.className, label: f.attrs["aria-label"], expanded: f.attrs["aria-expanded"], text: f.firstChild.textContent, click: () => f.on.click[0]({}) }; };
 
 test("one Missed card above Today, the newest first; Today and Up next keep only what is still ahead; one: its row alone; two or more: the newest, \"2 more\" and Skip all; \"2 more\" opens them all and the up chevron folds them back; another client's page folds it again", () => {
@@ -49,12 +49,12 @@ test("one Missed card above Today, the newest first; Today and Up next keep only
       assert.deepStrictEqual([$("missHead").hidden, $("missList").hidden, $("skipAll").hidden], [false, false, false], "the card, and Skip all on its title (" + (client ? "client" : "coach") + ")");
       assert.ok(isMissedRow(got.missList[0]), "the card draws a missed row: its \u2026, its two behind it, its menu");
       let f = foldOf(got.missList);
-      assert.deepStrictEqual([f.cls, f.text, f.label, f.expanded], ["fold wide", "2 more", "Show more", "false"], "folded: \"2 more\", the whole row, as Up next's");
+      assert.deepStrictEqual([f.cls, f.text, f.label, f.expanded], ["fold wide", "2 more", "Show More", "false"], "folded: \"2 more\", the whole row, as Up next's");
       f.click(); fns.render();
       assert.deepStrictEqual(tids(got.missList), ["m1", "m2", "m3"], "open: all of them, the newest first");
       assert.ok(got.missList.filter((li) => li.dataset && li.dataset.tid).every(isMissedRow), "each a missed row");
       f = foldOf(got.missList);
-      assert.deepStrictEqual([f.cls, f.text, f.label, f.expanded], ["fold open", "", "Show less", "true"], "open: the up chevron alone");
+      assert.deepStrictEqual([f.cls, f.text, f.label, f.expanded], ["fold open", "", "Show Less", "true"], "open: the up chevron alone");
       fns.render(); assert.deepStrictEqual(tids(got.missList), ["m1", "m2", "m3"], "a redraw (a sync) keeps it open");
       if (!client) {                                                   // (a client has only her own page)
         app.set({ view: { name: "client", id: "c2" } }); fns.render(); assert.strictEqual($("missHead").hidden, true, "another client with none: no card");
@@ -90,10 +90,10 @@ test("a missed workout's row: its day in red, how long ago; a \"…\" where the 
       const more = li.kids[1];
       assert.deepStrictEqual([more.tagName, more.className, more.attrs["aria-label"], more.type], ["BUTTON", "miss-more", "More", "button"], "the \"…\": its own button after the row's, named More");
       const items = fns.missItems("m1");
-      assert.deepStrictEqual(items.map((it) => it.label), ["Do it today", "Reschedule", "Skip", "Preview", ...(client ? [] : ["Delete"])], "the menu: Do it today first (the likeliest), then Reschedule and Skip, as the swipe has them outermost first, and Preview (his ask, 10 Nov); the coach's Delete last (v298)");
+      assert.deepStrictEqual(items.map((it) => it.label), ["Do It Today", "Reschedule", "Skip", "Preview", ...(client ? [] : ["Delete"])], "the menu: Do it today first (the likeliest), then Reschedule and Skip, as the swipe has them outermost first, and Preview (his ask, 10 Nov); the coach's Delete last (v298)");
       assert.ok(items[0].icon.includes(">" + Number(fns.today().slice(8)) + "</text>"), "Do it today: the calendar with today's date on it, as Reminders marks its Today");
       assert.deepStrictEqual(items.slice(1, 4).map((it) => it.icon), [fns.menuIcons().calendar, fns.menuIcons().skip, fns.menuIcons().eye], "Reschedule's calendar, Skip's glyph and Preview's eye, as the row's other menus");
-      assert.deepStrictEqual(li._ctx().map((it) => it.label), ["Do it today", "Reschedule", "Skip", "Preview", ...(client ? [] : ["Delete"])], "touch and hold, right-click: the same");
+      assert.deepStrictEqual(li._ctx().map((it) => it.label), ["Do It Today", "Reschedule", "Skip", "Preview", ...(client ? [] : ["Delete"])], "touch and hold, right-click: the same");
       const acts = li.kids.find((k) => k.className === "swipe-acts").kids;
       assert.deepStrictEqual(acts.map((a) => a.className), ["swipe-act sa-skip", "swipe-act sa-resched"], "the swipe: Skip, and Reschedule outermost; Do it today and Preview only in the \"…\" and touch and hold, and no Time (v407)");
       assert.ok(acts.every((a) => a.tabIndex === -1), "out of the keyboard's way: the \"…\" holds all four");
@@ -157,7 +157,7 @@ test("Skip all asks first; Cancel keeps them; Skip all files every workout still
     setup(true, { m1: -1, m2: -3, t0: 0, u1: 1 }); fns.render();
     assert.strictEqual($("skipAll").hidden, false, "two missed: Skip all shows");
     const no = fns.skipAllMissed();
-    assert.deepStrictEqual([$("askSheet").hidden, $("askTitle").textContent, $("askText").textContent, $("askYes").textContent], [false, "Skip 2 missed workouts?", "They move to History as skipped.", "Skip all"], "the question first");
+    assert.deepStrictEqual([$("askSheet").hidden, $("askTitle").textContent, $("askText").textContent, $("askYes").textContent], [false, "Skip 2 missed workouts?", "They move to History as skipped.", "Skip All"], "the question first");
     answer("askNo"); assert.strictEqual(await no, false);
     assert.ok(["m1", "m2"].every((id) => !maps.trainings.get(id).skippedAt), "Cancel: both still missed");
     const yes = fns.skipAllMissed(); await tick(400); answer("askYes"); assert.strictEqual(await yes, true);
@@ -213,7 +213,7 @@ test("a week (his rule): a missed workout files itself under History as Missed, 
 });
 
 test("the page: the Missed card above Today with Skip all on its title; the \"…\" disc as the exercise's; the paused and the library pages hide it; the buttons under the row are gone", () => {
-  assert.ok(html.includes('<div data-tab="workouts" class="card-head miss-head" id="missHead" hidden><h2>Missed</h2><button type="button" class="miss-all" id="skipAll" hidden>Skip all</button></div>\n    <ul data-tab="workouts" class="list" id="missList" hidden></ul>\n    <div data-tab="workouts" class="card-head miss-head ip-head" id="todayHead" hidden><h2>Today</h2><span class="ip" id="todayGoing" hidden>In progress</span></div>'), "the card's title and list, then Today's (v397: a row of its own, In progress at its end)");
+  assert.ok(html.includes('<div data-tab="workouts" class="card-head miss-head" id="missHead" hidden><h2>Missed</h2><button type="button" class="miss-all" id="skipAll" hidden>Skip All</button></div>\n    <ul data-tab="workouts" class="list" id="missList" hidden></ul>\n    <div data-tab="workouts" class="card-head miss-head ip-head" id="todayHead" hidden><h2>Today</h2><span class="ip" id="todayGoing" hidden>In Progress</span></div>'), "the card's title and list, then Today's (v397: a row of its own, In progress at its end)");
   assert.ok(/\.miss-head h2 \{ margin: 0; font: inherit; letter-spacing: inherit; text-transform: none; color: inherit; \}/.test(html), "its title in the card's own type, never the page's small capitals");
   assert.ok(/\.miss-all \{[^}]*min-height: 30px; margin: -6px -8px -2px 0;[^}]*border-radius: 50px; background: var\(--glyph-fill\);/.test(html), "Skip all: a 30 capsule, inside the title bar (14 over a 22.1 line, 2 under it): the first row never covers its foot");
   assert.ok(html.includes(".miss-all::after { content: \"\"; position: absolute; inset: -9px -4px -2px; }"), "its target up to the card's top, never over the first row");
@@ -238,7 +238,7 @@ test("(the audit's #22) a workout added to a day more than a week ago (a session
 });
 
 test("v345: Up next opened has a second up chevron at its title's right (his ask, 5 Dec 2026); it folds the list back, as the foot's does; folded, it is hidden; both views", () => {
-  assert.ok(/<div data-tab="workouts" class="card-head miss-head" id="nextHead" hidden><h2>Up next<\/h2><button type="button" class="next-fold" id="nextFold" aria-label="Show less" aria-expanded="true" aria-controls="nextList" hidden><svg /.test(html), "the title row holds the chevron, hidden until the list opens");
+  assert.ok(/<div data-tab="workouts" class="card-head miss-head" id="nextHead" hidden><h2>Up Next<\/h2><button type="button" class="next-fold" id="nextFold" aria-label="Show Less" aria-expanded="true" aria-controls="nextList" hidden><svg /.test(html), "the title row holds the chevron, hidden until the list opens");
   for (const client of [false, true]) {
     const ws = {}; for (let n = 1; n <= 14; n++) ws["n" + n] = n;
     setup(client, ws);
@@ -256,7 +256,7 @@ test("v345: Up next opened has a second up chevron at its title's right (his ask
       foot(got.nextList).on.click[0]({}); fns.render();
       const more = got.nextList.find((x) => /^more/.test(x.className)).kids[0].kids[0]; more.on.click[0]({}); fns.render();   // Show more: five more again
       assert.deepStrictEqual([tids(got.nextList).length, $("nextFold").hidden], [Math.min(14, short.length + 10), false], "opened again, ten more");
-      const f = foot(got.nextList); assert.deepStrictEqual([f.className, f.attrs["aria-label"]], ["fold open", "Show less"], "the foot's own chevron is still there");
+      const f = foot(got.nextList); assert.deepStrictEqual([f.className, f.attrs["aria-label"]], ["fold open", "Show Less"], "the foot's own chevron is still there");
       f.on.click[0]({}); fns.render();
       assert.deepStrictEqual([tids(got.nextList), $("nextFold").hidden], [short, true], "the foot's chevron folds it and hides the top one too");
     });

@@ -31,11 +31,11 @@ const DONE = "2026-11-02T18:00:00.000Z";
 const quiet = () => { for (const t of maps.timers.values()) clearTimeout(t); maps.timers.clear(); fns.setPreview(false); };   // no save left to run into a later test
 
 test("the coach's own view: the \"…\" on every workout and template; Reschedule while it is still to do; Copy workout and Save as template; last and red, Delete", () => {
-  const MID = ["Add Note", "Copy workout", "Save as template", "Weights in lb", "Weights in kg"];   /* (v354: the client's Weights in too, his ask of 5 Dec 2026: tests/one-menu.test.js; v367: Add Note first among them) */
-  page("w1"); assert.deepStrictEqual([shown(), menu("w1")], [true, ["Reschedule", ...MID, "red Delete workout"]], "still to do"); agree("w1");
-  page("w1", { completedAt: DONE }); assert.deepStrictEqual([shown(), menu("w1")], [true, [...MID, "red Delete workout"]], "finished: nothing to reschedule"); agree("w1");
-  page("w1", { skippedAt: DONE }); assert.deepStrictEqual([shown(), menu("w1")], [true, [...MID, "red Delete workout"]], "skipped"); agree("w1");
-  page("tp"); assert.deepStrictEqual([shown(), menu("tp")], [true, ["Move to", "red Delete template"]], "a template: no day to move, and Use for a client is its copy; Move to its place, as its row's swipe (v283)"); agree("tp");
+  const MID = ["Add Note", "Copy Workout", "Save as Template", "Weights in lb", "Weights in kg"];   /* (v354: the client's Weights in too, his ask of 5 Dec 2026: tests/one-menu.test.js; v367: Add Note first among them) */
+  page("w1"); assert.deepStrictEqual([shown(), menu("w1")], [true, ["Reschedule", ...MID, "red Delete Workout"]], "still to do"); agree("w1");
+  page("w1", { completedAt: DONE }); assert.deepStrictEqual([shown(), menu("w1")], [true, [...MID, "red Delete Workout"]], "finished: nothing to reschedule"); agree("w1");
+  page("w1", { skippedAt: DONE }); assert.deepStrictEqual([shown(), menu("w1")], [true, [...MID, "red Delete Workout"]], "skipped"); agree("w1");
+  page("tp"); assert.deepStrictEqual([shown(), menu("tp")], [true, ["Move To", "red Delete Template"]], "a template: no day to move, and Use for a client is its copy; Move to its place, as its row's swipe (v283)"); agree("tp");
   for (const id of ["w1", "tp"]) assert.ok(fns.moreItems(maps.trainings.get(id)).every((it) => it.icon || /^Weights in /.test(it.label)), "each with its symbol, as every menu of his (v354: the units with their tick, as in the client's)");
   quiet();
 });
@@ -46,9 +46,9 @@ test("Copy workout from the \"…\": which client gets it (this one first), then
   const item = (label) => fns.moreItems(maps.trainings.get("w1")).find((it) => it.label === label);
   try {
     page("w1"); bob();
-    assert.deepStrictEqual([item("Copy workout").icon, item("Save as template").icon], [fns.menuIcons().copy, fns.menuIcons().save], "Copy workout's page over a page; an arrow down into a tray for Save as template");
-    $("pickSheet").hidden = true; const p = item("Copy workout").onPick();
-    assert.deepStrictEqual([$("pickSheet").hidden, $("pickTitle").textContent], [false, "Copy workout to"], "which client gets it");
+    assert.deepStrictEqual([item("Copy Workout").icon, item("Save as Template").icon], [fns.menuIcons().copy, fns.menuIcons().save], "Copy workout's page over a page; an arrow down into a tray for Save as template");
+    $("pickSheet").hidden = true; const p = item("Copy Workout").onPick();
+    assert.deepStrictEqual([$("pickSheet").hidden, $("pickTitle").textContent], [false, "Copy Workout To"], "which client gets it");
     await tick(400);
     pickBob(); await p;
     const dp = fns.datePicker();
@@ -57,39 +57,39 @@ test("Copy workout from the \"…\": which client gets it (this one first), then
     const pick = dp.onPick; fns.closeDatePicker(); pick(day(4));
     const made = [...maps.trainings.values()].filter((t) => t.clientId === "c2"), v = app.get().view;
     assert.deepStrictEqual([made.length, made[0] && made[0].title, made[0] && made[0].date, v.name, v.id], [1, "Legs and calves", day(4), "training", made[0] && made[0].id], "a copy for Bob on the day picked, of the workout as it is now, and it opens");
-    page("w1"); const save = item("Save as template"); app.set({ view: { name: "client", id: "c1" } }); save.onPick();
+    page("w1"); const save = item("Save as Template"); app.set({ view: { name: "client", id: "c1" } }); save.onPick();
     assert.strictEqual([...maps.trainings.values()].filter((t) => t.clientId === TEMPLATES_ID && t.id !== "tp").length, 0, "a menu from a page left behind saves nothing");
-    page("w1"); item("Save as template").onPick();
+    page("w1"); item("Save as Template").onPick();
     const tpl = [...maps.trainings.values()].filter((t) => t.clientId === TEMPLATES_ID && t.id !== "tp"), w = app.get().view;
     assert.deepStrictEqual([tpl.length, tpl[0] && tpl[0].title, w.name, w.id], [1, "Legs", "training", tpl[0] && tpl[0].id], "a new template, and it opens");
-    page("w1"); bob(); $("pickSheet").hidden = true; const q = item("Copy workout").onPick();
+    page("w1"); bob(); $("pickSheet").hidden = true; const q = item("Copy Workout").onPick();
     await tick(400); app.set({ view: { name: "client", id: "c1" } }); const before = maps.trainings.size; pickBob(); await q;
     assert.deepStrictEqual([maps.trainings.size, fns.datePicker()], [before, null], "Back while the clients were up: no days, nothing copied");
-    page("w1"); bob(); const r2 = item("Copy workout").onPick(); await tick(400); pickBob(); await r2;
+    page("w1"); bob(); const r2 = item("Copy Workout").onPick(); await tick(400); pickBob(); await r2;
     const dp2 = fns.datePicker(); app.set({ view: { name: "client", id: "c1" } });
     assert.strictEqual(dp2.ok(), false, "Back while the days were up: they are for nothing now (the picker closes them at its next redraw)");
     const n2 = maps.trainings.size, pick2 = dp2.onPick; fns.closeDatePicker(); pick2(day(4));
     assert.strictEqual(maps.trainings.size, n2, "and nothing is copied");
     for (const [why, gone] of [["Bob deleted on another device", () => maps.clients.delete("c2")], ["the workout deleted on another device", () => maps.trainings.delete("w1")]]) {
-      page("w1"); bob(); const r3 = item("Copy workout").onPick(); await tick(400); pickBob(); await r3;
+      page("w1"); bob(); const r3 = item("Copy Workout").onPick(); await tick(400); pickBob(); await r3;
       const dp3 = fns.datePicker(); gone();
       const n3 = maps.trainings.size; assert.strictEqual(dp3.ok(), false, why + " while the days were up: they are for nothing now");
       const pick3 = dp3.onPick; fns.closeDatePicker(); pick3(day(4)); assert.strictEqual(maps.trainings.size, n3, why + ": nothing copied");
     }
     page("w1"); bob(); let focused = 0; const more = $("tMore"), sheetEl = $("pickSheet"); more.hidden = false; more.focus = () => { focused++; document.activeElement = more; }; sheetEl.contains = () => true;
-    const r4 = item("Copy workout").onPick(); await tick(400); pickBob(); await r4;
+    const r4 = item("Copy Workout").onPick(); await tick(400); pickBob(); await r4;
     delete more.focus; delete sheetEl.contains; const back = fns.datePicker().back; fns.datePicker().back = null; document.activeElement = null; fns.closeDatePicker();
     assert.deepStrictEqual([focused, back === more], [1, true], "a keyboard's place back on the \u2026 once the clients' sheet has gone, and the days give it back there (the v284 review)");
   } finally { delete pl.addEventListener; quiet(); }
   assert.ok(!html.includes('id="copyTraining"') && !html.includes('id="saveTemplate"'), "no longer at the page's foot");
-  assert.ok(html.includes('<div class="foot stack trainer-only">\n      <button class="btn danger wide" id="delTraining" type="button">Delete workout</button>\n    </div>'), "the foot keeps the red Delete workout alone");
+  assert.ok(html.includes('<div class="foot stack trainer-only">\n      <button class="btn danger wide" id="delTraining" type="button">Delete Workout</button>\n    </div>'), "the foot keeps the red Delete workout alone");
 });
 
 test("the client's \"…\": the client's Reschedule, then Weights in lb / kg (v299); none once it is finished; never Delete; the coach's Client view has his whole menu since v354", () => {
   page("w1", {}, { client: true }); assert.deepStrictEqual([shown(), menu("w1")], [true, ["Reschedule", "Weights in lb", "Weights in kg"]], "the client"); agree("w1");
   page("w1", { completedAt: DONE }, { client: true }); assert.deepStrictEqual([shown(), menu("w1")], [false, []], "the client, finished"); agree("w1");
-  page("w1", {}, { preview: true }); assert.deepStrictEqual([shown(), menu("w1")], [true, ["Reschedule", "Add Note", "Copy workout", "Save as template", "Weights in lb", "Weights in kg", "red Delete workout"]], "v354: the coach's Client view, his whole menu (his ask of 5 Dec 2026)"); agree("w1");
-  page("w1", { completedAt: DONE }, { preview: true }); assert.deepStrictEqual([shown(), menu("w1")], [true, ["Add Note", "Copy workout", "Save as template", "Weights in lb", "Weights in kg", "red Delete workout"]], "and finished: still his"); agree("w1");
+  page("w1", {}, { preview: true }); assert.deepStrictEqual([shown(), menu("w1")], [true, ["Reschedule", "Add Note", "Copy Workout", "Save as Template", "Weights in lb", "Weights in kg", "red Delete Workout"]], "v354: the coach's Client view, his whole menu (his ask of 5 Dec 2026)"); agree("w1");
+  page("w1", { completedAt: DONE }, { preview: true }); assert.deepStrictEqual([shown(), menu("w1")], [true, ["Add Note", "Copy Workout", "Save as Template", "Weights in lb", "Weights in kg", "red Delete Workout"]], "and finished: still his"); agree("w1");
   page("w1"); app.set({ view: { name: "client", id: "c1" } }); fns.render(); assert.strictEqual(shown(), false, "only on the workout page");
   quiet();
 });
@@ -156,7 +156,7 @@ test("Delete workout asks first: Cancel keeps it; Delete deletes it and the page
 });
 
 test("the page's own red Delete workout stays, and asks the same question", () => {
-  assert.ok(html.includes('<button class="btn danger wide" id="delTraining" type="button">Delete workout</button>'), "still at the page's foot (his pick: keep it)");
+  assert.ok(html.includes('<button class="btn danger wide" id="delTraining" type="button">Delete Workout</button>'), "still at the page's foot (his pick: keep it)");
   assert.ok(src.includes('$("delTraining").addEventListener("click", () => { askDelete(S.view.id); });'), "one question for both");
 });
 
@@ -180,7 +180,7 @@ test("the client page's tabs: filled, as Apple's tab bars show a symbol that has
 test("Open workouts in: Coach | Client in his Settings, kept on this device; a workout he opens comes up in the view set there, a brand-new one as the coach; the page's own switch still flips the one open; never a template, never the client's own app", async () => {
   const opened = (id) => { fns.go({ name: "training", id }); return fns.previewOn(); };
   const onPage = () => { app.set({ view: { name: "client", id: "c1" } }); fns.render(); };
-  assert.ok(html.includes('<li class="trainer-only"><div class="srow wrap"><span>Open workouts in</span><div class="seg" id="openSeg" role="radiogroup" aria-label="Open workouts in"><button type="button" role="radio" data-open="coach" class="on">Coach</button><button type="button" role="radio" data-open="client">Client</button></div></div></li>'), "under Appearance, the same kind of control, the coach's only");
+  assert.ok(html.includes('<li class="trainer-only"><div class="srow wrap"><span>Open Workouts In</span><div class="seg" id="openSeg" role="radiogroup" aria-label="Open Workouts In"><button type="button" role="radio" data-open="coach" class="on">Coach</button><button type="button" role="radio" data-open="client">Client</button></div></div></li>'), "under Appearance, the same kind of control, the coach's only");
   assert.ok(html.includes("\n  body.client .settings-list li.trainer-only:first-child + li { border-top: 0; }"), "the client's Settings: only the hidden top row (My number) takes the line under it away; the new one, hidden between Appearance and Change password, leaves theirs (the v284 review)");
   try {
     page("w1"); onPage();

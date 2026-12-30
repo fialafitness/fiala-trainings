@@ -375,10 +375,10 @@ const exerciseOnPage = (o = {}) => {
   const num = mk("input", ["label"]), name = mk("textarea", ["name"]), icons = mk("div", ["ex-icons"]), more = mk("button", ["more-btn"]), player = mk("div", ["player"]), frame = mk("iframe", [], "yt1"), tag = mk("span", ["sum"], "s1");
   const chip = mk("div", ["chip"]), chipVal = mk("span", ["val"]), chipIn = mk("input", ["reps", "tab"]), tiles = mk("div", ["tempo-tiles"]), tile = mk("button");   // a box that is a field (its words, then its field on a tap), and the tempo's tiles
   chip.append(chipVal, chipIn); tiles.append(tile);
-  num.value = "2b"; name.value = "Wide-grip dip"; chipIn.value = "12";
+  num.value = "2b"; name.value = "Wide-Grip Dip"; chipIn.value = "12";
   const setlog = mk("div", ["setlog"]), alt = mk("div", ["sugg"]); setlog.gone = !!o.template; row.append(setlog, alt);   // the set log a template's page hides; the names suggested under the name, open (v295: the instructions' panel, the last other, became a sheet)
   frame.offsetWidth = 315; frame.offsetHeight = 177; player.append(frame); icons.append(more); row.append(num, name, icons, player, tag, chip, tiles); group.append(row); block.append(group);
-  row._ctx = () => fns.exerciseMenu({ id: "r1", label: "2b", name: "Wide-grip dip", note: "" }, { swap: () => picked.push("swap"), note: () => picked.push("note"), remove: () => picked.push("remove") }); row._ctx.ok = () => true;
+  row._ctx = () => fns.exerciseMenu({ id: "r1", label: "2b", name: "Wide-Grip Dip", note: "" }, { swap: () => picked.push("swap"), note: () => picked.push("note"), remove: () => picked.push("remove") }); row._ctx.ok = () => true;
   return { block, group, row, num, name, icons, more, player, chipVal, tile };
 };
 { const x = exerciseOnPage(); down(x.icons, 150, 493); await advance(401);

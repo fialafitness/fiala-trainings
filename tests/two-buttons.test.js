@@ -14,7 +14,7 @@ const stacked = (m) => m.back.box.b <= m.undo.box.y + 0.5;
 test("the words of both buttons stay inside them, 4 points or more from each end, in one line, at every phone width and Text Size, in both views (they ran over the ends)", () => {
   const r = run();
   assert.strictEqual(r.sizes.length, 88); for (const s of r.sizes) { const m = s.m; assert.ok(m, at(s)); for (const b of [m.undo, m.back]) assert.ok(b.left >= 3.9 && b.right >= 3.9 && b.lines === 1 && b.hit, at(s) + ": " + JSON.stringify(b)); assert.ok(!m.wide, at(s) + ": the page no wider than the phone"); }
-  assert.deepStrictEqual([...new Set(r.sizes.map((s) => s.m.back.words))].sort(), ["Back to set 13", "Back to set 3"]);
+  assert.deepStrictEqual([...new Set(r.sizes.map((s) => s.m.back.words))].sort(), ["Back to Set 13", "Back to Set 3"]);
 });
 
 test("at the usual Text Size, from the 360-point phones up and on the Mac, the two stand side by side as they always did: two equal halves, 8 points apart", () => {
@@ -43,5 +43,5 @@ test("the client's view and the coach's alike, to the point", () => {
 
 test("a finger on each does what it did, side by side and stacked: Back to set 3 goes back to it, Mark not done asks first", () => {
   const r = run();
-  for (const n of ["side", "stack"]) assert.deepStrictEqual(r.taps[n], { back: { pair: false, words: "Complete set →" }, undo: { asks: "Mark sets 1 and 2 as not done?" } }, n);
+  for (const n of ["side", "stack"]) assert.deepStrictEqual(r.taps[n], { back: { pair: false, words: "Complete Set →" }, undo: { asks: "Mark sets 1 and 2 as not done?" } }, n);
 });

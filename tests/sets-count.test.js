@@ -76,7 +76,7 @@ test("the list scrolling inside itself stays open; the page scrolling closes it,
 });
 
 test("after the sets' list, another menu is as it always was: not long, no cap", () => {
-  assert.deepStrictEqual(r.nextMenu, { open: true, long: false, cap: "", first: "Add alternatives" });
+  assert.deepStrictEqual(r.nextMenu, { open: true, long: false, cap: "", first: "Add Alternatives" });
 });
 
 test("a phone turned sideways: the list no taller than what shows, scrolling inside it; upright again, Apple's twelve rows", () => {

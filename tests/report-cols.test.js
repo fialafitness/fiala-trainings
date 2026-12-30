@@ -15,7 +15,7 @@ test("v301: the report's Progress line prints a set with one decimal whole in it
     const done = (id, n, w, s) => maps.trainings.set(id, { id, clientId: "c1", title: "Grip", date: inMonth(n), createdAt: "2026-10-01T10:00:00.000Z", completedAt: new Date(inMonth(n) + "T18:00:00").toISOString(), skippedAt: null, rows: hold(w, s) });
     done("a", 2, "18.2", "90"); done("b", 0, "20.4", "120");
     const s = Buffer.from(fns.buildReport("month", null, c).bytes).toString("latin1");
-    const at = s.indexOf("(Farmer hold) Tj"); assert.ok(at >= 0, "the exercise's Progress line");
+    const at = s.indexOf("(Farmer Hold) Tj"); assert.ok(at >= 0, "the exercise's Progress line");
     const cells = s.slice(at).split("\n").slice(0, 5).map((l) => (/\(([^)]*)\) Tj/.exec(l) || [])[1]);   // its five cells, a line each: the name, its count, Start, End and Best
     assert.deepStrictEqual(cells.slice(2), ["18.2 kg × 90 sec", "20.4 kg × 120 sec", "20.4 kg × 120 sec"], "Start, End and Best, whole");
   } finally { app.reset(); localStorage.clear(); }

@@ -184,7 +184,7 @@ const dpState = () => { const dp = fns.datePicker(); return dp ? { idx: dp.month
 let picked = [];
 const picker = (opts = {}) => {
   clientPage(); picked = [];
-  fns.openDatePicker({ clientId: "c1", title: "Move to", selected: fns.today(), onPick: (d) => picked.push(d), ...opts });
+  fns.openDatePicker({ clientId: "c1", title: "Move To", selected: fns.today(), onPick: (d) => picked.push(d), ...opts });
 };
 const dpRun = async (deltas, opts = {}, pickerOpts = {}) => {
   picker(pickerOpts); await advance(500); const before = dpState(); let far = 0;
@@ -293,7 +293,7 @@ out.row = {};
 let exPicked = [];
 const exerciseOnPage = (rowExtra = {}) => {
   clientPage(false); exPicked = [];
-  const r = { id: "r1", label: "2a", name: "Wide-grip dip", note: "", ...rowExtra };
+  const r = { id: "r1", label: "2a", name: "Wide-Grip Dip", note: "", ...rowExtra };
   const row = onPage(mk("div", ["row"])), num = mk("input", ["label"]), name = mk("textarea", ["name"]), reps = mk("input", ["reps"]), panel = mk("div", ["sugg"]), inPanel = mk("button");   // a panel open in the exercise: the names suggested (v295: the instructions' panel became a sheet)
   const more = mk("button", ["more-btn"]); panel.append(inPanel); row.append(num, name, reps, more, panel);
   row._ctx = () => fns.exerciseMenu(r, { swap: () => exPicked.push("swap"), note: () => exPicked.push("note"), remove: () => exPicked.push("remove") }); row._ctx.ok = () => true;
@@ -330,7 +330,7 @@ const label = (b) => (b.children.find((c) => c.tagName === "SPAN") || {}).textCo
   await advance(400); skKeep.fire("click", { detail: 1 }); out.missed.keep = { skipped: !!t.skippedAt, closed: sheet.hidden === true }; }
 // ---------- its Do it today, from the same "…" ----------
 { clientPage(true); const t = maps.trainings.get("w1"); t.date = day(-2);
-  const { more } = missRow(t); more.fire("click", { stopPropagation() {}, detail: 1 }); pop.children.find((b) => label(b) === "Do it today").fire("click", { stopPropagation() {} });
+  const { more } = missRow(t); more.fire("click", { stopPropagation() {}, detail: 1 }); pop.children.find((b) => label(b) === "Do It Today").fire("click", { stopPropagation() {} });
   out.missed.today = { date: t.date === fns.today(), moved: maps.pendingMove.has("w1"), decided: maps.pendingMiss.has("w1") || t.missed !== undefined, closed: bg.hidden === true }; }
 // ---------- the workout preview's own buttons (his ask, 10 Nov): nothing in its first 350 ms (the second tap of a double tap), a keyboard's
 // Enter at once; Start workout opens the workout's page, Cancel, a tap on the dimmed page and Escape close it ----------

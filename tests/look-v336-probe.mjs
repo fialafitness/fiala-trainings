@@ -8,7 +8,7 @@ const enter = async (p) => {                                       // a keyboard
   await p.send("Input.dispatchKeyEvent", { type: "keyDown", ...k, text: "\r", unmodifiedText: "\r" }); await p.send("Input.dispatchKeyEvent", { type: "keyUp", ...k }); await sleep(50);
 };
 // a superset running: Walking lunge stopped after its first set (Discomfort), Step-up on with 2 of 3 done, so the card is on set 3
-const ROWS = `[{ id: "a", label: "1a", name: "Walking lunge", sets: 3, setsDone: 1, done: true, earlyReason: "Discomfort", weights: ["95"], repsDone: ["8"] },
+const ROWS = `[{ id: "a", label: "1a", name: "Walking Lunge", sets: 3, setsDone: 1, done: true, earlyReason: "Discomfort", weights: ["95"], repsDone: ["8"] },
   { id: "b", label: "1b", name: "Step-up", sets: 3, setsDone: 2, weights: ["50", "50"], repsDone: ["10", "10"] },
   { id: "c", label: "2", name: "Plank", sets: 3, reps: "30 sec" }]`;
 const LOOK = `(() => { const f = window.__i.fns, b = document.querySelector('#rows .block[data-key="1"]'), vis = (e) => !!e && !!e.getClientRects().length; if (!b) return null; const c = b.querySelector(".complete");
@@ -36,8 +36,8 @@ await runScene(async (p) => {
     return r;
   });
   // no Resume on a card still to come opened for a look, nor on a finished workout (check round 2, R2-2)
-  await own("peek", () => p.evalJs(`(async () => { __seed({ client: true, rows: [{ id: "p", label: "1", name: "Bench press", sets: 3 },
-      { id: "a", label: "2a", name: "Walking lunge", sets: 3, setsDone: 1, done: true, earlyReason: "Discomfort", weights: ["95"], repsDone: ["8"] },
+  await own("peek", () => p.evalJs(`(async () => { __seed({ client: true, rows: [{ id: "p", label: "1", name: "Bench Press", sets: 3 },
+      { id: "a", label: "2a", name: "Walking Lunge", sets: 3, setsDone: 1, done: true, earlyReason: "Discomfort", weights: ["95"], repsDone: ["8"] },
       { id: "b", label: "2b", name: "Step-up", sets: 3, setsDone: 1, weights: ["50"], repsDone: ["10"] }] }); await __wait(300);
     const b2 = () => document.querySelector('#rows .block[data-key="2"]'), vis = (e) => !!e && !!e.getClientRects().length;
     const r = { ahead: b2() ? b2().classList.contains("ahead") : null }; const card = b2() && b2().querySelector(".group"); if (card) card.click(); await __wait(300);   /* a tap on the card still to come opens it for a look */

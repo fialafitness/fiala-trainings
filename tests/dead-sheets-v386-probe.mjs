@@ -22,7 +22,7 @@ await runScene(async (p) => {
     return out;
   }
   const client = SCENE === "posts-client";
-  await ev(`__seed({ client: ${client}, view: "training", rows: [{ id: "a", label: "1", name: "Bench press", sets: 3 }, { id: "b", label: "2", name: "Back squat", sets: 3 }] }); await __wait(400); return true;`);
+  await ev(`__seed({ client: ${client}, view: "training", rows: [{ id: "a", label: "1", name: "Bench Press", sets: 3 }, { id: "b", label: "2", name: "Back Squat", sets: 3 }] }); await __wait(400); return true;`);
   await ev(`for (const h of document.querySelectorAll("#rows .block")) { const b = h.querySelector(".add-note"); if (b && !b.getClientRects().length) { const head = h.querySelector(".bhead, .block-head, header, button"); if (head) head.click(); } } await __wait(300); return true;`);
   out.caret = await ev(`const inp = [...document.querySelectorAll("#rows input, #rows textarea")].find((x) => x.getClientRects().length && !x.readOnly); if (!inp) return false; inp.focus(); return document.activeElement === inp;`);
   out.stale = await ev(`const t = maps.trainings.get("t1"); maps.trainings.set("t1", { ...t, rows: t.rows.filter((r) => r.id !== "b") }); fns.render(); await __wait(200);

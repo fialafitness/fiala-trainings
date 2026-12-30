@@ -15,13 +15,13 @@ await runScene(async (p) => {
     try { Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: (s) => { __copied.push(String(s)); return Promise.resolve(); } } }); } catch (e) {}
     window.open = (u, t, f) => { __opened.push([String(u), String(t), String(f)]); return null; };
     window.__notesSeed = async ({ view = "training", client = false, video = false } = {}) => { const i = __i, f = i.fns; if (f.closePosts) f.closePosts(); await __wait(60);
-      const d = f.today(), W = { id: "t1", title: "Upper body", date: d }, EX = { id: "a", name: "Back squat" }, at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
+      const d = f.today(), W = { id: "t1", title: "Upper body", date: d }, EX = { id: "a", name: "Back Squat" }, at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
       const log = [{ id: "noten00001", at: at(1), text: "Lower back rounds after rep 6. Drop to 95 lb next time.", workout: W, ex: EX },
         { id: "noten00002", at: at(2), text: "Show this hinge drill: https://youtu.be/Fr2pTqYk3cM", workout: W, ex: EX },
         { id: "noten00003", at: at(3), text: "Prefers morning sessions. Old left knee injury." },
         { id: "noten00004", at: at(4), text: "Low energy today, slept 5 hours.", workout: W },
         ...(video ? [{ id: "noten00005", at: at(5), text: "Depth check", video: { secs: 12, w: 720, h: 1280, type: "mp4" }, workout: W, ex: EX }] : [])];
-      __seed({ client, view, c: { notes: { log } }, rows: [{ id: "a", label: "1", name: "Back squat", posts: [{ id: "herpost0001", at: at(5), by: "client", text: "Felt my lower back round. Can you check?" }], answers: [{ id: "ans0000001", text: "Brace first.", at: at(6) }] }, { id: "b", label: "2", name: "Leg curl" }] });
+      __seed({ client, view, c: { notes: { log } }, rows: [{ id: "a", label: "1", name: "Back Squat", posts: [{ id: "herpost0001", at: at(5), by: "client", text: "Felt my lower back round. Can you check?" }], answers: [{ id: "ans0000001", text: "Brace first.", at: at(6) }] }, { id: "b", label: "2", name: "Leg Curl" }] });
       await __wait(250); return true; };
     window.__menu = () => ({ up: !document.getElementById("whenBg").hidden, title: (document.querySelector("#whenPop .mtitle") || {}).textContent || "", rows: [...document.querySelectorAll("#whenPop .wopt")].map((b) => b.textContent.trim()), box: __box(document.getElementById("whenPop")) });
     window.__noteState = () => { const v = document.getElementById("vNote"), bt = document.getElementById("barThread"), box = document.getElementById("cNotes"), view = document.getElementById("noteView"), vid = document.getElementById("noteVid");
@@ -64,14 +64,14 @@ await runScene(async (p) => {
     r.workout = await p.evalJs(`({ view: { ...__i.get().view }, label: document.getElementById("backLabel").textContent, note: !document.getElementById("vNote").hidden })`);
     await p.evalJs(`document.getElementById("back").click()`); await sleep(600); r.back1 = await p.evalJs(`__noteState()`);
     await p.evalJs(`document.getElementById("back").click()`); await sleep(600); r.back2 = await p.evalJs(`({ note: !document.getElementById("vNote").hidden, notes: !!document.querySelector("#noteList li"), side: (document.querySelector("#coachSeg .on") || {}).dataset ? document.querySelector("#coachSeg .on").dataset.side : null })`);
-    await p.evalJs(`(() => { const b = [...document.querySelectorAll("#noteList button.co-row")].find((x) => /Upper body/.test(x.querySelector(".co-t").textContent) && !/Back squat/.test(x.textContent)); if (b) b.click(); return !!b; })()`); await sleep(500);
+    await p.evalJs(`(() => { const b = [...document.querySelectorAll("#noteList button.co-row")].find((x) => /Upper body/.test(x.querySelector(".co-t").textContent) && !/Back Squat/.test(x.textContent)); if (b) b.click(); return !!b; })()`); await sleep(500);
     r.wholeWorkout = await p.evalJs(`__noteState()`);
     return r; });
 
   // the client's chat: hers and his answers, none of his notes only he sees
   await own("chat", async () => {
     await p.evalJs(`(async () => { await __notesSeed({ view: "client" }); __i.fns.openPost("t1", "a", null, null, false); await __wait(500); return true; })()`);
-    return p.evalJs(`({ bubbles: [...document.querySelectorAll("#postThread .th-b")].map((b) => [b.className, b.textContent.slice(0, 30)]), own: document.querySelectorAll("#postThread .th-b.own").length, lock: [...document.querySelectorAll("#postThread .th-cap")].filter((x) => /Only you/.test(x.textContent)).length })`); });
+    return p.evalJs(`({ bubbles: [...document.querySelectorAll("#postThread .th-b")].map((b) => [b.className, b.textContent.slice(0, 30)]), own: document.querySelectorAll("#postThread .th-b.own").length, lock: [...document.querySelectorAll("#postThread .th-cap")].filter((x) => /Only You/.test(x.textContent)).length })`); });
 
   // the workout's …: Add Note, a note on the whole workout; kept with the workout named, no exercise
   await own("add", async () => {

@@ -62,8 +62,8 @@ test("the twenty-sixth check round (R26-WAP-4): the same with the session at onc
 // R26-WAP-7
 test("the twenty-sixth check round (R26-WAP-7): the exercise page's changes not saved yet (the line under the name, a video link) are kept at Use here and come back once on that page in the window Fiala moves to, still unsaved; saved with Done, older kept words of it never come back over what was saved", () => {
   const x = ok("exercise");
-  assert.deepStrictEqual(x.kept, { "exercise:backsquat": JSON.stringify({ name: "Back squat", sub: "High bar, heels on plates", video: "https://youtu.be/abc123xyz00" }) });
-  assert.deepStrictEqual(x.newWindow, { page: "exercise", sub: "High bar, heels on plates", video: "https://youtu.be/abc123xyz00" });
+  assert.deepStrictEqual(x.kept, { "exercise:backsquat": JSON.stringify({ name: "Back Squat", sub: "High bar, heels on plates", video: "https://youtu.be/abc123xyz00" }) });
+  assert.deepStrictEqual(x.newWindow, { page: "exercise", sub: "High Bar, Heels on Plates", video: "https://youtu.be/abc123xyz00" });   // (v415: the line with its capitals, as his page shows it once he leaves the box)
   assert.deepStrictEqual(x.again, x.painted, "given back once only");
   assert.strictEqual(x.doneTo, "exercises", "Done saved and went back to the list (the case)");
   assert.deepStrictEqual(x.afterSave, { sub: "", video: "https://youtu.be/zzz999yyy11", keptLeft: false }, JSON.stringify(x.afterSave));

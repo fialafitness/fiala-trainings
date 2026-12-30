@@ -12,7 +12,7 @@ const { fns, maps } = app;
 const settle = async () => { const until = Date.now() + 15000; do await tick(5); while ((app.get().inflight > 0 || maps.timers.size) && Date.now() < until); };
 const AT = "2026-11-18T08:00:00.000Z";
 const coachOn = (sb, extra) => { app.reset(); fns.leaveSettings(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: "coach@x.com", view: { name: "client", id: "c1" } }); maps.clients.set("c1", { id: "c1", name: "Jane Doe", unit: "lb", ...(extra || {}) }); };
-const w = (id, extra) => ({ id, clientId: "c1", title: "Legs", date: "2026-11-20", createdAt: AT, completedAt: null, skippedAt: null, rows: [{ id: "r1", label: "1", name: "Back squat", sets: 3, reps: "10", weights: [], done: false }], ...(extra || {}) });
+const w = (id, extra) => ({ id, clientId: "c1", title: "Legs", date: "2026-11-20", createdAt: AT, completedAt: null, skippedAt: null, rows: [{ id: "r1", label: "1", name: "Back Squat", sets: 3, reps: "10", weights: [], done: false }], ...(extra || {}) });
 const empty = (id, createdAt) => ({ id, clientId: "c1", title: "", date: "2026-11-21", createdAt, completedAt: null, skippedAt: null, rows: [] });
 const flushAll = () => { for (const k of [...maps.dirty.keys()]) { const [kind, id] = k.split("/"); fns.flushOne(kind, id); } };
 const deletes = (sb) => sb.log.filter((e) => e.op === "delete").length;
@@ -285,7 +285,7 @@ test("a restore that puts a record back takes this page's note of its landed del
 { const clone = (x) => JSON.parse(JSON.stringify(x));
   const C = "1b4e28ba-2fa1-41d2-883f-0016d3cca427", WK = "2c5f39cb-3fb2-42e3-994f-1127e4ddb538", WV = "9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d", K = "trainings/" + WK;
   const coach = (sb) => { app.reset(); fns.leaveSettings(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: "coach@x.com", view: { name: "clients" } }); };
-  const row = () => ({ id: "r1", label: "1", name: "Back squat", sets: 3, reps: "8", weights: [], done: false });
+  const row = () => ({ id: "r1", label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [], done: false });
   const wk = (id, extra) => ({ id, clientId: C, title: "Legs", date: "2026-11-10", createdAt: AT, completedAt: null, skippedAt: null, rows: [row()], ...(extra || {}) });
   const jane = () => ({ id: C, name: "Jane Rivera", unit: "lb" });
   const backupOf = () => clone({ app: "fiala-trainings", format: 1, exported: AT, clients: Object.fromEntries(maps.clients), trainings: Object.fromEntries(maps.trainings) });

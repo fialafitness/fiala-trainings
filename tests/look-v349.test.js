@@ -31,5 +31,5 @@ test("v349: a client whose date of birth says 5 years old: the coach's card says
   assert.ok(d.steps.some((s) => age(+s.year) < 13) && d.steps.some((s) => age(+s.year) >= 13), "(the setup) the wheel passed through under 13 and out of it");
   assert.deepStrictEqual(d.asked, [], "nothing asked on the way (" + JSON.stringify(d.asked) + ")");
   assert.ok(!/under 13/.test(d.after.note), "the under-13 lock lifted: " + d.after.note);
-  assert.strictEqual(d.after.paper, "Jane and a parent signed a paper form", "the paper form switch shows (with a parent, as she is under 18)");
+  assert.strictEqual(d.after.paper, "Jane and a Parent Signed a Paper Form", "the paper form switch shows (with a parent, as she is under 18)");
 });

@@ -24,7 +24,7 @@ test("R2-2: a note's words all deleted: its name in the bar still opens the work
   assert.deepStrictEqual(r.addPill, { view: { name: "training", id: "t1" }, note: false, pill: null }, "Add Note, a letter typed and deleted, the workout's name: back on it");
   assert.deepStrictEqual(r.addDone, { view: { name: "training", id: "t1" }, note: true, pill: "Upper body" }, "and after Done: still on the workout");
   assert.deepStrictEqual(r.addKept, [{ text: "Tired today", workout: "t1", ex: null }], "the next words kept on the workout");
-  assert.deepStrictEqual(r.exDone, { view: { name: "training", id: "t1" }, note: true, pill: "Back squat" }, "an exercise's note emptied, Done: the exercise stays in the bar");
+  assert.deepStrictEqual(r.exDone, { view: { name: "training", id: "t1" }, note: true, pill: "Back Squat" }, "an exercise's note emptied, Done: the exercise stays in the bar");
   assert.deepStrictEqual(r.exKept, [{ text: "Fresh words on the squat", workout: "t1", ex: "a" }], "the next words kept on that exercise (his ask: the two kinds alike)");
   assert.deepStrictEqual([r.coachPill.view.name, r.coachPill.from, r.coachPill.note, r.coachPill.gone], ["training", "note", false, true], "from Coaching: emptied, its exercise opens the workout");
   assert.deepStrictEqual([r.coachBack.view.name, r.coachBack.page], ["client", true], "and Back lands on Notes, the note being gone");

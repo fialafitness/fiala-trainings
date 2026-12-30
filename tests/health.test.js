@@ -22,7 +22,7 @@ const clientOn = (sb, extra) => { app.reset(); fns.leaveSettings(); app.set({ sb
 const coachOn = (sb, extra) => { app.reset(); fns.leaveSettings(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: "coach@x.com", view: { name: "client", id: "c1" } }); maps.clients.set("c1", { id: "c1", name: "Jane Doe", unit: "lb", choices: AGREED, ...(extra || {}) }); };
 const sent = (sb) => sb.log.filter((l) => l.rpc === "client_set_profile").map((l) => l.args);
 const workout = (id, extra) => ({ id, clientId: "c1", title: "Legs", date: day(0), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [], ...(extra || {}) });
-const logged = (w, unit) => ({ id: "r1", label: "1", name: "Leg press", sets: 1, reps: "12", rest: "", tempo: "", weights: [w], repsDone: ["12"], setsDone: 1, done: true, note: "", alts: [], ...(unit ? { unit } : {}) });
+const logged = (w, unit) => ({ id: "r1", label: "1", name: "Leg Press", sets: 1, reps: "12", rest: "", tempo: "", weights: [w], repsDone: ["12"], setsDone: 1, done: true, note: "", alts: [], ...(unit ? { unit } : {}) });
 
 test("the measures: kept as entered, shown in the unit picked on their own switch, never drifting (142 lb is 64 kg and 142 lb again)", () => {
   assert.deepStrictEqual([heightAs({ v: 67, u: "in" }, "cm"), heightAs({ v: 170, u: "cm" }, "in"), heightAs({ v: 67, u: "in" }, "in"), heightAs({ v: 0, u: "in" }, "cm"), heightAs(null, "cm"), heightAs({ v: 67, u: "ft" }, "cm")], [170, 67, 67, null, null, null]);
@@ -209,7 +209,7 @@ test("the server rule: the client's own record only, every key with the app's li
 test("the markup: Settings in cards (the photo kept on top), \"Weights in\" for the client and on the card, the two pages and their sheet in the right places", () => {
   assert.strictEqual(fns.unitLabel(), "Weights in");
   assert.ok(html.includes('<li class="client-only"><button type="button" id="meUnits"><span>Units &amp; Time</span>') && html.slice(html.indexOf('<section id="vUnitsTime"')).indexOf('<ul class="list settings-list rm-to ut-list" id="meUnitSeg" role="radiogroup" aria-labelledby="utWeightsHead">') > 0, "the client's: since v391 on Units & Time, a row of her Settings (his pick A)");
-  assert.ok(html.includes('<li><div class="srow wrap"><span>Weights in</span><div class="seg" id="unitSeg" role="radiogroup" aria-label="Weights in">'), "the card's");
+  assert.ok(html.includes('<li><div class="srow wrap"><span>Weights In</span><div class="seg" id="unitSeg" role="radiogroup" aria-label="Weights In">'), "the card's");
   const settings = html.slice(html.indexOf('<section id="vSettings"'), html.indexOf("</section>", html.indexOf('<section id="vSettings"')));
   assert.ok(settings.indexOf('id="meHero"') < settings.indexOf('id="meHealth"') && settings.indexOf('id="meHealth"') < settings.indexOf('id="meSafety"'), "the photo first, then the client's two pages");
   assert.strictEqual((settings.match(/<ul class="list settings-list/g) || []).length, 7, "seven cards (v316: the client's choices, and the two privacy policies; v373: the client's date of birth under the photo, in her own Personal Details since v374; v398: his Notifications, a card of its own under My number and Email)");

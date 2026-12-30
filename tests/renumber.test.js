@@ -13,8 +13,8 @@ const workout = (...rows) => ({ id: "w", clientId: "c1", title: "Legs", date: "2
 const del = (t, name) => { const r = t.rows.find((x) => x.name === name); t.rows = t.rows.filter((x) => x !== r); fns.renumber(t, r); return t.rows.map((x) => x.label + " " + x.name); };
 
 test("5 exercises, the 3rd deleted: the 4th becomes the 3rd and the 5th the 4th, in their order (his ask); the first deleted moves every number up; the last deleted changes nothing else", () => {
-  const t = workout(row("1", "Squat"), row("2", "Lunge"), row("3", "Leg press"), row("4", "Curl"), row("5", "Calf"));
-  assert.deepStrictEqual(del(t, "Leg press"), ["1 Squat", "2 Lunge", "3 Curl", "4 Calf"]);
+  const t = workout(row("1", "Squat"), row("2", "Lunge"), row("3", "Leg Press"), row("4", "Curl"), row("5", "Calf"));
+  assert.deepStrictEqual(del(t, "Leg Press"), ["1 Squat", "2 Lunge", "3 Curl", "4 Calf"]);
   assert.deepStrictEqual(del(t, "Squat"), ["1 Lunge", "2 Curl", "3 Calf"]);
   assert.deepStrictEqual(del(t, "Calf"), ["1 Lunge", "2 Curl"]);
 });

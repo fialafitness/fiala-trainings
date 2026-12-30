@@ -30,11 +30,11 @@ function coach() {                                                    // his app
   for (const [id, name] of [["c1", "Jordan Lee"], ["c2", "Sam Rivera"], ["c3", "Ava Chen"]]) maps.clients.set(id, { id, name, unit: "lb", createdAt: "2026-11-01T10:00:00.000Z", notes: { log: [] }, ...seen });
   maps.clients.set("c4", { id: "c4", name: "Noah Brooks", unit: "lb", createdAt: "2026-11-01T10:00:00.000Z", notes: { log: [] }, ...seen, plan: { id: "pa", name: "In-home 10", kind: "sessions", size: 10, startedOn: pday(-60), adjust: 8 } });
   maps.trainings.set("t1", { id: "t1", clientId: "c1", title: "Push", date: fns.today(), createdAt: ago(3000), completedAt: null, skippedAt: null, rows: [
-    ex("r1", "Bench press", { clientNote: "Felt a pinch in my left shoulder", clientNoteBy: "client", clientNoteAt: ago(10), posts: [{ id: "p1", at: ago(20), by: "client", text: "Is this the right depth?" }] }),
+    ex("r1", "Bench Press", { clientNote: "Felt a pinch in my left shoulder", clientNoteBy: "client", clientNoteAt: ago(10), posts: [{ id: "p1", at: ago(20), by: "client", text: "Is this the right depth?" }] }),
     ex("r2", "Incline press", { posts: [{ id: "p2", at: ago(30), by: "client", video: { secs: 21, w: 406, h: 720, type: "mp4" } }] })] });
-  maps.trainings.set("t2", { id: "t2", clientId: "c1", title: "Back", date: fns.today(), createdAt: ago(3000), completedAt: ago(40), completedBy: "client", skippedAt: null, rows: [ex("r3", "Lat pulldown", { setsDone: 3, done: true })] });
+  maps.trainings.set("t2", { id: "t2", clientId: "c1", title: "Back", date: fns.today(), createdAt: ago(3000), completedAt: ago(40), completedBy: "client", skippedAt: null, rows: [ex("r3", "Lat Pulldown", { setsDone: 3, done: true })] });
   maps.trainings.set("t3", { id: "t3", clientId: "c2", title: "Legs", date: fns.today(), createdAt: ago(3000), completedAt: null, skippedAt: ago(50), skipReason: "Sick", rows: [ex("r4", "Squat")] });
-  maps.trainings.set("t4", { id: "t4", clientId: "c3", title: "Upper", date: day(-2), createdAt: day(-6) + "T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("r5", "Push-up")] });
+  maps.trainings.set("t4", { id: "t4", clientId: "c3", title: "Upper", date: day(-2), createdAt: day(-6) + "T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("r5", "Push-Up")] });
   app.set({ view: { name: "clients" }, renderedTraining: null }); fns.render();
 }
 const keys = () => fns.inboxItems().map((it) => fns.ibKey(it));
@@ -89,7 +89,7 @@ test("her own app: Read reads his note or answer on this phone alone, the other 
   app.set({ signedIn: true, clientMode: true, myClientId: "c1", tab: "notes" });
   maps.clients.set("c1", { id: "c1", name: "Jordan Lee", unit: "lb", createdAt: "2026-11-01T10:00:00.000Z" });
   maps.trainings.set("t1", { id: "t1", clientId: "c1", title: "Push", date: fns.today(), createdAt: ago(3000), completedAt: null, skippedAt: null, rows: [
-    ex("r1", "Bench press", { clientNote: "Keep your elbows in", clientNoteBy: "coach", clientNoteAt: ago(10) }),
+    ex("r1", "Bench Press", { clientNote: "Keep your elbows in", clientNoteBy: "coach", clientNoteAt: ago(10) }),
     ex("r2", "Incline press", { posts: [{ id: "p1", at: ago(30), by: "client", text: "Too heavy?" }], answers: [{ id: "a1", at: ago(20), by: "coach", text: "Drop five pounds" }] })] });
   app.set({ view: { name: "client", id: "c1" }, renderedTraining: null }); fns.render();
   const ids = () => fns.herUnread(maps.clients.get("c1")).map((x) => x.id);

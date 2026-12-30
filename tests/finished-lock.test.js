@@ -13,8 +13,8 @@ const $ = (id) => document.getElementById(id);
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return fns.localIso(d); };   // the app's local day (never UTC)
 const row = (id, label, name, extra = {}) => ({ id, label, name, sets: 1, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], ...extra });
-const ROWS = () => [row("a", "1", "Leg press", { done: true, setsDone: 1, weights: ["100"], repsDone: ["12"] }), row("b", "2", "Lying leg curl", { done: true, setsDone: 0, earlyReason: "Tired" }),
-  row("c", "3", "Calf raise", { alts: ["Seated calf raise"] }), row("d", "4", "Plank")];
+const ROWS = () => [row("a", "1", "Leg Press", { done: true, setsDone: 1, weights: ["100"], repsDone: ["12"] }), row("b", "2", "Lying Leg Curl", { done: true, setsDone: 0, earlyReason: "Tired" }),
+  row("c", "3", "Calf raise", { alts: ["Seated Calf Raise"] }), row("d", "4", "Plank")];
 const AGO = new Date(Date.now() - 72 * 3600e3).toISOString();
 let made = 0;                                                         // each look its own workout: a card opened or looked at stays so in the app for that workout (its open and peek marks are the app's own)
 function page(clientMode, finished, preview = false) {

@@ -63,7 +63,7 @@ await runScene(async (p) => {
   }
   if (SCENE === "early") {   // check round 3 (R3-1): a touch begun before the window opens (held), a mouse press on Complete set opens it (its timer), then the touch lifts on the button drawn again; then Enter
     const fresh3e = (id, label, name) => ({ id, label, name, sets: 3, setsDone: 0, done: false, repsDone: [], weights: [] });
-    await p.evalJs(`(() => { __seed({ client: false, view: "training", t: { inPerson: true }, rows: ${JSON.stringify([fresh3e("z", "1", "Seated cable row"), fresh3e("y", "2", "Goblet squat")])} }); return true; })()`); await sleep(400);
+    await p.evalJs(`(() => { __seed({ client: false, view: "training", t: { inPerson: true }, rows: ${JSON.stringify([fresh3e("z", "1", "Seated Cable Row"), fresh3e("y", "2", "Goblet Squat")])} }); return true; })()`); await sleep(400);
     const L1 = `document.querySelector('#rows .block[data-key="1"] .complete')`;
     await p.evalJs(`(() => { const r = ${L1}.getBoundingClientRect(); window.scrollBy(0, r.top + r.height / 2 - ${Math.round(OPTS.height * 0.6)}); return true; })()`); await sleep(300);
     const bb = await p.evalJs(`__box(${L1})`); if (!bb) return { error: "no Complete set" };
@@ -84,7 +84,7 @@ await runScene(async (p) => {
   const rows = last
     ? [1, 2, 3, 4].map((n) => ({ id: "r" + n, label: String(n), name: "Squat " + n, sets: 3, setsDone: 3, done: true, repsDone: ["8", "8", "8"], weights: ["50", "50", "50"] }))
       .concat([{ id: "z", label: "5", name: "Row", sets: 3, setsDone: 2, done: false, repsDone: ["8", "8", ""], weights: ["40", "40", ""] }])
-    : [{ ...fresh3("z", "1", "Seated cable row"), ...(back ? { setsDone: 1, repsDone: ["8", "", ""], weights: ["40", "", ""] } : {}) }, fresh3("y", "2", "Goblet squat"), fresh3("x", "3", "Plank", "30 sec")];
+    : [{ ...fresh3("z", "1", "Seated Cable Row"), ...(back ? { setsDone: 1, repsDone: ["8", "", ""], weights: ["40", "", ""] } : {}) }, fresh3("y", "2", "Goblet Squat"), fresh3("x", "3", "Plank", "30 sec")];
   const seed = `(() => { __seed({ client: ${WHO === "her"}, view: "training", t: { inPerson: true }, rows: ${JSON.stringify(rows)} }); return true; })()`;
   const LABEL = last ? `[...document.querySelectorAll("#rows .complete")].find((e) => e.getClientRects().length && !e.hidden)` : `document.querySelector('#rows .block[data-key="1"] .complete')`;
   await p.evalJs(seed); await sleep(400);
@@ -109,7 +109,7 @@ await runScene(async (p) => {
   };
   const centre = (b) => ({ x: Math.round(b.x + b.w / 2), y: Math.round(b.y + b.h / 2) });
   const putAt = async (want) => { await p.evalJs(`(() => { const r = ${LABEL}.getBoundingClientRect(); window.scrollBy(0, r.top + r.height / 2 - ${want}); return true; })()`); await sleep(300); };
-  const under = (x, y) => p.evalJs(`(() => { const el = document.elementFromPoint(${x}, ${y}), f = document.getElementById("finishBtn"); if (!el || !el.closest("#finishBtn") || f.textContent.trim() !== "Finish workout") return false; const r = f.getBoundingClientRect(); return ${y} > r.top + 4 && ${y} < r.bottom - 4; })()`);
+  const under = (x, y) => p.evalJs(`(() => { const el = document.elementFromPoint(${x}, ${y}), f = document.getElementById("finishBtn"); if (!el || !el.closest("#finishBtn") || f.textContent.trim() !== "Finish Workout") return false; const r = f.getBoundingClientRect(); return ${y} > r.top + 4 && ${y} < r.bottom - 4; })()`);
   if (last) {
     await putAt(Math.round(OPTS.height * 0.8));   // a dry run (a script's click: the same set, the same fold): where Finish workout comes up
     const natural = centre(await p.evalJs(`__box(${LABEL})`)).y;
@@ -124,7 +124,7 @@ await runScene(async (p) => {
     for (const want of wants) {
       await p.evalJs(seed); await sleep(400); await putAt(want);
       const b = await p.evalJs(`__box(${LABEL})`), label = await p.evalJs(`${LABEL}.textContent.trim()`);
-      if (!b) return { error: "no Complete last set" };
+      if (!b) return { error: "no Complete Last set" };
       const { x, y } = centre(b);
       if (Math.abs(y - want) > 3 && want !== natural) { tried.push([want, "out of reach", y]); continue; }
       await p.evalJs(fresh);
@@ -144,7 +144,7 @@ await runScene(async (p) => {
       await sleep(700);
       return { scene: SCENE, mode: MODE, who: WHO, key: KEY, label, at: { x, y }, gap, dry: { natural, f150, fEnd }, tried, after, keyed: key, later: await p.evalJs(state) };
     }
-    return { error: "Finish workout never came under the point", dry: { natural, f150, fEnd }, tried };
+    return { error: "Finish Workout never came under the point", dry: { natural, f150, fEnd }, tried };
   }
   if (back) { await p.evalJs(`(() => { document.querySelector('#rows .block[data-key="1"] .tracker .tr-chips button.done').click(); return true; })()`); await sleep(400); }
   await putAt(Math.round(OPTS.height * 0.6));   // where the glide leaves the button under the point (check round 1)

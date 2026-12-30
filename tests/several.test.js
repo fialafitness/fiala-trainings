@@ -17,7 +17,7 @@ const P0001 = (m) => Object.assign(new Error(m), { code: "P0001" });
 const server = ({ gymPosts = null, exPosts = 0 } = {}) => {
   const sb = makeSupabase();
   sb.seed("ft_clients", C, { id: C, name: "Rowan Example", unit: "lb", email: "rowan@x.com", choices: { zone: { state: "deny", at: "2026-12-01T16:00:00.000Z" } } });
-  const legs = { id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back squat")] };
+  const legs = { id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back Squat")] };
   if (exPosts) legs.rows[0].posts = Array.from({ length: exPosts }, (_, k) => ({ id: "expost" + String(k).padStart(5, "0"), at: "2026-12-05T09:00:00.000Z", by: "client", text: "Set " + k }));
   sb.seed("ft_trainings", W, legs, { client_id: C });
   if (gymPosts) sb.seed("ft_trainings", G, { id: G, clientId: C, kind: "gym", title: "Gym & equipment", date: "", createdAt: "2026-12-05T10:00:00.000Z", rows: [{ id: "gym", label: "", name: "Gym & equipment", sets: 0, posts: gymPosts }] }, { client_id: C });
@@ -88,9 +88,9 @@ test("an exercise: pictures are left out with words (they go with Record your gy
   const t = maps.trainings.get(W); fns.openPosts(t, { rows: [t.rows[0]] });
   const p = fns.pickedFiles([pic(1), vid(2), pic(3), vid(4, 150), vid(5)]); await answerAll(p);
   assert.deepStrictEqual(picks(fns.draftNow()), ["IMG_2.MOV", "IMG_5.MOV"]);
-  assert.deepStrictEqual(fns.whyNot(), ["Video is too long | One video is over 2 minutes, so it wasn’t added. Trim it in Photos (Edit, then drag the ends).", "Can’t use these pictures | Pictures go with Record your gym. Here, send a video."]);
+  assert.deepStrictEqual(fns.whyNot(), ["Video Is Too Long | One video is over 2 minutes, so it wasn’t added. Trim it in Photos (Edit, then drag the ends).", "Can’t Use These Pictures | Pictures go with Record Your Gym. Here, send a video."]);
   const one = fns.pickedFiles([vid(6, 200)]); await answerAll(one);
-  assert.deepStrictEqual(fns.whyNot(), ["Video is too long | Videos can be up to 2 minutes. Trim it in Photos (Edit, then drag the ends), or film a shorter one."], "one picked: the words as before");
+  assert.deepStrictEqual(fns.whyNot(), ["Video Is Too Long | Videos can be up to 2 minutes. Trim it in Photos (Edit, then drag the ends), or film a shorter one."], "one picked: the words as before");
   assert.deepStrictEqual(picks(fns.draftNow()), ["IMG_2.MOV", "IMG_5.MOV"], "what waited stays");
   await done();
 });
@@ -100,7 +100,7 @@ test("up to 10 at a time: twelve picked, ten wait and the other two are said; th
   const g = fns.gymOf(C); fns.openPosts(g, { rows: g.rows });
   const p = fns.pickedFiles(Array.from({ length: 12 }, (_, k) => pic(k + 1))); await answerAll(p);
   assert.strictEqual(picks(fns.draftNow()).length, fns.PICK_MAX); assert.strictEqual(fns.PICK_MAX, 10);
-  assert.deepStrictEqual(fns.whyNot(), ["Up to 10 at a time | 2 weren’t added. Send these, then add the rest."]);
+  assert.deepStrictEqual(fns.whyNot(), ["Up to 10 at a Time | 2 weren’t added. Send these, then add the rest."]);
   await done();
   const sb2 = server({ exPosts: 18 }); await asClient(sb2); standIns();
   const t = maps.trainings.get(W); fns.openPosts(t, { rows: [t.rows[0]] });
@@ -160,7 +160,7 @@ test("check round 33 (R33-4): a second + pick while the first is still being rea
   const g = maps.trainings.get(G); fns.openPosts(g, { rows: g.rows }); assert.ok(fns.postSheetNow().chat); const gk = G + "/gym"; fns.setChatPick(gk);
   const c = fns.chatPickedAll(Array.from({ length: 8 }, (_, k) => pic(k + 1))), d = fns.chatPickedAll(Array.from({ length: 8 }, (_, k) => pic(k + 11))); await answerAll(Promise.all([c, d]));
   assert.strictEqual(picks(fns.chatVids().get(gk)).length, fns.PICK_MAX, "ten at most");
-  assert.deepStrictEqual(fns.whyNot(), ["Up to 10 at a time | 6 weren’t added. Send these, then add the rest."]);
+  assert.deepStrictEqual(fns.whyNot(), ["Up to 10 at a Time | 6 weren’t added. Send these, then add the rest."]);
   await done();
 });
 

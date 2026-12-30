@@ -34,7 +34,7 @@ test("the notes sheet's Only you side: his notes as rows (no Delete under each),
 test("a row tapped: its own page over the workout, the exercise and workout in the bar, the link a link (its menu), a tap on the words writes; the bar's exercise goes back to that workout", () => {
   const r = ok(probe(), "page");
   assert.strictEqual(r.opened.page, true, "the note's own page"); assert.strictEqual(r.opened.sheet, false, "the sheet closed");
-  assert.strictEqual(r.opened.pill[0], "Back squat"); assert.match(r.opened.pill[1], /^Upper body · \w+day, /, "its workout and day under it: " + r.opened.pill[1]); assert.strictEqual(r.opened.pill[2], false, "a link to its workout");
+  assert.strictEqual(r.opened.pill[0], "Back Squat"); assert.match(r.opened.pill[1], /^Upper body · \w+day, /, "its workout and day under it: " + r.opened.pill[1]); assert.strictEqual(r.opened.pill[2], false, "a link to its workout");
   assert.strictEqual(r.opened.view, true, "its words shown as words"); assert.deepStrictEqual(r.opened.viewLinks, ["https://youtu.be/Fr2pTqYk3cM"], "the link a link"); assert.strictEqual(r.opened.box, false);
   assert.strictEqual(r.opened.del, true, "Delete Note");
   assert.deepStrictEqual(r.linkMenu.rows, ["Open Link", "Copy Link"], "a tap on the link: its menu"); assert.strictEqual(r.linkMenu.title, "youtu.be/Fr2pTqYk3cM");
@@ -47,12 +47,12 @@ test("a row tapped: its own page over the workout, the exercise and workout in t
 test("Coaching, Notes, Only you: a note on an exercise opens its own page, never the chat; its exercise opens the workout and Back comes back to the note, then to Notes", () => {
   const r = ok(probe(), "coach");
   assert.ok(r.rows.includes("Upper body"), "a note on the whole workout titled with its workout: " + JSON.stringify(r.rows));
-  assert.ok(r.rows.includes("Back squat · Upper body") && r.rows.includes("Prefers morning sessions"), JSON.stringify(r.rows));
+  assert.ok(r.rows.includes("Back Squat · Upper body") && r.rows.includes("Prefers morning sessions"), JSON.stringify(r.rows));
   assert.strictEqual(r.opened.page, true, "its own page"); assert.strictEqual(r.opened.post, false, "not the chat");
-  assert.strictEqual(r.opened.pill[0], "Back squat");
+  assert.strictEqual(r.opened.pill[0], "Back Squat");
   assert.strictEqual(r.workout.note, false); assert.deepStrictEqual({ name: r.workout.view.name, id: r.workout.view.id, from: r.workout.view.from, nfrom: r.workout.view.nfrom }, { name: "training", id: "t1", from: "note", nfrom: "cnotes" }, "the workout, opened from the note");
   assert.strictEqual(r.workout.label, "Note", "Back says where it goes");
-  assert.strictEqual(r.back1.page, true, "Back: the note again"); assert.strictEqual(r.back1.pill[0], "Back squat");
+  assert.strictEqual(r.back1.page, true, "Back: the note again"); assert.strictEqual(r.back1.pill[0], "Back Squat");
   assert.deepStrictEqual(r.back2, { note: false, notes: true, side: "own" }, "Back again: Notes, his side");
   assert.strictEqual(r.wholeWorkout.page, true, "a note on the whole workout: its own page"); assert.strictEqual(r.wholeWorkout.pill[0], "Upper body", "its workout in the bar"); assert.match(r.wholeWorkout.pill[1], /^\w+day, /, "and its day");
 });
@@ -76,20 +76,20 @@ test("a workout's …: Add Note under Reorder, a note on the whole workout (its 
 
 test("Coaching's foot button writes a note only he sees (Coaching, its Notes on either side, its Videos); on Workouts and Progress it adds a workout", () => {
   const r = ok(probe(), "dock");
-  assert.deepStrictEqual(r.tabs.map((x) => x.slice(0, 4)), [["workouts", false, false, "New workout"], ["progress", false, false, "New workout"], ["notes", false, true, "New note"]]);
+  assert.deepStrictEqual(r.tabs.map((x) => x.slice(0, 4)), [["workouts", false, false, "New Workout"], ["progress", false, false, "New Workout"], ["notes", false, true, "New Note"]]);
   assert.strictEqual(r.tabs[2][4], "block", "Apple's note glyph shows on Coaching");
   assert.strictEqual(r.coachNew.page, true, "a new note"); assert.strictEqual(r.coachNew.focus, true, "ready to type"); assert.strictEqual(r.coachNew.pill, null, "on no exercise or workout");
   assert.strictEqual(r.coachBack.view.name, "client"); assert.strictEqual(r.coachBack.tab, "notes", "Back: Coaching"); assert.deepStrictEqual(r.coachBack.kept, { workout: null }, "kept, on nothing");
-  assert.deepStrictEqual(r.notesWith, { side: "with", hidden: false, note: true, label: "New note" }, "on Notes, his client's side too");
+  assert.deepStrictEqual(r.notesWith, { side: "with", hidden: false, note: true, label: "New Note" }, "on Notes, his client's side too");
   assert.strictEqual(r.notesBack.side, "own", "Back: Notes on his side"); assert.strictEqual(r.notesBack.rows[0], "Ask about new shoes.", "the new note first"); assert.strictEqual(r.notesBack.note, false);
-  assert.deepStrictEqual(r.videos, { hidden: false, note: true, label: "New note" }, "on Videos");
+  assert.deepStrictEqual(r.videos, { hidden: false, note: true, label: "New Note" }, "on Videos");
   assert.strictEqual(r.videosNew.page, true, "a new note from Videos");
 });
 
 test("his private video: a row on the Videos page's Only you, its own page with the video above its words", () => {
   const r = ok(probe(), "video");
-  assert.deepStrictEqual(r.rows, ["Back squat"], "a bar named by its exercise, as the Videos page names one");
-  assert.strictEqual(r.opened.page, true, "its own page"); assert.strictEqual(r.opened.post, false, "not the chat"); assert.strictEqual(r.opened.video, true, "the video on it"); assert.strictEqual(r.opened.pill[0], "Back squat");
+  assert.deepStrictEqual(r.rows, ["Back Squat"], "a bar named by its exercise, as the Videos page names one");
+  assert.strictEqual(r.opened.page, true, "its own page"); assert.strictEqual(r.opened.post, false, "not the chat"); assert.strictEqual(r.opened.video, true, "the video on it"); assert.strictEqual(r.opened.pill[0], "Back Squat");
 });
 
 test("the opened message banner: its words' link a link; a tap gives Open Link and Copy Link over the banner, which stays", () => {

@@ -13,7 +13,7 @@ import { load } from "./load.js";
 const { fns } = await load();
 const probe = path.join(path.dirname(fileURLToPath(import.meta.url)), "hold-menu-probe.mjs");
 const r = JSON.parse(execFileSync(process.execPath, [probe], { encoding: "utf8", timeout: 60000 }).trim().split("\n").pop());
-const ROW = ["Reschedule", "Add Time", "Skip", "Preview"], EX = ["Add alternatives", "Add instructions", "Delete exercise"];
+const ROW = ["Reschedule", "Add Time", "Skip", "Preview"], EX = ["Add Alternatives", "Add Instructions", "Delete Exercise"];
 const none = { open: false, menu: false, lifted: false, dim: false };
 const brief = (s) => ({ open: !!(s.hold && s.hold.open), menu: s.menu, lifted: s.lifted, dim: s.dim });
 const tf = (s) => { const m = /^translateY\(([-\d.e]+)px\) scale\(([\d.e]+)\)$/.exec(s || ""); return m ? { dy: +(+m[1]).toFixed(2), s: +(+m[2]).toFixed(4) } : s; };   // the lifted copy's move and scale, rounded
@@ -95,7 +95,7 @@ test("the lifted copy is the item's own look: in a copy of its list or card (for
   const h = r.ex.hold;
   assert.deepStrictEqual(h.wraps, ["DIV block open", "DIV group multi"], "an exercise: in copies of its block and its group, with their states");
   assert.strictEqual(h.copied, true);
-  assert.deepStrictEqual(h.fields, [{ value: "2b", disabled: true, tab: -1 }, { value: "Wide-grip dip", disabled: true, tab: -1 }, { value: "12", disabled: true, tab: -1 }], "what is typed, in fields that are switched off (iOS took the copy's for real ones: its magnifier came up)");
+  assert.deepStrictEqual(h.fields, [{ value: "2b", disabled: true, tab: -1 }, { value: "Wide-Grip Dip", disabled: true, tab: -1 }, { value: "12", disabled: true, tab: -1 }], "what is typed, in fields that are switched off (iOS took the copy's for real ones: its magnifier came up)");
   assert.deepStrictEqual({ frames: h.frames, ids: h.ids, width: h.width, margin: h.margin }, { frames: 0, ids: 0, width: "347px", margin: "0" }, "a playing video is not loaded again; no id twice on the page");
 });
 

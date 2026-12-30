@@ -10,7 +10,7 @@ const settle = async () => { const until = Date.now() + 15000; do await tick(5);
 const coachOn = (sb, extra) => { app.reset(); fns.leaveSettings(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: "coach@x.com", view: { name: "client", id: "c1" } }); maps.clients.set("c1", { id: "c1", name: "Jane Doe", unit: "lb", ...(extra || {}) }); };
 const empty = (id, createdAt, date) => ({ id, clientId: "c1", title: "", date: date || fns.today(), createdAt, completedAt: null, skippedAt: null, rows: [] });
 const filled = (id, createdAt, date, done) => ({ id, clientId: "c1", title: "Legs", date: date || fns.today(), createdAt, completedAt: done ? new Date(Date.now() - 86400e3).toISOString() : null, skippedAt: null,
-  rows: [{ id: "r1", label: "1", name: "Back squat", sets: 3, reps: "8", weights: done ? ["135", "135", "135"] : [], repsDone: done ? ["8", "8", "8"] : [], setsDone: done ? 3 : 0, done: !!done }] });
+  rows: [{ id: "r1", label: "1", name: "Back Squat", sets: 3, reps: "8", weights: done ? ["135", "135", "135"] : [], repsDone: done ? ["8", "8", "8"] : [], setsDone: done ? 3 : 0, done: !!done }] });
 const flushAll = () => { for (const k of [...maps.dirty.keys()]) { const [kind, id] = k.split("/"); fns.flushOne(kind, id); } };
 const deletes = (sb, id) => sb.log.filter((e) => e.op === "delete" && (!id || e.filters.some((f) => f[1] === "id" && f[2] === id))).length;
 const ago = (m) => new Date(Date.now() - m * 60e3).toISOString();
@@ -192,7 +192,7 @@ test("no signal at launch, + makes a template, left with no name: it never reach
 });
 test("a known limit, pinned (the seventeenth check round): window A's Delete landed, the workout came back (restored on the iPhone) and A synced it in; window B writes its old queue again (the same Delete, A's stamp): A takes it on and sends it, as the record is here again", async () => {
   const C = "3d6f1a2b-4c5d-4e6f-8a7b-9c0d1e2f3a4b", WK = "5e7a2b3c-6d4e-4f5a-9b8c-0d1e2f3a4b5c", AT = "2026-11-18T08:00:00.000Z";
-  const wk = () => ({ id: WK, clientId: C, title: "Legs", date: "2026-11-10", createdAt: AT, completedAt: null, skippedAt: null, rows: [{ id: "r1", label: "1", name: "Back squat", sets: 3, reps: "8", weights: [], done: false }] });
+  const wk = () => ({ id: WK, clientId: C, title: "Legs", date: "2026-11-10", createdAt: AT, completedAt: null, skippedAt: null, rows: [{ id: "r1", label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [], done: false }] });
   const sb = makeSupabase(); app.reset(); fns.leaveSettings(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: "coach@x.com", view: { name: "clients" } });
   sb.seed("ft_clients", C, { id: C, name: "Jane Testperson", unit: "lb" }); sb.seed("ft_trainings", WK, wk(), { client_id: C });
   await fns.syncDownNow(); await settle();
@@ -223,7 +223,7 @@ for (const how of ["a storage event", "this window's own next edit", "Back from 
     await fns.syncDownNow(); await settle();
     const doc0 = JSON.stringify(sb.tables.ft_trainings.get("W").data), bRec = { ...w0, date: fri };
     writeB(bQueue(bRec, s0, doc0, { state: [["W", ["date"]]] })); storageEv(); await settle();   // B, offline: moved to Friday; A takes it on and sends it
-    const s = sb.tables.ft_trainings.get("W"); s.data = { ...s.data, title: "Legs", rows: [{ id: "r1", label: "1", name: "Back squat", sets: 3, reps: "8", weights: ["135"], repsDone: ["8"], setsDone: 1, done: false }] }; s.updated_at = "2026-10-13T00:09:59Z";   // filled on the iPad, Jane's set
+    const s = sb.tables.ft_trainings.get("W"); s.data = { ...s.data, title: "Legs", rows: [{ id: "r1", label: "1", name: "Back Squat", sets: 3, reps: "8", weights: ["135"], repsDone: ["8"], setsDone: 1, done: false }] }; s.updated_at = "2026-10-13T00:09:59Z";   // filled on the iPad, Jane's set
     const real = Date.now; Date.now = () => real() + 31 * 60e3;
     try {
       await fns.syncDownNow(); await settle();                                       // A synced: filled
@@ -241,7 +241,7 @@ for (const how of ["a storage event", "this window's own next edit", "Back from 
 
 for (const field of ["title", "reps"]) test("a tab behind never writes the first keystroke of an edit over the finished one (the eighteenth check round, " + field + "): it takes the front tab's newer copies of what it only took from it, and its late save sends the newest", async () => {
   const sb = makeSupabase(); coachOn(sb); sb.seed("ft_clients", "c1", { id: "c1", name: "Jane Doe", unit: "lb" });
-  const w0 = { id: "W", clientId: "c1", title: "Upper body", date: fns.today(), createdAt: new Date(Date.now() - 86400e3).toISOString(), completedAt: null, skippedAt: null, rows: [{ id: "r1", label: "1", name: "Bench press", sets: 4, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false }] };
+  const w0 = { id: "W", clientId: "c1", title: "Upper body", date: fns.today(), createdAt: new Date(Date.now() - 86400e3).toISOString(), completedAt: null, skippedAt: null, rows: [{ id: "r1", label: "1", name: "Bench Press", sets: 4, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false }] };
   const s0 = sb.seed("ft_trainings", "W", w0, { client_id: "c1" });
   let server;
   try {
@@ -445,7 +445,7 @@ const writeQ = (q) => { localStorage.setItem("fiala.pending.v1", JSON.stringify(
 const freeze = () => { const keys = [...maps.timers.keys()]; stopTimers(); return keys; };   // a frozen window: its timers wait
 const wake = async (keys, order) => { if (order === "events first") storageEv(); for (const k of keys) { const [kind, id] = k.split("/"); fns.flushOne(kind, id); } if (order !== "events first") storageEv(); await settle(); };
 const landOther = async (sb, table, id, data, stamp, extra = {}) => { const r = await sb.from(table).update({ id, data, ...extra }).eq("id", id).eq("updated_at", stamp).select("updated_at"); return !!(r.data && r.data[0]); };   // the other window's own save
-const W0 = () => ({ id: "W", clientId: "c1", title: "Upper body", date: fns.today(), createdAt: new Date(Date.now() - 86400e3).toISOString(), completedAt: null, skippedAt: null, rows: [{ id: "r1", label: "1", name: "Bench press", sets: 4, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false }] });
+const W0 = () => ({ id: "W", clientId: "c1", title: "Upper body", date: fns.today(), createdAt: new Date(Date.now() - 86400e3).toISOString(), completedAt: null, skippedAt: null, rows: [{ id: "r1", label: "1", name: "Bench Press", sets: 4, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false }] });
 const endTabs = () => { stopTimers(); clearTimeout(app.get().syncTimer); app.reset(); localStorage.clear(); };
 for (const order of ["events first", "timer first"]) test("a window behind takes the first keystroke of a rename typed in the other and is frozen before its own save; it wakes after the finished name landed: the finished name stays, and the coach's edit there before its next sync keeps it (the nineteenth check round, " + order + ": it wrote the old copy over the later change as it woke)", async () => {
   const sb = makeSupabase(); coachOn(sb); sb.seed("ft_clients", "c1", { id: "c1", name: "Jane Doe", unit: "lb" });
@@ -495,7 +495,7 @@ test("the client's phone with two pages (the nineteenth check round): the page b
   const sb = makeSupabase(); app.reset(); fns.leaveSettings();
   app.set({ sb, signedIn: true, clientMode: true, myClientId: "c1", backend: fns.clientBackend, sessionEmail: "jane@x.com", view: { name: "client", id: "c1" } });
   maps.clients.set("c1", { id: "c1", name: "Jane Doe", unit: "lb", email: "jane@x.com" });
-  const row = (w, id = "r1") => ({ id, label: id === "r1" ? "1" : "2", name: id === "r1" ? "Back squat" : "Lunge", sets: 3, reps: "8", rest: "", tempo: "", weights: w, repsDone: w.map(() => "8"), setsDone: w.length, done: false, note: "", alts: [], logSeq: 0, unit: "lb" });
+  const row = (w, id = "r1") => ({ id, label: id === "r1" ? "1" : "2", name: id === "r1" ? "Back Squat" : "Lunge", sets: 3, reps: "8", rest: "", tempo: "", weights: w, repsDone: w.map(() => "8"), setsDone: w.length, done: false, note: "", alts: [], logSeq: 0, unit: "lb" });
   const T = (w) => ({ id: "T", clientId: "c1", title: "Legs", date: fns.today(), createdAt: "2026-11-20T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [row(w), row([], "r2")] });
   sb.seed("ft_trainings", "T", T([]), { client_id: "c1" });
   const calls = [];
@@ -597,10 +597,10 @@ test("an empty workout whose day has gone is in no preview walk and no day's lis
   const seed = (client) => {
     stopTimers(); app.reset(); fns.leaveSettings();
     maps.clients.set("c1", { id: "c1", name: "Jane Doe", unit: "lb", email: "jane@x.com" });
-    maps.trainings.set("S", { id: "S", clientId: "c1", title: "Upper body", date: d(-3), createdAt: ago(9 * 1440), completedAt: null, skippedAt: null, rows: [row("s1", "Bench press")] });   // missed
+    maps.trainings.set("S", { id: "S", clientId: "c1", title: "Upper body", date: d(-3), createdAt: ago(9 * 1440), completedAt: null, skippedAt: null, rows: [row("s1", "Bench Press")] });   // missed
     maps.trainings.set("E", empty("E", ago(3 * 1440), d(-2)));                                    // an accidental day tap, not tidied yet
     maps.trainings.set("F", { id: "F", clientId: "c1", title: "Core", date: d(-2), createdAt: ago(9 * 1440), completedAt: new Date(d(-2) + "T18:00:00").toISOString(), skippedAt: null, rows: [row("f1", "Plank", { setsDone: 3, done: true, weights: ["", "", ""], repsDone: ["60", "60", "60"] })] });
-    maps.trainings.set("N", { id: "N", clientId: "c1", title: "Legs", date: d(1), createdAt: ago(9 * 1440), completedAt: null, skippedAt: null, rows: [row("n1", "Back squat")] });
+    maps.trainings.set("N", { id: "N", clientId: "c1", title: "Legs", date: d(1), createdAt: ago(9 * 1440), completedAt: null, skippedAt: null, rows: [row("n1", "Back Squat")] });
     app.set({ signedIn: true, clientMode: client, myClientId: client ? "c1" : null, sessionEmail: client ? "jane@x.com" : "coach@x.com", view: { name: "client", id: "c1" } });
   };
   const out = {};
@@ -608,7 +608,7 @@ test("an empty workout whose day has gone is in no preview walk and no day's lis
     for (const client of [true, false]) { seed(client); out[client ? "phone" : "coach"] = [fns.previewWalk("c1"), fns.dayList("c1", d(-2)).map((t) => t.id)]; }
     seed(false); maps.trainings.delete("S"); maps.trainings.delete("N");   // the report's month: only Sunday's two
     const text = Buffer.from(fns.buildReport(d(-2).slice(0, 7), null, maps.clients.get("c1")).bytes).toString("latin1");
-    out.report = [(text.match(/\(Not done\)/g) || []).length, (text.match(/\(Workout\)/g) || []).length, (text.match(/\((\d+)%\)/) || [])[1]];
+    out.report = [(text.match(/\(Not Done\)/g) || []).length, (text.match(/\(Workout\)/g) || []).length, (text.match(/\((\d+)%\)/) || [])[1]];
   } finally { stopTimers(); app.reset(); localStorage.clear(); }
   assert.deepStrictEqual(out, { phone: [["S", "F", "N"], ["F"]], coach: [["S", "F", "N"], ["F"]], report: [0, 0, "100"] });
 });
@@ -618,14 +618,14 @@ test("the client's page behind took the front page's copy with every kind of cha
   const sb = makeSupabase(); app.reset(); fns.leaveSettings();
   app.set({ sb, signedIn: true, clientMode: true, myClientId: "c1", backend: fns.clientBackend, sessionEmail: "jane@x.com", view: { name: "client", id: "c1" } });
   maps.clients.set("c1", { id: "c1", name: "Jane Doe", unit: "lb", email: "jane@x.com" });
-  const row = (id, x) => ({ id, label: id === "r1" ? "1" : "2", name: id === "r1" ? "Back squat" : "Lunge", sets: 3, reps: "8", rest: "", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: ["Front squat"], logSeq: 0, unit: "lb", ...x });
+  const row = (id, x) => ({ id, label: id === "r1" ? "1" : "2", name: id === "r1" ? "Back Squat" : "Lunge", sets: 3, reps: "8", rest: "", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: ["Front Squat"], logSeq: 0, unit: "lb", ...x });
   const T = (x, r1) => ({ id: "T", clientId: "c1", title: "Legs", date: fns.today(), createdAt: "2026-11-20T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [row("r1", r1), row("r2", {})], ...x });
   sb.seed("ft_trainings", "T", T({}, {}), { client_id: "c1" });
   maps.trainings.set("T", T({}, {}));
   const calls = [];
   for (const name of ["client_log_set", "client_finish_training", "client_skip_training", "client_move_training", "client_miss_training", "client_order_rows", "client_swap_exercise", "client_set_done", "client_row_note", "client_finish_early"]) sb.rpcs[name] = async (a) => { calls.push(name + (a.p_row ? ":" + a.p_row : "")); return a.p_seq != null ? a.p_seq : null; };
-  const taken = T({ completedAt: "2026-11-24T01:00:00.000Z", skippedAt: "2026-11-24T00:30:00.000Z", skipReason: "Sick", missed: true, date: later(1) }, { name: "Front squat", label: "1", weights: ["135"], repsDone: ["8"], setsDone: 1, done: true, clientNote: "knee sore", clientNoteBy: "client", earlyReason: "Discomfort" });   // what the front page had queued when this page took it (every queue at once: the list is what is held)
-  const qB = (rec) => ({ ...QE(), owner: "jane@x.com", tab: "tab-B", ...(rec ? { dirty: ["trainings/T"], recs: [["trainings/T", rec]], weights: [["T", ["r1"]]], done: [["T", ["r1"]]], early: [["T", ["r1"]]], rownotes: [["T", ["r1"]]], swap: [["T", [["r1", "Front squat"]]]], finish: ["T"], skip: ["T"], move: ["T"], miss: ["T"], order: ["T"] } : {}) });
+  const taken = T({ completedAt: "2026-11-24T01:00:00.000Z", skippedAt: "2026-11-24T00:30:00.000Z", skipReason: "Sick", missed: true, date: later(1) }, { name: "Front Squat", label: "1", weights: ["135"], repsDone: ["8"], setsDone: 1, done: true, clientNote: "knee sore", clientNoteBy: "client", earlyReason: "Discomfort" });   // what the front page had queued when this page took it (every queue at once: the list is what is held)
+  const qB = (rec) => ({ ...QE(), owner: "jane@x.com", tab: "tab-B", ...(rec ? { dirty: ["trainings/T"], recs: [["trainings/T", rec]], weights: [["T", ["r1"]]], done: [["T", ["r1"]]], early: [["T", ["r1"]]], rownotes: [["T", ["r1"]]], swap: [["T", [["r1", "Front Squat"]]]], finish: ["T"], skip: ["T"], move: ["T"], miss: ["T"], order: ["T"] } : {}) });
   let got;
   try {
     writeQ(qB(taken)); storageEv(); const late = freeze();                                        // taken here; then suspended

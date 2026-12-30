@@ -10,7 +10,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const AG = { zone: { state: "deny", at: "2026-11-18T08:00:00.000Z", by: "client" }, health: { state: "agreed", at: "2026-11-30T18:00:00.000Z", by: "client" }, share: { state: "allow", at: "2026-11-30T18:01:00.000Z", by: "client" } };
 const GOAL = ("Lose 8 lb by March without losing strength; deadlift 1.5x bodyweight for a clean single; run a 10K under 55 minutes; sleep 7 hours on training days; " +
   "fix the left shoulder so overhead pressing is pain free; keep two mobility sessions a week; walk 8,000 steps a day and stretch hips every evening before bed; eat protein at every meal; " +
-  "squat below parallel with no knee pain; three pull-ups by summer; learn the Turkish get-up with a 16 kg bell and keep a training log every week.").slice(0, 480);
+  "squat below parallel with no knee pain; three pull-ups by summer; learn the Turkish Get-Up with a 16 kg bell and keep a training log every week.").slice(0, 480);
 const PAGES = [   // [her app?, a name, how it opens]
   [false, "card", `__i.fns.showClientCard();`],
   [false, "card>personal", `__i.fns.showClientCard(); await __wait(300); document.getElementById("cardPersonal").click();`],
@@ -20,7 +20,7 @@ const PAGES = [   // [her app?, a name, how it opens]
   [false, "coaching>about", `__i.set({ tab: "notes" }); __i.fns.render(); await __wait(300); document.getElementById("tileGoals").click();`],
   [false, "history", `__i.fns.showHistory();`],
   [false, "bests", `__i.fns.showBests();`],
-  [false, "lift", `__i.fns.showLift("back squat", false, "Back squat");`],
+  [false, "lift", `__i.fns.showLift("back squat", false, "Back Squat");`],
   [false, "coaching>notes", `__i.set({ tab: "notes" }); __i.fns.render(); await __wait(300); document.getElementById("tileNotes").click();`],   // (as before v380)
   [true, "settings", `__i.fns.showSettings();`],
   [true, "settings>goals", `__i.fns.showSettings(); await __wait(300); document.getElementById("meGoals").click();`],
@@ -75,7 +75,7 @@ await runScene(async (p) => {
     await p.send("Emulation.setDeviceMetricsOverride", { width: 402, height: 600, deviceScaleFactor: 2, mobile: true }); await sleep(300);
     await seed(false, GOAL); await p.evalJs(`(async () => { const i = __i, m = i.maps;
       m.clients.set("c2", { id: "c2", name: "Mia Lopez", email: "mia@example.com", phone: "+1 555 0101", unit: "lb", notes: { log: [] } });
-      m.trainings.set("t2", { id: "t2", clientId: "c2", title: "Legs", date: i.fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "r2", label: "1", name: "Back squat", sets: 3, reps: "8", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], posts: [] }] });
+      m.trainings.set("t2", { id: "t2", clientId: "c2", title: "Legs", date: i.fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "r2", label: "1", name: "Back Squat", sets: 3, reps: "8", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], posts: [] }] });
       ${open} await __wait(600); window.scrollTo(0, Math.round((document.documentElement.scrollHeight - innerHeight) * 0.5)); await __wait(300); return true; })()`);
     const Y = `({ so: __i.fns.settingsPage().open || "", v: __i.get().view.name + "/" + __i.get().view.id, y: Math.round(scrollY) })`, left = await p.evalJs(Y);
     await p.evalJs(`(async () => { const t2 = __i.maps.trainings.get("t2"); t2.rows[0].posts.push({ id: "p" + Date.now(), at: new Date(Date.now() - 2000).toISOString(), by: "client", text: "Is this deep enough?" }); __i.fns.bnNews(); await __wait(400); __i.fns.bnExpand(); await __wait(500); document.getElementById("mbGo").click(); await __wait(900); return true; })()`);

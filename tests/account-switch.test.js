@@ -38,7 +38,7 @@ const TYPED = "Upper A, his new 6-week block";                                  
 let n = 0; const bump = (s) => { s.updated_at = "2026-11-24T18:" + String(10 + Math.floor(n / 50) % 50).padStart(2, "0") + ":" + String(10 + (n++ % 50)).padStart(2, "0") + ".000Z"; };   // another device's write
 const day = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k); return fns.localIso(d); };   // the app's local day (never UTC)
 const ex = (id, label, name) => ({ id, label, name, sets: 3, reps: "8", rest: "", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
-const legsOf = (id, clientId, title) => ({ id, clientId, title, date: day(1), createdAt: AT, completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back squat"), ex("lp", "2", "Leg press")] });
+const legsOf = (id, clientId, title) => ({ id, clientId, title, date: day(1), createdAt: AT, completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back Squat"), ex("lp", "2", "Leg Press")] });
 const said = (t) => (t ? [t.title, ...[...(t.rows || [])].sort((a, b) => cmpLabel(a.label, b.label)).map((r) => r.label + " " + r.name)] : null);
 const quiet = () => { for (const tm of maps.timers.values()) clearTimeout(tm); maps.timers.clear(); clearTimeout(app.get().syncTimer); };
 const done = () => { quiet(); app.set({ templateDraft: null, view: { name: "clients" } }); app.reset(); fns.leaveSettings(); localStorage.clear(); };
@@ -58,7 +58,7 @@ const server = ({ template = false } = {}) => {                           // the
   sb.seed("ft_trainings", OW, om, { client_id: OC });
   if (template) {
     sb.seed("ft_clients", TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates", templatesVersion: 3, builtinsAdopted: 1, folders: [{ id: "f1", name: "Strength", parent: null, kind: "folder", at: AT }] });
-    sb.seed("ft_trainings", TP, { id: TP, clientId: TEMPLATES_ID, title: "Upper A", date: "2026-01-01", createdAt: AT, completedAt: null, skippedAt: null, template: { program: "My templates", phase: 0, stage: 0, n: 1, folder: "f1" }, rows: [ex("t1", "1", "Bench press")] });
+    sb.seed("ft_trainings", TP, { id: TP, clientId: TEMPLATES_ID, title: "Upper A", date: "2026-01-01", createdAt: AT, completedAt: null, skippedAt: null, template: { program: "My templates", phase: 0, stage: 0, n: 1, folder: "f1" }, rows: [ex("t1", "1", "Bench Press")] });
   }
   return sb;
 };
@@ -145,8 +145,8 @@ for (const signal of ["no signal", "a signal, her first read slow"]) test("Jane'
 // ---------- Jane's card note waits on the gym iPad, her session ends elsewhere, the coach signs in there ----------
 const noSignalAtAll = (sb) => { const real = sb.rpc; sb.rpc = async (rpc, args) => { sb.log.push({ rpc, args, offline: true }); return { data: null, error: { message: "Failed to fetch", code: "" } }; }; sb.setFail({ times: 1e6, message: "Failed to fetch" }); return () => { sb.rpc = real; sb.setFail(null); app.set({ offline: false }); }; };   // every request fails as the browser's fetch does; the returned call brings the signal back
 const janeSavesNote = (text) => { const t = maps.trainings.get(JW), r = t.rows.find((x) => x.id === "sq"); Object.assign(r, { clientNote: text, clientNoteBy: "client", clientNoteAt: new Date().toISOString() }); if (!maps.pendingNoteRows.has(JW)) maps.pendingNoteRows.set(JW, new Set()); maps.pendingNoteRows.get(JW).add("sq"); fns.scheduleSave("trainings", JW); };   // Save note on her Back squat, as the card's writeNote does on her phone
-const MAC = ["Legs (from the Mac)", "1 Back squat", "2 Leg press", "3 Leg extension"];
-for (const how of ["on that page", "after the iPad's app was closed and opened again"]) test("Jane's note on her Back squat waits for the signal on the gym iPad when her session ends elsewhere, and the coach signs in there " + how + ": his page never takes her waiting note on (in the page or in his queue), so his Mac's rename and new exercise reach the iPad, and no launch of the iPad writes her old copy back over them (the twenty-fourth check round: the account switch left her note's entry, every sync passed over her Legs, and every launch wrote the iPad's old copy over the Mac's)", async () => {
+const MAC = ["Legs (from the Mac)", "1 Back Squat", "2 Leg Press", "3 Leg Extension"];
+for (const how of ["on that page", "after the iPad's app was closed and opened again"]) test("Jane's note on her Back Squat waits for the signal on the gym iPad when her session ends elsewhere, and the coach signs in there " + how + ": his page never takes her waiting note on (in the page or in his queue), so his Mac's rename and new exercise reach the iPad, and no launch of the iPad writes her old copy back over them (the twenty-fourth check round: the account switch left her note's entry, every sync passed over her Legs, and every launch wrote the iPad's old copy over the Mac's)", async () => {
   const sb = server(), log = {};
   try {
     await openApp(sb, JANE);                                             // Jane on the gym iPad, her first read in
@@ -157,7 +157,7 @@ for (const how of ["on that page", "after the iPad's app was closed and opened a
     await openApp(sb, COACH);                                            // the coach signs in on the iPad; his first sync lands
     const t = maps.trainings.get(JW);
     log.coachIn = { client: app.get().clientMode, notes: [...maps.pendingNoteRows.keys()].map(name), queue: queued(), here: said(t), note: t.rows.find((r) => r.id === "sq").clientNote || null };
-    { const s = sb.tables.ft_trainings.get(JW); s.data.title = "Legs (from the Mac)"; s.data.rows.push(ex("le", "3", "Leg extension")); bump(s); }   // his Mac renames Jane's Legs and adds Leg extension
+    { const s = sb.tables.ft_trainings.get(JW); s.data.title = "Legs (from the Mac)"; s.data.rows.push(ex("le", "3", "Leg Extension")); bump(s); }   // his Mac renames Jane's Legs and adds Leg extension
     await fns.syncDownNow(); await settle();
     log.synced = { here: said(maps.trainings.get(JW)), server: said(sb.tables.ft_trainings.get(JW).data) };
     closeApp(); await openApp(sb, COACH);                                // the iPad's app opened again
@@ -168,7 +168,7 @@ for (const how of ["on that page", "after the iPad's app was closed and opened a
   } finally { done(); }
   assert.deepStrictEqual(log.waits, { client: true, notes: ["Jane's Legs"], queue: { owner: JANE, waiting: ["trainings/" + JW], notes: [JW] } }, "(the setup: her note waits on the iPad, under her account): " + JSON.stringify(log));
   const NONE = { owner: COACH, waiting: [], notes: [] };
-  assert.deepStrictEqual(log.coachIn, { client: false, notes: [], queue: NONE, here: ["Jane Legs", "1 Back squat", "2 Leg press"], note: null }, "the coach's page took Jane's waiting note on (in the page or in his queue), or still shows her unsent note: " + JSON.stringify(log));
+  assert.deepStrictEqual(log.coachIn, { client: false, notes: [], queue: NONE, here: ["Jane Legs", "1 Back Squat", "2 Leg Press"], note: null }, "the coach's page took Jane's waiting note on (in the page or in his queue), or still shows her unsent note: " + JSON.stringify(log));
   assert.deepStrictEqual(log.synced, { here: MAC, server: MAC }, "the coach's iPad never takes his Mac's rename and new exercise: " + JSON.stringify(log));
   assert.deepStrictEqual(log.relaunched, { here: MAC, server: MAC, notes: [], queue: NONE }, "a launch of the iPad wrote its old copy of Jane's Legs over the Mac's, or her note's entry is still kept: " + JSON.stringify(log));
   assert.strictEqual(log.again, "Legs v2 (from the Mac)", "the next launch undid the Mac's second rename: " + JSON.stringify(log));
@@ -228,8 +228,8 @@ const probeAt = path.join(path.dirname(fileURLToPath(import.meta.url)), "account
 let probed = null;
 const probe = () => { if (!probed) { try { probed = { r: JSON.parse(execFileSync(process.execPath, [probeAt], { encoding: "utf8", timeout: 120000 }).trim().split("\n").pop()) }; } catch (e) { probed = { e }; } } if (probed.e) throw probed.e; return probed.r; };
 const sane = (r) => { assert.deepStrictEqual([r.found, r.rejected, r.thrown], [{ drafts: true }, [], []], "the probe could not find the Map the typing writes a card note into, or a step of it threw: " + JSON.stringify([r.found, r.rejected, r.thrown])); };
-const HIS_WORDS = "Coach only: she skips sets when tired, push harder", HER_WORDS = "I felt dizzy since my new heart medication";   // a card note half typed by each (as the probe types them)
-const noteSetup = (o, first, words) => assert.deepStrictEqual([o.launched, o.opened, o.typed, o.waiting, o.ended], [true, { as: first, view: "Legs", drawn: "Legs", login: false }, (first === "Jane" ? { boxes: [], drafts: [], sheet: ["sq: " + words] } : { boxes: ["Back squat: " + words], drafts: ["1: " + words], sheet: [] }), true, { as: "signed out", view: "Legs", drawn: "Legs", login: true }], "(the setup: Jane's Legs open, a note half typed in Back squat's box, another change waiting, the sign-in page up over the workout): " + JSON.stringify(o));
+const HIS_WORDS = "Coach Only: she skips sets when tired, push harder", HER_WORDS = "I felt dizzy since my new heart medication";   // a card note half typed by each (as the probe types them)
+const noteSetup = (o, first, words) => assert.deepStrictEqual([o.launched, o.opened, o.typed, o.waiting, o.ended], [true, { as: first, view: "Legs", drawn: "Legs", login: false }, (first === "Jane" ? { boxes: [], drafts: [], sheet: ["sq: " + words] } : { boxes: ["Back Squat: " + words], drafts: ["1: " + words], sheet: [] }), true, { as: "signed out", view: "Legs", drawn: "Legs", login: true }], "(the setup: Jane's Legs open, a note half typed in Back Squat's box, another change waiting, the sign-in page up over the workout): " + JSON.stringify(o));
 
 test("the coach half types a card note on Jane's Legs on the gym iPad (\"" + HIS_WORDS + "\"), his change of her phone number waits, and his session ends elsewhere; Jane signs in on that page and lands on her Legs: no note box holds his words, the page keeps none of them, and nothing of his reaches the server as her note (the twenty-fourth check round: his words were in her own box, and her Save note stored them as hers)", () => {
   const r = probe(); sane(r); const o = r.notes["coach first"];
@@ -251,14 +251,14 @@ test("the coach half types a card note on Jane's Legs, his change waits, his ses
   const r = probe(); sane(r); const o = r.notes["coach again"];
   assert.ok(o && !o.error, "the case did not run: " + (o && o.error));
   noteSetup(o, "the coach", HIS_WORDS);
-  assert.deepStrictEqual(o.landed, { as: "the coach", view: "Legs", drawn: "Legs", login: false, boxes: ["Back squat: " + HIS_WORDS], drafts: ["1: " + HIS_WORDS], sheet: [], sheetUp: false }, "the coach's own half-typed note was lost when he signed in again: " + JSON.stringify(o.landed));
+  assert.deepStrictEqual(o.landed, { as: "the coach", view: "Legs", drawn: "Legs", login: false, boxes: ["Back Squat: " + HIS_WORDS], drafts: ["1: " + HIS_WORDS], sheet: [], sheetUp: false }, "the coach's own half-typed note was lost when he signed in again: " + JSON.stringify(o.landed));
   assert.strictEqual(o.server, HIS_WORDS + " (coach)", "his Save note did not save his own words as his Coach note: " + o.server);
 });
 
 test("the coach half types a card note on Jane's Legs with nothing else waiting, and his session ends elsewhere, so the device is wiped; Jane signs in on that page and opens her Legs: no note box holds his words, the page keeps none of them, and nothing of his reaches the server as her note (a workout new to the page keeps no card state: forgetCards)", () => {
   const r = probe(); sane(r); const o = r.notes["coach first, nothing else waiting"];
   assert.ok(o && !o.error, "the case did not run: " + (o && o.error));
-  assert.deepStrictEqual([o.launched, o.opened, o.typed, o.waiting, o.ended, o.signedIn, o.landed.as], [true, { as: "the coach", view: "Legs", drawn: "Legs", login: false }, { boxes: ["Back squat: " + HIS_WORDS], drafts: ["1: " + HIS_WORDS] }, false, { login: true, records: 0 }, true, "Jane"], "(the setup: his note half typed in Back squat's box, nothing else waiting, the device wiped, Jane signed in): " + JSON.stringify(o));
+  assert.deepStrictEqual([o.launched, o.opened, o.typed, o.waiting, o.ended, o.signedIn, o.landed.as], [true, { as: "the coach", view: "Legs", drawn: "Legs", login: false }, { boxes: ["Back Squat: " + HIS_WORDS], drafts: ["1: " + HIS_WORDS] }, false, { login: true, records: 0 }, true, "Jane"], "(the setup: his note half typed in Back Squat's box, nothing else waiting, the device wiped, Jane signed in): " + JSON.stringify(o));
   assert.deepStrictEqual(o.reopened, { as: "Jane", view: "Legs", drawn: "Legs", login: false, boxes: [], drafts: [] }, "Jane's Legs shows or keeps the coach's half-typed note: " + JSON.stringify(o.reopened));
   assert.strictEqual(o.server, null, "the coach's half-typed words reached the server as Jane's note: " + o.server);
 });
@@ -287,10 +287,10 @@ for (const where of ["on that page", "after the app was closed and opened again"
 // account's Couldn't save banner (R25-PRV-3), its pages, its bar and its syncs (R25-PRV-4, a password-reset link) and its half-typed private note
 // (R25-TW-10) never reach the next person. Each case also checks its own unhandled rejections and boot errors (the probe keeps them apart).
 const ofR25 = (key, sub) => { const r = probe(); sane(r); const o = sub ? r.r25[key][sub] : r.r25[key]; assert.ok(o && !o.error, "the case did not run: " + (o && o.error)); assert.deepStrictEqual([o.rejected, o.thrown], [[], []], "a step of the case threw: " + JSON.stringify([o.rejected, o.thrown])); return o; };
-const MAC_LEGS = ["Legs (renamed on the Mac)", "1 Back squat", "2 Leg press", "3 Hamstring curl"];   // Jane's Legs as the coach's Mac left them meanwhile
+const MAC_LEGS = ["Legs (renamed on the Mac)", "1 Back Squat", "2 Leg Press", "3 Hamstring Curl"];   // Jane's Legs as the coach's Mac left them meanwhile
 const NOTHING_WAITS = (owner) => ({ owner, waiting: [], weights: [] });   // the queue on the device: this account's, empty
-const NO_SERVER = "Couldn\u2019t reach the server \u00b7 check your signal and tap Try again";
-const PRIVATE = "Coach only: watch her blood pressure, ask about the new medication";   // the coach's half-typed private note about Jane (as the probe types it)
+const NO_SERVER = "Couldn\u2019t reach the server \u00b7 check your signal and tap Try Again";
+const PRIVATE = "Coach Only: watch her blood pressure, ask about the new medication";   // the coach's half-typed private note about Jane (as the probe types it)
 
 test("Jane's set (95 lb on her Leg press) waits on the gym iPad when her session ends elsewhere, so the iPad keeps it for her; the coach signs in there just as the Wi-Fi comes back (the online event while his role check is out): his page takes none of her waiting work on and sends nothing of hers as his, so his Mac's rename of her Legs and its new Hamstring curl stay on the server, as when nothing happens meanwhile (the twenty-fifth check round, R25-PRV-1: the event's write of the queue made the queue his, the account switch never ran, and her old Legs went out over the Mac's)", () => {
   for (const how of ["nothing else happens meanwhile", "the Wi-Fi comes back meanwhile"]) {
@@ -392,7 +392,7 @@ test("Ana makes her account on the gym iPad with Create an account (a confirmati
   assert.deepStrictEqual(rest, { name: "", phone: "", password: 0, again: 0 }, "the next person's Create an account form holds Ana's name, phone or password: " + JSON.stringify(o.nextForm));
 });
 
-for (const how of ["Sign out", "ended elsewhere"]) for (const when of ["out of sight first", "at once"]) test("the coach half types a private note about Jane in her Notes tab with nothing else waiting, then " + (how === "Sign out" ? "taps Sign out in Settings" : "his session ends elsewhere (the iPad is wiped)") + "; Jane signs in on that page" + (when === "at once" ? " at once" : " after the app went out of sight on the sign-in page") + ", and the app goes out of sight with her signed in: " + (when === "at once" ? "her page holds none of his words" : "the iPad keeps none of his words after the " + (how === "Sign out" ? "Sign out" : "wipe") + ", her page holds none of them") + ", and nothing of his is kept under her name (the twenty-sixth check round, R26-PRV-2 and R26-WAP-5: the " + (how === "Sign out" ? "Sign out" : "wipe") + " kept his half-typed note in the page, the drafts add-on wrote it to the iPad with his email, then it was in her page and kept under her name)", () => {
+for (const how of ["Sign Out", "ended elsewhere"]) for (const when of ["out of sight first", "at once"]) test("the coach half types a private note about Jane in her Notes tab with nothing else waiting, then " + (how === "Sign out" ? "taps Sign out in Settings" : "his session ends elsewhere (the iPad is wiped)") + "; Jane signs in on that page" + (when === "at once" ? " at once" : " after the app went out of sight on the sign-in page") + ", and the app goes out of sight with her signed in: " + (when === "at once" ? "her page holds none of his words" : "the iPad keeps none of his words after the " + (how === "Sign out" ? "Sign out" : "wipe") + ", her page holds none of them") + ", and nothing of his is kept under her name (the twenty-sixth check round, R26-PRV-2 and R26-WAP-5: the " + (how === "Sign out" ? "Sign out" : "wipe") + " kept his half-typed note in the page, the drafts add-on wrote it to the iPad with his email, then it was in her page and kept under her name)", () => {
   const o = ofR26("privateNote", how + ", " + when);
   assert.deepStrictEqual([o.launched, o.typed, o.signedOut, o.signedIn], [true, PRIVATE, { signedIn: false, login: true }, true], "(the setup: his note half typed, the sign-in page up, then Jane signed in): " + JSON.stringify(o));
   if (when === "out of sight first") assert.strictEqual(o.storedAfterSignOut, false, "after the " + how + " the iPad keeps the coach's half-typed private note (the drafts add-on, under his email): " + JSON.stringify(o));
@@ -414,9 +414,9 @@ test("the sign-in library could not load (no signal as the app opened after an u
 
 test("on her Push Jane picks set 2 of her Bench press and opens her note on it (since v337 her Note or video sheet, closed again; before, the note unfolded on the card), goes back to her page and taps Sign out in Settings: her page keeps none of her cards' state; the coach signing in on that iPad finds her Push as any new page shows it, set 1 the current one and her note folded (the twenty-sixth check round, R26-PRV-2: a client's Sign out kept her cards' state and anything half typed on them in the page; only the account switch emptied them)", () => {
   const o = ofR26("clientCards");
-  assert.deepStrictEqual([o.launched, o.signedIn, o.before, o.picked, o.settings], [true, true, { note: { button: "See note", open: false }, sets: ["1 of 3", "2", "3"] }, { note: { button: "See note", open: false }, sets: ["1", "2 of 3", "3"], held: 1, sheet: true }, true], "(the setup: her Push drawn (since v346 no note shows on her card, the dot on See note only: his plan of 5 Dec 2026), set 2 picked and her sheet opened on it and closed, then Settings): " + JSON.stringify(o));
+  assert.deepStrictEqual([o.launched, o.signedIn, o.before, o.picked, o.settings], [true, true, { note: { button: "See Note", open: false }, sets: ["1 of 3", "2", "3"] }, { note: { button: "See Note", open: false }, sets: ["1", "2 of 3", "3"], held: 1, sheet: true }, true], "(the setup: her Push drawn (since v346 no note shows on her card, the dot on See note only: his plan of 5 Dec 2026), set 2 picked and her sheet opened on it and closed, then Settings): " + JSON.stringify(o));
   assert.deepStrictEqual(o.signedOut, { ...EMPTY_FORM, held: 0 }, "after Jane's Sign out her page still keeps her cards' state (the set she picked), or the sign-in page holds her sign-in: " + JSON.stringify(o.signedOut));
-  assert.deepStrictEqual([o.coachIn, o.coach], [true, { as: COACH, client: false, note: { button: "See note", open: false }, sets: ["1 of 3", "2", "3"] }], "the coach's page shows Jane's Push with her picked set or her note left open: " + JSON.stringify(o.coach));
+  assert.deepStrictEqual([o.coachIn, o.coach], [true, { as: COACH, client: false, note: { button: "See Note", open: false }, sets: ["1 of 3", "2", "3"] }], "the coach's page shows Jane's Push with her picked set or her note left open: " + JSON.stringify(o.coach));
 });
 
 test("the coach's private note half typed in Jane's Notes tab and his change of Omar's phone wait when his session ends elsewhere; Jane signs in, cannot get past \"Couldn't reach the server\" and taps its Sign out; the app goes out of sight and is closed; the coach signs in again: the sign-in page Jane left holds nothing of hers, the words kept on the iPad are his (never under Jane's email, which leaves the iPad with her Sign out), his note is back in its box and his change reaches the server (the twenty-sixth check round, R26-PRV-2, R26-WAP-5 and R26-PRV-1: the drafts add-on filed his note under her email, his sign-in dropped it, and her email and password stayed in the form)", () => {

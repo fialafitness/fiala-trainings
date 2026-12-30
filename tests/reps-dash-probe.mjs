@@ -6,7 +6,7 @@ import { runScene } from "./chrome-page.js";
 const width = Number(process.argv[2]) || 402;
 await runScene(async (p) => {
   const o = {}, DASH = "\u2013", BOX = `document.querySelector('#rows .row[data-id="b"] input.reps')`;
-  await p.evalJs(`__seed({ t: { title: "Lower body" }, rows: [{ id: "a", label: "1", name: "Goblet squat", reps: "10" }, { id: "b", label: "2", name: "Front foot elevated lunge", sets: 4, reps: "", rest: "60 sec", tempo: "3010", weights: ["BW"], repsDone: ["10"], setsDone: 1 }] })`);
+  await p.evalJs(`__seed({ t: { title: "Lower body" }, rows: [{ id: "a", label: "1", name: "Goblet Squat", reps: "10" }, { id: "b", label: "2", name: "Front Foot Elevated Lunge", sets: 4, reps: "", rest: "60 sec", tempo: "3010", weights: ["BW"], repsDone: ["10"], setsDone: 1 }] })`);
   const wait = (ms) => p.evalJs(`__wait(${ms})`), type = async (s) => { for (const c of s) await p.send("Input.insertText", { text: c }); };
   const key = async (n) => {
     const b = await p.evalJs(`(() => { const k = [...document.querySelectorAll("#kbbar .kb-chips button")].find((x) => x.textContent === ${JSON.stringify(n)}); return k ? __box(k) : null; })()`); if (!b) throw new Error("no key " + n);

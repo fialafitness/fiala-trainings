@@ -101,7 +101,7 @@ openGoal(); out.cancelled = await pull(100, 440, { rest: 200, type: "touchcancel
 // ---------- the preview's sheet keeps its own pull ----------
 { pv.bg.hidden = false; start(200, 100, pvWords); for (let y = 110; y <= 450; y += 10) { await advance(16); move(200, y, pvWords); } out.preview = look(pv); end(pvWords); await advance(700); pv.bg.hidden = true; }
 // ---------- a name asked for (askFirst with a box): its pull closes it as a tap on its dim, "no"; its line goes with it; a question in the middle of the screen is no sheet ----------
-const NAME = { title: "New folder", yes: "Create", red: false, input: { value: "", placeholder: "Name", max: 40 } };
+const NAME = { title: "New Folder", yes: "Create", red: false, input: { value: "", placeholder: "Name", max: 40 } };
 { const p = fns.askFirst(NAME); let got = "open"; p.then((v) => { got = v; }); await advance(400);
   const during = fns.sheetPulls().includes("askSheet"), r = await pull(100, 440, { target: askWords, rest: 200, s: ask }); await flush();
   out.question = { during, settled: r.settled, answer: got, afterIds: fns.sheetPulls().includes("askSheet") }; }
@@ -110,7 +110,7 @@ const NAME = { title: "New folder", yes: "Create", red: false, input: { value: "
   const q = fns.askFirst(NAME); let next = "open"; q.then((v) => { next = v; }); await advance(400); await flush();   // a name asked for takes its place (no to it) and pulls as a sheet
   out.mid.then = got; await pull(100, 440, { target: askWords, rest: 200, s: ask }); await flush(); out.mid.next = next; }
 // ---------- the instructions' text sheet: its pull keeps what was there, as Cancel and a tap on its dim ----------
-{ const p = fns.editText({ title: "Add instructions", why: "", value: "Slow down", max: 500 }); let got = "open"; Promise.resolve(p).then((v) => { got = v === undefined ? "undefined" : v; }); await advance(400);
+{ const p = fns.editText({ title: "Add Instructions", why: "", value: "Slow down", max: 500 }); let got = "open"; Promise.resolve(p).then((v) => { got = v === undefined ? "undefined" : v; }); await advance(400);
   const r = await pull(100, 440, { target: textWords, rest: 200, s: text }); await flush(); out.text = { settled: r.settled, answer: got, afterIds: fns.sheetPulls().includes("textSheet") }; }
 console.log(JSON.stringify(out));
 process.exit(0);

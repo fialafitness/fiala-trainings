@@ -20,7 +20,7 @@ const day = (n) => { const d = new Date(BASE + "T12:00:00"); d.setDate(d.getDate
 const at = (n, h = 10) => new Date(Date.parse(day(n) + "T" + String(h).padStart(2, "0") + ":00:00")).toISOString();
 const stop = () => { for (const t of maps.timers.values()) clearTimeout(t); maps.timers.clear(); clearTimeout(app.get().syncTimer); };
 const P40 = { id: "p40", name: "40 days", kind: "monthly", length: 40, unit: "days", size: null }, S10 = { id: "s10", name: "10 Sessions", kind: "sessions", size: 10, inPerson: true };
-const row = (id, extra = {}) => ({ id, label: "1", name: "Back squat", sets: 3, reps: "5", weights: [], repsDone: [], setsDone: 0, done: false, note: "", ...extra });
+const row = (id, extra = {}) => ({ id, label: "1", name: "Back Squat", sets: 3, reps: "5", weights: [], repsDone: [], setsDone: 0, done: false, note: "", ...extra });
 const w = (id, n, extra = {}, rx = {}) => ({ id, clientId: "c1", title: id, date: day(n), createdAt: at(-20), completedAt: null, skippedAt: null, rows: [row("r" + id, rx)], ...extra });
 function page(c, { client = false, list = [], view = null } = {}) {
   stop(); app.reset(); fns.setPreview(false);
@@ -110,5 +110,5 @@ test("R3-2: in Hawaii after Los Angeles's midnight, Starts > Today (Los Angeles'
 
 test("R3-6: a client he paused by hand whose package starts Friday: his card and the Clients list say when it starts, and a Time package picked in the Plan pop-up keeps her Friday", () => {
   const o = probe("America/Los_Angeles", "2026-12-08T18:00:00Z", "paused"); assert.ok(!o.error, o.error);
-  assert.deepStrictEqual(o.paused, { card: ["Starts Fri, Dec 11", "4 weeks"], list: "Starts Fri", kicker: "Access paused", pick: "ok", startedOn: "2026-12-11" });
+  assert.deepStrictEqual(o.paused, { card: ["Starts Fri, Dec 11", "4 weeks"], list: "Starts Fri", kicker: "Access Paused", pick: "ok", startedOn: "2026-12-11" });
 });

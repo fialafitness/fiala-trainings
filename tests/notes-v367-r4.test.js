@@ -29,12 +29,12 @@ test("R4-3: the swipe back from a workout opened from a note, or from a conversa
     const r = ok(M(), k);
     assert.strictEqual(r.painted, "Upper body", k + ": Add Note on the workout painted the bar's pill with the workout");
     assert.deepStrictEqual(r.onWorkout, { name: "training", from: k });
-    assert.ok(r.incoming.length && r.incoming.every((x) => x === "Back squat"), k + ": " + JSON.stringify(r.incoming));
+    assert.ok(r.incoming.length && r.incoming.every((x) => x === "Back Squat"), k + ": " + JSON.stringify(r.incoming));
   }
 });
 
 test("R4-4: his notes on Coaching, Notes, Only you are named by their workout and exercise as they are now (as their pages); the stored names once the workout is gone", () => {
   const r = ok(P(), "rowNames");
-  assert.ok(r.now.includes("Lower body") && r.now.includes("Goblet squat · Lower body") && !r.now.some((x) => /Upper body|Back squat/.test(x)), JSON.stringify(r.now));
-  assert.ok(r.gone.includes("Upper body") && r.gone.includes("Back squat · Upper body"), JSON.stringify(r.gone));
+  assert.ok(r.now.includes("Lower body") && r.now.includes("Goblet Squat · Lower body") && !r.now.some((x) => /Upper body|Back Squat/.test(x)), JSON.stringify(r.now));
+  assert.ok(r.gone.includes("Upper body") && r.gone.includes("Back Squat · Upper body"), JSON.stringify(r.gone));
 });

@@ -15,9 +15,9 @@ const r = JSON.parse(execFileSync(process.execPath, [path.join(here, "instructio
 const sheet = (o) => ({ open: true, asking: true, behind: true, focus: true, ...o });
 
 test("the \"…\" row opens a sheet as New folder's: its title, a line naming the exercise, an empty box, and Add, which waits for words", () => {
-  assert.deepStrictEqual(r.menu, ["Add alternatives", "Add instructions", "Delete exercise"]);
-  assert.strictEqual(r.picked, "Add instructions");
-  const opened = sheet({ title: "Add instructions", lead: "Your client sees these under Leg press.", button: "Add", value: "", off: true });
+  assert.deepStrictEqual(r.menu, ["Add Alternatives", "Add Instructions", "Delete Exercise"]);
+  assert.strictEqual(r.picked, "Add Instructions");
+  const opened = sheet({ title: "Add Instructions", lead: "Your client sees these under Leg Press.", button: "Add", value: "", off: true });
   assert.deepStrictEqual(r.addOpen, opened, "the page behind out of reach, the box ready to type in (the tap that asked gives the phone's keyboard)");
   assert.deepStrictEqual(r.addArmed, opened, "still nothing to add");
   assert.deepStrictEqual([r.spacesOnly, r.spacesNotAdded], [{ off: true }, { open: true, note: "" }], "spaces alone are no words");
@@ -26,7 +26,7 @@ test("the \"…\" row opens a sheet as New folder's: its title, a line naming th
 test("Add keeps the words, trimmed at their ends, a line break inside kept (the client's view shows it); nothing is saved before Add", () => {
   assert.deepStrictEqual(r.typed, { off: false, saved: false, note: "" }, "typing saves nothing");
   assert.deepStrictEqual(r.added, { open: false, note: "Feet low on the platform.\nPush through the heels.", saved: true, asking: false, behind: false, focus: false });
-  assert.deepStrictEqual(r.menuAfter, ["Add alternatives", "Edit instructions", "Delete exercise"]);
+  assert.deepStrictEqual(r.menuAfter, ["Add Alternatives", "Edit Instructions", "Delete Exercise"]);
 });
 
 test("the second tap of a double tap neither adds nor closes", () => {
@@ -34,8 +34,8 @@ test("the second tap of a double tap neither adds nor closes", () => {
 });
 
 test("some there: Edit instructions, the words in the box, Save; the X (Cancel), the dim and Escape keep them as they were, asking first since v389 when the words changed (Apple's Discard Changes?, the owner's pick of 21 Dec 2026)", () => {
-  assert.strictEqual(r.picked2, "Edit instructions");
-  assert.deepStrictEqual(r.editOpen, sheet({ title: "Edit instructions", lead: "Your client sees these under Curl.", button: "Save", value: "Elbows still", off: true }));
+  assert.strictEqual(r.picked2, "Edit Instructions");
+  assert.deepStrictEqual(r.editOpen, sheet({ title: "Edit Instructions", lead: "Your client sees these under Curl.", button: "Save", value: "Elbows still", off: true }));
   assert.deepStrictEqual(r.editArmed, { off: false });
   const kept = { open: false, note: "Elbows still", saved: false };
   assert.deepStrictEqual([r.cancelAsked, r.dimAsked, r.escAsked], [true, true, true], "v389: the words changed, each asks first, the sheet up; then Discard Changes");
@@ -47,7 +47,7 @@ test("some there: Edit instructions, the words in the box, Save; the X (Cancel),
 
 test("Save with the box empty takes the instructions off (no Clear that deletes without asking), and the row says Add again", () => {
   assert.deepStrictEqual([r.emptyOff, r.removed], [{ off: false }, { open: false, note: "", saved: true }]);
-  assert.deepStrictEqual(r.menuRemoved, ["Add alternatives", "Add instructions", "Delete exercise"]);
+  assert.deepStrictEqual(r.menuRemoved, ["Add Alternatives", "Add Instructions", "Delete Exercise"]);
 });
 
 test("Return writes a new line; Command-Return on the Mac adds; from the keyboard the place goes back to the exercise's \"…\", a tap's does not", () => {
@@ -70,7 +70,7 @@ test("a template's change waits in its draft; an exercise gone under the sheet (
 });
 
 test("the sheet is New folder's: the same shell, the name field's look in five lines, Add (since v389 the X at the top in Cancel's place); the floating panel is gone", () => {
-  assert.ok(html.includes('<div class="sheet-bg" id="noteSheet" hidden><div class="sheet tall ask confirm-sheet note-sheet" role="dialog" aria-modal="true" aria-labelledby="noteTitle"><div class="sheet-head x-head"><button class="pv-x" id="noteNo" type="button" aria-label="Cancel"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><h3 id="noteTitle">Add instructions</h3><span class="x-head-sp" aria-hidden="true"></span></div><p class="lead" id="noteLead"></p><textarea class="note-input" id="noteField" rows="5" maxlength="500" placeholder="Instructions for the client" autocomplete="off" autocapitalize="sentences" aria-labelledby="noteTitle" aria-describedby="noteLead"></textarea><div class="ask-actions"><button class="btn" id="noteOk" type="button">Add</button></div></div></div>'), "v389 (the owner's ask of 21 Dec 2026, 'the x everywhere'): Apple's sheet top, the X (Cancel's id) at the left and the title in the middle; Add alone at the foot");
+  assert.ok(html.includes('<div class="sheet-bg" id="noteSheet" hidden><div class="sheet tall ask confirm-sheet note-sheet" role="dialog" aria-modal="true" aria-labelledby="noteTitle"><div class="sheet-head x-head"><button class="pv-x" id="noteNo" type="button" aria-label="Cancel"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><h3 id="noteTitle">Add Instructions</h3><span class="x-head-sp" aria-hidden="true"></span></div><p class="lead" id="noteLead"></p><textarea class="note-input" id="noteField" rows="5" maxlength="500" placeholder="Instructions for the client" autocomplete="off" autocapitalize="sentences" aria-labelledby="noteTitle" aria-describedby="noteLead"></textarea><div class="ask-actions"><button class="btn" id="noteOk" type="button">Add</button></div></div></div>'), "v389 (the owner's ask of 21 Dec 2026, 'the x everywhere'): Apple's sheet top, the X (Cancel's id) at the left and the title in the middle; Add alone at the foot");
   assert.ok(html.includes("  .sheet.confirm-sheet .note-input { display: block; width: 100%; box-sizing: border-box; margin: 4px 0 0; height: calc(7em + 24px); min-height: 0; padding: 12px 14px; border: 0; border-radius: var(--r-field); background: var(--field); color: var(--text-primary); font: inherit; font-size: 1.0625rem; line-height: 1.4; letter-spacing: 0; resize: none; overflow-y: auto; }"), "the name field's look (17 px, so the phone does not zoom in), five lines, a longer text scrolls");
   assert.ok(src.includes('note: (e) => { letGo(); editNote(t.id, r.id, byKeys(e)); }'), "the row opens the sheet itself, as Alternatives' row does");
   for (const gone of ["alt-menu", "note-pop", "note-field", "alt-foot", "closeOpenAlt"]) assert.ok(!html.includes(gone) && !src.includes(gone), gone);

@@ -125,7 +125,7 @@ const { fns, maps } = app;
 
 const JC = "6f8b0d2e-1111-4a3c-9e5f-8b0d2e4f6a1c", JW = "6f8b0d2e-3333-4a3c-9e5f-8b0d2e4f6a1c", TP = "6f8b0d2e-5555-4a3c-9e5f-8b0d2e4f6a1c";   // Jane Example, her Legs, the coach's template Upper A
 const AT = "2026-11-10T16:00:00.000Z", OK = { at: "2026-11-18T08:00:00.000Z", by: "client" }, COACH = "coach@x.com", JANE = "jane@x.com";
-const HIS = "Coach only: she skips sets when tired, push harder", HERS = "I felt dizzy since my new heart medication";   // a card note half typed by each
+const HIS = "Coach Only: she skips sets when tired, push harder", HERS = "I felt dizzy since my new heart medication";   // a card note half typed by each
 const TYPED = "Upper A, his new 6-week block";                         // the coach's unsaved typing in his template's name
 let nS = 0; const bump = (s) => { s.updated_at = "2026-11-24T19:" + String(10 + (Math.floor(nS / 50) % 50)).padStart(2, "0") + ":" + String(10 + (nS++ % 50)).padStart(2, "0") + ".000Z"; };
 const day = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k); return fns.localIso(d); };   // the app's local day (never UTC)
@@ -152,9 +152,9 @@ const server = () => {                                                   // the 
   sb.rpcs.client_row_note = async (a) => { const s = sb.tables.ft_trainings.get(a.p_training), r = s && s.data.rows.find((x) => x.id === a.p_row); if (!r) throw Object.assign(new Error("no such exercise"), { code: "P0001" }); if (a.p_note) Object.assign(r, { clientNote: a.p_note, clientNoteBy: "client", clientNoteAt: "2026-11-24T18:00:00.000Z" }); else { delete r.clientNote; delete r.clientNoteBy; delete r.clientNoteAt; } bump(s); return null; };
   sb.rpcs.client_set_zone = async () => null; sb.rpcs.client_set_profile = async () => null;
   sb.seed("ft_clients", JC, { id: JC, name: "Jane Example", unit: "lb", email: JANE, phone: "3105550100", notes: { log: [] }, choices: { zone: { state: "allow", ...OK }, health: { state: "agreed", ...OK } } });   // (her answers given: no question comes up over her page)
-  sb.seed("ft_trainings", JW, { id: JW, clientId: JC, title: "Legs", date: day(1), createdAt: AT, completedAt: null, skippedAt: null, rows: [R("sq", "1", "Back squat"), R("lp", "2", "Leg press")] }, { client_id: JC });
+  sb.seed("ft_trainings", JW, { id: JW, clientId: JC, title: "Legs", date: day(1), createdAt: AT, completedAt: null, skippedAt: null, rows: [R("sq", "1", "Back Squat"), R("lp", "2", "Leg Press")] }, { client_id: JC });
   sb.seed("ft_clients", TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates", templatesVersion: 3, builtinsAdopted: 1, folders: [{ id: "f1", name: "Strength", parent: null, kind: "folder", at: AT }] });
-  sb.seed("ft_trainings", TP, { id: TP, clientId: TEMPLATES_ID, title: "Upper A", date: "2026-01-01", createdAt: AT, completedAt: null, skippedAt: null, template: { program: "My templates", phase: 0, stage: 0, n: 1, folder: "f1" }, rows: [R("t1", "1", "Bench press")] });
+  sb.seed("ft_trainings", TP, { id: TP, clientId: TEMPLATES_ID, title: "Upper A", date: "2026-01-01", createdAt: AT, completedAt: null, skippedAt: null, template: { program: "My templates", phase: 0, stage: 0, n: 1, folder: "f1" }, rows: [R("t1", "1", "Bench Press")] });
   return sb;
 };
 let DRF = null;                                                           // main.js's cardNoteDraft (the card notes half typed), once found
@@ -205,7 +205,7 @@ const typeSheet = async (rid, text) => {                                // v337:
   ta.focus(); ta.value = String(ta.value || "") + text; fire(ta, "input"); await advance(20); const v = ta.value;
   await tap(byId.get("psX")); return v;
 };
-const saveNote = async () => { const nb = blocks().map((b) => part(b, ".exnote")).find((x) => x && !x.hidden); return tap(nb && part(nb, "button", "Save note")); };   // Save note under the box that is open
+const saveNote = async () => { const nb = blocks().map((b) => part(b, ".exnote")).find((x) => x && !x.hidden); return tap(nb && part(nb, "button", "Save Note")); };   // Save note under the box that is open
 const tpl = () => { const d = app.get().templateDraft, s = (() => { try { const x = JSON.parse(localStorage.getItem("fiala.trainings.draft") || "null"); return x && x.doc ? x.doc.title : null; } catch (_) { return "unreadable"; } })(), copy = localStorage.getItem("fiala.trainings.v1") || ""; return { draft: d ? (d.dirty ? "unsaved" : "clean") : null, stored: s, bar: !draftBar.hidden, marked: document.body.classList.contains("draft"), copyTyped: copy.includes(TYPED) }; };
 const out = { notes: {}, template: {} };
 const run = async (f) => { const o = {}; try { await f(o); } catch (e) { o.error = String((e && e.stack) || e).slice(0, 1500); } return o; };
@@ -286,7 +286,7 @@ const VIEWS = ["vLogin", "vSignup", "vPassword", "vExercises", "vExercise", "vPa
 const gym = () => {                                                       // the gym's server with Omar too, and the rule a client's set is logged by
   const sb = server();
   sb.seed("ft_clients", OC, { id: OC, name: "Omar Sample", unit: "lb", email: "omar@x.com", phone: OMAR_OLD, notes: { log: [{ id: "n9", at: AT, text: "Cardiologist letter on file" }] } });
-  sb.seed("ft_trainings", OW, { id: OW, clientId: OC, title: "Omar Legs", date: day(2), createdAt: AT, completedAt: null, skippedAt: null, rows: [R("sq", "1", "Back squat")] }, { client_id: OC });
+  sb.seed("ft_trainings", OW, { id: OW, clientId: OC, title: "Omar Legs", date: day(2), createdAt: AT, completedAt: null, skippedAt: null, rows: [R("sq", "1", "Back Squat")] }, { client_id: OC });
   sb.rpcs.client_log_set = async (a) => { const s = sb.tables.ft_trainings.get(a.p_training), r = s && s.data.rows.find((x) => x.id === a.p_row); if (!r) throw Object.assign(new Error("no such exercise"), { code: "P0001" }); Object.assign(r, { weights: a.p_weights, repsDone: a.p_reps, setsDone: a.p_sets_done, done: a.p_done }); bump(s); return a.p_seq == null ? null : a.p_seq; };
   return sb;
 };
@@ -299,8 +299,8 @@ const slowRole = (sb, ms, at, during, killed = false) => {                // the
   return () => { sb.from = real; };
 };
 const janeSet = () => { const t = maps.trainings.get(JW), r = t.rows.find((x) => x.id === "lp"); r.weights = ["95"]; r.repsDone = ["10"]; r.setsDone = 1; if (!maps.pendingWeightRows.has(JW)) maps.pendingWeightRows.set(JW, new Set()); maps.pendingWeightRows.get(JW).add("lp"); fns.scheduleSave("trainings", JW, 0); };   // 95 lb, 10 reps on her Leg press, as the set's boxes write it
-const macEdits = (sb) => { const s = sb.tables.ft_trainings.get(JW); s.data.title = MAC_TITLE; s.data.rows.push(R("hc", "3", "Hamstring curl")); bump(s); };   // the coach on his Mac, meanwhile: her Legs renamed, Hamstring curl added
-const MAC = [MAC_TITLE, "1 Back squat", "2 Leg press", "3 Hamstring curl"];
+const macEdits = (sb) => { const s = sb.tables.ft_trainings.get(JW); s.data.title = MAC_TITLE; s.data.rows.push(R("hc", "3", "Hamstring Curl")); bump(s); };   // the coach on his Mac, meanwhile: her Legs renamed, Hamstring curl added
+const MAC = [MAC_TITLE, "1 Back Squat", "2 Leg Press", "3 Hamstring Curl"];
 const NM = { [JC]: "Jane", [JW]: "Jane's Legs", [OC]: "Omar", [OW]: "Omar's Legs", [TP]: "Upper A", [TEMPLATES_ID]: "Templates" };
 const nm = (k) => { const x = String(k), id = x.slice(x.indexOf("/") + 1); return NM[id] || x; }, names = (it) => [...it].map(nm);   // a record by its name ("clients/<id>", "trainings/<id>" or the id)
 const said = (t) => (t ? [t.title, ...(t.rows || []).map((r) => r.label + " " + r.name + ((r.weights || []).length ? " " + r.weights.join("/") : ""))] : null);
@@ -462,7 +462,7 @@ for (const next of [JANE, COACH]) out.r25.privateNote[next === JANE ? "Jane next
   const sb = server(); fresh(); const cn = byId.get("cNotes"); cn.value = "";
   o.launched = await launch(sb, COACH);
   app.set({ view: { name: "client", id: JC }, tab: "notes" }); fns.render(); await advance(50);   // Jane's page, its Notes tab
-  fire(cn, "focus"); cn.focus(); cn.value = "Coach only: watch her blood pressure, ask about the new medication"; fire(cn, "input"); await advance(20); leave();
+  fire(cn, "focus"); cn.focus(); cn.value = "Coach Only: watch her blood pressure, ask about the new medication"; fire(cn, "input"); await advance(20); leave();
   o.typed = { box: cn.value, at: whereNow() };
   sb.signal(false); maps.clients.get(JC).phone = "3105550199"; fns.scheduleSave("clients", JC, 0); await settle();   // the Wi-Fi drops: his change of her phone waits
   o.waiting = maps.dirty.size > 0;
@@ -494,7 +494,7 @@ const nextTap = async () => {                                             // the
   await until(() => { const g = app.get(); return (g.signedIn && !g.entering && !g.syncing) || false; }, 3000); await settle();
   return { signedIn: !!app.get().signedIn, as: app.get().signedIn ? app.get().sessionEmail : null };
 };
-const PRIVATE = "Coach only: watch her blood pressure, ask about the new medication";   // the coach's half-typed private note about Jane
+const PRIVATE = "Coach Only: watch her blood pressure, ask about the new medication";   // the coach's half-typed private note about Jane
 const typePrivate = async (cn) => { app.set({ view: { name: "client", id: JC }, tab: "notes" }); fns.render(); await advance(50); fire(cn, "focus"); cn.focus(); cn.value = PRIVATE; fire(cn, "input"); await advance(20); leave(); };   // Jane's page, its Notes tab: his words typed into the notes box, not saved
 
 // R26-PRV-1: the coach (or Jane) signs in with the Sign in form, then taps Sign out in Settings; the next person taps Sign in, typing nothing
@@ -543,12 +543,12 @@ out.r26.signUp = await r25(async (o) => {
 // session ends elsewhere (the device is wiped); Jane signs in on that page, after the app went out of sight on the sign-in page (the drafts add-on
 // keeps typing then) or at once; then the app goes out of sight with Jane signed in
 out.r26.privateNote = {};
-for (const how of ["Sign out", "ended elsewhere"]) for (const when of ["out of sight first", "at once"]) out.r26.privateNote[how + ", " + when] = await r25(async (o) => {
+for (const how of ["Sign Out", "ended elsewhere"]) for (const when of ["out of sight first", "at once"]) out.r26.privateNote[how + ", " + when] = await r25(async (o) => {
   const sb = server(); fresh(); blankForms(); const cn = byId.get("cNotes"); cn.value = "";
   o.launched = await launch(sb, COACH);
   await typePrivate(cn); o.typed = cn.value;
   app.set({ view: { name: "clients" } }); fns.render(); await advance(50);   // back on his Clients page
-  if (how === "Sign out") { fire(byId.get("signout"), "click"); await settle(); } else { sb.endElsewhere(); await settle(); }
+  if (how === "Sign Out") { fire(byId.get("signout"), "click"); await settle(); } else { sb.endElsewhere(); await settle(); }
   o.signedOut = { signedIn: !!app.get().signedIn, login: !byId.get("vLogin").hidden };
   if (when === "out of sight first") { fns.keepTyping(); o.storedAfterSignOut = (localStorage.getItem("fiala.kept") || "").includes("blood pressure"); }   // the app goes out of sight (win.js's hidden hook): what is typed waits on the device
   o.signedIn = await signIn(JANE);
@@ -581,12 +581,12 @@ out.r26.noLibrary["the coach"] = await r25(async (o) => {
 // R26-PRV-2 (a client's Sign out): on her Push Jane picks set 2 of her Bench press and opens her note on it (See note), goes back to her page and
 // signs out in Settings; the coach signs in on that iPad and opens her Push. (Her Push is this case's own workout: no case before drew its cards.)
 const JP = "6f8b0d2e-6666-4a3c-9e5f-8b0d2e4f6a1c", HER_BP = "Left shoulder clicks on the way down";   // Jane's Push, and her own note on its Bench press
-const noteOf = (rid) => { const b = blockOf(rid), a = part(b, ".add-note"), sh = part(b, ".client-note"); if (!a) return null; const h = String(a.innerHTML || ""); return { button: /Hide note/.test(h) ? "Hide note" : /See note/.test(h) ? "See note" : /Add note/.test(h) ? "Add note" : h, open: !!sh && !sh.hidden }; };   // the card's note: its button's words, and whether the note is open on the card
+const noteOf = (rid) => { const b = blockOf(rid), a = part(b, ".add-note"), sh = part(b, ".client-note"); if (!a) return null; const h = String(a.innerHTML || ""); return { button: /Hide Note/.test(h) ? "Hide Note" : /See Note/.test(h) ? "See Note" : /Add Note/.test(h) ? "Add Note" : h, open: !!sh && !sh.hidden }; };   // the card's note: its button's words, and whether the note is open on the card
 const setsOf = (rid) => ((part(blockOf(rid), ".tr-chips") || { children: [] }).children || []).map((b) => b.textContent);   // the card's sets as its slider says them ("Set 2 of 3" the one picked)
 const cardsHeld = (W) => { const c = fns.cardSets(), k = fns.keptMaps(); return [...c.openBlocks, ...c.setSel.keys(), ...k.cardNoteDraft.keys(), ...k.cardNoteBase.keys()].filter((x) => String(x).startsWith(W + "/")).length; };   // the card state and card notes the page keeps for that workout
 out.r26.clientCards = await r25(async (o) => {
   const sb = server(); fresh(); blankForms();
-  sb.seed("ft_trainings", JP, { id: JP, clientId: JC, title: "Push", date: day(1), createdAt: AT, completedAt: null, skippedAt: null, rows: [{ ...R("bp", "1", "Bench press"), clientNote: HER_BP, clientNoteBy: "client", clientNoteAt: "2026-11-24T17:00:00.000Z" }, R("pu", "2", "Push-up")] }, { client_id: JC });
+  sb.seed("ft_trainings", JP, { id: JP, clientId: JC, title: "Push", date: day(1), createdAt: AT, completedAt: null, skippedAt: null, rows: [{ ...R("bp", "1", "Bench Press"), clientNote: HER_BP, clientNoteBy: "client", clientNoteAt: "2026-11-24T17:00:00.000Z" }, R("pu", "2", "Push-Up")] }, { client_id: JC });
   o.launched = await launch(sb, null); o.signedIn = await signIn(JANE);
   await openW(JP); o.before = { note: noteOf("bp"), sets: setsOf("bp") };   // her Push
   await tap((part(blockOf("bp"), ".tr-chips") || { children: [] }).children[1]);   // set 2 picked on the card's sets
@@ -604,7 +604,7 @@ out.r26.clientCards = await r25(async (o) => {
 
 out.r26.noLibrary["Jane"] = await r25(async (o) => {
   const sb = server(); fresh(); blankForms();
-  sb.seed("ft_trainings", JP, { id: JP, clientId: JC, title: "Push", date: day(1), createdAt: AT, completedAt: null, skippedAt: null, rows: [{ ...R("bp", "1", "Bench press"), clientNote: HER_BP, clientNoteBy: "client", clientNoteAt: "2026-11-24T17:00:00.000Z" }, R("pu", "2", "Push-up")] }, { client_id: JC });
+  sb.seed("ft_trainings", JP, { id: JP, clientId: JC, title: "Push", date: day(1), createdAt: AT, completedAt: null, skippedAt: null, rows: [{ ...R("bp", "1", "Bench Press"), clientNote: HER_BP, clientNoteBy: "client", clientNoteAt: "2026-11-24T17:00:00.000Z" }, R("pu", "2", "Push-Up")] }, { client_id: JC });
   o.launched = await launch(sb, JANE);                                    // signed in once: the iPad remembers her
   closeApp(); newPage();
   o.reopened = await bootNoLibrary(); o.at = { ...look(), offline: !!app.get().offline };

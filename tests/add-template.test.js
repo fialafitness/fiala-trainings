@@ -33,10 +33,10 @@ const AVA = () => ({ id: C, name: "Ava Example", unit: "lb", email: "ava@example
 const TPLC = () => ({ id: TPL, name: "Templates", kind: "templates", unit: "lb", notes: "", email: "" });
 const ex = (id, label, name, more = {}) => ({ id, label, name, sets: 3, reps: "10", tempo: "", rest: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", ...more });
 const legs = (rows, more = {}) => ({ id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-12-20T16:00:00.000Z", rows, completedAt: null, skippedAt: null, ...more });
-const FOUR = () => [ex("bs", "1", "Back squat"), ex("lu", "2", "Lunge"), ex("lp", "3", "Leg press"), ex("pk", "4", "Plank")];
-const SS = () => [ex("bs", "1", "Back squat"), ex("lu", "2a", "Lunge"), ex("lp", "2b", "Leg press")];   // his case: 1, then 2a 2b
+const FOUR = () => [ex("bs", "1", "Back Squat"), ex("lu", "2", "Lunge"), ex("lp", "3", "Leg Press"), ex("pk", "4", "Plank")];
+const SS = () => [ex("bs", "1", "Back Squat"), ex("lu", "2a", "Lunge"), ex("lp", "2b", "Leg Press")];   // his case: 1, then 2a 2b
 const ARMS = (more = {}) => ({ id: TID, clientId: TPL, title: "Arms", date: "2026-01-01", createdAt: "2026-12-01T10:00:00.000Z", completedAt: null, skippedAt: null, template: { program: "My templates", phase: 0, stage: 0, n: 7 },
-  rows: [ex("tc", "1", "Curl", { weights: ["20"], repsDone: ["10"], setsDone: 1, done: true }), ex("tp", "2a", "Pushdown"), ex("th", "2b", "Hammer curl"), ex("td", "4", "Dip")], ...more });   // a template: one exercise, a superset, one more after a gap (its 3 deleted)
+  rows: [ex("tc", "1", "Curl", { weights: ["20"], repsDone: ["10"], setsDone: 1, done: true }), ex("tp", "2a", "Pushdown"), ex("th", "2b", "Hammer Curl"), ex("td", "4", "Dip")], ...more });   // a template: one exercise, a superset, one more after a gap (its 3 deleted)
 const labels = (rows) => [...rows].sort((a, b) => cmpLabel(a.label, b.label)).map((r) => r.label + " " + r.name);
 const cards = (rows) => { const ys = JSON.parse(JSON.stringify(rows || [])); tidyLabels(ys); ys.sort((a, b) => cmpLabel(a.label, b.label)); return fns.groupsOf(ys).map((g) => g.rows.map((r) => r.label + " " + r.name + (!r.setsDone ? "" : " " + r.setsDone + "/3")).join(" + ")); };
 const view = () => { const v = app.get().view; return [v.name, v.id === TPL ? "TPL" : v.id === W ? "W" : v.id || null]; };
@@ -55,7 +55,7 @@ const drawnA = async (f) => { try { return await f(); } catch (e) { if (!/queryS
 test("the numbers: after 1, 2a, 2b the template starts at 3 (a superset counts once); after 1, 2, 3 at 4; its superset keeps its letters, its gaps close up, nothing it logged comes with it", () => {
   const T = ARMS();
   const a = withTemplate(SS(), T.rows);
-  assert.deepStrictEqual(a.added.map((r) => r.label + " " + r.name), ["3 Curl", "4a Pushdown", "4b Hammer curl", "5 Dip"], "his rule: 2a, 2b, then 3");
+  assert.deepStrictEqual(a.added.map((r) => r.label + " " + r.name), ["3 Curl", "4a Pushdown", "4b Hammer Curl", "5 Dip"], "his rule: 2a, 2b, then 3");
   assert.deepStrictEqual(withTemplate([ex("a", "1", "A"), ex("b", "2", "B"), ex("c", "3", "C")], T.rows).added.map((r) => r.label), ["4", "5a", "5b", "6"], "his first example: three, then 4");
   assert.deepStrictEqual(a.warm, [], "nothing of the workout's own changes");
   const curl = a.added[0]; assert.deepStrictEqual([curl.weights, curl.repsDone, curl.setsDone, curl.done, curl.sets, curl.reps], [[], [], 0, false, 3, "10"], "the plan, nothing logged");
@@ -66,8 +66,8 @@ test("the numbers: after 1, 2a, 2b the template starts at 3 (a superset counts o
   assert.deepStrictEqual(withTemplate([ex("a", "1", "A")], [ex("x", "2b", "X"), ex("y", "2a", "Y"), ex("z", "1", "Z")]).added.map((r) => r.label + " " + r.name), ["2 Z", "3a Y", "3b X"], "in the template's own order");
 });
 test("the numbers: a warm-up joins the workout's warm-up card at the top (W, then Wa, Wb with the workout's own first); the coach's own words stay as typed", () => {
-  const own = [ex("w0", "W", "Jog"), ex("a", "1", "A")], a = withTemplate(own, [ex("tw", "W", "Skip rope"), ex("x", "1", "X"), ex("f", "Finisher", "Sled push")]);
-  assert.deepStrictEqual(a.added.map((r) => r.label + " " + r.name), ["Wb Skip rope", "2 X", "Finisher Sled push"]);
+  const own = [ex("w0", "W", "Jog"), ex("a", "1", "A")], a = withTemplate(own, [ex("tw", "W", "Skip rope"), ex("x", "1", "X"), ex("f", "Finisher", "Sled Push")]);
+  assert.deepStrictEqual(a.added.map((r) => r.label + " " + r.name), ["Wb Skip rope", "2 X", "Finisher Sled Push"]);
   assert.deepStrictEqual(a.warm.map(([r, l]) => r.id + " " + l), ["w0 Wa"], "the workout's own warm-up first: Wa");
   assert.deepStrictEqual(withTemplate([ex("a", "1", "A")], [ex("tw", "W", "Skip rope")]).added.map((r) => r.label), ["W"], "alone: W");
   assert.deepStrictEqual(withTemplate([ex("a", "1", "A")], [ex("t1", "Wa", "Skip"), ex("t2", "Wb", "Jog")]).added.map((r) => r.label), ["Wa", "Wb"]);
@@ -109,7 +109,7 @@ test("Add Template opens the Templates choosing for her: the note says what it i
     drawn(() => fns.tplUse(TID));
     assert.deepStrictEqual(view(), ["training", "W"], "back in the workout (his pick 1-A)");
     assert.strictEqual(fns.previewOn(), false, "as the coach, as it was");
-    assert.deepStrictEqual(labels(maps.trainings.get(W).rows), ["1 Back squat", "2a Lunge", "2b Leg press", "3 Curl", "4a Pushdown", "4b Hammer curl", "5 Dip"]);
+    assert.deepStrictEqual(labels(maps.trainings.get(W).rows), ["1 Back Squat", "2a Lunge", "2b Leg Press", "3 Curl", "4a Pushdown", "4b Hammer Curl", "5 Dip"]);
     assert.strictEqual(maps.trainings.get(W).title, "Legs", "its name stays");
     assert.strictEqual(fns.addForNow(), null); assert.strictEqual(fns.choosing().pickFor, null, "no longer choosing");
     assert.strictEqual(fns.addedState(), null, "no Added note (1-A)");
@@ -158,8 +158,8 @@ test("changed on another device while he chose: finished or skipped there, the t
     drawn(() => fns.tplUse(TID));
     const hers = [...maps.trainings.values()].filter((t) => t.clientId === C);
     assert.strictEqual(hers.length, 2, "a workout of its own beside it");
-    assert.deepStrictEqual(labels(maps.trainings.get(W).rows), ["1 Back squat", "2a Lunge", "2b Leg press"], "the finished one as it was");
-    const nw = hers.find((t) => t.id !== W); assert.deepStrictEqual([nw.date, nw.fromTemplate, labels(nw.rows)], [day(0), TID, ["1 Curl", "2a Pushdown", "2b Hammer curl", "4 Dip"]]);
+    assert.deepStrictEqual(labels(maps.trainings.get(W).rows), ["1 Back Squat", "2a Lunge", "2b Leg Press"], "the finished one as it was");
+    const nw = hers.find((t) => t.id !== W); assert.deepStrictEqual([nw.date, nw.fromTemplate, labels(nw.rows)], [day(0), TID, ["1 Curl", "2a Pushdown", "2b Hammer Curl", "4 Dip"]]);
     assert.strictEqual(fns.addedState().go, "Open", "the note says so");
     assert.deepStrictEqual(view(), ["client", "TPL"]);
     setup(SS()); fns.addTemplate(maps.trainings.get(W)); maps.clients.delete(C);
@@ -177,7 +177,7 @@ const other = {
   start: (rid) => (d) => {                                                // her Start this exercise (main.js's own, on a copy under its own id, in client mode)
     const t = { ...JSON.parse(JSON.stringify(d)), id: "phone-" + W }, key = String(t.rows.find((x) => x.id === rid).label).match(/^\d+/)[0];
     app.set({ clientMode: true }); let res; try { res = fns.startExerciseNow(t, key); } finally { app.set({ clientMode: false }); maps.pendingOrder.delete(t.id); const k = "trainings/" + t.id; clearTimeout(maps.timers.get(k)); maps.timers.delete(k); maps.dirty.delete(k); }
-    if (!res || !res.changed) throw new Error("(the setup) her Start this exercise changed nothing");
+    if (!res || !res.changed) throw new Error("(the setup) her Start This Exercise changed nothing");
     const lab = new Map(t.rows.map((x) => [x.id, x.label])); for (const x of d.rows) if (lab.has(x.id)) x.label = lab.get(x.id);
   },
   set: (rid) => (d) => { const r = d.rows.find((x) => x.id === rid); r.weights = ["30"]; r.repsDone = ["10"]; r.setsDone = 1; r.unit = "lb"; r.logSeq = (r.logSeq || 0) + 1; },   // her set 1 (client_log_set's fields)
@@ -215,31 +215,31 @@ async function crossed(rows, theirs, mine, tplRows = null) {                    
   return out;
 }
 const each = (out, check) => { for (const [route, l] of Object.entries(out)) { assert.deepStrictEqual(l.mac, l.server, route + ": the Mac after its save shows what the server holds"); assert.deepStrictEqual(l.after, l.server, route + ": and after its next sync"); assert.deepStrictEqual(l.tpl, l.tplWas, route + ": the template as it was"); check(l, route); } };
-const TAIL = ["3 Curl", "4a Pushdown + 4b Hammer curl", "5 Dip"];
+const TAIL = ["3 Curl", "4a Pushdown + 4b Hammer Curl", "5 Dip"];
 test("alone: his Add Template reaches the server after her 1, 2a 2b: 3 Curl, 4a Pushdown + 4b Hammer curl, 5 Dip, by every route", async () => {
-  each(await crossed(SS(), other.none(), macTpl()), (l, route) => assert.deepStrictEqual(l.server, ["1 Back squat", "2a Lunge + 2b Leg press", ...TAIL], route));
+  each(await crossed(SS(), other.none(), macTpl()), (l, route) => assert.deepStrictEqual(l.server, ["1 Back Squat", "2a Lunge + 2b Leg Press", ...TAIL], route));
 });
 test("her set crossing his Add: her set stands, the template's cards after hers, its superset together", async () => {
-  each(await crossed(SS(), other.set("bs"), macTpl()), (l, route) => assert.deepStrictEqual(l.server, ["1 Back squat 1/3", "2a Lunge + 2b Leg press", ...TAIL], route));
+  each(await crossed(SS(), other.set("bs"), macTpl()), (l, route) => assert.deepStrictEqual(l.server, ["1 Back Squat 1/3", "2a Lunge + 2b Leg Press", ...TAIL], route));
 });
 test("her Start this exercise (Leg press's card, and Plank with a set) crossing his Add: the card she began stays first, the template's after, its superset together, no gap", async () => {
-  each(await crossed(SS(), other.start("lp"), macTpl()), (l, route) => assert.deepStrictEqual(l.server, ["1a Lunge + 1b Leg press", "2 Back squat", ...TAIL], route));
-  each(await crossed(FOUR(), other.all(other.start("pk"), other.set("pk")), macTpl()), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank 1/3", "2 Back squat", "3 Lunge", "4 Leg press", "5 Curl", "6a Pushdown + 6b Hammer curl", "7 Dip"], route));
+  each(await crossed(SS(), other.start("lp"), macTpl()), (l, route) => assert.deepStrictEqual(l.server, ["1a Lunge + 1b Leg Press", "2 Back Squat", ...TAIL], route));
+  each(await crossed(FOUR(), other.all(other.start("pk"), other.set("pk")), macTpl()), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank 1/3", "2 Back Squat", "3 Lunge", "4 Leg Press", "5 Curl", "6a Pushdown + 6b Hammer Curl", "7 Dip"], route));
 });
 test("his iPad's change crossing his Add on the Mac: its Delete and its join stand, the template's cards close up after them", async () => {
-  each(await crossed(FOUR(), other.del("lu"), macTpl()), (l, route) => assert.deepStrictEqual(l.server, ["1 Back squat", "2 Leg press", "3 Plank", "4 Curl", "5a Pushdown + 5b Hammer curl", "6 Dip"], route));
-  each(await crossed(FOUR(), other.pick("pk", 1), macTpl()), (l, route) => assert.deepStrictEqual(l.server, ["1a Back squat + 1b Plank", "2 Lunge", "3 Leg press", "4 Curl", "5a Pushdown + 5b Hammer curl", "6 Dip"], route));
+  each(await crossed(FOUR(), other.del("lu"), macTpl()), (l, route) => assert.deepStrictEqual(l.server, ["1 Back Squat", "2 Leg Press", "3 Plank", "4 Curl", "5a Pushdown + 5b Hammer Curl", "6 Dip"], route));
+  each(await crossed(FOUR(), other.pick("pk", 1), macTpl()), (l, route) => assert.deepStrictEqual(l.server, ["1a Back Squat + 1b Plank", "2 Lunge", "3 Leg Press", "4 Curl", "5a Pushdown + 5b Hammer Curl", "6 Dip"], route));
 });
 test("a save that already has his number marks (a join just picked) then Add Template, crossing her Start this exercise, her set, his iPad's Delete, warm-up or join: the template's superset stays one card, no superset nobody made, no gap (marked one by one, as the test after this shows, Pushdown and Hammer curl took two numbers, and only the merge's guess kept them together)", async () => {
   const together = (cs) => cs.map((c) => c.split(" + ").map((x) => x.replace(/^\S+ /, "").replace(/ \d+\/\d+$/, "")).sort().join(" + ")).sort();
   const tight = (cs) => cs.map((c) => (/^(\d+)/.exec(c) || [])[1]).filter(Boolean).map(Number).every((v, i, a) => v === i + 1);
   for (const [theirs, mine] of [[other.start("pk"), seq(macPick(["lu", 1]), macTpl())], [other.all(other.start("pk"), other.set("pk")), seq(macPick(["lu", 1]), macTpl())], [other.start("lp"), seq(macPick(["lu", 1]), macTpl())], [other.del("bs"), seq(macPick(["lu", 1]), macTpl())], [other.pick("pk", "W"), seq(macPick(["lu", 1]), macTpl())], [other.pick("pk", 2), seq(macPick(["lu", 1]), macTpl())], [other.start("pk"), seq(macPick(["bs", 5]), macTpl())], [other.del("pk"), seq(macPick(["bs", 5]), macTpl())], [other.pick("lp", "W"), seq(macPick(["bs", 5]), macTpl())], [other.set("lp"), seq(macPick(["bs", 5]), macTpl())]]) each(await crossed(FOUR(), theirs, mine), (l, route) => {
     const tg = together(l.server);
-    assert.ok(tg.includes("Hammer curl + Pushdown"), route + ": the template's superset split: " + l.server.join(", "));
-    for (const c of tg) assert.ok(!c.includes(" + ") || c === "Hammer curl + Pushdown" || c === "Back squat + Lunge" || c === "Leg press + Plank" || c === "Lunge + Plank", route + ": a superset nobody made: " + l.server.join(", "));
+    assert.ok(tg.includes("Hammer Curl + Pushdown"), route + ": the template's superset split: " + l.server.join(", "));
+    for (const c of tg) assert.ok(!c.includes(" + ") || c === "Hammer Curl + Pushdown" || c === "Back Squat + Lunge" || c === "Leg Press + Plank" || c === "Lunge + Plank", route + ": a superset nobody made: " + l.server.join(", "));
     assert.ok(tight(l.server), route + ": a gap: " + l.server.join(", "));
     const names = l.server.map((c) => c.replace(/^\S+ /, "")), at = (s) => names.findIndex((x) => x.includes(s));
-    assert.ok(at("Dip") === names.length - 1 && names.slice(at("Curl")).every((x) => /Curl|Pushdown|Hammer|Dip|Back squat/.test(x)), route + ": the template after hers: " + l.server.join(", "));
+    assert.ok(at("Dip") === names.length - 1 && names.slice(at("Curl")).every((x) => /Curl|Pushdown|Hammer|Dip|Back Squat/.test(x)), route + ": the template after hers: " + l.server.join(", "));
   });
 });
 test("the marks Add Template leaves in a save that has marks: one number a card, past the last as the release before numbered it; none without marks", () => {
@@ -254,15 +254,15 @@ test("the marks Add Template leaves in a save that has marks: one number a card,
     fns.addTemplate(maps.trainings.get(W)); drawn(() => fns.tplUse(TID));
     const ids = new Map(maps.trainings.get(W).rows.map((x) => [x.name, x.id])), mark = (nm) => (st().find((f) => f.startsWith("hand:" + ids.get(nm) + "=")) || "").split("=")[1];
     assert.deepStrictEqual(st().filter((f) => before.includes(f)), before, "his own marks as they were");
-    assert.deepStrictEqual(["Curl", "Pushdown", "Hammer curl", "Dip"].map(mark), ["5", "6", "6", "7"], "past Plank's 4: one number for the superset");
+    assert.deepStrictEqual(["Curl", "Pushdown", "Hammer Curl", "Dip"].map(mark), ["5", "6", "6", "7"], "past Plank's 4: one number for the superset");
   } finally { done(); }
 });
 
 // ---------- the real page (add-template-probe.mjs): his Mac's window with a mouse, his iPhone's home-screen size with a finger ----------
 const probe = path.join(path.dirname(fileURLToPath(import.meta.url)), "add-template-probe.mjs");
 const runs = Object.fromEntries(["mac", "phone"].map((m) => [m, JSON.parse(execFileSync(process.execPath, [probe, m], { encoding: "utf8", timeout: 240000 }).trim().split("\n").pop())]));
-const MENU = ["Reschedule", "Reorder", "Add Template", "Add Note", "Copy workout", "Save as template", "Weights in lb", "Weights in kg", "Delete workout"];
-const BEFORE = ["1 Barbell bench press", "2a Lat pulldown", "2b Seated row", "3 Face pull", "4 Plank"];
+const MENU = ["Reschedule", "Reorder", "Add Template", "Add Note", "Copy Workout", "Save as Template", "Weights in lb", "Weights in kg", "Delete Workout"];
+const BEFORE = ["1 Barbell bench press", "2a Lat Pulldown", "2b Seated Row", "3 Face Pull", "4 Plank"];
 for (const [m, r] of Object.entries(runs)) {
   test(m + ": the … has Add Template under Reorder in both his views; the Templates pages choose for her (the note, Add on each row, no Use all, Back's words the workout's)", () => {
     assert.strictEqual(r.error, undefined, r.error);
@@ -272,9 +272,9 @@ for (const [m, r] of Object.entries(runs)) {
     assert.deepStrictEqual(r.preview, { up: true, go: "Add", edit: false }, "the preview's button: Add, no Edit");
   });
   test(m + ": Add lands back in the workout on the first card added (5 after 4, the superset 6a 6b), in the view it was left in; nothing else changed", () => {
-    assert.deepStrictEqual(r.coachLanded, { view: "training", client: false, rows: [...BEFORE, "5 Biceps curl", "6a Tricep pushdown", "6b Hammer curl"], logged: 0, focus: null, sheet: false, firstNew: r.coachLanded.firstNew, choosing: null, adding: false, scrolled: r.coachLanded.scrolled }, JSON.stringify(r.coachLanded));
+    assert.deepStrictEqual(r.coachLanded, { view: "training", client: false, rows: [...BEFORE, "5 Biceps curl", "6a Tricep Pushdown", "6b Hammer Curl"], logged: 0, focus: null, sheet: false, firstNew: r.coachLanded.firstNew, choosing: null, adding: false, scrolled: r.coachLanded.scrolled }, JSON.stringify(r.coachLanded));
     assert.ok(r.coachLanded.firstNew && r.coachLanded.firstNew.inView && r.coachLanded.firstNew.top >= 0 && r.coachLanded.firstNew.top <= 24, "the first card added just under the header: " + JSON.stringify(r.coachLanded.firstNew));
-    assert.deepStrictEqual([r.clientLanded.view, r.clientLanded.client, r.clientLanded.rows, r.clientLanded.choosing], ["training", true, [...BEFORE, "5 Dead bug"], null], "the preview's Add, from his Client view: back in his Client view");
+    assert.deepStrictEqual([r.clientLanded.view, r.clientLanded.client, r.clientLanded.rows, r.clientLanded.choosing], ["training", true, [...BEFORE, "5 Dead Bug"], null], "the preview's Add, from his Client view: back in his Client view");
     assert.ok(r.clientLanded.firstNew && r.clientLanded.firstNew.inView, "in sight: " + JSON.stringify(r.clientLanded.firstNew));
   });
   test(m + ": Cancel and Back go back to the workout as it was, nothing added, each in its view", () => {
@@ -327,24 +327,24 @@ test("check round 1, B-5 in the app's own code: Add on a template with nothing i
 });
 
 // ---------- check round 1 (reviewer A) ----------
-const WT = () => [ex("tw", "W", "Skip rope"), ex("tc", "1", "Curl"), ex("tp", "2a", "Pushdown"), ex("th", "2b", "Hammer curl"), ex("td", "4", "Dip")];
-const FIVE = () => [ex("bs", "1", "Back squat"), ex("lp", "2", "Leg press"), ex("lc", "3", "Leg curl"), ex("cr", "4", "Calf raise"), ex("pk", "5", "Plank")];
+const WT = () => [ex("tw", "W", "Skip rope"), ex("tc", "1", "Curl"), ex("tp", "2a", "Pushdown"), ex("th", "2b", "Hammer Curl"), ex("td", "4", "Dip")];
+const FIVE = () => [ex("bs", "1", "Back Squat"), ex("lp", "2", "Leg Press"), ex("lc", "3", "Leg Curl"), ex("cr", "4", "Calf raise"), ex("pk", "5", "Plank")];
 test("check round 1, A-3: a Delete, Add Template of a template with a warm-up and a pick in one save, crossing his iPad's change: no superset nobody made, the iPad's warm-up kept, the template's cards in order (the warm-up, new at the top, sent firstMarks to its fallback: Lunge joined 1a Leg press + 1b Plank + 1c Lunge)", async () => {
-  each(await crossed(FOUR(), other.pick("pk", "W"), seq(macDel("bs"), macTpl(), macPick(["pk", 2])), WT()), (l, route) => assert.deepStrictEqual(l.server, ["W Skip rope", "1 Lunge", "2a Leg press + 2b Plank", "3 Curl", "4a Pushdown + 4b Hammer curl", "5 Dip"], route));
-  each(await crossed(FIVE(), other.pick("pk", "W"), seq(macDel("lc"), macTpl(), macPick(["lp", 1]), macDel("cr")), WT()), (l, route) => assert.deepStrictEqual(l.server, ["Wa Skip rope + Wb Plank", "1a Back squat + 1b Leg press", "2 Curl", "3a Pushdown + 3b Hammer curl", "4 Dip"], route));
-  each(await crossed(FIVE(), other.pick("pk", 4), seq(macDel("lc"), macDel("cr"), macTpl(), macPick(["bs", 9])), WT()), (l, route) => assert.deepStrictEqual(l.server, ["W Skip rope", "1 Leg press", "2 Plank", "3 Curl", "4a Pushdown + 4b Hammer curl", "5 Dip", "6 Back squat"], route));
+  each(await crossed(FOUR(), other.pick("pk", "W"), seq(macDel("bs"), macTpl(), macPick(["pk", 2])), WT()), (l, route) => assert.deepStrictEqual(l.server, ["W Skip rope", "1 Lunge", "2a Leg Press + 2b Plank", "3 Curl", "4a Pushdown + 4b Hammer Curl", "5 Dip"], route));
+  each(await crossed(FIVE(), other.pick("pk", "W"), seq(macDel("lc"), macTpl(), macPick(["lp", 1]), macDel("cr")), WT()), (l, route) => assert.deepStrictEqual(l.server, ["Wa Skip rope + Wb Plank", "1a Back Squat + 1b Leg Press", "2 Curl", "3a Pushdown + 3b Hammer Curl", "4 Dip"], route));
+  each(await crossed(FIVE(), other.pick("pk", 4), seq(macDel("lc"), macDel("cr"), macTpl(), macPick(["bs", 9])), WT()), (l, route) => assert.deepStrictEqual(l.server, ["W Skip rope", "1 Leg Press", "2 Plank", "3 Curl", "4a Pushdown + 4b Hammer Curl", "5 Dip", "6 Back Squat"], route));
 });
 test("check rounds 1 to 3, A-2, A-4, C-1, C-3, E-1, E-2: a template's warm-up joins the workout's with its card's sets while nothing is done yet; once the workout is under way it is the template's first card, after hers, numbered on; a card of the workout's own words is never joined (numbered on)", () => {
   const show = (o) => o.added.map((r) => r.label + " " + r.name + " " + r.sets + "/" + (r.setsDone || 0));
   assert.deepStrictEqual(show(withTemplate([ex("w0", "W", "Jog", { sets: 2 }), ex("a", "1", "A")], [ex("tw", "W", "Skip rope", { sets: 4 }), ex("x", "1", "X")])), ["Wb Skip rope 2/0", "2 X 3/0"], "A-4: the card's sets, as a join with the number picker (v313)");
   const begun = withTemplate([ex("w0", "W", "Jog", { setsDone: 1, weights: ["0"], repsDone: ["10"] }), ex("a", "1", "A")], [ex("tw", "W", "Skip rope"), ex("x", "1", "X")]);
   assert.deepStrictEqual([show(begun), begun.warm], [["2 Skip rope 3/0", "3 X 3/0"], []], "round 3, E-1, E-2: the workout under way (her warm-up begun): the template's warm-up is its first card, after hers, numbered on");
-  const midway = withTemplate([ex("w0", "W", "Jog", { setsDone: 2, done: true }), ex("a", "1", "Back squat", { setsDone: 1, weights: ["135"], repsDone: ["8"] }), ex("b", "2", "Lunge")], [ex("tw", "W", "Arm circles"), ex("x", "1", "Curl")]);
+  const midway = withTemplate([ex("w0", "W", "Jog", { setsDone: 2, done: true }), ex("a", "1", "Back Squat", { setsDone: 1, weights: ["135"], repsDone: ["8"] }), ex("b", "2", "Lunge")], [ex("tw", "W", "Arm circles"), ex("x", "1", "Curl")]);
   assert.deepStrictEqual([show(midway), midway.warm], [["3 Arm circles 3/0", "4 Curl 3/0"], []], "E-1: her warm-up done and Back squat begun: nothing goes ahead of the card she is on");
   assert.deepStrictEqual(show(withTemplate([ex("a", "1", "A", { done: true })], [ex("tw", "W", "Skip rope"), ex("x", "1", "X")])), ["2 Skip rope 3/0", "3 X 3/0"], "an exercise done or skipped is under way too");
   assert.deepStrictEqual(show(withTemplate([ex("a", "1", "A", { weights: ["135"] })], [ex("tw", "W", "Skip rope"), ex("x", "1", "X")])), ["2 Skip rope 3/0", "3 X 3/0"], "round 4, G-1: a weight typed on set 1, not yet completed, is under way too, as the app reads begun");
   assert.deepStrictEqual(show(withTemplate([ex("a", "1", "A")], [ex("tw", "W", "Skip rope"), ex("x", "1", "X")])), ["W Skip rope 3/0", "2 X 3/0"], "nothing done yet: a warm-up at the top");
-  assert.deepStrictEqual(show(withTemplate([ex("a", "1", "A"), ex("f", "Finisher", "Sled push")], [ex("x", "1", "X"), ex("y", "finisher ", "Battle rope"), ex("z", "Cooldown", "Walk")])), ["2 X 3/0", "3 Battle rope 3/0", "Cooldown Walk 3/0"], "A-2: Finisher, the workout's own words: numbered on; Cooldown, new words: as typed");
+  assert.deepStrictEqual(show(withTemplate([ex("a", "1", "A"), ex("f", "Finisher", "Sled Push")], [ex("x", "1", "X"), ex("y", "finisher ", "Battle Rope"), ex("z", "Cooldown", "Walk")])), ["2 X 3/0", "3 Battle Rope 3/0", "Cooldown Walk 3/0"], "A-2: Finisher, the workout's own words: numbered on; Cooldown, new words: as typed");
 });
 // ---------- check round 2 (reviewer B), add-template-r2-probe.mjs: each fails on the build before it ----------
 const r2 = Object.fromEntries(["mac", "phone"].map((m) => [m, JSON.parse(execFileSync(process.execPath, [path.join(path.dirname(fileURLToPath(import.meta.url)), "add-template-r2-probe.mjs"), m], { encoding: "utf8", timeout: 300000 }).trim().split("\n").pop())]));
@@ -360,7 +360,7 @@ test("check round 2, D-2: the preview's Add with the keyboard's place on it, pag
 });
 test("check round 2, D-4: his iPhone turned sideways (874 x 402): the workout's … scrolls inside the screen, Delete workout within reach (it ran off the foot)", () => {
   assert.strictEqual(r2.phone.error, undefined, r2.phone.error);
-  assert.deepStrictEqual([r2.phone.d4.last, r2.phone.d4.scrolls, r2.phone.d4.inView, r2.phone.d4.hit], ["Delete workout", true, true, true], JSON.stringify(r2.phone.d4));
+  assert.deepStrictEqual([r2.phone.d4.last, r2.phone.d4.scrolls, r2.phone.d4.inView, r2.phone.d4.hit], ["Delete Workout", true, true, true], JSON.stringify(r2.phone.d4));
   assert.ok(r2.phone.d4.popBottom <= r2.phone.d4.vh, JSON.stringify(r2.phone.d4));
 });
 test("check round 2, D-5: the greyed Add takes no hover fade", () => {
@@ -370,7 +370,7 @@ test("check round 3, F-1: the Added note's Show, her workout opened from her pag
   for (const how of ["add", "cancel", "back"]) assert.deepStrictEqual(r2.mac["f1_" + how], { shown: "client/c1 Templates", landed: "training/t1", herPage: "client/c1 Templates", then: "client/TPL" }, how + ": " + JSON.stringify(r2.mac["f1_" + how]));
 });
 test("check round 3, E-1: a template with a warm-up added to her workout under way: her app stays on the card she is on (the warm-up at the top sent her back to it, every later card folded)", () => {
-  assert.deepStrictEqual(r2.mac.e1, { labels: ["W Jog", "1 Back squat", "2 Lunge", "3 Arm circles", "4 Biceps curl", "5 Tricep pushdown"], her: ["w done", "1 current", "2", "3", "4", "5"] }, JSON.stringify(r2.mac.e1));
+  assert.deepStrictEqual(r2.mac.e1, { labels: ["W Jog", "1 Back Squat", "2 Lunge", "3 Arm circles", "4 Biceps curl", "5 Tricep Pushdown"], her: ["w done", "1 current", "2", "3", "4", "5"] }, JSON.stringify(r2.mac.e1));
 });
 
 // ---------- check round 4 (reviewer B), add-template-r4-probe.mjs: each fails on the build before it ----------
@@ -451,7 +451,7 @@ test("check round 8, N-2: a double click on the dim beside the preview (a Mac's 
   assert.strictEqual(r8dim.error, undefined, r8dim.error); const a = r8dim.log[r8dim.log.length - 1].at; assert.ok(/^client\/TPL choosing=true rows=5 /.test(a), a);
 });
 test("check round 8, N-3: on his iPhone, a slow double tap (450 ms) on the message banner's Send while choosing: the second, on the Add under Send, adds nothing (it added that template)", () => {
-  assert.strictEqual(r8bn.error, undefined, r8bn.error); assert.ok(/^client\/TPL choosing=true t1=1 Barbell bench press \| 2a Lat pulldown \| 2b Seated row \| 3 Face pull \| 4 Plank$/.test(r8bn.after), r8bn.after);
+  assert.strictEqual(r8bn.error, undefined, r8bn.error); assert.ok(/^client\/TPL choosing=true t1=1 Barbell bench press \| 2a Lat Pulldown \| 2b Seated Row \| 3 Face Pull \| 4 Plank$/.test(r8bn.after), r8bn.after);
 });
 test("check round 8, N-1: on a phone, an Add whose tap the hold ate keeps no faded look (a touch screen keeps the tap's hover: it stayed at 85%)", () => {
   assert.strictEqual(r8ate.error, undefined, r8ate.error); const v = r8ate.log.find((l) => l.js === "ate"); assert.strictEqual(v && v.v, "1 hover=true", JSON.stringify(v));
@@ -496,7 +496,7 @@ test("check round 12, S-1, S-2: a press that does nothing (a greyed Add, then th
 });
 
 // ---------- check round 13: fails on the build before it ----------
-const T1_EXTRA = "const C = maps.clients.get(TPL); C.folders = [{ id: \"f2\", kind: \"folder\", name: \"One week\", parent: null, at: \"2026-12-01\" }, { id: \"w1\", kind: \"slide\", name: \"Week 1\", parent: \"f2\", at: \"2026-12-02\" }]; for (let k = 0; k < 4; k++) maps.trainings.set(\"tw\" + k, { id: \"tw\" + k, clientId: TPL, title: \"In week \" + k, date: \"2026-01-01\", createdAt: \"2026-12-01T10:00:00.000Z\", completedAt: null, skippedAt: null, template: { program: \"My templates\", folder: \"w1\", phase: 0, stage: 0, n: 30 + k }, rows: [R(\"q\" + k, \"1\", \"Goblet squat\")] });", T1 = {"phone:402x812": [{"js": "fns.go({ name: 'client', id: '00000000-0000-4000-8000-0000000000f1', folder: 'f2' }); await __wait(800); const t = document.querySelector('#tplList .seg button.on'), a = document.querySelector('#tplList .tpl-use'); return [__box(t), __box(a)];", "name": "boxes"}, {"tap": {"x": 352, "y": 268}, "name": "tabtap"}, {"sleep": 500}, {"tap": {"x": 352, "y": 300}, "name": "add"}, {"sleep": 1400}, {"where": "end"}], "mac:1280x800": [{"js": "fns.go({ name: 'client', id: '00000000-0000-4000-8000-0000000000f1', folder: 'f2' }); await __wait(800); const t = document.querySelector('#tplList .seg button.on'), a = document.querySelector('#tplList .tpl-use'); return [__box(t), __box(a)];", "name": "boxes"}, {"tap": {"x": 930, "y": 268}, "name": "tabtap"}, {"sleep": 500}, {"tap": {"x": 930, "y": 300}, "name": "add"}, {"sleep": 1400}, {"where": "end"}]};
+const T1_EXTRA = "const C = maps.clients.get(TPL); C.folders = [{ id: \"f2\", kind: \"folder\", name: \"One week\", parent: null, at: \"2026-12-01\" }, { id: \"w1\", kind: \"slide\", name: \"Week 1\", parent: \"f2\", at: \"2026-12-02\" }]; for (let k = 0; k < 4; k++) maps.trainings.set(\"tw\" + k, { id: \"tw\" + k, clientId: TPL, title: \"In week \" + k, date: \"2026-01-01\", createdAt: \"2026-12-01T10:00:00.000Z\", completedAt: null, skippedAt: null, template: { program: \"My templates\", folder: \"w1\", phase: 0, stage: 0, n: 30 + k }, rows: [R(\"q\" + k, \"1\", \"Goblet Squat\")] });", T1 = {"phone:402x812": [{"js": "fns.go({ name: 'client', id: '00000000-0000-4000-8000-0000000000f1', folder: 'f2' }); await __wait(800); const t = document.querySelector('#tplList .seg button.on'), a = document.querySelector('#tplList .tpl-use'); return [__box(t), __box(a)];", "name": "boxes"}, {"tap": {"x": 352, "y": 268}, "name": "tabtap"}, {"sleep": 500}, {"tap": {"x": 352, "y": 300}, "name": "add"}, {"sleep": 1400}, {"where": "end"}], "mac:1280x800": [{"js": "fns.go({ name: 'client', id: '00000000-0000-4000-8000-0000000000f1', folder: 'f2' }); await __wait(800); const t = document.querySelector('#tplList .seg button.on'), a = document.querySelector('#tplList .tpl-use'); return [__box(t), __box(a)];", "name": "boxes"}, {"tap": {"x": 930, "y": 268}, "name": "tabtap"}, {"sleep": 500}, {"tap": {"x": 930, "y": 300}, "name": "add"}, {"sleep": 1400}, {"where": "end"}]};
 const r13 = Object.fromEntries(Object.entries(T1).map(([size, steps]) => [size, r8(["seq", size, JSON.stringify(steps)], { EXTRA: T1_EXTRA })]));
 test("check round 13, T-1: a press on the week's tab already chosen (a folder of one week), then the Add just under it within the second: it adds (the tab, which only drew its week again, held the spot and the Add was eaten)", () => {
   for (const [k, r] of Object.entries(r13)) { assert.strictEqual(r.error, undefined, k + ": " + r.error); assert.ok(/^training\/t1 choosing=false rows=6 /.test(r.end), k + ": " + r.end); }

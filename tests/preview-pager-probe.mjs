@@ -123,30 +123,30 @@ await openOn("a"); out.header = await drag([[300, 30], [292, 30], [230, 31]], { 
 { await openOn("a"); byId.get("pvMore").fire("click", { detail: 1 }); (byId.get("whenPop").children || []).find((b) => (b.children || []).some((s) => s.textContent === "Skip")).fire("click", {}); await advance(400); byId.get("skKeep").fire("click", {}); await advance(400);
   out.skipCancel = { now: look(), skipped: !!maps.trainings.get("a").skippedAt, pvInert: pvSheet.inert, asking: app.get().asking }; }
 // Delete: asked over the preview, then on to the next; the last one closes it
-{ await openOn("a"); byId.get("pvMore").fire("click", { detail: 1 }); (byId.get("whenPop").children || []).find((b) => (b.children || []).some((s) => s.textContent === "Delete workout")).fire("click", {});
+{ await openOn("a"); byId.get("pvMore").fire("click", { detail: 1 }); (byId.get("whenPop").children || []).find((b) => (b.children || []).some((s) => s.textContent === "Delete Workout")).fire("click", {});
   await advance(400); const asked = !byId.get("askSheet").hidden; byId.get("askYes").fire("click", {}); await flush(); const atYes = look(); await advance(400);
   out.del = { asked, atYes, gone: !maps.trainings.has("a"), now: look(), asking: app.get().asking, view: app.get().view.name }; }
-{ await openOn("d"); for (const id of ["f", "s", "om", "m2", "m1", "a", "b", "c"]) maps.trainings.delete(id); fns.render(); byId.get("pvMore").fire("click", { detail: 1 }); (byId.get("whenPop").children || []).find((b) => (b.children || []).some((s) => s.textContent === "Delete workout")).fire("click", {});
+{ await openOn("d"); for (const id of ["f", "s", "om", "m2", "m1", "a", "b", "c"]) maps.trainings.delete(id); fns.render(); byId.get("pvMore").fire("click", { detail: 1 }); (byId.get("whenPop").children || []).find((b) => (b.children || []).some((s) => s.textContent === "Delete Workout")).fire("click", {});
   await advance(400); byId.get("askYes").fire("click", {}); await flush(); await advance(400); out.delLast = { open: !!fns.previewState(), gone: !maps.trainings.has("d"), asking: app.get().asking }; }
-{ await openOn("a"); byId.get("pvMore").fire("click", { detail: 1 }); (byId.get("whenPop").children || []).find((b) => (b.children || []).some((s) => s.textContent === "Delete workout")).fire("click", {}); await advance(400); byId.get("askNo").fire("click", {}); await flush(); await advance(100);
+{ await openOn("a"); byId.get("pvMore").fire("click", { detail: 1 }); (byId.get("whenPop").children || []).find((b) => (b.children || []).some((s) => s.textContent === "Delete Workout")).fire("click", {}); await advance(400); byId.get("askNo").fire("click", {}); await flush(); await advance(100);
   out.delNo = { now: look(), kept: maps.trainings.has("a"), asking: app.get().asking }; }
 // Copy workout: which client gets it, then the day over the preview (his ask, 12 Nov), then the preview closes and the copy opens on that day
-{ await openOn("a"); const n0 = maps.trainings.size; byId.get("pvMore").fire("click", { detail: 1 }); (byId.get("whenPop").children || []).find((b) => (b.children || []).some((s) => s.textContent === "Copy workout")).fire("click", {});
+{ await openOn("a"); const n0 = maps.trainings.size; byId.get("pvMore").fire("click", { detail: 1 }); (byId.get("whenPop").children || []).find((b) => (b.children || []).some((s) => s.textContent === "Copy Workout")).fire("click", {});
   await advance(400); const asked = !byId.get("pickSheet").hidden; byId.get("pickList").fire("click", { target: { closest: () => ({ dataset: { id: "c2" } }) } }); await flush(); await advance(100);
   const dp = fns.datePicker(), days = dp && dp.title, waiting = !!fns.previewState() && maps.trainings.size === n0; if (dp) { const pick = dp.onPick; fns.closeDatePicker(); pick("2026-12-07"); } await flush(); await advance(100);
   const v = app.get().view, copy = maps.trainings.get(v.id); out.copy = { asked, days, waiting, open: !!fns.previewState(), view: v.name, client: copy && copy.clientId, title: copy && copy.title, day: copy && copy.date, n: maps.trainings.size - n0, asking: app.get().asking }; }
 // Save as template (his ask, 12 Nov), from a finished one's "…" and from one still to do: the preview closes and the new template opens
 { out.save = {};
   for (const id of ["f", "a"]) {
-    await openOn(id); const n0 = maps.trainings.size; byId.get("pvMore").fire("click", { detail: 1 }); const row = (byId.get("whenPop").children || []).find((b) => (b.children || []).some((s) => s.textContent === "Save as template")); if (row) row.fire("click", {}); else key("Escape");
+    await openOn(id); const n0 = maps.trainings.size; byId.get("pvMore").fire("click", { detail: 1 }); const row = (byId.get("whenPop").children || []).find((b) => (b.children || []).some((s) => s.textContent === "Save as Template")); if (row) row.fire("click", {}); else key("Escape");
     await advance(100); const v = app.get().view, t = maps.trainings.get(v.id);
     out.save[id] = { open: !!fns.previewState(), view: v.name, template: !!t && t.clientId !== "c1" && t.clientId !== "c2", title: t && t.title, finished: !!(t && t.completedAt), n: maps.trainings.size - n0 };
   } }
 // a Save as template row from a menu that outlived its workout (the preview moved on): it saves nothing and leaves the preview as it is
-{ await openOn("f"); const stale = fns.previewItemsRaw("f").find((it) => it.label === "Save as template"); byId.get("pvNext").fire("click", { detail: 1 }); await advance(400);
+{ await openOn("f"); const stale = fns.previewItemsRaw("f").find((it) => it.label === "Save as Template"); byId.get("pvNext").fire("click", { detail: 1 }); await advance(400);
   const n0 = maps.trainings.size; if (stale) stale.onPick(); await advance(50); out.saveStale = { on: look().id, open: !!fns.previewState(), n: maps.trainings.size - n0 }; }
 // Copy workout from a finished one's "…": which client gets it, then the copy opens, to do (nothing logged carried over)
-{ await openOn("f"); const n0 = maps.trainings.size; byId.get("pvMore").fire("click", { detail: 1 }); const copyRow = (byId.get("whenPop").children || []).find((b) => (b.children || []).some((s) => s.textContent === "Copy workout")); if (copyRow) copyRow.fire("click", {}); else key("Escape");
+{ await openOn("f"); const n0 = maps.trainings.size; byId.get("pvMore").fire("click", { detail: 1 }); const copyRow = (byId.get("whenPop").children || []).find((b) => (b.children || []).some((s) => s.textContent === "Copy Workout")); if (copyRow) copyRow.fire("click", {}); else key("Escape");
   await advance(400); const asked = !byId.get("pickSheet").hidden;
   maps.trainings.set("f", { ...maps.trainings.get("f"), title: "F2" });   // a sync brings a newer copy while the clients are up
   byId.get("pickList").fire("click", { target: { closest: () => ({ dataset: { id: "c2" } }) } }); await flush(); await advance(100);
@@ -203,7 +203,7 @@ const cardsOf = (hgt) => { const real = document.createElement; document.createE
 // ---------- a sync that takes the workout away while a question is up over the preview: the question goes with it ----------
 { const st = () => ({ open: !!fns.previewState(), ask: !byId.get("askSheet").hidden, pick: !byId.get("pickSheet").hidden, skip: !byId.get("skipSheet").hidden, days: !!fns.datePicker(), asking: app.get().asking, mainInert: main.inert, headerInert: header.inert });
   out.syncGone = {};
-  for (const label of ["Delete workout", "Skip", "Copy workout", "Reschedule"]) {
+  for (const label of ["Delete Workout", "Skip", "Copy Workout", "Reschedule"]) {
     await openOn("a"); byId.get("pvMore").fire("click", { detail: 1 }); pick(label).fire("click", {}); await advance(400);
     maps.trainings.delete("a"); ui.render(); await flush(); out.syncGone[label] = st();
     if (!byId.get("askSheet").hidden) byId.get("askNo").fire("click", {}); if (!byId.get("pickSheet").hidden) byId.get("pickNo").fire("click", {}); if (!byId.get("skipSheet").hidden) byId.get("skKeep").fire("click", {}); if (fns.datePicker()) fns.closeDatePicker(); await flush(); } }
@@ -218,7 +218,7 @@ const cardsOf = (hgt) => { const real = document.createElement; document.createE
 // ---------- after Skip or Delete, focus comes back into the sheet: a keyboard's (left on the closed question's button) and a pointer's (the body) ----------
 { const into = []; pvBox.focus = (o) => { into.push(o); document.activeElement = pvBox; };
   const run = async (label, btn, detail, active) => { await openOn("a"); byId.get("pvMore").fire("click", { detail }); pick(label).fire("click", {}); await advance(400); document.activeElement = active(); into.length = 0; byId.get(btn).fire("click", { detail }); await flush(); await advance(400); return { into: into.length, on: look().id }; };
-  out.focusBack = { keyDel: await run("Delete workout", "askYes", 0, () => byId.get("askYes")), keySkip: await run("Skip", "skGo", 0, () => byId.get("skGo")), pointerSkip: await run("Skip", "skGo", 1, () => document.body) };
+  out.focusBack = { keyDel: await run("Delete Workout", "askYes", 0, () => byId.get("askYes")), keySkip: await run("Skip", "skGo", 0, () => byId.get("skGo")), pointerSkip: await run("Skip", "skGo", 1, () => document.body) };
   delete pvBox.focus; document.activeElement = null; }
 // ---------- a pull of the sheet with its "…" menu open takes the menu away as the sheet starts to move ----------
 { await openOn("a"); byId.get("pvMore").fire("click", { detail: 1 }); const open_ = !byId.get("whenBg").hidden;
@@ -267,7 +267,7 @@ const cardsOf = (hgt) => { const real = document.createElement; document.createE
   out.g25 = (byId.get("whenPop").children || []).map((b) => Object.keys(MI).find((k) => MI[k] === b.innerHTML) || (/<circle cx="8" cy="8" r="6.2"\/><path d="M8 4.6V8l2.4 1.5"\/>/.test(b.innerHTML) ? "clock" : "?")); key("Escape"); }   // (Add Time's clock is drawn beside its wheel, not in MI)
 { seed(); maps.clients.set("c3", { id: "c3", name: "Lee", unit: "lb" }); maps.trainings.set("x", { ...W("x", 1, "08:00"), clientId: "c3" }); app.set({ view: { name: "client", id: "c3" } }); fns.render();   // Delete on a client's only workout: the preview closes, the page behind is redrawn
   const listShown = byId.get("trainingEmpty").hidden; fns.openPreview("x"); await advance(400);
-  byId.get("pvMore").fire("click", { detail: 1 }); pick("Delete workout").fire("click", {}); await advance(400); byId.get("askYes").fire("click", {}); await flush(); await advance(400);
+  byId.get("pvMore").fire("click", { detail: 1 }); pick("Delete Workout").fire("click", {}); await advance(400); byId.get("askYes").fire("click", {}); await flush(); await advance(400);
   out.g28 = { listShown, open: !!fns.previewState(), empty: byId.get("trainingEmpty").hidden === false }; }
 { await openOn("a"); pvScroll.scrollTop = 300; pvScroll.fire("scroll", {}); const d = await drag([[300, 400], [298, 400], [290, 400], [230, 401]]); pvScroll.scrollTop = 0;   // from a scrolled list, a small first move: claimed at 8
   out.g29 = { p: d.p, x: d.during.slide && d.during.slide.x, on: d.landed.id }; }
@@ -286,7 +286,7 @@ const cardsOf = (hgt) => { const real = document.createElement; document.createE
 // after Skip or Delete moves on from the first or the last workout still to do: the arrow toward the one that went is dimmed as the slide begins, and stays so
 { const ends = async (from, label, btn, view) => { await openOn(from, view); if (label === "Skip" && !byId.get("pvMiss").hidden) byId.get("pvMissSkip").fire("click", { detail: 1 }); else { byId.get("pvMore").fire("click", { detail: 1 }); pick(label).fire("click", {}); } await advance(400); byId.get(btn).fire("click", {}); await flush(); const mid = look(); await advance(400); return { mid, landed: look() }; };
   const endsNew = async (from, label, btn) => { seed(); for (const id of ["f", "s", "om"]) maps.trainings.delete(id); fns.render(); fns.openPreview(from); await advance(400); byId.get("pvMore").fire("click", { detail: 1 }); pick(label).fire("click", {}); await advance(400); byId.get(btn).fire("click", {}); await flush(); const mid = look(); await advance(400); return { mid, landed: look() }; };   // a client with no History yet
-  out.endsAfter = { delFirst: await endsNew("m2", "Delete workout", "askYes"), skipMid: await ends("m2", "Skip", "skGo"), clientSkipMid: await ends("m2", "Skip", "skGo", { clientMode: true, myClientId: "c1" }), skipLast: await ends("d", "Skip", "skGo"), delLast: await ends("d", "Delete workout", "askYes") }; }
+  out.endsAfter = { delFirst: await endsNew("m2", "Delete Workout", "askYes"), skipMid: await ends("m2", "Skip", "skGo"), clientSkipMid: await ends("m2", "Skip", "skGo", { clientMode: true, myClientId: "c1" }), skipLast: await ends("d", "Skip", "skGo"), delLast: await ends("d", "Delete Workout", "askYes") }; }
 // the two pages and the header's veil set off in one style change: no layout read between the page going out's move and the one coming in's (with no height to ease, nothing else reads it after them)
 { const together = async (go) => {
     await openOn("a"); const back = cardsOf(2000), log = [], made_ = document.createElement;   // the next workout as tall as the sheet's cap: no height eased

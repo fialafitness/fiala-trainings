@@ -13,7 +13,7 @@ const settle = async () => { const until = Date.now() + 15000; do await tick(5);
 const C = "5a1c9e3d-1111-4b2c-8d4e-6f7a8b9c0d1e", W = "5a1c9e3d-2222-4b2c-8d4e-6f7a8b9c0d1e", G = "67796d00" + C.slice(8);
 const day = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k); return fns.localIso(d); };
 const ex = (id, label, name) => ({ id, label, name, sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
-const legs = () => ({ id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back squat")] });
+const legs = () => ({ id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back Squat")] });
 let n = 0; const bump = (s) => { s.updated_at = "2026-12-05T18:" + String(10 + Math.floor(n / 50) % 50).padStart(2, "0") + ":" + String(10 + (n++ % 50)).padStart(2, "0") + ".000Z"; };
 const P0001 = (m) => Object.assign(new Error(m), { code: "P0001" });
 const server = () => {
@@ -67,14 +67,14 @@ test("Record your gym: on the client's page in both views (never on Templates), 
   assert.strictEqual($("gymBtn").hidden, false, "his view");
   const tap = () => { const g = fns.gymOf(C); fns.openPosts(g, { rows: g.rows }); };   // what a tap on it does (the click below in the code)
   tap();
-  assert.strictEqual($("postSheet").hidden, false); assert.strictEqual($("psTitle").textContent, "Gym & equipment"); assert.strictEqual($("psSeg").hidden, true, "no Only you side");
+  assert.strictEqual($("postSheet").hidden, false); assert.strictEqual($("psTitle").textContent, "Gym & Equipment"); assert.strictEqual($("psSeg").hidden, true, "no Only you side");
   assert.ok(maps.trainings.has(G) && !sb.tables.ft_trainings.get(G), "made here, nothing sent yet");
   fns.closePosts && fns.closePosts();
   await done();
   const sb2 = server(); await asClient(sb2); document.body.classList.add("client");
   app.set({ view: { name: "client", id: C }, tab: "workouts" }); fns.render();
   assert.strictEqual($("gymBtn").hidden, false, "her app");
-  { const g = fns.gymOf(C); fns.openPosts(g, { rows: g.rows }); } assert.strictEqual($("psTitle").textContent, "Gym & equipment");
+  { const g = fns.gymOf(C); fns.openPosts(g, { rows: g.rows }); } assert.strictEqual($("psTitle").textContent, "Gym & Equipment");
   fns.closePosts && fns.closePosts();
   await done();
 });
@@ -140,13 +140,13 @@ test("Delete client takes her gym with her workouts", async () => {
 
 test("the markup and the code: the button under the name line, purple and full width with a camera; copper for the gym; the filter right of Messages; the release is 351", async () => {
   const fs = await import("node:fs"); const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8"), src = fs.readFileSync(new URL("../app/main.js", import.meta.url), "utf8");
-  assert.ok(/<p class="name-sub" id="cSub" hidden><\/p>\s*<button class="btn wide gym-btn" id="gymBtn" type="button" data-tab="workouts" hidden><svg[^]*?<span>Record your gym<\/span><\/button>/.test(html));
+  assert.ok(/<p class="name-sub" id="cSub" hidden><\/p>\s*<button class="btn wide gym-btn" id="gymBtn" type="button" data-tab="workouts" hidden><svg[^]*?<span>Record Your Gym<\/span><\/button>/.test(html));
   assert.ok(html.includes("--gym: #9a5b34;") && (html.match(/--gym: #e3a274;/g) || []).length === 2 && html.includes("--gold: #7f621a;"), "copper, not gold");
   assert.ok(/id="barMsg"[^]*?<\/a><button class="disc hdr-disc bar-more" id="coachFilter"/.test(html));
   assert.ok(src.includes('const gymIdOf = (cid) => "67796d00" + String(cid || "").slice(8);'));
   assert.ok(src.includes('$("gymBtn").addEventListener("click", (e) => { const c = clients.get(S.view.id); if (!c || isTemplateClient(c.id) || S.view.name !== "client") return; const g = gymOf(c.id); if (g) openPosts(g, { rows: g.rows }, e); });'), "a tap opens the sheet on her gym");
   assert.ok(src.includes('$("gymBtn").hidden = isTpl || (S.clientMode && effPaused(c)) || kidLike(c);'), "both views, never on Templates, not while she is paused (v374: nor for a child under 13, nor a record of 13 still shut)");
-  assert.ok(html.includes('import("./app/main.js?v=414")'));
+  assert.ok(html.includes('import("./app/main.js?v=415")'));
 });
 
 test("check round 29 (screens): under Gym with nothing from her gym the page says so; the swipe back's bar brings the filter on her side only; a tile's tap starts the page at All Items", async () => {

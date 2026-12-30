@@ -14,7 +14,7 @@ const probe = path.join(path.dirname(fileURLToPath(import.meta.url)), "month-men
 const r = JSON.parse(execFileSync(process.execPath, [probe], { encoding: "utf8", timeout: 60000 }).trim().split("\n").pop());
 
 test("a missed workout's \u2026: Do it today, Reschedule, Skip, Preview; its Skip asks first (the sheet, nothing skipped yet), Skip workout files it as skipped, Cancel leaves it; its Do it today moves it to today", () => {
-  assert.deepStrictEqual(r.missed.rows, ["Do it today", "Reschedule", "Skip", "Preview"], "Do it today first (his pick B, 10 Nov; only here and in touch and hold, not on its swipe), then the swipe's two, outermost first, then Preview (on the swipe too until v407)");
+  assert.deepStrictEqual(r.missed.rows, ["Do It Today", "Reschedule", "Skip", "Preview"], "Do it today first (his pick B, 10 Nov; only here and in touch and hold, not on its swipe), then the swipe's two, outermost first, then Preview (on the swipe too until v407)");
   assert.strictEqual(r.missed.open, true, "the \u2026 opens it"); assert.strictEqual(r.missed.menuClosed, true, "a pick closes it");
   assert.deepStrictEqual({ asked: r.missed.asked, asking: r.missed.asking }, { asked: true, asking: true }, "the same question as the row's swipe and the workout page");
   assert.strictEqual(r.missed.skippedAtOnce, false, "not skipped by the tap itself");
@@ -118,10 +118,10 @@ test("a right-click elsewhere: the swipe's own buttons, a finished workout, a fi
 });
 
 test("a right-click on an exercise: the menu of its \"…\" at the pointer; in the field being typed in the browser's own; in its open panel nothing", () => {
-  const labels = ["Add alternatives", "Add instructions", "Delete exercise"];   // no ellipsis on a menu row (his pick, 10 Nov)
+  const labels = ["Add Alternatives", "Add Instructions", "Delete Exercise"];   // no ellipsis on a menu row (his pick, 10 Nov)
   assert.deepStrictEqual({ press: r.ex.name.pressKept, menu: r.ex.name.menuKept, open: r.ex.name.open, labels: r.ex.name.labels }, { press: true, menu: true, open: true, labels }, "on its name, not being typed in: the press focuses nothing, the menu opens");
   assert.deepStrictEqual([r.ex.name.ring, r.ex.name.ringOff], [true, true], "ringed while open");
-  assert.deepStrictEqual(r.ex.noted.labels, ["Add alternatives", "Edit instructions", "Delete exercise"], "on its number (no picker: the press focuses nothing); it has instructions");
+  assert.deepStrictEqual(r.ex.noted.labels, ["Add Alternatives", "Edit Instructions", "Delete Exercise"], "on its number (no picker: the press focuses nothing); it has instructions");
   assert.strictEqual(r.ex.noted.pressKept, true);
   assert.deepStrictEqual({ press: r.ex.typing.pressKept, menu: r.ex.typing.menuKept, open: r.ex.typing.open }, { press: false, menu: false, open: false }, "the name being typed in: Cut, Copy, Paste");
   assert.deepStrictEqual({ press: r.ex.otherField.pressKept, open: r.ex.otherField.open }, { press: true, open: true }, "typing in its reps, right-clicking its name: the menu");

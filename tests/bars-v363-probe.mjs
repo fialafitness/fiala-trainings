@@ -21,7 +21,7 @@ await runScene(async (p) => {
     if (i.fns.closePosts) i.fns.closePosts(); await __wait(50);
     const at = (k) => new Date(Date.now() - (90 - k) * 60000).toISOString();
     const posts = Array.from({ length: many }, (_, k) => ({ id: "herpost" + String(k).padStart(4, "0"), at: at(k), by: "client", text: "Set " + (k + 1) + " felt heavy on the way up, should I drop the weight a little next time?" }));
-    __seed({ client, rows: [{ id: "a", label: "1a", name: "Back squat", posts, answers: [{ id: "ans0000001", text: "Brace first.", at: at(80) }] }, { id: "b", label: "1b", name: "Plank" }] }); await __wait(150);
+    __seed({ client, rows: [{ id: "a", label: "1a", name: "Back Squat", posts, answers: [{ id: "ans0000001", text: "Brace first.", at: at(80) }] }, { id: "b", label: "1b", name: "Plank" }] }); await __wait(150);
     const t = i.maps.trainings.get("t1"); i.fns.openPosts(t, { rows: t.rows }); await __wait(500); return !document.getElementById("postSheet").hidden; };
   window.__look = () => { const sh = document.querySelector("#postSheet .sheet"), top = document.getElementById("psTop"), body = document.getElementById("psBody"), card = body.querySelector(".ps-card"), s = sh.getBoundingClientRect();
     return { top: top ? { pos: getComputedStyle(top).position, y: Math.round(top.getBoundingClientRect().top - s.top), h: Math.round(top.getBoundingClientRect().height), on: top.style.getPropertyValue("--ps-on"), veil: getComputedStyle(top, "::before").opacity, blur: getComputedStyle(top, "::before").backdropFilter || getComputedStyle(top, "::before").webkitBackdropFilter } : null,

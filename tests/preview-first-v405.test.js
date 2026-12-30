@@ -22,7 +22,7 @@ const FIRST = { today: "todayList", next: "nextList", folded: "nextList", missed
 const BEGUN = { going: ["todayList", "3"], "warm-up only": ["todayList", "w"], ahead: ["todayList", "1"], unfinished: ["partList", "3"], "missed, a set in it": ["missList", "w"], "a set since": ["todayList", "w"] };   // a set in it, and the exercise it stands on
 
 test("nothing logged: a tap on the workout in Today, Up next (folded away too) and Missed (under its fold too) opens its preview, the page behind where it was; a weight typed without a set is nothing logged; in the client's app and in both of the coach's views", () => {
-  for (const [who, o] of VIEWS) { scene(o); for (const [k, list] of Object.entries(FIRST)) { const x = o[k], say = who + ", " + k + ": " + JSON.stringify(x); assert.strictEqual(x.on, list, say); assert.deepStrictEqual([x.open.at, x.open.preview, x.open.still, x.open.y, x.open.sets], ["client", "Upper body, Start workout", true, x.was.y, x.was.sets], say); } }
+  for (const [who, o] of VIEWS) { scene(o); for (const [k, list] of Object.entries(FIRST)) { const x = o[k], say = who + ", " + k + ": " + JSON.stringify(x); assert.strictEqual(x.on, list, say); assert.deepStrictEqual([x.open.at, x.open.preview, x.open.still, x.open.y, x.open.sets], ["client", "Upper body, Start Workout", true, x.was.y, x.was.sets], say); } }
 });
 
 test("its Start workout goes into the workout, at its top, nothing logged by the way; Back is the client's page where it was, one step, the preview gone", () => {
@@ -39,15 +39,15 @@ test("a new workout with no exercise in it yet opens itself, to be filled, as be
 
 test("on a Mac: a click or Enter on the row opens the preview, a double click too, starting nothing and logging nothing; Escape, and the browser's own Back, give the keyboard its place on the row back, Enter on Start workout goes in; a workout with sets logged opens itself by each of them", () => {
   const { today: a, going: b } = scene(mac), prev = (x) => [x.at, x.preview, x.sets], own = (x) => [x.at, x.preview, x.top, x.sets];
-  for (const k of ["click", "double", "enter"]) { assert.deepStrictEqual(prev(a[k]), ["client", "Upper body, Start workout", 0], k + ": " + JSON.stringify(a[k])); assert.deepStrictEqual(own(b[k]), ["training x", "", "3 12", 11], k + ": " + JSON.stringify(b[k])); }
-  assert.deepStrictEqual([prev(a.slow), a.past, prev(a.beside), own(b.slow)], [["client", "Upper body, Start workout", 0], true, ["client", "", 0], ["training x", "", "3 12", 11]], "(check round 1) a slow double click on the row's arrow, which stands past the card's edge: its second click does not close the card it opened; one click there does: " + JSON.stringify([a.slow, a.beside, b.slow]));
+  for (const k of ["click", "double", "enter"]) { assert.deepStrictEqual(prev(a[k]), ["client", "Upper body, Start Workout", 0], k + ": " + JSON.stringify(a[k])); assert.deepStrictEqual(own(b[k]), ["training x", "", "3 12", 11], k + ": " + JSON.stringify(b[k])); }
+  assert.deepStrictEqual([prev(a.slow), a.past, prev(a.beside), own(b.slow)], [["client", "Upper body, Start Workout", 0], true, ["client", "", 0], ["training x", "", "3 12", 11]], "(check round 1) a slow double click on the row's arrow, which stands past the card's edge: its second click does not close the card it opened; one click there does: " + JSON.stringify([a.slow, a.beside, b.slow]));
   assert.strictEqual(a.inside, true, "the keyboard is in the preview"); for (const k of ["escape", "back"]) assert.deepStrictEqual([a[k].at, a[k].preview, a[k].focus], ["client", "", "x"], k + ": " + JSON.stringify(a[k])); assert.deepStrictEqual(own(a.start), ["training x", "", "w 180", 0].map((v, k) => (k === 2 ? a.start.top : v)));
 });
 
 test("in a phone's own browser, its month open: the preview comes up over the page as it is, the month still open, from a tap and from the lifted row of a touch and hold alike (its menu gone); one begun opens itself, the month folded as the page is left, as before", () => {
   for (const [who, o] of [["the client's app", tabClient], ["Coach view", tabCoach]]) {
     const { today: a, going: b } = scene(o), say = who + ": " + JSON.stringify(o); assert.deepStrictEqual([a.month, b.month, a.menu, b.menu], [true, true, true, true], say);
-    for (const x of [a.tap, a.lifted]) assert.deepStrictEqual([x.at, x.preview, x.month], ["client", "Upper body, Start workout", true], say);
+    for (const x of [a.tap, a.lifted]) assert.deepStrictEqual([x.at, x.preview, x.month], ["client", "Upper body, Start Workout", true], say);
     assert.strictEqual(a.go, "training x", say); assert.strictEqual(a.lifted.menu, false, say);
     for (const x of [b.tap, b.lifted]) assert.deepStrictEqual([x.at, x.preview, x.month], ["training y", "", false], say); assert.strictEqual(b.lifted.menu, false, say);
   }
@@ -56,8 +56,8 @@ test("in a phone's own browser, its month open: the preview comes up over the pa
 test("as they were: the calendar's workout opens its preview, begun or not; so does Preview in the touch and hold's menu and in a missed workout's \u2026; a workout in History opens itself and Back is History; the coach's circle opens the client's page", () => {
   for (const [who, o] of [["the client's app", sameClient], ["Coach view", sameCoach], ["Client view", sameCview]]) {
     scene(o); const say = (k) => who + ", " + k + ": " + JSON.stringify(o[k]), at = (k) => [o[k].at, o[k].preview];
-    assert.deepStrictEqual(at("chip x"), ["client", "Upper body, Start workout"], say("chip x")); assert.deepStrictEqual(at("chip y"), ["client", "Lower body, Continue workout"], say("chip y"));
-    assert.deepStrictEqual(at("hold"), ["client", "Upper body, Start workout"], say("hold")); assert.deepStrictEqual(at("holdGoing"), ["client", "Lower body, Continue workout"], say("holdGoing")); assert.deepStrictEqual(at("dots"), ["client", "Push day, Start workout"], say("dots"));
+    assert.deepStrictEqual(at("chip x"), ["client", "Upper body, Start Workout"], say("chip x")); assert.deepStrictEqual(at("chip y"), ["client", "Lower body, Continue Workout"], say("chip y"));
+    assert.deepStrictEqual(at("hold"), ["client", "Upper body, Start Workout"], say("hold")); assert.deepStrictEqual(at("holdGoing"), ["client", "Lower body, Continue Workout"], say("holdGoing")); assert.deepStrictEqual(at("dots"), ["client", "Push day, Start Workout"], say("dots"));
     assert.deepStrictEqual([o.hist.at, o.hist.preview, o.histBack], ["training f", "", "history"], say("hist")); if (o.circle) assert.deepStrictEqual(at("circle"), ["client", ""], say("circle"));
   }
   assert.ok(sameCoach.circle && sameCview.circle, "the coach's circles were tapped");
@@ -66,7 +66,7 @@ test("as they were: the calendar's workout opens its preview, begun or not; so d
 // ---- check rounds 1 and 2 (29 Dec 2026): what the workout's own page had done as it opened, and the preview now does ----
 // d: the page's own steps (none on a client's first page, one on the coach's: he came from Clients). A place on the browser's own list: the app opens on the second (1), the page before it is not the app
 const PHONES = [["the client's app", backClient, overClient, 0], ["Coach view", backCoach, overCoach, 1]];
-const is = (x) => [x.at, x.preview, x.still, x.over, x.depth, x.step, x.place], page = (d) => ["client", "", false, "", d, d, d + 1], up = (d, over = "", name = "Upper body, Start workout") => ["client", name, true, over, d + 1, d + 1, d + 2], own = (d, id, over = "") => ["training " + id, "", false, over, d + 1, d + 1, d + 2];
+const is = (x) => [x.at, x.preview, x.still, x.over, x.depth, x.step, x.place], page = (d) => ["client", "", false, "", d, d, d + 1], up = (d, over = "", name = "Upper body, Start Workout") => ["client", name, true, over, d + 1, d + 1, d + 2], own = (d, id, over = "") => ["training " + id, "", false, over, d + 1, d + 1, d + 2];
 const CLIENTS = ["clients", "", false, "", 0, 0, 1];
 test("the phone's own Back (an Android phone's, a browser's), pressed as a hand presses it, closes the preview, the page under it where it was, and the next Back is that page's own, however the preview was left before it: by Back, its cross, Start workout and back, a workout begun, a sync's redraw under it, time after time", () => {
   for (const [who, o, , d] of PHONES) {
@@ -81,7 +81,7 @@ test("something over the preview goes first or waits, and Back never leaves the 
   for (const [who, , o, d] of PHONES) {
     scene(o); const say = (k) => who + ", " + k + ": " + JSON.stringify(o[k]), all = (keys, want) => { for (const k of keys) assert.deepStrictEqual(is(o[k]), want, say(k)); };
     all(["menu"], up(d, "menu")); all(["menuBack", "daysShut", "chip"], up(d)); all(["days", "daysBack", "daysBack2"], up(d, "datePick"));
-    if (d) { all(["alert", "alertBack", "alertBack2"], up(d, "alert", "Upper body, Continue workout")); all(["alertShut"], up(d, "", "Upper body, Continue workout")); }
+    if (d) { all(["alert", "alertBack", "alertBack2"], up(d, "alert", "Upper body, Continue Workout")); all(["alertShut"], up(d, "", "Upper body, Continue Workout")); }
     all(["own", "ownMenuBack", "ownShut"], own(d, "x")); all(["ownMenu"], own(d, "x", "menu")); all(["ownDays", "ownDaysBack", "ownDaysBack2"], own(d, "x", "datePick"));
     for (const k of ["menuBack2", "daysBack3", "chipBack", "ownBack", ...(d ? ["alertBack3"] : [])]) { all([k], page(d)); if (d) all([k + " then"], CLIENTS); }
   }
@@ -92,11 +92,11 @@ test("a browser that slides the page in itself (Safari's swipe back) finds the p
 });
 
 test("an iPhone's home-screen app keeps no steps, so the preview adds none there either", () => {
-  assert.deepStrictEqual(scene(backHome).up, { at: "client", preview: "Upper body, Start workout", still: true, over: "", depth: 0, step: null, place: 1, held: backHome.was.held }); assert.strictEqual(backHome.was.depth, 0);
+  assert.deepStrictEqual(scene(backHome).up, { at: "client", preview: "Upper body, Start Workout", still: true, over: "", depth: 0, step: null, place: 1, held: backHome.was.held }); assert.strictEqual(backHome.was.depth, 0);
 });
 
 test("two Backs pressed while the page is still drawing (a slow phone): each counts once. The preview goes, then the page; a menu closes, then the preview or the page goes; the days hold both. App and browser stand on the same step, none piles up, and the next Back is one page (the second Back found the app's own way forward dropped: seconds beside the browser, then one Back went two pages)", () => {
-  const b = scene(busy), on = (at, preview, over, depth) => ({ at, preview, still: !!preview, over, depth, step: depth, place: depth + 1, held: b.up.held }), PV = "Upper body, Start workout", clients = on("clients", "", "", 0), client = on("client", "", "", 1);
+  const b = scene(busy), on = (at, preview, over, depth) => ({ at, preview, still: !!preview, over, depth, step: depth, place: depth + 1, held: b.up.held }), PV = "Upper body, Start Workout", clients = on("clients", "", "", 0), client = on("client", "", "", 1);
   assert.deepStrictEqual(b.up, clients); assert.deepStrictEqual([b.menu, b["menu then"]], [client, clients]); assert.deepStrictEqual([b.days, b["days then"]], [on("client", PV, "datePick", 2), client]);
   assert.deepStrictEqual([b.ownMenu, b["ownMenu then"]], [client, clients]); assert.deepStrictEqual([b.ownDays, b["ownDays then"]], [on("training y", "", "datePick", 2), client]);
 });
@@ -117,14 +117,14 @@ test("the coach's notification about a workout (missed, or moved by the client) 
 test("a message's banner up as the row is tapped goes, its message still unread, so the preview's cross and \u2026 are free (it lay over them, dead); for the client and the coach", () => {
   for (const [who, o] of [["the client's app", newsClient], ["Coach view", newsCoach], ["Client view", newsCview]]) {
     const b = scene(o).banner, say = who + ": " + JSON.stringify(b); assert.deepStrictEqual([b.was.up, b.was.unread], [true, "1"], say);
-    assert.deepStrictEqual([b.open.preview, b.now, b.left], ["Upper body, Start workout", { up: false, cross: "free", more: "free", unread: "1" }, "client"], say);
+    assert.deepStrictEqual([b.open.preview, b.now, b.left], ["Upper body, Start Workout", { up: false, cross: "free", more: "free", unread: "1" }, "client"], say);
     assert.deepStrictEqual(b.typed, { was: true, now: true, words: "Thank" }, say + ": a message opened, an answer begun in it, is left as it is");
   }
 });
 
 test("the lifted row of a touch and hold tapped: the menu's dim fades as the preview's comes, as from the menu's own Preview (it went in one frame, the whole page bright for a moment between the two)", () => {
   for (const [who, o] of [["the client's app", newsClient], ["Coach view", newsCoach], ["Client view", newsCview]]) for (const how of ["lifted", "menu"]) {
-    const x = scene(o)[how], say = who + ", " + how + ": " + JSON.stringify(x), at = (w) => x.order.indexOf(w); assert.deepStrictEqual([x.at, x.preview], ["client", "Upper body, Start workout"], say);
+    const x = scene(o)[how], say = who + ", " + how + ": " + JSON.stringify(x), at = (w) => x.order.indexOf(w); assert.deepStrictEqual([x.at, x.preview], ["client", "Upper body, Start Workout"], say);
     assert.ok(at("card up") >= 0 && at("card up") < at("dim gone"), say); assert.ok(at("copy gone") < at("dim gone"), say + ": the copy at once");
   }
 });

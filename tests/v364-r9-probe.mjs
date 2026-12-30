@@ -8,7 +8,7 @@ await runScene(async (p) => {
   const touch = async (x, y) => { await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] }); await sleep(40); await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); };
   const double = async (c) => { await p.evalJs("window.__seen = []; 1"); await touch(c.x, c.y); await sleep(110); await touch(c.x, c.y); await sleep(900); };
   const at = (expr) => p.evalJs(`(() => { const e = ${expr}; if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
-  const ROWS = `[{ id: "a", label: "1", name: "Barbell bench press", sets: 4, reps: "8" }, { id: "b", label: "2", name: "Lat pulldown", sets: 3, reps: "10" }, { id: "c", label: "3", name: "Leg press", sets: 3, reps: "12" }]`;
+  const ROWS = `[{ id: "a", label: "1", name: "Barbell bench press", sets: 4, reps: "8" }, { id: "b", label: "2", name: "Lat Pulldown", sets: 3, reps: "10" }, { id: "c", label: "3", name: "Leg Press", sets: 3, reps: "12" }]`;
   const logged = `[...window.__i.maps.trainings.values()].reduce((n, t) => n + t.rows.reduce((m, r) => m + (r.setsDone || 0), 0), 0)`;
   const listen = `if (!window.__lis) { window.__lis = true; document.body.addEventListener("click", (e) => { if (e.isTrusted) (window.__seen = window.__seen || []).push(e.target.className || e.target.id || e.target.tagName); }, true); }`;
   const more = (id, title, day) => `{ const t1 = window.__i.maps.trainings.get("t1"); window.__i.maps.trainings.set("${id}", { ...JSON.parse(JSON.stringify(t1)), id: "${id}", title: "${title}", date: ${day}, createdAt: "2026-11-0${id.slice(1)}T10:00:00.000Z" }); }`;

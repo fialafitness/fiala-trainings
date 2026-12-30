@@ -21,15 +21,15 @@ const settle = async () => { const until = Date.now() + 15000; do await tick(5);
 
 // ---------- #12: "Mark set N as not done" ----------
 test("(#12) with sets 1 to 3 done, set 2's button asks first and names both sets that change: \"Mark sets 2 and 3 as not done?\", their reps cleared, a red Mark not done; nothing changes while it asks", () => {
-  assert.deepStrictEqual(r.button, { text: "Mark not done", label: "Mark set 2 as not done", hidden: false });
-  assert.deepStrictEqual(r.asked, { open: true, title: "Mark sets 2 and 3 as not done?", text: "Their reps are cleared.", yes: "Mark not done", red: true });
+  assert.deepStrictEqual(r.button, { text: "Mark Not Done", label: "Mark set 2 as not done", hidden: false });
+  assert.deepStrictEqual(r.asked, { open: true, title: "Mark sets 2 and 3 as not done?", text: "Their reps are cleared.", yes: "Mark Not Done", red: true });
   assert.deepStrictEqual(r.askedRow, { setsDone: 3, done: false, reps: ["5", "6", "7"], weights: ["135", "135", "135", "", ""] }); assert.strictEqual(r.askedSaved, false);
 });
 
 test("(v332, his pick A) looking back at a set done, Mark not done and Back to set N sit side by side in one row (Mark not done first); a set ahead keeps Back to set N as the quiet words with no row; every set done: Mark not done alone in the row, VoiceOver still hears the set", () => {
-  assert.deepStrictEqual(r.pair, { pair: true, order: ["undo", "back"], back: { text: "Back to set 4", quiet: false, hidden: false } });
-  assert.deepStrictEqual(r.ahead, { back: "Back to set 4", quiet: true, inPair: false, undoHidden: true, pairs: 0 });
-  assert.deepStrictEqual(r.allDone, { pair: true, text: "Mark not done", label: "Mark set 5 as not done", undoHidden: false, backHidden: true });
+  assert.deepStrictEqual(r.pair, { pair: true, order: ["undo", "back"], back: { text: "Back to Set 4", quiet: false, hidden: false } });
+  assert.deepStrictEqual(r.ahead, { back: "Back to Set 4", quiet: true, inPair: false, undoHidden: true, pairs: 0 });
+  assert.deepStrictEqual(r.allDone, { pair: true, text: "Mark Not Done", label: "Mark set 5 as not done", undoHidden: false, backHidden: true });
 });
 
 test("(#12) Cancel changes nothing; a double tap's second tap on the red button does nothing; Mark not done un-does sets 2 and 3, clears their reps, keeps the weights, saves, and the card is on set 2", () => {
@@ -39,9 +39,9 @@ test("(#12) Cancel changes nothing; a double tap's second tap on the red button 
 });
 
 test("(#12) the question names the sets as Drop sets does: one (\"set 3\", its reps), two (\"2 and 3\"), more (\"2 to 4\"); with no reps logged it says nothing about them", () => {
-  assert.deepStrictEqual(r.one, { open: true, title: "Mark set 3 as not done?", text: "Its reps are cleared.", yes: "Mark not done", red: true });
-  assert.deepStrictEqual(r.three, { open: true, title: "Mark sets 2 to 4 as not done?", text: "Their reps are cleared.", yes: "Mark not done", red: true });
-  assert.deepStrictEqual(r.noReps, { open: true, title: "Mark sets 2 and 3 as not done?", text: "", yes: "Mark not done", red: true });
+  assert.deepStrictEqual(r.one, { open: true, title: "Mark set 3 as not done?", text: "Its reps are cleared.", yes: "Mark Not Done", red: true });
+  assert.deepStrictEqual(r.three, { open: true, title: "Mark sets 2 to 4 as not done?", text: "Their reps are cleared.", yes: "Mark Not Done", red: true });
+  assert.deepStrictEqual(r.noReps, { open: true, title: "Mark sets 2 and 3 as not done?", text: "", yes: "Mark Not Done", red: true });
 });
 
 test("(#12) a superset: the sets done in either exercise are named, and both go back; an exercise finished before the set counter existed keeps the sets before the one marked, as the question says", () => {
@@ -58,8 +58,8 @@ test("(#12) a sync that replaced the workout while it asked: the change goes int
 
 test("(#12) from the keyboard: Cancel puts the place back on the button, Mark not done on the card's Complete set; the client's own app asks the same and queues the change", () => {
   assert.deepStrictEqual(r.keyCancel, { focus: true });
-  assert.deepStrictEqual(r.keyYes, { focus: true, text: "Complete set →" });
-  assert.deepStrictEqual(r.client, { open: true, title: "Mark sets 2 and 3 as not done?", text: "Their reps are cleared.", yes: "Mark not done", red: true });
+  assert.deepStrictEqual(r.keyYes, { focus: true, text: "Complete Set →" });
+  assert.deepStrictEqual(r.client, { open: true, title: "Mark sets 2 and 3 as not done?", text: "Their reps are cleared.", yes: "Mark Not Done", red: true });
   assert.deepStrictEqual(r.clientMarked, { row: { setsDone: 1, done: false, reps: ["5", "", ""], weights: ["135", "135", "135", "", ""] }, queued: true });
 });
 
@@ -71,16 +71,16 @@ const quietBanner = () => { app.set({ failed: false }); maps.dirty.clear(); fns.
 test("(#25) a client's failed save: the banner says what went wrong and that the sets are kept, with Try again; the bar above says nothing", () => {
   try {
     failNow({ clientMode: true, failReason: "database rule missing" }); maps.dirty.set("trainings/w1", 1); fns.setStatus();
-    assert.deepStrictEqual(banner(), { hidden: false, why: " · Database rule missing. Your sets are kept on this phone.", button: "Try again", bar: "", red: false });
+    assert.deepStrictEqual(banner(), { hidden: false, why: " · Database rule missing. Your sets are kept on this phone.", button: "Try Again", bar: "", red: false });
     maps.dirty.clear(); maps.dirty.set("clients/c1", 1); app.set({ failReason: "" }); fns.setStatus();
-    assert.deepStrictEqual(banner(), { hidden: false, why: " · Your changes are kept on this phone.", button: "Try again", bar: "", red: false }, "a profile field: changes, not sets");
+    assert.deepStrictEqual(banner(), { hidden: false, why: " · Your changes are kept on this phone.", button: "Try Again", bar: "", red: false }, "a profile field: changes, not sets");
   } finally { quietBanner(); }
 });
 
 test("(#25) the coach's: his changes are kept on this device; refused for good with nothing waiting, the reason and OK, which puts the banner away", () => {
   try {
     failNow({ failReason: "that email is already on another client" }); maps.dirty.set("clients/c1", 1); fns.setStatus();
-    assert.deepStrictEqual(banner(), { hidden: false, why: " · That email is already on another client. Your changes are kept on this device.", button: "Try again", bar: "", red: false });
+    assert.deepStrictEqual(banner(), { hidden: false, why: " · That email is already on another client. Your changes are kept on this device.", button: "Try Again", bar: "", red: false });
     maps.dirty.clear(); fns.setStatus();
     assert.deepStrictEqual(banner(), { hidden: false, why: " · That email is already on another client.", button: "OK", bar: "", red: false });
     fns.saveAgain();
@@ -105,7 +105,7 @@ test("(#25) scrolled up out of sight under the bar, the bar says \"Couldn't save
     failNow({ clientMode: true }); maps.dirty.set("trainings/w1", 1); fns.setStatus();
     assert.ok(IO.cb && IO.el === $("saveBanner"), "the banner is watched while it shows"); assert.strictEqual(IO.opts.rootMargin, "0px 0px 0px 0px", "from the bar's foot (none in the tests)");
     IO.cb([{ isIntersecting: false, boundingClientRect: { top: -100, bottom: -10 }, rootBounds: { top: 0 } }]);
-    assert.strictEqual(fns.bannerOff(), true); assert.deepStrictEqual([$("status").textContent, $("status").className], ["Couldn’t save", "err"]);
+    assert.strictEqual(fns.bannerOff(), true); assert.deepStrictEqual([$("status").textContent, $("status").className], ["Couldn’t Save", "err"]);
     IO.cb([{ isIntersecting: false, boundingClientRect: { top: 40, bottom: 130 }, rootBounds: { top: 0 } }]);
     assert.strictEqual(fns.bannerOff(), false); assert.strictEqual($("status").textContent, "");
     IO.cb([{ isIntersecting: false, boundingClientRect: { top: -100, bottom: -10 }, rootBounds: { top: 0 } }]); assert.strictEqual(fns.bannerOff(), true);
@@ -114,7 +114,7 @@ test("(#25) scrolled up out of sight under the bar, the bar says \"Couldn't save
 });
 
 test("(#25) the banner's markup: an alert at the top of the page, before every page, with the red mark, the words and a real button; the bar's words no longer offer a tap to retry", () => {
-  assert.match(html, /<main>\n  <div class="save-banner" id="saveBanner" role="alert" hidden><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="[^"]+"\/><\/svg><p class="sb-text"><b>Couldn’t save<\/b><span id="saveWhy"><\/span><\/p><button type="button" id="saveAgain">Try again<\/button><\/div>\n  <section id="vLogin" hidden>/);
+  assert.match(html, /<main>\n  <div class="save-banner" id="saveBanner" role="alert" hidden><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="[^"]+"\/><\/svg><p class="sb-text"><b>Couldn’t Save<\/b><span id="saveWhy"><\/span><\/p><button type="button" id="saveAgain">Try Again<\/button><\/div>\n  <section id="vLogin" hidden>/);
   assert.ok(html.includes("  .save-banner[hidden] { display: none; }\n"), "hidden means hidden (its flex would show it)");
   assert.ok(html.includes("  .save-banner .sb-ico { flex: none; width: 22px; height: 22px; color: var(--danger); }\n"));
   assert.ok(html.includes("  .save-banner button { flex: none; appearance: none; border: 0; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 0.9375rem; font-weight: 600; background: var(--brand-fill); color: #fff; cursor: pointer; }\n"));
@@ -137,16 +137,16 @@ test("(#24) sign-in: Email and Password are labelled rows in one card, the hints
 
 test("(v308, his ask after the pictures: \"Build and switch to verify\") Create account, Change password and New password have the sign-in's labelled rows: the passwords in a card of their own, Verify for the second, the 8-character rule in a line under them", () => {
   assert.ok(html.includes('        <ul class="list sign-rows">\n'
-    + '          <li><label><span class="lab">Name</span><input id="suName" placeholder="First and last name" autocomplete="name" autocapitalize="words" required></label></li>\n'
+    + '          <li><label><span class="lab">Name</span><input id="suName" placeholder="First and Last Name" autocomplete="name" autocapitalize="words" required></label></li>\n'
     + '          <li><label><span class="lab">Email</span><input id="suEmail" type="email" placeholder="name@example.com" autocomplete="username" inputmode="email" autocapitalize="none" required></label></li>\n'
     + '          <li><label><span class="lab">Phone</span><input id="suPhone" type="tel" placeholder="Required" autocomplete="tel" inputmode="tel" required></label></li>\n'
     + '        </ul>\n'), "Create account: Name, Email, Phone");
-  const pwCard = (a, b, rule, first) => new RegExp("<li><label><span class=\"lab\">" + first + "</span><input id=\"" + a + "\" type=\"password\" placeholder=\"Required\" autocomplete=\"new-password\"" + (first === "New" ? " aria-label=\"New password\"" : "") + " aria-describedby=\"" + rule + "\" required></label></li>\\n\\s*<li><label><span class=\"lab\">Verify</span><input id=\"" + b + "\" type=\"password\" placeholder=\"Required\" autocomplete=\"new-password\" aria-label=\"Verify password\" aria-describedby=\"" + rule + "\" required></label></li>\\n");
+  const pwCard = (a, b, rule, first) => new RegExp("<li><label><span class=\"lab\">" + first + "</span><input id=\"" + a + "\" type=\"password\" placeholder=\"Required\" autocomplete=\"new-password\"" + (first === "New" ? " aria-label=\"New Password\"" : "") + " aria-describedby=\"" + rule + "\" required></label></li>\\n\\s*<li><label><span class=\"lab\">Verify</span><input id=\"" + b + "\" type=\"password\" placeholder=\"Required\" autocomplete=\"new-password\" aria-label=\"Verify password\" aria-describedby=\"" + rule + "\" required></label></li>\\n");
   for (const [a, b, rule, first] of [["suPassword", "suPassword2", "suRule", "Password"], ["pwNew", "pwNew2", "pwRule", "New"], ["recoveryPassword", "recoveryPassword2", "recRule", "New"]]) {
     assert.match(html, pwCard(a, b, rule, first), a + ": its card, Verify under it");
     assert.ok(html.includes('<p class="sign-foot" id="' + rule + '">At least 8 characters.</p>'), a + ": the rule under its card, read with both fields");
   }
-  assert.ok(!/placeholder="(Full name|Phone number|Password \(8\+ characters\)|Retype password|New password \(8\+ characters\)|Retype new password)"/.test(html), "no hint-only boxes left");
+  assert.ok(!/placeholder="(Full name|Phone number|Password \(8\+ characters\)|Retype password|New Password \(8\+ characters\)|Retype new password)"/.test(html), "no hint-only boxes left");
   assert.ok(html.includes("  .sign-group .sign-rows { margin-bottom: 0; }"));
   assert.ok(html.includes("  .sign-foot { margin: 8px 20px 14px; font-size: 0.8125rem; line-height: 1.35; color: var(--text-secondary); }"));
   const src = fs.readFileSync(new URL("../app/main.js", import.meta.url), "utf8");
@@ -155,7 +155,7 @@ test("(v308, his ask after the pictures: \"Build and switch to verify\") Create 
 
 // ---------- #6: the monthly report's sheet ----------
 test("(#6) one Monthly report button; its sheet opens on this month with the notes off, says what that means, and holds the page behind; a double tap's second tap changes nothing", () => {
-  assert.ok(html.includes('<span class="rep-cap">Report PDF</span><button class="pill" type="button" id="reportBtn" aria-haspopup="dialog">Monthly report</button></div>'));
+  assert.ok(html.includes('<span class="rep-cap">Report PDF</span><button class="pill" type="button" id="reportBtn" aria-haspopup="dialog">Monthly Report</button></div>'));
   assert.ok(!/id="reportNow"|id="reportMonth"|select\.pill/.test(html), "This month, Pick a month and their style are gone");
   assert.deepStrictEqual(r.opened, { open: true, lead: "Jane Smith", notes: "false", foot: "Off: safe to send to Jane. Your private notes stay in the app.", inert: true, focus: true, asking: true });
   const now = ranAt, iso = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");

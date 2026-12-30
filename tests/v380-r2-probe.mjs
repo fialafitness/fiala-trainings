@@ -18,7 +18,7 @@ const SIZE = (px) => `(async () => { document.getElementById("typeProbe").style.
 const AG = { zone: { state: "deny", at: "2026-11-18T08:00:00.000Z", by: "client" }, health: { state: "agreed", at: "2026-11-30T18:00:00.000Z", by: "client" }, share: { state: "allow", at: "2026-11-30T18:01:00.000Z", by: "client" } };
 const GOAL = ("Lose 8 lb by March without losing strength; deadlift 1.5x bodyweight for a clean single; run a 10K under 55 minutes; sleep 7 hours on training days; " +
   "fix the left shoulder so overhead pressing is pain free; keep two mobility sessions a week; walk 8,000 steps a day and stretch hips every evening before bed; eat protein at every meal; " +
-  "squat below parallel with no knee pain; three pull-ups by summer; learn the Turkish get-up with a 16 kg bell and keep a training log every week.").slice(0, 478);
+  "squat below parallel with no knee pain; three pull-ups by summer; learn the Turkish Get-Up with a 16 kg bell and keep a training log every week.").slice(0, 478);
 const NOTE = ["Week 3: squat 3x5 at 185, felt strong; keep the chest up out of the hole.", "Left knee caves on the last rep of each set, cue knees out and slow the descent.", "Deadlift moved well, no rounding.", "Bench: elbows flare at the bottom, tuck them in a little and pause on the chest for one count.", "Ate breakfast this time, energy was much better than last week.", "Mobility homework: hip flexor stretch, 2 x 30 sec each side, every evening before bed.", "Pull-ups: 3 sets of 4 with the green band, try the blue band next session.", "Shoulder felt pinchy on overhead press, switched to landmine press and it was fine.", "Sleep 6 hours, stress at work is high.", "Next block: add a fourth day, Thursday, short conditioning: bike intervals 10 x 30/30.", "Goal check: down 3 lb since October, waist down an inch.", "Remember to bring lifting shoes on Monday.", "Walking 7,500 steps a day on average, aim for 8,000.", "Core: dead bugs and side planks, she likes these, keep them in the warm-up.", "Romanian deadlift 3x8 at 95, hamstrings sore for two days, keep the weight for one more week.", "Asked about creatine, told her to ask her doctor first.", "Ankle mobility is the limiter in the squat, heel wedge helps for now.", "Good session overall, very focused today."].join("\n");
 const PHONE = { width: 402, height: 874, scale: 2 }, MAC = { width: 402, height: 874, scale: 1, mobile: false, touch: false, scrollbars: true };
 const out = {}; let release = null;
@@ -27,7 +27,7 @@ const scene = async (k, fn, opts = PHONE) => { let p = null; try { p = await ope
 const seed = (ev) => ev(`(async () => { __seed({ view: "client", c: { goals: ${JSON.stringify(GOAL)}, choices: ${JSON.stringify(AG)} } }); const i = __i, m = i.maps;
   const T = (id, cid, title, name) => ({ id, clientId: cid, title, date: i.fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "r" + id, label: "1", name, sets: 3, reps: "8", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], posts: [] }] });
   m.clients.set("c2", { id: "c2", name: "Mia Lopez", email: "mia@example.com", phone: "+1 555 0101", unit: "lb", notes: { log: [] } });
-  m.trainings.set("t2", T("t2", "c2", "Legs", "Back squat")); m.trainings.set("t1b", T("t1b", "c1", "Lower body", "Deadlift"));
+  m.trainings.set("t2", T("t2", "c2", "Legs", "Back Squat")); m.trainings.set("t1b", T("t1b", "c1", "Lower body", "Deadlift"));
   m.trainings.get("t1").rows[0].posts = [{ id: "p0", at: new Date(Date.now() - 3600000).toISOString(), by: "client", text: "Is this deep enough?" }];
   i.fns.forceSwipe(true); i.set({ syncedOnce: true }); i.fns.render(); await __wait(250); i.fns.bnNews(); await __wait(100); return true; })()`);
 const msg = (ev, tid) => ev(`(async () => { const t = __i.maps.trainings.get(${JSON.stringify(tid)}); t.rows[0].posts = [...(t.rows[0].posts || []), { id: "p" + Date.now() + Math.random(), at: new Date(Date.now() - 2000).toISOString(), by: "client", text: "And this one?" }];
@@ -64,7 +64,7 @@ await scene("r1Nest", async (p, ev) => {
 // R2-2: his note of 18 lines tied to a workout, a Mac window 402 x 1300 (it fits: no page bar) at 17 px; the workout by the bar's name; 18 px; the swipe
 await scene("r2Note", async (p, ev) => {
   await ev(SB15); await p.send("Emulation.setDeviceMetricsOverride", { width: 402, height: 1300, deviceScaleFactor: 1, mobile: false }); await sleep(200); await ev(SIZE("17px"));
-  await ev(`(async () => { const at = new Date(Date.now() - 60000).toISOString(); __seed({ view: "client", rows: [{ id: "a", label: "1", name: "Neutral-grip pull-up" }], t: { title: "Back & Bicep" } });
+  await ev(`(async () => { const at = new Date(Date.now() - 60000).toISOString(); __seed({ view: "client", rows: [{ id: "a", label: "1", name: "Neutral-Grip Pull-Up" }], t: { title: "Back & Bicep" } });
     const c = __i.maps.clients.get("c1"), t = __i.maps.trainings.get("t1"); c.notes = { log: [{ id: "noteA", at, text: ${JSON.stringify(NOTE)}, workout: { id: "t1", title: t.title, date: t.date } }] };
     __i.fns.forceSwipe(true); __i.set({ tab: "notes", syncedOnce: true }); __i.fns.render(); await __wait(250); document.getElementById("tileNotes").click(); await __wait(300); document.querySelector('#coachSeg button[data-side="own"]').click(); await __wait(300);
     document.querySelector("#noteList button.co-row").click(); await __wait(700); return true; })()`);
@@ -136,7 +136,7 @@ await scene("o1Place", async (p, ev) => {
   const pic = await ev(FIRST(`document.querySelector(".swipe-under .nav-shot")`)); await T("touchEnd"); await sleep(1300);
   res.workout = { left, mia, pic, landed: { ...(await ev(Y)), row: await ev(FIRST("document")) } };
   await seed(ev);
-  await run(ev, `const i = __i, m = i.maps; for (let k = 0; k < 24; k++) { const d = new Date(); d.setDate(d.getDate() + 1 + k); d.setHours(12, 0, 0, 0); m.trainings.set("f" + k, { id: "f" + k, clientId: "c1", title: "Plan " + k, date: i.fns.localIso(d), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "y" + k, label: "1", name: "Back squat", sets: 3, reps: "8", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], posts: [] }] }); } i.fns.render();`);
+  await run(ev, `const i = __i, m = i.maps; for (let k = 0; k < 24; k++) { const d = new Date(); d.setDate(d.getDate() + 1 + k); d.setHours(12, 0, 0, 0); m.trainings.set("f" + k, { id: "f" + k, clientId: "c1", title: "Plan " + k, date: i.fns.localIso(d), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "y" + k, label: "1", name: "Back Squat", sets: 3, reps: "8", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], posts: [] }] }); } i.fns.render();`);
   await run(ev, `window.scrollTo(0, Math.round((document.documentElement.scrollHeight - innerHeight) * 0.6));`);
   const pLeft = await ev(Y);
   await msg(ev, "t2"); await back(ev); const pMia = await ev(Y); await back(ev);

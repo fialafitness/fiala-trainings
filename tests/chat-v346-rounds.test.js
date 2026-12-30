@@ -15,9 +15,9 @@ const scene = (k) => { assert.ok(!P.error, P.error); const s = P[k]; assert.ok(s
 test("v346 (check round 10, F1): on a superset's card, the red dot of See note turns purple once its chat is read, even when the sheet was switched to the other exercise before it was closed (his app and hers)", () => {
   for (const who of ["his", "her"]) {
     const s = scene("f1_" + who);
-    assert.deepStrictEqual([s.before && s.before.text, s.before && s.before.dot, s.before && s.before.ink], ["See note", "red", s.red], who + ": something new: See note with a red dot");
-    assert.deepStrictEqual(s.opened, { rid: "a", chat: true, own: false }, who + ": See note opened Back squat's chat");
-    assert.deepStrictEqual([s.switched && s.switched.rid, s.switched && s.switched.chat], ["b", false], who + ": switched to Leg curl (nothing on it)");
+    assert.deepStrictEqual([s.before && s.before.text, s.before && s.before.dot, s.before && s.before.ink], ["See Note", "red", s.red], who + ": something new: See note with a red dot");
+    assert.deepStrictEqual(s.opened, { rid: "a", chat: true, own: false }, who + ": See note opened Back Squat's chat");
+    assert.deepStrictEqual([s.switched && s.switched.rid, s.switched && s.switched.chat], ["b", false], who + ": switched to Leg Curl (nothing on it)");
     assert.deepStrictEqual([s.after && s.after.dot, s.after && s.after.ink], ["purple", s.purple], who + ": closed: the dot purple, read");
   }
 });
@@ -32,9 +32,9 @@ test("v346 (check round 10, F3): in her chat, a video that could not go (\"Not s
 
 test("v346 (check round 10, F4): See note on a superset whose only note is his private one on the second exercise opens that note (Leg curl, Only you), not an empty sheet on the first", () => {
   const s = scene("f4");
-  assert.deepStrictEqual([s.card && s.card.text, s.card && s.card.dot], ["See note", "purple"], "the card: See note, a purple dot");
+  assert.deepStrictEqual([s.card && s.card.text, s.card && s.card.dot], ["See Note", "purple"], "the card: See note, a purple dot");
   assert.deepStrictEqual(s.ps, { rid: "b", chat: false, own: true }, "the sheet on Leg curl, his Only you side");
-  assert.deepStrictEqual([s.pick, s.side, s.title], ["b", ["own"], "Private note"], "Leg curl picked, Only you on, titled Private note");
+  assert.deepStrictEqual([s.pick, s.side, s.title], ["b", ["own"], "Private Note"], "Leg curl picked, Only you on, titled Private note");
   assert.ok(s.body.includes("Watch her left knee."), "his note shown: " + s.body.slice(0, 160));
 });
 

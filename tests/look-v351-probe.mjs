@@ -41,7 +41,7 @@ await runScene(async (p) => {
     return { photo: { w: 4032, h: 3024, exif: hasExif(photo) }, post: { q: post.q, video: post.video }, drawn: blob ? { type: blob.type, jpeg: u8[0] === 0xff && u8[1] === 0xd8, exif: hasExif(u8), w: bm.width, h: bm.height } : null }; })()`));
   // the Notes page of his Coaching: Messages, the filter and Select in the bar, on With and on his Only you side (one of his own notes there)
   await own("bar", () => p.evalJs(`(async () => { const i = __i, f = i.fns; if (f.closePosts) f.closePosts();
-    __seed({ view: "client", rows: [{ id: "a", label: "1", name: "Back squat", posts: [{ id: "herpost0001", at: __at(1), by: "client", text: "Felt my lower back round. Can you check?" }] }], c: { notes: { log: [{ id: "n1", at: __at(2), text: "Watch her left knee.", workout: { id: "t1", title: "Upper body", date: f.today() }, ex: { id: "a", name: "Back squat" } }] } } });
+    __seed({ view: "client", rows: [{ id: "a", label: "1", name: "Back Squat", posts: [{ id: "herpost0001", at: __at(1), by: "client", text: "Felt my lower back round. Can you check?" }] }], c: { notes: { log: [{ id: "n1", at: __at(2), text: "Watch her left knee.", workout: { id: "t1", title: "Upper body", date: f.today() }, ex: { id: "a", name: "Back Squat" } }] } } });
     i.set({ tab: "notes" }); f.render(); await __wait(300);
     const tile = document.getElementById("tileNotes"); if (!tile) return { noTile: true }; tile.click(); await __wait(400);
     const b = (id) => { const e = document.getElementById(id); return __vis(e) ? __box(e) : null; }, side = () => ({ msg: b("barMsg"), filter: b("coachFilter"), select: b("selBtn") });
@@ -76,7 +76,7 @@ await runScene(async (p) => {
   await own("chooser", () => p.evalJs(`(async () => { const i = __i, f = i.fns; f.closePosts(); const TID = (await import("/app/model.js")).TEMPLATES_ID;
     __seed({ rows: [] }); await __wait(100);
     i.maps.clients.set(TID, { id: TID, name: "Templates", kind: "templates", templatesVersion: 3, builtinsAdopted: 1, folders: [] });
-    for (const [id, title] of [["tp1", "Upper A"], ["tp2", "Lower B"], ["tp3", "Full body"]]) i.maps.trainings.set(id, { id, clientId: TID, title, date: "2026-01-01", createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, template: { program: "My templates", phase: 0, stage: 0, n: 0 }, rows: [{ id: "x", label: "1", name: "Bench press", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false }] });
+    for (const [id, title] of [["tp1", "Upper A"], ["tp2", "Lower B"], ["tp3", "Full body"]]) i.maps.trainings.set(id, { id, clientId: TID, title, date: "2026-01-01", createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, template: { program: "My templates", phase: 0, stage: 0, n: 0 }, rows: [{ id: "x", label: "1", name: "Bench Press", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false }] });
     i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); f.render(); await __wait(300);
     const fill = document.getElementById("tplFill"); if (!__vis(fill)) return { noFill: true }; fill.click(); await __wait(500);
     const rows = [...document.querySelectorAll("li.pick-row")].filter((li) => li.getClientRects().length), list = rows[0] && rows[0].parentElement;
@@ -85,7 +85,7 @@ await runScene(async (p) => {
   await own("xtap", () => p.evalJs(`(async () => { const i = __i, f = i.fns; f.closePosts();
     const hit = (x) => { if (!x) return null; const b = x.getBoundingClientRect(), cx = b.left + b.width / 2, at2 = (dy) => { const e = document.elementFromPoint(cx, b.top + dy); return e === x || x.contains(e) ? "the ✕" : e ? (e.id || String(e.className && e.className.baseVal != null ? e.className.baseVal : e.className) || e.tagName) : null; };
       return { box: __box(x), label: x.getAttribute("aria-label"), above4: at2(-4), above9: at2(-9) }; };
-    __seed({ rows: [{ id: "a", label: "1", name: "Back squat", posts: [{ id: "herpost0001", at: __at(1), by: "client", text: "Felt my lower back round. Can you check?" }] }, { id: "b", label: "2", name: "Leg press" }] }); await __wait(200);
+    __seed({ rows: [{ id: "a", label: "1", name: "Back Squat", posts: [{ id: "herpost0001", at: __at(1), by: "client", text: "Felt my lower back round. Can you check?" }] }, { id: "b", label: "2", name: "Leg Press" }] }); await __wait(200);
     if (!f.chatVids) return { noChatVideos: true };
     f.chatVids().set("t1/a", { ...__vid("IMG_1.MOV"), more: [] });
     let t = i.maps.trainings.get("t1"); f.openPosts(t, { rows: [t.rows[0]] }); await __wait(500);

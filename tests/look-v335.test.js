@@ -15,7 +15,7 @@ test("v335: the plan card on her page (\"Tap to change the date\") opens Plan & 
   assert.ok(r.before.card && r.before.shown.includes("vClient"), "the plan card on her page");
   assert.strictEqual(r.page.open, "plan", "one tap: Plan & Access");
   assert.deepStrictEqual(r.shown, ["vPlanAccess"]); assert.strictEqual(r.title, "Plan & Access");
-  assert.strictEqual(r.plan, "4-week plan", "her plan in its Plan row");
+  assert.strictEqual(r.plan, "4-Week Plan", "her plan in its Plan row");
   assert.strictEqual(r.back, "Jane Smith", "Back says where it goes");
 });
 

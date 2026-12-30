@@ -12,7 +12,7 @@ const until = async (ok, what) => { for (let i = 0; i < 4000 && !ok(); i++) awai
 const C = "7b2e4d6f-1111-4a3c-9e5b-2d4f6a8c0e1b", W = "7b2e4d6f-2222-4a3c-9e5b-2d4f6a8c0e1b";
 const day = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k); return fns.localIso(d); };
 const ex = (id, label, name) => ({ id, label, name, sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
-const legs = () => ({ id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back squat"), ex("lp", "2", "Leg press")] });
+const legs = () => ({ id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back Squat"), ex("lp", "2", "Leg Press")] });
 let n = 0; const bump = (s) => { s.updated_at = "2026-12-03T19:" + String(10 + Math.floor(n / 50) % 50).padStart(2, "0") + ":" + String(10 + (n++ % 50)).padStart(2, "0") + ".000Z"; };
 const P0001 = (m) => Object.assign(new Error(m), { code: "P0001" });
 const server = ({ rules = true } = {}) => {
@@ -58,7 +58,7 @@ test("RV-1 her access paused while a video waits to go up: the workout and her p
   console.log("    paused: workout on her phone:", maps.trainings.has(W), "| waiting videos in the database:", vids().length);
   s.data.paused = false; bump(s); sb.storage.fail = null;                  // access back, signal back
   await fns.syncDownNow(); await settle(); await flushVideos(); await settle();
-  console.log("    back: her posts on Back squat:", JSON.stringify(mine("sq")), "| server posts:", JSON.stringify(sb.tables.ft_trainings.get(W).data.rows[0].posts || []), "| files:", [...sb.storage.files.keys()].length, "| waiting videos in the database:", vids().length);
+  console.log("    back: her posts on Back Squat:", JSON.stringify(mine("sq")), "| server posts:", JSON.stringify(sb.tables.ft_trainings.get(W).data.rows[0].posts || []), "| files:", [...sb.storage.files.keys()].length, "| waiting videos in the database:", vids().length);
   assert.equal(mine("sq").length, 1, "her post (words and video) is still on her phone once the workout is back");
   assert.equal(vids().length, 0, "no video copy left behind in the phone's database");
   await done();
@@ -105,7 +105,7 @@ test("RV-3 the coach's Delete client with no answer from Storage for its folder,
   assert.deepEqual(q0.purge, [C, "coach/" + C], "(setup) her folder's removal waits (v338: and his own folder on her)");
   await fns.signOut(); await settle();
   const q1 = JSON.parse(localStorage.getItem("fiala.videos.v1") || "null");
-  console.log("    signed in after Sign out:", app.get().signedIn, "| purge queue:", JSON.stringify(q1 && q1.purge), "| her files on the server:", JSON.stringify([...sb.storage.files.keys()]));
+  console.log("    signed in after Sign Out:", app.get().signedIn, "| purge queue:", JSON.stringify(q1 && q1.purge), "| her files on the server:", JSON.stringify([...sb.storage.files.keys()]));
   assert.ok(app.get().signedIn || [...sb.storage.files.keys()].length === 0, "either the sign-out waits (as for photos) or her folder is emptied first");
   if (app.get().signedIn) { await fns.signOut(); await settle(); assert.deepEqual([app.get().signedIn, [...sb.storage.files.keys()]], [false, []], "with the signal back, Sign out empties her folder, then signs out"); }
   quiet(); app.reset(); localStorage.clear(); idbStore.clear();

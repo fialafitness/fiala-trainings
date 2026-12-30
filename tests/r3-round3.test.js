@@ -15,7 +15,7 @@ test("the waiting banner: read meanwhile (another device, Clear All, its convers
   assert.strictEqual(O.signOut.after.shown, false);
 });
 test("F1: a card note changed while its banner waited comes up with its words now", () => {
-  assert.strictEqual(O.edited.up.msg, "Calf raise: Knee hurts, I stopped the set. Ice?"); assert.strictEqual(O.edited.opened.full, "Knee hurts, I stopped the set. Ice?");
+  assert.strictEqual(O.edited.up.msg, "Calf Raise: Knee hurts, I stopped the set. Ice?"); assert.strictEqual(O.edited.opened.full, "Knee hurts, I stopped the set. Ice?");
 });
 test("F2: a message that comes while another is opened, or waits for the keyboard meanwhile, comes up once it is closed (iPhone and Mac alike; the newest)", () => {
   assert.strictEqual(O.openedPhone.during, O.openedPhone.opened); assert.strictEqual(O.openedPhone.after, "post/w1/r2/pb000000008");

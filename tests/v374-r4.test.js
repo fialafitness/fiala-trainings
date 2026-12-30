@@ -61,6 +61,6 @@ test("v374 round 4 in the real page (v374-r4-probe.mjs): no line over a child's 
   assert.ok(!P.error, P.error);
   assert.deepStrictEqual(P.d1, { kid: true, email: false, phone: false, dobLine: "0px" }, "D-1: " + JSON.stringify(P.d1));
   assert.ok(P.d8.childOf === false && P.d8.msg === true && /5550100/.test(P.d8.to), "D-8: " + JSON.stringify(P.d8));
-  assert.deepStrictEqual(P.d4, { parentBox: false, foot: "Dana is 35 now. To give Dana the app, add Dana’s own email as Sign-in email.", email: true }, "D-4: " + JSON.stringify(P.d4));
+  assert.deepStrictEqual(P.d4, { parentBox: false, foot: "Dana is 35 now. To give Dana the app, add Dana’s own email as Sign-In Email.", email: true }, "D-4: " + JSON.stringify(P.d4));
   assert.deepStrictEqual(P.errs, [], "no errors");
 });

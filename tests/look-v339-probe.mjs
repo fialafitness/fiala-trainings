@@ -9,7 +9,7 @@ await runScene(async (p) => {
   for (const gone of [false, true]) {
     await own(gone ? "gone" : "there", () => p.evalJs(`(async () => { const i = window.__i, f = i.fns, vis = (e) => !!e && !!e.getClientRects().length, ago = (h) => new Date(Date.now() - h * 3600e3).toISOString();
       const shown = () => [...document.querySelectorAll("main > section")].filter((s) => !s.hidden).map((s) => s.id);
-      __seed({ client: true, view: "client", rows: [{ id: "r1", label: "1", name: "Back squat", clientNote: "Keep your chest up on the way down", clientNoteBy: "coach", clientNoteAt: ago(2) }, { id: "r2", label: "2", name: "Leg curl" }] });
+      __seed({ client: true, view: "client", rows: [{ id: "r1", label: "1", name: "Back Squat", clientNote: "Keep your chest up on the way down", clientNoteBy: "coach", clientNoteAt: ago(2) }, { id: "r2", label: "2", name: "Leg Curl" }] });
       i.set({ syncedOnce: true, tab: "notes", renderedTraining: null }); f.render(); await __wait(400);       /* her Coaching tab */
       const tn = document.getElementById("tileNotes"); if (!vis(tn)) return { notes: false }; tn.click(); await __wait(400);
       const row = [...document.querySelectorAll("#noteList .co-row")].find((x) => vis(x) && /chest up/.test(x.textContent)); if (!row) return { notes: true, row: false };

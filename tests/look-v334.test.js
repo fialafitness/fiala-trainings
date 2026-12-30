@@ -11,7 +11,7 @@ const P = JSON.parse(execFileSync(process.execPath, [path.join(here, "look-v334-
 
 test("v334: Finish early on a giant set lists its four exercises with their sets; the first tick brings Finish selected, as tall and wide as Skip giant set, and Skip and Cancel stay exactly where they were", () => {
   assert.ok(!P.error, P.error); assert.ok(P.opened, "the sheet");
-  assert.deepStrictEqual(P.list.map((x) => x.replace(/^[A-D]/, "")), ["Romanian deadlift2 of 3", "Walking lunge2 of 3", "Step-up2 of 3", "Plank2 of 3"]);
+  assert.deepStrictEqual(P.list.map((x) => x.replace(/^[A-D]/, "")), ["Romanian Deadlift2 of 3", "Walking Lunge2 of 3", "Step-Up2 of 3", "Plank2 of 3"]);
   const by = (a, id) => a.find((b) => b.id === id);
   const go = by(P.after, "esGo"), skip = by(P.after, "esSkipAll");
   assert.ok(go && skip, "Finish selected and Skip giant set");

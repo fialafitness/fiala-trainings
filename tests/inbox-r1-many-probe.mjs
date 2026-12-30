@@ -5,7 +5,7 @@ await runScene(async (p) => {
     __seed({ view: "clients" }); maps.clients.clear(); maps.trainings.clear();
     for (let k = 1; k <= 40; k++) { maps.clients.set("c" + k, { id: "c" + k, name: "Client " + k, unit: "lb", createdAt: "2026-11-01T10:00:00.000Z", seenFinished: [], seenNotes: [], seenOther: [], notes: { log: [] } });
       maps.trainings.set("t" + k, { id: "t" + k, clientId: "c" + k, title: "Legs", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null,
-        rows: [{ id: "r1", label: "1", name: "Back squat", sets: 3, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], posts: [{ id: "p" + k, at: new Date(Date.now() - k * 60e3).toISOString(), by: "client", text: "Note " + k }] }] }); }
+        rows: [{ id: "r1", label: "1", name: "Back Squat", sets: 3, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], posts: [{ id: "p" + k, at: new Date(Date.now() - k * 60e3).toISOString(), by: "client", text: "Note " + k }] }] }); }
     i.set({ view: { name: "clients" }, renderedTraining: null, tab: "workouts" }); fns.render(); await __wait(200);
     fns.openInbox(); await __wait(500); await __cardHome();
     const sh = document.querySelector("#inboxSheet .ib-sheet"), list = document.getElementById("inboxList");

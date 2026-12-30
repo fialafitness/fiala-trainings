@@ -30,7 +30,7 @@ await runScene(async (p) => {
     const coachPad = pad();
     seg.querySelector('[data-view="client"]').click(); await __wait(20); const tap = { running: anims(), on: seg.dataset.on, body: document.body.classList.contains("client") }; await __wait(600);
     const clientPad = pad();
-    window.__i.fns.go({ name: "training", id: "t2" }); await __wait(20);   /* straight from one workout to the next (as Up next or the preview's Open), the bar staying up */
+    window.__i.fns.go({ name: "training", id: "t2" }); await __wait(20);   /* straight from one workout to the next (as Up Next or the preview's Open), the bar staying up */
     const other = { running: anims(), on: seg.dataset.on, title: window.__i.get().view.id };
     return { tap, other, coachPad, clientPad }; })()`));
   // the swipe back (the home-screen app's, the app's own switch on): a finger begun on the switch and slid right starts none; begun on the page, it goes back

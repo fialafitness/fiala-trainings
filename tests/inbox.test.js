@@ -20,7 +20,7 @@ function setup(opts = {}) {
   fns.closeInbox(); app.reset(); fns.setPreview(false);
   app.set({ signedIn: true, clientMode: !!opts.client, myClientId: opts.client ? "c1" : null, tab: "workouts" });
   for (const [id, name] of [["c1", "Alex Moreno"], ["c2", "Jordan Lee"], ["c3", "Sam Rivera"], ["c4", "Emma Davis"]]) maps.clients.set(id, { id, name, unit: "lb", createdAt: "2026-11-01T10:00:00.000Z", seenFinished: [], seenNotes: [], seenOther: [] });
-  const t1 = { id: "t1", clientId: "c1", title: "Legs", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("r1", "Back squat"), ex("r2", "Leg press")] };
+  const t1 = { id: "t1", clientId: "c1", title: "Legs", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("r1", "Back Squat"), ex("r2", "Leg Press")] };
   t1.rows[0].posts = [{ id: "p1", at: ago(25), by: "client", text: "Left knee felt off on the last set." }];
   t1.rows[1].posts = [{ id: "p2", at: ago(185), by: "client", video: { secs: 21, w: 406, h: 720, type: "mp4" } }];
   maps.trainings.set("t1", t1);

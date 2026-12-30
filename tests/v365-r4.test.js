@@ -19,7 +19,7 @@ const day = (n) => { const d = new Date(BASE + "T12:00:00"); d.setDate(d.getDate
 const at = (n, h = 10) => new Date(Date.parse(day(n) + "T" + String(h).padStart(2, "0") + ":00:00")).toISOString();
 const stop = () => { for (const t of maps.timers.values()) clearTimeout(t); maps.timers.clear(); clearTimeout(app.get().syncTimer); };
 const P40 = { id: "p40", name: "40 days", kind: "monthly", length: 40, unit: "days", size: null };
-const row = (id, extra = {}) => ({ id, label: "1", name: "Push-up", sets: 3, reps: "10", weights: [], repsDone: [], setsDone: 0, done: false, note: "", ...extra });
+const row = (id, extra = {}) => ({ id, label: "1", name: "Push-Up", sets: 3, reps: "10", weights: [], repsDone: [], setsDone: 0, done: false, note: "", ...extra });
 const w = (id, n, extra = {}, rx = {}) => ({ id, clientId: "c1", title: id, date: day(n), createdAt: at(-20), completedAt: null, skippedAt: null, rows: [row("r" + id, rx)], ...extra });
 function page(c, { client = false, list = [], view = null } = {}) {
   stop(); app.reset(); fns.setPreview(false);

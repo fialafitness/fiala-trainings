@@ -26,7 +26,7 @@ await runScene(async (p) => {
   if (MODE === "r2") {   /* v361's check round 2: "Complete · On hold" beside the "…" (R2-7), the keyboard after End Time Away while on hold (R2-9) */
     const seedHeld = () => p.evalJs(`(() => { __seed({ view: "client", c: { plan: { id: "pa", name: "In-home 10", kind: "sessions", size: 10, startedOn: "2026-01-01", adjust: 10, whenDone: "pause", packs: 1, away: [{ from: window.__i.fns.today() }] } } }); const i = window.__i; i.maps.clients.set("${TPL}", { id: "${TPL}", name: "Templates", kind: "templates", packages: [{ id: "pa", name: "In-home 10", kind: "sessions", size: 10, inPerson: true, whenDone: "pause" }] }); i.fns.render(); return true; })()`);
     const oneLine = `(() => { const sm = document.getElementById("planSmall"), tn = [...sm.childNodes].find((n) => n.nodeType === 3 && /On/.test(n.textContent)); if (!tn) return null; const tx = tn.textContent, at = (i, n) => { const r = document.createRange(); r.setStart(tn, i); r.setEnd(tn, i + n); return r.getBoundingClientRect().top; };
-      const i = tx.indexOf("On"), j = tx.indexOf("hold"); return Math.abs(at(i, 2) - at(j, 4)) < 2; })()`;
+      const i = tx.indexOf("On"), j = tx.indexOf("Hold"); return Math.abs(at(i, 2) - at(j, 4)) < 2; })()`;
     const hold = {};
     await p.send("Emulation.setDeviceMetricsOverride", { width: 320, height: 640, deviceScaleFactor: 2, mobile: true }); await seedHeld(); await wait(500); hold.w320 = await p.evalJs(oneLine);
     await p.send("Emulation.setDeviceMetricsOverride", { width: 375, height: 812, deviceScaleFactor: 2, mobile: true }); await p.evalJs(`(() => { document.documentElement.style.fontSize = "24px"; window.__i.fns.render(); return true; })()`); await wait(500); hold.w375 = await p.evalJs(oneLine);
@@ -87,7 +87,7 @@ await runScene(async (p) => {
   const double = await p.evalJs(`({ open: !document.getElementById("awSheet").hidden, steps: !document.getElementById("planSteps").hidden, ends: document.getElementById("awEnds").value, uses: document.getElementById("awUses").value })`);
   const voice = await p.evalJs(`(async () => { const f = window.__i.fns, $ = (id) => document.getElementById(id); f.awSave({ detail: 0 }); await __wait(50); const open = $("planAway").getAttribute("aria-label");
     f.awayEnd("c1", { detail: 0 }); f.openAway("c1", { detail: 0 }); await __wait(400); $("awEnds").value = "1"; f.awPaint(); f.awSave({ detail: 0 }); await __wait(50); return { open, until: $("planAway").getAttribute("aria-label") }; })()`);
-  const pill = await p.evalJs(`(async () => { const i = window.__i, f = i.fns, read = () => document.getElementById("bxText").textContent;   /* (v366: the words of In person's row in the top bar) */
+  const pill = await p.evalJs(`(async () => { const i = window.__i, f = i.fns, read = () => document.getElementById("bxText").textContent;   /* (v366: the words of In Person's row in the top bar) */
     const c = i.maps.clients.get("c1"); c.plan = { ...c.plan, away: undefined, sessionType: "virtual" }; i.maps.trainings.get("t1").inPerson = true; f.go({ name: "training", id: "t1" }); await __wait(300); const virtual = read();
     f.go({ name: "client", id: "c1" }); await __wait(100); c.plan = { ...c.plan, sessionType: undefined }; f.go({ name: "training", id: "t1" }); await __wait(300); return { virtual, person: read() }; })()`);
   return { disc, menu, quick, sheet, picker, saved, track, opened, ended, calm, client, dark, double, voice, pill };

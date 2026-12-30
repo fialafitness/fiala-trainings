@@ -8,7 +8,7 @@ await runScene(async (p) => p.evalJs(`(async () => {
   C.forEach(([id, name, email], k) => maps.clients.set(id, { id, name, email, unit: "lb", sort: k, createdAt: "2026-11-01T10:00:00.000Z", seenFinished: [], seenNotes: [], seenOther: [], notes: { log: [] } }));
   maps.clients.set("c6", { id: "c6", name: "Grace Kim", paused: true, unit: "lb", sort: 9, createdAt: "2026-11-01T10:00:00.000Z", seenFinished: [], seenNotes: [], seenOther: [], notes: { log: [] } });
   maps.clients.set("00000000-0000-4000-8000-0000000000f1", { id: "00000000-0000-4000-8000-0000000000f1", name: "Templates", kind: "templates", sort: -1 });
-  const row = { id: "r", label: "1", name: "Back squat", sets: 3, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] };
+  const row = { id: "r", label: "1", name: "Back Squat", sets: 3, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] };
   const W = (id, cid, title, extra) => maps.trainings.set(id, Object.assign({ id, clientId: cid, title, date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ ...row, id: id + "r" }] }, extra || {}));
   W("t1", "c1", "Legs"); W("t2", "c3", "Upper body", { completedAt: new Date().toISOString(), completedBy: "client" });   /* finished now: "an hour ago" was yesterday in the first hour after midnight */ W("t3", "c5", "Push", { skippedAt: new Date().toISOString(), skipReason: "Sick" });
   W("t4", "c2", "", { rows: [] });   /* an empty workout: no circle */

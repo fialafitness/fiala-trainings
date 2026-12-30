@@ -28,12 +28,12 @@ function page(plan, { client = false } = {}) {
 const tenOf = (adjust, extra) => ({ id: "p10", name: "10 sessions", kind: "sessions", size: 10, startedOn: "2026-01-01", adjust, ...(extra || {}) });
 
 test("a sessions package: its name, the line, \"4 of 10\" and \"6 sessions left\" on one line, Change for him", () => {
-  assert.deepStrictEqual(page(tenOf(4)), { hidden: false, name: "10 sessions", right: "", big: "4 of 10", small: "6 sessions left", done: false, over: false, bar: true, ended: false, change: true });
+  assert.deepStrictEqual(page(tenOf(4)), { hidden: false, name: "10 Sessions", right: "", big: "4 of 10", small: "6 sessions left", done: false, over: false, bar: true, ended: false, change: true });
   assert.strictEqual(page(tenOf(9)).small, "1 session left");
 });
 
 test("the last session: \"Package complete\" alone, with its check (his words: \"package completed is good enough for the last session\")", () => {
-  const r = page(tenOf(10)); assert.deepStrictEqual([r.big, r.small, r.done], ["10 of 10", "Package complete", true]);
+  const r = page(tenOf(10)); assert.deepStrictEqual([r.big, r.small, r.done], ["10 of 10", "Package Complete", true]);
   const n = page(tenOf(13)); assert.deepStrictEqual([n.right, n.big, n.small, n.done], ["Package 2", "3 of 10", "7 sessions left", false], "the next package: its number on the right, the count again");
 });
 
@@ -45,15 +45,15 @@ test("every package size gets the same line (no switch to another look past 24)"
 
 test("a 4-week plan: its days left and its last day on one line, the line, and Change (which opens its page, as a tap on the card)", () => {
   const r = page({ id: "pm", name: "4-week plan", kind: "monthly", until: day(19) });
-  assert.deepStrictEqual(r, { hidden: false, name: "4-week plan", right: "", big: "20 days left", small: "Until " + fmtDate(day(19)), done: false, over: false, bar: true, ended: false, change: true });
+  assert.deepStrictEqual(r, { hidden: false, name: "4-Week Plan", right: "", big: "20 days left", small: "Until " + fmtDate(day(19)), done: false, over: false, bar: true, ended: false, change: true });
   assert.strictEqual(page({ id: "pm", kind: "monthly", until: day(1) }).big, "2 days left", "v365 (his rule of 8 Dec 2026): today counted in: tomorrow its last day, 2 days left");
-  assert.deepStrictEqual([page({ id: "pm", kind: "monthly", until: day(0) }).big, page({ id: "pm", kind: "monthly", until: day(0) }).small], ["Ends today", ""]);
-  assert.strictEqual(page({ id: "pm", kind: "monthly", until: day(19) }).name, "4-week plan", "a plan with no name of its own reads 4-week plan, as before");
+  assert.deepStrictEqual([page({ id: "pm", kind: "monthly", until: day(0) }).big, page({ id: "pm", kind: "monthly", until: day(0) }).small], ["Ends Today", ""]);
+  assert.strictEqual(page({ id: "pm", kind: "monthly", until: day(19) }).name, "4-Week Plan", "a plan with no name of its own reads 4-Week Plan");
 });
 
 test("a 4-week plan that ended: \"Ended Dec 4\" in red, \"On hold\" for him, the whole line red; her own app says no more than Ended", () => {
   const r = page({ id: "pm", name: "4-week plan", kind: "monthly", until: day(-2) });
-  assert.deepStrictEqual([r.big, r.small, r.over, r.ended, r.change], ["Ended " + fmtDate(day(-2)), "On hold", true, true, true]);
+  assert.deepStrictEqual([r.big, r.small, r.over, r.ended, r.change], ["Ended " + fmtDate(day(-2)), "On Hold", true, true, true]);
   const h = page({ id: "pm", name: "4-week plan", kind: "monthly", until: day(-2) }, { client: true });
   assert.deepStrictEqual([h.big, h.small, h.change], ["Ended " + fmtDate(day(-2)), "", false]);
 });
@@ -88,7 +88,7 @@ test("the look on the real page (headless Chrome): one line on a 402-point phone
 });
 
 test("R1-6: his own package names read as he typed them; only the app's own names read as titles", () => {
-  page(tenOf(4)); assert.strictEqual($("planName").classList.contains("appname"), true, "10 sessions: the app's name, a title");
-  page({ id: "pm", name: "4-week plan", kind: "monthly", until: day(19) }); assert.strictEqual($("planName").classList.contains("appname"), true, "4-week plan: the app's name");
-  page(tenOf(4, { name: "PT w/ Alex" })); assert.deepStrictEqual([$("planName").textContent, $("planName").classList.contains("appname")], ["PT w/ Alex", false], "his own: as typed");
+  page(tenOf(4)); assert.strictEqual($("planName").textContent, "10 Sessions", "10 sessions: the app's name, a title");
+  page({ id: "pm", name: "4-week plan", kind: "monthly", until: day(19) }); assert.strictEqual($("planName").textContent, "4-Week Plan", "4-week plan: the app's name");
+  page(tenOf(4, { name: "PT w/ Alex" })); assert.strictEqual($("planName").textContent, "PT w/ Alex", "his own: as typed");
 });

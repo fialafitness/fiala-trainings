@@ -14,7 +14,7 @@ const until = async (ok, what) => { for (let i = 0; i < 4000 && !ok(); i++) awai
 const C = "7b2e4d6f-1111-4a3c-9e5b-2d4f6a8c0e1b", W = "7b2e4d6f-2222-4a3c-9e5b-2d4f6a8c0e1b";
 const day = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k); return fns.localIso(d); };
 const ex = (id, label, name) => ({ id, label, name, sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
-const legs = () => ({ id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back squat"), ex("lp", "2", "Leg press")] });
+const legs = () => ({ id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back Squat"), ex("lp", "2", "Leg Press")] });
 let n = 0; const bump = (s) => { s.updated_at = "2026-12-03T20:" + String(10 + Math.floor(n / 50) % 50).padStart(2, "0") + ":" + String(10 + (n++ % 50)).padStart(2, "0") + ".000Z"; };
 const P0001 = (m) => Object.assign(new Error(m), { code: "P0001" });
 const NET = () => Object.assign(new Error("Failed to fetch"), { code: "NET" });
@@ -143,7 +143,7 @@ test("R2D-2c paused with her note waiting, she signs out: the sign-out is not he
   addPost(W, "sq", { text: "Lower back tight" }); await settle();
   pause(sb, true); sb.rpcs.client_row_post = net; app.set({ offline: false }); await fns.syncDownNow(); await settle();
   await fns.signOut(); await settle();
-  console.log("    signed in after Sign out:", app.get().signedIn, "| dirty:", maps.dirty.size);
+  console.log("    signed in after Sign Out:", app.get().signedIn, "| dirty:", maps.dirty.size);
   assert.equal(app.get().signedIn, false, "she is signed out");
   await done();
 });
@@ -157,7 +157,7 @@ test("R2D-7 Sign out with a video file removal waiting while Storage never answe
   const { purgeVideos } = await import("../app/videos.js"); purgeVideos(C); await tick(20);
   const t0 = Date.now(); let over = false; fns.signOut().then(() => { over = true; });
   for (let i = 0; i < 7000 && !over; i++) await tick(10);
-  console.log("    Sign out over after", Math.round((Date.now() - t0) / 1000), "s:", over, "| still signed in:", app.get().signedIn, "| status:", JSON.stringify(app.ui ? "" : ""));
+  console.log("    Sign Out over after", Math.round((Date.now() - t0) / 1000), "s:", over, "| still signed in:", app.get().signedIn, "| status:", JSON.stringify(app.ui ? "" : ""));
   hang = false; sb.storage.from = from0;
   assert.ok(over, "the sign-out ends (signed out, or Couldn't sign out) instead of staying at Signing out...");
   for (let i = 0; i < 500 && !over; i++) await tick(10);

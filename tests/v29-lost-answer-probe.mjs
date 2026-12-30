@@ -30,7 +30,7 @@ if (want.includes("put")) {
 }
 if (want.includes("del")) {
   const sb = makeSupabase(); coach(sb);
-  const t = { id: "t1", clientId: "c1", title: "Legs", date: "2026-12-01", rows: [{ id: "a", label: "1", name: "Back squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0 }] };
+  const t = { id: "t1", clientId: "c1", title: "Legs", date: "2026-12-01", rows: [{ id: "a", label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0 }] };
   const st = sb.seed("ft_trainings", "t1", t, { client_id: "c1" }); maps.trainings.set("t1", JSON.parse(JSON.stringify(t))); maps.seenAt.set("trainings/t1", st); maps.seenDoc.set("trainings/t1", JSON.stringify(t));
   maps.trainings.get("t1").rows.push({ id: "x", label: "2", name: "Calf raise", sets: 3, reps: "12", weights: [], repsDone: [], setsDone: 0 }); fns.markDirty("trainings", "t1"); lose(sb);
   const run = fns.flushOne("trainings", "t1"); await wait(30);
@@ -50,7 +50,7 @@ if (want.includes("late")) {
 }
 if (want.includes("herset")) {
   const sb = makeSupabase(); coach(sb);
-  const t = { id: "t1", clientId: "c1", title: "Legs", date: "2026-12-01", rows: [{ id: "a", label: "1", name: "Back squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0 }] };
+  const t = { id: "t1", clientId: "c1", title: "Legs", date: "2026-12-01", rows: [{ id: "a", label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0 }] };
   const st = sb.seed("ft_trainings", "t1", t, { client_id: "c1" }); maps.trainings.set("t1", JSON.parse(JSON.stringify(t))); maps.seenAt.set("trainings/t1", st); maps.seenDoc.set("trainings/t1", JSON.stringify(t));
   maps.trainings.get("t1").title = "Legs A"; fns.markDirty("trainings", "t1"); lose(sb);
   const run = fns.flushOne("trainings", "t1"); await wait(30);
@@ -62,7 +62,7 @@ if (want.includes("herset")) {
 }
 if (want.includes("tpl")) {
   const sb = makeSupabase(); coach(sb);
-  const t = { id: "p1", clientId: "__templates__", title: "Push day", rows: [{ id: "a", label: "1", name: "Bench press", sets: 3, reps: "8" }] };
+  const t = { id: "p1", clientId: "__templates__", title: "Push day", rows: [{ id: "a", label: "1", name: "Bench Press", sets: 3, reps: "8" }] };
   const st = sb.seed("ft_trainings", "p1", t, { client_id: "__templates__" }); maps.trainings.set("p1", JSON.parse(JSON.stringify(t))); maps.seenAt.set("trainings/p1", st); maps.seenDoc.set("trainings/p1", JSON.stringify(t));
   maps.trainings.get("p1").rows.push({ id: "x", label: "2", name: "Dips", sets: 3, reps: "10" }); fns.markDirty("trainings", "p1"); lose(sb);
   const run = fns.flushOne("trainings", "p1"); await wait(30);
@@ -90,7 +90,7 @@ if (want.includes("twodev")) {
 }
 if (want.includes("new")) {   // a workout made here (its first write: read first, none there, then the whole record), that write's answer lost, then an exercise deleted
   const sb = makeSupabase(); coach(sb);
-  const t = { id: "t9", clientId: "c1", title: "New", date: "2026-12-02", rows: [{ id: "a", label: "1", name: "Back squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0 }, { id: "x", label: "2", name: "Calf raise", sets: 3, reps: "12", weights: [], repsDone: [], setsDone: 0 }] };
+  const t = { id: "t9", clientId: "c1", title: "New", date: "2026-12-02", rows: [{ id: "a", label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0 }, { id: "x", label: "2", name: "Calf raise", sets: 3, reps: "12", weights: [], repsDone: [], setsDone: 0 }] };
   maps.trainings.set("t9", JSON.parse(JSON.stringify(t))); fns.markDirty("trainings", "t9"); lose(sb, 1, "upsert");
   const run = fns.flushOne("trainings", "t9"); await wait(30);
   const mid = (sb.tables.ft_trainings.get("t9") || { data: { rows: [] } }).data.rows.map((r) => r.name);

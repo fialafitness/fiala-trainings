@@ -20,7 +20,7 @@ const app = await load();
 const { fns, maps } = app;
 const stop = () => { for (const t of maps.timers.values()) clearTimeout(t); maps.timers.clear(); clearTimeout(app.get().syncTimer); };
 const P40 = { id: "p40", name: "40 days", kind: "monthly", length: 40, unit: "days", size: null };
-const row = (id) => ({ id, label: "1", name: "Back squat", sets: 3, reps: "5", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
+const row = (id) => ({ id, label: "1", name: "Back Squat", sets: 3, reps: "5", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
 const DAYS = ["2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12"];
 const list = DAYS.map((d) => ({ id: "w" + d, clientId: "c1", title: d, date: d, createdAt: "2026-11-25T17:00:00.000Z", completedAt: null, skippedAt: null, rows: [row("r" + d)] }));
 let rec;

@@ -9,7 +9,7 @@ await runScene(async (p) => {
   await p.evalJs(`(() => {
     window.__notesSeed = async ({ view = "client", tab = "notes" } = {}) => { const i = __i, f = i.fns; if (f.closePosts) f.closePosts(); await __wait(60);
       const at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
-      __seed({ view, c: { notes: { log: [{ id: "notelong01", at: at(1), text: ${JSON.stringify(LONG)} }] } }, rows: [{ id: "a", label: "1", name: "Back squat" }] });
+      __seed({ view, c: { notes: { log: [{ id: "notelong01", at: at(1), text: ${JSON.stringify(LONG)} }] } }, rows: [{ id: "a", label: "1", name: "Back Squat" }] });
       const M = __i.maps; M.clients.set("c2", { id: "c2", name: "Mia Lee", email: "mia@example.com", phone: "+1 555 0101", unit: "lb", notes: { log: [] } });
       M.trainings.set("t2", { id: "t2", clientId: "c2", title: "Legs", date: f.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "m", label: "1", name: "Deadlift", sets: 3, reps: "5", rest: "", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], posts: [] }] });
       i.set({ syncedOnce: true, tab }); f.render(); await __wait(250); return true; };

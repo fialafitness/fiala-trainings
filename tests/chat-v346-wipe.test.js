@@ -28,7 +28,7 @@ const server = () => {                                                          
   sb.rpcs.client_row_post = async ({ p_training, p_row, p_post }) => { const s = sb.tables.ft_trainings.get(p_training), r = s && s.data.rows.find((x) => x.id === p_row); if (!r) throw Object.assign(new Error("row not found"), { code: "P0001" }); r.posts = r.posts || []; const p = { id: p_post.id, at: new Date().toISOString(), by: "client", ...(p_post.text ? { text: p_post.text } : {}) }; r.posts.push(p); bump(s); return p; };
   sb.seed("ft_clients", JC, { id: JC, name: "Jane Example", unit: "lb", email: JANE, phone: "3105550100", choices: { zone: { state: "deny", at: AT } } });   // (her time-zone question answered: none comes up over her page)
   sb.seed("ft_trainings", JW, { id: JW, clientId: JC, title: "Legs", date: day(1), createdAt: AT, completedAt: null, skippedAt: null,
-    rows: [ex("sq", "1", "Back squat", { posts: [{ id: "janepost001", at: AT, by: "client", text: "Felt my lower back round. Can you check?" }] }), ex("lp", "2", "Leg press")] }, { client_id: JC });
+    rows: [ex("sq", "1", "Back Squat", { posts: [{ id: "janepost001", at: AT, by: "client", text: "Felt my lower back round. Can you check?" }] }), ex("lp", "2", "Leg Press")] }, { client_id: JC });
   return sb;
 };
 const openApp = async (sb, email) => { sb.as(email); globalThis.supabase = { createClient: () => sb }; try { await fns.boot(); await settle(); } finally { delete globalThis.supabase; } };   // main.js's own boot, the library holding this session
@@ -51,6 +51,6 @@ test("v346 (check round 10, F2): his half-typed words in the note sheet's chat n
   } finally { fns.closePosts(); delete globalThis.supabase; done(); }
   assert.deepStrictEqual(log.his, { chat: true, own: false }, "(the setup) his sheet opened as the chat with Jane: " + JSON.stringify(log));
   assert.deepStrictEqual(log.wiped, { signedIn: false, sheet: false, owner: "", copy: 0 }, "(the setup) the device wiped (no copy, no owner kept), the sheet closed: " + JSON.stringify(log));
-  assert.deepStrictEqual([log.her.client, log.her.chat], [true, true], "Jane signed in, her Back squat chat open: " + JSON.stringify(log));
+  assert.deepStrictEqual([log.her.client, log.her.chat], [true, true], "Jane signed in, her Back Squat chat open: " + JSON.stringify(log));
   assert.deepStrictEqual([log.her.box, log.her.draft], ["", ""], "her chat box and its draft hold nothing of his: " + JSON.stringify(log));
 });

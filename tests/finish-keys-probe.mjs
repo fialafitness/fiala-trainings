@@ -107,8 +107,8 @@ const app = (await import("../app/main.js")).internals();
 const { fns, maps } = app;
 const R = (id, label, name, extra = {}) => ({ id, label, name, sets: 3, reps: "10", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb", ...extra });
 const two = (w) => ({ weights: [w, w], repsDone: ["10", "10"], setsDone: 2 });   // rounds 1 and 2 logged
-const GIANT = () => [R("sq", "1", "Back squat", { sets: 4, weights: ["135", "155", "155", "155"], repsDone: ["8", "8", "8", "8"], setsDone: 4, done: true }),
-  R("g1", "2a", "Romanian deadlift", two("95")), R("g2", "2b", "Walking lunge", two("30")), R("g3", "2c", "Step-up", two("25")), R("g4", "2d", "Plank", { reps: "45 sec", weights: ["", ""], repsDone: ["45", "45"], setsDone: 2 })];
+const GIANT = () => [R("sq", "1", "Back Squat", { sets: 4, weights: ["135", "155", "155", "155"], repsDone: ["8", "8", "8", "8"], setsDone: 4, done: true }),
+  R("g1", "2a", "Romanian deadlift", two("95")), R("g2", "2b", "Walking Lunge", two("30")), R("g3", "2c", "Step-up", two("25")), R("g4", "2d", "Plank", { reps: "45 sec", weights: ["", ""], repsDone: ["45", "45"], setsDone: 2 })];
 let TID = "t0", SCENE = 0;   // each scene its own workout: a card's set looked at (setSel) outlives app.reset()
 function seed({ client = false, preview = false, rows = GIANT() } = {}) {
   TID = "t" + (++SCENE);

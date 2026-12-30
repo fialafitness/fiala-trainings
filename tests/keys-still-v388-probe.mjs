@@ -27,7 +27,7 @@ await runScene(async (p) => {
   const out = {};
   // the note sheet, his and hers: a tap on its box (empty, and with words in it)
   for (const who of ["coach", "client"]) {
-    await ev(`__seed({ client: ${who === "client"}, view: "training", rows: [{ id: "a", label: "1", name: "Banded glute walk", sets: 3 }] }); await __wait(400); return true;`);
+    await ev(`__seed({ client: ${who === "client"}, view: "training", rows: [{ id: "a", label: "1", name: "Banded Glute Walk", sets: 3 }] }); await __wait(400); return true;`);
     await ev(`const b = document.querySelector("#rows .add-note"); if (b) b.click(); await __wait(500); return !$("postSheet").hidden;`);
     const r = {}; const pt = await at("#psBody .ps-text"); r.tap = pt ? await tap(pt) : "no box";
     r.sheetTop = await ev(`return Math.round($("postSheet").firstElementChild.getBoundingClientRect().top);`);
@@ -38,7 +38,7 @@ await runScene(async (p) => {
   }
   // the keys up over the note: the list gets their room, a long note's last line stays above them, the room goes with the keys
   {
-    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded glute walk", sets: 3 }] }); await __wait(400); const b = document.querySelector("#rows .add-note"); if (b) b.click(); await __wait(500); return true;`);
+    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded Glute Walk", sets: 3 }] }); await __wait(400); const b = document.querySelector("#rows .add-note"); if (b) b.click(); await __wait(500); return true;`);
     const pt = await at("#psBody .ps-text"); await tap(pt);
     await ev(`__keys(true); await __wait(100); return true;`);
     const r = {};
@@ -59,7 +59,7 @@ await runScene(async (p) => {
   }
   // the chat (a note and an answer on the exercise): its own v346 lift, no room added to its list
   {
-    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded glute walk", sets: 3, posts: [{ id: "herpost0001", at: new Date(Date.now() - 3600e3).toISOString(), by: "client", text: "Felt it in my knee" }], answers: [{ id: "ans0000001", text: "Go lighter.", at: new Date(Date.now() - 1800e3).toISOString() }] }] }); await __wait(400); const b = document.querySelector("#rows .add-note"); if (b) b.click(); await __wait(500); return true;`);
+    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded Glute Walk", sets: 3, posts: [{ id: "herpost0001", at: new Date(Date.now() - 3600e3).toISOString(), by: "client", text: "Felt it in my knee" }], answers: [{ id: "ans0000001", text: "Go lighter.", at: new Date(Date.now() - 1800e3).toISOString() }] }] }); await __wait(400); const b = document.querySelector("#rows .add-note"); if (b) b.click(); await __wait(500); return true;`);
     const r = {}; r.chat = await ev(`return !!(fns.postSheetNow() && fns.postSheetNow().chat);`);
     const pt = await at("#psChatText"); r.tap = pt ? await tap(pt) : "no box";
     await ev(`__keys(true); await __wait(100); return true;`); r.room = await ev(`return $("psBody").style.paddingBottom;`); await ev(`__keys(false); await __wait(100); return true;`);
@@ -67,8 +67,8 @@ await runScene(async (p) => {
     await ev(`fns.closePosts(); await __wait(400); return true;`);
   }
   // the other sheets with a box: the question's name (New folder), the instructions, the package's Name (and the word Name beside it) and Price, New Client
-  await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded glute walk", sets: 3 }] }); await __wait(400); return true;`);
-  await ev(`fns.askFirst({ title: "New folder", text: "", yes: "Add", red: false, input: { value: "", placeholder: "Name" } }); await __wait(500); return true;`);
+  await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded Glute Walk", sets: 3 }] }); await __wait(400); return true;`);
+  await ev(`fns.askFirst({ title: "New Folder", text: "", yes: "Add", red: false, input: { value: "", placeholder: "Name" } }); await __wait(500); return true;`);
   out.ask = await tap(await at("#askInput"));
   await ev(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); await __wait(450); return true;`);
   await ev(`fns.editNote("t1", "a"); await __wait(500); return true;`);
@@ -90,7 +90,7 @@ await runScene(async (p) => {
   // check round 1: the cursor where the finger meets the words (a long note, its line 2; its line 14 with the keys coming only after the reveal's first look),
   // a tap that only closes a menu, a double press's second, a package name already taken with the list scrolled
   {
-    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded glute walk", sets: 3 }] }); await __wait(400); const b = document.querySelector("#rows .add-note"); if (b) b.click(); await __wait(500);
+    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded Glute Walk", sets: 3 }] }); await __wait(400); const b = document.querySelector("#rows .add-note"); if (b) b.click(); await __wait(500);
       const ta = document.querySelector("#psBody .ps-text"); ta.value = Array.from({ length: 18 }, (_, k) => "Line " + (k + 1) + " of the note").join("\\n"); ta.dispatchEvent(new Event("input", { bubbles: true })); await __wait(100); ta.blur(); $("psBody").scrollTop = 0; return true;`);
     const line = (k) => ev(`const ta = document.querySelector("#psBody .ps-text"), r = ta.getBoundingClientRect(), lh = parseFloat(getComputedStyle(ta).lineHeight); return { x: r.left + 40, y: r.top + lh * (${k} - 0.5) };`);
     const lineOf = `const ta = document.querySelector("#psBody .ps-text"), lh = parseFloat(getComputedStyle(ta).lineHeight), n = ta.selectionStart; return { line: ta.value.slice(0, n).split("\\n").length, lineBottom: Math.round(ta.getBoundingClientRect().top + lh * ta.value.slice(0, n).split("\\n").length), scrolled: $("psBody").scrollTop, focused: document.activeElement === ta };`;
@@ -107,7 +107,7 @@ await runScene(async (p) => {
     out.caretAt = r;
   }
   {
-    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded glute walk", sets: 3 }] }); await __wait(300); i.set({ view: { name: "client", id: "c1" } }); fns.render(); await __wait(200); fns.showPackages(); await __wait(400); fns.openPk(null); await __wait(400); if (fns.pkState() && fns.pkState().step === 1) fns.pkStep(2); await __wait(500); if (document.activeElement) document.activeElement.blur(); return true;`);
+    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded Glute Walk", sets: 3 }] }); await __wait(300); i.set({ view: { name: "client", id: "c1" } }); fns.render(); await __wait(200); fns.showPackages(); await __wait(400); fns.openPk(null); await __wait(400); if (fns.pkState() && fns.pkState().step === 1) fns.pkStep(2); await __wait(500); if (document.activeElement) document.activeElement.blur(); return true;`);
     await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [await at("#pkType")].map((q) => ({ x: q.x, y: q.y, id: 1 })) }); await sleep(40); await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(600);
     const r = { menuUp: await ev(`return !$("whenBg").hidden;`) };
     const pt = await at("#pkPrice"); await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: pt.x, y: pt.y, id: 1 }] }); await sleep(40); await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(400);
@@ -116,7 +116,7 @@ await runScene(async (p) => {
     await ev(`if (document.activeElement) document.activeElement.blur(); fns.closePk(); await __wait(500); return true;`);
   }
   for (let k = 0; k < 4; k++) {                                     // a double press's second: 350 ms at most after the first's click (a busy computer can stretch the probe's own gap: tried again)
-    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded glute walk", sets: 3 }] }); await __wait(400); const b = document.querySelector("#rows .add-note"); if (b) b.click(); await __wait(600); if (document.activeElement) document.activeElement.blur();
+    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded Glute Walk", sets: 3 }] }); await __wait(400); const b = document.querySelector("#rows .add-note"); if (b) b.click(); await __wait(600); if (document.activeElement) document.activeElement.blur();
       window.__clickAt = 0; window.__endAt = 0; $("askNo").addEventListener("click", () => { window.__clickAt = performance.now(); }, { once: true }); window.addEventListener("touchend", () => { window.__endAt = performance.now(); }); return true;`);
     const box = await at("#psBody .ps-text");
     await ev(`window.__q = fns.askFirst({ title: "Delete this note?", text: "" }); await __wait(500); return true;`);
@@ -128,7 +128,7 @@ await runScene(async (p) => {
     if (r.gap > 0 && r.gap < 300) { r.later = await tap(box); out.secondPress = r; await ev(`fns.closePosts(); await __wait(400); return true;`); break; }
     out.secondPress = r; await ev(`fns.closePosts(); await __wait(400); return true;`);
   }
-  out.pkTaken = await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded glute walk", sets: 3 }] }); await __wait(300);
+  out.pkTaken = await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded Glute Walk", sets: 3 }] }); await __wait(300);
     const T = "00000000-0000-4000-8000-0000000000f1"; if (!maps.clients.has(T)) maps.clients.set(T, { id: T, name: "Templates", notes: "", email: "", unit: "lb", createdAt: new Date().toISOString(), kind: "templates" });
     maps.clients.get(T).packages = [{ id: "pk00000001", name: "Ten pack", kind: "sessions", size: 10 }];
     i.set({ view: { name: "client", id: "c1" } }); fns.render(); await __wait(200); fns.showPackages(); await __wait(400); fns.openPk(null); await __wait(400); if (fns.pkState() && fns.pkState().step === 1) fns.pkStep(2); await __wait(500);
@@ -138,7 +138,7 @@ await runScene(async (p) => {
     const out = { y0, active: a && a.id, selected: [$("pkName").selectionStart, $("pkName").selectionEnd], inSight: nr.top >= head.bottom && nr.bottom <= br.bottom, still: !!fns.pkState() };
     __keys(false); fns.closePk(); await __wait(400); return out;`);
   // check round 2: the cursor's line (G1: inside a word wrapped whole to the next line), and lines deleted at the end of a long note with little room (G2)
-  out.caretLines = await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded glute walk", sets: 3 }] }); await __wait(300); document.querySelector("#rows .add-note").click(); await __wait(500);
+  out.caretLines = await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded Glute Walk", sets: 3 }] }); await __wait(300); document.querySelector("#rows .add-note").click(); await __wait(500);
     const ta = document.querySelector("#psBody .ps-text"), lh = parseFloat(getComputedStyle(ta).lineHeight), out = [];
     for (const t of ["Keep your knees soft and press extraordinarily hard into the floor while you breathe out slowly", "Line one\\nLine two\\n", "https://example.com/a/very/long/path/that/keeps/going/and/going/without/any/spaces/at/all"]) {
       ta.value = t; ta.dispatchEvent(new Event("input", { bubbles: true })); await __wait(30); const r = ta.getBoundingClientRect(), lineOf = new Map();
@@ -147,7 +147,7 @@ await runScene(async (p) => {
       out.push({ checked, bad }); }
     ta.value = ""; ta.dispatchEvent(new Event("input", { bubbles: true })); fns.closePosts(); await __wait(400); return out;`);
   {
-    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded glute walk", sets: 3 }] }); await __wait(400); document.querySelector("#rows .add-note").click(); await __wait(500); return true;`);
+    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded Glute Walk", sets: 3 }] }); await __wait(400); document.querySelector("#rows .add-note").click(); await __wait(500); return true;`);
     await tap(await at("#psBody .ps-text"));
     out.deletes = await ev(`__keys(200); await __wait(100); const ta = document.querySelector("#psBody .ps-text"), b = $("psBody"), lh = parseFloat(getComputedStyle(ta).lineHeight), bar = Math.round(b.getBoundingClientRect().top + parseFloat(getComputedStyle(b).scrollPaddingTop));
       for (let k = 1; k <= 14; k++) { ta.value += (k > 1 ? "\\n" : "") + "Line " + k; const n = ta.value.length; ta.setSelectionRange(n, n); ta.dispatchEvent(new Event("input", { bubbles: true })); }
@@ -157,7 +157,7 @@ await runScene(async (p) => {
   }
   // check round 2, G3: Add instructions holding 12 lines, the keys put away, a tap on its line 4, the keys back: the box, capped by its lift, shows the cursor's line within itself
   {
-    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded glute walk", sets: 3, note: Array.from({ length: 12 }, (_, k) => "Step " + (k + 1) + " of the cue").join("\\n") }] }); await __wait(300); fns.editNote("t1", "a"); await __wait(500); const f = $("noteField"); f.blur(); f.scrollTop = 0; return true;`);
+    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded Glute Walk", sets: 3, note: Array.from({ length: 12 }, (_, k) => "Step " + (k + 1) + " of the cue").join("\\n") }] }); await __wait(300); fns.editNote("t1", "a"); await __wait(500); const f = $("noteField"); f.blur(); f.scrollTop = 0; return true;`);
     const p4 = await ev(`const f = $("noteField"), r = f.getBoundingClientRect(), cs = getComputedStyle(f), lh = parseFloat(cs.lineHeight); return { x: r.left + 40, y: r.top + parseFloat(cs.paddingTop) + lh * 3.5 };`);
     const r = { tap: await tap(p4) };
     await ev(`__keys(true); return true;`); await sleep(600);
@@ -173,7 +173,7 @@ await runScene(async (p) => {
     await ev(`document.activeElement.blur(); fns.ncClose(); await __wait(450); return true;`);
   }
   {
-    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded glute walk", sets: 3 }] }); await __wait(300); i.set({ view: { name: "clients" } }); fns.render(); await __wait(400); if (document.activeElement) document.activeElement.blur(); return true;`);
+    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded Glute Walk", sets: 3 }] }); await __wait(300); i.set({ view: { name: "clients" } }); fns.render(); await __wait(400); if (document.activeElement) document.activeElement.blur(); return true;`);
     const more = await at("#barMore"), search = await at("#cSearchIn");
     await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: more.x, y: more.y, id: 1 }] }); await sleep(40); await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(500);
     const r = { menuUp: await ev(`return !$("whenBg").hidden;`) };
@@ -182,7 +182,7 @@ await runScene(async (p) => {
     out.searchUnderMenu = r;
   }
   {
-    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded glute walk", sets: 3 }] }); await __wait(400); document.querySelector("#rows .add-note").click(); await __wait(500);
+    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded Glute Walk", sets: 3 }] }); await __wait(400); document.querySelector("#rows .add-note").click(); await __wait(500);
       const ta = document.querySelector("#psBody .ps-text"); ta.value = Array.from({ length: 40 }, (_, k) => "Line " + (k + 1) + " of the note").join("\\n"); ta.dispatchEvent(new Event("input", { bubbles: true })); await __wait(100); ta.blur(); $("psBody").scrollTop = 0; return true;`);
     const box = await at("#psBody .ps-text", "40");
     const flick = async () => { await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 300, y: 700, id: 1 }] }); for (const y of [660, 600, 520]) { await sleep(16); await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 300, y, id: 1 }] }); } await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); };
@@ -194,7 +194,7 @@ await runScene(async (p) => {
   }
   // check round 3, M1: the chat coasting from a flick, a tap on the chat's own box under it (outside the list): the app's tap, as ever
   {
-    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded glute walk", sets: 3, posts: Array.from({ length: 14 }, (_, k) => ({ id: "herpost" + String(k).padStart(4, "0"), at: new Date(Date.now() - (90 - k) * 60000).toISOString(), by: "client", text: "Set " + (k + 1) + " felt heavy on the way up, should I drop the weight a little next time?" })), answers: [{ id: "ans0000001", text: "Brace first.", at: new Date(Date.now() - 10 * 60000).toISOString() }] }] }); await __wait(400); document.querySelector("#rows .add-note").click(); await __wait(600); if (document.activeElement) document.activeElement.blur(); $("psBody").scrollTop = 0; return true;`);
+    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded Glute Walk", sets: 3, posts: Array.from({ length: 14 }, (_, k) => ({ id: "herpost" + String(k).padStart(4, "0"), at: new Date(Date.now() - (90 - k) * 60000).toISOString(), by: "client", text: "Set " + (k + 1) + " felt heavy on the way up, should I drop the weight a little next time?" })), answers: [{ id: "ans0000001", text: "Brace first.", at: new Date(Date.now() - 10 * 60000).toISOString() }] }] }); await __wait(400); document.querySelector("#rows .add-note").click(); await __wait(600); if (document.activeElement) document.activeElement.blur(); $("psBody").scrollTop = 0; return true;`);
     const flick = async () => { await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 300, y: 500, id: 1 }] }); for (const y of [470, 430, 380]) { await sleep(16); await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 300, y, id: 1 }] }); } await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); };
     const box = await at("#psChatText");
     await flick(); await ev(`window.__coast = setInterval(() => { $("psBody").scrollTop += 6; }, 16); return true;`); await sleep(150);
@@ -203,7 +203,7 @@ await runScene(async (p) => {
   }
   // check round 3, M2: the page coasting from a flick, a tap on Search (a bar's box over it) opens it at once, as since v372
   {
-    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded glute walk", sets: 3 }] }); await __wait(300); i.set({ view: { name: "clients" } }); fns.render(); await __wait(400); if (document.activeElement) document.activeElement.blur(); return true;`);
+    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded Glute Walk", sets: 3 }] }); await __wait(300); i.set({ view: { name: "clients" } }); fns.render(); await __wait(400); if (document.activeElement) document.activeElement.blur(); return true;`);
     const search = await at("#cSearchIn");
     await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 200, y: 600, id: 1 }] }); for (const y of [570, 530, 480]) { await sleep(16); await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 200, y, id: 1 }] }); } await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await ev(`window.__pc = setInterval(() => document.dispatchEvent(new Event("scroll")), 16); return true;`); await sleep(150);   /* (the page's own scroll still going, as a flick leaves it) */
@@ -211,7 +211,7 @@ await runScene(async (p) => {
   }
   // check round 4, R4-2: a long note, the list dragged by hand, then settled; the keys go (the room glides away, the list's own scroll moving); a tap on the note 170 ms later is the app's
   {
-    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded glute walk", sets: 3 }] }); await __wait(400); document.querySelector("#rows .add-note").click(); await __wait(500); return true;`);
+    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded Glute Walk", sets: 3 }] }); await __wait(400); document.querySelector("#rows .add-note").click(); await __wait(500); return true;`);
     await tap(await at("#psBody .ps-text"));
     await ev(`__keys(true); await __wait(200); const ta = document.querySelector("#psBody .ps-text"); ta.value = Array.from({ length: 16 }, (_, k) => "Line " + (k + 1) + " of the note").join("\\n"); const n = ta.value.length; ta.setSelectionRange(n, n); ta.dispatchEvent(new Event("input", { bubbles: true })); await __wait(100); return true;`);
     await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 300, y: 300, id: 1 }] }); for (const y of [312, 326, 340]) { await sleep(30); await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 300, y, id: 1 }] }); } await sleep(60); await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(400);
@@ -222,7 +222,7 @@ await runScene(async (p) => {
   }
   // check round 2: a 5-line instructions text, line 5 tapped (since v389 with 380 above the keys, a smaller phone's: the sheet lost its Cancel at the foot, and at the iPhone 17's 416 the whole box now fits, never capped; since 28 Dec 2026 with 330: the card stands 24 higher on a phone, as Apple's, and at 380 the whole box fits again), then the sheet measured again by a second resize (G4); letters typed in the note re-read no top strip (G5); Only you to With while typing (G6)
   {
-    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded glute walk", sets: 3, note: Array.from({ length: 5 }, (_, k) => "Step " + (k + 1) + " of the cue").join("\\n") }] }); await __wait(300); fns.editNote("t1", "a"); await __wait(500); const f = $("noteField"); f.blur(); f.scrollTop = 0; return true;`);
+    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded Glute Walk", sets: 3, note: Array.from({ length: 5 }, (_, k) => "Step " + (k + 1) + " of the cue").join("\\n") }] }); await __wait(300); fns.editNote("t1", "a"); await __wait(500); const f = $("noteField"); f.blur(); f.scrollTop = 0; return true;`);
     const p5 = await ev(`const f = $("noteField"), r = f.getBoundingClientRect(), cs = getComputedStyle(f), lh = parseFloat(cs.lineHeight); return { x: r.left + 40, y: r.top + parseFloat(cs.paddingTop) + lh * 4.5 };`);
     const r = { tap: await tap(p5) };
     await ev(`__keys(330); return true;`); await sleep(600);
@@ -232,14 +232,14 @@ await runScene(async (p) => {
     out.relift = r;
   }
   {
-    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded glute walk", sets: 3 }] }); await __wait(400); document.querySelector("#rows .add-note").click(); await __wait(500); return true;`);
+    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded Glute Walk", sets: 3 }] }); await __wait(400); document.querySelector("#rows .add-note").click(); await __wait(500); return true;`);
     await tap(await at("#psBody .ps-text"));
     out.strip = await ev(`__keys(true); await __wait(300); let n = 0; const mo = new MutationObserver((l) => { n += l.length; }); mo.observe($("edgeNudge"), { attributes: true }); const ta = document.querySelector("#psBody .ps-text");
       for (let k = 0; k < 10; k++) { ta.value += "a"; const m = ta.value.length; ta.setSelectionRange(m, m); ta.dispatchEvent(new Event("input", { bubbles: true })); await __wait(30); } await __wait(700); mo.disconnect(); return { toggles: n };`);
     await ev(`document.activeElement.value = ""; document.activeElement.dispatchEvent(new Event("input", { bubbles: true })); document.activeElement.blur(); __keys(false); await __wait(900); fns.closePosts(); await __wait(400); return true;`);
   }
   {
-    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded glute walk", sets: 3, posts: [{ id: "herpost0001", at: new Date(Date.now() - 3600e3).toISOString(), by: "client", text: "Felt it in my knee" }], answers: [{ id: "ans0000001", text: "Go lighter.", at: new Date(Date.now() - 1800e3).toISOString() }] }] }); await __wait(400); document.querySelector("#rows .add-note").click(); await __wait(500);
+    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded Glute Walk", sets: 3, posts: [{ id: "herpost0001", at: new Date(Date.now() - 3600e3).toISOString(), by: "client", text: "Felt it in my knee" }], answers: [{ id: "ans0000001", text: "Go lighter.", at: new Date(Date.now() - 1800e3).toISOString() }] }] }); await __wait(400); document.querySelector("#rows .add-note").click(); await __wait(500);
       $("psOwn").click(); await __wait(400); return { own: !fns.postSheetNow().chat };`);
     await tap(await at("#psBody .ps-text"));
     const r = await ev(`__keys(true); await __wait(300); const ta = document.querySelector("#psBody .ps-text"); ta.value = "Only for me"; ta.dispatchEvent(new Event("input", { bubbles: true })); const room = $("psBody").style.paddingBottom;
@@ -250,7 +250,7 @@ await runScene(async (p) => {
     await ev(`if (document.activeElement) document.activeElement.blur(); fns.closePosts(); await __wait(400); return true;`);
   }
   // a box on a page (not over it): left to the browser, as before (an iPhone scrolls a page's own box into sight, as its own lists do)
-  await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded glute walk", sets: 3 }] }); await __wait(400); return true;`);
+  await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded Glute Walk", sets: 3 }] }); await __wait(400); return true;`);
   out.pageBox = await tap(await at("#tTitle"));
   out.errors = await p.evalJs("window.__errs");
   return out;

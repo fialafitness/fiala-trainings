@@ -11,7 +11,7 @@ await runScene(async (p) => {
   `;
   const out = { tokens: await ev(`${READ} return { done: col("var(--done)"), doneInk: col("var(--done-ink)"), line: col("var(--line-strong)"), glyph: (() => { const s = document.createElement("span"); s.style.background = "var(--glyph-fill)"; document.body.append(s); const c = getComputedStyle(s).backgroundColor; s.remove(); return c; })() };`) };
   // her app: one exercise, two sets of five done, on the third
-  await ev(`__seed({ client: true, rows: [{ id: "a", label: "1", name: "Dumbbell bench press", sets: 5, reps: "8", setsDone: 2, weights: ["45", "45", ""], repsDone: ["8", "8", ""] }, { id: "b", label: "2", name: "Barbell back squat", sets: 4, reps: "6", setsDone: 0 }] }); await __wait(700); return true;`);
+  await ev(`__seed({ client: true, rows: [{ id: "a", label: "1", name: "Dumbbell Bench Press", sets: 5, reps: "8", setsDone: 2, weights: ["45", "45", ""], repsDone: ["8", "8", ""] }, { id: "b", label: "2", name: "Barbell back squat", sets: 4, reps: "6", setsDone: 0 }] }); await __wait(700); return true;`);
   const BAR = `${READ}
     const g = document.querySelector("#rows .block .group"), tr = g.querySelector(".tr-chips"), bs = [...tr.querySelectorAll("button")];
     const chip = (b) => ({ cls: b.className, text: b.textContent, aria: b.getAttribute("aria-label"), h: box(b).h, r: cs(b, "border-top-left-radius"), bg: cs(b, "background-color"), color: cs(b, "color"), shadow: cs(b, "box-shadow") });
@@ -69,7 +69,7 @@ await runScene(async (p) => {
     out.r4.push(await ev(`const tr = document.querySelector("#rows .block .tr-chips"), t = tr.getBoundingClientRect(), f = tr.querySelector("button").getBoundingClientRect(); return { on: ${done} + 1, scroll: tr.scrollLeft, firstIn: +(f.left - t.left).toFixed(2), scrolls: tr.scrollWidth > tr.clientWidth };`));
   }
   // her app: a superset on its second round, and the exercise after it still to come
-  const SS = `[{ id: "a", label: "1a", name: "Dumbbell bench press", sets: 4, reps: "8", setsDone: 1, weights: ["45", ""], repsDone: ["8", ""] }, { id: "b", label: "1b", name: "Seated cable row", sets: 4, reps: "10", setsDone: 1, weights: ["90", ""], repsDone: ["10", ""] }, { id: "c", label: "2", name: "Barbell back squat", sets: 4, reps: "6", setsDone: 0 }]`;
+  const SS = `[{ id: "a", label: "1a", name: "Dumbbell Bench Press", sets: 4, reps: "8", setsDone: 1, weights: ["45", ""], repsDone: ["8", ""] }, { id: "b", label: "1b", name: "Seated Cable Row", sets: 4, reps: "10", setsDone: 1, weights: ["90", ""], repsDone: ["10", ""] }, { id: "c", label: "2", name: "Barbell back squat", sets: 4, reps: "6", setsDone: 0 }]`;
   const SUPER = `${READ}
     const b = document.querySelector("#rows .block"), g = b.querySelector(".group"), rows = [...g.querySelectorAll(".row")];
     return { multi: g.classList.contains("multi"), track: box(g.querySelector(".tr-chips")), rows: rows.map((r) => ({ bg: cs(r, "background-color"), r: cs(r, "border-top-left-radius"), bt: cs(r, "border-top-width") + " " + cs(r, "border-top-color"), box: box(r), log: box(r.querySelector(".setlog .chip.stack")), letw: cs(r, "--letw"),
@@ -95,7 +95,7 @@ await runScene(async (p) => {
   await ev(`__seed({ client: true, rows: [{ id: "a", label: "1", name: "Plank hold", sets: 12, reps: "8", setsDone: 0 }] }); await __wait(400); const tr = document.querySelector("#rows .block .tr-chips"); tr.scrollLeft = tr.scrollWidth; await __wait(300); return true;`);
   out.glowOff = await ev(`${READ} const tr = document.querySelector("#rows .block .tr-chips"), c = tr.querySelector("button.cur"); const off = tr.classList.contains("cur-off"), sh = cs(c, "box-shadow"); tr.scrollLeft = 0; await __wait(300); return { off, sh, backOn: !tr.classList.contains("cur-off"), shBack: cs(c, "box-shadow"), scrolls: tr.scrollWidth > tr.clientWidth };`);
   // her app and the coach's view: the superset finished, opened
-  const FIN = `[{ id: "a", label: "1a", name: "Close-grip pull-up", sets: 2, reps: "4", setsDone: 2, done: true, weights: ["45", "50"], repsDone: ["4", "4"] }, { id: "b", label: "1b", name: "Neutral-grip pull-up", sets: 2, reps: "6", setsDone: 2, done: true, weights: ["", ""], repsDone: ["6", "6"] }]`;
+  const FIN = `[{ id: "a", label: "1a", name: "Close-Grip Pull-Up", sets: 2, reps: "4", setsDone: 2, done: true, weights: ["45", "50"], repsDone: ["4", "4"] }, { id: "b", label: "1b", name: "Neutral-Grip Pull-Up", sets: 2, reps: "6", setsDone: 2, done: true, weights: ["", ""], repsDone: ["6", "6"] }]`;
   const FINR = `${READ} const b = document.querySelector("#rows .block"), g = b.querySelector(".group"), rows = [...g.querySelectorAll(".row")];
     return { done: b.classList.contains("done"), sets: [...g.querySelectorAll(".sum-set")].map((s) => ({ r: cs(s, "border-top-left-radius"), h: box(s).h, n: cs(s.querySelector(".sum-n"), "border-top-left-radius"), nbg: cs(s.querySelector(".sum-n"), "background-color") })),
       labels: rows.map((r) => { const n = r.querySelector("input.label"); return n && n.offsetParent ? { w: box(n).w, h: box(n).h, r: cs(n, "border-top-left-radius"), bg: cs(n, "background-color") } : null; }), line: rows[1] ? cs(rows[1], "border-top-width") + " " + cs(rows[1], "border-top-color") : null };`;

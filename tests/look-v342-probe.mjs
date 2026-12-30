@@ -7,7 +7,7 @@ await runScene(async (p) => {
   const out = {};
   const own = async (k, fn) => { try { out[k] = await fn(); } catch (e) { out[k] = { error: String((e && e.message) || e).slice(0, 600) }; } };
   const open = async (draft) => {
-    await p.evalJs(`(async () => { const i = window.__i, f = i.fns; __seed({ view: "clients", rows: [{ id: "r1", label: "1", name: "Back squat" }] }); i.set({ syncedOnce: true }); f.render(); await __wait(300);
+    await p.evalJs(`(async () => { const i = window.__i, f = i.fns; __seed({ view: "clients", rows: [{ id: "r1", label: "1", name: "Back Squat" }] }); i.set({ syncedOnce: true }); f.render(); await __wait(300);
       f.bnNews(); const r = i.maps.trainings.get("t1").rows[0]; r.posts = [{ id: "pz" + Date.now(), at: new Date(Date.now() - 2000).toISOString(), by: "client", text: "Is this deep enough?" }];
       ${draft ? `if (f.chatKeep) f.chatKeep("t1/r1", ${JSON.stringify(draft)});` : ""} f.bnNews(); await __wait(900); return true; })()`);
     const pt = await p.evalJs(`(() => { const b = document.getElementById("msgBanner"); if (b.hidden) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + 24) }; })()`);

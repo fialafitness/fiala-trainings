@@ -23,8 +23,8 @@ const day = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.
 const PLAN = { id: "pk1", name: "10 sessions", kind: "sessions", size: 10, startedOn: day(-30), adjust: 0 };
 const W = (id, d, extra = {}) => ({ id, clientId: "c1", title: "Legs", date: day(d), createdAt: "2026-10-01T10:00:00.000Z", completedAt: null, skippedAt: null, inPerson: true, rows: [], ...extra });
 const doneAt = (d) => day(d) + "T18:00:00.000Z";
-const MENU = ["Reschedule", "Add Note", "Copy workout", "Save as template", "—", "Weights in lb", "Weights in kg", "—", "purple Late cancel", "red Delete workout"];
-const NO_LATE = MENU.filter((x) => x !== "purple Late cancel");
+const MENU = ["Reschedule", "Add Note", "Copy Workout", "Save as Template", "—", "Weights in lb", "Weights in kg", "—", "purple Late Cancel", "red Delete Workout"];
+const NO_LATE = MENU.filter((x) => x !== "purple Late Cancel");
 
 test("v355: only a finished In person workout or his Late cancel counts; a missed workout and the client's own skip are always free (his rule)", () => {
   const list = [W("a", -20, { completedAt: doneAt(-20) }), W("b", -15, { completedAt: doneAt(-15) }),
@@ -62,9 +62,9 @@ test("v355: offered on a workout still to do, a missed one in its first week and
 
 test("v355: it asks first (his picture): the question names the session it counts as and what the client sees; a reason if he likes; Cancel changes nothing and the sheet is Skip's again", () => {
   assert.ok(P.picked, "the row is tapped");
-  assert.deepStrictEqual(P.sheet, { up: true, title: "Late cancel?", lead: true, late: "This workout is skipped and still counts as session 4 of 10 in Jane’s package. Jane sees it as Skipped.", go: "Late cancel" });
-  assert.deepStrictEqual(P.closed, { up: false, title: "Skip this workout?", lead: false, late: null, go: "Skip workout" }, "closed: Skip's words back");
-  assert.deepStrictEqual(P.cancel, { sheet: { up: false, title: "Skip this workout?", lead: false, late: null, go: "Skip workout" }, skipped: false, used: 3 }, "Cancel: nothing changes");
+  assert.deepStrictEqual(P.sheet, { up: true, title: "Late Cancel?", lead: true, late: "This workout is skipped and still counts as session 4 of 10 in Jane’s package. Jane sees it as Skipped.", go: "Late Cancel" });
+  assert.deepStrictEqual(P.closed, { up: false, title: "Skip this workout?", lead: false, late: null, go: "Skip Workout" }, "closed: Skip's words back");
+  assert.deepStrictEqual(P.cancel, { sheet: { up: false, title: "Skip this workout?", lead: false, late: null, go: "Skip Workout" }, skipped: false, used: 3 }, "Cancel: nothing changes");
   assert.strictEqual(P.sheetOverdue, "This workout is skipped and still counts as session 4 of 10 in Jane’s package. Jane sees it as Skipped.");
   assert.strictEqual(P.sheetFiled, "This missed workout still counts as session 3 of 10 in Jane’s package. Jane sees it as Missed.", "a filed missed one: by its day");
   const idx = html.indexOf('id="skipSheet"'), sk = html.slice(idx, html.indexOf("</div>\n</div>", idx));
@@ -77,9 +77,9 @@ test("v355: Late cancel skips it, counts it (3 to 4 of 10), keeps his reason, is
   assert.strictEqual(P.mark, true, "the mark is the time of this very skip (round 45: a later skip, hers, is free)");
   assert.strictEqual(P.filedMark, true, "on a filed missed workout too: the filing's own skip");
   assert.strictEqual(P.usedAfter, 4);
-  assert.deepStrictEqual([P.page.line, P.page.undo], ["Late cancel · Session 4 of 10 · Sick", true], "his look: Late cancel, the session, the reason; his Undo");
+  assert.deepStrictEqual([P.page.line, P.page.undo], ["Late Cancel · Session 4 of 10 · Sick", true], "his look: Late cancel, the session, the reason; his Undo");
   assert.strictEqual(P.next.n, 5);
-  assert.deepStrictEqual(P.overdue, { skipped: true, missed: false, late: true, used: 4, line: "Late cancel · Session 4 of 10" }, "a missed workout in its first week: counted, his line");
+  assert.deepStrictEqual(P.overdue, { skipped: true, missed: false, late: true, used: 4, line: "Late Cancel · Session 4 of 10" }, "a missed workout in its first week: counted, his line");
 });
 
 test("v355: the client sees only Skipped (his pick), with no Undo and no session pill; his Client view shows it as she does", () => {

@@ -15,7 +15,7 @@ let n = 0; const bump = (s) => { s.updated_at = "2026-12-03T21:" + String(10 + M
 const server = () => {
   const sb = makeSupabase();
   sb.seed("ft_clients", C, { id: C, name: "Ava Example", unit: "lb", email: "ava@x.com" });
-  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(-3), createdAt: "2026-12-01T16:00:00.000Z", completedAt: "2026-12-01T18:00:00.000Z", completedBy: "client", skippedAt: null, rows: [ex("sq", "1", "Back squat", { setsDone: 3, done: true, weights: ["100", "100", "100"], repsDone: ["8", "8", "8"], posts: [{ id: "avpost00001", at: "2026-12-02T17:40:00.000Z", by: "client", text: "Old one" }] })] });
+  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(-3), createdAt: "2026-12-01T16:00:00.000Z", completedAt: "2026-12-01T18:00:00.000Z", completedBy: "client", skippedAt: null, rows: [ex("sq", "1", "Back Squat", { setsDone: 3, done: true, weights: ["100", "100", "100"], repsDone: ["8", "8", "8"], posts: [{ id: "avpost00001", at: "2026-12-02T17:40:00.000Z", by: "client", text: "Old one" }] })] });
   return sb;
 };
 const quiet = () => { for (const tm of maps.timers.values()) clearTimeout(tm); maps.timers.clear(); clearTimeout(app.get().syncTimer); };
@@ -82,7 +82,7 @@ test("K4 his Delete refused (her sets since): the workout is back and its kept c
   const sb = server(); await asCoach(sb); const s = sb.tables.ft_trainings.get(W);
   sb.setFail({ table: "ft_trainings", times: 1000, message: "Failed to fetch" });
   fns.deleteRec("trainings", W, "asked"); await settle(); await tick(50);
-  s.data.rows.push(ex("lp", "2", "Leg press", { setsDone: 1, weights: ["200"], repsDone: ["10"] })); bump(s);
+  s.data.rows.push(ex("lp", "2", "Leg Press", { setsDone: 1, weights: ["200"], repsDone: ["10"] })); bump(s);
   sb.setFail(null); quiet(); await fns.flushOne("trainings", W); await settle();
   console.log("    refused: workout back:", maps.trainings.has(W), "| kept on server:", JSON.stringify(keptSrv(sb)), "| shown:", JSON.stringify(shown()));
   assert.deepStrictEqual([maps.trainings.has(W), keptSrv(sb), shown()], [true, [], ["Old one"]]);
@@ -122,11 +122,11 @@ test("K6 his Delete waits offline across a relaunch; meanwhile she clears her ca
 });
 
 test("K7 Restore and kept notes: a file from before v337 (no kept; and one whose notes are the old single text) keeps the app's kept notes; a client not in the app comes with the file's", async () => {
-  const KN = (id, text) => ({ id, at: "2026-11-09T17:05:00.000Z", text, by: "client", exercise: "Back squat", workout: { id: "w9", title: "Lower body", date: "2026-11-09" } });
-  const sb = server(); sb.tables.ft_clients.get(C).data.notes = { log: [{ id: "n1", at: "2026-11-01T10:00:00.000Z", text: "Coach note" }], kept: [KN("post/w9/sq/avpost00011", "Her kept words")] };
+  const KN = (id, text) => ({ id, at: "2026-11-09T17:05:00.000Z", text, by: "client", exercise: "Back Squat", workout: { id: "w9", title: "Lower body", date: "2026-11-09" } });
+  const sb = server(); sb.tables.ft_clients.get(C).data.notes = { log: [{ id: "n1", at: "2026-11-01T10:00:00.000Z", text: "Coach Note" }], kept: [KN("post/w9/sq/avpost00011", "Her kept words")] };
   await asCoach(sb);
   const base = JSON.parse(JSON.stringify(fns.backupData()));
-  const old1 = JSON.parse(JSON.stringify(base)); old1.clients[C].notes = { log: [{ id: "n1", at: "2026-11-01T10:00:00.000Z", text: "Coach note (older)" }] };
+  const old1 = JSON.parse(JSON.stringify(base)); old1.clients[C].notes = { log: [{ id: "n1", at: "2026-11-01T10:00:00.000Z", text: "Coach Note (older)" }] };
   fns.applyRestore(fns.planRestore(old1)); await settle();
   const a = sb.tables.ft_clients.get(C).data.notes;
   const old2 = JSON.parse(JSON.stringify(base)); old2.clients[C].notes = "Old single note";
@@ -137,6 +137,6 @@ test("K7 Restore and kept notes: a file from before v337 (no kept; and one whose
   const m = sb.tables.ft_clients.get(N) && sb.tables.ft_clients.get(N).data.notes;
   console.log("    no kept in the file:", JSON.stringify([noteText(a), keptOf(a).map((k) => k.text)]), "| old single text:", JSON.stringify([noteText(b), keptOf(b).map((k) => k.text)]), "| client not here:", JSON.stringify(m && keptOf(m).map((k) => k.text)));
   assert.deepStrictEqual([keptOf(a).map((k) => k.text), keptOf(b).map((k) => k.text), m && keptOf(m).map((k) => k.text)], [["Her kept words"], ["Her kept words"], ["Mia's kept words"]]);
-  assert.deepStrictEqual([noteText(a), noteText(b)], [["Coach note (older)"], ["Old single note"]], "the file's own notes go in, as the sheet says");
+  assert.deepStrictEqual([noteText(a), noteText(b)], [["Coach Note (older)"], ["Old single note"]], "the file's own notes go in, as the sheet says");
   quiet(); app.reset(); localStorage.clear();
 });

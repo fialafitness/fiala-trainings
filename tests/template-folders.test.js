@@ -18,7 +18,7 @@ const TPL = TEMPLATES_ID;
 const quiet = () => { for (const t of maps.timers.values()) clearTimeout(t); maps.timers.clear(); fns.setPreview(false); fns.setPickFor(null); fns.setFillFor(null); };   // no save left to run into a later test
 const at = (m) => "2026-11-12T10:" + String(m).padStart(2, "0") + ":00.000Z";
 const node = (id, name, parent, kind, m) => ({ id, name, parent, kind, at: at(m) });
-const T = (id, meta, extra = {}) => ({ id, clientId: TPL, title: "", date: "2026-01-01", createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "r" + id, label: "1", name: "Back squat", sets: 3, reps: "8", rest: "90 sec", tempo: "", note: "", alts: [] }], template: meta, ...extra });
+const T = (id, meta, extra = {}) => ({ id, clientId: TPL, title: "", date: "2026-01-01", createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "r" + id, label: "1", name: "Back Squat", sets: 3, reps: "8", rest: "90 sec", tempo: "", note: "", alts: [] }], template: meta, ...extra });
 const MINE = (n, folder) => ({ program: "My templates", phase: 0, stage: 0, n, ...(folder ? { folder } : {}) });
 // A: his program, made 10:05; H: another of his, made 10:01 (listed after A, as a merge can); B: a phase of A with two weeks; t4 sits in B itself
 const FOLDERS = [node("A", "Summer block", null, "folder", 5), node("H", "Rehab", null, "folder", 1), node("B", "Phase 1", "A", "folder", 6), node("S1", "Week 1", "B", "slide", 7), node("S2", "Week 2", "B", "slide", 8)];
@@ -82,8 +82,8 @@ test("the Templates page lists his folders first under Programs, each with the w
   setup();
   drawing((got) => {
     fns.render();
-    assert.deepStrictEqual(read(got()), ["# My templates", "tpl t5", "# Programs", "> Rehab · 0 workouts", "> Summer block · 4 workouts", "> Fat Burn · 1 workout"]);
-    assert.deepStrictEqual(pageNow(), ["Workout library", "Templates"]);
+    assert.deepStrictEqual(read(got()), ["# My Templates", "tpl t5", "# Programs", "> Rehab · 0 workouts", "> Summer block · 4 workouts", "> Fat Burn · 1 workout"]);
+    assert.deepStrictEqual(pageNow(), ["Workout Library", "Templates"]);
   });
   assert.strictEqual($("newTraining").hidden, true, "no + Template on the page: the + at the foot makes one");
   quiet();
@@ -117,9 +117,9 @@ test("an empty folder says what to do: + for a template, a folder or a slide (a 
 
 test("the two buttons (his ask, 12 Nov: \"split it in 2 buttons\"): the + has everything he can add there (New template, New folder at the top and in a top folder, New slide in any folder); the … the rest (Reorder; in a folder the slide shown's Rename and Delete, the folder's Rename and, last and red, Delete); neither on a built-in program's pages", () => {
   setup();
-  assert.deepStrictEqual([adds(), menu()], [["New template", "New folder"], ["Reorder"]], "the Templates page");
-  fns.go(fns.tplPage("A")); assert.deepStrictEqual([adds(), menu()], [["New template", "New folder", "New slide"], ["Rename folder", "red Delete folder"]], "a top folder with no slides and one folder inside");
-  fns.go(fns.tplPage("B")); assert.deepStrictEqual([adds(), menu()], [["New template", "New slide"], ["Use for a client", "Rename slide", "Rename folder", "Move folder", "red Delete slide", "red Delete folder"]], "a folder inside a folder: no deeper folder (and Week 1's three templates go into a client's calendar at once: v282; it can go elsewhere: v283)");
+  assert.deepStrictEqual([adds(), menu()], [["New Template", "New Folder"], ["Reorder"]], "the Templates page");
+  fns.go(fns.tplPage("A")); assert.deepStrictEqual([adds(), menu()], [["New Template", "New Folder", "New Slide"], ["Rename Folder", "red Delete Folder"]], "a top folder with no slides and one folder inside");
+  fns.go(fns.tplPage("B")); assert.deepStrictEqual([adds(), menu()], [["New Template", "New Slide"], ["Use for a Client", "Rename Slide", "Rename Folder", "Move Folder", "red Delete Slide", "red Delete Folder"]], "a folder inside a folder: no deeper folder (and Week 1's three templates go into a client's calendar at once: v282; it can go elsewhere: v283)");
   const MI = fns.menuIcons();
   assert.deepStrictEqual([fns.tplAddItems().map((it) => it.icon), fns.tplMoreItems().map((it) => it.icon)], [[MI.docPlus, MI.slidePlus], [MI.calendar, MI.pencil, MI.pencil, MI.folder, MI.trash, MI.trash]]);
   fns.go({ name: "client", id: TPL }); assert.deepStrictEqual([fns.tplAddItems().map((it) => it.icon), fns.tplMoreItems().map((it) => it.icon)], [[MI.docPlus, MI.folderPlus], [MI.reorder]]);
@@ -135,7 +135,7 @@ test("the bar on the Templates pages: the + and the … at the top, and the roun
   try {
     const bar = () => ({ more: !$("tMore").hidden, top: !$("tAdd").hidden, plus: !$("addBtn").hidden, label: add.attrs["aria-label"], foot: $("dock").classList.contains("tp"), pad: document.body.classList.contains("tplus") });
     const agree = (what) => { const b = fns.barFor(fns.viewKey(app.get().view)); assert.deepStrictEqual([b.tMore, b.tAdd], [!$("tMore").hidden, !$("tAdd").hidden], what + ": the swipe back's bar agrees with the page"); };
-    const ON = { more: true, top: true, plus: true, label: "New template", foot: true, pad: true }, OFF = { more: false, top: false, plus: false, label: "New workout", foot: false, pad: false };
+    const ON = { more: true, top: true, plus: true, label: "New Template", foot: true, pad: true }, OFF = { more: false, top: false, plus: false, label: "New Workout", foot: false, pad: false };
     setup(); assert.deepStrictEqual(bar(), ON, "the Templates page"); agree("the Templates page");
     fns.go(fns.tplPage("A")); assert.deepStrictEqual(bar(), ON, "his folder"); agree("his folder");
     fns.go({ name: "client", id: TPL, folder: "B", slide: "S2" }); assert.deepStrictEqual(bar(), ON, "a slide of his"); agree("a slide");
@@ -150,20 +150,20 @@ test("the bar on the Templates pages: the + and the … at the top, and the roun
 test("New folder asks its name in the sheet: the field, a purple Add that waits for a name, Cancel makes nothing; the name, tidied, makes the folder where he is, kept for the save", async () => {
   setup([], [T("t5", MINE(1))]); const ask = asking();
   try {
-    const no = add("New folder");
-    assert.deepStrictEqual(sheet(), { up: true, title: "New folder", text: null, field: "", yes: "Add", red: false });
+    const no = add("New Folder");
+    assert.deepStrictEqual(sheet(), { up: true, title: "New Folder", text: null, field: "", yes: "Add", red: false });
     assert.deepStrictEqual([$("askInput").placeholder, $("askInput").maxLength], ["Name", 40]);
     await tick(400); assert.strictEqual($("askYes").disabled, true, "no name yet: Add waits");
     ask.type("   "); assert.strictEqual($("askYes").disabled, true, "spaces are no name");
     ask.no(); await no; assert.deepStrictEqual([fns.tplNodes().length, $("askSheet").hidden, maps.dirty.size], [0, true, 0], "Cancel: nothing made, nothing to save");
-    const yes = add("New folder"); await tick(400);
+    const yes = add("New Folder"); await tick(400);
     ask.yes(); assert.strictEqual($("askSheet").hidden, false, "Add with no name does nothing");
     ask.type("  Summer   block "); assert.strictEqual($("askYes").disabled, false);
     ask.yes(); await yes;
     const [f] = fns.tplNodes();
     assert.deepStrictEqual([f.name, f.parent, f.kind, typeof f.at], ["Summer block", null, "folder", "string"], "at the top, his name with its spaces tidied");
     assert.deepStrictEqual([maps.folderTouched.get(f.id), maps.dirty.has("clients/" + TPL)], [TPL, true], "marked as this device's for a merge, and saved");
-    fns.go(fns.tplPage(f.id)); const inner = add("New folder"); await tick(400); ask.type("Phase 1"); ask.yes(); await inner;
+    fns.go(fns.tplPage(f.id)); const inner = add("New Folder"); await tick(400); ask.type("Phase 1"); ask.yes(); await inner;
     assert.deepStrictEqual(fns.tplKids(f.id, "folder").map((x) => x.name), ["Phase 1"], "in a top folder: inside it");
   } finally { ask.done(); quiet(); }
 });
@@ -171,20 +171,20 @@ test("New folder asks its name in the sheet: the field, a purple Add that waits 
 test("New slide: named by him; the folder's first takes the templates in the folder itself, in their order; each new one is the slide shown, where the + puts the next template", async () => {
   setup([node("A", "Summer block", null, "folder", 1)], [T("t1", MINE(5, "A")), T("t2", MINE(2, "A")), T("t5", MINE(1))], { name: "client", id: TPL, folder: "A" }); const ask = asking();
   try {
-    const one = add("New slide");
-    assert.deepStrictEqual(sheet(), { up: true, title: "New slide", text: null, field: "", yes: "Add", red: false });
+    const one = add("New Slide");
+    assert.deepStrictEqual(sheet(), { up: true, title: "New Slide", text: null, field: "", yes: "Add", red: false });
     await tick(400); ask.type("Week 1"); ask.yes(); await one;
     const [s1] = fns.tplKids("A", "slide");
     assert.deepStrictEqual([s1.name, meta("t2"), meta("t1"), meta("t5")], ["Week 1", ["My templates", 1, s1.id], ["My templates", 2, s1.id], ["My templates", 1, null]], "Workout 2 and Workout 5 become Week 1's Workout 1 and 2; the loose one stays loose");
     assert.strictEqual(app.get().view.slide, s1.id);
-    const two = add("New slide"); await tick(400); ask.type("Week 2"); ask.yes(); await two;
+    const two = add("New Slide"); await tick(400); ask.type("Week 2"); ask.yes(); await two;
     const s2 = fns.tplKids("A", "slide")[1]; assert.deepStrictEqual([s2.name, app.get().view.slide], ["Week 2", s2.id], "the new slide is the one shown");
     fns.newWorkoutHere();
     const v = app.get().view, made = maps.trainings.get(v.id);
     assert.deepStrictEqual([v.name, made.clientId, made.template, made.rows, made.date], ["training", TPL, { program: "My templates", phase: 0, stage: 0, n: 1, folder: s2.id }, [], "2026-01-01"], "+ makes Week 2's Workout 1 and opens it");
     assert.ok(maps.timers.has("trainings/" + made.id), "its save is on its way");
     assert.strictEqual(fns.backKey(), fns.viewKey({ name: "client", id: TPL, folder: "A", slide: s2.id }) + "||", "the swipe back has Week 2 underneath");
-    made.rows.push({ id: "rx", label: "1", name: "Back squat", sets: 3, reps: "8", rest: "", tempo: "", note: "", alts: [] });   // an exercise: an empty one would be discarded on the way out
+    made.rows.push({ id: "rx", label: "1", name: "Back Squat", sets: 3, reps: "8", rest: "", tempo: "", note: "", alts: [] });   // an exercise: an empty one would be discarded on the way out
     await fns.goBackNow(); assert.deepStrictEqual([app.get().view, maps.trainings.has(made.id)], [{ name: "client", id: TPL, folder: "A", slide: s2.id }, true], "Back: the folder, on Week 2; the template with its exercise stays");
     fns.go({ name: "client", id: TPL }); fns.newWorkoutHere();
     assert.deepStrictEqual(maps.trainings.get(app.get().view.id).template, { program: "My templates", phase: 0, stage: 0, n: 2 }, "on the Templates page: the next of My templates");
@@ -194,13 +194,13 @@ test("New slide: named by him; the folder's first takes the templates in the fol
 test("Rename shows the name in the field and saves the new one (Save, purple); the same name changes nothing", async () => {
   setup(FOLDERS, TPLS, { name: "client", id: TPL, folder: "B", slide: "S2" }); const ask = asking();
   try {
-    const same = fns.tplMoreItems().find((it) => it.label === "Rename slide").onPick(); await tick(400); ask.yes(); await same;
+    const same = fns.tplMoreItems().find((it) => it.label === "Rename Slide").onPick(); await tick(400); ask.yes(); await same;
     assert.deepStrictEqual([fns.tplNode("S2").name, maps.folderTouched.size, maps.dirty.size], ["Week 2", 0, 0], "Save on the same name: nothing changed, nothing to save");
-    const p = fns.tplMoreItems().find((it) => it.label === "Rename folder").onPick();
-    assert.deepStrictEqual(sheet(), { up: true, title: "Rename folder", text: null, field: "Phase 1", yes: "Save", red: false });
+    const p = fns.tplMoreItems().find((it) => it.label === "Rename Folder").onPick();
+    assert.deepStrictEqual(sheet(), { up: true, title: "Rename Folder", text: null, field: "Phase 1", yes: "Save", red: false });
     await tick(400); ask.type("Phase 2"); ask.yes(); await p;
     assert.deepStrictEqual([fns.tplNode("B").name, maps.folderTouched.get("B")], ["Phase 2", TPL]);
-    const q = fns.tplMoreItems().find((it) => it.label === "Rename slide").onPick();
+    const q = fns.tplMoreItems().find((it) => it.label === "Rename Slide").onPick();
     assert.deepStrictEqual(sheet().field, "Week 2", "the slide shown"); await tick(400); ask.type("Deload"); ask.yes(); await q;
     assert.deepStrictEqual([fns.tplNode("S2").name, fns.tplNode("S1").name], ["Deload", "Week 1"]);
     assert.deepStrictEqual([...maps.folderTouched.keys()].sort(), ["B", "S2"], "only what was renamed is marked as this device's");
@@ -210,23 +210,23 @@ test("Rename shows the name in the field and saves the new one (Save, purple); t
 test("Delete slide and Delete folder ask first (red), saying where the templates go; Cancel keeps all; Delete moves them to My templates after the loose ones, in the order they were shown, and goes up when its page went", async () => {
   setup(FOLDERS, TPLS, { name: "client", id: TPL, folder: "B", slide: "S1" }); const ask = asking();
   try {
-    const no = fns.tplMoreItems().find((it) => it.label === "Delete slide").onPick();
-    assert.deepStrictEqual(sheet(), { up: true, title: "Delete “Week 1”?", text: "Its 2 templates move to My templates.", field: null, yes: "Delete", red: true });
+    const no = fns.tplMoreItems().find((it) => it.label === "Delete Slide").onPick();
+    assert.deepStrictEqual(sheet(), { up: true, title: "Delete “Week 1”?", text: "Its 2 templates move to My Templates.", field: null, yes: "Delete", red: true });
     await tick(400); ask.no(); assert.strictEqual(await no, undefined);
     assert.deepStrictEqual([fns.tplNodes().length, meta("t1")], [5, ["My templates", 1, "S1"]], "Cancel: all as it was");
-    const slide = fns.tplMoreItems().find((it) => it.label === "Delete slide").onPick(); await tick(400); ask.yes(); await slide;
+    const slide = fns.tplMoreItems().find((it) => it.label === "Delete Slide").onPick(); await tick(400); ask.yes(); await slide;
     assert.deepStrictEqual([meta("t1"), meta("t2"), meta("t5")], [["My templates", 2, null], ["My templates", 3, null], ["My templates", 1, null]], "after Workout 1 of My templates");
     assert.deepStrictEqual([fns.tplNode("S1"), maps.deletedFolders.get("S1"), app.get().view.folder, app.get().view.slide || null, fns.tplSlide(fns.tplNode("B")).id], [null, TPL, "B", null, "S2"], "the folder's page stays, on the slide left");
-    const folder = (() => { fns.go(fns.tplPage("A")); return fns.tplMoreItems().find((it) => it.label === "Delete folder").onPick(); })();
-    assert.deepStrictEqual(sheet(), { up: true, title: "Delete “Summer block”?", text: "Its folder and slide go too, and its 2 templates move to My templates.", field: null, yes: "Delete", red: true }, "what goes with it (Phase 1 and its Week 2), and its folders' and slides' templates counted too");
+    const folder = (() => { fns.go(fns.tplPage("A")); return fns.tplMoreItems().find((it) => it.label === "Delete Folder").onPick(); })();
+    assert.deepStrictEqual(sheet(), { up: true, title: "Delete “Summer block”?", text: "Its folder and slide go too, and its 2 templates move to My Templates.", field: null, yes: "Delete", red: true }, "what goes with it (Phase 1 and its Week 2), and its folders' and slides' templates counted too");
     await tick(400); ask.yes(); await folder;
     assert.deepStrictEqual([meta("t4"), meta("t3")], [["My templates", 4, null], ["My templates", 5, null]], "Phase 1's own, then its slides'");
     assert.deepStrictEqual([fns.tplNodes().map((f) => f.id), [...maps.deletedFolders.keys()].sort(), app.get().view], [["H"], ["A", "B", "S1", "S2"], { name: "client", id: TPL }], "the tree gone, each kept from a merge; up to the Templates page");
     assert.ok(maps.dirty.has("clients/" + TPL) && maps.dirty.has("trainings/t3"), "the folders and the templates saved");
-    fns.go(fns.tplPage("H")); const empty = fns.tplMoreItems().find((it) => it.label === "Delete folder").onPick();
+    fns.go(fns.tplPage("H")); const empty = fns.tplMoreItems().find((it) => it.label === "Delete Folder").onPick();
     assert.strictEqual(sheet().text, "The folder is empty."); await tick(400); ask.no(); await empty;
     setup(FOLDERS, TPLS, { name: "client", id: TPL, folder: "B", slide: "S2" });
-    const inner = fns.tplMoreItems().find((it) => it.label === "Delete folder").onPick(); await tick(400); ask.yes(); await inner;
+    const inner = fns.tplMoreItems().find((it) => it.label === "Delete Folder").onPick(); await tick(400); ask.yes(); await inner;
     assert.deepStrictEqual([app.get().view, $("backLabel").textContent], [{ name: "client", id: TPL, folder: "A" }, "Templates"], "a folder inside a folder, deleted from its own page: up to its folder");
   } finally { ask.done(); quiet(); }
 });
@@ -234,13 +234,13 @@ test("Delete slide and Delete folder ask first (red), saying where the templates
 test("one template in a slide: “Its template moves”; a sync that takes the folder away while the question is up leaves nothing to do", async () => {
   setup([node("A", "Solo", null, "folder", 1), node("S", "Only", "A", "slide", 2)], [T("t1", MINE(1, "S"))], { name: "client", id: TPL, folder: "A" }); const ask = asking();
   try {
-    const p = fns.tplMoreItems().find((it) => it.label === "Delete slide").onPick();
-    assert.strictEqual(sheet().text, "Its template moves to My templates.");
+    const p = fns.tplMoreItems().find((it) => it.label === "Delete Slide").onPick();
+    assert.strictEqual(sheet().text, "Its template moves to My Templates.");
     maps.clients.get(TPL).folders = []; await tick(400); ask.yes(); await p;
     setup([node("A", "Solo", null, "folder", 1), node("S", "Only", "A", "slide", 2), node("S2", "Two", "A", "slide", 3), node("B", "Inner", "A", "folder", 4)], [], { name: "client", id: TPL, folder: "A" });
-    const q = fns.tplMoreItems().find((it) => it.label === "Delete folder").onPick(); assert.strictEqual(sheet().text, "Its folder and slides go too."); await tick(400); ask.no(); await q;
+    const q = fns.tplMoreItems().find((it) => it.label === "Delete Folder").onPick(); assert.strictEqual(sheet().text, "Its folder and slides go too."); await tick(400); ask.no(); await q;
     setup([node("A", "Solo", null, "folder", 1), node("S", "Only", "A", "slide", 2)], [T("t1", MINE(1, "S"))], { name: "client", id: TPL, folder: "A" });
-    const r = fns.tplMoreItems().find((it) => it.label === "Delete folder").onPick(); assert.strictEqual(sheet().text, "Its slide goes too, and its template moves to My templates."); await tick(400); ask.no(); await r;
+    const r = fns.tplMoreItems().find((it) => it.label === "Delete Folder").onPick(); assert.strictEqual(sheet().text, "Its slide goes too, and its template moves to My Templates."); await tick(400); ask.no(); await r;
     assert.deepStrictEqual([meta("t1"), maps.deletedFolders.size], [["My templates", 1, "S"], 0], "nothing moved, nothing marked");
   } finally { ask.done(); quiet(); }
 });
@@ -253,7 +253,7 @@ test("the From template pill's path for one in his folders: folder, folder, slid
   assert.deepStrictEqual(fns.templateHome(maps.trainings.get("t3")), { name: "client", id: TPL, folder: "B", slide: "S2" });
   assert.deepStrictEqual(fns.templateHome(maps.trainings.get("t4")), { name: "client", id: TPL, folder: "B" });
   maps.trainings.get("t3").template.folder = "gone";
-  assert.deepStrictEqual([fns.templatePath(maps.trainings.get("t3")), fns.templateHome(maps.trainings.get("t3"))], ["My templates · Workout 1", { name: "client", id: TPL }], "its folder deleted on another device: loose, in My templates");
+  assert.deepStrictEqual([fns.templatePath(maps.trainings.get("t3")), fns.templateHome(maps.trainings.get("t3"))], ["My Templates · Workout 1", { name: "client", id: TPL }], "its folder deleted on another device: loose, in My templates");
   quiet();
 });
 
@@ -282,7 +282,7 @@ test("a template opened before (its draft still clean) moves out with its slide'
   setup(FOLDERS, TPLS, { name: "client", id: TPL, folder: "B", slide: "S1" }); const ask = asking();
   try {
     app.set({ templateDraft: { id: "t1", snapshot: JSON.stringify(maps.trainings.get("t1")), dirty: false, saving: false } });   // he looked at Workout 1 and came back without changing it
-    const p = fns.tplMoreItems().find((it) => it.label === "Delete slide").onPick(); await tick(400); ask.yes(); await p;
+    const p = fns.tplMoreItems().find((it) => it.label === "Delete Slide").onPick(); await tick(400); ask.yes(); await p;
     const d = app.get().templateDraft;
     assert.deepStrictEqual([meta("t1"), d.dirty, d.snapshot === JSON.stringify(maps.trainings.get("t1")), maps.dirty.has("trainings/t1")], [["My templates", 2, null], false, true, true], "saved past the clean draft (tidySave), the draft still clean");
   } finally { ask.done(); app.set({ templateDraft: null }); quiet(); }
@@ -304,7 +304,7 @@ test("his folder's page is left and found again under one key: opened from its r
     globalThis.scrollY = 210; fns.go(fns.tplPage("B"));
     assert.strictEqual(fns.backKey(), fns.viewKey({ name: "client", id: TPL, folder: "A", slide: "AS2" }) + "||");
     await fns.goBackNow(); assert.deepStrictEqual([app.get().view, ys[ys.length - 1]], [{ name: "client", id: TPL, folder: "A", slide: "AS2" }, 210], "Back from Phase 1: Summer block on Week 2, where he left it");
-    fns.go(fns.tplPage("B")); const p = fns.tplMoreItems().find((it) => it.label === "Delete folder").onPick(); await tick(400); ask.yes(); await p;
+    fns.go(fns.tplPage("B")); const p = fns.tplMoreItems().find((it) => it.label === "Delete Folder").onPick(); await tick(400); ask.yes(); await p;
     assert.deepStrictEqual(app.get().view, { name: "client", id: TPL, folder: "A", slide: "AS2" }, "Phase 1 deleted from its own page: up to Summer block, on Week 2");
   } finally { globalThis.scrollTo = real; globalThis.scrollY = 0; ask.done(); quiet(); }
 });
@@ -331,7 +331,7 @@ test("Delete template, on a template in his folders, lands where Back goes: its 
 test("Delete folder reads what is in it again once he answers: a folder and a slide a sync brought in while the question was up go with it", async () => {
   setup(FOLDERS, TPLS, { name: "client", id: TPL, folder: "A" }); const ask = asking();
   try {
-    const p = fns.tplMoreItems().find((it) => it.label === "Delete folder").onPick();
+    const p = fns.tplMoreItems().find((it) => it.label === "Delete Folder").onPick();
     const tc = maps.clients.get(TPL); tc.folders = [...tc.folders, node("C", "Phase 2", "A", "folder", 20), node("CS", "Week 1", "C", "slide", 21)]; maps.trainings.set("t9", T("t9", MINE(1, "CS")));   // made on his iPhone, synced in meanwhile
     await tick(400); ask.yes(); await p;
     assert.deepStrictEqual([fns.tplNodes().map((f) => f.id), maps.deletedFolders.has("C"), maps.deletedFolders.has("CS"), meta("t9")[0], meta("t9")[2]], [["H"], true, true, "My templates", null], "nothing left behind at the top; its template loose too");
@@ -385,21 +385,21 @@ test("Reorder on the Templates page (his ask, 12 Nov: \"in this slide I should h
 });
 test("Reorder folders inside a folder: offered first in the … where two folders or more stand in it, puts them in order under Folders; one folder alone offers none", () => {
   setup([...FOLDERS, node("B2", "Phase 2", "A", "folder", 9)], TPLS, { name: "client", id: TPL, folder: "A" });
-  assert.deepStrictEqual(menu(), ["Reorder folders", "Rename folder", "red Delete folder"]);
+  assert.deepStrictEqual(menu(), ["Reorder Folders", "Rename Folder", "red Delete Folder"]);
   drawing((got) => {
-    fns.tplMoreItems().find((it) => it.label === "Reorder folders").onPick();
+    fns.tplMoreItems().find((it) => it.label === "Reorder Folders").onPick();
     assert.deepStrictEqual([pageNow(), read(got())], [["Templates", "Summer block"], ["# Folders", "≡ Phase 1", "≡ Phase 2"]]);
     fns.moveFolderTo("B2", 0); assert.deepStrictEqual(read(got()), ["# Folders", "≡ Phase 2", "≡ Phase 1"]);
     fns.doneTplOrder(); assert.deepStrictEqual(read(got()).slice(0, 3), ["# Folders", "> Phase 2 · 0 workouts", "> Phase 1 · 4 workouts"]);
   });
-  fns.go(fns.tplPage("B")); assert.ok(!menu().includes("Reorder folders"), "no folders inside Phase 1: nothing to reorder");
+  fns.go(fns.tplPage("B")); assert.ok(!menu().includes("Reorder Folders"), "no folders inside Phase 1: nothing to reorder");
   quiet();
 });
 
 test("Reorder by the finger: the grip lifts the row and the others slide out of its way; let go, it lands where the finger left it (however far it went, within the list); a sync's redraw waits while it is held; a second move marks only the folders that moved; on the Templates page a built-in program moves too", () => {
   setup([...FOLDERS, node("B2", "Phase 2", "A", "folder", 9), node("B3", "Phase 3", "A", "folder", 10)], TPLS, { name: "client", id: TPL, folder: "A" });   // inside Summer block: Phase 1, Phase 2, Phase 3
   drawing((got) => {
-    fns.tplMoreItems().find((it) => it.label === "Reorder folders").onPick();
+    fns.tplMoreItems().find((it) => it.label === "Reorder Folders").onPick();
     const lay = () => { const ul = got()[1]; ul.children = ul.kids; ul.kids.forEach((li, k) => { li.parentElement = ul; li.getBoundingClientRect = () => ({ top: 100 + k * 56, bottom: 156 + k * 56, height: 56 }); li.setPointerCapture = () => {}; }); return ul; };   // the rows as a page lays them out: 56 tall, one under the other
     const press = (li, y) => li.on.pointerdown[0]({ button: 0, pointerType: "touch", pointerId: 1, clientY: y, target: { closest: (sel) => (sel === ".grip" ? {} : null) } });
     let ul = lay(); const [p1, p2, p3] = ul.kids;
@@ -423,7 +423,7 @@ test("Reorder by the finger: the grip lifts the row and the others slide out of 
 });
 test("Reorder ends when its page goes from under it: a folder being reordered, deleted on another device, leaves the Templates page as it is (no grips there)", () => {
   setup([...FOLDERS, node("B2", "Phase 2", "A", "folder", 9)], TPLS, { name: "client", id: TPL, folder: "A" });
-  fns.tplMoreItems().find((it) => it.label === "Reorder folders").onPick(); assert.strictEqual(fns.tplOrderOn(), true);
+  fns.tplMoreItems().find((it) => it.label === "Reorder Folders").onPick(); assert.strictEqual(fns.tplOrderOn(), true);
   maps.clients.get(TPL).folders = maps.clients.get(TPL).folders.filter((x) => x.id !== "A" && x.parent !== "A"); fns.render();   // a sync took Summer block away
   assert.deepStrictEqual([app.get().view, fns.tplOrderOn(), $("tMore").hidden, $("navDone").hidden], [{ name: "client", id: TPL }, false, false, true], "on the Templates page, as it is");
   quiet();
@@ -465,13 +465,13 @@ test("a built-in program, as a folder, looks as it did and does what his folders
     fns.go(fns.tplPage("b:Fat Burn/1")); assert.deepStrictEqual([pageNow(), read(got())], [["Fat Burn", "Phase 1 · Base"], ["tabs [Week 1] Week 2", "tpl b1"]]);
   });
   assert.strictEqual(fns.templatePath(maps.trainings.get("b1")), "Fat Burn · Phase 1 · Base · Week 1 · Workout 1");
-  fns.go(fns.tplPage("b:Fat Burn")); assert.deepStrictEqual([adds(), menu()], [["New template", "New folder", "New slide"], ["Rename folder", "red Delete folder"]], "every folder action, as on his own");
+  fns.go(fns.tplPage("b:Fat Burn")); assert.deepStrictEqual([adds(), menu()], [["New Template", "New Folder", "New Slide"], ["Rename Folder", "red Delete Folder"]], "every folder action, as on his own");
   fns.go({ name: "client", id: TPL, folder: "b:Fat Burn/1", slide: "b:Fat Burn/1/2" }); fns.newWorkoutHere();
   assert.deepStrictEqual(maps.trainings.get(app.get().view.id).template, { program: "My templates", phase: 0, stage: 0, n: 2, folder: "b:Fat Burn/1/2" }, "New template into Week 2: after its Workout 1");
   const ask = asking();
   try {
-    fns.go(fns.tplPage("b:Fat Burn")); const p = fns.tplMoreItems().find((it) => it.label === "Delete folder").onPick();
-    assert.strictEqual(sheet().text, "Its folder and slides go too, and its 2 templates move to My templates.", "(the empty one the + made went when its page was left)");
+    fns.go(fns.tplPage("b:Fat Burn")); const p = fns.tplMoreItems().find((it) => it.label === "Delete Folder").onPick();
+    assert.strictEqual(sheet().text, "Its folder and slides go too, and its 2 templates move to My Templates.", "(the empty one the + made went when its page was left)");
     await tick(400); ask.yes(); await p;
     assert.deepStrictEqual([meta("b1"), meta("b2"), fns.tplNode("b:Fat Burn"), app.get().view], [["My templates", 2, null], ["My templates", 3, null], null, { name: "client", id: TPL }], "after My templates' Workout 1, in the order shown; Fat Burn gone");
     assert.strictEqual(fns.adoptBuiltins(), false, "its templates are his own now: Fat Burn is not made again");
@@ -620,14 +620,14 @@ const pickDays = (day) => { const dp = fns.datePicker(), pick = dp.onPick; fns.c
 
 test("Use all, choosing a template for a client's empty workout: the slide's workouts in their order, Workout 1 into that workout, the rest a day each after it, from the day picked; then the week's page stays, no longer choosing, with the note (v333: their page until then)", async () => {
   setup(FOLDERS, TPLS, { name: "client", id: "c1" }); await tick();
-  maps.trainings.get("t2").rows[0].name = "Deadlift"; maps.trainings.get("t4").rows[0].name = "Bench press";   // each template its own exercise
+  maps.trainings.get("t2").rows[0].name = "Deadlift"; maps.trainings.get("t4").rows[0].name = "Bench Press";   // each template its own exercise
   maps.trainings.set("w0", W0({ inPerson: true }));                     // In person, set on it
   fns.go({ name: "training", id: "w0" }); await tick();
   fns.fromTemplate(maps.trainings.get("w0")); await tick();             // From template on it
   assert.deepStrictEqual([fns.choosing().pickFor, fns.choosing().fillFor, app.get().view], ["c1", "w0", { name: "client", id: TPL, program: null, phase: null, stage: null }], "choosing for it");
   fns.go(fns.tplPage("B")); await tick();
   const kids = drawing((got) => { fns.render(); return got(); });
-  assert.deepStrictEqual(read(kids), ["tabs [Week 1] Week 2", "bar 3 workouts · Use all", "tpl t1", "tpl t2", "tpl t4"], "how many, and Use all, above the slide's list (Workout 1, 2, 3: the one in the folder itself counts with the first slide)");
+  assert.deepStrictEqual(read(kids), ["tabs [Week 1] Week 2", "bar 3 workouts · Use All", "tpl t1", "tpl t2", "tpl t4"], "how many, and Use all, above the slide's list (Workout 1, 2, 3: the one in the folder itself counts with the first slide)");
   const use = kids.find((e) => e.className === "listbar").kids[1];
   assert.deepStrictEqual([use.style.color, use.className], ["var(--brand-text)", "btn quiet use-all"], "the purple as text, as the pick note's Cancel above it (the v282 review: the fill purple reads 4.2:1 on the dark page)");
   const find = (e, c) => (e.className === c ? e : (e.kids || []).reduce((f, k) => f || find(k, c), null)), chevs = kids.find((e) => e.className === "list").kids.map((li) => find(li, "tpl-use"));   // (its own button since v288: the card opens the preview)
@@ -638,7 +638,7 @@ test("Use all, choosing a template for a client's empty workout: the slide's wor
   assert.deepStrictEqual(dp && [dp.title, dp.selected, dp.moving, dp.clientId], ["Add Week 1 to Jane", "2026-11-27", "w0", "c1"], "the client's calendar, on the workout's own day, its chip outlined: it moves to the first day picked");
   for (const k of ["trainings/w0"]) { maps.dirty.delete(k); clearTimeout(maps.timers.get(k)); maps.timers.delete(k); }   // nothing of it waiting before the pick
   pickDays("2026-11-30");
-  assert.deepStrictEqual(theirs("c1"), [["2026-11-30", "Workout 1", "t1", "Back squat"], ["2026-12-01", "Workout 2", "t2", "Deadlift"], ["2026-12-02", "Workout 3", "t4", "Bench press"]], "Workout 1 on the day picked, the rest a day each after it, across the month's end, each with its own exercises");
+  assert.deepStrictEqual(theirs("c1"), [["2026-11-30", "Workout 1", "t1", "Back Squat"], ["2026-12-01", "Workout 2", "t2", "Deadlift"], ["2026-12-02", "Workout 3", "t4", "Bench Press"]], "Workout 1 on the day picked, the rest a day each after it, across the month's end, each with its own exercises");
   const w0 = maps.trainings.get("w0");
   assert.deepStrictEqual([w0 && w0.date, w0 && w0.title, w0 && w0.fromTemplate, w0 && w0.inPerson], ["2026-11-30", "Workout 1", "t1", true], "the empty workout is Workout 1, where it is: on the day picked, its In person kept");
   assert.ok((maps.trainerState.get("w0") || new Set()).has("date"), "its new day is his: it wins when the save meets a newer server copy");
@@ -675,7 +675,7 @@ test("Use all shows only while choosing, and only for two or more; a slide's nam
   assert.deepStrictEqual(drawing((got) => { fns.render(); return read(got()); }), ["tabs Week 1 [Week 2]", "tpl t3"], "one workout: its Use is all there is");
   maps.trainings.set("a1", T("a1", MINE(1, "A"))); maps.trainings.set("a2", T("a2", MINE(2, "A"))); app.set({ view: { name: "client", id: TPL, folder: "A" } });
   const top = drawing((got) => { fns.render(); return got(); });
-  assert.deepStrictEqual(read(top), ["# Folders", "> Phase 1 · 4 workouts", "bar 2 workouts · Use all", "tpl a1", "tpl a2"], "a folder with folders and templates of its own: the bar stands in for the Templates heading (two headings in a row read as one too many: the v282 review)");
+  assert.deepStrictEqual(read(top), ["# Folders", "> Phase 1 · 4 workouts", "bar 2 workouts · Use All", "tpl a1", "tpl a2"], "a folder with folders and templates of its own: the bar stands in for the Templates heading (two headings in a row read as one too many: the v282 review)");
   assert.strictEqual(top[2].style.marginTop, "24px", "where that heading stood");
   fns.setPickFor(null);
   assert.deepStrictEqual(drawing((got) => { fns.render(); return read(got()); }), ["# Folders", "> Phase 1 · 4 workouts", "# Templates", "tpl a1", "tpl a2"], "only looking: the heading as before");
@@ -683,12 +683,12 @@ test("Use all shows only while choosing, and only for two or more; a slide's nam
   maps.trainings.delete("a1"); maps.trainings.delete("a2");
   app.set({ view: { name: "client", id: TPL, folder: "H" } });
   const kids = drawing((got) => { fns.render(); return got(); });
-  assert.deepStrictEqual(read(kids), ["bar 2 workouts · Use all", "tpl h1", "tpl h2"], "a folder with no slides: its own, Workout 1 first");
+  assert.deepStrictEqual(read(kids), ["bar 2 workouts · Use All", "tpl h1", "tpl h2"], "a folder with no slides: its own, Workout 1 first");
   kids[0].kids[1].on.click[0]();
   assert.deepStrictEqual([fns.datePicker().title, fns.datePicker().moving, fns.datePicker().selected], ["Add Rehab to Jane", null, fns.today()], "named by the folder; no workout of theirs to fill, so none moves, and it opens on today");
   maps.trainings.delete("h1");
   pickDays("2026-10-31");
-  assert.deepStrictEqual(theirs("c1"), [["2026-10-31", "Workout 2", "h2", "Back squat"]], "a template deleted on another device while the days were up: the rest, from the day picked");
+  assert.deepStrictEqual(theirs("c1"), [["2026-10-31", "Workout 2", "h2", "Back Squat"]], "a template deleted on another device while the days were up: the rest, from the day picked");
   maps.trainings.set("w0", W0({ skippedAt: "2026-11-27T10:00:00.000Z" })); fns.setPickFor("c1"); fns.setFillFor("w0"); app.set({ view: { name: "client", id: TPL, folder: "B" } });
   drawing((got) => { fns.render(); return got(); }).find((e) => e.className === "listbar").kids[1].on.click[0]();
   assert.deepStrictEqual([fns.datePicker().moving, fns.datePicker().selected], [null, fns.today()], "From template on a skipped one (History): it stays as it is, so nothing outlined, and the days open on today");
@@ -718,7 +718,7 @@ test("Use all into an empty workout across the clock change, one finished or fil
     assert.strictEqual(JSON.stringify(maps.trainings.get("w0")), before, why + ": left as it is");
     assert.strictEqual(fns.canFill(maps.trainings.get("w0"), "c1"), false, why + ": not one to fill");
     assert.deepStrictEqual(theirs("c1", "w0").map((x) => [x[0], x[1], x[2]]), [["2026-11-30", "Workout 1", "t1"], ["2026-12-01", "Workout 2", "t2"]], why + ": the whole week goes in beside it, by the templates' own names");
-    assert.ok([...maps.trainings.values()].filter((t) => t.clientId === "c1" && t.id !== "w0").every((t) => !t.inPerson), why + ": its In person not borrowed");
+    assert.ok([...maps.trainings.values()].filter((t) => t.clientId === "c1" && t.id !== "w0").every((t) => !t.inPerson), why + ": its In Person not borrowed");
   }
   quiet();
 });
@@ -726,11 +726,11 @@ test("Use all into an empty workout across the clock change, one finished or fil
 test("Use for a client, first in a folder's \"…\" when its page shows two templates or more: which client (the last one used first), the first day, then the week, the page staying with the note (v333); nothing from a page left meanwhile", async () => {
   setup(FOLDERS, TPLS, { name: "client", id: TPL, folder: "B" });
   maps.clients.set("c2", { id: "c2", name: "Bob", unit: "lb", sort: 9 }); maps.clients.get("c1").sort = 1;   // his Clients list: Jane, then Bob
-  assert.deepStrictEqual(menu(), ["Use for a client", "Rename slide", "Rename folder", "Move folder", "red Delete slide", "red Delete folder"]);
+  assert.deepStrictEqual(menu(), ["Use for a Client", "Rename Slide", "Rename Folder", "Move Folder", "red Delete Slide", "red Delete Folder"]);
   assert.strictEqual(fns.tplMoreItems()[0].icon, fns.menuIcons().calendar, "the calendar, as Reschedule's");
   app.set({ view: { name: "client", id: TPL, folder: "B", slide: "S2" } });
-  assert.ok(!menu().includes("Use for a client"), "Week 2 has one workout: nothing to add at once");
-  for (const view of [{ name: "client", id: TPL, folder: "A" }, { name: "client", id: TPL, folder: "H" }, { name: "client", id: TPL }]) { app.set({ view }); assert.ok(!menu().includes("Use for a client"), JSON.stringify(view)); }
+  assert.ok(!menu().includes("Use for a Client"), "Week 2 has one workout: nothing to add at once");
+  for (const view of [{ name: "client", id: TPL, folder: "A" }, { name: "client", id: TPL, folder: "H" }, { name: "client", id: TPL }]) { app.set({ view }); assert.ok(!menu().includes("Use for a Client"), JSON.stringify(view)); }
   app.set({ view: { name: "client", id: TPL, folder: "B" } }); fns.setPickFor("c1");
   assert.deepStrictEqual(menu(), [], "choosing for a client: no \"…\", Use all instead");
   fns.setPickFor(null);
@@ -743,15 +743,15 @@ test("Use for a client, first in a folder's \"…\" when its page shows two temp
     assert.strictEqual($("pickSheet").hidden, true, "a page with one workout left on it (a sync took the rest): nothing asked");
     app.set({ view: { name: "client", id: TPL, folder: "B" }, tab: "notes" });
     let p = drawing(() => fns.tplMoreItems()[0].onPick());
-    assert.deepStrictEqual([$("pickSheet").hidden, $("pickTitle").textContent], [false, "Add Week 1 to"], "which client");
+    assert.deepStrictEqual([$("pickSheet").hidden, $("pickTitle").textContent], [false, "Add Week 1 To"], "which client");
     await tick(400); cid("c2"); await p;
     assert.deepStrictEqual([fns.datePicker().title, fns.datePicker().selected, fns.datePicker().moving], ["Add Week 1 to Bob", fns.today(), null], "the first day, in Bob's calendar");
     pickDays("2026-11-30");
-    assert.deepStrictEqual(theirs("c2"), [["2026-11-30", "Workout 1", "t1", "Back squat"], ["2026-12-01", "Workout 2", "t2", "Back squat"], ["2026-12-02", "Workout 3", "t4", "Back squat"]], "Week 1, a day each from the one picked");
+    assert.deepStrictEqual(theirs("c2"), [["2026-11-30", "Workout 1", "t1", "Back Squat"], ["2026-12-01", "Workout 2", "t2", "Back Squat"], ["2026-12-02", "Workout 3", "t4", "Back Squat"]], "Week 1, a day each from the one picked");
     assert.deepStrictEqual([app.get().view, app.get().tab, fns.addedState().who, fns.addedState().go], [{ name: "client", id: TPL, folder: "B" }, "notes", "Added to Bob", "Show"], "the folder's page stays, with the note (Bob's page, on Workouts, until v333)");
     app.set({ view: { name: "client", id: TPL, folder: "B" } }); fns.render();
     p = drawing(() => fns.tplMoreItems()[0].onPick());
-    assert.deepStrictEqual(people(), [["c2", "Bob", "last used"], ["c1", "Jane", ""]], "the last one used first, then his list's order");
+    assert.deepStrictEqual(people(), [["c2", "Bob", "Last Used"], ["c1", "Jane", ""]], "the last one used first, then his list's order");
     await tick(400); app.set({ view: { name: "client", id: "c1" } }); cid("c1"); await p;
     assert.strictEqual(fns.datePicker(), null, "Back while the clients were up: no days, nothing added");
     assert.strictEqual(theirs("c1").length, 0);
@@ -771,7 +771,7 @@ test("Use for a client, first in a folder's \"…\" when its page shows two temp
     maps.trainings.delete("t2"); pickDays("2026-11-30");
     assert.deepStrictEqual(theirs("c1").map((x) => [x[0], x[2]]), [["2026-11-30", "t1"], ["2026-12-01", "t4"]], "a template deleted while the days were up: the rest, a day each");
     app.set({ view: { name: "client", id: TPL, folder: "B", slide: "S2" } }); maps.trainings.set("t5", { ...maps.trainings.get("t5"), template: MINE(2, "S2") });
-    assert.deepStrictEqual([menu()[0], fns.weekName(fns.tplNode("B"))], ["Use for a client", "Week 2"], "Week 2 with two: its own name");
+    assert.deepStrictEqual([menu()[0], fns.weekName(fns.tplNode("B"))], ["Use for a Client", "Week 2"], "Week 2 with two: its own name");
     let again = 0; more.hidden = false; more.focus = () => { again++; }; sheetEl.contains = () => true; onNo = null;   // (the "\u2026" shown, as on the page)
     p = drawing(() => fns.tplMoreItems()[0].onPick()); await tick(400); onNo(); await p;
     delete more.focus; delete sheetEl.contains;
@@ -853,14 +853,14 @@ test("the Templates pages' rows swipe to Delete (red) and, outermost, Move to (p
   setup(FOLDERS, TPLS, { name: "client", id: TPL });
   let kids = drawing((got) => { fns.render(); return got(); });
   const byKey = (k) => rowsOf(kids).find((li) => li.dataset.tid === k || li.dataset.fid === k);
-  assert.deepStrictEqual(swipeOf(byKey("t5")), ["sa-del:Delete", "sa-move:Move to"], "a template of My templates: Delete, then Move to outermost (his ask, 12 Nov: \"move to sits on the right of delete\")");
-  assert.deepStrictEqual([ctxOf(byKey("t5")), byKey("t5")._ctx().map((it) => it.icon), typeof byKey("t5")._full, byKey("t5")._ctx.ok()], [["Move to", "red Delete"], [fns.menuIcons().folder, fns.menuIcons().trash], "function", true], "its long press and right-click: the same two, Delete last and red; the full swipe moves it");
-  assert.deepStrictEqual([swipeOf(byKey("H")), swipeOf(byKey("A"))], [["sa-del:Delete", "sa-move:Move to"], ["sa-del:Delete"]], "his folders: Rehab can go into Summer block; Summer block has a folder inside, so it stays at the top: Delete alone");
+  assert.deepStrictEqual(swipeOf(byKey("t5")), ["sa-del:Delete", "sa-move:Move To"], "a template of My templates: Delete, then Move to outermost (his ask, 12 Nov: \"move to sits on the right of delete\")");
+  assert.deepStrictEqual([ctxOf(byKey("t5")), byKey("t5")._ctx().map((it) => it.icon), typeof byKey("t5")._full, byKey("t5")._ctx.ok()], [["Move To", "red Delete"], [fns.menuIcons().folder, fns.menuIcons().trash], "function", true], "its long press and right-click: the same two, Delete last and red; the full swipe moves it");
+  assert.deepStrictEqual([swipeOf(byKey("H")), swipeOf(byKey("A"))], [["sa-del:Delete", "sa-move:Move To"], ["sa-del:Delete"]], "his folders: Rehab can go into Summer block; Summer block has a folder inside, so it stays at the top: Delete alone");
   assert.deepStrictEqual(ctxOf(byKey("A")), ["red Delete"]);
   assert.strictEqual(rowsOf(kids).find((li) => !li.dataset.tid && !li.dataset.fid).classList.contains("swipe-row"), false, "a built-in program not yet a folder: no swipe");
   app.set({ view: { name: "client", id: TPL, folder: "A" } });
   kids = drawing((got) => { fns.render(); return got(); });
-  assert.deepStrictEqual(swipeOf(byKey("B")), ["sa-del:Delete", "sa-move:Move to"], "a folder inside a folder: to the top, or into another top folder");
+  assert.deepStrictEqual(swipeOf(byKey("B")), ["sa-del:Delete", "sa-move:Move To"], "a folder inside a folder: to the top, or into another top folder");
   app.set({ view: { name: "client", id: TPL, folder: "B" } });
   kids = drawing((got) => { fns.render(); return got(); });
   assert.deepStrictEqual(["t1", "t2", "t4"].map((k) => swipeOf(byKey(k)).length), [2, 2, 2], "every template on a week");
@@ -889,7 +889,7 @@ test("the Templates pages' rows swipe to Delete (red) and, outermost, Move to (p
   setup(FOLDERS, BTPLS, { name: "client", id: TPL }); fns.adoptBuiltins();
   app.set({ view: { name: "client", id: TPL, folder: "b:Fat Burn" } });
   kids = drawing((got) => { fns.render(); return got(); });
-  assert.deepStrictEqual(swipeOf(byKey("b:Fat Burn/1")), ["sa-del:Delete", "sa-move:Move to"], "its phase can go elsewhere, as his own (\"Everything is movable\")");
+  assert.deepStrictEqual(swipeOf(byKey("b:Fat Burn/1")), ["sa-del:Delete", "sa-move:Move To"], "its phase can go elsewhere, as his own (\"Everything is movable\")");
   quiet();
 });
 
@@ -898,9 +898,9 @@ test("Move to, step by step: My templates and his top folders; a folder opens to
   const sh = sheetOn();
   try {
     let p = fns.moveTemplate("t1");
-    assert.deepStrictEqual([$("pickTitle").textContent, $("pickUp").hidden, sh.list()], ["Move “Workout 1” to", true, ["to: My templates", "to:H Rehab", "in:A Summer block"]], "the top: My templates, his folders in his order (Rehab has neither weeks nor folders: it takes it as it is)");
+    assert.deepStrictEqual([$("pickTitle").textContent, $("pickUp").hidden, sh.list()], ["Move “Workout 1” To", true, ["to: My Templates", "to:H Rehab", "in:A Summer block"]], "the top: My templates, his folders in his order (Rehab has neither weeks nor folders: it takes it as it is)");
     await tick(400); sh.tap("in:A"); await tick(0);
-    assert.deepStrictEqual([$("pickTitle").textContent, $("pickUp").hidden, $("pickUpName").textContent, sh.list()], ["Summer block", false, "Templates", ["to:A Summer block (This folder)", "in:B Phase 1"]], "a folder with folders and no weeks: its own templates' place, and its folders");
+    assert.deepStrictEqual([$("pickTitle").textContent, $("pickUp").hidden, $("pickUpName").textContent, sh.list()], ["Summer block", false, "Templates", ["to:A Summer block (This Folder)", "in:B Phase 1"]], "a folder with folders and no weeks: its own templates' place, and its folders");
     await tick(400); sh.tap("in:B"); await tick(0);
     assert.deepStrictEqual([$("pickTitle").textContent, $("pickUpName").textContent, sh.list()], ["Phase 1", "Summer block", ["~to:S1 Week 1 (Current)", "to:S2 Week 2"]], "its weeks; the one it is on now greyed");
     await tick(400); sh.onUp(); await tick(0);
@@ -913,7 +913,7 @@ test("Move to, step by step: My templates and his top folders; a folder opens to
     p = fns.moveTemplate("t1"); await tick(400); sh.tap("to:");
     assert.deepStrictEqual([await p, meta("t1")], [true, ["My templates", 2, null]], "to My templates: loose, after Workout 1 there");
     p = fns.moveTemplate("t1");
-    assert.ok(sh.list()[0].startsWith("~to: My templates (Current)"), "where it is now, at the top too");
+    assert.ok(sh.list()[0].startsWith("~to: My Templates (Current)"), "where it is now, at the top too");
     await tick(400); sh.onNo(); await p;
     p = fns.moveTemplate("b1"); await tick(400);
     assert.ok(!sh.list().some((r) => r.startsWith("~")), "a built-in one not yet in a folder: nowhere is its place yet");
@@ -927,7 +927,7 @@ test("Move to, step by step: My templates and his top folders; a folder opens to
     p = fns.moveTemplate("t4"); const other = fns.sheetList({ title: "Something else", rows: [] });
     assert.deepStrictEqual([await p, meta("t4")[2]], [false, "B"], "another sheet put over it: Move to stops, nothing moved");
     await tick(400); sh.onNo(); await other;
-    app.set({ view: { name: "training", id: "t4" } }); const item = fns.moreItems(maps.trainings.get("t4")).find((it) => it.label === "Move to");
+    app.set({ view: { name: "training", id: "t4" } }); const item = fns.moreItems(maps.trainings.get("t4")).find((it) => it.label === "Move To");
     app.set({ view: { name: "client", id: TPL, folder: "B" } }); $("pickSheet").hidden = true; item.onPick();
     assert.strictEqual($("pickSheet").hidden, true, "a template page's Move to, picked from a menu its page has left: nothing asked");
   } finally { sh.off(); }
@@ -941,7 +941,7 @@ test("Move to on a folder's row: the top or another top folder, never deeper tha
     assert.deepStrictEqual([fns.folderPlaces(fns.tplNode("H")), fns.folderPlaces(fns.tplNode("A")), fns.folderPlaces(fns.tplNode("B"))], [[{ id: "A", name: "Summer block" }], [], [{ id: "", name: "Templates" }, { id: "H", name: "Rehab" }]], "Rehab into Summer block; Summer block (a folder inside) stays at the top; Phase 1 to the top or into Rehab");
     assert.strictEqual(await fns.moveFolder("A"), false, "nowhere to go: nothing asked");
     let p = fns.moveFolder("B");
-    assert.deepStrictEqual([$("pickTitle").textContent, $("pickUp").hidden, sh.list()], ["Move “Phase 1” to", true, ["to: Templates (Top level)", "to:H Rehab"]]);
+    assert.deepStrictEqual([$("pickTitle").textContent, $("pickUp").hidden, sh.list()], ["Move “Phase 1” To", true, ["to: Templates (Top Level)", "to:H Rehab"]]);
     await tick(400); sh.tap("to:H");
     assert.deepStrictEqual([await p, place("B"), "sort" in maps.clients.get(TPL).folders.find((x) => x.id === "B"), maps.folderTouched.has("B"), maps.dirty.has("clients/" + TPL)], [true, "H", false, true, true], "into Rehab, after the folders he put in order there; this device's change, saved");
     assert.deepStrictEqual([fns.tplKids("H", "slide").length, fns.tplIn(new Set(["S1"])).map((t) => t.id).sort()], [0, ["t1", "t2"]], "its weeks and their templates go with it");
@@ -973,10 +973,10 @@ test("Delete on a template's row asks first, by its name (Workouts already made 
     try {
       const l1 = rowsOf(drawing((got) => { fns.render(); return got(); })).find((x) => x.dataset.tid === "t1");
       const q = l1.kids.find((k) => k.className === "swipe-acts").kids[1].on.click[0]({ stopPropagation() {} });
-      assert.strictEqual($("pickTitle").textContent, "Move “Workout 1” to", "the purple Move to behind the row opens the places");
+      assert.strictEqual($("pickTitle").textContent, "Move “Workout 1” To", "the purple Move to behind the row opens the places");
       await tick(400); sh.onNo(); await q;
       $("pickTitle").textContent = ""; const f = l1._full();
-      assert.strictEqual($("pickTitle").textContent, "Move \u201cWorkout 1\u201d to", "the full swipe: Move to, the outermost");
+      assert.strictEqual($("pickTitle").textContent, "Move \u201cWorkout 1\u201d To", "the full swipe: Move to, the outermost");
       await tick(400); sh.onNo(); await f;
     } finally { sh.off(); }
     app.set({ view: { name: "client", id: TPL } });
@@ -993,23 +993,23 @@ test("Move to everywhere it is offered, and what each leaves behind: a template'
   const sh = sheetOn(), a = asking();
   try {
     app.set({ view: { name: "training", id: "t1" } });
-    const mv = () => fns.moreItems(maps.trainings.get("t1")).find((it) => it.label === "Move to");
+    const mv = () => fns.moreItems(maps.trainings.get("t1")).find((it) => it.label === "Move To");
     $("pickTitle").textContent = ""; mv().onPick();
-    assert.strictEqual($("pickTitle").textContent, "Move “Workout 1” to", "a template's own page: its “…” has Move to");
+    assert.strictEqual($("pickTitle").textContent, "Move “Workout 1” To", "a template's own page: its “…” has Move to");
     await tick(400); sh.onNo(); await tick(0);
     app.set({ templateDraft: { id: "t1", snapshot: "{}", dirty: true, saving: false } });
     assert.strictEqual(mv(), undefined, "with unsaved changes: none until they are saved or discarded");
     $("pickSheet").hidden = true; assert.deepStrictEqual([await fns.moveTemplate("t1"), $("pickSheet").hidden], [false, true], "and a Move to begun before cannot slip into them");
     app.set({ templateDraft: null, view: { name: "client", id: TPL, folder: "B" } });
-    assert.ok(fns.tplMoreItems().some((it) => it.label === "Move folder"), "a folder's own “…”: Move folder, as its row's Move to");
-    app.set({ view: { name: "client", id: TPL, folder: "A" } }); assert.ok(!fns.tplMoreItems().some((it) => it.label === "Move folder"), "not for one with folders inside");
+    assert.ok(fns.tplMoreItems().some((it) => it.label === "Move Folder"), "a folder's own “…”: Move folder, as its row's Move to");
+    app.set({ view: { name: "client", id: TPL, folder: "A" } }); assert.ok(!fns.tplMoreItems().some((it) => it.label === "Move Folder"), "not for one with folders inside");
     app.set({ view: { name: "client", id: TPL } });
     const rows = rowsOf(drawing((got) => { fns.render(); return got(); })), h = rows.find((x) => x.dataset.fid === "H");
     $("pickTitle").textContent = ""; h.kids.find((k) => k.className === "swipe-acts").kids[1].on.click[0]({ stopPropagation() {} });
-    assert.strictEqual($("pickTitle").textContent, "Move “Rehab” to", "a folder row's Move to, behind the row");
+    assert.strictEqual($("pickTitle").textContent, "Move “Rehab” To", "a folder row's Move to, behind the row");
     await tick(400); sh.onNo(); await tick(0);
-    $("pickTitle").textContent = ""; h._ctx().find((it) => it.label === "Move to").onPick();
-    assert.strictEqual($("pickTitle").textContent, "Move “Rehab” to", "and in its menu");
+    $("pickTitle").textContent = ""; h._ctx().find((it) => it.label === "Move To").onPick();
+    assert.strictEqual($("pickTitle").textContent, "Move “Rehab” To", "and in its menu");
     await tick(400); sh.onNo(); await tick(0);
     $("askTitle").textContent = ""; const d = h._ctx().find((it) => it.label === "Delete").onPick();
     assert.strictEqual(sheet().title, "Delete “Rehab”?", "its menu's Delete asks its own question");
@@ -1033,18 +1033,18 @@ test("Move to everywhere it is offered, and what each leaves behind: a template'
 test("Move to on a stale copy of a template keeps the exercises another device gave it meanwhile, as any field it did not change (the v283 review); its own exercise edits still stand", async () => {
   const sb = makeSupabase(); coach(sb);
   maps.clients.set(TPL, { id: TPL, name: "Templates", kind: "templates", folders: JSON.parse(JSON.stringify(FOLDERS)) });
-  const old = T("t1", MINE(1, "S1")), there = { ...old, rows: [{ id: "x1", label: "1", name: "Front squat", sets: 5, reps: "5", rest: "", tempo: "", note: "", alts: [] }] };
+  const old = T("t1", MINE(1, "S1")), there = { ...old, rows: [{ id: "x1", label: "1", name: "Front Squat", sets: 5, reps: "5", rest: "", tempo: "", note: "", alts: [] }] };
   sb.seed("ft_trainings", "t1", there, { client_id: TPL });
   maps.seenAt.set("trainings/t1", "S0"); maps.seenDoc.set("trainings/t1", JSON.stringify(old));   // what this device last read: before the other device's edit
   maps.trainings.set("t1", JSON.parse(JSON.stringify(old)));
   fns.placeTemplate(maps.trainings.get("t1"), "H");
   await fns.cloudBackend.set("trainings", "t1", JSON.parse(JSON.stringify(maps.trainings.get("t1"))));
   const saved = sb.tables.ft_trainings.get("t1").data;
-  assert.deepStrictEqual([saved.rows.map((r) => r.name), saved.template.folder], [["Front squat"], "H"], "the other device's exercises, and the move made here");
-  const mine = { ...old, rows: [{ ...old.rows[0], name: "Box squat" }] };
+  assert.deepStrictEqual([saved.rows.map((r) => r.name), saved.template.folder], [["Front Squat"], "H"], "the other device's exercises, and the move made here");
+  const mine = { ...old, rows: [{ ...old.rows[0], name: "Box Squat" }] };
   sb.seed("ft_trainings", "t1", there, { client_id: TPL }); maps.seenAt.set("trainings/t1", "S0"); maps.seenDoc.set("trainings/t1", JSON.stringify(old));
   maps.trainings.set("t1", JSON.parse(JSON.stringify(mine)));
   await fns.cloudBackend.set("trainings", "t1", JSON.parse(JSON.stringify(mine)));
-  assert.deepStrictEqual(sb.tables.ft_trainings.get("t1").data.rows.map((r) => r.name), ["Box squat"], "an exercise edit made here still stands");
+  assert.deepStrictEqual(sb.tables.ft_trainings.get("t1").data.rows.map((r) => r.name), ["Box Squat"], "an exercise edit made here still stands");
   quiet();
 });

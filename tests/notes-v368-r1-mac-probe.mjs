@@ -9,7 +9,7 @@ await runScene(async (p) => {
   await p.evalJs(`(() => { const st = document.createElement("style"); st.textContent = "::-webkit-scrollbar { width: 15px; height: 15px; } ::-webkit-scrollbar-thumb { background: #aaa; }"; document.head.append(st); return true; })()`);   // a classic bar whatever this Mac's own setting (Show scroll bars: Automatically draws overlays, which take no room, on a Mac with no mouse): a styled one always takes its width, as inperson-bar-sb-probe.mjs does
   await own("swipe", async () => {
     await p.evalJs(`(async () => { const at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
-      __seed({ view: "client", c: { notes: { log: [{ id: "noten00001", at: at(1), text: "Lower back rounds after rep 6.", workout: { id: "t1", title: "Upper body" }, ex: { id: "a", name: "Back squat" } }] } }, rows: [{ id: "a", label: "1", name: "Back squat" }] }); await __wait(250);
+      __seed({ view: "client", c: { notes: { log: [{ id: "noten00001", at: at(1), text: "Lower back rounds after rep 6.", workout: { id: "t1", title: "Upper body" }, ex: { id: "a", name: "Back Squat" } }] } }, rows: [{ id: "a", label: "1", name: "Back Squat" }] }); await __wait(250);
       __i.set({ tab: "notes" }); __i.fns.render(); await __wait(200); document.getElementById("tileNotes").click(); await __wait(300); document.querySelector('#coachSeg button[data-side="own"]').click(); await __wait(300);
       [...document.querySelectorAll("#noteList button.co-row")].find((x) => /Lower back/.test(x.textContent)).click(); await __wait(600); __i.fns.forceSwipe(true); return true; })()`);
     const M = `({ cw: document.documentElement.clientWidth, barX: Math.round(document.querySelector("header .bar").getBoundingClientRect().left * 2) / 2 })`;

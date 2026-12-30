@@ -24,8 +24,8 @@ test("v355: every state keeps its chip on the calendar, in his app and the clien
     ["missed, its first week", W(-3), "miss", "miss"],
     ["missed, filed to History after a week", W(-12, { skippedAt: at(-5), missed: true }), "miss", "miss"],
     ["skipped by the client", W(-1, { skippedAt: at(-1), missed: false, skipReason: "Sick" }), "skip", "skip"],
-    ["his Late cancel", W(-1, { skippedAt: at(-1), missed: false, lateCancel: at(-1) }), "skip", "skip"],
-    ["his Late cancel of a filed missed one: as skipped for him, Missed as she reads it", W(-12, { skippedAt: at(-5), missed: true, lateCancel: at(-5) }), "skip", "miss"],
+    ["his Late Cancel", W(-1, { skippedAt: at(-1), missed: false, lateCancel: at(-1) }), "skip", "skip"],
+    ["his Late Cancel of a filed missed one: as skipped for him, Missed as she reads it", W(-12, { skippedAt: at(-5), missed: true, lateCancel: at(-5) }), "skip", "miss"],
   ];
   for (const [what, t, coach, client] of cases) assert.deepStrictEqual([state(t, false), state(t, true)], [coach, client], what);
 });

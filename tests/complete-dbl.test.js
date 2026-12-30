@@ -22,7 +22,7 @@ test("a double tap or double click on Complete last set: the second press lands 
   for (const [mode, who, key] of LAST) {
     const r = run("last", mode, who, key), at = who + " " + mode + ": ";
     assert.strictEqual(r.error, undefined, at + r.error + " " + JSON.stringify(r.tried || []));
-    assert.strictEqual(r.label, "Complete last set →", at + "the last open set");
+    assert.strictEqual(r.label, "Complete Last Set →", at + "the last open set");
     assert.deepStrictEqual(r.after.presses.map((x) => [x.at, x.passed]), [["complete", true], ["finish", false]], at + "the second press landed on Finish workout and went no further: " + JSON.stringify(r.after.presses));
     assert.deepStrictEqual([r.after.finished, r.after.cele, r.after.view, r.after.sets, r.after.done], [false, false, "training", 3, true], at + "the set logged once, the workout still open, no Congratulations");
     assert.strictEqual(r.after.ticks, 1, at + "the switch behind the button flipped once (the iPhone's tick)");
@@ -34,9 +34,9 @@ test("a double tap on Complete set mid-way or on Back to set N, and a double cli
   for (const [scene, mode, who, key] of MID) {
     const r = run(scene, mode, who, key), at = scene + " " + who + " " + mode + ": ";
     assert.strictEqual(r.error, undefined, at + r.error);
-    assert.strictEqual(r.label, scene === "back" ? "Back to set 2" : "Complete set →", at + "the button pressed");
+    assert.strictEqual(r.label, scene === "back" ? "Back to Set 2" : "Complete Set →", at + "the button pressed");
     assert.deepStrictEqual(r.after.presses.map((x) => [x.at, x.passed]), [["complete", true], ["complete", false]], at + "the second press landed on the button drawn again and went no further (it ticked again): " + JSON.stringify(r.after.presses));
-    assert.deepStrictEqual([r.after.sets, r.after.ticks, r.after.button], [1, 1, "Complete set →"], at + (scene === "back" ? "back on set 2, nothing logged" : "set 1 logged") + ", one tick");
+    assert.deepStrictEqual([r.after.sets, r.after.ticks, r.after.button], [1, 1, "Complete Set →"], at + (scene === "back" ? "back on set 2, nothing logged" : "set 1 logged") + ", one tick");
     assert.deepStrictEqual([r.later.sets, r.later.ticks], [2, 2], at + "the next press logs set 2 and ticks (the tick kept)");
   }
 });

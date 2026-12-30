@@ -114,7 +114,7 @@ const docH = {}; { const add0 = document.addEventListener; document.addEventList
 const app = (await import("../app/main.js")).internals();
 const { fns, maps } = app;
 const NOTES = () => ({ log: [{ id: "n1", at: new Date(Date.now() - 3 * 86400000).toISOString(), text: "Knee feels better. Full depth on goblet squats, no pain." }, { id: "n2", at: new Date(Date.now() - 20 * 86400000).toISOString(), text: "Left knee sore on deep lunges" }] });
-const ROW = (extra = {}) => ({ id: "r1", label: "1", name: "Back squat", sets: 4, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb", ...extra });
+const ROW = (extra = {}) => ({ id: "r1", label: "1", name: "Back Squat", sets: 4, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb", ...extra });
 function seed({ client = false, tab = "notes", c = {}, done = 0 } = {}) {
   fire(document.body, "keydown", { key: "Escape" });
   app.reset(); fns.setPreview(false); made.length = 0;
@@ -257,8 +257,8 @@ const out = {};
   const ago = (d) => daysLater(today(), -d), at = (d) => new Date(ago(d) + "T18:05:00").toISOString();
   const more = () => {                                                  // two card notes 15 and 16 days ago (Previous 30 Days), her note and her video sent on Seated row (Previous 7 Days)
     T("o1", "Lower body", ago(15), ROW({ id: "o1r", name: "Romanian deadlift", clientNote: "Hamstrings sore after.", clientNoteBy: "client", clientNoteAt: at(15) }));
-    T("o2", "Legs B", ago(16), ROW({ id: "o2r", name: "Walking lunge", clientNote: "Left knee clicked.", clientNoteBy: "coach", clientNoteAt: at(16) }));
-    T("o3", "Pull", ago(3), ROW({ id: "o3r", name: "Seated row", posts: [{ id: "avpost00009", at: at(3), by: "client", text: "Is my back straight?", video: { secs: 9, w: 406, h: 720, type: "mp4" } }, { id: "avpost00010", at: new Date(Date.now() - 2 * 86400000).toISOString(), by: "client", text: "Grip slipped on set 3." }] }));
+    T("o2", "Legs B", ago(16), ROW({ id: "o2r", name: "Walking Lunge", clientNote: "Left knee clicked.", clientNoteBy: "coach", clientNoteAt: at(16) }));
+    T("o3", "Pull", ago(3), ROW({ id: "o3r", name: "Seated Row", posts: [{ id: "avpost00009", at: at(3), by: "client", text: "Is my back straight?", video: { secs: 9, w: 406, h: 720, type: "mp4" } }, { id: "avpost00010", at: new Date(Date.now() - 2 * 86400000).toISOString(), by: "client", text: "Grip slipped on set 3." }] }));
     fns.render(); };
   const grp = (word) => { const kids = $("noteList").children; for (let j = 0; j < kids.length; j++) if (kids[j].classList.contains("co-head") && kids[j + 1] && txt(kids[j + 1]).includes(word)) return kids[j]; return null; };
   const rowOf = (word) => findAll($("noteList"), ".co-row").find((b) => txt(b).includes(word)) || findAll($("videoList"), ".co-row").find((b) => txt(b).includes(word));
@@ -280,27 +280,27 @@ const out = {};
   await tap($("selBtn")); await tap(rowOf("Left knee sore")); await tap($("selTrash")); fire(document.body, "keydown", { key: "Escape" }); await advance(400); out.sel.cancelled = { ...look(), log: maps.clients.get("c1").notes.log.length };
   seed({ c: { phone: "555 555 0100", notes: { log: [] } } }); await tap($("tileNotes")); await tap($("coachOwn")); out.sel.empty = look(); }
 { // kept: his Delete of a workout keeps its notes, his and hers (her words sent with a note or video too); the tidying never; hidden while the workout is back
-  seed(); maps.trainings.set("k1", { id: "k1", clientId: "c1", title: "Lower body", date: daysLater(today(), -40), createdAt: "2026-10-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [ROW({ id: "kr1", name: "Back squat", clientNote: "Belt on from 225 up.", clientNoteBy: "coach", clientNoteAt: new Date(daysLater(today(), -40) + "T10:05:00").toISOString() }), ROW({ id: "kr2", label: "2", name: "Leg press", posts: [{ id: "avpost00020", at: new Date(daysLater(today(), -40) + "T18:00:00").toISOString(), by: "client", text: "Feet higher?", video: { secs: 9, w: 406, h: 720, type: "mp4" } }, { id: "avpost00021", at: new Date(daysLater(today(), -40) + "T18:01:00").toISOString(), by: "client", video: { secs: 5, w: 406, h: 720, type: "mp4" } }] })] });
+  seed(); maps.trainings.set("k1", { id: "k1", clientId: "c1", title: "Lower body", date: daysLater(today(), -40), createdAt: "2026-10-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [ROW({ id: "kr1", name: "Back Squat", clientNote: "Belt on from 225 up.", clientNoteBy: "coach", clientNoteAt: new Date(daysLater(today(), -40) + "T10:05:00").toISOString() }), ROW({ id: "kr2", label: "2", name: "Leg Press", posts: [{ id: "avpost00020", at: new Date(daysLater(today(), -40) + "T18:00:00").toISOString(), by: "client", text: "Feet higher?", video: { secs: 9, w: 406, h: 720, type: "mp4" } }, { id: "avpost00021", at: new Date(daysLater(today(), -40) + "T18:01:00").toISOString(), by: "client", video: { secs: 5, w: 406, h: 720, type: "mp4" } }] })] });
   maps.trainings.set("k2", { id: "k2", clientId: "c1", title: "Empty", date: today(), createdAt: "2026-10-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [ROW({ id: "kr9", clientNote: "Tidied away", clientNoteBy: "coach" })] });
   const was = JSON.parse(JSON.stringify(maps.trainings.get("k1")));
   fns.deleteRec("trainings", "k1", "asked"); fns.deleteRec("trainings", "k2"); fns.render();
   const kept = maps.clients.get("c1").notes.kept || [];
   out.keptNotes = { list: kept.map((k) => [k.id, k.by, k.exercise, k.workout.title, k.text].join(" | ")), log: maps.clients.get("c1").notes.log.length, dirty: maps.dirty.has("clients/c1"), tiles: tiles().notes };
-  await tap($("tileNotes")); out.keptNotes.rows = findAll($("noteList"), ".co-row").filter((b) => txt(b).includes("Workout deleted")).map((b) => txt(find(b, ".co-t")));
+  await tap($("tileNotes")); out.keptNotes.rows = findAll($("noteList"), ".co-row").filter((b) => txt(b).includes("Workout Deleted")).map((b) => txt(find(b, ".co-t")));
   await tap(findAll($("noteList"), ".co-row").find((b) => txt(b).includes("Belt on"))); out.keptNotes.page = { up: !$("vKept").hidden, name: txt($("keptName")), sub: txt($("keptSub")), text: txt($("keptText")), by: txt($("keptBy")), why: txt($("keptWhy")), back: txt($("backLabel")) };
   await tap($("keptDel")); out.keptNotes.ask = { title: txt($("askTitle")), mid: $("askSheet").classList.contains("mid") }; await askYes(); await advance(400);
   out.keptNotes.deleted = { ids: (maps.clients.get("c1").notes.kept || []).map((k) => k.id), gone: maps.deletedNotes.has("row/k1/kr1"), up: !$("vKept").hidden, notes: !$("vCoachNotes").hidden };
-  maps.trainings.set("k1", was); fns.render(); out.keptNotes.backHidden = findAll($("noteList"), ".co-row").filter((b) => txt(b).includes("Workout deleted")).length;   // the workout back (her work kept it): the note shows on its card, not twice
-  await tap($("back")); await advance(100); await tap($("tileVideos")); await tap($("selBtn")); await tap(findAll($("videoList"), ".co-row").find((b) => txt(find(b, ".co-t")) === "Leg press")); await tap($("selTrash")); await askYes();   // its live twin's chat deleted (her videos on the Videos page, v353: one row): the kept copy goes with it
+  maps.trainings.set("k1", was); fns.render(); out.keptNotes.backHidden = findAll($("noteList"), ".co-row").filter((b) => txt(b).includes("Workout Deleted")).length;   // the workout back (her work kept it): the note shows on its card, not twice
+  await tap($("back")); await advance(100); await tap($("tileVideos")); await tap($("selBtn")); await tap(findAll($("videoList"), ".co-row").find((b) => txt(find(b, ".co-t")) === "Leg Press")); await tap($("selTrash")); await askYes();   // its live twin's chat deleted (her videos on the Videos page, v353: one row): the kept copy goes with it
   out.keptNotes.twin = { kept: (maps.clients.get("c1").notes.kept || []).map((k) => k.id), posts: (maps.trainings.get("k1").rows[1].posts || []).map((p) => p.id) }; }
 { // check round 3 (lens r3): after a Restore of an older backup, her card note on the restored workout has older words than its kept copy (R2D-5 shows both); Select on the kept one
   seed(); const d10 = daysLater(today(), -10);
-  maps.trainings.set("k3", { id: "k3", clientId: "c1", title: "Legs", date: d10, createdAt: "2026-10-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [ROW({ id: "kr1", name: "Back squat", clientNote: "Knee hurts on the way down.", clientNoteBy: "client", clientNoteAt: new Date(d10 + "T10:00:00").toISOString() })] });
-  const c = maps.clients.get("c1"); c.notes = { ...c.notes, kept: [{ id: "row/k3/kr1", at: new Date(daysLater(today(), -9) + "T10:00:00").toISOString(), text: "Knee hurts on the way down, worse on the left.", by: "client", exercise: "Back squat", workout: { id: "k3", title: "Legs", date: d10 } }] };
+  maps.trainings.set("k3", { id: "k3", clientId: "c1", title: "Legs", date: d10, createdAt: "2026-10-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [ROW({ id: "kr1", name: "Back Squat", clientNote: "Knee hurts on the way down.", clientNoteBy: "client", clientNoteAt: new Date(d10 + "T10:00:00").toISOString() })] });
+  const c = maps.clients.get("c1"); c.notes = { ...c.notes, kept: [{ id: "row/k3/kr1", at: new Date(daysLater(today(), -9) + "T10:00:00").toISOString(), text: "Knee hurts on the way down, worse on the left.", by: "client", exercise: "Back Squat", workout: { id: "k3", title: "Legs", date: d10 } }] };
   fns.render(); await tap($("tileNotes"));
   const knee = () => findAll($("noteList"), ".co-row").filter((b) => txt(b).includes("Knee hurts"));
-  out.r3 = { rows: knee().map((b) => txt(find(b, ".co-t")) + (txt(b).includes("Workout deleted") ? " [Workout deleted]" : "")) };
-  await tap($("selBtn")); await tap(knee().find((b) => txt(b).includes("Workout deleted")));
+  out.r3 = { rows: knee().map((b) => txt(find(b, ".co-t")) + (txt(b).includes("Workout Deleted") ? " [Workout Deleted]" : "")) };
+  await tap($("selBtn")); await tap(knee().find((b) => txt(b).includes("Workout Deleted")));
   out.r3.ticked = { foot: txt($("selWords")), rowsTicked: knee().filter((b) => find(b, ".sel-c.on")).map((b) => txt(find(b, ".co-t"))) };
   await tap($("selTrash")); out.r3.ask = { title: txt($("askTitle")), text: txt($("askText")), yes: txt($("askYes")) };
   await askYes();
@@ -308,11 +308,11 @@ const out = {};
 }
 { // the same, Select on the live card note (her older words): the kept copy with her newer words stays
   seed(); const d10 = daysLater(today(), -10);
-  maps.trainings.set("k3", { id: "k3", clientId: "c1", title: "Legs", date: d10, createdAt: "2026-10-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [ROW({ id: "kr1", name: "Back squat", clientNote: "Knee hurts on the way down.", clientNoteBy: "client", clientNoteAt: new Date(d10 + "T10:00:00").toISOString() })] });
-  const c = maps.clients.get("c1"); c.notes = { ...c.notes, kept: [{ id: "row/k3/kr1", at: new Date(daysLater(today(), -9) + "T10:00:00").toISOString(), text: "Knee hurts on the way down, worse on the left.", by: "client", exercise: "Back squat", workout: { id: "k3", title: "Legs", date: d10 } }] };
+  maps.trainings.set("k3", { id: "k3", clientId: "c1", title: "Legs", date: d10, createdAt: "2026-10-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [ROW({ id: "kr1", name: "Back Squat", clientNote: "Knee hurts on the way down.", clientNoteBy: "client", clientNoteAt: new Date(d10 + "T10:00:00").toISOString() })] });
+  const c = maps.clients.get("c1"); c.notes = { ...c.notes, kept: [{ id: "row/k3/kr1", at: new Date(daysLater(today(), -9) + "T10:00:00").toISOString(), text: "Knee hurts on the way down, worse on the left.", by: "client", exercise: "Back Squat", workout: { id: "k3", title: "Legs", date: d10 } }] };
   fns.render(); await tap($("tileNotes"));
   const knee = () => findAll($("noteList"), ".co-row").filter((b) => txt(b).includes("Knee hurts"));
-  await tap($("selBtn")); await tap(knee().find((b) => !txt(b).includes("Workout deleted")));
+  await tap($("selBtn")); await tap(knee().find((b) => !txt(b).includes("Workout Deleted")));
   out.r3live = { foot: txt($("selWords")), rowsTicked: knee().filter((b) => find(b, ".sel-c.on")).length };
   await tap($("selTrash")); out.r3live.ask = txt($("askTitle")); await askYes();
   out.r3live.after = { herCardNote: maps.trainings.get("k3").rows[0].clientNote || null, kept: (maps.clients.get("c1").notes.kept || []).map((k) => k.text) };
@@ -404,14 +404,14 @@ out.rejected = rejected;
 { // v353 (his asks of 5 Dec 2026: "keep them in the same chat and not as individual ones"; "organized by the specific exercise in the specific workout"; "Ok show in both ... also in the chat, let me delete individual notes")
   seed(); const w = maps.trainings.get("w1"), nowMs = Date.now(), step = Math.max(1, Math.min(6e4, Math.floor((nowMs - new Date(nowMs).setHours(0, 0, 0, 0)) / 60))), iso = (m) => new Date(nowMs - m * step).toISOString();   /* m minutes ago, or less in the first hour after midnight so every one stays today (the list heads them "Today": a full run at 12:30 am, 15 Dec 2026, read "Yesterday") */
   w.rows = [ROW({ id: "s1", label: "1a", name: "Romanian deadlift", posts: [{ id: "avpost00030", at: iso(50), by: "client", text: "Lower back tight." }, { id: "avpost00031", at: iso(40), by: "client", text: "Is this deep enough?", video: { secs: 12, w: 406, h: 720, type: "mp4" } }], answers: [{ id: "ans0000030", at: iso(30), text: "Yes, stop there." }] }),
-    ROW({ id: "s2", label: "1b", name: "Walking lunge", posts: [{ id: "avpost00032", at: iso(20), by: "client", text: "Knee clicked." }] })];
+    ROW({ id: "s2", label: "1b", name: "Walking Lunge", posts: [{ id: "avpost00032", at: iso(20), by: "client", text: "Knee clicked." }] })];
   fns.render(); await tap($("tileNotes"));
   const rows = (list) => findAll($(list), ".co-row").map((b) => [txt(find(b, ".co-t")), txt(find(b, ".co-l")), txt(find(b, ".co-chat"))].join(" | "));
   out.v353 = { notes: rows("noteList"), heads: findAll($("noteList"), ".co-head").map(txt) };
   { const t0 = tiles(), own = maps.clients.get("c1").notes.log.length; out.v353.tiles = { notes: t0.notes, videos: t0.videos, own }; }   /* v353 (his pick: "Just count chats"): the tiles count chats (and his own notes one by one) */
   await tap($("back")); await advance(100); await tap($("tileVideos")); out.v353.videos = rows("videoList");
   await tap($("back")); await advance(100); await tap($("tileNotes"));
-  await tap(findAll($("noteList"), ".co-row").find((b) => txt(find(b, ".co-t")) === "Romanian deadlift")); out.v353.opened = pageUp();
+  await tap(findAll($("noteList"), ".co-row").find((b) => txt(find(b, ".co-t")) === "Romanian Deadlift")); out.v353.opened = pageUp();
   const hers = findAll($("postThread"), ".th-b").find((b) => b.classList.contains("them"));   // her first words, "Lower back tight." (the stand-in keeps only the "Alex: " part's text)
   out.v353.holdable = !!hers && hers.classList.contains("th-hold");
   if (hers) { const items = typeof hers._ctx === "function" ? hers._ctx() : []; out.v353.menu = items.map((x) => x.label); const del = items.find((x) => x.label === "Delete"); if (del) del.onPick(); await advance(100); out.v353.ask = { up: !$("askSheet").hidden, title: txt($("askTitle")), text: txt($("askText")) }; await askYes(); }   /* v363: a hold (or a right-click) brings its menu, and its Delete asks */
@@ -421,29 +421,29 @@ out.rejected = rejected;
   const iso = (m) => new Date(Date.now() - m * 6e4).toISOString(), VID = { secs: 12, w: 406, h: 720, type: "mp4" };
   const lines = (list) => findAll($(list), ".co-row").map((b) => [txt(find(b, ".co-l")), txt(find(b, ".co-chat"))].join(" | "));
   out.r41 = {};
-  seed(); maps.trainings.get("w1").rows = [ROW({ id: "s1", name: "Back squat", posts: [{ id: "avpost00070", at: iso(60), by: "client", text: "First." }] })];
+  seed(); maps.trainings.get("w1").rows = [ROW({ id: "s1", name: "Back Squat", posts: [{ id: "avpost00070", at: iso(60), by: "client", text: "First." }] })];
   fns.render(); await tap($("tileNotes")); await tap($("selBtn")); await tap(findAll($("noteList"), ".co-row")[0]); await tap($("selTrash")); const ask1 = txt($("askText"));
   maps.trainings.set("w1", JSON.parse(JSON.stringify(maps.trainings.get("w1")))); maps.trainings.get("w1").rows[0].posts.push({ id: "avpost00071", at: iso(1), by: "client", text: "Sent while he was asked." });   // a sync under the question
   await askYes(); out.r41.sync = { ask: ask1, posts: (maps.trainings.get("w1").rows[0].posts || []).map((p) => p.id), gone: maps.trainings.get("w1").rows[0].postsGone };
-  seed(); maps.trainings.get("w1").rows = [ROW({ id: "s1", name: "Back squat", posts: [{ id: "avpost00072", at: iso(60), by: "client", text: "First." }] })];
+  seed(); maps.trainings.get("w1").rows = [ROW({ id: "s1", name: "Back Squat", posts: [{ id: "avpost00072", at: iso(60), by: "client", text: "First." }] })];
   fns.render(); await tap($("tileNotes")); { const li = findAll($("noteList"), "li").find((x) => x._ctx); li._ctx().find((m) => m.label === "Delete").onPick(); await advance(100); const ask2 = txt($("askText"));
     maps.trainings.get("w1").rows[0].posts.push({ id: "avpost00073", at: iso(1), by: "client", text: "Sent while he was asked." }); await askYes(); out.r41.swipe = { ask: ask2, posts: (maps.trainings.get("w1").rows[0].posts || []).map((p) => p.id), gone: maps.trainings.get("w1").rows[0].postsGone }; }
-  seed(); maps.trainings.get("w1").rows = [ROW({ id: "s1", name: "Back squat", clientNote: "Belt on from 225.", clientNoteBy: "coach", clientNoteAt: iso(5) })];
+  seed(); maps.trainings.get("w1").rows = [ROW({ id: "s1", name: "Back Squat", clientNote: "Belt on from 225.", clientNoteBy: "coach", clientNoteAt: iso(5) })];
   fns.render(); await tap($("tileNotes")); const hisRow = lines("noteList")[0]; await tap($("selBtn")); await tap(findAll($("noteList"), ".co-row")[0]); await tap($("selTrash")); out.r41.his = { row: hisRow, ask: txt($("askText")) }; fire(document.body, "keydown", { key: "Escape" }); await advance(400);
   seed(); { const c = maps.clients.get("c1"), d = daysLater(today(), -12), at = new Date(Date.now() - 12 * 864e5).toISOString(); delete maps.trainings.get("w1").rows[0].clientNote;
-    c.notes = { ...c.notes, kept: [{ id: "row/kx/kr1", at, text: "Belt on from 225 up.", by: "coach", exercise: "Back squat", workout: { id: "kx", title: "Lower", date: d } }, { id: "post/kx/kr1/avpost00050", at: new Date(Date.parse(at) + 6e4).toISOString(), text: "Is the belt needed?", by: "client", exercise: "Back squat", workout: { id: "kx", title: "Lower", date: d } }] }; }
+    c.notes = { ...c.notes, kept: [{ id: "row/kx/kr1", at, text: "Belt on from 225 up.", by: "coach", exercise: "Back Squat", workout: { id: "kx", title: "Lower", date: d } }, { id: "post/kx/kr1/avpost00050", at: new Date(Date.parse(at) + 6e4).toISOString(), text: "Is the belt needed?", by: "client", exercise: "Back Squat", workout: { id: "kx", title: "Lower", date: d } }] }; }
   fns.render(); await tap($("tileNotes")); out.r41.kept = lines("noteList"); await tap($("back")); await advance(100);
   { const old = daysLater(today(), -45), oat = (h) => new Date(Date.now() - 45 * 864e5 + h * 36e5).toISOString();
-    maps.trainings.get("w1").rows = [ROW({ id: "s1", name: "Back squat", posts: [{ id: "avpost00110", at: iso(30), by: "client", text: "Form?" }], answers: [{ id: "ans0000110", at: iso(20), text: "Watch this.", video: VID }] })];
-    maps.trainings.set("o9", { id: "o9", clientId: "c1", title: "Lower", date: old, createdAt: "2026-10-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [ROW({ id: "g1", name: "Goblet squat", posts: [{ id: "avpost00060", at: oat(0), by: "client", text: "", video: VID }, { id: "avpost00061", at: oat(1), by: "client", text: "", video: VID }] })] }); }
+    maps.trainings.get("w1").rows = [ROW({ id: "s1", name: "Back Squat", posts: [{ id: "avpost00110", at: iso(30), by: "client", text: "Form?" }], answers: [{ id: "ans0000110", at: iso(20), text: "Watch this.", video: VID }] })];
+    maps.trainings.set("o9", { id: "o9", clientId: "c1", title: "Lower", date: old, createdAt: "2026-10-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [ROW({ id: "g1", name: "Goblet Squat", posts: [{ id: "avpost00060", at: oat(0), by: "client", text: "", video: VID }, { id: "avpost00061", at: oat(1), by: "client", text: "", video: VID }] })] }); }
   fns.render(); await tap($("tileVideos")); out.r41.vids = lines("videoList"); await tap($("back")); await advance(100);
-  seed(); maps.trainings.get("w1").rows = [ROW({ id: "s1", name: "Back squat", posts: [{ id: "avpost00140", at: iso(3), by: "client", text: "Is this deep enough?", video: VID }] })];   // R41-6: her new video with words, his Only you side up
+  seed(); maps.trainings.get("w1").rows = [ROW({ id: "s1", name: "Back Squat", posts: [{ id: "avpost00140", at: iso(3), by: "client", text: "Is this deep enough?", video: VID }] })];   // R41-6: her new video with words, his Only you side up
   fns.render(); await tap($("tileNotes")); await tap($("coachOwn")); out.r41.withDot = !$("coachWithDot").hidden;
 }
 { // check round 42: the With switch's dot whatever the filter (hidden on his Only you side); a gone video with words says so to VoiceOver on Videos
   out.r42 = {}; seed(); const c = maps.clients.get("c1"); fns.render(); await tap($("tileNotes")); fns.gymFilterSet("gym", "c1"); fns.render(); await tap($("coachOwn")); out.r42.withDot = { gym: !$("coachWithDot").hidden, news: fns.clientNews(c).notes.length };
   seed(); { const old = daysLater(today(), -45), oat = new Date(Date.now() - 45 * 864e5).toISOString(); delete maps.trainings.get("w1").rows[0].clientNote;
-    maps.trainings.set("o9", { id: "o9", clientId: "c1", title: "Lower", date: old, createdAt: "2026-10-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [ROW({ id: "g1", name: "Goblet squat", posts: [{ id: "avpost00230", at: oat, by: "client", text: "Depth ok?", video: { secs: 12, w: 406, h: 720, type: "mp4" } }] })] }); }
+    maps.trainings.set("o9", { id: "o9", clientId: "c1", title: "Lower", date: old, createdAt: "2026-10-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [ROW({ id: "g1", name: "Goblet Squat", posts: [{ id: "avpost00230", at: oat, by: "client", text: "Depth ok?", video: { secs: 12, w: 406, h: 720, type: "mp4" } }] })] }); }
   fns.render(); await tap($("tileVideos")); out.r42.gone = findAll($("videoList"), ".co-row").map((b) => String(b.attrs["aria-label"]).split(", ").slice(2).join(", "));
 }
 console.log(JSON.stringify(out));

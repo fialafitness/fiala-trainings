@@ -5,7 +5,7 @@ const metrics = (p, w, h) => p.send("Emulation.setDeviceMetricsOverride", { widt
 await runScene(async (p) => {
   await p.evalJs(`(() => { window.__mk = (n) => { const i = window.__i, { fns, maps } = i; __seed({ view: "clients" }); maps.clients.clear(); maps.trainings.clear();
     for (let k = 0; k < n; k++) { const id = "c" + k; maps.clients.set(id, { id, name: "Client" + k + " Name", unit: "lb", sort: k, notes: { log: [] } });
-      maps.trainings.set("t" + k, { id: "t" + k, clientId: id, title: "Legs", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "r" + k, label: "1", name: "Back squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] }); }
+      maps.trainings.set("t" + k, { id: "t" + k, clientId: id, title: "Legs", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "r" + k, label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] }); }
     i.set({ view: { name: "clients" }, renderedTraining: null }); fns.render(); return true; };
     window.__peek = () => { const box = document.getElementById("clPins"), br = box.getBoundingClientRect(), right = Math.min(br.right, innerWidth), cs = [...box.children].map((b) => b.querySelector(".cl-ring").getBoundingClientRect()), part = cs.find((c) => c.left < right - 0.5 && c.right > right + 0.5); return { gap: getComputedStyle(box).columnGap, peek: part ? Math.round(right - part.left) : 0 }; };
     return true; })()`);
@@ -27,7 +27,7 @@ await runScene(async (p) => {
     __mk(12); await __wait(150); o.refilled = $("clPins").scrollLeft;
     $("clPins").scrollLeft = 200; await __wait(80); fns.showLogin(""); await __wait(120); __mk(12); await __wait(150); o.nextAccount = $("clPins").scrollLeft;
     /* (check round 5) the place is kept only for the row it was taken on (F-3), where the search gives the row back (F-2), and no picture outlives a sign-in page (F-1) */
-    const mkD = (pre) => { for (let k = 0; k < 12; k++) { const id = pre + k; i.maps.clients.set(id, { id, name: pre.toUpperCase() + k + " Name", unit: "lb", sort: 20 + k, notes: { log: [] } }); i.maps.trainings.set("t" + id, { id: "t" + id, clientId: id, title: "Legs", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "r" + id, label: "1", name: "Back squat", sets: 3, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb" }] }); } };
+    const mkD = (pre) => { for (let k = 0; k < 12; k++) { const id = pre + k; i.maps.clients.set(id, { id, name: pre.toUpperCase() + k + " Name", unit: "lb", sort: 20 + k, notes: { log: [] } }); i.maps.trainings.set("t" + id, { id: "t" + id, clientId: id, title: "Legs", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "r" + id, label: "1", name: "Back Squat", sets: 3, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb" }] }); } };
     const away = () => { for (const t of [...i.maps.trainings.values()]) t.date = "2099-01-01"; };
     const at200 = async () => { __mk(12); await __wait(150); $("clPins").scrollLeft = 200; await __wait(80); };
     await at200(); away(); mkD("d"); fns.render(); await __wait(150); o.f3swap = $("clPins").scrollLeft;                    /* every circle changed in one drawing */

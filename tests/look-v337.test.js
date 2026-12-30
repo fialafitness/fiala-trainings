@@ -70,7 +70,7 @@ test("v337 (check round 1, S4): in dark mode Unread's green check is drawn in th
 
 test("v337 (check round 1, S6): her card's Note or video button: what VoiceOver hears starts with the words it shows, in every state (her own old note, none, one new from the coach)", () => {
   const r = ok("s6");
-  assert.strictEqual(r.none.words, "Note or video", "her way to send a note or a video to her coach");
+  assert.strictEqual(r.none.words, "Note or Video", "her way to send a note or a video to her coach");
   for (const k of ["oldNote", "none", "fromCoach"]) {
     assert.ok(r[k].words && r[k].name, k + ": the button and its name " + JSON.stringify(r[k]));
     assert.ok(r[k].name.startsWith(r[k].words), k + ": \"" + r[k].name + "\" starts with \"" + r[k].words + "\"");
@@ -89,7 +89,7 @@ test("v337 (check round 2, R2S-2): a question's Tab stops are its two buttons, n
 test("v337 (check round 3, R3-6): Sign out with only a deleted video's file still on the server says so, the coach's and a client's", () => {
   const r = ok("signout");
   for (const who of ["coach", "client"]) {
-    assert.ok(r[who].alert && r[who].alert.startsWith("Couldn’t sign out"), who + ": " + r[who].alert);
+    assert.ok(r[who].alert && r[who].alert.startsWith("Couldn’t Sign Out"), who + ": " + r[who].alert);
     assert.ok(r[who].alert.includes("A deleted video hasn’t been removed from the server yet. Try again later."), who + ": " + r[who].alert);
     assert.strictEqual(r[who].signedIn, true, who + ": still signed in");
   }

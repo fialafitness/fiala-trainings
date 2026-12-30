@@ -123,7 +123,7 @@ document.body.children = [main, header, whenBg, altSheet, askSheet, goalSheet, p
 const app = (await import("../app/main.js")).internals();
 const { fns, maps } = app;
 const NOTES = () => ({ log: [{ id: "n1", at: new Date(Date.now() - 3 * 86400000).toISOString(), text: "Knee feels better. Full depth on goblet squats, no pain." }, { id: "n2", at: new Date(Date.now() - 20 * 86400000).toISOString(), text: "Left knee sore on deep lunges" }] });
-const ROW = (extra = {}) => ({ id: "r1", label: "1", name: "Back squat", sets: 4, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb", ...extra });
+const ROW = (extra = {}) => ({ id: "r1", label: "1", name: "Back Squat", sets: 4, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb", ...extra });
 function seed({ client = false, tab = "notes", c = {}, done = 0 } = {}) {
   fire(document.body, "keydown", { key: "Escape" });
   app.reset(); fns.setPreview(false); made.length = 0;

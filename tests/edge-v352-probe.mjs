@@ -9,7 +9,7 @@ await runScene(async (p) => p.evalJs(`(async () => { const i = __i, f = i.fns;
   const nudge = document.getElementById("edgeNudge"); let n = 0; new MutationObserver(() => n++).observe(nudge, { attributes: true, attributeFilter: ["hidden"] });
   const reads = async () => { await __cardHome(); await __wait(700); const a = n; f.edgeBeat(); await __wait(400); return n - a; };   /* (400: two frames, on a busy Mac too) */
   const out = {};
-  __seed({ view: "client", rows: [{ id: "a", label: "1", name: "Back squat", posts: [{ id: "herpost0001", at: new Date(Date.now() - 3600000).toISOString(), by: "client", text: "Felt my lower back round." }] }] }); await __wait(300);
+  __seed({ view: "client", rows: [{ id: "a", label: "1", name: "Back Squat", posts: [{ id: "herpost0001", at: new Date(Date.now() - 3600000).toISOString(), by: "client", text: "Felt my lower back round." }] }] }); await __wait(300);
   out.nothing = await reads();
   /* the note sheet */
   const t = i.maps.trainings.get("t1"); f.openPosts(t, { rows: t.rows }); await __wait(400); out.sheet = await reads(); f.closePosts(); await __wait(300); out.sheetGone = await reads();

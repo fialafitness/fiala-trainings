@@ -20,7 +20,7 @@ await runScene(async (p) => ({ fits, ...(await p.evalJs(`(async () => {
     o.settings = { box1: rows(box1), box2: [...box2.children].filter(vis).map((li) => T(li.querySelector("span"))), goalsVal: T($("meGoalsVal")), box3: rows(box3), order: box1.compareDocumentPosition(box2) === 4 && box2.nextElementSibling === box3, choicesHere: !!$("vSettings").querySelector("#meChoices"), msg: vis($("barMsg")) }; }
   /* her Privacy page: the intro, her switches and their foot, her own line; a switch works there; Back, Settings */
   $("mePrivacy").click(); await __wait(300);
-  o.priv = { shown: vis($("vMePrivacy")), title: T($("vMePrivacy").querySelector("h1")), back: T($("backLabel")), intro: T($("vMePrivacy").querySelector(".page-intro")), sw: ["meHealthSw", "meShareSw", "meZoneSw"].map((id) => [vis($(id)), $(id).getAttribute("aria-checked")]), foot: /Turning off Store health details/.test(T($("meChoicesFoot"))) && vis($("meChoicesFoot")), links: [...$("meChoicesFoot").querySelectorAll("a")].map((a) => a.getAttribute("href")), note: vis($("meHealthNote")) ? T($("meHealthNote")) : null, msg: vis($("barMsg")), stored: JSON.parse(localStorage.getItem("fiala.trainings.page") || "null"), backKey: fns.backKey() };
+  o.priv = { shown: vis($("vMePrivacy")), title: T($("vMePrivacy").querySelector("h1")), back: T($("backLabel")), intro: T($("vMePrivacy").querySelector(".page-intro")), sw: ["meHealthSw", "meShareSw", "meZoneSw"].map((id) => [vis($(id)), $(id).getAttribute("aria-checked")]), foot: /Turning off Store Health Details/.test(T($("meChoicesFoot"))) && vis($("meChoicesFoot")), links: [...$("meChoicesFoot").querySelectorAll("a")].map((a) => a.getAttribute("href")), note: vis($("meHealthNote")) ? T($("meHealthNote")) : null, msg: vis($("barMsg")), stored: JSON.parse(localStorage.getItem("fiala.trainings.page") || "null"), backKey: fns.backKey() };
   $("meZoneSw").click(); await __wait(300); o.priv.zoneOn = $("meZoneSw").getAttribute("aria-checked");
   { const n = $("vMePrivacy").querySelector(".list-foot#meHealthNote"), f = $("meChoicesFoot"); o.priv.noteBelow = n.getBoundingClientRect().top >= f.getBoundingClientRect().bottom - 0.5; }
   $("back").click(); await __wait(500); o.priv.after = { settings: vis($("vSettings")), page: vis($("vMePrivacy")) };
@@ -42,7 +42,7 @@ await runScene(async (p) => ({ fits, ...(await p.evalJs(`(async () => {
   await fns.goBackNow(); await __wait(200); await fns.goBackNow(); await __wait(200);
   /* the shared pages' titles */
   o.titles = [T($("vHealth").querySelector("h1")), T($("vSafety").querySelector("h1"))];
-  /* his workout: the long date, as hers, still his to tap; In person with "Session" */
+  /* his workout: the long date, as hers, still his to tap; In Person with "Session" */
   __seed({ view: "training", t: { inPerson: true, date: "2026-11-04" }, c: { plan: { id: "pk1", kind: "sessions", name: "10 sessions", size: 10, startedOn: "2026-11-01" } } }); await __wait(300);
   o.workout = { date: T($("tDate")), tap: !$("tDate").disabled, row: T($("bxText")) };
   fns.setPreview(true); i.set({ renderedTraining: null }); fns.render(); await __wait(300); o.workout.her = { date: T($("tDate")), row: T($("bxText")) }; fns.setPreview(false);

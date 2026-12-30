@@ -8,7 +8,7 @@ await runScene(async (p) => {
   const out = {};
   for (const LONG of [false, true]) {
     const seed = `(async () => { const i = window.__i, f = i.fns; const day = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k); return f.localIso(d); };
-      const names = ${LONG} ? ["Single-arm dumbbell Romanian deadlift to row", "Romanian deadlift"] : ["Back squat", "Romanian deadlift"];
+      const names = ${LONG} ? ["Single-Arm Dumbbell Romanian Deadlift to row", "Romanian deadlift"] : ["Back Squat", "Romanian deadlift"];
       const rows = names.map((name, k) => ({ id: "r" + k, label: String(k + 1), name, sets: 3, weights: ["50", "50", "50"], reps: "8" }));
       __seed({ client: true, view: "training", rows, c: { plan: { id: "pk1", name: "10 Sessions", kind: "sessions", size: 10, startedOn: day(-40) } }, t: { title: "Legs", inPerson: true } });
       i.set({ renderedTraining: null }); f.render(); window.scrollTo(0, 0); await __wait(500); return Math.round(document.querySelector("main").getBoundingClientRect().bottom + scrollY); })()`;

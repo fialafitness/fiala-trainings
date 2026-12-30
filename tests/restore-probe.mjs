@@ -110,11 +110,11 @@ async function pickCloud(mode) {                                     // the coac
 const JR = "11111111-2222-4333-8444-555555555555", OM = "22222222-3333-4444-8555-666666666666", LEGS = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", PUSH = "bbbbbbbb-cccc-4ddd-8eee-ffffffffffff";
 async function race(mode) {                                           // the nineteenth check round: Jane deleted on the coach's iPad while the question is up, this page syncing nothing meanwhile: Restore writes nothing of hers; the twentieth: the same with the minute's sync already out at the tap, its reads made before her Delete (inFlight), the sync after the tap failing (fails), and on a slow signal, the page out of reach until the restore lands (slow)
   app.reset(); byId.get("status").textContent = ""; byId.get("askText").textContent = ""; byId.get("askTitle").textContent = "";
-  const sb = makeSupabase(), at = "2026-11-10T16:00:00.000Z", row = (id, x) => ({ id, label: "1", name: "Back squat", sets: 3, reps: "8", weights: ["135", "135", "135"], repsDone: ["8", "8", "8"], setsDone: 3, done: true, unit: "lb", ...x });
+  const sb = makeSupabase(), at = "2026-11-10T16:00:00.000Z", row = (id, x) => ({ id, label: "1", name: "Back Squat", sets: 3, reps: "8", weights: ["135", "135", "135"], repsDone: ["8", "8", "8"], setsDone: 3, done: true, unit: "lb", ...x });
   let ANS = 0; const from0 = sb.from; sb.from = (table) => { const b = from0(table); if (table !== "ft_clients" && table !== "ft_trainings") return b; const then0 = b.then; b.then = (res, rej) => { const ans = ANS; return then0.call(b, (v) => (ans ? new Promise((r) => setTimeout(() => r(v), ans)) : v)).then(res, rej); }; return b; };   // the server reads as a request arrives; on a weak signal its answer comes ANS ms later
   sb.seed("ft_clients", JR, { id: JR, name: "Jane Roe", unit: "lb" }); sb.seed("ft_clients", OM, { id: OM, name: "Omar Sample", unit: "lb" });
   sb.seed("ft_trainings", LEGS, { id: LEGS, clientId: JR, title: "Legs", date: "2026-11-20", createdAt: at, completedAt: "2026-11-20T17:00:00.000Z", skippedAt: null, rows: [row("r1", { clientNote: "knee sore after my fall", clientNoteBy: "client", clientNoteAt: "2026-11-20T17:00:00.000Z" })] }, { client_id: JR });
-  sb.seed("ft_trainings", PUSH, { id: PUSH, clientId: OM, title: "Push", date: "2026-11-21", createdAt: at, completedAt: null, skippedAt: null, rows: [row("p1", { name: "Bench press", weights: ["", "", ""], repsDone: ["", "", ""], setsDone: 0, done: false })] }, { client_id: OM });
+  sb.seed("ft_trainings", PUSH, { id: PUSH, clientId: OM, title: "Push", date: "2026-11-21", createdAt: at, completedAt: null, skippedAt: null, rows: [row("p1", { name: "Bench Press", weights: ["", "", ""], repsDone: ["", "", ""], setsDone: 0, done: false })] }, { client_id: OM });
   app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: "coach@test", view: { name: "clients" } });
   fns.syncDownNow(); for (let i = 0; i < 6; i++) { await flush(); await advance(500); }
   const f = JSON.parse(JSON.stringify(fns.backupData()));
@@ -149,7 +149,7 @@ async function race(mode) {                                           // the nin
 }
 async function signedOutUnderTheSync() {                              // the twentieth check round: the coach's session ends (signed out elsewhere) while the sync after the tap is out: nothing of the restore lands on the wiped device
   app.reset(); byId.get("status").textContent = ""; byId.get("askText").textContent = ""; byId.get("askTitle").textContent = "";
-  const sb = makeSupabase(), at = "2026-11-10T16:00:00.000Z", row = (id, x) => ({ id, label: "1", name: "Back squat", sets: 3, reps: "8", weights: ["135", "135", "135"], repsDone: ["8", "8", "8"], setsDone: 3, done: true, unit: "lb", ...x });
+  const sb = makeSupabase(), at = "2026-11-10T16:00:00.000Z", row = (id, x) => ({ id, label: "1", name: "Back Squat", sets: 3, reps: "8", weights: ["135", "135", "135"], repsDone: ["8", "8", "8"], setsDone: 3, done: true, unit: "lb", ...x });
   sb.seed("ft_clients", JR, { id: JR, name: "Jane Roe", unit: "lb" });
   sb.seed("ft_trainings", LEGS, { id: LEGS, clientId: JR, title: "Legs", date: "2026-11-20", createdAt: at, completedAt: "2026-11-20T17:00:00.000Z", skippedAt: null, rows: [row("r1", {})] }, { client_id: JR });
   app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: "coach@test", view: { name: "clients" } });
@@ -159,7 +159,7 @@ async function signedOutUnderTheSync() {                              // the twe
   const ev = { type: "change", target: { files: [{ text: async () => JSON.stringify(f) }], value: "x" } };
   for (const fn of restoreFile.H.change || []) fn(ev);
   for (let i = 0; i < 10; i++) { await flush(); await advance(500); }
-  const question = byId.get("askText").textContent.includes("Back in the app: Jane Roe, without health details, Health & safety or photo (the app asks again).");
+  const question = byId.get("askText").textContent.includes("Back in the app: Jane Roe, without health details, Health & Safety or photo (the app asks again).");
   sb.delayMs = 4000;                                                  // one bar of signal: the sync after the tap is slow
   fire(byId.get("askYes"), "click");
   await flush(); await advance(1000);                                 // the sync after the tap is out
@@ -171,7 +171,7 @@ async function signedOutUnderTheSync() {                              // the twe
 }
 
 const setupJane = async (sb) => {                                        // Jane's Legs synced, backed up, then deleted by mistake and sent: what a restore is for
-  const at = "2026-11-10T16:00:00.000Z", row = (id, x) => ({ id, label: "1", name: "Back squat", sets: 3, reps: "8", weights: ["135", "135", "135"], repsDone: ["8", "8", "8"], setsDone: 3, done: true, unit: "lb", ...x });
+  const at = "2026-11-10T16:00:00.000Z", row = (id, x) => ({ id, label: "1", name: "Back Squat", sets: 3, reps: "8", weights: ["135", "135", "135"], repsDone: ["8", "8", "8"], setsDone: 3, done: true, unit: "lb", ...x });
   sb.seed("ft_clients", JR, { id: JR, name: "Jane Roe", unit: "lb" });
   sb.seed("ft_trainings", LEGS, { id: LEGS, clientId: JR, title: "Legs", date: "2026-11-20", createdAt: at, completedAt: "2026-11-20T17:00:00.000Z", skippedAt: null, rows: [row("r1", {})] }, { client_id: JR });
   app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: "coach@test", view: { name: "clients" } });
@@ -324,7 +324,7 @@ async function navDuringRead() {                                       // a comp
   return o;
 }
 async function oddHere(where) {                                       // a damaged copy of Push here (its rows not a list: an older version wrote it so) never stops the restore: on the device alone, and signed in with the server's copy whole (the read before the question takes it over the damaged one); relabeled read the copy here and threw, so the restore, or that read, stopped at it, every workout after it left as it was
-  fresh(); const at = "2026-11-10T16:00:00.000Z", work = (id, title) => ({ id, clientId: JR, title, date: "2026-11-21", createdAt: at, completedAt: null, skippedAt: null, rows: [{ id: "p1", label: "1", name: "Bench press", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false }] });
+  fresh(); const at = "2026-11-10T16:00:00.000Z", work = (id, title) => ({ id, clientId: JR, title, date: "2026-11-21", createdAt: at, completedAt: null, skippedAt: null, rows: [{ id: "p1", label: "1", name: "Bench Press", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false }] });
   let sb = null, f;
   if (where === "alone") { app.set({ signedIn: false, clientMode: false, backend: fns.localBackend, view: { name: "clients" } }); maps.clients.set(JR, { id: JR, name: "Jane Roe", unit: "lb" }); maps.trainings.set(PUSH, work(PUSH, "Push")); maps.trainings.set(LEGS, work(LEGS, "Legs")); f = { app: "fiala-trainings", format: 1, clients: { [JR]: { id: JR, name: "Jane Roe", unit: "lb" } }, trainings: { [PUSH]: work(PUSH, "Push (from the backup)"), [LEGS]: work(LEGS, "Legs (from the backup)") } }; }   // the device alone: both renamed since the backup, the damaged one first in the file
   else { sb = makeSupabase(); f = await setupJane(sb); sb.seed("ft_trainings", PUSH, work(PUSH, "Push"), { client_id: JR }); fns.syncDownNow(); for (let i = 0; i < 6; i++) { await flush(); await advance(500); } f.trainings[PUSH] = work(PUSH, "Push (from the backup)"); }   // signed in: her Legs deleted by mistake since the backup, her Push renamed

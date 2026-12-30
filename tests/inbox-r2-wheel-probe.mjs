@@ -6,7 +6,7 @@ await runScene(async (p) => {
   await p.evalJs(`(() => { const i = window.__i, { fns, maps } = i;
     __seed({ view: "clients" }); maps.clients.clear(); maps.trainings.clear();
     for (let k = 1; k <= 10; k++) maps.clients.set("c" + k, { id: "c" + k, name: "Client " + String(k).padStart(2, "0"), unit: "lb", createdAt: "2026-11-01T10:00:00.000Z", seenFinished: [], seenNotes: [], seenOther: [], notes: { log: [] } });
-    const R = (id, posts) => ({ id, label: "1", name: "Back squat", sets: 3, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], posts });
+    const R = (id, posts) => ({ id, label: "1", name: "Back Squat", sets: 3, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], posts });
     for (let k = 1; k <= 30; k++) maps.trainings.set("t" + k, { id: "t" + k, clientId: "c" + (((k - 1) % 10) + 1), title: "Legs " + k, date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null,
       rows: [R("r" + k, [{ id: "p" + k, at: new Date(Date.now() - k * 61e3).toISOString(), by: "client", text: "Message " + k + " about the squat depth" }])] });
     i.set({ view: { name: "clients" }, renderedTraining: null, tab: "workouts" }); fns.render(); fns.openInbox(); return true; })()`);

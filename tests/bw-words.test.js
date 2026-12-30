@@ -82,13 +82,13 @@ test("the Progress tab says it too: Getting stronger's two ends and what VoiceOv
     assert.strictEqual(o.lookup.toLowerCase(), `bw ${X} 14 best`, who); assert.strictEqual(o.page, `BW ${X} 14`, who);
   }
 });
-const day = (id, date, w, r, more) => ({ id, clientId: "c1", title: "Upper", date, createdAt: date + "T10:00:00.000Z", completedAt: new Date(date + "T18:00:00").toISOString(), skippedAt: null, rows: [{ id: "r" + id, name: "Pull-up", reps: "10", setsDone: r.length, weights: w, repsDone: r, unit: "lb", ...more }] });
+const day = (id, date, w, r, more) => ({ id, clientId: "c1", title: "Upper", date, createdAt: date + "T10:00:00.000Z", completedAt: new Date(date + "T18:00:00").toISOString(), skippedAt: null, rows: [{ id: "r" + id, name: "Pull-Up", reps: "10", setsDone: r.length, weights: w, repsDone: r, unit: "lb", ...more }] });
 const canon = (n) => n.toLowerCase().replace(/[^a-z]/g, ""), pdfRow = (days) => {
   reset(); const c = { id: "c1", name: "Jane Smith", unit: "lb" }; maps.clients.set("c1", c); for (const t of days) maps.trainings.set(t.id, t);
   const s = Buffer.from(fns.buildReport("2026-10", null, c).bytes).toString("latin1"), cells = [...s.matchAll(/\(((?:[^()\\]|\\.)*)\)/g)].map((m) => m[1]), at = cells.indexOf("BEST") + 1; reset(); return cells.slice(at, at + 5);
 };
 test("the monthly PDF: START, END and BEST of a bodyweight exercise; of two equal bests the newer, in the words of the app's own Best", () => {
-  assert.deepStrictEqual(pdfRow([day("a", "2026-10-06", ["BW", "BW"], ["10", "8"]), day("b", "2026-10-13", ["BW"], ["14"]), day("d", "2026-10-20", ["BW"], ["12"])]), ["Pull-up", "3", `BW ${X} 10`, `BW ${X} 12`, `BW ${X} 14`]);
+  assert.deepStrictEqual(pdfRow([day("a", "2026-10-06", ["BW", "BW"], ["10", "8"]), day("b", "2026-10-13", ["BW"], ["14"]), day("d", "2026-10-20", ["BW"], ["12"])]), ["Pull-Up", "3", `BW ${X} 10`, `BW ${X} 12`, `BW ${X} 14`]);
   for (const [first, then, want] of [["", "BW", `BW ${X} 12`], ["BW", "BW+10", `BW+10 ${X} 12`]]) {
     const days = [day("a", "2026-10-05", [first], ["12"]), day("b", "2026-10-12", [then], ["12"]), day("d", "2026-10-19", ["BW"], ["9"])], top = bestOf(liftsOf(days, canon, "2026-10-28", "lb").get("pullup"), "lb").top;
     assert.deepStrictEqual([pdfRow(days)[4], repsWords("", top, "lb")], [want, want], first + " then " + then);

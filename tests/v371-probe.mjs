@@ -13,7 +13,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const LONG = Array.from({ length: 26 }, (_, k) => "Row " + (k + 1) + " of the plan: keep the bar close to the shins and brace hard before each pull from the floor.").join("\n");
 const GOAL = ("Lose 8 lb by March without losing strength; deadlift 1.5x bodyweight for a clean single; run a 10K under 55 minutes; sleep 7 hours on training days; " +
   "fix the left shoulder so overhead pressing is pain free; keep two mobility sessions a week; walk 8,000 steps a day and stretch hips every evening before bed; eat protein at every meal.").slice(0, 500);
-const GOAL2 = (GOAL.replace(/\.$/, "; ") + "squat below parallel with no knee pain; three pull-ups by summer; learn the Turkish get-up with a 16 kg bell and keep a training log every week.").slice(0, 500);
+const GOAL2 = (GOAL.replace(/\.$/, "; ") + "squat below parallel with no knee pain; three pull-ups by summer; learn the Turkish Get-Up with a 16 kg bell and keep a training log every week.").slice(0, 500);
 const SIZE = (px) => `(async () => { document.getElementById("typeProbe").style.fontSize = "${px}"; document.dispatchEvent(new Event("visibilitychange")); await __wait(600); return true; })()`;
 const GOALS = `(() => { const b = document.getElementById("goalsText"); return { page: __i.fns.settingsPage().open || "", h: b.clientHeight, full: b.scrollHeight, root: document.documentElement.style.fontSize || "", len: b.value.length, w: innerWidth }; })()`;
 const openGoals = (who, goal) => `(async () => { __seed({ client: ${who === "client"}, view: "client", c: { goals: ${JSON.stringify(goal)} } }); await __wait(200);
@@ -41,7 +41,7 @@ const PIC = (sel) => `(() => { const root = ${sel}; const b = root && (root.quer
   return b ? { page: __i.fns.settingsPage().open || "", h: b.clientHeight, full: b.scrollHeight, bottom: Math.round(r.bottom), del: dr ? Math.round(dr.top) : null, delx: dr ? Math.round(dr.top * 1000) / 1000 : null } : null; })()`;   // delx: unrounded, for a fraction of a point (v371's check round 3, R3-1)
 const picture = (from, to, at, { link = false, first = null, lines = 26 } = {}) => async (p, ev) => {   // link: a note holding a link (its words in #noteView, the box hidden); first: a size for a swipe begun and let go before the one measured
   await ev(`(async () => { document.getElementById("typeProbe").style.fontSize = "${from}"; document.dispatchEvent(new Event("visibilitychange")); await __wait(150);
-    const at = new Date(Date.now() - 60000).toISOString(); __seed({ view: "client", rows: [{ id: "a", label: "1", name: "Neutral-grip pull-up" }], t: { title: "Back & Bicep" } });
+    const at = new Date(Date.now() - 60000).toISOString(); __seed({ view: "client", rows: [{ id: "a", label: "1", name: "Neutral-Grip Pull-Up" }], t: { title: "Back & Bicep" } });
     const c = __i.maps.clients.get("c1"), t = __i.maps.trainings.get("t1"); c.notes = { log: [{ id: "noteA", at, text: ${JSON.stringify(LONG.split("\n").slice(0, lines).join("\n") + (link ? "\nVideo: https://example.com/form-check" : ""))}, workout: { id: "t1", title: t.title, date: t.date } }] };
     __i.fns.forceSwipe(true); __i.set({ tab: "notes" }); __i.fns.render(); await __wait(250); document.getElementById("tileNotes").click(); await __wait(300); document.querySelector('#coachSeg button[data-side="own"]').click(); await __wait(300);
     document.querySelector("#noteList button.co-row").click(); await __wait(700);
@@ -75,7 +75,7 @@ await scene("macScrollBars", async (p, ev) => {
   const mouse = (type, x, y) => p.send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" || type === "mouseMoved" ? 0 : 1, clickCount: 1 });
   const click = async (b) => { const x = b.x + Math.min(20, b.w / 2), y = b.y + b.h / 2; await mouse("mouseMoved", x, y); await mouse("mousePressed", x, y); await mouse("mouseReleased", x, y); };
   const text = Array.from({ length: 26 }, (_, k) => REAL[k % REAL.length]).join("\n");
-  await ev(`(async () => { const at = new Date(Date.now() - 60000).toISOString(); __seed({ view: "client", rows: [{ id: "a", label: "1", name: "Neutral-grip pull-up" }], t: { title: "Back & Bicep" } });
+  await ev(`(async () => { const at = new Date(Date.now() - 60000).toISOString(); __seed({ view: "client", rows: [{ id: "a", label: "1", name: "Neutral-Grip Pull-Up" }], t: { title: "Back & Bicep" } });
     const c = __i.maps.clients.get("c1"), t = __i.maps.trainings.get("t1"); c.notes = { log: [{ id: "noteA", at, text: ${JSON.stringify(text)}, workout: { id: "t1", title: t.title, date: t.date } }] };
     __i.set({ tab: "notes" }); __i.fns.render(); await __wait(250); document.getElementById("tileNotes").click(); await __wait(300); document.querySelector('#coachSeg button[data-side="own"]').click(); await __wait(300); return true; })()`);
   await click(await ev(`__box(document.querySelector("#noteList button.co-row"))`)); await sleep(700);
@@ -96,7 +96,7 @@ await scene("macFitsBigger", async (p, ev) => {
   const mouse = (type, x, y) => p.send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" || type === "mouseMoved" ? 0 : 1, clickCount: 1 });
   const click = async (b) => { const x = b.x + Math.min(20, b.w / 2), y = b.y + b.h / 2; await mouse("mouseMoved", x, y); await mouse("mousePressed", x, y); await mouse("mouseReleased", x, y); };
   await ev(SIZE("17px"));
-  await ev(`(async () => { const at = new Date(Date.now() - 60000).toISOString(); __seed({ view: "client", rows: [{ id: "a", label: "1", name: "Neutral-grip pull-up" }], t: { title: "Back & Bicep" } });
+  await ev(`(async () => { const at = new Date(Date.now() - 60000).toISOString(); __seed({ view: "client", rows: [{ id: "a", label: "1", name: "Neutral-Grip Pull-Up" }], t: { title: "Back & Bicep" } });
     const c = __i.maps.clients.get("c1"), t = __i.maps.trainings.get("t1"); c.notes = { log: [{ id: "noteA", at, text: ${JSON.stringify(REAL.slice(0, 8).join("\n"))}, workout: { id: "t1", title: t.title, date: t.date } }] };
     __i.set({ tab: "notes" }); __i.fns.render(); await __wait(250); document.getElementById("tileNotes").click(); await __wait(300); document.querySelector('#coachSeg button[data-side="own"]').click(); await __wait(300); return true; })()`);
   await click(await ev(`__box(document.querySelector("#noteList button.co-row"))`)); await sleep(700);

@@ -17,7 +17,7 @@ await runScene(async (p) => {
   // a long note of his own (Coaching, Only you), read in the middle with no keyboard, then a larger Text Size, then back
   await own("textSize", async () => {
     await p.evalJs(`(async () => { const i = __i, f = i.fns; const at = new Date(Date.now() - 60000).toISOString();
-      __seed({ view: "client", c: { notes: { log: [{ id: "notelong01", at, text: ${JSON.stringify(LONG)} }] } }, t: { title: "Back & Bicep" }, rows: [{ id: "a", label: "1", name: "Neutral-grip pull-up" }] });
+      __seed({ view: "client", c: { notes: { log: [{ id: "notelong01", at, text: ${JSON.stringify(LONG)} }] } }, t: { title: "Back & Bicep" }, rows: [{ id: "a", label: "1", name: "Neutral-Grip Pull-Up" }] });
       i.set({ tab: "notes" }); f.render(); await __wait(250); document.getElementById("tileNotes").click(); await __wait(300); document.querySelector('#coachSeg button[data-side="own"]').click(); await __wait(300);
       [...document.querySelectorAll("#noteList button.co-row")].find((x) => /Row 1 of the plan/.test(x.textContent)).click(); await __wait(700);
       window.scrollTo(0, Math.round((document.documentElement.scrollHeight - innerHeight) * 0.6)); await __wait(300); return true; })()`);
@@ -32,7 +32,7 @@ await runScene(async (p) => {
     const TID = await p.evalJs(`(async () => { const m = await import("/app/model.js"); return m.TEMPLATES_ID; })()`);
     const base = { sets: 3, reps: "10", rest: "60 sec" }, res = {};
     for (const preview of [false, true]) {
-      await p.evalJs(`(async () => { __seed({ rows: ${JSON.stringify([{ id: "a", label: "1", name: "Goblet squat", ...base }, { id: "c", label: "2a", name: "Dumbbell Romanian deadlift", ...base }, { id: "e", label: "2b", name: "Lying leg curl", ...base }, { id: "f", label: "3", name: "Bent-over reverse fly", ...base }])} });
+      await p.evalJs(`(async () => { __seed({ rows: ${JSON.stringify([{ id: "a", label: "1", name: "Goblet Squat", ...base }, { id: "c", label: "2a", name: "Dumbbell Romanian Deadlift", ...base }, { id: "e", label: "2b", name: "Lying Leg Curl", ...base }, { id: "f", label: "3", name: "Bent-Over Reverse Fly", ...base }])} });
         const t = __i.maps.trainings.get("t1"); t.clientId = ${JSON.stringify(TID)}; __i.maps.clients.set(${JSON.stringify(TID)}, { id: ${JSON.stringify(TID)}, name: "Templates" }); await __wait(100);
         ${preview ? "__i.fns.setPreview(true);" : ""} __i.set({ renderedTraining: null }); __i.fns.render(); await __wait(500); return true; })()`);
       res[preview ? "clientLook" : "coach"] = await p.evalJs(`(() => { const row = document.querySelector('#rows .row[data-id="e"]'); if (!row) return null; const b = row.closest(".block"), g = b.querySelector(".group"), cs = getComputedStyle(g), bw = parseFloat(cs.borderBottomWidth), gr = g.getBoundingClientRect(), rr = row.getBoundingClientRect(), f = (v) => Math.round(v * 10) / 10;

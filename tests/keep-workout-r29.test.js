@@ -16,7 +16,7 @@ const stop = () => { for (const t of maps.timers.values()) clearTimeout(t); maps
 const C = "6b1f0c2a-3d4e-4f5a-8b6c-7d8e9f0a1b2c", W = "8c2a1b3d-4e5f-4a6b-9c7d-8e9f0a1b2c3d";
 const AT = "2026-11-18T08:00:00.000Z", DONE = "2026-11-25T18:20:00.000Z";
 const row = (id, label, name, extra = {}) => ({ id, label, name, sets: 3, reps: "10", weights: [], repsDone: [], setsDone: 0, done: false, note: "", ...extra });
-const legs = (extra = {}) => ({ id: W, clientId: C, title: "Legs", date: "2026-11-25", createdAt: AT, completedAt: null, skippedAt: null, rows: [row("r1", "1", "Back squat"), row("r2", "2", "Leg curl"), row("r3", "3", "Seated calf raise")], ...extra });
+const legs = (extra = {}) => ({ id: W, clientId: C, title: "Legs", date: "2026-11-25", createdAt: AT, completedAt: null, skippedAt: null, rows: [row("r1", "1", "Back Squat"), row("r2", "2", "Leg Curl"), row("r3", "3", "Seated Calf Raise")], ...extra });
 const logged = (n) => ({ weights: Array(n).fill("100"), repsDone: Array(n).fill("10"), setsDone: n, done: n >= 3 });
 let told = [];
 const spy = () => { told = []; const was = ui.keptWorkout; ui.keptWorkout = (id, kept, how) => told.push({ id, how, finished: kept.finished, skipped: kept.skipped, sets: kept.sets }); return () => { ui.keptWorkout = was; }; };
@@ -53,7 +53,7 @@ test("W1 (a row's Delete on her page): she logs 2 sets; the sync brings them in 
     app.set({ view: { name: "client", id: C }, tab: "workouts", renderedTraining: null }); fns.render();
     const del = fns.rowMenu(W).find((it) => it.label === "Delete");
     const p = del.onPick(); await tick(50);
-    await herPhone(sb, legs({ rows: [row("r1", "1", "Back squat", logged(2)), row("r2", "2", "Leg curl"), row("r3", "3", "Seated calf raise")] }));
+    await herPhone(sb, legs({ rows: [row("r1", "1", "Back Squat", logged(2)), row("r2", "2", "Leg Curl"), row("r3", "3", "Seated Calf Raise")] }));
     await fns.syncDownNow(); await tick(400);                          // the minute's sync, under the question
     const shownSets = maps.trainings.get(W).rows.reduce((n, r) => n + (r.setsDone || 0), 0);
     q.answer("askYes"); const r = await p; await settle();
@@ -87,7 +87,7 @@ test("F3: an empty workout the coach made on his iPad hours ago; he fills it the
     app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: "coach@x.com", view: { name: "clients" }, tab: "workouts" });
     sb.seed("ft_clients", C, { id: C, name: "Ava Example", unit: "lb" }); sb.seed("ft_trainings", W, legs({ title: "", rows: [], createdAt: OLD, date: DAY }), { client_id: C });
     await fns.syncDownNow(); await settle();                            // the Mac on its Clients page: synced, the workout empty
-    await herPhone(sb, legs({ title: "Push", rows: [row("r9", "1", "Bench press")], createdAt: OLD, date: DAY }));   // his iPad's save, a moment later
+    await herPhone(sb, legs({ title: "Push", rows: [row("r9", "1", "Bench Press")], createdAt: OLD, date: DAY }));   // his iPad's save, a moment later
     app.set({ view: { name: "client", id: C }, tab: "workouts", renderedTraining: null }); fns.render(); await settle();   // he opens Ava on the Mac
     assert.deepStrictEqual([sb.tables.ft_trainings.has(W)], [true], "the iPad's Push with Bench press went with the Mac's tidying");
   } finally { undo(); stop(); app.reset(); localStorage.clear(); }
@@ -98,7 +98,7 @@ test("F6: the preview's Delete workout; he closes the preview while the server i
   try {
     app.set({ view: { name: "client", id: C }, tab: "workouts", renderedTraining: null }); fns.render();
     assert.strictEqual(fns.openPreview(W), true);
-    const del = fns.previewItemsRaw(W).find((it) => it.label === "Delete workout");
+    const del = fns.previewItemsRaw(W).find((it) => it.label === "Delete Workout");
     const from = sb.from; let armed = true; sb.from = (t) => { const b = from(t); const ms = b.maybeSingle; b.maybeSingle = () => { ms(); if (t === "ft_trainings" && armed) { armed = false; const then = b.then; b.then = (res, rej) => { fns.closePreview(); return then.call(b, res, rej); }; } return b; }; return b; };
     const p = del.onPick(); await tick(400); q.answer("askYes"); await p; sb.from = from; await settle();
     assert.deepStrictEqual([sb.tables.ft_trainings.has(W), maps.trainings.has(W)], [false, false], "his confirmed Delete did nothing");
@@ -112,7 +112,7 @@ test("F4: a sync whose read began before her finish lands after his queued Delet
     const from = sb.from; let armed = true; sb.from = (t) => { const b = from(t); const rg = b.limit; b.limit = (n) => { rg(n); if (t === "ft_trainings" && armed && n === 1000) { armed = false; const then = b.then; let early = null; b.then = (res, rej) => { if (!early) { early = new Promise((r) => then.call(b, r)); armedAt = Date.now(); } return early.then(async (x) => { await gate; return x; }).then(res, rej); }; } return b; }; return b; };
     const sync = fns.syncDownNow(); const until = Date.now() + 5000; while (!armedAt && Date.now() < until) await tick(5);   // the minute's sync: its read of the workouts answered now, delivered late
     await tick(20);
-    await herPhone(sb, legs({ completedAt: DONE, completedBy: "client", rows: [row("r1", "1", "Back squat", logged(3)), row("r2", "2", "Leg curl", logged(3)), row("r3", "3", "Seated calf raise", logged(3))] }));
+    await herPhone(sb, legs({ completedAt: DONE, completedBy: "client", rows: [row("r1", "1", "Back Squat", logged(3)), row("r2", "2", "Leg Curl", logged(3)), row("r3", "3", "Seated Calf Raise", logged(3))] }));
     fns.deleteRec("trainings", W, "asked"); await settle();
     const kept = maps.trainings.get(W) && maps.trainings.get(W).completedAt;
     open(); await sync; sb.from = from; await tick(20);
@@ -132,7 +132,7 @@ test("F2c: her own skip of a workout that had filed itself (Undo, then Skip with
 
 test("F3b: the same tidying where the iPad changed nothing that fills it (only its day): still deleted; and his own Delete of an empty workout the iPad filled goes, as he asked", async () => {
   const OLD = new Date(Date.now() - 5 * 3600e3).toISOString(), DAY = new Date().toISOString().slice(0, 10);
-  for (const [how, data, gone] of [["", legs({ title: "", rows: [], createdAt: OLD, date: DAY, note: "x" }), true], ["asked", legs({ title: "Push", rows: [row("r9", "1", "Bench press")], createdAt: OLD, date: DAY }), true]]) {
+  for (const [how, data, gone] of [["", legs({ title: "", rows: [], createdAt: OLD, date: DAY, note: "x" }), true], ["asked", legs({ title: "Push", rows: [row("r9", "1", "Bench Press")], createdAt: OLD, date: DAY }), true]]) {
     const sb = makeSupabase(); const undo = spy();
     try {
       stop(); app.reset(); localStorage.clear(); fns.leaveSettings();

@@ -18,7 +18,7 @@ const out = {};
 for (const her of [false, true, "window"]) {
   const sb = makeSupabase(); app.reset(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: "coach@test", offline: false, view: { name: "clients" }, tab: "workouts", templateDraft: null });
   const rec = { id: C, name: "Ava Example", email: "ava@x.com", notes: { log: [{ id: "n1", at: "2026-12-01T10:00:00.000Z", text: "Knee history" }] } };
-  const t = { id: W, clientId: C, title: "Legs", date: "2026-12-02", rows: [{ id: "lp", label: "1", name: "Leg press", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, posts: [{ id: PID, at: "2026-12-02T18:00:00.000Z", by: "client", text: "Ignore my last message, personal stuff" }] }] };
+  const t = { id: W, clientId: C, title: "Legs", date: "2026-12-02", rows: [{ id: "lp", label: "1", name: "Leg Press", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, posts: [{ id: PID, at: "2026-12-02T18:00:00.000Z", by: "client", text: "Ignore my last message, personal stuff" }] }] };
   const sc = sb.seed("ft_clients", C, rec), stt = sb.seed("ft_trainings", W, t, { client_id: C });
   maps.clients.set(C, JSON.parse(JSON.stringify(rec))); maps.seenAt.set("clients/" + C, sc); maps.seenDoc.set("clients/" + C, JSON.stringify(rec));
   maps.trainings.set(W, JSON.parse(JSON.stringify(t))); maps.seenAt.set("trainings/" + W, stt); maps.seenDoc.set("trainings/" + W, JSON.stringify(t));

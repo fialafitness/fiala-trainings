@@ -164,7 +164,7 @@ test("a touch and hold offers a time only where the row says one (check round 3,
     setup(client); const now = new Date().toISOString(), menu = (li) => li._ctx().map((x) => x.label).find((x) => /Time/.test(x)) || ""; put(W("go", day(0), half(now)));
     drawing((got) => { fns.render(); assert.strictEqual(menu(got.todayList[0]), "Add Time", "today's own"); });
     maps.trainings.get("go").time = "17:30"; drawing((got) => { fns.render(); assert.strictEqual(menu(got.todayList[0]), "Change Time"); });
-    for (const [n, time] of [[-1, ""], [-1, "17:30"], [3, ""], [3, "17:30"]]) { Object.assign(maps.trainings.get("go"), { date: day(n), time }); drawing((got) => { fns.render(); assert.deepStrictEqual([got.read(got.todayList[0]).sec, menu(got.todayList[0])], ["In progress, 8 of 10 sets", ""], n + " days from today" + (time && ", with a time")); }); }
+    for (const [n, time] of [[-1, ""], [-1, "17:30"], [3, ""], [3, "17:30"]]) { Object.assign(maps.trainings.get("go"), { date: day(n), time }); drawing((got) => { fns.render(); assert.deepStrictEqual([got.read(got.todayList[0]).sec, menu(got.todayList[0])], ["In Progress, 8 of 10 sets", ""], n + " days from today" + (time && ", with a time")); }); }
     maps.trainings.delete("go"); put(W("wait", day(4), half(on(-1, 18)), { time: "17:30" })); drawing((got) => { fns.render(); assert.strictEqual(menu(got.nextList[0]), "Change Time", "waiting in Up next, its time before its sets"); });
     quiet();
   }
@@ -218,7 +218,7 @@ test("the client's page, in both views: In progress stands on Today with its gre
       assert.deepStrictEqual([tids(got.partList), tids(got.missList), tids(got.todayList), tids(got.nextList)], [["left"], ["miss"], ["go"], ["next"]], (client ? "the client's app" : "the coach's app") + ": each on its card");
       assert.deepStrictEqual([$("partHead").hidden, $("partList").hidden, $("todayGoing").hidden], [false, false, false]);
       const go = got.read(got.todayList[0]), left = got.read(got.partList[0]), miss = got.read(got.missList[0]);
-      assert.deepStrictEqual([go.cls, go.sec, go.spans, go.chev, go.dots], ["w going", "In progress, 8 of 10 sets", ["vh:In progress, ", "cnt:8 of 10 sets"], true, false], "In progress: the count alone in sight (the card says it), the word for VoiceOver");
+      assert.deepStrictEqual([go.cls, go.sec, go.spans, go.chev, go.dots], ["w going", "In Progress, 8 of 10 sets", ["vh:In Progress, ", "cnt:8 of 10 sets"], true, false], "In progress: the count alone in sight (the card says it), the word for VoiceOver");
       assert.deepStrictEqual([left.cls, left.sec, left.chev, left.dots], ["w part", "Unfinished, 8 of 10 sets", true, false], "Unfinished: a chevron, no \"…\"");
       assert.deepStrictEqual([/\bmiss\b/.test(miss.cls) && /\bred\b/.test(miss.cls), miss.dots], [true, true], "Missed: red, its icon too (\"Can missed ones match and have the icon also red\"), its \"…\" as before");
       assert.deepStrictEqual([/-\d+(\.\d+)?ms/.test(got.todayList[0].kids[0].kids[1].style.animationDelay || ""), got.partList[0].kids[0].kids[1].style.animationDelay || ""], [true, ""], "the flashing goes on where it was when a sync draws the row anew; Unfinished never flashes");
@@ -243,10 +243,10 @@ test("a workout with a time keeps it on its row once begun (check round 2, D-3: 
     setup(client); const now = new Date().toISOString(), time = { time: "17:30" }; put(W("go", day(0), half(now), time)); put(W("left", day(-1), half(on(-1, 18)), time)); put(W("wait", day(4), half(on(-1, 18)), time)); put(W("plan", day(5), [row("1", 4, 0)], time));
     drawing((got) => {
       fns.render(); const wait = got.read(got.nextList[0]), plan = got.read(fns.workoutRow(maps.trainings.get("plan"), "next")), at = plan.sec.split(" · ")[0]; assert.ok(/5:30|17:30/.test(at), at);
-      const go = got.read(got.todayList[0]); assert.deepStrictEqual([go.sec, go.spans], ["In progress, " + at + " · 8 of 10 sets", ["vh:In progress, ", "at:" + at + " · ", "cnt:8 of 10 sets"]]);
+      const go = got.read(got.todayList[0]); assert.deepStrictEqual([go.sec, go.spans], ["In Progress, " + at + " · 8 of 10 sets", ["vh:In Progress, ", "at:" + at + " · ", "cnt:8 of 10 sets"]]);
       assert.deepStrictEqual([wait.sec, wait.spans, plan.sec], [at + " · 8 of 10 sets", ["cnt short:8 of 10 sets"], at + " · 1 exercise"], "waiting in Up next, as one not begun"); assert.strictEqual(got.read(got.partList[0]).sec, "Unfinished, 8 of 10 sets");
-      assert.strictEqual(got.read(fns.workoutRow(maps.trainings.get("go"), "today", false, true)).sec, "In progress · 8 of 10 sets", "a day's list: the word in its place");
-      const again = put(W("again", day(-1), [row("1", 4, 4, on(-1, 18)), row("2", 4, 2, now)], time)); assert.strictEqual(got.read(fns.workoutRow(again, "today")).sec, "In progress, 6 of 8 sets", "yesterday's, gone on with today: no time of another day");
+      assert.strictEqual(got.read(fns.workoutRow(maps.trainings.get("go"), "today", false, true)).sec, "In Progress · 8 of 10 sets", "a day's list: the word in its place");
+      const again = put(W("again", day(-1), [row("1", 4, 4, on(-1, 18)), row("2", 4, 2, now)], time)); assert.strictEqual(got.read(fns.workoutRow(again, "today")).sec, "In Progress, 6 of 8 sets", "yesterday's, gone on with today: no time of another day");
     });
     quiet();
   }
@@ -305,7 +305,7 @@ test("Attendance and the monthly report: Unfinished counts as neither until it i
   left.rows = half(on(n, 18)); left.autoOff = on(n, 20); assert.deepStrictEqual(counted(left), [], "an unfinished one of the weeks counted: in none of its numbers"); assert.ok(counted(W("m", day(n), [row("1", 4, 0)])).length > 0, "a missed one is");
   const c = maps.clients.get("c1"), text = (list) => { maps.trainings.clear(); for (const t of list) put(t); return Buffer.from(fns.buildReport("month", null, c).bytes).toString("latin1"); };
   const first = new Date(ms(0, 12)); first.setDate(1); const yes = fns.localIso(first) <= day(-1);   // (on the 1st yesterday is another month's)
-  if (yes) { const s = text([W("a", day(-1), half(on(-1, 18)))]); assert.ok(s.includes("(Unfinished)") && !s.includes("(Not done)"), "Unfinished"); const m = text([W("b", day(-1), [row("1", 4, 0)])]); assert.ok(m.includes("(Not done)") && !m.includes("(Unfinished)"), "a missed one: Not done, as before"); }
+  if (yes) { const s = text([W("a", day(-1), half(on(-1, 18)))]); assert.ok(s.includes("(Unfinished)") && !s.includes("(Not Done)"), "Unfinished"); const m = text([W("b", day(-1), [row("1", 4, 0)])]); assert.ok(m.includes("(Not Done)") && !m.includes("(Unfinished)"), "a missed one: Not done, as before"); }
   quiet();
 });
 
@@ -683,15 +683,15 @@ test("one trained ahead of its day and read, then taken back and moved to that v
 
 test("a finish day the client changed after the coach had read it, then the finish taken back, by the coach or by Resume workout: no news the next morning (check round 5, G-24: the mark named the day it was trained, and the workout stood on the day picked since)", async () => {
   const sat = on(5, 17), mon = on(7, 9), auto = on(7, 10, 5), tue = on(8, 8, 2), d7 = day(7), d8 = day(8), kept = [row("1", 2, 2, sat), row("2", 4, 1, sat), row("3", 2, 1, mon, { editedAt: mon })], full = [row("1", 2, 2, sat), row("2", 2, 2, sat)];
-  for (const [why, rows, d0, extra, read] of [["kept", kept, d7, { completedAt: mon, autoAt: auto }, 7], ["whole", full, day(5), { completedAt: sat, autoAt: on(6, 0, 1) }, 6]]) for (const how of ["the coach's Undo", "Resume workout"]) {
+  for (const [why, rows, d0, extra, read] of [["kept", kept, d7, { completedAt: mon, autoAt: auto }, 7], ["whole", full, day(5), { completedAt: sat, autoAt: on(6, 0, 1) }, 6]]) for (const how of ["the coach's Undo", "Resume Workout"]) {
     let c = null, t = null; const news = () => fns.clientNews(c).others.map((o) => o.k), from = extra.completedAt;
     await laterBy(ms(read, 11) - Date.now(), () => { setup(false); c = maps.clients.get("c1"); t = put(W("g", d0, rows.map((r) => ({ ...r })), { completedBy: "auto", ...extra })); try { fns.go({ name: "training", id: "g" }); } catch (_) {} assert.deepStrictEqual([news(), c.seenOther.length], [[], 1], why + ": read"); });
     await laterBy(Date.parse(tue) + 9e5 - Date.now(), () => {
       Object.assign(t, { completedAt: tue, date: d8, dayPicked: true, dayMovedAt: tue, dayMovedBy: "client", dayFrom: from, completedZone: { zone: model.hereZone(), at: tue } }); assert.deepStrictEqual(news(), ["day"], why + ": the finish day changed, that alone is news"); fns.clearUnread(c); assert.deepStrictEqual(news(), []);
-      if (how === "Resume workout") { Object.assign(t, { resumedAt: new Date().toISOString(), wasDoneAt: t.completedAt, wasBy: "auto", wasZone: t.completedZone, wasAutoAt: t.autoAt, completedAt: null }); delete t.completedBy; delete t.completedZone; delete t.autoAt; } else { app.set({ view: { name: "training", id: "g" } }); drawn(() => fns.setFinished(false)); app.set({ view: { name: "client", id: "c1" }, renderedTraining: null }); }
+      if (how === "Resume Workout") { Object.assign(t, { resumedAt: new Date().toISOString(), wasDoneAt: t.completedAt, wasBy: "auto", wasZone: t.completedZone, wasAutoAt: t.autoAt, completedAt: null }); delete t.completedBy; delete t.completedZone; delete t.autoAt; } else { app.set({ view: { name: "training", id: "g" } }); drawn(() => fns.setFinished(false)); app.set({ view: { name: "client", id: "c1" }, renderedTraining: null }); }
       assert.deepStrictEqual([t.completedAt, t.date], [null, d8], why);
     });
-    await laterBy(ms(9, 10) - Date.now(), () => assert.deepStrictEqual([workoutStatus(t, fns.today()), news()], [why !== "kept" && how === "Resume workout" ? "going" : "unfinished", []], why + ", " + how + ": nothing done since")); quiet();   // (every set done and nobody's Undo: never orange, the app finishes it)
+    await laterBy(ms(9, 10) - Date.now(), () => assert.deepStrictEqual([workoutStatus(t, fns.today()), news()], [why !== "kept" && how === "Resume Workout" ? "going" : "unfinished", []], why + ", " + how + ": nothing done since")); quiet();   // (every set done and nobody's Undo: never orange, the app finishes it)
   }
 });
 
@@ -835,10 +835,10 @@ test("in the browser, light and dark: In progress green, its icon and its sets, 
   scene(look);
   for (const m of ["light", "dark"]) {
     const o = look[m];
-    assert.deepStrictEqual([o.going.list, o.going.sec, o.going.color, o.going.icon, o.going.anim, o.going.chev], ["todayList", "In progress, 14 of 25 sets", "--done", "--done", "un-pulse 2.2s", true], m + ": In progress");
+    assert.deepStrictEqual([o.going.list, o.going.sec, o.going.color, o.going.icon, o.going.anim, o.going.chev], ["todayList", "In Progress, 14 of 25 sets", "--done", "--done", "un-pulse 2.2s", true], m + ": In progress");
     assert.ok(/^\d?\d:\d\d.* · $/.test(o.timed.at) && /^\d\d:\d\d$/.test(o.timed.time), m + ": " + JSON.stringify(o.timed));
-    assert.deepStrictEqual(o.timed, { at: o.timed.at, heard: "In progress, " + o.timed.at + "14 of 25 sets", time: o.timed.time, hid: true, colors: ["--text-tertiary", "--done"], same: true }, m + ": a time added from a touch and hold: it stands before the sets, as quiet as ever, the words for VoiceOver out of sight (check round 2, D-1 and D-3), the line as a redraw writes it");
-    assert.deepStrictEqual(o.tag, { words: "In progress", color: "--done", ends: true, line: true }, m + ": on the title's line, ending where the rows do"); assert.strictEqual(o.chipGoing, "day-ev plan", m + ": its chip stays purple");
+    assert.deepStrictEqual(o.timed, { at: o.timed.at, heard: "In Progress, " + o.timed.at + "14 of 25 sets", time: o.timed.time, hid: true, colors: ["--text-tertiary", "--done"], same: true }, m + ": a time added from a touch and hold: it stands before the sets, as quiet as ever, the words for VoiceOver out of sight (check round 2, D-1 and D-3), the line as a redraw writes it");
+    assert.deepStrictEqual(o.tag, { words: "In Progress", color: "--done", ends: true, line: true }, m + ": on the title's line, ending where the rows do"); assert.strictEqual(o.chipGoing, "day-ev plan", m + ": its chip stays purple");
     assert.deepStrictEqual([o.part.list, o.part.sec, o.part.color, o.part.icon, o.part.anim, o.part.chev, o.part.dots], ["partList", "Unfinished, 14 of 25 sets", "--part", "--part", "none 0s", true, false], m + ": Unfinished");
     assert.deepStrictEqual([o.miss.list, o.miss.sec, o.miss.color, o.miss.icon, o.miss.dots], ["missList", "Yesterday · 1 exercise", "--danger", "--danger", true], m + ": Missed"); assert.deepStrictEqual([o.next.color, o.next.icon], ["--text-tertiary", "--text"], m + ": one still to do as before"); assert.ok(o.order, m + ": Unfinished above Missed, no Today card with nothing on it");
     assert.deepStrictEqual(o.finished, { sec: "14 of 25 sets", color: "--part", icon: "--done" }, m + ": finished with sets missing: the number in orange, the icon green");
@@ -850,8 +850,8 @@ test("in the browser, light and dark: the orange chip and its half circle, the p
   for (const m of ["light", "dark"]) {
     const o = look[m];
     assert.deepStrictEqual(o.chip, { words: "Upper body", half: true, own: true }, m + ": the chip");
-    assert.deepStrictEqual([o.preview.go, /^Unfinished · \w+, \w+ \d+(, \d{4})?$/.test(o.preview.day), o.preview.color, /\bst-part\b/.test(o.preview.cls), o.preview.edge], ["Continue workout", true, "--part", true, "--part"], m + ": the preview: " + o.preview.day);
-    assert.deepStrictEqual(o.pin, { words: "In progress", color: "--done", ring: "--done", part: 0.56, around: true, start: true, say: "Alex, Upper body, in progress, 14 of 25 sets", other: 1 }, m + ": the coach's Clients page: 14 of 25 is 0.56 of the ring");
+    assert.deepStrictEqual([o.preview.go, /^Unfinished · \w+, \w+ \d+(, \d{4})?$/.test(o.preview.day), o.preview.color, /\bst-part\b/.test(o.preview.cls), o.preview.edge], ["Continue Workout", true, "--part", true, "--part"], m + ": the preview: " + o.preview.day);
+    assert.deepStrictEqual(o.pin, { words: "In Progress", color: "--done", ring: "--done", part: 0.56, around: true, start: true, say: "Alex, Upper body, in progress, 14 of 25 sets", other: 1 }, m + ": the coach's Clients page: 14 of 25 is 0.56 of the ring");
     assert.deepStrictEqual(o.pinBig, { usual: 1, lines: 2, whole: true }, m + ": \"In progress\" under the circle on two lines at the largest Text Size, never \"In prog\u2026\" (check round 1, B5)");
     assert.deepStrictEqual(o.inbox, { say: "Alex Moreno, Unfinished Upper body · 14 of 25 sets, Yesterday", cls: "ib-kind part", bg: "--part", svg: true }, m + ": Notifications");
   }
@@ -909,7 +909,7 @@ test("in the browser, the coach's Coach view: yesterday's workout opened today a
 test("a workout opened again lands on its current exercise, right under the top bar (\"make sure it opens up in the workout in the current exercise\"): the client's app, the coach's Coach view and Client view, from Today and from Unfinished", () => {
   for (const [who, o, client] of [["the client's app", opClient, true], ["Coach view", opCoach, false], ["Client view", opCview, true]]) {
     scene(o); assert.deepStrictEqual([o.mid.look, o.mid.at["3"], o.left.at["3"], o.back], [client, 12, 12, "client"], who + ": exercise 3, 12 points under the bar"); assert.ok(o.mid.at["1"] < 0, who + ": what is done a scroll up");
-    assert.deepStrictEqual([o.nonePreview, o.none.view, o.none.y], [["client", "Upper body"], "training", 0], who + ": one not begun: its preview (v405), and by Start workout the page at its top, as before"); assert.ok(o.all.finish >= 0 && o.all.finish <= 80, who + ": every set done: Finish workout in sight, " + o.all.finish);
+    assert.deepStrictEqual([o.nonePreview, o.none.view, o.none.y], [["client", "Upper body"], "training", 0], who + ": one not begun: its preview (v405), and by Start workout the page at its top, as before"); assert.ok(o.all.finish >= 0 && o.all.finish <= 80, who + ": every set done: Finish Workout in sight, " + o.all.finish);
   }
 });
 
@@ -1011,9 +1011,9 @@ test("the Clients page under the swipe back: a client's package words and the pu
 
 test("the client's swipe back uncovers the page as it will land (check round 3, F-2): after a set the row green with its count and In progress at the title; an Unfinished one gone on with already on Today, its chip purple; a swipe let go and begun again too", () => {
   scene(unClient); const wd = (new Date().getDay() + 6) % 7, strip = (p1) => [...(wd ? [p1] : []), "t1 day-ev plan", ...(wd < 5 ? ["t2 day-ev plan"] : [])];   // (this week's days, Monday to Sunday: yesterday's is on last week's on a Monday, the one two days on is on next week's at a weekend)
-  const { letgo, today, letgo2, left } = unClient, t1 = (n, y) => "t1 going In progress, 7:30 AM \u00b7 " + n + " of 25 sets @" + y;
+  const { letgo, today, letgo2, left } = unClient, t1 = (n, y) => "t1 going In Progress, 7:30 AM \u00b7 " + n + " of 25 sets @" + y;
   assert.deepStrictEqual([letgo.view, letgo2.view, letgo.under.todayList, today.under.todayList, today.under.tag, today.under.chips], ["training", "training", [t1(1, 595)], [t1(2, 595)], 1, strip("p1 day-ev part")]);
-  assert.deepStrictEqual([left.under.partList, left.under.todayList.map((x) => x.split(" @")[0]), left.under.chips], [undefined, ["p1 going In progress, 15 of 25 sets", t1(2, 0).split(" @")[0]], strip("p1 day-ev plan")]);
+  assert.deepStrictEqual([left.under.partList, left.under.todayList.map((x) => x.split(" @")[0]), left.under.chips], [undefined, ["p1 going In Progress, 15 of 25 sets", t1(2, 0).split(" @")[0]], strip("p1 day-ev plan")]);
   assert.deepStrictEqual([today.under, left.under, letgo2.under], [today.landed, left.landed, left.landed], "not a word nor a row moves as the page lands");
 });
 
@@ -1024,7 +1024,7 @@ test("the same on a page scrolled to its end (check round 3, F-2): shorter by th
 
 test("the coach's swipes back to the client's page and to Today's circles (check round 3, F-2), the client logging sets or finishing meanwhile: the row, the ring, the tick and History's count stand there before the pages land", () => {
   scene(unCoach); const { first, page, home, done, doneHome } = unCoach;
-  assert.deepStrictEqual([first, page.under.todayList.map((x) => x.split(" @")[0]), home.under.map((x) => x.split(" progress")[0]), done.under.todayList, done.under.hist.split(" @")[0], doneHome.under.map((x) => x.split(":")[0])], [["plan Alex: 7:30 AM "], ["t1 going In progress, 7:30 AM \u00b7 6 of 25 sets"], ["going Alex: In"], undefined, "1 workout", ["done Alex"]]);
+  assert.deepStrictEqual([first, page.under.todayList.map((x) => x.split(" @")[0]), home.under.map((x) => x.split(" Progress")[0]), done.under.todayList, done.under.hist.split(" @")[0], doneHome.under.map((x) => x.split(":")[0])], [["plan Alex: 7:30 AM "], ["t1 going In Progress, 7:30 AM \u00b7 6 of 25 sets"], ["going Alex: In"], undefined, "1 workout", ["done Alex"]]);
   assert.deepStrictEqual([page.under, home.under, done.under, doneHome.under], [page.landed, home.landed, done.landed, doneHome.landed]);
 });
 

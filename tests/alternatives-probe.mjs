@@ -90,7 +90,7 @@ function seed({ client = false, finished = false, preview = false, rows = null }
   app.set({ signedIn: true, clientMode: client, myClientId: client ? "c1" : null, tab: "workouts" });
   maps.clients.set("c1", { id: "c1", name: "Jane", unit: "lb" });
   maps.trainings.set("t1", { id: "t1", clientId: "c1", title: "Legs", date: today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: finished ? "2026-11-01T11:00:00.000Z" : null, skippedAt: null,
-    rows: rows || [R("a", "1", "Leg press", ["Hack squat", "Goblet squat"]), R("b", "2", "Plank", []), R("c", "3", "Calf raise", ["Calf raise"]), R("d", "4", "Lunge (walking)", ["", "Split squat"])] });
+    rows: rows || [R("a", "1", "Leg Press", ["Hack Squat", "Goblet Squat"]), R("b", "2", "Plank", []), R("c", "3", "Calf raise", ["Calf raise"]), R("d", "4", "Lunge (walking)", ["", "Split squat"])] });
   byId.get("whenPop").replaceChildren(); fns.setPreview(preview); app.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render();
   byId.get("whenPop").offsetWidth = 250; byId.get("whenPop").offsetHeight = 180; whenBg.hidden = true;
 }
@@ -150,12 +150,12 @@ const out = {};
   const down = fire(p, "mousedown"); const ev = fire(p, "click");
   out.coachMenu = { ...menuLook(), stopped: ev.stopped, keptFocus: down.defaultPrevented };
   const t = maps.trainings.get("t1"); maps.dirty.clear();
-  pick("Goblet squat");
+  pick("Goblet Squat");
   const a = t.rows.find((r) => r.id === "a");
   out.coachSwap = { name: a.name, alts: [...a.alts], named: !!(maps.trainerNamed.get("t1") && maps.trainerNamed.get("t1").has("a")), saved: dirtyNow(), closed: whenBg.hidden, pending: maps.pendingSwap.has("t1"), redrawn: rowOf("a") !== null && rowOf("a").qs[".alt-pop"] !== p };
   const p2 = rowOf("a").qs[".alt-pop"]; fire(p2, "click");
   out.coachMenuAfter = menu();                                             // the tick on the one in effect now, the one it replaced among the alternatives
-  pick("Goblet squat");
+  pick("Goblet Squat");
   out.coachCheckedPick = { name: t.rows.find((r) => r.id === "a").name, closed: whenBg.hidden };   // the ticked one: the menu closes, nothing changes
 }
 
@@ -168,7 +168,7 @@ const out = {};
   const ev = fire(v, "click");
   out.clientMenu = { ...menuLook(), stopped: ev.stopped };
   const t = maps.trainings.get("t1"); maps.dirty.clear();
-  pick("Hack squat");
+  pick("Hack Squat");
   const a = t.rows.find((r) => r.id === "a");
   out.clientSwap = { name: a.name, alts: [...a.alts], pending: maps.pendingSwap.has("t1") ? maps.pendingSwap.get("t1").get("a") : null, named: !!(maps.trainerNamed.get("t1") && maps.trainerNamed.get("t1").has("a")), saved: dirtyNow() };
   whenBg.hidden = true; const w = popOf("d"), chev = w.querySelector(".pop-chev"); if (chev) chev.cs = { display: "none" };   // a card still to come: the stylesheet hides its chevrons
@@ -181,21 +181,21 @@ const out = {};
   whenBg.hidden = true; }
 
 // ---------- the coach's sheet ----------
-const openSheet = async (keys = false) => { seed(); const r = rowOf("a"), p = r.qs[".alt-pop"]; fire(p, "click"); pick("Edit alternatives", { detail: keys ? 0 : 1, isTrusted: true }); return r; };
+const openSheet = async (keys = false) => { seed(); const r = rowOf("a"), p = r.qs[".alt-pop"]; fire(p, "click"); pick("Edit Alternatives", { detail: keys ? 0 : 1, isTrusted: true }); return r; };
 { await openSheet();
   out.sheetOpen = { ...sheet(), menuClosed: whenBg.hidden, asking: !!app.get().asking, inert: inertNow(), focus: document.activeElement === altBox ? "sheet" : document.activeElement && document.activeElement.className };
-  fire(minusOf("Hack squat"), "click"); out.minusOnce = sheet().rows;
-  fire(minusOf("Hack squat"), "click"); out.minusTwice = sheet().rows;   // again: taken back
-  fire(minusOf("Hack squat"), "click"); fire(minusOf("Goblet squat"), "click"); out.minusOther = sheet().rows;   // another's: only one Delete at a time
+  fire(minusOf("Hack Squat"), "click"); out.minusOnce = sheet().rows;
+  fire(minusOf("Hack Squat"), "click"); out.minusTwice = sheet().rows;   // again: taken back
+  fire(minusOf("Hack Squat"), "click"); fire(minusOf("Goblet Squat"), "click"); out.minusOther = sheet().rows;   // another's: only one Delete at a time
   fire(byId.get("altLead"), "click"); out.tapElsewhere = sheet().rows;   // anywhere else in the sheet: taken back
-  fire(minusOf("Hack squat"), "click"); maps.dirty.clear();
-  fire(delOf("Hack squat"), "click");
+  fire(minusOf("Hack Squat"), "click"); maps.dirty.clear();
+  fire(delOf("Hack Squat"), "click");
   out.deleted = { rows: sheet().rows, alts: altsOf("a"), saved: dirtyNow(), named: !!(maps.trainerNamed.get("t1") && maps.trainerNamed.get("t1").has("a")), open: !altSheet.hidden };
   fire(addBtn(), "click");
   out.adding = { rows: sheet().rows, focus: document.activeElement === field(), how: field() && field().focusedWith, attrs: field() && { placeholder: field().placeholder, max: field().maxLength, key: field().attrs.enterkeyhint, label: field().attrs["aria-label"] } };
   const f = field(); f.value = "rom"; fire(f, "input");
-  const h1 = hits(); const st = h1.filter((n) => /^rom/i.test(n)); out.typed = { first: h1.slice(0, 3), n: h1.length, startsFirst: h1.slice(0, st.length).every((n) => /^rom/i.test(n)), shortestFirst: st.every((n, i) => !i || st[i - 1].length <= n.length), noTaken: !h1.includes("Leg press") && !h1.includes("Goblet squat") };
-  f.value = "goblet"; fire(f, "input"); out.typedTaken = hits().filter((n) => n === "Goblet squat");   // the one already there is never offered
+  const h1 = hits(); const st = h1.filter((n) => /^rom/i.test(n)); out.typed = { first: h1.slice(0, 3), n: h1.length, startsFirst: h1.slice(0, st.length).every((n) => /^rom/i.test(n)), shortestFirst: st.every((n, i) => !i || st[i - 1].length <= n.length), noTaken: !h1.includes("Leg Press") && !h1.includes("Goblet Squat") };
+  f.value = "goblet"; fire(f, "input"); out.typedTaken = hits().filter((n) => n === "Goblet Squat");   // the one already there is never offered
   f.value = "r"; fire(f, "input"); out.typedShort = hits().length;          // one letter: nothing yet
   f.value = "rom"; fire(f, "input"); const pickName = hits()[0]; maps.dirty.clear();
   const hitBtn = altRows.children.find((x) => classesOf(x).has("alt-hit")).children[0];
@@ -204,21 +204,21 @@ const openSheet = async (keys = false) => { seed(); const r = rowOf("a"), p = r.
   fire(byId.get("altDone"), "click");
 }
 { const v0 = (VV.H.resize || []).length + (VV.H.scroll || []).length;
-  await openSheet(); out.vvWatch = (VV.H.resize || []).length + (VV.H.scroll || []).length - v0; fire(minusOf("Hack squat"), "click"); fire(delOf("Hack squat"), "click"); fire(addBtn(), "click");
+  await openSheet(); out.vvWatch = (VV.H.resize || []).length + (VV.H.scroll || []).length - v0; fire(minusOf("Hack Squat"), "click"); fire(delOf("Hack Squat"), "click"); fire(addBtn(), "click");
   const f = field(); f.value = "  band   face-pull "; const ent = fire(f, "keydown", { key: "Enter" });
   out.enterAlias = { alts: altsOf("a"), rows: sheet().rows, prevented: ent.defaultPrevented };   // an old spelling becomes the catalogue's own, spaces tidied
-  fire(minusOf("Band face pull"), "click"); fire(delOf("Band face pull"), "click"); fire(addBtn(), "click");
+  fire(minusOf("Band Face Pull"), "click"); fire(delOf("Band Face Pull"), "click"); fire(addBtn(), "click");
   const g = field(); g.value = "LEG  press"; fire(g, "keydown", { key: "Enter" }); out.enterSelf = { alts: altsOf("a"), rows: sheet().rows };   // the exercise itself: not its own alternative
   fire(addBtn(), "click"); const h = field(); h.value = "goblet SQUAT"; fire(h, "keydown", { key: "Enter" }); out.enterDup = { alts: altsOf("a"), rows: sheet().rows };   // one it has: not twice
   fire(addBtn(), "click"); const k = field(); k.value = "   "; fire(k, "keydown", { key: "Enter" }); out.enterBlank = { alts: altsOf("a"), rows: sheet().rows };
-  fire(addBtn(), "click"); const m = field(); m.value = "Sled push"; const esc = fire(m, "keydown", { key: "Escape" });
+  fire(addBtn(), "click"); const m = field(); m.value = "Sled Push"; const esc = fire(m, "keydown", { key: "Escape" });
   out.escField = { alts: altsOf("a"), rows: sheet().rows, open: !altSheet.hidden, stopped: esc.stopped };   // Escape in the field: the row back, the sheet stays
   fire(addBtn(), "click"); const n = field(); document.activeElement = document.body; fire(n, "blur"); await advance(199); const before = sheet().rows; await advance(1);
   out.blurEmpty = { before, after: sheet().rows };                         // left empty: the row to add one again, 0.2 s on
   fire(addBtn(), "click"); const o = field(); o.value = "Sled"; document.activeElement = document.body; fire(o, "blur"); await advance(300);
   out.blurTyped = sheet().rows;                                            // left with words in it: kept
-  fire(minusOf("Goblet squat"), "click"); out.minusWhileAdding = sheet().rows;   // a minus while typing: the field goes, the Delete shows
-  fire(minusOf("Goblet squat"), "click"); fire(addBtn(), "click"); field().value = "Sled";
+  fire(minusOf("Goblet Squat"), "click"); out.minusWhileAdding = sheet().rows;   // a minus while typing: the field goes, the Delete shows
+  fire(minusOf("Goblet Squat"), "click"); fire(addBtn(), "click"); field().value = "Sled";
   const vvH = VV.H.resize || []; altBox.scrollHeight = 300; byId.get("ctxDim").cs = { paddingTop: "62px" }; VV.height = 500; for (const fn of vvH) fn(); out.kbLift = [altBox.style.paddingBottom, altRows.style.maxHeight];
   altBox.scrollHeight = 800; for (const fn of vvH) fn(); out.kbTight = altRows.style.maxHeight;   // no room: three rows still
   VV.height = 874; for (const fn of vvH) fn(); out.kbDown = [altBox.style.paddingBottom, altRows.style.maxHeight]; byId.get("ctxDim").cs = null; altBox.scrollHeight = 0;
@@ -226,7 +226,7 @@ const openSheet = async (keys = false) => { seed(); const r = rowOf("a"), p = r.
   fire(byId.get("altDone"), "click"); out.vvLeft = (VV.H.resize || []).length + (VV.H.scroll || []).length - v0;   // closed: its keyboard watch gone
 }
 { const k0 = (L.keydown || []).length, c0 = (altBox.H.click || []).length + (altSheet.H.click || []).length + (byId.get("altDone").H.click || []).length;
-  await openSheet(); fire(minusOf("Goblet squat"), "click");
+  await openSheet(); fire(minusOf("Goblet Squat"), "click");
   const e1 = fire(byId.get("altDone"), "keydown", { key: "Escape" }); out.escDelete = { rows: sheet().rows, open: !altSheet.hidden };   // Escape first takes the Delete back
   fire(byId.get("altDone"), "keydown", { key: "Escape" }); out.escClose = { open: !altSheet.hidden, asking: !!app.get().asking, inert: inertNow(), keyLeft: (L.keydown || []).length - k0, clicksLeft: (altBox.H.click || []).length + (altSheet.H.click || []).length + (byId.get("altDone").H.click || []).length - c0, rowsLeft: altRows.children.length };
 }
@@ -234,36 +234,36 @@ const openSheet = async (keys = false) => { seed(); const r = rowOf("a"), p = r.
 }
 { await openSheet(); fire(byId.get("altDone"), "click"); out.done = { open: !altSheet.hidden, asking: !!app.get().asking }; }
 { await openSheet(true);
-  out.keysOpen = { focus: document.activeElement && document.activeElement.className, on: document.activeElement === minusOf("Hack squat") };
+  out.keysOpen = { focus: document.activeElement && document.activeElement.className, on: document.activeElement === minusOf("Hack Squat") };
   fire(byId.get("altDone"), "click"); const now = rowOf("a");
   out.keysBack = { focus: document.activeElement === now.qs[".alt-pop"] ? "chevrons" : document.activeElement === now.qs[".more-btn"] ? "more" : String(document.activeElement && document.activeElement.className) };
 }
-{ await openSheet(true); fire(minusOf("Hack squat"), "click"); fire(delOf("Hack squat"), "click"); fire(minusOf("Goblet squat"), "click"); fire(delOf("Goblet squat"), "click");
+{ await openSheet(true); fire(minusOf("Hack Squat"), "click"); fire(delOf("Hack Squat"), "click"); fire(minusOf("Goblet Squat"), "click"); fire(delOf("Goblet Squat"), "click");
   fire(byId.get("altDone"), "click"); const now = rowOf("a");
   out.keysBackNone = { pop: !now.qs[".alt-pop"].hidden, focus: document.activeElement === now.qs[".more-btn"] ? "more" : String(document.activeElement && document.activeElement.className), alts: altsOf("a") };   // no alternatives left: no chevrons, so back on its "…"
 }
 { await openSheet(); fns.askFirst({ title: "Something else?" }); out.otherAsk = { open: !altSheet.hidden }; }
-{ await openSheet(); maps.trainings.get("t1").rows = maps.trainings.get("t1").rows.filter((r) => r.id !== "a"); fire(minusOf("Hack squat"), "click"); out.rowGone = { open: !altSheet.hidden, asking: !!app.get().asking }; }   // the exercise gone while it is up (a sync, another device): the sheet goes
+{ await openSheet(); maps.trainings.get("t1").rows = maps.trainings.get("t1").rows.filter((r) => r.id !== "a"); fire(minusOf("Hack Squat"), "click"); out.rowGone = { open: !altSheet.hidden, asking: !!app.get().asking }; }   // the exercise gone while it is up (a sync, another device): the sheet goes
 // ---------- after the review: what is typed is kept by Done (the dim asks first since v389); Delete and Escape from the keyboard keep its place; the minus turns in place; a gone workout closes the sheet ----------
-{ const r0 = await openSheet(); QSA.length = 0; fire(minusOf("Hack squat"), "click"); fire(delOf("Hack squat"), "click"); fire(addBtn(), "click"); field().value = "sled  push"; fire(byId.get("altDone"), "click");
+{ const r0 = await openSheet(); QSA.length = 0; fire(minusOf("Hack Squat"), "click"); fire(delOf("Hack Squat"), "click"); fire(addBtn(), "click"); field().value = "sled  push"; fire(byId.get("altDone"), "click");
   out.doneKeeps = { alts: altsOf("a"), open: !altSheet.hidden, redrawn: rowOf("a") !== r0, pop: !r0.qs[".alt-pop"].hidden, measured: QSA.includes("#rows textarea.name, #tTitle") };
   fns.render(); out.syncAfter = { redrawn: rowOf("a") !== r0 }; }   // the next sync with nothing new: the cards kept (the picture they stand for is the new one)   // kept, tidied; the row's chevrons as they are, the page not drawn again
-{ await openSheet(); fire(minusOf("Hack squat"), "click"); fire(delOf("Hack squat"), "click"); fire(addBtn(), "click"); field().value = "Sled push"; await advance(400); fire(altSheet, "click");
+{ await openSheet(); fire(minusOf("Hack Squat"), "click"); fire(delOf("Hack Squat"), "click"); fire(addBtn(), "click"); field().value = "Sled Push"; await advance(400); fire(altSheet, "click");
   out.dimAsks = { asked: fns.dqAsked(), alts: altsOf("a"), open: !altSheet.hidden };   // v389 (check round 1, SA-3): the dim as the X and a slide down, asking while a new name is typed
   fns.dqAnswer(true); out.dimKeeps = { alts: altsOf("a"), open: !altSheet.hidden }; }
 { await openSheet(); fire(addBtn() || altBox, "click"); out.twoNoAdd = !addBtn();
-  const li0 = altRows.children[0], m = minusOf("Hack squat"); fire(m, "click"); out.inPlace = { same: altRows.children[0] === li0 && minusOf("Hack squat") === m, rows: sheet().rows, cls: li0.classList.contains("del") };
+  const li0 = altRows.children[0], m = minusOf("Hack Squat"); fire(m, "click"); out.inPlace = { same: altRows.children[0] === li0 && minusOf("Hack Squat") === m, rows: sheet().rows, cls: li0.classList.contains("del") };
   fire(m, "click"); out.inPlaceBack = { same: altRows.children[0] === li0, cls: li0.classList.contains("del"), rows: sheet().rows };
-  fire(m, "click"); const d = delOf("Hack squat"); document.activeElement = d; fire(d, "click");
-  out.keysDelete = { rows: sheet().rows, focus: document.activeElement === minusOf("Goblet squat") ? "next minus" : String(document.activeElement && document.activeElement.className) };
-  fire(minusOf("Goblet squat"), "click"); const d2 = delOf("Goblet squat"); document.activeElement = d2; fire(d2, "click");
+  fire(m, "click"); const d = delOf("Hack Squat"); document.activeElement = d; fire(d, "click");
+  out.keysDelete = { rows: sheet().rows, focus: document.activeElement === minusOf("Goblet Squat") ? "next minus" : String(document.activeElement && document.activeElement.className) };
+  fire(minusOf("Goblet Squat"), "click"); const d2 = delOf("Goblet Squat"); document.activeElement = d2; fire(d2, "click");
   out.keysDeleteLast = { rows: sheet().rows, focus: document.activeElement === addBtn() ? "add" : String(document.activeElement && document.activeElement.className) };
   fire(addBtn(), "click"); const f = field(); f.value = "Sled"; fire(f, "keydown", { key: "Escape" });
   out.keysEscape = { rows: sheet().rows, focus: document.activeElement === addBtn() ? "add" : String(document.activeElement && document.activeElement.className) };
   fire(byId.get("altDone"), "click"); }
-{ await openSheet(); maps.trainings.delete("t1"); fire(minusOf("Hack squat"), "click"); out.goneDelete = { open: !altSheet.hidden, asking: !!app.get().asking }; }   // gone before the minus: the minus closes it
-{ await openSheet(); fire(minusOf("Hack squat"), "click"); maps.trainings.delete("t1"); fire(delOf("Hack squat"), "click"); out.goneBetween = { open: !altSheet.hidden, asking: !!app.get().asking }; }   // gone between the minus and Delete: Delete closes it
-{ seed(); const p = rowOf("a").qs[".alt-pop"]; fire(p, "click"); pick("Edit alternatives", { detail: 0, isTrusted: false });   // the touch and hold's slide picks its row with a script click: not the keyboard's
+{ await openSheet(); maps.trainings.delete("t1"); fire(minusOf("Hack Squat"), "click"); out.goneDelete = { open: !altSheet.hidden, asking: !!app.get().asking }; }   // gone before the minus: the minus closes it
+{ await openSheet(); fire(minusOf("Hack Squat"), "click"); maps.trainings.delete("t1"); fire(delOf("Hack Squat"), "click"); out.goneBetween = { open: !altSheet.hidden, asking: !!app.get().asking }; }   // gone between the minus and Delete: Delete closes it
+{ seed(); const p = rowOf("a").qs[".alt-pop"]; fire(p, "click"); pick("Edit Alternatives", { detail: 0, isTrusted: false });   // the touch and hold's slide picks its row with a script click: not the keyboard's
   out.scriptPick = document.activeElement === altBox ? "sheet" : String(document.activeElement && document.activeElement.className); fire(byId.get("altDone"), "click"); }
 // ---------- the menu over its button with the keyboard up, and under the status bar; the number picker left alone; a sync's redraw under the open menu ----------
 { seed(); const a = mk("button"); byId.get("ctxDim").cs = { paddingTop: "62px", paddingBottom: "34px" }; VV.height = 500;
@@ -278,50 +278,50 @@ const openSheet = async (keys = false) => { seed(); const r = rowOf("a"), p = r.
 { seed(); const r = rowOf("a"), np = r.qs[".numpick"]; np.hidden = false; fire(r.qs[".alt-pop"], "click"); out.numpick = !np.hidden; whenBg.hidden = true; }
 { seed(); const p = rowOf("a").qs[".alt-pop"]; fire(p, "click");
   const T = maps.trainings.get("t1"); T.rows = T.rows.map((x) => ({ ...x, alts: [...(x.alts || [])] }));   // a sync swaps in its own copy of the workout while the menu is open
-  pick("Hack squat"); const now = maps.trainings.get("t1").rows.find((x) => x.id === "a"); out.syncedSwap = { name: now.name, alts: [...now.alts] }; }
+  pick("Hack Squat"); const now = maps.trainings.get("t1").rows.find((x) => x.id === "a"); out.syncedSwap = { name: now.name, alts: [...now.alts] }; }
 { seed(); const p = rowOf("a").qs[".alt-pop"]; fire(p, "click");
-  const T = maps.trainings.get("t1"); T.rows = T.rows.map((x) => (x.id === "a" ? { ...x, alts: ["Goblet squat"] } : x));   // the sync's copy no longer has Hack squat among them
-  pick("Hack squat"); const now = maps.trainings.get("t1").rows.find((x) => x.id === "a"); out.syncedGone = { name: now.name, alts: [...now.alts] }; }
+  const T = maps.trainings.get("t1"); T.rows = T.rows.map((x) => (x.id === "a" ? { ...x, alts: ["Goblet Squat"] } : x));   // the sync's copy no longer has Hack squat among them
+  pick("Hack Squat"); const now = maps.trainings.get("t1").rows.find((x) => x.id === "a"); out.syncedGone = { name: now.name, alts: [...now.alts] }; }
 { seed(); const p = rowOf("a").qs[".alt-pop"]; fire(p, "click");
-  const T = maps.trainings.get("t1"); T.rows = T.rows.map((x) => (x.id === "a" ? { ...x, name: "Hack squat", alts: ["Leg press", "Goblet squat"] } : x));   // the client swapped to Hack squat meanwhile (the server's rule)
-  pick("Hack squat"); const now = maps.trainings.get("t1").rows.find((x) => x.id === "a"); out.syncedSame = { name: now.name, alts: [...now.alts] }; }
+  const T = maps.trainings.get("t1"); T.rows = T.rows.map((x) => (x.id === "a" ? { ...x, name: "Hack Squat", alts: ["Leg Press", "Goblet Squat"] } : x));   // the client swapped to Hack squat meanwhile (the server's rule)
+  pick("Hack Squat"); const now = maps.trainings.get("t1").rows.find((x) => x.id === "a"); out.syncedSame = { name: now.name, alts: [...now.alts] }; }
 { seed(); fire(rowOf("a").qs[".alt-pop"], "click"); const before = !whenBg.hidden; maps.trainings.get("t1").rows[1].reps = "15"; app.set({ renderedTraining: null }); fns.render();
   out.menuOnRebuild = { before, after: !whenBg.hidden }; }   // a sync rebuilds the cards: the menu hung from them goes
 { seed({ client: true, rows: [R("a", "1", "Dumbbell Supercalifragilisticexpialidocious", ["Plank"]), R("b", "2", "Plank", [])] });
   const v = popOf("a"); out.longWord = v && v.children.map((c) => (typeof c === "string" ? c : c.className + ":" + text(c))); }
 // ---------- the client's name is a pop-up button only where its chevrons show; a folded finished card's name opens the card as a tap does ----------
-{ seed({ client: true, rows: [R("a", "1", "Leg press", ["Hack squat"], { done: true, setsDone: 1, weights: ["100"], repsDone: ["12"] }), R("b", "2", "Plank", ["Side plank"]), R("d", "3", "Lunge (walking)", ["Split squat"])] });
+{ seed({ client: true, rows: [R("a", "1", "Leg Press", ["Hack Squat"], { done: true, setsDone: 1, weights: ["100"], repsDone: ["12"] }), R("b", "2", "Plank", ["Side Plank"]), R("d", "3", "Lunge (walking)", ["Split squat"])] });
   const st = (id) => { const v = popOf(id); return v && { popup: v.attrs["aria-haspopup"] || null, tab: v.tabIndex === -1 ? -1 : "default" }; };
   out.popLive = { doneFolded: st("a"), current: st("b"), ahead: st("d") };
   const blk = rowOf("a").closest(".block"), ch = popOf("a").querySelector(".pop-chev"); if (ch) ch.cs = { display: "none" }; fire(popOf("a"), "click");   // (the stylesheet hides a folded card's chevrons)
   out.popOpensCard = { open: !!blk && blk.classList.contains("open"), summary: !!blk && blk.classList.contains("summary"), still: st("a"), menu: !whenBg.hidden, disabled: popOf("a").attrs["aria-disabled"] || null, others: [popOf("b").attrs["aria-disabled"] || null, popOf("d").attrs["aria-disabled"] || null] };
 }
 // ---------- a keyboard's place: on the Delete a minus showed, back on its minus with Escape, on the row to add another after a name picked ----------
-{ await openSheet(); const m = minusOf("Hack squat"); document.activeElement = m; fire(m, "click"); out.keysMinus = document.activeElement === delOf("Hack squat") ? "its Delete" : String(document.activeElement && document.activeElement.className);
-  fire(document.activeElement, "keydown", { key: "Escape" }); out.keysEscDelete = { rows: sheet().rows, focus: document.activeElement === minusOf("Hack squat") ? "its minus" : String(document.activeElement && document.activeElement.className), open: !altSheet.hidden };
-  fire(minusOf("Hack squat"), "click"); fire(delOf("Hack squat"), "click"); fire(addBtn(), "click"); const f = field(); f.value = "rom"; fire(f, "input");
+{ await openSheet(); const m = minusOf("Hack Squat"); document.activeElement = m; fire(m, "click"); out.keysMinus = document.activeElement === delOf("Hack Squat") ? "its Delete" : String(document.activeElement && document.activeElement.className);
+  fire(document.activeElement, "keydown", { key: "Escape" }); out.keysEscDelete = { rows: sheet().rows, focus: document.activeElement === minusOf("Hack Squat") ? "its minus" : String(document.activeElement && document.activeElement.className), open: !altSheet.hidden };
+  fire(minusOf("Hack Squat"), "click"); fire(delOf("Hack Squat"), "click"); fire(addBtn(), "click"); const f = field(); f.value = "rom"; fire(f, "input");
   const hb = altRows.children.find((x) => classesOf(x).has("alt-hit")).children[0]; document.activeElement = hb; fire(hb, "click");
   out.keysPick = { rows: sheet().rows.length, focus: document.activeElement === minusOf(altsOf("a")[1]) ? "the new one's minus" : document.activeElement === addBtn() ? "add" : String(document.activeElement && document.activeElement.className) };
   fire(byId.get("altDone"), "click"); }
-{ await openSheet(true); fire(minusOf("Hack squat"), "click"); fire(delOf("Hack squat"), "click"); fire(addBtn(), "click"); field().value = "Sled";
-  const m = minusOf("Goblet squat"); document.activeElement = m; fire(m, "click");
-  out.keysMinusFromField = { rows: sheet().rows, focus: document.activeElement === delOf("Goblet squat") ? "its Delete" : String(document.activeElement && document.activeElement.className) };
-  fire(minusOf("Goblet squat"), "click"); fire(addBtn(), "click"); const f = field(); document.activeElement = minusOf("Goblet squat"); fire(f, "blur"); await advance(250);
-  out.keysBlurRedraw = { rows: sheet().rows, focus: document.activeElement === minusOf("Goblet squat") ? "its minus" : String(document.activeElement && document.activeElement.className) };
-  fire(addBtn(), "click"); const g = field(); g.value = "Sled push"; fire(g, "keydown", { key: "Enter" });
-  out.keysReturn = { rows: sheet().rows, focus: document.activeElement === minusOf("Sled push") ? "the new one's minus" : document.activeElement === addBtn() ? "add" : String(document.activeElement && document.activeElement.className) };
+{ await openSheet(true); fire(minusOf("Hack Squat"), "click"); fire(delOf("Hack Squat"), "click"); fire(addBtn(), "click"); field().value = "Sled";
+  const m = minusOf("Goblet Squat"); document.activeElement = m; fire(m, "click");
+  out.keysMinusFromField = { rows: sheet().rows, focus: document.activeElement === delOf("Goblet Squat") ? "its Delete" : String(document.activeElement && document.activeElement.className) };
+  fire(minusOf("Goblet Squat"), "click"); fire(addBtn(), "click"); const f = field(); document.activeElement = minusOf("Goblet Squat"); fire(f, "blur"); await advance(250);
+  out.keysBlurRedraw = { rows: sheet().rows, focus: document.activeElement === minusOf("Goblet Squat") ? "its minus" : String(document.activeElement && document.activeElement.className) };
+  fire(addBtn(), "click"); const g = field(); g.value = "Sled Push"; fire(g, "keydown", { key: "Enter" });
+  out.keysReturn = { rows: sheet().rows, focus: document.activeElement === minusOf("Sled Push") ? "the new one's minus" : document.activeElement === addBtn() ? "add" : String(document.activeElement && document.activeElement.className) };
   fire(byId.get("altDone"), "click"); }
-{ await openSheet(); fire(minusOf("Hack squat"), "click"); fire(delOf("Hack squat"), "click"); fire(addBtn(), "click"); const g = field(); g.value = "Sled push"; fire(g, "keydown", { key: "Enter" });
+{ await openSheet(); fire(minusOf("Hack Squat"), "click"); fire(delOf("Hack Squat"), "click"); fire(addBtn(), "click"); const g = field(); g.value = "Sled Push"; fire(g, "keydown", { key: "Enter" });
   out.touchReturn = document.activeElement === altBox || document.activeElement === document.body || document.activeElement === g ? "let go" : String(document.activeElement && document.activeElement.className);   // a tap's sheet on the phone: Return lets the keyboard go, no ring on a button
   fire(byId.get("altDone"), "click"); }
 // ---------- the "…" menu: Add or Edit alternatives opens the same sheet ----------
-{ seed(); const mc = rowOf("c").qs[".more-btn"]; fire(mc, "click"); pick("Add alternatives", { detail: 0, isTrusted: true });
+{ seed(); const mc = rowOf("c").qs[".more-btn"]; fire(mc, "click"); pick("Add Alternatives", { detail: 0, isTrusted: true });
   out.ownName = { ...sheet(), focus: document.activeElement === addBtn() ? "add" : String(document.activeElement && document.activeElement.className) }; fire(byId.get("altDone"), "click");   // only its own name: none, Add alternatives; from the keyboard, on its first button
 }
 { seed(); const typing = mk("input"); let blurred = false; typing.blur = () => { blurred = true; document.activeElement = document.body; }; document.activeElement = typing; document.body.classList.add("typing");
-  const more = rowOf("b").qs[".more-btn"]; fire(more, "click"); out.moreNone = menu(); pick("Add alternatives"); out.letGo = { blurred, typingLook: document.body.classList.contains("typing") };
+  const more = rowOf("b").qs[".more-btn"]; fire(more, "click"); out.moreNone = menu(); pick("Add Alternatives"); out.letGo = { blurred, typingLook: document.body.classList.contains("typing") };
   out.moreOpened = { ...sheet(), focus: document.activeElement === altBox ? "sheet" : "?" };
-  fire(addBtn(), "click"); const f = field(); f.value = "Side plank"; fire(f, "keydown", { key: "Enter" });
+  fire(addBtn(), "click"); const f = field(); f.value = "Side Plank"; fire(f, "keydown", { key: "Enter" });
   out.moreAdded = { alts: altsOf("b"), rows: sheet().rows };
   fire(byId.get("altDone"), "click"); out.moreAfter = { pop: !rowOf("b").qs[".alt-pop"].hidden };   // drawn again: its chevrons now there
   fire(rowOf("b").qs[".more-btn"], "click"); out.moreSome = menu(); whenBg.hidden = true;

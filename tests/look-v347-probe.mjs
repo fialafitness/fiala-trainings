@@ -26,7 +26,7 @@ await runScene(async (p) => {
   await own("grow", () => p.evalJs(`(async () => { const i = __i, f = i.fns; window.scrollTo(0, 0);
     const at = (k) => new Date(Date.now() - (90 - k) * 60000).toISOString();
     const posts = Array.from({ length: 12 }, (_, k) => ({ id: "herpost" + String(k).padStart(4, "0"), at: at(k), by: "client", text: "Set " + (k + 1) + " felt heavy on the way up, should I drop the weight a little next time?" }));
-    __seed({ rows: [{ id: "a", label: "1", name: "Back squat", posts }] }); await __wait(200);
+    __seed({ rows: [{ id: "a", label: "1", name: "Back Squat", posts }] }); await __wait(200);
     const t = i.maps.trainings.get("t1"); f.openPosts(t, { rows: t.rows }); await __wait(500);
     const body = document.getElementById("psBody"), ta = document.getElementById("psChatText"), bar = document.getElementById("psChatBar");
     if (!ta || !bar) return { noBar: true };
@@ -44,7 +44,7 @@ await runScene(async (p) => {
     const a = await p.evalJs(`(async () => { const i = __i, f = i.fns; if (f.closePosts) f.closePosts(); window.scrollTo(0, 0);
       const at = (k) => new Date(Date.now() - (90 - k) * 60000).toISOString();
       const posts = Array.from({ length: 12 }, (_, k) => ({ id: "herpost" + String(k).padStart(4, "0"), at: at(k), by: "client", text: "Set " + (k + 1) + " felt heavy on the way up, should I drop the weight a little next time?" }));
-      __seed({ rows: [{ id: "a", label: "1", name: "Back squat", posts }] }); await __wait(200);
+      __seed({ rows: [{ id: "a", label: "1", name: "Back Squat", posts }] }); await __wait(200);
       f.openPost("t1", "a", null); await __wait(600);
       window.__vd = Object.getOwnPropertyDescriptor(VisualViewport.prototype, "height"); window.__kb = 0; Object.defineProperty(VisualViewport.prototype, "height", { configurable: true, get() { return window.__vd.get.call(this) - window.__kb; } });
       const ta = document.getElementById("pcText"), thr = document.getElementById("postThread"), field = () => document.querySelector("#postCompose .pc-field");
@@ -66,7 +66,7 @@ await runScene(async (p) => {
   // round 16 F3: with the keys up, the view panned (iOS moves the visual viewport down 120 when a drag passes to the page) and back to 0: where the
   // conversation page's answer box and the note sheet's bar are, at once and 0.8 s later (the keys' top at 874 - 336 = 538)
   await own("pan", () => p.evalJs(`(async () => { const i = __i, f = i.fns; if (f.closePosts) f.closePosts(); window.scrollTo(0, 0);
-    __seed({ rows: [{ id: "a", label: "1", name: "Back squat", posts: [{ id: "herpost0001", at: new Date(Date.now() - 3600000).toISOString(), by: "client", text: "Felt my lower back round. Can you check?" }] }] }); await __wait(200);
+    __seed({ rows: [{ id: "a", label: "1", name: "Back Squat", posts: [{ id: "herpost0001", at: new Date(Date.now() - 3600000).toISOString(), by: "client", text: "Felt my lower back round. Can you check?" }] }] }); await __wait(200);
     const hd = Object.getOwnPropertyDescriptor(VisualViewport.prototype, "height"), od = Object.getOwnPropertyDescriptor(VisualViewport.prototype, "offsetTop"); let kb = 0, off = 0;
     Object.defineProperty(VisualViewport.prototype, "height", { configurable: true, get() { return hd.get.call(this) - kb; } }); Object.defineProperty(VisualViewport.prototype, "offsetTop", { configurable: true, get() { return off; } });
     const tell = () => { visualViewport.dispatchEvent(new Event("scroll")); visualViewport.dispatchEvent(new Event("resize")); };

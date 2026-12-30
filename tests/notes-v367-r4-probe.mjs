@@ -6,12 +6,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const LONG = Array.from({ length: 30 }, (_, k) => "Line " + (k + 1) + " of the plan for the next block.").join("\n");
 const HELP = `(() => {
   window.__notesSeed = async ({ view = "training" } = {}) => { const i = __i, f = i.fns; if (f.closePosts) f.closePosts(); await __wait(60);
-    const d = f.today(), W = { id: "t1", title: "Upper body", date: d }, EX = { id: "a", name: "Back squat" }, at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
+    const d = f.today(), W = { id: "t1", title: "Upper body", date: d }, EX = { id: "a", name: "Back Squat" }, at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
     __seed({ view, c: { notes: { log: [{ id: "noten00001", at: at(1), text: "Lower back rounds after rep 6. Drop to 95 lb next time.", workout: W, ex: EX },
       { id: "noten00002", at: at(2), text: "Show this hinge drill: https://youtu.be/Fr2pTqYk3cM", workout: W, ex: EX },
       { id: "noten00004", at: at(4), text: "Low energy today, slept 5 hours.", workout: W },
       { id: "noten00005", at: at(5), text: "Depth check", video: { secs: 12, w: 720, h: 1280, type: "mp4" }, workout: W, ex: EX },
-      { id: "noten00006", at: at(6), text: ${JSON.stringify(LONG)} }] } }, rows: [{ id: "a", label: "1", name: "Back squat" }, { id: "b", label: "2", name: "Leg curl" }] });
+      { id: "noten00006", at: at(6), text: ${JSON.stringify(LONG)} }] } }, rows: [{ id: "a", label: "1", name: "Back Squat" }, { id: "b", label: "2", name: "Leg Curl" }] });
     await __wait(250); return true; };
   window.__open = async (page, re) => { __i.set({ tab: "notes" }); __i.fns.render(); await __wait(200); document.getElementById(page === "videos" ? "tileVideos" : "tileNotes").click(); await __wait(300); const b = document.querySelector(page === "videos" ? '#videoSeg button[data-side="own"]' : '#coachSeg button[data-side="own"]'); if (b) b.click(); await __wait(300); const row = [...document.querySelectorAll((page === "videos" ? "#videoList" : "#noteList") + " button.co-row")].find((x) => re.test(x.textContent)); if (!row) return "no row"; row.click(); await __wait(500); return true; };
   window.__side = () => ({ so: __i.fns.settingsPage().open, notesOwn: document.getElementById("coachOwn").classList.contains("on"), videosOwn: document.getElementById("vidOwn").classList.contains("on") });
@@ -29,7 +29,7 @@ await runScene(async (p) => {
 
   // R4-4: his notes' rows on Coaching name their workout and exercise as they are now (as their pages do); the stored names once the workout is gone
   await own("rowNames", async () => {
-    await p.evalJs(`(async () => { await __notesSeed({ view: "client" }); const t = __i.maps.trainings.get("t1"); t.title = "Lower body"; t.rows[0].name = "Goblet squat"; __i.set({ tab: "notes" }); __i.fns.render(); await __wait(200); document.getElementById("tileNotes").click(); await __wait(300); const b = document.querySelector('#coachSeg button[data-side="own"]'); if (b) b.click(); await __wait(300); return true; })()`);
+    await p.evalJs(`(async () => { await __notesSeed({ view: "client" }); const t = __i.maps.trainings.get("t1"); t.title = "Lower body"; t.rows[0].name = "Goblet Squat"; __i.set({ tab: "notes" }); __i.fns.render(); await __wait(200); document.getElementById("tileNotes").click(); await __wait(300); const b = document.querySelector('#coachSeg button[data-side="own"]'); if (b) b.click(); await __wait(300); return true; })()`);
     const titles = () => p.evalJs(`[...document.querySelectorAll("#noteList .co-t")].map((x) => x.textContent)`);
     const r = { now: await titles() }; await p.evalJs(`__leave()`);
     await p.evalJs(`(async () => { await __notesSeed({ view: "client" }); __i.maps.trainings.delete("t1"); __i.set({ tab: "notes" }); __i.fns.render(); await __wait(200); document.getElementById("tileNotes").click(); await __wait(300); const b = document.querySelector('#coachSeg button[data-side="own"]'); if (b) b.click(); await __wait(300); return true; })()`);

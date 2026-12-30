@@ -7,9 +7,9 @@ const { fns, maps } = app;
 const day = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return fns.localIso(d); };
 
 test("a fresh copy of an exercise carries the plan and nothing that was logged", () => {
-  const r = fns.freshRow({ id: "a", name: "Squat", sets: 4, reps: "5", weights: ["100"], repsDone: ["5"], setsDone: 1, done: true, earlyReason: "Pain", alts: ["Leg press"], note: "slow", clientNote: "ouch", clientNoteBy: "client", clientNoteAt: "2026-10-13T10:00:00.000Z" });
+  const r = fns.freshRow({ id: "a", name: "Squat", sets: 4, reps: "5", weights: ["100"], repsDone: ["5"], setsDone: 1, done: true, earlyReason: "Pain", alts: ["Leg Press"], note: "slow", clientNote: "ouch", clientNoteBy: "client", clientNoteAt: "2026-10-13T10:00:00.000Z" });
   assert.notStrictEqual(r.id, "a"); assert.strictEqual(r.name, "Squat"); assert.strictEqual(r.sets, 4); assert.strictEqual(r.note, "slow");
-  assert.deepStrictEqual([r.weights, r.repsDone, r.setsDone, r.done], [[], [], 0, false]); assert.ok(!("earlyReason" in r)); assert.ok(!("clientNoteBy" in r) && !("clientNoteAt" in r)); assert.deepStrictEqual(r.alts, ["Leg press"]);
+  assert.deepStrictEqual([r.weights, r.repsDone, r.setsDone, r.done], [[], [], 0, false]); assert.ok(!("earlyReason" in r)); assert.ok(!("clientNoteBy" in r) && !("clientNoteAt" in r)); assert.deepStrictEqual(r.alts, ["Leg Press"]);
 });
 test("an empty workout is one with no exercises, no title and nothing done", () => {
   app.reset(); maps.clients.set("c1", { id: "c1", name: "Jane" });
@@ -27,7 +27,7 @@ test("a finished workout lives on the day it was finished, a planned one on its 
 test("last weights come from the most recent earlier session of the same exercise, spelled any way", () => {
   app.reset(); maps.clients.set("c1", { id: "c1", name: "Jane" });
   const mk = (id, n, name, w) => maps.trainings.set(id, { id, clientId: "c1", date: day(n), createdAt: "2026-10-0" + (5 + n % 4) + "T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: id + "r", name, weights: w, repsDone: ["5"], setsDone: w.length }] });
-  mk("old", -10, "Push-up", ["20"]); mk("mid", -5, "push up", ["25"]); mk("future", 3, "Push-up", ["99"]); mk("cur", 0, "Pushup", []);
+  mk("old", -10, "Push-Up", ["20"]); mk("mid", -5, "push up", ["25"]); mk("future", 3, "Push-Up", ["99"]); mk("cur", 0, "Pushup", []);
   const last = fns.lastWeights(maps.trainings.get("cur"), maps.trainings.get("cur").rows[0]);
   assert.ok(last); assert.deepStrictEqual(last.weights, ["25"]);
 });
@@ -89,10 +89,10 @@ test("a plan written in time is logged as time; one in reps is not", () => {
   assert.deepStrictEqual(timedPlan("1:30"), { n: "90", unit: "sec" }); assert.deepStrictEqual(timedPlan("0:45 / side"), { n: "45", unit: "sec" }); assert.deepStrictEqual(timedPlan('30"'), { n: "30", unit: "sec" });
   assert.deepStrictEqual(timedPlan("Max hold"), { n: "", unit: "sec" }); assert.deepStrictEqual(timedPlan("hold 30"), { n: "30", unit: "sec" }); assert.strictEqual(timedPlan("as long as possible").unit, "sec");
   assert.deepStrictEqual(timedPlan("30 Seconds each side"), { n: "30", unit: "sec" }); assert.deepStrictEqual(timedPlan("2 mins"), { n: "2", unit: "min" }); assert.deepStrictEqual(timedPlan("30sec"), { n: "30", unit: "sec" });
-  assert.strictEqual(timedPlan("12", "Elbow plank jack"), null); assert.strictEqual(timedPlan("60", "Plank"), null, "a bare number is reps until he writes sec"); assert.strictEqual(timedPlan("3:00:00"), null, "not a time of day");
+  assert.strictEqual(timedPlan("12", "Elbow Plank Jack"), null); assert.strictEqual(timedPlan("60", "Plank"), null, "a bare number is reps until he writes sec"); assert.strictEqual(timedPlan("3:00:00"), null, "not a time of day");
 });
 test("a dumbbell or kettlebell exercise is logged per hand, everything else as loaded", () => {
-  for (const [n, v] of [["Dumbbell bicep curl", "dumbbell"], ["DB bench press", "dumbbell"], ["Goblet squat (dumbell)", "dumbbell"], ["Kettlebell swing", "kettlebell"], ["KB goblet squat", "kettlebell"], ["Barbell row", null], ["Deadbug", null], ["Cable curl", null], ["", null]]) assert.strictEqual(perHand(n), v, n);
+  for (const [n, v] of [["Dumbbell bicep curl", "dumbbell"], ["DB bench press", "dumbbell"], ["Goblet Squat (dumbell)", "dumbbell"], ["Kettlebell Swing", "kettlebell"], ["KB goblet squat", "kettlebell"], ["Barbell row", null], ["Deadbug", null], ["Cable Curl", null], ["", null]]) assert.strictEqual(perHand(n), v, n);
 });
 
 test("the top set of a row: heaviest then most reps; a hold: longest then heaviest; bodyweight reps count below any weight", () => {
@@ -122,9 +122,9 @@ test("the client overview counts finished workouts and finds the heaviest set pe
   app.reset(); maps.clients.set("c1", { id: "c1", name: "Jane", unit: "lb" });
   const tr = (id, date, rows, done) => ({ id, clientId: "c1", title: "Legs", date, createdAt: date + "T10:00:00.000Z", completedAt: done ? date + "T18:00:00.000Z" : null, skippedAt: null, rows });
   const row = (name, reps, w, rp) => ({ id: name + reps, label: "1", name, reps, weights: w, repsDone: rp, setsDone: w.length });
-  maps.trainings.set("a", tr("a", "2026-09-29", [row("Bench press", "5", ["230"], ["3"])], true));
+  maps.trainings.set("a", tr("a", "2026-09-29", [row("Bench Press", "5", ["230"], ["3"])], true));
   maps.trainings.set("b", tr("b", "2026-10-06", [row("Bench Press", "5", ["215"], ["4"]), row("Plank", "30 sec", ["", ""], ["30", "45"])], true));
-  maps.trainings.set("c", tr("c", "2026-10-13", [row("Bench press", "5", ["240"], ["1"])], false));
+  maps.trainings.set("c", tr("c", "2026-10-13", [row("Bench Press", "5", ["240"], ["1"])], false));
   const n = fns.overviewCounts([...maps.trainings.values()], "2026-10"); assert.deepStrictEqual(n, { total: 2, month: 1 });
   const ex = fns.loggedExercises(maps.clients.get("c1"));
   const bench = [...ex.values()].find((e) => /bench/i.test(e.name)); assert.strictEqual(bench.count, 3, "spellings merge"); assert.deepStrictEqual([bench.best.w, bench.best.rp, bench.best.date], [240, 1, "2026-10-13"], "an unfinished session's set still counts as a lift");
@@ -218,16 +218,16 @@ test("(v327) a range, or a list of three or more, written with the unit on each 
 });
 
 test("a long name splits into a title and a subtitle at a bracket, comma or dash; his own ending wins; nothing else splits", () => {
-  assert.deepStrictEqual(splitName("TRX row (underhand, to chest)"), { title: "TRX row", sub: "underhand, to chest" });
-  assert.deepStrictEqual(splitName("Cable face pull with rotation, to forehead"), { title: "Cable face pull with rotation", sub: "to forehead" });
-  assert.deepStrictEqual(splitName("Dumbbell seated bent-over shrug \u2013 iso"), { title: "Dumbbell seated bent-over shrug", sub: "iso" });
-  assert.deepStrictEqual(splitName("Seated overhead press from pins (low)"), { title: "Seated overhead press from pins", sub: "low" });
-  assert.deepStrictEqual(splitName("Deadlift"), { title: "Deadlift", sub: "" }); assert.deepStrictEqual(splitName("Deep squat with reach"), { title: "Deep squat with reach", sub: "" });
+  assert.deepStrictEqual(splitName("TRX Row (Underhand, To Chest)"), { title: "TRX Row", sub: "Underhand, To Chest" });
+  assert.deepStrictEqual(splitName("Cable Face Pull with Rotation, To Forehead"), { title: "Cable Face Pull with Rotation", sub: "To Forehead" });
+  assert.deepStrictEqual(splitName("Dumbbell Seated Bent-Over Shrug \u2013 iso"), { title: "Dumbbell Seated Bent-Over Shrug", sub: "iso" });
+  assert.deepStrictEqual(splitName("Seated Overhead Press from Pins (Low)"), { title: "Seated Overhead Press from Pins", sub: "Low" });
+  assert.deepStrictEqual(splitName("Deadlift"), { title: "Deadlift", sub: "" }); assert.deepStrictEqual(splitName("Deep Squat with Reach"), { title: "Deep Squat with Reach", sub: "" });
   assert.deepStrictEqual(splitName("Bent-over row"), { title: "Bent-over row", sub: "" }, "a hyphen inside a word is not a dash");
-  assert.deepStrictEqual(splitName("Cable face pull with rotation, to forehead", "with rotation, to forehead"), { title: "Cable face pull", sub: "with rotation, to forehead" }, "his own ending");
-  assert.deepStrictEqual(splitName("Cable face pull with rotation, to forehead", ""), { title: "Cable face pull with rotation, to forehead", sub: "" }, "none: one line");
-  assert.deepStrictEqual(splitName("Cable face pull with rotation, to forehead", "rotation"), { title: "Cable face pull with rotation, to forehead", sub: "" }, "not the end of the name: no split");
-  assert.deepStrictEqual(splitName("TRX row (underhand, to chest)", "to chest"), { title: "TRX row (underhand", sub: "to chest" });
+  assert.deepStrictEqual(splitName("Cable Face Pull with Rotation, To Forehead", "with rotation, to forehead"), { title: "Cable Face Pull", sub: "with Rotation, To Forehead" }, "his own ending");
+  assert.deepStrictEqual(splitName("Cable Face Pull with Rotation, To Forehead", ""), { title: "Cable Face Pull with Rotation, To Forehead", sub: "" }, "none: one line");
+  assert.deepStrictEqual(splitName("Cable Face Pull with Rotation, To Forehead", "rotation"), { title: "Cable Face Pull with Rotation, To Forehead", sub: "" }, "not the end of the name: no split");
+  assert.deepStrictEqual(splitName("TRX Row (Underhand, To Chest)", "to chest"), { title: "TRX Row (Underhand", sub: "To Chest" });
   assert.strictEqual(autoSubtitle("(low)"), ""); assert.strictEqual(autoSubtitle(""), "");
 });
 
@@ -344,9 +344,9 @@ test("a planned workout left unfiled does not take a session number from the one
 
 test("composeName: the exercise's name is its two lines together, keeping a comma or dash the name already had", () => {
   assert.strictEqual(composeName("Close-grip decline bench press", "fat bar with band/chains"), "Close-grip decline bench press (fat bar with band/chains)");
-  assert.strictEqual(composeName("Bench press", ""), "Bench press");
-  assert.strictEqual(composeName("Bench press", "wide grip", "Bench press, wide grip"), "Bench press, wide grip");
-  assert.strictEqual(composeName("Bench pres", "wide grip", "Bench press \u2013 wide grip"), "Bench pres \u2013 wide grip");
+  assert.strictEqual(composeName("Bench Press", ""), "Bench Press");
+  assert.strictEqual(composeName("Bench Press", "wide grip", "Bench Press, wide grip"), "Bench Press, wide grip");
+  assert.strictEqual(composeName("Bench pres", "wide grip", "Bench Press \u2013 wide grip"), "Bench pres \u2013 wide grip");
   assert.strictEqual(composeName("Row", "machine", "Row (cable)"), "Row (machine)");
   const parts = splitName(composeName("Close-grip decline bench press", "fat bar with band/chains"), null);
   assert.deepStrictEqual([parts.title, parts.sub], ["Close-grip decline bench press", "fat bar with band/chains"], "and the split gives the two lines back");

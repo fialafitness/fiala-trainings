@@ -13,7 +13,7 @@ await runScene(async (p) => {
   const own = async (k, fn) => { try { out[k] = await fn(); } catch (e) { out[k] = { error: String((e && e.message) || e).slice(0, 600) }; } };
   // the Messages circle first in the bar, left of every other circle, the bar's 12 between them; gone while Select is on (his asks of 3 Dec 2026)
   await own("bar", () => p.evalJs(`(async () => { const i = window.__i, f = i.fns; const AT = new Date(Date.now() - 3600e3).toISOString();
-    __seed({ view: "client", rows: [{ id: "r1", label: "1", name: "Back squat", posts: [{ id: "p1", at: AT, by: "client", text: "Is this deep enough?" }] }], c: { notes: { log: [{ id: "n1", at: AT, text: "Call her physio" }] } } });
+    __seed({ view: "client", rows: [{ id: "r1", label: "1", name: "Back Squat", posts: [{ id: "p1", at: AT, by: "client", text: "Is this deep enough?" }] }], c: { notes: { log: [{ id: "n1", at: AT, text: "Call her physio" }] } } });
     i.set({ syncedOnce: true }); await __wait(300); const r = { herPage: ${BAR} };
     f.showSub("cnotes", false); await __wait(300); r.notes = ${BAR};
     const own = document.querySelector('#coachSeg button[data-side="own"]'); if (own) { own.click(); await __wait(300); } r.notesOwn = ${BAR};
@@ -24,7 +24,7 @@ await runScene(async (p) => {
   await own("s5", async () => {
     const r = {};
     r.open = await p.evalJs(`(async () => { const i = window.__i, f = i.fns; const AT = new Date(Date.now() - 3600e3).toISOString();
-      __seed({ client: true, rows: [{ id: "r1", label: "1", name: "Back squat", posts: [{ id: "pa", at: AT, by: "client", text: "Knee hurts on the way down", video: { secs: 150, w: 720, h: 1280, type: "mp4" }, q: "lost", why: "big" },
+      __seed({ client: true, rows: [{ id: "r1", label: "1", name: "Back Squat", posts: [{ id: "pa", at: AT, by: "client", text: "Knee hurts on the way down", video: { secs: 150, w: 720, h: 1280, type: "mp4" }, q: "lost", why: "big" },
         { id: "pb", at: AT, by: "client", text: "And this one", video: { secs: 150, w: 720, h: 1280, type: "mp4" }, q: "lost", why: "big" }] }] });
       i.set({ syncedOnce: true }); await __wait(300);
       const t = i.maps.trainings.get("t1"); f.openPosts(t, { rows: t.rows }); await __wait(500);
@@ -69,8 +69,8 @@ await runScene(async (p) => {
   await own("s4", async () => {
     await p.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] }); await sleep(200);
     const r = await p.evalJs(`(async () => { const i = window.__i, f = i.fns, y = new Date(Date.now() - 864e5);
-      __seed({ view: "client", rows: [{ id: "r1", label: "1", name: "Back squat" }] }); i.set({ syncedOnce: true });
-      i.maps.trainings.set("f1", { id: "f1", clientId: "c1", title: "Legs", date: f.localIso(y), createdAt: "2026-11-01T10:00:00.000Z", completedAt: new Date(y.getTime() + 3600e3).toISOString(), completedBy: "client", skippedAt: null, rows: [{ id: "f1r", label: "1", name: "Back squat", sets: 3, reps: "8", setsDone: 3, done: true, weights: ["135", "135", "135"], repsDone: ["8", "8", "8"] }] });
+      __seed({ view: "client", rows: [{ id: "r1", label: "1", name: "Back Squat" }] }); i.set({ syncedOnce: true });
+      i.maps.trainings.set("f1", { id: "f1", clientId: "c1", title: "Legs", date: f.localIso(y), createdAt: "2026-11-01T10:00:00.000Z", completedAt: new Date(y.getTime() + 3600e3).toISOString(), completedBy: "client", skippedAt: null, rows: [{ id: "f1r", label: "1", name: "Back Squat", sets: 3, reps: "8", setsDone: 3, done: true, weights: ["135", "135", "135"], repsDone: ["8", "8", "8"] }] });
       i.set({ tab: "notes", renderedTraining: null }); f.render(); await __wait(400);   /* her page's Coaching tab: Unread, her finish yesterday */
       const ur = document.getElementById("unreadList"), row = ur ? [...ur.querySelectorAll(".co-row")].find((x) => x.getClientRects().length && x.querySelector(".ur-ic.done")) : null, ic = row ? row.querySelector(".ur-ic.done i") : null;
       const path = ic ? ic.querySelector("svg path, svg polyline") : null, st = path ? getComputedStyle(path) : null;
@@ -85,9 +85,9 @@ await runScene(async (p) => {
     const ax = async () => { const doc = await p.send("DOM.getDocument", { depth: 0 }); const q = await p.send("DOM.querySelector", { nodeId: doc.result.root.nodeId, selector: '#rows .block[data-key="1"] .add-note' }); const id = q.result && q.result.nodeId; if (!id) return null;
       const t = await p.send("Accessibility.getPartialAXTree", { nodeId: id, fetchRelatives: false }); const n = ((t.result && t.result.nodes) || [])[0]; return n && n.name ? n.name.value : null; };
     const r = {};
-    for (const [k, rows] of [["oldNote", `[{ id: "r1", label: "1", name: "Back squat", clientNote: "Left knee a bit sore", clientNoteBy: "client", clientNoteAt: new Date(Date.now() - 3 * 864e5).toISOString() }]`],
-      ["none", `[{ id: "r1", label: "1", name: "Back squat" }]`],
-      ["fromCoach", `[{ id: "r1", label: "1", name: "Back squat", answers: [{ id: "a1", at: new Date(Date.now() - 600e3).toISOString(), text: "Keep your chest up" }] }]`]]) {
+    for (const [k, rows] of [["oldNote", `[{ id: "r1", label: "1", name: "Back Squat", clientNote: "Left knee a bit sore", clientNoteBy: "client", clientNoteAt: new Date(Date.now() - 3 * 864e5).toISOString() }]`],
+      ["none", `[{ id: "r1", label: "1", name: "Back Squat" }]`],
+      ["fromCoach", `[{ id: "r1", label: "1", name: "Back Squat", answers: [{ id: "a1", at: new Date(Date.now() - 600e3).toISOString(), text: "Keep your chest up" }] }]`]]) {
       const words = await p.evalJs(`(async () => { __seed({ client: true, rows: ${rows} }); window.__i.set({ syncedOnce: true }); await __wait(300); const b = document.querySelector('#rows .block[data-key="1"] .add-note'); return b && b.getClientRects().length ? b.textContent.replace(/\\s+/g, " ").trim() : null; })()`);
       r[k] = { words, name: await ax() };
     }
@@ -101,7 +101,7 @@ await runScene(async (p) => {
     for (let k = 0; k < 4; k++) { await press(p, "Tab"); r.stops.push(await p.evalJs(`(() => { const a = document.activeElement, bg = document.getElementById("askSheet"); return !a || a === document.body ? "body" : a === bg.firstElementChild ? "box" : bg.contains(a) ? a.id || a.className : "behind:" + (a.id || a.className); })()`)); }
     await p.evalJs(`(async () => { document.getElementById("askNo").click(); await window.__q; return true; })()`); await sleep(200);
     r.pop = await p.evalJs(`(async () => { const i = window.__i, f = i.fns; const AT = new Date(Date.now() - 3600e3).toISOString();
-      __seed({ view: "client", rows: [{ id: "r1", label: "1", name: "Back squat", posts: [{ id: "p1", at: AT, by: "client", text: "Is this deep enough?" }] }] }); i.set({ syncedOnce: true }); await __wait(300);
+      __seed({ view: "client", rows: [{ id: "r1", label: "1", name: "Back Squat", posts: [{ id: "p1", at: AT, by: "client", text: "Is this deep enough?" }] }] }); i.set({ syncedOnce: true }); await __wait(300);
       f.showSub("cnotes", false); await __wait(300); const sel = document.getElementById("selBtn"); if (!sel || !sel.getClientRects().length) return { select: false };
       sel.click(); await __wait(300); const row = [...document.querySelectorAll("#noteList .co-row")].find((x) => x.getClientRects().length); if (row) row.click(); await __wait(200);
       const tr = document.getElementById("selTrash"); tr.focus(); return { select: true, trashOn: !tr.classList.contains("off"), focused: document.activeElement === tr }; })()`);
@@ -132,7 +132,7 @@ await runScene(async (p) => {
   await own("s2", async () => {
     const r = {};
     r.before = await p.evalJs(`(async () => { const i = window.__i, f = i.fns; const AT = new Date(Date.now() - 3600e3).toISOString();
-      __seed({ view: "client", rows: [{ id: "r1", label: "1", name: "Back squat", posts: [{ id: "p1", at: AT, by: "client", text: "Is this deep enough?" }] }] }); i.set({ syncedOnce: true }); await __wait(300);
+      __seed({ view: "client", rows: [{ id: "r1", label: "1", name: "Back Squat", posts: [{ id: "p1", at: AT, by: "client", text: "Is this deep enough?" }] }] }); i.set({ syncedOnce: true }); await __wait(300);
       f.showSub("cnotes", false); await __wait(300); const n0 = f.navState(); const sel = document.getElementById("selBtn"); if (sel) sel.click(); await __wait(300);
       return { notes: n0, select: f.navState(), selecting: !!document.getElementById("selFoot") && !document.getElementById("selFoot").hidden }; })()`);
     await p.evalJs("history.back(), true"); await sleep(1000);

@@ -150,8 +150,8 @@ Object.defineProperty(pop, "offsetHeight", { get: popH, configurable: true }); O
 let popTop = 0; Object.defineProperty(pop, "scrollTop", { get: () => popTop, set: (v) => { if (!whenBg.hidden) popTop = v; }, configurable: true });   // a hidden bubble does not scroll
 // the app on the made-up workout of his pictures (no client's name)
 const RW = (id, label, name, sets = 4) => ({ id, label, name, sets, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb" });
-const LEGS = () => [RW("d", "1", "Deadlift"), RW("l", "2a", "Knee over toe lunge"), RW("r", "2b", "Barbell Romanian deadlift"), RW("g", "3", "Banded glute kickback"), RW("s", "4", "Squat"),
-  RW("x", "5a", "Leg extension", 3), RW("y", "5b", "Lying leg curl", 3), RW("z", "5c", "Standing calf raise", 3)];
+const LEGS = () => [RW("d", "1", "Deadlift"), RW("l", "2a", "Knee over Toe Lunge"), RW("r", "2b", "Barbell Romanian Deadlift"), RW("g", "3", "Banded glute kickback"), RW("s", "4", "Squat"),
+  RW("x", "5a", "Leg Extension", 3), RW("y", "5b", "Lying Leg Curl", 3), RW("z", "5c", "Standing Calf Raise", 3)];
 function scene(rows, { tpl = false } = {}) {
   send("keydown", document.body, { key: "Escape" }); if (fns.roOrdering()) fns.doneOrder();
   app.reset(); fns.setPreview(false); made.length = 0; rowsEl.replaceChildren(); SY = 0; globalThis.scrollY = 0;
@@ -230,7 +230,7 @@ for (const how of ["escape", "second", "cancel"]) {
 scene();
 { const li = liOf("g"), [x, y] = mid(li), before = blocks()[0];
   tdown(li, x, y); await advance(410);
-  const { ui } = await import("../app/state.js"); maps.trainings.get("w1").rows.find((r) => r.id === "d").name = "Trap bar deadlift"; ui.render(); await advance(20);
+  const { ui } = await import("../app/state.js"); maps.trainings.get("w1").rows.find((r) => r.id === "d").name = "Trap Bar Deadlift"; ui.render(); await advance(20);
   const same = blocks()[0] === before && li.isConnected;
   await tglide(0, -200); tup(); await advance(300);
   out.sync = { same, order: order(), redrawn: blocks()[0] !== before, name: maps.trainings.get("w1").rows.find((r) => r.id === "d").name };
@@ -265,7 +265,7 @@ scene();
   fns.startOrder("w1"); fns.go({ name: "client", id: "c1" }); out.done.gone = fns.roOrdering();   // Back, or any other page: over
 }
 // 11. a warm-up stays first: its card has no grip of its own, its exercises move inside it; a card of words has none either, and a hold on it lifts nothing
-scene([RW("wa", "Wa", "Bike", 1), RW("wb", "Wb", "Band pull-apart", 1), RW("a", "1", "Squat"), RW("b", "2", "Bench press"), RW("f", "Finisher", "Farmer carry", 2)]);
+scene([RW("wa", "Wa", "Bike", 1), RW("wb", "Wb", "Band pull-apart", 1), RW("a", "1", "Squat"), RW("b", "2", "Bench Press"), RW("f", "Finisher", "Farmer carry", 2)]);
 { const grips = blocks().map((b) => b.dataset.key + ":" + (inside(b, "ro-move") ? "grip" : "none")).join(" ");
   const li = liOf("wb"), [x, y] = mid(li); tdown(li, x, y); await advance(410); const k = st() && st().kind; await tglide(0, -60); tup(); await advance(300);
   const lf = liOf("f"), [fx, fy] = mid(lf); tdown(lf, fx, fy); await advance(410); const words = st(); tup(); await advance(50);
@@ -376,11 +376,11 @@ await advance(500); scene();
 await advance(500); scene();
 { const li = liOf("d"), [x, y] = mid(li); tdown(li, x, y); await advance(410); await tglide(0, 300); tup(); await advance(40);
   const row = liOf("y"), [rx, ry] = mid(row); tdown(row, rx, ry); await advance(250); tup(); await advance(50);
-  const before = blocks()[0]; const { ui } = await import("../app/state.js"); maps.trainings.get("w1").rows.find((r) => r.id === "s").name = "Back squat"; ui.render(); await advance(20);
-  out.restingFinger = { redrawn: blocks()[0] !== before, name: !!made.find((x) => has(x, "ro-name") && x.textContent === "Back squat" && x.isConnected) };
+  const before = blocks()[0]; const { ui } = await import("../app/state.js"); maps.trainings.get("w1").rows.find((r) => r.id === "s").name = "Back Squat"; ui.render(); await advance(20);
+  out.restingFinger = { redrawn: blocks()[0] !== before, name: !!made.find((x) => has(x, "ro-name") && x.textContent === "Back Squat" && x.isConnected) };
 }
 // 28. the keyboard's Delete leaving nothing more to move (two cards of one, one deleted): the place goes to Done (the final check)
-await advance(500); scene([RW("a", "1", "Squat"), RW("b", "2", "Bench press")]);
+await advance(500); scene([RW("a", "1", "Squat"), RW("b", "2", "Bench Press")]);
 { const grip = inside(blockOf("2"), "ro-move"); grip.focus(); send("click", grip, { detail: 0 }); await advance(20);
   const del = pop.children.find((c) => has(c, "wopt") && c.textContent === "Delete"); send("click", del, { detail: 0 }); await advance(400); send("click", yes, { detail: 1 }); await advance(60);
   out.lastDelete = { place: document.activeElement && document.activeElement.id, rows: maps.trainings.get("w1").rows.map((r) => r.label + " " + r.id) };

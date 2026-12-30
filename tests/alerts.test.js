@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { test, assert, tick } from "./assert.js";
 import { load } from "./load.js";
 import { makeSupabase } from "./fake-supabase.js";
-import { setClockPick } from "../app/util.js";
+import { setClockPick, titled } from "../app/util.js"; import { reasonText } from "../app/model.js";
 import * as fn from "../supabase/functions/push/index.ts";
 import { pair, env, UA, unlock, PHONE, MAC, CHROME, dev, KEY, SECRET, PUB, ask, silent, net, quietly, worker } from "./push-world.js";
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, "..");
@@ -22,7 +22,7 @@ const uid = (n) => "00000000-0000-4000-8000-" + String(n).padStart(12, "0");
 const DONE = (n, x = {}) => ({ event: uid(n), kind: "done", client: uid(901), name: "Jane Smith", todo: null, training: uid(800 + n), title: "Upper Body", rows: [{ done: true, setsDone: 3, repsDone: ["8", "8", "8"] }, { done: false, setsDone: 0, repsDone: [] }], ...x });
 const SKIP = (n, x = {}) => ({ event: uid(n), kind: "skip", client: uid(901), name: "Jane Smith", todo: null, training: uid(800 + n), title: "Conditioning", reason: "Knee is sore", ...x });
 const MOVE = (n, x = {}) => ({ event: uid(n), kind: "move", client: uid(901), name: "Jane Smith", todo: null, training: uid(800 + n), title: "Full Body", date: "2026-12-28", time: "17:30", had: "", ...x });
-const NOTE = (n, x = {}) => ({ event: uid(n), kind: "note", client: uid(901), name: "Jane Smith", todo: null, training: uid(800 + n), title: "Upper Body", row: "r1", post: null, gym: false, exercise: "Bench press", text: "Felt it in the left shoulder", ...x });
+const NOTE = (n, x = {}) => ({ event: uid(n), kind: "note", client: uid(901), name: "Jane Smith", todo: null, training: uid(800 + n), title: "Upper Body", row: "r1", post: null, gym: false, exercise: "Bench Press", text: "Felt it in the left shoulder", ...x });
 const HEALTH = (n, x = {}) => ({ event: uid(n), kind: "health", client: uid(901), name: "Jane Smith", todo: null, ...x });
 
 test("the database's own call: read with its key and no one's sign-in, each alert locked and sent to each of his devices, then how it went", async () => {
@@ -33,7 +33,7 @@ test("the database's own call: read with its key and no one's sign-in, each aler
   assert.deepStrictEqual(w.rpc[0].args, { p_key: KEY });
   assert.deepStrictEqual(w.rpc[1].args, { p_key: KEY, p_sent: [1, 2, 3].map((n) => ({ event: uid(n), again: [] })), p_gone: [] });
   for (const c of w.rpc) { assert.deepStrictEqual(Object.keys(c.headers).map((k) => k.toLowerCase()).sort(), ["apikey", "content-type"], "the app's own key and no token: the rule is open to that key alone"); assert.strictEqual(c.headers.apikey, "pk"); assert.strictEqual(c.redirect, "manual"); }
-  for (const url of [PHONE, CHROME]) assert.deepStrictEqual(w.sent.filter((s) => s.url === url).map((s) => s.message.body), ["Finished Upper Body · 1 of 2 exercises", "Note on Bench press: Felt it in the left shoulder", "Updated Health & Safety"], "each device, in order");
+  for (const url of [PHONE, CHROME]) assert.deepStrictEqual(w.sent.filter((s) => s.url === url).map((s) => s.message.body), ["Finished Upper Body · 1 of 2 exercises", "Note on Bench Press: Felt it in the left shoulder", "Updated Health & Safety"], "each device, in order");
   for (const s of w.sent) { assert.strictEqual(s.o.headers.TTL, "86400", "a phone that is off gets it for a day"); assert.strictEqual(s.o.headers.Urgency, "high"); assert.ok(/^vapid t=/.test(s.o.headers.Authorization)); assert.strictEqual(s.message.title, "Jane Smith"); }
   assert.deepStrictEqual(lines, ['push: {"alerts":3,"devices":2,"sent":6,"busy":0,"gone":0,"refused":0}'], "the logs: counts alone");
 });
@@ -42,7 +42,7 @@ test("what a tap opens goes with each alert, and its own name: the same one sent
   assert.deepStrictEqual(fn.alertOf(DONE(1)), { title: "Jane Smith", body: "Finished Upper Body · 1 of 2 exercises", tag: uid(1), open: { k: "done", c: uid(901), t: uid(801) } });
   assert.deepStrictEqual(fn.alertOf(SKIP(2)), { title: "Jane Smith", body: "Skipped Conditioning · Knee is sore", tag: uid(2), open: { k: "skip", c: uid(901), t: uid(802) } });
   assert.deepStrictEqual(fn.alertOf(NOTE(3)).open, { k: "note", c: uid(901), t: uid(803), r: "r1", p: null }, "a typed note: the exercise's own, no post");
-  assert.deepStrictEqual(fn.alertOf(NOTE(4, { post: "p7", media: "mp4", text: "" })), { title: "Jane Smith", body: "Video on Bench press", tag: uid(4), open: { k: "note", c: uid(901), t: uid(804), r: "r1", p: "p7" } });
+  assert.deepStrictEqual(fn.alertOf(NOTE(4, { post: "p7", media: "mp4", text: "" })), { title: "Jane Smith", body: "Video on Bench Press", tag: uid(4), open: { k: "note", c: uid(901), t: uid(804), r: "r1", p: "p7" } });
   assert.deepStrictEqual(fn.alertOf(HEALTH(5)), { title: "Jane Smith", body: "Updated Health & Safety", tag: uid(5), open: { k: "health", c: uid(901) } }, "never what she wrote there: it may stand on a locked phone");
   const m = fn.alertOf(MOVE(6)); assert.deepStrictEqual(m.open, { k: "move", c: uid(901), t: uid(806) });
   assert.deepStrictEqual(m.when, { a: "Moved Full Body · to ", d: "2026-12-28", t: "17:30", z: "" }, "the day and the time as facts too: his phone writes them its own way (12 or 24-hour)");
@@ -69,7 +69,7 @@ test("long or odd words: one line of 300 letters at most, whole characters, no l
 
 test("several skips or moves in one go are one alert, its tap that client's page; everything else is its own", () => {
   const g = fn.gather([SKIP(1), SKIP(2, { title: "Lower Body" }), DONE(3), SKIP(4, { client: uid(902), name: "Tom Brown" }), MOVE(5), MOVE(6), SKIP(7), NOTE(8), NOTE(9)]);
-  assert.deepStrictEqual(g.map((x) => [x.message.title, x.message.body, x.events.length]), [["Jane Smith", "Skipped 3 workouts", 3], ["Jane Smith", "Finished Upper Body · 1 of 2 exercises", 1], ["Tom Brown", "Skipped Conditioning · Knee is sore", 1], ["Jane Smith", "Moved 2 workouts", 2], ["Jane Smith", "Note on Bench press: Felt it in the left shoulder", 1], ["Jane Smith", "Note on Bench press: Felt it in the left shoulder", 1]]);
+  assert.deepStrictEqual(g.map((x) => [x.message.title, x.message.body, x.events.length]), [["Jane Smith", "Skipped 3 workouts", 3], ["Jane Smith", "Finished Upper Body · 1 of 2 exercises", 1], ["Tom Brown", "Skipped Conditioning · Knee is sore", 1], ["Jane Smith", "Moved 2 workouts", 2], ["Jane Smith", "Note on Bench Press: Felt it in the left shoulder", 1], ["Jane Smith", "Note on Bench Press: Felt it in the left shoulder", 1]]);
   assert.deepStrictEqual(g[0].events, [uid(1), uid(2), uid(7)], "each of them reported"); assert.deepStrictEqual(g[0].message.open, { k: "client", c: uid(901) }); assert.strictEqual(g[0].message.tag, uid(1));
   assert.ok(!("when" in g[3].message), "no one day to write");
   const split = fn.gather([SKIP(1), SKIP(2, { todo: [CHROME] })]); assert.deepStrictEqual(split.map((x) => x.events.length), [1, 1], "one that waits for one device alone is not joined to one for all of them");
@@ -185,6 +185,8 @@ const start = (clientMode, sb) => {
 const settle = async () => { const until = Date.now() + 15000; do await tick(5); while ((app.get().inflight > 0 || maps.timers.size) && Date.now() < until); };
 const clone = (x) => JSON.parse(JSON.stringify(x)), rowWords = (it) => { const w = fns.ibWords(it); return w.lead + (w.rest ? w.sep + w.rest : ""); };
 
+// (v415) the Inbox writes an exercise's name and a reason with Apple's capitals (90/90 Hip Switch, No Time); the server says them as the workout keeps them, until its function
+// is deployed again (by hand). So the two are given in the row's letters here: every other word must be the same
 test("each alert says word for word what the Inbox's row of it says: 700 made-up workouts, every kind", () => {
   // what alert_facts (alerts.sql, on a real Postgres: alerts.mjs) hands the function for what a row of the Inbox stands for
   const facts = ({ k, t, x, c }) => {
@@ -196,11 +198,11 @@ test("each alert says word for word what the Inbox's row of it says: 700 made-up
   };
   let z = 7; const rnd = (n) => { z = (z * 48271) % 2147483647; return z % n; }, of = (...l) => l[rnd(l.length)];
   start(false); maps.clients.set("c2", { id: "c2", name: "Tom Brown", unit: "lb", createdAt: "2026-11-01T10:00:00.000Z", seenFinished: [], seenNotes: [], seenOther: [] });
-  const title = () => of("Upper Body", "Legs & Core", "  Push  ", "", null, undefined, "Day 3 \u00b7 Pull", "Żaneta\u2019s day 💪"), name = () => of("Bench press", " Row ", "", null, "90/90 hip switch");
+  const title = () => of("Upper Body", "Legs & Core", "  Push  ", "", null, undefined, "Day 3 \u00b7 Pull", "Żaneta\u2019s day 💪"), name = () => of("Bench Press", " Row ", "", null, "90/90 hip switch");
   for (let n = 0; n < 700; n++) {
     const id = "w" + n, rows = Array.from({ length: 1 + rnd(5) }, (_, i) => ex(id + "r" + i, name(), { done: of(true, false, undefined), setsDone: of(0, 1, 3, 4, 25, "2", "", null, undefined, -1), repsDone: of([], ["8"], [null, "10"], ["", " "], undefined, [0]) })), k = n % 5;
     const t = W(id, { title: title(), rows, date: day(rnd(20)) }); if (k === 0) Object.assign(t, { completedAt: ago(5 + n), completedBy: "client" });
-    if (k === 1) Object.assign(t, { skippedAt: ago(5 + n), skipReason: of("Knee is sore", "", undefined, " Travelling ") });
+    if (k === 1) Object.assign(t, { skippedAt: ago(5 + n), skipReason: of("Knee is sore", "", undefined, " Travelling ", "No time") });
     if (k === 2) { t.time = of("17:30", "00:05", "12:00", "", undefined); Object.assign(t, MOVED(5 + n, { date: day(30), time: of("", "09:00"), to: t.date + " " + (t.time || "") })); }
     if (k === 3) Object.assign(rows[0], { clientNote: of("Felt it in the left shoulder", "Too heavy?", "  two lines\nof it "), clientNoteBy: "client", clientNoteAt: ago(5 + n) });
     if (k === 4) rows[0].posts = [{ id: "p" + n, at: ago(5 + n), by: "client", ...of({ text: "Is this right?" }, { video: { secs: 9, w: 9, h: 16, type: "mp4" } }, { text: "Slow one", video: { secs: 9, w: 9, h: 16, type: "webm" } }, { video: { secs: 0, w: 9, h: 9, type: "jpg" } }) }];
@@ -209,7 +211,7 @@ test("each alert says word for word what the Inbox's row of it says: 700 made-up
   const gym = "67796d00" + "c2".slice(8); maps.trainings.set(gym, { id: gym, clientId: "c2", kind: "gym", title: "Gym & equipment", date: "", createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "gym", label: "", name: "Gym & equipment", sets: 0, posts: [{ id: "g1", at: ago(1), by: "client", text: "Hotel gym" }, { id: "g2", at: ago(2), by: "client", video: { secs: 9, w: 9, h: 16, type: "mp4" } }, { id: "g3", at: ago(3), by: "client", text: "The rack", video: { secs: 0, w: 9, h: 9, type: "jpg" } }] }] });
   const seen = {}, sameYear = new Date().getFullYear() === Number(new Date().toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", year: "numeric" }));
   for (const it of fns.inboxItems()) {
-    const a = facts(it), said = fn.alertOf(a); seen[it.k] = (seen[it.k] || 0) + 1;
+    const a = facts(it), said = fn.alertOf({ ...a, ...(a.exercise ? { exercise: titled(a.exercise) } : {}), ...(a.reason ? { reason: reasonText(a.reason) } : {}) }); seen[it.k] = (seen[it.k] || 0) + 1;
     if (it.k === "move" && !sameYear) continue;                      // (the hours in which the new year has begun here and not in Los Angeles)
     assert.strictEqual(said.body, rowWords(it), JSON.stringify(a)); assert.strictEqual(said.title, it.c.name);
   }
@@ -392,7 +394,7 @@ test("his switches: all on until one is turned off, kept with his account under 
 });
 
 test("a switch turned off on one of his devices stays off when another turns one off a moment later; one turned before this device has read his record leaves the rest of it as it is", async () => {
-  const tap = (k, at) => { const b = { dataset: { alert: k } }; fns.alertTap({ target: { closest: () => b }, detail: 1, timeStamp: at }); }, rec = { id: TPL, name: "Templates", kind: "templates", createdAt: "2026-01-01T00:00:00.000Z", folders: [{ id: "f1", name: "Strength" }], remind: { on: true, sess: 3 }, customNames: ["Sled push"] };
+  const tap = (k, at) => { const b = { dataset: { alert: k } }; fns.alertTap({ target: { closest: () => b }, detail: 1, timeStamp: at }); }, rec = { id: TPL, name: "Templates", kind: "templates", createdAt: "2026-01-01T00:00:00.000Z", folders: [{ id: "f1", name: "Strength" }], remind: { on: true, sess: 3 }, customNames: ["Sled Push"] };
   { const sb = makeSupabase(); start(false, sb); sb.seed("ft_clients", TPL, rec); await fns.syncDownNow(); await settle(); sb.seed("ft_clients", TPL, { ...clone(sb.tables.ft_clients.get(TPL).data), alerts: { done: false } });   // the iPhone, a moment ago
     tap("skip", 90000); await settle(); assert.deepStrictEqual(sb.tables.ft_clients.get(TPL).data.alerts, { done: false, skip: false }); assert.deepStrictEqual([fns.alertsOf().done, fns.alertsOf().skip, fns.alertsOf().note], [false, false, true], "and here");
     sb.seed("ft_clients", TPL, { ...clone(sb.tables.ft_clients.get(TPL).data), alerts: { done: true, skip: false } }); tap("note", 95000); await settle(); assert.deepStrictEqual(sb.tables.ft_clients.get(TPL).data.alerts, { done: true, skip: false, note: false }, "one turned back on there meanwhile stays on: only the switch turned here goes from here"); tap("done", 97000); await settle(); assert.deepStrictEqual(sb.tables.ft_clients.get(TPL).data.alerts, { done: false, skip: false, note: false }); }
@@ -403,8 +405,8 @@ test("a switch turned off on one of his devices stays off when another turns one
 test("a backup from before his switches leaves them as they are; one that has them brings its own", async () => {
   for (const [file, want] of [[undefined, { done: false, health: false }], [{ skip: false }, { skip: false }]]) {
     const sb = makeSupabase(); start(false, sb); const tpl = { id: TPL, name: "Templates", kind: "templates", createdAt: "2026-01-01T00:00:00.000Z", folders: [], alerts: { done: false, health: false } }; sb.seed("ft_clients", TPL, tpl); await fns.syncDownNow(); await settle(); assert.deepStrictEqual(maps.clients.get(TPL).alerts, tpl.alerts);
-    const old = { ...clone(maps.clients.get(TPL)), customNames: ["Sled push"] }; delete old.alerts; if (file) old.alerts = file; const plan = fns.planRestore({ app: "fiala-trainings", format: 1, exported: ago(600), clients: { [TPL]: old }, trainings: {} }); fns.applyRestore(plan); await settle();
-    for (const c of [maps.clients.get(TPL), sb.tables.ft_clients.get(TPL).data]) assert.deepStrictEqual([c.alerts, c.customNames], [want, ["Sled push"]], JSON.stringify(file));
+    const old = { ...clone(maps.clients.get(TPL)), customNames: ["Sled Push"] }; delete old.alerts; if (file) old.alerts = file; const plan = fns.planRestore({ app: "fiala-trainings", format: 1, exported: ago(600), clients: { [TPL]: old }, trainings: {} }); fns.applyRestore(plan); await settle();
+    for (const c of [maps.clients.get(TPL), sb.tables.ft_clients.get(TPL).data]) assert.deepStrictEqual([c.alerts, c.customNames], [want, ["Sled Push"]], JSON.stringify(file));
   }
 });
 

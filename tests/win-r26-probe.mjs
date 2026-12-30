@@ -54,7 +54,7 @@ function server({ coach = true, health = null } = {}) {                   // Jan
   sb.auth.onAuthStateChange = (cb) => { sb.told = cb; return { data: { subscription: { unsubscribe() {} } } }; };
   sb.auth.stopAutoRefresh = () => {};
   sb.seed("ft_clients", C, { id: C, name: "Jane Testperson", unit: "lb", email: JANE, ...(health || {}) });
-  sb.seed("ft_trainings", WK, { id: WK, clientId: C, title: "Legs", date: day(2), createdAt: "2026-11-10T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "sq", label: "1", name: "Back squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb" }] }, { client_id: C });
+  sb.seed("ft_trainings", WK, { id: WK, clientId: C, title: "Legs", date: day(2), createdAt: "2026-11-10T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "sq", label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb" }] }, { client_id: C });
   if (!coach) sb.rpcs.client_my_data = async () => ({ clients: [...sb.tables.ft_clients.values()].filter((c) => c.data.email === JANE).map((c) => ({ id: c.id, data: clone(c.data), updated_at: c.updated_at })), trainings: [...sb.tables.ft_trainings.values()].map((t) => ({ id: t.id, data: clone(t.data), updated_at: t.updated_at })) });
   globalThis.supabase = { createClient: () => sb };
   return sb;

@@ -51,10 +51,10 @@ test("v355 round 45: a restore keeps a Late cancel he took back on a missed work
   const C = "3d6f1a2b-4c5d-4e6f-8a7b-9c0d1e2f3a4b", LEGS = "5e7a2b3c-6d4e-4f5a-9b8c-0d1e2f3a4b5c", UPPER = "6f8b3c4d-7e5f-4a6b-8c9d-1e2f3a4b5c6d";   /* made-up ids */
   const sb = makeSupabase(); app.reset(); fns.leaveSettings(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: "coach@x.com", view: { name: "clients" } });
   const X = day(-12) + "T09:00:00.000Z";
-  const row = { id: "q1", label: "1", name: "Back squat", sets: 3, reps: "8", rest: "", tempo: "", weights: ["", "", ""], repsDone: ["", "", ""], setsDone: 0, done: false, note: "", unit: "lb" };
+  const row = { id: "q1", label: "1", name: "Back Squat", sets: 3, reps: "8", rest: "", tempo: "", weights: ["", "", ""], repsDone: ["", "", ""], setsDone: 0, done: false, note: "", unit: "lb" };
   sb.seed("ft_clients", C, { id: C, name: "Jane Testperson", unit: "lb", plan: { ...PLAN } });
   sb.seed("ft_trainings", LEGS, { id: LEGS, clientId: C, title: "Legs", date: day(-20), createdAt: "2026-10-01T10:00:00.000Z", completedAt: null, skippedAt: X, missed: true, lateCancel: lateMark(X), inPerson: true, rows: [row] }, { client_id: C });   /* filed, then his Late cancel */
-  sb.seed("ft_trainings", UPPER, { id: UPPER, clientId: C, title: "Upper", date: day(-9), createdAt: "2026-10-01T10:00:00.000Z", completedAt: day(-9) + "T17:00:00.000Z", skippedAt: null, inPerson: true, rows: [{ ...row, id: "u1", name: "Bench press", weights: ["95", "95", "95"], repsDone: ["8", "8", "8"], setsDone: 3, done: true }] }, { client_id: C });
+  sb.seed("ft_trainings", UPPER, { id: UPPER, clientId: C, title: "Upper", date: day(-9), createdAt: "2026-10-01T10:00:00.000Z", completedAt: day(-9) + "T17:00:00.000Z", skippedAt: null, inPerson: true, rows: [{ ...row, id: "u1", name: "Bench Press", weights: ["95", "95", "95"], repsDone: ["8", "8", "8"], setsDone: 3, done: true }] }, { client_id: C });
   await fns.syncDownNow(); await settle();
   const used = () => M.planProgress(PLAN, [...maps.trainings.values()].filter((t) => t.clientId === C)).used;
   assert.strictEqual(used(), 2, "Upper and the Late cancel");

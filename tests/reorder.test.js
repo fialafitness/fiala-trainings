@@ -18,8 +18,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const html = fs.readFileSync(path.join(here, "../index.html"), "utf8"), src = fs.readFileSync(path.join(here, "../app/main.js"), "utf8");
 const day = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return fns.localIso(d); };   // the app's local day (never UTC)
 const R = (id, label, name, sets = 4) => ({ id, label, name, sets, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] });
-const LEGS = () => [R("d", "1", "Deadlift"), R("l", "2a", "Knee over toe lunge"), R("r", "2b", "Barbell Romanian deadlift"), R("g", "3", "Banded glute kickback"), R("s", "4", "Squat"),
-  R("x", "5a", "Leg extension", 3), R("y", "5b", "Lying leg curl", 3), R("z", "5c", "Standing calf raise", 3)];
+const LEGS = () => [R("d", "1", "Deadlift"), R("l", "2a", "Knee over Toe Lunge"), R("r", "2b", "Barbell Romanian Deadlift"), R("g", "3", "Banded glute kickback"), R("s", "4", "Squat"),
+  R("x", "5a", "Leg Extension", 3), R("y", "5b", "Lying Leg Curl", 3), R("z", "5c", "Standing Calf Raise", 3)];
 const quiet = () => { for (const t of maps.timers.values()) clearTimeout(t); maps.timers.clear(); fns.setPreview(false); };   // no save left to run into a later test
 const page = (id, rows, extra = {}, opts = {}) => {             // (the cards of a workout's own look are drawn only in reorder-probe.mjs: env.js's stand-ins keep no children)
   if (fns.roOrdering()) { const t = maps.trainings.get(fns.roOrdering()); if (t) t.rows = []; fns.doneOrder(); }
@@ -37,14 +37,14 @@ const claimed = (id = "w1") => !!(maps.trainerState.get(id) && maps.trainerState
 
 test("the coach's \"…\": Reorder under Reschedule, on a workout still to do with two cards or a superset not begun; none on a finished or skipped one; a template's before Move to; his Client view's too (his ask); never the client's app", () => {
   try {
-    page("w1"); assert.deepStrictEqual(menu("w1"), ["Reschedule", "Reorder", "Add Template", "Add Note", "Copy workout", "Save as template", "Weights in lb", "Weights in kg", "red Delete workout"], "his ask: \"bellow reschedule\" (v354: Weights in too)");
+    page("w1"); assert.deepStrictEqual(menu("w1"), ["Reschedule", "Reorder", "Add Template", "Add Note", "Copy Workout", "Save as Template", "Weights in lb", "Weights in kg", "red Delete Workout"], "his ask: \"bellow reschedule\" (v354: Weights in too)");
     assert.strictEqual(fns.moreItems(T()).find((it) => it.label === "Reorder").icon, fns.menuIcons().reorder, "the arrows up and down, as Reorder folders");
-    page("w1", null, { completedAt: "2026-11-02T18:00:00.000Z" }); assert.deepStrictEqual(menu("w1"), ["Add Note", "Copy workout", "Save as template", "Weights in lb", "Weights in kg", "red Delete workout"], "finished: nothing left to put in order");
-    page("w1", null, { skippedAt: "2026-11-02T18:00:00.000Z" }); assert.deepStrictEqual(menu("w1"), ["Add Note", "Copy workout", "Save as template", "Weights in lb", "Weights in kg", "red Delete workout"], "skipped: the same");
-    page("tp"); assert.deepStrictEqual(menu("tp"), ["Reorder", "Move to", "red Delete template"], "a template's too (his pick)");
+    page("w1", null, { completedAt: "2026-11-02T18:00:00.000Z" }); assert.deepStrictEqual(menu("w1"), ["Add Note", "Copy Workout", "Save as Template", "Weights in lb", "Weights in kg", "red Delete Workout"], "finished: nothing left to put in order");
+    page("w1", null, { skippedAt: "2026-11-02T18:00:00.000Z" }); assert.deepStrictEqual(menu("w1"), ["Add Note", "Copy Workout", "Save as Template", "Weights in lb", "Weights in kg", "red Delete Workout"], "skipped: the same");
+    page("tp"); assert.deepStrictEqual(menu("tp"), ["Reorder", "Move To", "red Delete Template"], "a template's too (his pick)");
     page("w1", [R("d", "1", "Deadlift")]); assert.ok(!menu("w1").includes("Reorder"), "one exercise: nothing to put in order");
-    page("w1", [R("d", "1a", "Deadlift"), R("e", "1b", "Bench press")]); assert.ok(menu("w1").includes("Reorder"), "one superset: its exercises move inside it");
-    page("w1", null, {}, { preview: true }); assert.deepStrictEqual(menu("w1"), ["Reschedule", "Reorder", "Add Template", "Add Note", "Copy workout", "Save as template", "Weights in lb", "Weights in kg", "red Delete workout"], "his Client view (his ask: \"from both clients and coaches view\"): under Reschedule; since v354 his whole menu there too");
+    page("w1", [R("d", "1a", "Deadlift"), R("e", "1b", "Bench Press")]); assert.ok(menu("w1").includes("Reorder"), "one superset: its exercises move inside it");
+    page("w1", null, {}, { preview: true }); assert.deepStrictEqual(menu("w1"), ["Reschedule", "Reorder", "Add Template", "Add Note", "Copy Workout", "Save as Template", "Weights in lb", "Weights in kg", "red Delete Workout"], "his Client view (his ask: \"from both clients and coaches view\"): under Reschedule; since v354 his whole menu there too");
     page("w1", null, {}, { client: true }); assert.ok(!menu("w1").includes("Reorder"), "the client's app: never");
   } finally { quiet(); }
 });
@@ -109,7 +109,7 @@ test("inside a superset the rests keep their places (the transition between, the
 
 test("each place keeps its own number: with a gap (1, 2, 4, 5) a move never renumbers a begun card (the v314 final check)", () => {
   try {
-    const rows = [R("d", "1", "Deadlift"), R("l", "2a", "Knee over toe lunge"), R("r", "2b", "Barbell Romanian deadlift"), R("s", "4", "Squat"), R("x", "5a", "Leg extension", 3), R("y", "5b", "Lying leg curl", 3)];
+    const rows = [R("d", "1", "Deadlift"), R("l", "2a", "Knee over Toe Lunge"), R("r", "2b", "Barbell Romanian Deadlift"), R("s", "4", "Squat"), R("x", "5a", "Leg Extension", 3), R("y", "5b", "Lying Leg Curl", 3)];
     Object.assign(rows[3], { setsDone: 1, weights: ["155"], repsDone: ["8"] });   // Squat begun
     page("w1", rows); fns.startOrder("w1");
     assert.strictEqual(fns.roRows(T(), "y", 0), true);
@@ -121,7 +121,7 @@ test("each place keeps its own number: with a gap (1, 2, 4, 5) a move never renu
 
 test("a warm-up stays first and a card numbered in words stays last (their numbers sort them there); their exercises still move inside them", () => {
   try {
-    const rows = [R("wa", "Wa", "Bike", 1), R("wb", "Wb", "Band pull-apart", 1), R("a", "1", "Squat"), R("b", "2", "Bench press"), R("f1", "Finisher", "Farmer carry", 2), R("f2", "Finisher", "Sled push", 2)];
+    const rows = [R("wa", "Wa", "Bike", 1), R("wb", "Wb", "Band pull-apart", 1), R("a", "1", "Squat"), R("b", "2", "Bench Press"), R("f1", "Finisher", "Farmer carry", 2), R("f2", "Finisher", "Sled Push", 2)];
     page("w1", rows); fns.startOrder("w1");
     assert.strictEqual(fns.roCards(T(), "b", 0), true);
     assert.deepStrictEqual(T().rows.map((r) => r.label + " " + r.id), ["Wa wa", "Wb wb", "1 b", "2 a", "Finisher f1", "Finisher f2"], "only the numbered cards change places");
@@ -136,12 +136,12 @@ test("from the keyboard or VoiceOver a grip offers Move up and Move down (the fi
   try {
     page("w1"); fns.startOrder("w1");
     const k = (kind, rid) => fns.roKeyItems(kind, rid).map((it) => it.label);
-    assert.deepStrictEqual([k("card", "d"), k("card", "x"), k("card", "g"), k("row", "l"), k("row", "r"), k("row", "y")], [["Move down", "Delete"], ["Move up"], ["Move up", "Move down", "Delete"], ["Move down", "Delete"], ["Move up", "Delete"], ["Move up", "Move down", "Delete"]], "and the swipe's Delete, which VoiceOver cannot reach in a swipe row's hidden layer (the v314 review); a superset's own grip has none");
+    assert.deepStrictEqual([k("card", "d"), k("card", "x"), k("card", "g"), k("row", "l"), k("row", "r"), k("row", "y")], [["Move Down", "Delete"], ["Move Up"], ["Move Up", "Move Down", "Delete"], ["Move Down", "Delete"], ["Move Up", "Delete"], ["Move Up", "Move Down", "Delete"]], "and the swipe's Delete, which VoiceOver cannot reach in a swipe row's hidden layer (the v314 review); a superset's own grip has none");
     const del = fns.roKeyItems("row", "y").pop(); assert.deepStrictEqual([del.danger, del.sep, del.icon === fns.menuIcons().trash], [true, true, true], "last and red, after a line");
     assert.ok(fns.roKeyItems("card", "g").every((it) => it.icon), "each with its arrow, as every menu of his");
-    fns.roKeyItems("card", "d").find((it) => it.label === "Move down").onPick();
+    fns.roKeyItems("card", "d").find((it) => it.label === "Move Down").onPick();
     assert.deepStrictEqual(T().rows.slice(0, 3).map((r) => r.label + " " + r.id), ["1a l", "1b r", "2 d"]);
-    fns.roKeyItems("row", "z").find((it) => it.label === "Move up").onPick();
+    fns.roKeyItems("row", "z").find((it) => it.label === "Move Up").onPick();
     assert.deepStrictEqual(T().rows.slice(5).map((r) => r.label + " " + r.id), ["5a x", "5b z", "5c y"]);
     app.set({ view: { name: "client", id: "c1" } }); assert.deepStrictEqual(fns.roKeyItems("card", "g"), [], "Reorder over: nothing");
   } finally { quiet(); }
@@ -159,7 +159,7 @@ test("in the middle of a workout (his rule, 17 Nov 2026: \"only let me reorder e
     assert.deepStrictEqual([fns.roKeyItems("card", "d"), fns.roKeyItems("card", "l"), fns.roKeyItems("row", "r")], [[], [], []], "no Move up or down for them either");
     assert.strictEqual(fns.roCards(T(), "x", 0), true);
     assert.deepStrictEqual(T().rows.map((r) => r.label + " " + r.id), ["1 d", "2a l", "2b r", "3a x", "3b y", "3c z", "4 g", "5 s"], "the tri-set first of the three left; the two begun keep 1 and 2");
-    assert.deepStrictEqual(fns.roKeyItems("card", "g").map((it) => it.label), ["Move up", "Move down", "Delete"]);
+    assert.deepStrictEqual(fns.roKeyItems("card", "g").map((it) => it.label), ["Move Up", "Move Down", "Delete"]);
     rows = LEGS(); done(rows[3]);                                         // a card done out of turn (the coach logged 3 before 2): it stays where it is
     page("w1", rows); fns.startOrder("w1");
     assert.strictEqual(fns.roCards(T(), "s", 0), true);
@@ -181,7 +181,7 @@ test("Delete from a swipe asks first, as every Delete: Cancel keeps it; Delete t
   try {
     page("w1"); fns.startOrder("w1");
     let p = fns.roDelete("w1", "y");
-    assert.deepStrictEqual([$("askSheet").hidden, $("askTitle").textContent, $("askText").textContent, $("askYes").textContent], [false, "Delete Lying leg curl?", "It comes off this workout, with anything logged on it.", "Delete"], "the exercise's own question (Delete exercise's)");
+    assert.deepStrictEqual([$("askSheet").hidden, $("askTitle").textContent, $("askText").textContent, $("askYes").textContent], [false, "Delete Lying Leg Curl?", "It comes off this workout, with anything logged on it.", "Delete"], "the exercise's own question (Delete exercise's)");
     answer("askNo"); assert.strictEqual(await p, false); assert.ok(T().rows.some((r) => r.id === "y"), "Cancel: kept");
     p = fns.roDelete("w1", "y"); await tick(400); answer("askYes"); assert.strictEqual(await p, true);
     assert.deepStrictEqual(T().rows.map((r) => r.label + " " + r.id), ["1 d", "2a l", "2b r", "3 g", "4 s", "5a x", "5b z"], "gone; the tri-set closes up its letters");
@@ -192,7 +192,7 @@ test("Delete from a swipe asks first, as every Delete: Cancel keeps it; Delete t
     assert.strictEqual(await p, false, "Reorder over meanwhile (another page): nothing deleted"); assert.ok(T().rows.some((r) => r.id === "g"));
     page("tp"); fns.startOrder("tp");
     p = fns.roDelete("tp", "s");
-    assert.deepStrictEqual([$("askTitle").textContent, $("askText").textContent], ["Delete Squat from this template?", "Nothing changes until you tap Save template."]);
+    assert.deepStrictEqual([$("askTitle").textContent, $("askText").textContent], ["Delete Squat from this template?", "Nothing changes until you tap Save Template."]);
     await tick(400); answer("askYes"); assert.strictEqual(await p, true);
     assert.ok(app.get().templateDraft && app.get().templateDraft.id === "tp" && app.get().templateDraft.dirty, "a template's change waits in its draft");
     assert.ok(!claimed("tp"), "(a template's rows merge as one field: no claim)");
@@ -258,7 +258,7 @@ test("an exercise inside its tri-set, a finger (his ask: \"move exercises in the
 test("a scroll or a swipe before the hold's end lifts nothing; the swipe opens the row's red Delete, which asks first and then takes the exercise", () => {
   assert.deepStrictEqual(r.scroll, { state: null, order: true, cls: [] });
   assert.deepStrictEqual([r.swipe.swiped.open, r.swipe.swiped.state, r.swipe.swiped.cls], [true, null, []]);
-  assert.deepStrictEqual(r.swipe.ask, { open: true, title: "Delete Lying leg curl?", text: "It comes off this workout, with anything logged on it." });
+  assert.deepStrictEqual(r.swipe.ask, { open: true, title: "Delete Lying Leg Curl?", text: "It comes off this workout, with anything logged on it." });
   assert.deepStrictEqual([r.swipe.order.slice(5), r.swipe.on, r.swipe.claimed], [["5a x", "5b z"], true, true]);
 });
 test("held and let go where it was, or called off (Escape, a second finger, the system's cancel): back in its place, nothing written, the release clicks nothing", () => {
@@ -267,7 +267,7 @@ test("held and let go where it was, or called off (Escape, a second finger, the 
   assert.deepStrictEqual(r.back_cancel, { order: true, state: null, dirty: false, eaten: null, upPrevented: null });
 });
 test("a sync's redraw waits while a card is held, the drop goes into the workout as it is then, and what the sync brought stays", () => {
-  assert.deepStrictEqual(r.sync, { same: true, order: ["1 d", "2 g", "3a l", "3b r", "4 s", "5a x", "5b y", "5c z"], redrawn: true, name: "Trap bar deadlift" });
+  assert.deepStrictEqual(r.sync, { same: true, order: ["1 d", "2 g", "3a l", "3b r", "4 s", "5a x", "5b y", "5c z"], redrawn: true, name: "Trap Bar Deadlift" });
 });
 test("a Mac (he works on one): click and hold, then drag; a press that moves first lifts nothing; a release lost outside the window puts it back", () => {
   assert.deepStrictEqual(r.mouse, { lift: true, order: ["1a l", "1b r", "2 d", "3 g", "4 s", "5a x", "5b y", "5c z"], eaten: true });
@@ -283,7 +283,7 @@ test("a warm-up keeps its place (no grip of its own), its exercises move inside 
   assert.deepStrictEqual(r.warm, { grips: "w:none 1:grip 2:grip finisher:none", kind: "row", words: null, order: ["Wa wb", "Wb wa", "1 b", "2 a", "Finisher f"] });
 });
 test("the keyboard or VoiceOver on a grip: Move up, Move down; a pointer's tap on it opens nothing (it is held to move)", () => {
-  assert.deepStrictEqual(r.keys, { tap: { open: false }, open: true, rows: ["Move up", "Move down", "Delete"] });
+  assert.deepStrictEqual(r.keys, { tap: { open: false }, open: true, rows: ["Move Up", "Move Down", "Delete"] });
 });
 test("a template: the move waits in its draft; Reduce Motion: it lands at once; nothing threw", () => {
   assert.deepStrictEqual(r.tpl, { order: ["1 s", "2 d"], draft: true, claimed: false });
@@ -291,7 +291,7 @@ test("a template: the move waits in its draft; Reduce Motion: it lands at once; 
   assert.deepStrictEqual(r.rejected, []);
 });
 test("in the middle of a workout, by finger: a card done or begun has no grip, grey names and its own line, and lifts nothing; a card dragged past it lands around it, and it keeps its number", () => {
-  assert.strictEqual(r.begun.look.replace(/\u00a0/g, " "), "1:none:fixed:Finished, \u2713 4 of 4 sets | 2:grip:4 sets \u00b7 8 reps | 3:none:fixed:In progress | 4:grip:4 sets \u00b7 8 reps | 5:grip:Tri-set \u00b7 3 sets".replace("2:grip:4 sets \u00b7 8 reps", "2:grip:Superset \u00b7 4 sets"));
+  assert.strictEqual(r.begun.look.replace(/\u00a0/g, " "), "1:none:fixed:Finished, \u2713 4 of 4 sets | 2:grip:4 sets \u00b7 8 reps | 3:none:fixed:In Progress | 4:grip:4 sets \u00b7 8 reps | 5:grip:Tri-Set \u00b7 3 sets".replace("2:grip:4 sets \u00b7 8 reps", "2:grip:Superset \u00b7 4 sets"));
   assert.deepStrictEqual([r.begun.onDone, r.begun.onBegun], [null, null], "a hold on them lifts nothing");
   assert.deepStrictEqual(r.begun.during, { to: 0, b3: "translate3d(0,58px,0)", b1: "" }, "the begun card shifts by the height that changed above it (the tri-set's 234 for the superset's 176); the finished one above stays");
   assert.deepStrictEqual(r.begun.order, ["1 d", "2a x", "2b y", "2c z", "3 g", "4a l", "4b r", "5 s"]);

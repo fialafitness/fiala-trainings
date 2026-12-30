@@ -10,13 +10,13 @@ await runScene(async (p) => {
     window.__menu = async (id, word) => { document.getElementById(id).click(); await __wait(300); [...document.querySelectorAll("#whenPop .wopt")].find((b) => b.textContent.trim() === word).click(); await __wait(400); };
     window.__done = async () => { const b = document.getElementById("navDone"), r = b.getBoundingClientRect(); document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2).dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 })); await __wait(400); return b.hidden; }; 1`);
   const step = async (n, setup) => { await p.evalJs(`(async () => { ${setup}; return 1; })()`); out[n] = await p.evalJs(`__look("navDone")`); await snap(n); out[n].ends = await p.evalJs("__done()"); };
-  const rows = JSON.stringify([["a", "1", "Back squat"], ["b", "2a", "Romanian deadlift"], ["c", "2b", "Walking lunge"], ["d", "3", "Leg press"]].map(([id, label, name]) => ({ id, label, name, sets: 4 })));
+  const rows = JSON.stringify([["a", "1", "Back Squat"], ["b", "2a", "Romanian deadlift"], ["c", "2b", "Walking Lunge"], ["d", "3", "Leg Press"]].map(([id, label, name]) => ({ id, label, name, sets: 4 })));
   const T = "00000000-0000-4000-8000-0000000000f1";
   await step("workout", `__seed({ rows: ${rows}, c: { name: "Alex Moreno" }, t: { title: "Legs" } }); await __wait(200); await __menu("tMore", "Reorder")`);
   await step("client-view", `__seed({ rows: ${rows}, c: { name: "Alex Moreno" }, t: { title: "Legs" } }); __i.fns.setPreview(true); __i.fns.render(); await __wait(200); await __menu("tMore", "Reorder")`);
   await step("clients", `__seed({ view: "clients" }); ["Alex Moreno", "Jordan Lee", "Sam Rivera"].forEach((name, k) => __i.maps.clients.set("c" + (k + 1), { id: "c" + (k + 1), name, unit: "lb", sort: k, createdAt: "2026-11-01T10:00:00.000Z", notes: { log: [] } })); __i.fns.render(); await __wait(200); await __menu("barMore", "Reorder")`);
   await step("templates", `__seed({ view: "clients" }); __i.maps.clients.set("${T}", { id: "${T}", name: "Templates", kind: "templates", sort: -1, folders: ["Rehab", "Summer block"].map((name, k) => ({ id: "f" + k, name, parent: null, kind: "folder", sort: k })) }); __i.fns.go({ name: "client", id: "${T}" }); await __wait(400); await __menu("tMore", "Reorder")`);
-  await step("exercise", `__seed({ view: "clients" }); __i.fns.showExercise("Back squat", "backsquat"); await __wait(400)`);
+  await step("exercise", `__seed({ view: "clients" }); __i.fns.showExercise("Back Squat", "backsquat"); await __wait(400)`);
   await p.evalJs(`(async () => { __seed({ view: "client", c: { name: "Alex Moreno" } }); await __wait(200); document.querySelector("#tabbar [data-tab=notes]").click(); await __wait(300); for (const id of ["tileNotes", "coachOwn", "addBtn"]) { document.getElementById(id).click(); await __wait(400); } return 1; })()`);
   out.note = await p.evalJs(`__look("noteSave")`); await snap("note");
   return out;

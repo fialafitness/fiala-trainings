@@ -12,7 +12,7 @@ await runScene(async (p) => {
   const SEED = (o = {}) => `(async () => { const i = window.__i, f = i.fns, o = ${JSON.stringify(o)};
     const day = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return f.localIso(d); };
     const plan = o.noPlan ? undefined : { id: "pk1", name: "10 Sessions", kind: "sessions", size: 10, startedOn: day(-40), ...(o.virtual ? { sessionType: "virtual" } : {}) };
-    const rows = [["a", "1", "Back squat"], ["b", "2a", "Romanian deadlift"], ["c", "2b", "Walking lunge"], ["d", "3", "Leg press"], ["e", "4", "Leg curl"], ["f", "5", "Calf raise"], ["g", "6", "Plank"]].map(([id, label, name]) => ({ id, label, name }));
+    const rows = [["a", "1", "Back Squat"], ["b", "2a", "Romanian deadlift"], ["c", "2b", "Walking Lunge"], ["d", "3", "Leg Press"], ["e", "4", "Leg Curl"], ["f", "5", "Calf raise"], ["g", "6", "Plank"]].map(([id, label, name]) => ({ id, label, name }));
     const late = o.late ? { skippedAt: day(0) + "T08:00:00.000Z", lateCancel: day(0) + "T08:00:00.000Z" } : {};
     __seed({ client: !!o.client, view: o.view || "training", rows, c: plan ? { plan } : {}, t: { title: "Legs", ...(o.off ? {} : { inPerson: true }), ...late } });
     for (const [k, n] of [["s1", -30], ["s2", -20], ["s3", -10], ["s4", -5]]) i.maps.trainings.set(k, { id: k, clientId: "c1", title: "Full body", date: day(n), createdAt: "2026-11-01T10:00:00.000Z", completedAt: day(n) + "T18:00:00.000Z", skippedAt: null, inPerson: true, rows: [] });
@@ -89,7 +89,7 @@ await runScene(async (p) => {
   // check round 2, R2-2: a short workout (her app folds the cards she is not on): room at its foot to fold the row away whole; one that fits never scrolls
   await own("short", async () => { const r = {};
     for (const n of [1, 2]) { await p.evalJs(`(async () => { const i = window.__i, f = i.fns; const day = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k); return f.localIso(d); };
-      const rows = ["Back squat", "Romanian deadlift"].slice(0, ${n}).map((name, k) => ({ id: "r" + k, label: String(k + 1), name }));
+      const rows = ["Back Squat", "Romanian deadlift"].slice(0, ${n}).map((name, k) => ({ id: "r" + k, label: String(k + 1), name }));
       __seed({ client: true, view: "training", rows, c: { plan: { id: "pk1", name: "10 Sessions", kind: "sessions", size: 10, startedOn: day(-40) } }, t: { title: "Legs", inPerson: true } });
       for (const [k, m] of [["s1", -30], ["s2", -20], ["s3", -10], ["s4", -5]]) i.maps.trainings.set(k, { id: k, clientId: "c1", title: "Full body", date: day(m), createdAt: "2026-11-01T10:00:00.000Z", completedAt: day(m) + "T18:00:00.000Z", skippedAt: null, inPerson: true, rows: [] });
       i.set({ renderedTraining: null }); f.render(); window.scrollTo(0, 0); window.dispatchEvent(new Event("scroll")); await __wait(900); return true; })()`);
@@ -106,7 +106,7 @@ await runScene(async (p) => {
   // check round 3, R3-1 and R3-2: Back to a short workout that shrank while she was on its conversation (a sync took an exercise off) lands at its
   // new end folded; and a failed save's banner going away gives the short page its room again
   const SHORT = (n) => `(async () => { const i = window.__i, f = i.fns; const day = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k); return f.localIso(d); };
-    const rows = ["Back squat", "Romanian deadlift", "Walking lunge"].slice(0, ${n}).map((name, k) => ({ id: "r" + k, label: String(k + 1), name }));
+    const rows = ["Back Squat", "Romanian deadlift", "Walking Lunge"].slice(0, ${n}).map((name, k) => ({ id: "r" + k, label: String(k + 1), name }));
     __seed({ client: true, view: "training", rows, c: { plan: { id: "pk1", name: "10 Sessions", kind: "sessions", size: 10, startedOn: day(-40) } }, t: { title: "Legs", inPerson: true } });
     for (const [k, m] of [["s1", -30], ["s2", -20], ["s3", -10], ["s4", -5]]) i.maps.trainings.set(k, { id: k, clientId: "c1", title: "Full body", date: day(m), createdAt: "2026-11-01T10:00:00.000Z", completedAt: day(m) + "T18:00:00.000Z", skippedAt: null, inPerson: true, rows: [] });
     i.set({ renderedTraining: null }); f.render(); window.scrollTo(0, 0); window.dispatchEvent(new Event("scroll")); await __wait(900); return true; })()`;
@@ -123,7 +123,7 @@ await runScene(async (p) => {
   // at its new end folded (renderTraining put the scroll back against the old room: half folded)
   await own("lastSet", async () => { await p.send("Emulation.setDeviceMetricsOverride", { width: 440, height: 956, deviceScaleFactor: 3, mobile: true }); await p.evalJs("__wait(150)");
     const r = await p.evalJs(`(async () => { const i = window.__i, f = i.fns; const day = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k); return f.localIso(d); };
-      const rows = ["Back squat", "Romanian deadlift", "Walking lunge", "Leg press"].map((name, k) => ({ id: "r" + k, label: String(k + 1), name, sets: 2, ...(k < 3 ? { done: true, setsDone: 2, weights: ["50", "50"], repsDone: ["8", "8"] } : { setsDone: 1, weights: ["50"], repsDone: ["8"] }) }));
+      const rows = ["Back Squat", "Romanian deadlift", "Walking Lunge", "Leg Press"].map((name, k) => ({ id: "r" + k, label: String(k + 1), name, sets: 2, ...(k < 3 ? { done: true, setsDone: 2, weights: ["50", "50"], repsDone: ["8", "8"] } : { setsDone: 1, weights: ["50"], repsDone: ["8"] }) }));
       __seed({ client: true, view: "training", rows, c: { plan: { id: "pk1", name: "10 Sessions", kind: "sessions", size: 10, startedOn: day(-40) } }, t: { title: "Legs", inPerson: true } });
       i.set({ renderedTraining: null }); f.render(); window.scrollTo(0, 0); await __wait(700); window.scrollTo(0, 99999); window.dispatchEvent(new Event("scroll")); await __wait(300);
       const b = [...document.querySelectorAll("#rows .btn.complete")].find((x) => !x.hidden && x.getClientRects().length && /Complete/.test(x.textContent)); if (!b) return { none: true };
@@ -134,7 +134,7 @@ await runScene(async (p) => {
   await own("instr", async () => { await p.send("Emulation.setDeviceMetricsOverride", { width: 402, height: 908, deviceScaleFactor: 3, mobile: true }); await p.evalJs("__wait(150)");
     const r = await p.evalJs(`(async () => { const i = window.__i, f = i.fns; const st = document.createElement("style"); st.id = "noAnchor"; st.textContent = "html, body { overflow-anchor: none !important; }"; document.head.append(st);
       const day = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k); return f.localIso(d); };
-      const rows = ["Back squat", "Romanian deadlift"].map((name, k) => ({ id: "r" + k, label: String(k + 1), name, note: "Keep the chest up and the knees out. Slow on the way down, three seconds, then drive up hard." }));
+      const rows = ["Back Squat", "Romanian deadlift"].map((name, k) => ({ id: "r" + k, label: String(k + 1), name, note: "Keep the chest up and the knees out. Slow on the way down, three seconds, then drive up hard." }));
       __seed({ client: true, view: "training", rows, c: { plan: { id: "pk1", name: "10 Sessions", kind: "sessions", size: 10, startedOn: day(-40) } }, t: { title: "Legs", inPerson: true } });
       for (const [k, m] of [["s1", -30], ["s2", -20], ["s3", -10], ["s4", -5]]) i.maps.trainings.set(k, { id: k, clientId: "c1", title: "Full body", date: day(m), createdAt: "2026-11-01T10:00:00.000Z", completedAt: day(m) + "T18:00:00.000Z", skippedAt: null, inPerson: true, rows: [] });
       i.set({ renderedTraining: null }); f.render(); window.scrollTo(0, 0); await __wait(700); window.scrollTo(0, 99999); window.dispatchEvent(new Event("scroll")); await __wait(250);
@@ -149,7 +149,7 @@ await runScene(async (p) => {
   await own("partFolded", async () => { await p.send("Emulation.setDeviceMetricsOverride", { width: 402, height: 922, deviceScaleFactor: 3, mobile: true }); await p.evalJs("__wait(150)");
     const r = await p.evalJs(`(async () => { const i = window.__i, f = i.fns; const st = document.createElement("style"); st.textContent = "html, body { overflow-anchor: none !important; }"; document.head.append(st);
       const day = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k); return f.localIso(d); };
-      const rows = ["Back squat", "Romanian deadlift"].map((name, k) => ({ id: "r" + k, label: String(k + 1), name, note: ${JSON.stringify(NOTE)} }));
+      const rows = ["Back Squat", "Romanian deadlift"].map((name, k) => ({ id: "r" + k, label: String(k + 1), name, note: ${JSON.stringify(NOTE)} }));
       __seed({ client: true, view: "training", rows, c: { plan: { id: "pk1", name: "10 Sessions", kind: "sessions", size: 10, startedOn: day(-40) } }, t: { title: "Legs", inPerson: true } });
       i.set({ renderedTraining: null }); f.render(); window.scrollTo(0, 0); await __wait(700);
       const btn = () => document.querySelector("#rows .block:not(.ahead) .cnote-btn"); if (!btn()) { st.remove(); return { none: true }; }
@@ -160,7 +160,7 @@ await runScene(async (p) => {
     for (const H of [925, 926, 927, 928, 929]) { await p.send("Emulation.setDeviceMetricsOverride", { width: 402, height: H, deviceScaleFactor: 3, mobile: true }); await p.evalJs("__wait(120)");
       r["h" + H] = await p.evalJs(`(async () => { const i = window.__i, f = i.fns; const day = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k); return f.localIso(d); };
         const note = "Keep the chest up and the knees out. Slow on the way down, three seconds, then drive up hard. Breathe in at the top, brace, and keep the bar over the middle of the foot the whole way.";
-        const rows = ["Back squat", "Romanian deadlift"].map((name, k) => ({ id: "r" + k, label: String(k + 1), name, note }));
+        const rows = ["Back Squat", "Romanian deadlift"].map((name, k) => ({ id: "r" + k, label: String(k + 1), name, note }));
         __seed({ client: true, view: "client", rows, c: { plan: { id: "pk1", name: "10 Sessions", kind: "sessions", size: 10, startedOn: day(-40) } }, t: { title: "Legs", inPerson: true } });
         await __wait(400); f.go({ name: "training", id: "t1" }); await __wait(700); return Math.round(window.scrollY) + "|" + document.querySelector("header").style.getPropertyValue("--bxp"); })()`); }
     await p.send("Emulation.setDeviceMetricsOverride", { width: 402, height: 874, deviceScaleFactor: 3, mobile: true }); await p.evalJs("__wait(150)"); return r; });
@@ -170,7 +170,7 @@ await runScene(async (p) => {
   const AT_END = `(() => { const se = document.scrollingElement; return { y: Math.round(window.scrollY), max: Math.round(se.scrollHeight - se.clientHeight), bxp: document.querySelector("header").style.getPropertyValue("--bxp") }; })()`;
   await own("cardFold", async () => {
     const SEEDD = `(async () => { const i = window.__i, f = i.fns; const day = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k); return f.localIso(d); };
-      const rows = ["Back squat", "Romanian deadlift"].map((name, k) => ({ id: "r" + k, label: String(k + 1), name, sets: 2, done: true, setsDone: 2, weights: ["50", "50"], repsDone: ["8", "8"] }));
+      const rows = ["Back Squat", "Romanian deadlift"].map((name, k) => ({ id: "r" + k, label: String(k + 1), name, sets: 2, done: true, setsDone: 2, weights: ["50", "50"], repsDone: ["8", "8"] }));
       __seed({ view: "training", rows, c: { plan: { id: "pk1", name: "10 Sessions", kind: "sessions", size: 10, startedOn: day(-40) } }, t: { title: "Legs", inPerson: true } });
       i.set({ renderedTraining: null }); f.render(); window.scrollTo(0, 0); await __wait(600); return true; })()`;
     const LAST = `[...document.querySelectorAll("#rows .block")].pop()`, CHEV = LAST + `.querySelector(".card-chev")`;
@@ -184,7 +184,7 @@ await runScene(async (p) => {
     await p.evalJs("__wait(600)"); const after = await p.evalJs(AT_END); await setH(874); return { open, after }; });
   await own("syncPill", async () => {
     const SEEDK = (other) => `(async () => { const i = window.__i, f = i.fns; const day = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k); return f.localIso(d); };
-      const rows = ["Back squat", "Romanian deadlift"].map((name, k) => ({ id: "r" + k, label: String(k + 1), name, sets: 3 }));
+      const rows = ["Back Squat", "Romanian deadlift"].map((name, k) => ({ id: "r" + k, label: String(k + 1), name, sets: 3 }));
       __seed({ view: "training", rows, c: { plan: { id: "pk1", name: "10 Sessions", kind: "sessions", size: 10, startedOn: day(-40) } }, t: { title: "Legs", inPerson: true } });
       if (${other}) i.maps.trainings.set("t2", { id: "t2", clientId: "c1", title: "Core", date: f.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "q", label: "1", name: "Plank", sets: 3, reps: "30 sec", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
       i.set({ renderedTraining: null }); f.render(); window.scrollTo(0, 0); await __wait(600); return !document.getElementById("dayMore").hidden; })()`;

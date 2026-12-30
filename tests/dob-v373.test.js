@@ -72,18 +72,18 @@ test("v373: the server: the guard stamps a date when it is set (dobAt, the serve
 test("v373: in the real page (dob-v373-probe.mjs, headless Chrome)", () => {
   const r = JSON.parse(execFileSync(process.execPath, [path.join(path.dirname(fileURLToPath(import.meta.url)), "dob-v373-probe.mjs")], { encoding: "utf8", timeout: 120000 }).trim().split("\n").pop());
   assert.deepStrictEqual(r.errors, []);
-  assert.deepStrictEqual(r.personalRows, ["First name", "Last name", "Sign-in email", "Phone", "Date of birth"]);
-  assert.deepStrictEqual(r.coachRow, { value: "Not set", off: false }, "the coach sets it with no health answer");
+  assert.deepStrictEqual(r.personalRows, ["First Name", "Last Name", "Sign-In Email", "Phone", "Date of Birth"]);
+  assert.deepStrictEqual(r.coachRow, { value: "Not Set", off: false }, "the coach sets it with no health answer");
   assert.deepStrictEqual(r.coachWheel, { open: true, under: true, cols: 3 }, "Apple's date wheel right under the row");
-  assert.ok(r.coachSet.birthday && r.coachSet.stamped && r.coachSet.touched.includes("birthday") && r.coachSet.value !== "Not set", JSON.stringify(r.coachSet));
+  assert.ok(r.coachSet.birthday && r.coachSet.stamped && r.coachSet.touched.includes("birthday") && r.coachSet.value !== "Not Set", JSON.stringify(r.coachSet));
   assert.strictEqual(r.coachClosed, true);
   assert.deepStrictEqual(r.healthRows, ["Sex", "Height", "Weight"]);
   assert.strictEqual(r.meAfterHero, true);
   assert.ok(r.clientSet.birthday && r.clientSet.stamped && r.clientSet.queued && r.clientSet.health === null, JSON.stringify(r.clientSet));
-  assert.deepStrictEqual(r.paused, { wheel: false, alert: "Access is paused" });
+  assert.deepStrictEqual(r.paused, { wheel: false, alert: "Access Is Paused" });
   assert.strictEqual(r.kinds[0], "Sex, height and weight");
-  assert.deepStrictEqual(r.ncRows, ["Email", "Phone", "Date of birth"]);   /* (v374, the match list: email before phone, as Personal Details) */ assert.strictEqual(r.ncWheel, true); assert.notStrictEqual(r.ncValue, "Not set");
+  assert.deepStrictEqual(r.ncRows, ["Email", "Phone", "Date of Birth"]);   /* (v374, the match list: email before phone, as Personal Details) */ assert.strictEqual(r.ncWheel, true); assert.notStrictEqual(r.ncValue, "Not Set");
   assert.ok(r.ncSaved && r.ncSaved.birthday && r.ncSaved.stamped, JSON.stringify(r.ncSaved));
   assert.deepStrictEqual([r.young.alert, r.young.err, r.young.open, r.young.parent, r.young.phone, r.young.email], [null, null, true, true, false, false], "v374 (his ask of 11 Dec 2026, Child-adding.jpg): a date under 13 in New Client makes a child client: no alert and no red line (check round 1, A-10: the sheet keeps what was typed), Phone and Email go, Parent or guardian comes");
-  assert.notStrictEqual(r.young.value, "Not set", "v374: the child's date is kept in the sheet (it was refused in v373)");
+  assert.notStrictEqual(r.young.value, "Not Set", "v374: the child's date is kept in the sheet (it was refused in v373)");
 });

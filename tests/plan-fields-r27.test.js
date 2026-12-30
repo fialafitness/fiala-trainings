@@ -18,7 +18,7 @@ const sync = async () => { await fns.syncDownNow(); await settle(); };
 const quiet = () => { for (const tm of maps.timers.values()) clearTimeout(tm); maps.timers.clear(); clearTimeout(app.get().syncTimer); };
 const done = () => { quiet(); app.set({ templateDraft: null, view: { name: "clients" }, tab: "workouts" }); app.reset(); localStorage.clear(); };
 const ex = (id, label, name, more = {}) => ({ id, label, name, sets: 3, reps: "10", tempo: "", rest: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", ...more });
-const ROWS = (squat = {}) => [ex("r1", "1", "Back squat", squat), ex("r2", "2", "Leg curl", { pyramid: true })];
+const ROWS = (squat = {}) => [ex("r1", "1", "Back Squat", squat), ex("r2", "2", "Leg Curl", { pyramid: true })];
 const PLAN = (r) => ({ reps: r.reps, tempo: r.tempo, rest: r.rest, note: r.note, sign: [r.ramp ? "ramp" : "", r.pyramid ? "pyramid" : ""].filter(Boolean).join("+") });   // both signs at once would read "ramp+pyramid" (one at a time is the rule)
 const ROUTES = ["online", "with no signal, then the waiting save first", "with no signal, then a sync first"];
 async function crossed(ipad, mac, squat = {}) {                          // the Mac synced; the iPad's save lands; the Mac's change and its save, by each route (squat: Back squat's plan as seeded)
@@ -45,26 +45,26 @@ const P = (reps, tempo, rest, note, sign) => ({ reps, tempo, rest, note, sign })
 
 test("v321 (the twenty-seventh check round): the iPad plans Back squat (5 reps, 3-1-1, 90 sec rest, instructions, the arrow) and the Mac, not synced since, renames the workout: the iPad's plan stays, here and on the server, with the Mac's name", async () => {
   const out = await crossed((d) => { const b = d.rows[0]; b.reps = "5"; b.tempo = "3-1-1"; b.rest = "90 sec"; b.note = "Brace first"; b.ramp = true; }, (t) => { t.title = "Legs A"; });
-  holds(out, { title: "Legs A", rows: [["Back squat", P("5", "3-1-1", "90 sec", "Brace first", "ramp")], ["Leg curl", P("10", "", "", "", "pyramid")]] }, "the iPad's plan on Back squat stays");
+  holds(out, { title: "Legs A", rows: [["Back Squat", P("5", "3-1-1", "90 sec", "Brace first", "ramp")], ["Leg Curl", P("10", "", "", "", "pyramid")]] }, "the iPad's plan on Back Squat stays");
 });
 
 test("v321 (the twenty-seventh check round): the iPad changes Back squat's tempo and the Mac, not synced since, Leg curl's reps: both changes stay", async () => {
   const out = await crossed((d) => { d.rows[0].tempo = "2-0-2"; }, (t) => { t.rows[1].reps = "12"; });
-  holds(out, { title: "Legs", rows: [["Back squat", P("10", "2-0-2", "", "", "")], ["Leg curl", P("12", "", "", "", "pyramid")]] }, "each device's change stays");
+  holds(out, { title: "Legs", rows: [["Back Squat", P("10", "2-0-2", "", "", "")], ["Leg Curl", P("12", "", "", "", "pyramid")]] }, "each device's change stays");
 });
 
 test("v321 (the twenty-seventh check round): both devices change Back squat's reps: the Mac's, made since it last read the workout, stands (as for the number of sets)", async () => {
   const out = await crossed((d) => { d.rows[0].reps = "5"; d.rows[0].rest = "2 min"; }, (t) => { t.rows[0].reps = "12"; });
-  holds(out, { title: "Legs", rows: [["Back squat", P("12", "", "2 min", "", "")], ["Leg curl", P("10", "", "", "", "pyramid")]] }, "the Mac's own change stands, the iPad's other one comes in");
+  holds(out, { title: "Legs", rows: [["Back Squat", P("12", "", "2 min", "", "")], ["Leg Curl", P("10", "", "", "", "pyramid")]] }, "the Mac's own change stands, the iPad's other one comes in");
 });
 
 test("v321 (the twenty-seventh check round): an exercise's sign merges as one field: the iPad's pyramid and the Mac's arrow on Back squat leave the Mac's arrow only (one sign at a time); the iPad taking Leg curl's pyramid off, off", async () => {
   const out = await crossed((d) => { d.rows[0].pyramid = true; delete d.rows[1].pyramid; }, (t) => { t.rows[0].ramp = true; t.title = "Legs B"; });
-  holds(out, { title: "Legs B", rows: [["Back squat", P("10", "", "", "", "ramp")], ["Leg curl", P("10", "", "", "", "")]] }, "one sign each, the iPad's taking off kept");
+  holds(out, { title: "Legs B", rows: [["Back Squat", P("10", "", "", "", "ramp")], ["Leg Curl", P("10", "", "", "", "")]] }, "one sign each, the iPad's taking off kept");
   for (const [route, log] of Object.entries(out)) assert.deepStrictEqual(log.stray, [], "a sign taken off left a field named \"\" on the exercise [" + route + "]");
 });
 
 test("v321 (the twenty-seventh check round): the iPad empties Back squat's instructions (Brace first) and its tempo (3-1-1), and the Mac, not synced since, changes Leg curl's rest: the instructions and the tempo stay empty", async () => {
   const out = await crossed((d) => { d.rows[0].note = ""; d.rows[0].tempo = ""; }, (t) => { t.rows[1].rest = "45 sec"; }, { note: "Brace first", tempo: "3-1-1" });
-  holds(out, { title: "Legs", rows: [["Back squat", P("10", "", "", "", "")], ["Leg curl", P("10", "", "45 sec", "", "pyramid")]] }, "nothing comes back");
+  holds(out, { title: "Legs", rows: [["Back Squat", P("10", "", "", "", "")], ["Leg Curl", P("10", "", "45 sec", "", "pyramid")]] }, "nothing comes back");
 });

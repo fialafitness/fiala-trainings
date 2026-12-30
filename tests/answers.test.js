@@ -17,7 +17,7 @@ const now = (k = 0) => new Date(Date.now() + k * 1000).toISOString();
 const server = () => {
   const sb = makeSupabase();
   sb.seed("ft_clients", C, { id: C, name: "Avery Sample", unit: "lb", email: "avery@x.com", choices: { zone: { state: "deny", at: "2026-12-01T16:00:00.000Z" } } });
-  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back squat", { posts: [{ id: "avpost00001", at: now(-600), by: "client", text: "Felt my lower back round. Can you check?" }] }), ex("lp", "2", "Leg press")] }, { client_id: C });
+  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back Squat", { posts: [{ id: "avpost00001", at: now(-600), by: "client", text: "Felt my lower back round. Can you check?" }] }), ex("lp", "2", "Leg Press")] }, { client_id: C });
   // as client_my_data: the client record without his private notes
   sb.rpcs.client_my_data = async () => ({ clients: [{ id: C, data: (({ notes, ...rest }) => rest)(JSON.parse(JSON.stringify(sb.tables.ft_clients.get(C).data))) }], trainings: [...sb.tables.ft_trainings.values()].map((t) => ({ id: t.id, data: JSON.parse(JSON.stringify(t.data)), updated_at: t.updated_at })) });
   sb.rpcs.client_row_post = async ({ p_training, p_row, p_post }) => {   // as client-videos.sql (the parts this needs): it rewrites the exercise's posts alone
@@ -180,7 +180,7 @@ test("round 13 I1: an exercise holding only his private note opens on Only you, 
 test("v346: an exercise with nothing on it keeps the first-note sheet (words or a video, the check); a card with no chat says Add note", async () => {
   const sb = server(); await asCoach(sb); fns.useCardComposer(false);
   try {
-    const t = maps.trainings.get(W), r2 = { id: "lc", label: "2", name: "Leg curl", sets: 3, reps: "10", weights: [], repsDone: [], setsDone: 0, done: false, note: "" }; t.rows.push(r2);
+    const t = maps.trainings.get(W), r2 = { id: "lc", label: "2", name: "Leg Curl", sets: 3, reps: "10", weights: [], repsDone: [], setsDone: 0, done: false, note: "" }; t.rows.push(r2);
     assert.deepStrictEqual(fns.cardChat(t, { rows: [r2] }), { has: false, unread: false }, "no chat on it");
     fns.openPosts(t, { rows: [r2] });
     const ps = fns.postSheetNow(); assert.ok(ps && !ps.chat && ps.ta, "the first-note sheet, its box");

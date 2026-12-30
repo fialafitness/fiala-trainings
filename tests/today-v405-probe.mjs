@@ -7,7 +7,7 @@
 import { runScene } from "./chrome-page.js";
 const [scene, V = "client"] = process.argv.slice(2), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), client = V === "client";
 const HELP = `const i = window.__i, { fns, maps } = i, $ = (id) => document.getElementById(id), day = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return fns.localIso(d); }, at = (n, h = 12) => { const d = new Date(); d.setDate(d.getDate() + n); d.setHours(h, 0, 0, 0); return d.toISOString(); }, now = () => new Date().toISOString();
-  const row = (label, n = 0, when = now()) => ({ id: "r" + label, label, name: "Goblet squat", sets: 3, reps: "10", rest: "60 sec", tempo: "", note: "", alts: [], weights: Array(n).fill("40"), repsDone: Array(n).fill("10"), setsDone: n, done: n >= 3, ...(n ? { loggedAt: when } : {}) });
+  const row = (label, n = 0, when = now()) => ({ id: "r" + label, label, name: "Goblet Squat", sets: 3, reps: "10", rest: "60 sec", tempo: "", note: "", alts: [], weights: Array(n).fill("40"), repsDone: Array(n).fill("10"), setsDone: n, done: n >= 3, ...(n ? { loggedAt: when } : {}) });
   const put = (id, title, n, x = {}) => maps.trainings.set(id, { id, clientId: "c1", title, date: day(n), createdAt: "2026-11-02T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [row("1"), row("2")], ...x });
   // a line as it stands: its parts with their colour and weight, its words line by line as they are drawn, whether they stay inside the page's own margins
   const read = (el) => { const kids = [...el.childNodes].map((n) => { const cs = getComputedStyle(n.nodeType === 1 ? n : el); return [n.textContent, n.nodeType === 1 ? n.className : "", cs.color, cs.fontWeight]; }), lines = [], edge = [Infinity, -Infinity]; let top = null;

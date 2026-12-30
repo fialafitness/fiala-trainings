@@ -25,7 +25,7 @@ const access = fs.readFileSync(path.join(here, "..", "supabase", "client-access.
 // deletes nothing; a workout opened anywhere is read; the dot on the Clients list for any of it; Unread replaces the Workouts tab's New list.
 test("Coaching: three tiles (About with no number; v377, Goals before), then Unread newest first: her note, a skip with its reason, a finish, a miss; nothing from before the release or planned after its day", () => {
   assert.deepStrictEqual(r.tiles, { goals: "", notes: "3", videos: "", labels: ["About", "Notes, 3", "Videos"] }, "Notes counts her card note and his two");
-  assert.deepStrictEqual(r.unread.rows.slice(0, 3), ["note | Back squat | Felt my lower back round.", "skip | Upper body | Skipped \u00b7 Sick", "done | Done yesterday | Finished \u00b7 1 of 3 exercises"]);
+  assert.deepStrictEqual(r.unread.rows.slice(0, 3), ["note | Back Squat | Felt my lower back round.", "skip | Upper body | Skipped \u00b7 Sick", "done | Done yesterday | Finished \u00b7 1 of 3 exercises"]);
   assert.ok(r.unread.rows[3].startsWith("miss | Pull | Missed \u00b7 planned for ") && r.unread.rows.length === 4, "the miss, with its day: " + r.unread.rows[3]);
   assert.deepStrictEqual([r.unread.clear, r.unread.empty], [true, false]);
   assert.deepStrictEqual(r.news, { done: 1, notes: 1, others: ["skip/s1", "miss/m1"], words: "Finished a workout \u00b7 1 note \u00b7 Skipped a workout \u00b7 Missed a workout" }, "the Clients list's dot and words");
@@ -38,8 +38,8 @@ test("Unread: a tap opens the workout and it is read (her note: its conversation
   assert.deepStrictEqual(r.tapDone, { view: "training/f1", read: true });
   assert.deepStrictEqual(r.openedElsewhere, { rows: ["note"], read: true }, "the missed workout opened from the calendar, not from Unread");
   assert.deepStrictEqual(r.urNote, { first: r.urNote.first, view: "client/c1", up: ["vPost"], read: true }, "v339: her note on the card opens its conversation, read there");
-  assert.ok(r.urNote.first.startsWith("Back squat"));
-  assert.deepStrictEqual([r.urNoteName, r.urNoteBack, r.urNoteBack2], [{ view: "training/w1/post", back: "Back squat" }, { view: "client", up: ["vPost"] }, { view: "client", up: [], tab: "notes", tiles: true }], "its name: the workout; Back: the conversation, then Coaching");
+  assert.ok(r.urNote.first.startsWith("Back Squat"));
+  assert.deepStrictEqual([r.urNoteName, r.urNoteBack, r.urNoteBack2], [{ view: "training/w1/post", back: "Back Squat" }, { view: "client", up: ["vPost"] }, { view: "client", up: [], tab: "notes", tiles: true }], "its name: the workout; Back: the conversation, then Coaching");
   assert.deepStrictEqual(r.cleared, { rows: 0, clear: false, empty: true, text: "Nothing unread. New notes, videos and workouts Alex finishes, skips, misses or moves show here.", news: "", kept: true, tiles: "3" });
   assert.deepStrictEqual(r.skippedAgain, ["skip"], "skipped again after Undo: news again");
   assert.deepStrictEqual(r.hisOwnSkip, { rows: ["skip Upper body"], skipped: true }, "his own skip of Next week is not in Unread");
@@ -47,12 +47,12 @@ test("Unread: a tap opens the workout and it is read (her note: its conversation
 });
 
 test("the Notes page: the switch there alone, her side's notes as bars, his own with the +; her note opens its conversation, its name the workout, and each Back goes one step (workout, conversation, Notes, tiles); the Videos page", () => {
-  assert.deepStrictEqual(r.notesPage, { up: ["vCoachNotes"], side: "with", withText: "With Alex", heads: ["Today"], rows: ["Back squat | Felt my lower back round. | Legs \u00b7 1 note"], plus: true });   // (v353: one row per chat, its workout and what it holds under it; v367, his pick of 8 Dec 2026: "anywhere in coaching the plus becomes adding note", so the note button on this side too)
-  assert.deepStrictEqual(r.notesOwn, { side: "own", heads: ["Previous 7 Days", "Previous 30 Days"], rows: 2, plus: true, label: "New note" });
-  assert.deepStrictEqual(r.fromNotes, { view: "client/c1", up: ["vPost"], name: "Back squat", read: true });
-  assert.deepStrictEqual(r.nameToWorkout, { view: "training/w1/post", rid: "r1", up: [], back: "Back squat", noteOpen: true });
-  assert.deepStrictEqual([r.cardNote, r.sheetChat, r.noteToThread, r.threadBackToWorkout], [{ shown: false, button: "See note", dot: "badge read" }, true, { view: "training/w1", up: ["vPost"], name: "Back squat" }, { view: "training/w1/post", up: [] }], "v346: no note on the card, the dot on See note (read: purple); See note opens the sheet's chat, its top right the conversation's page; Back: the workout");
-  assert.deepStrictEqual(r.backToThread, { view: "client", up: ["vPost"], name: "Back squat" });
+  assert.deepStrictEqual(r.notesPage, { up: ["vCoachNotes"], side: "with", withText: "With Alex", heads: ["Today"], rows: ["Back Squat | Felt my lower back round. | Legs \u00b7 1 note"], plus: true });   // (v353: one row per chat, its workout and what it holds under it; v367, his pick of 8 Dec 2026: "anywhere in coaching the plus becomes adding note", so the note button on this side too)
+  assert.deepStrictEqual(r.notesOwn, { side: "own", heads: ["Previous 7 Days", "Previous 30 Days"], rows: 2, plus: true, label: "New Note" });
+  assert.deepStrictEqual(r.fromNotes, { view: "client/c1", up: ["vPost"], name: "Back Squat", read: true });
+  assert.deepStrictEqual(r.nameToWorkout, { view: "training/w1/post", rid: "r1", up: [], back: "Back Squat", noteOpen: true });
+  assert.deepStrictEqual([r.cardNote, r.sheetChat, r.noteToThread, r.threadBackToWorkout], [{ shown: false, button: "See Note", dot: "badge read" }, true, { view: "training/w1", up: ["vPost"], name: "Back Squat" }, { view: "training/w1/post", up: [] }], "v346: no note on the card, the dot on See note (read: purple); See note opens the sheet's chat, its top right the conversation's page; Back: the workout");
+  assert.deepStrictEqual(r.backToThread, { view: "client", up: ["vPost"], name: "Back Squat" });
   assert.deepStrictEqual([r.emptiedBack, r.deletedBack], [{ view: "client", up: ["vCoachNotes"] }, { view: "client", up: ["vCoachNotes"], gone: true }], "v339's check round F1, F2: the conversation emptied, or the workout deleted: Back lands on the Notes page");
   assert.deepStrictEqual(r.backToNotes, { view: "client", up: ["vCoachNotes"], side: "with" });
   assert.deepStrictEqual(r.backToTiles, { view: "client", up: [], tab: "notes", tiles: true });
@@ -63,13 +63,13 @@ test("the Notes page: the switch there alone, her side's notes as bars, his own 
 test("v377: the first tile opens About, Back to the tiles; the Goals page, from the card: the words saved as typed, Fitness's goal sheet 1 to 7, Remove Goal", () => {
   assert.deepStrictEqual(r.aboutPage, { up: ["vAbout"], title: "About Alex", intro: "Only you and Alex can see this. Alex can change it too.", back: "Back" });
   assert.deepStrictEqual(r.aboutBack, { up: [], tab: "notes", tiles: true });
-  assert.deepStrictEqual(r.goalsPage, { up: ["vGoals"], intro: "Alex sees these too, on their Settings and Progress, and can change them.", week: "Not set", back: "Alex Moreno" });
+  assert.deepStrictEqual(r.goalsPage, { up: ["vGoals"], intro: "Alex sees these too, on their Settings and Progress, and can change them.", week: "Not Set", back: "Alex Moreno" });
   assert.deepStrictEqual(r.goalsTyped, { goals: "Squat 100 kg\nRun a 5K", dirty: true });
-  assert.deepStrictEqual(r.goalOpen, { up: true, num: "3", unit: "Workouts a week", off: false, intro: "How many times a week Alex wants to train. Their Progress counts toward it." });
+  assert.deepStrictEqual(r.goalOpen, { up: true, num: "3", unit: "Workouts a Week", off: false, intro: "How many times a week Alex wants to train. Their Progress counts toward it." });
   assert.deepStrictEqual(r.goalMax, { num: "7", plusOff: true });
-  assert.deepStrictEqual(r.goalMin, { num: "1", unit: "Workout a week", minusOff: true });
+  assert.deepStrictEqual(r.goalMin, { num: "1", unit: "Workout a Week", minusOff: true });
   assert.deepStrictEqual(r.goalSet, { up: false, goalWeek: 3, week: "3" });
-  assert.deepStrictEqual(r.goalOff, { goalWeek: null, week: "Not set" });
+  assert.deepStrictEqual(r.goalOff, { goalWeek: null, week: "Not Set" });
   assert.deepStrictEqual(r.backToCoaching, { up: ["vClientCard"], tab: "notes", tiles: true });   /* (v377: opened from the card, Back goes to the card) */
 });
 
@@ -183,10 +183,10 @@ test("the markup: Coaching in the tab bar, the tiles and Unread with Clear All, 
   assert.ok(/id="barMsg"[^]*?<\/a><button class="disc hdr-disc bar-more" id="coachFilter"/.test(html), "v351 (his ask: \"we already had the filter button once so add it ... right to the message button\"): the filter is back, right of Messages");
   for (const id of ["vPersonal", "vPlanAccess", "vPrivacy", "vGoals", "vNote"]) assert.ok(html.includes('<section id="' + id + '" hidden>'), id);
   assert.ok(!html.includes('id="vDays"') && !html.includes('id="noteActions"') && !html.includes('id="aboutRow"'), "v335's About row, Days and the box's Save/Discard are gone");   /* (v377: a page named About is back, Coaching's first tile's: about-v377.test.js) */
-  for (const row of ["Personal Details", "Health Details", "Health &amp; Safety", "Goals", "Weights in", "Plan &amp; Access", "Privacy"]) assert.ok(html.includes("<span>" + row + "</span>"), row);   /* (v374, the match list: Weights in on the card itself, no Units of Measure page) */
+  for (const row of ["Personal Details", "Health Details", "Health &amp; Safety", "Goals", "Weights In", "Plan &amp; Access", "Privacy"]) assert.ok(html.includes("<span>" + row + "</span>"), row);   /* (v374, the match list: Weights in on the card itself, no Units of Measure page) */
   assert.ok(html.includes('<button type="button" class="btn danger wide" id="delClient">Delete Client</button>'));
   assert.ok(html.includes('<li class="client-only"><button type="button" id="meGoals"><span>Goals</span>'), "the client's Settings (v374, the match list: Goals first in the box with Weights in and Appearance)");
-  assert.ok(html.includes('import("./app/main.js?v=414")'));
+  assert.ok(html.includes('import("./app/main.js?v=415")'));
 });
 
 // v337 step 2 (the owner's picks of 3 Dec 2026, after the picture Delete-notes-Select.png): "Select, like Photos" (Select in the bar, a circle in front of each note,
@@ -231,10 +231,10 @@ test("Only you: the switch keeps Select on with nothing ticked; his own note's q
 
 test("Notes stay forever: his Delete of a workout keeps its notes (his and hers, her words sent with a video too), never the tidying's; a page of their own; deleted only when he says", () => {
   const k = r.keptNotes;
-  assert.deepStrictEqual(k.list, ["row/k1/kr1 | coach | Back squat | Lower body | Belt on from 225 up.", "post/k1/kr2/avpost00020 | client | Leg press | Lower body | Feet higher?"], "a video with no words keeps nothing");
+  assert.deepStrictEqual(k.list, ["row/k1/kr1 | coach | Back Squat | Lower body | Belt on from 225 up.", "post/k1/kr2/avpost00020 | client | Leg Press | Lower body | Feet higher?"], "a video with no words keeps nothing");
   assert.deepStrictEqual([k.log, k.dirty, k.tiles], [2, true, "5"], "his own notes untouched; the record queued; the Notes tile counts the kept ones");
-  assert.deepStrictEqual(k.rows.sort(), ["Back squat", "Leg press"], "both show on the With side, marked Workout deleted");
-  assert.deepStrictEqual([k.page.up, k.page.name, k.page.text, k.page.by, k.page.back], [true, "Back squat", "Belt on from 225 up.", "You", "Notes"]);
+  assert.deepStrictEqual(k.rows.sort(), ["Back Squat", "Leg Press"], "both show on the With side, marked Workout deleted");
+  assert.deepStrictEqual([k.page.up, k.page.name, k.page.text, k.page.by, k.page.back], [true, "Back Squat", "Belt on from 225 up.", "You", "Notes"]);
   assert.ok(/^\w+day, \w{3} \d{1,2}/.test(k.page.sub), "the workout's day: " + k.page.sub);
   assert.equal(k.page.why, "Its workout, Lower body, was deleted. The note stays here until you delete it.");
   assert.deepStrictEqual([k.ask.title, k.ask.mid], ["Delete this note?", true]);
@@ -246,8 +246,8 @@ test("Notes stay forever: his Delete of a workout keeps its notes (his and hers,
 
 // v337 check round 3 (R3-4): after a Restore of an older backup the Notes page can show her kept words beside her older card note of the same id (R2D-5); Select keeps them apart.
 test("Select keeps a kept note and a live card note of the same id apart: each row ticks and deletes alone, and the other stays", () => {
-  assert.deepStrictEqual(r.r3.rows, ["Back squat [Workout deleted]", "Back squat"], "both shown");
-  assert.deepStrictEqual([r.r3.ticked.foot, r.r3.ticked.rowsTicked], ["1 Chat Selected", ["Back squat"]], "ticking the kept one ticks only it (v353: each its own chat)");
+  assert.deepStrictEqual(r.r3.rows, ["Back Squat [Workout Deleted]", "Back Squat"], "both shown");
+  assert.deepStrictEqual([r.r3.ticked.foot, r.r3.ticked.rowsTicked], ["1 Chat Selected", ["Back Squat"]], "ticking the kept one ticks only it (v353: each its own chat)");
   assert.deepStrictEqual([r.r3.ask.title, r.r3.ask.yes, r.r3.ask.text], ["Delete this chat?", "Delete Chat", "Its note will be deleted. It can’t be brought back."]);
   assert.deepStrictEqual([r.r3.after.herCardNote, r.r3.after.kept], ["Knee hurts on the way down.", []], "the kept copy goes; her live card note stays");
   assert.deepStrictEqual([r.r3live.foot, r.r3live.rowsTicked, r.r3live.ask], ["1 Chat Selected", 1, "Delete this chat?"]);
@@ -257,19 +257,19 @@ test("Select keeps a kept note and a live card note of the same id apart: each r
 test("v341 (his ask and \"Build it\", 4 Dec 2026): a message that comes in while the app is open slides up as a banner from the foot; 5 seconds or a swipe down take it away unread; a tap opens it, read once closed; Show Conversation opens another client's conversation on her page, and Back goes one step at a time to the page left; her app shows his answer the same way", () => {
   const b = r.banner;
   assert.deepStrictEqual([b.known0, b.quiet], [1, null], "what was unread at the first sync is no news");
-  assert.deepStrictEqual(b.first, { cur: "post/w2/j1/pjane0000001", open: false, known: 2, shown: true, name: "Jane", msg: "Calf raise: My left knee hurts on the last set. Should I stop?" });
+  assert.deepStrictEqual(b.first, { cur: "post/w2/j1/pjane0000001", open: false, known: 2, shown: true, name: "Jane", msg: "Calf Raise: My left knee hurts on the last set. Should I stop?" });
   assert.deepStrictEqual(b.letGo, { blurred: 1, away: true, words: "Keep the elbows in" }, "the owner's iPhone (4 Dec 2026): a box with the keyboard up is let go as the app is put away, its words kept (it came back with the tab bar, banner and answer box in the middle of the screen)");
   assert.deepStrictEqual([b.typingWait, b.afterTyping, b.putAway], [{ shown: false, cur: null, unread: true }, { shown: true, cur: "post/w2/j1/pjane0000005" }, { shown: false, cur: null, unread: true }], "the detail check (4 Dec 2026, his \"I never see the bubble\"): a message that comes while he types waits, however long, and comes up once the keyboard is gone; the app put away meanwhile: no late banner, still unread");
   assert.deepStrictEqual([b.timedOut.shown, b.timedOut.cur, b.timedOut.unread], [false, null, true], "after 5 seconds: away, still unread");
-  assert.deepStrictEqual([b.second.name, b.second.msg, b.swiped.shown, b.swiped.unread], ["Alex", "Back squat: Felt it in my lower back on set 2.", false, true], "v344: a swipe up (the bubble at the top): away, still unread");
-  assert.deepStrictEqual([b.opened.open, b.opened.dim, b.opened.where, b.opened.full], [true, true, "Back squat \u00b7 Legs", "Done with the squats."]);
+  assert.deepStrictEqual([b.second.name, b.second.msg, b.swiped.shown, b.swiped.unread], ["Alex", "Back Squat: Felt it in my lower back on set 2.", false, true], "v344: a swipe up (the bubble at the top): away, still unread");
+  assert.deepStrictEqual([b.opened.open, b.opened.dim, b.opened.where, b.opened.full], [true, true, "Back Squat \u00b7 Legs", "Done with the squats."]);
   assert.deepStrictEqual([b.closed.shown, b.closed.read], [false, true], "opened, then Close: read");
-  assert.deepStrictEqual(b.goneTo, { view: "client/c2/banner", back: "training/w1", up: ["vPost"], name: "Calf raise", read: true, crumb: "Alex \u00b7 Legs" }, "her conversation, with the link straight back to the workout he was on");
+  assert.deepStrictEqual(b.goneTo, { view: "client/c2/banner", back: "training/w1", up: ["vPost"], name: "Calf Raise", read: true, crumb: "Alex \u00b7 Legs" }, "her conversation, with the link straight back to the workout he was on");
   assert.deepStrictEqual([b.back1, b.back2], [{ view: "client/c2", up: [], tab: "notes" }, { view: "training/w1" }], "Back: her page on Coaching, then the workout he was on");
-  assert.deepStrictEqual(b.head, { t1: "Jane", t2: "Calf raise \u00b7 Upper \u00b7 now", place: "Answer Jane", send: true }, "his layout (pick A): the title between the cross and the conversation, the answer box under the message");
+  assert.deepStrictEqual(b.head, { t1: "Jane", t2: "Calf Raise \u00b7 Upper \u00b7 now", place: "Answer Jane", send: true }, "his layout (pick A): the title between the cross and the conversation, the answer box under the message");
   assert.deepStrictEqual(b.answered, { sendOn: true, answers: ["Great, see you Monday."], shown: false, read: true, dirty: true }, "his answer typed in the opened message goes on the exercise, and the message is read");
   assert.deepStrictEqual(b.crumbed, { view: "training/w1", up: [], tab: "workouts" }, "the link goes straight back to the workout he was on, the tab he was on with it (the v341 check, F1)");
-  assert.deepStrictEqual({ ...r.bannerHer, known: null }, { cur: "ans/w1/r1/answer0000001", open: false, known: null, shown: true, name: "Michal", msg: "Back squat: Keep your back flat on the last two reps.", read: true });
+  assert.deepStrictEqual({ ...r.bannerHer, known: null }, { cur: "ans/w1/r1/answer0000001", open: false, known: null, shown: true, name: "Michal", msg: "Back Squat: Keep your back flat on the last two reps.", read: true });
   assert.deepStrictEqual(r.bannerHerNote, { place: "Answer Michal", readOnly: false, sendHidden: false, posts: ["Thanks, will do"], shown: false, read: true }, "v344 (his ask, 4 Dec 2026): she answers in the message as he does; her words go as a note on that exercise");
   assert.deepStrictEqual(r.bannerHerFull, { posts: 20, shown: false, sheet: true, why: "This exercise holds 20 notes and videos, the most it can. Delete one to add another.", kept: "Here it is" }, "round 6 (F1): an exercise holding 20 already: no 21st the server would refuse (and the phone drop unsaid); her sheet says why, her words kept for its box");
   assert.deepStrictEqual(r.bannerLift, { fits: "", fitsPanned: "54px", tall: "-108px", tallPanned: "-58px" }, "round 6 (F2): with the keyboard up, 4 under the visual top when it fits; taller than the room, its foot 8 above the keyboard (v343), the box and Send in sight");
@@ -280,10 +280,10 @@ test("v341 (his ask and \"Build it\", 4 Dec 2026): a message that comes in while
 
 test("v353 (his asks of 5 Dec 2026: \"keep them in the same chat and not as individual ones\"; \"organized by the specific exercise in the specific workout\"; \"Ok show in both\"; \"in the chat, let me delete individual notes\"): Notes and Videos list one row per chat, newest first; a chat holding a video is on both; each exercise of a superset its own; in the chat his touch and hold on her note deletes that one for both", () => {
   const v = r.v353;
-  assert.deepStrictEqual(v.notes, ["Walking lunge | Knee clicked. | Legs · 1 note", "Romanian deadlift | You: Yes, stop there. | Legs · 1 note, 1 video and 1 answer"], "one row per chat: its newest (You: when his), its workout and what it holds; 1a and 1b each their own");
+  assert.deepStrictEqual(v.notes, ["Walking Lunge | Knee clicked. | Legs · 1 note", "Romanian Deadlift | You: Yes, stop there. | Legs · 1 note, 1 video and 1 answer"], "one row per chat: its newest (You: when his), its workout and what it holds; 1a and 1b each their own");
   assert.deepStrictEqual(v.heads, ["Today"]);
   assert.deepStrictEqual(v.tiles, { notes: "4", videos: "1", own: 2 }, "his pick (\"Just count chats\"): the Notes tile counts her side's 2 chats and his 2 notes of his own; Videos its 1 chat (it counted 5 single notes)");
-  assert.deepStrictEqual(v.videos, ["Romanian deadlift | Is this deep enough? | Legs · 1 video"], "the chat with a video on Videos too: its newest video's words");
+  assert.deepStrictEqual(v.videos, ["Romanian Deadlift | Is this deep enough? | Legs · 1 video"], "the chat with a video on Videos too: its newest video's words");
   assert.deepStrictEqual(v.opened, ["vPost"], "a row opens its conversation");
   assert.ok(v.holdable, "her note in his chat takes a touch and hold");
   assert.deepStrictEqual(v.menu, ["Copy", "Delete"], "v363: its menu, Copy and Delete (his side, hers too)");
@@ -296,7 +296,7 @@ test("check round 41: Delete Chat takes what its question counted (a note of her
   assert.deepStrictEqual(k.sync, { ask: "Its note will be deleted for you and Alex. It can’t be brought back.", posts: ["avpost00071"], gone: ["avpost00070"] }, "R41-1");
   assert.deepStrictEqual(k.swipe, { ask: "Its note will be deleted for you and Alex. It can’t be brought back.", posts: ["avpost00073"], gone: ["avpost00072"] }, "R41-1, the swipe's Delete");
   assert.deepStrictEqual(k.his, { row: "You: Belt on from 225. | Legs · 1 note", ask: "Its note will be deleted for you and Alex. It can’t be brought back." }, "R41-2");
-  assert.deepStrictEqual(k.kept, ["Is the belt needed? | Workout deleted", "You: Belt on from 225 up. | Workout deleted"], "R41-3");
+  assert.deepStrictEqual(k.kept, ["Is the belt needed? | Workout Deleted", "You: Belt on from 225 up. | Workout Deleted"], "R41-3");
   assert.deepStrictEqual(k.vids, ["You: Watch this. | Legs · 1 video", "Video deleted after 7 days | Lower · 2 videos"], "R41-3 and R41-4");
   assert.strictEqual(k.withDot, true, "R41-6: on his Only you side the With switch has its dot for her new video with words (its chat on the With side has one)");
 });

@@ -36,7 +36,7 @@ const heldRaf = []; globalThis.requestAnimationFrame = (fn) => { if (document.vi
 globalThis.cancelAnimationFrame = (id) => { clearTimeout(id); };
 const vis2 = (s) => { vis(s); if (s !== "hidden") { const q = heldRaf.splice(0); for (const f of q) setTimeout(f, 0); } };
 const { maps } = app; app.set({ clientMode: true, signedIn: false });
-maps.trainings.set("w1", { id: "w1", clientId: "c1", title: "Legs", date: "2026-12-05", rows: [{ id: "sq", name: "Back squat", sets: 3 }] });
+maps.trainings.set("w1", { id: "w1", clientId: "c1", title: "Legs", date: "2026-12-05", rows: [{ id: "sq", name: "Back Squat", sets: 3 }] });
 const posts = () => maps.trainings.get("w1").rows[0].posts.map((p) => p.q + (p.why ? ":" + p.why : ""));
 const f1 = new File(["a"], "A.MOV", { type: "video/quicktime" }), f2 = new File(["b"], "B.MOV", { type: "video/quicktime" });
 addPost("w1", "sq", { text: "", file: f1, meta: { secs: 10, w: 1080, h: 1920 } });

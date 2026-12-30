@@ -24,7 +24,7 @@ test("R1-1: on his device in Tokyo (Wed there, Tue in Los Angeles) a Time packag
 
 test("R1-3: her phone in Tokyo on her start day before Los Angeles's: still closed (as the server), but it says today, her workouts later today", () => {
   const o = probe(); assert.ok(!o.error, o.error);
-  assert.deepStrictEqual(o.her, { paused: true, title: "Starts today", text: "Your package starts today. Your workouts show here later today.", card: "Starts today" });
+  assert.deepStrictEqual(o.her, { paused: true, title: "Starts Today", text: "Your package starts today. Your workouts show here later today.", card: "Starts Today" });
 });
 
 test("R1-4: her workout open with its Skip sheet up when a later Starts comes by sync: back on her page, the sheet closed with it", () => {

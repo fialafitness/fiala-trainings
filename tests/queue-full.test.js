@@ -64,7 +64,7 @@ test("(v327, the review of 26 Nov 2026, found twice) a launch whose database doe
   assert.deepStrictEqual(pick(hNext.after, ["changedOnServer", "waitingInQueue", "queueFull", "saysNotSaved"]), { changedOnServer: 350, waitingInQueue: 0, queueFull: false, saysNotSaved: false }, "the launch after it");
 });
 test("(v329, round 29, the owner's pick B of 1 Dec 2026) Sign out in a launch that holds a short queue it could not read asks first, \"Sign out anyway?\": Cancel keeps the 350 changes, still signed in, and the next launch that reads them sends them all; with nothing held, Sign out asks nothing", () => {
-  assert.deepStrictEqual([nOut.asked, nOut.after.signedIn, nOut.after.waitingInQueue, nOut.after.queueSlim], ["Sign out anyway?", true, 350, true], "Cancel");
+  assert.deepStrictEqual([nOut.asked, nOut.after.signedIn, nOut.after.waitingInQueue, nOut.after.queueSlim], ["Sign Out Anyway?", true, 350, true], "Cancel");
   assert.deepStrictEqual(pick(nNext.after, ["changedOnServer", "waitingInQueue", "saysNotSaved"]), { changedOnServer: 350, waitingInQueue: 0, saysNotSaved: false }, "the next launch");
   assert.strictEqual(sOut.asked, "", "no short queue held: no question");
 });

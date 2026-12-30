@@ -158,7 +158,7 @@ seed(); fns.render(); await drawnNow();
 
 // the workout page's "…" Save as template: the page drawn without the menu, then the new template
 seed(); app.set({ view: { name: "training", id: "todo" } }); fns.render(); await drawnNow();
-{ byId.get("tMore").fire("click", { detail: 1 }); await drawnNow(); out.saveMenu = drawn.over; const it = menuRow("Save as template"); begin(); it.fire("click", { detail: 1 }); out.saveAtOnce = tapped(); await advance(60); out.save = { ...look(), ...since(), template: fns.isTemplateClient((maps.trainings.get(app.get().view.id) || {}).clientId) }; }
+{ byId.get("tMore").fire("click", { detail: 1 }); await drawnNow(); out.saveMenu = drawn.over; const it = menuRow("Save as Template"); begin(); it.fire("click", { detail: 1 }); out.saveAtOnce = tapped(); await advance(60); out.save = { ...look(), ...since(), template: fns.isTemplateClient((maps.trainings.get(app.get().view.id) || {}).clientId) }; }
 
 // Back with a menu up (v405): the menu closes, the page stays, and the browser goes forward again onto the very step it left, none added; one that takes no step forward gets a new one in its place
 for (const [k, ms] of [["menuBack", 5], ["menuDeaf", Infinity]]) {
@@ -192,7 +192,7 @@ for (const [k, n, bare] of [["pvOne", 1, false], ["pvList", 2, false], ["pvBare"
 
 // the preview's "…" Save as template (a finished workout's): the client's page drawn without the preview, then the new template
 seed(); fns.render(); await drawnNow(); fns.openPreview("wk"); await drawnNow();
-{ byId.get("pvMore").fire("click", { detail: 1 }); await drawnNow(); out.pvSaveMenu = drawn.over; const it = menuRow("Save as template"); begin(); it.fire("click", { detail: 1 }); out.pvSaveAtOnce = { ...tapped(), preview: !!fns.previewState() }; await advance(60); out.pvSave = { ...look(), ...since() }; }
+{ byId.get("pvMore").fire("click", { detail: 1 }); await drawnNow(); out.pvSaveMenu = drawn.over; const it = menuRow("Save as Template"); begin(); it.fire("click", { detail: 1 }); out.pvSaveAtOnce = { ...tapped(), preview: !!fns.previewState() }; await advance(60); out.pvSave = { ...look(), ...since() }; }
 
 // Copy workout from the workout page's "…": the client, the day, then the copy, once the page is drawn without the days
 seed(); app.set({ view: { name: "training", id: "todo" } }); fns.render(); await drawnNow();
@@ -211,7 +211,7 @@ begin(); byId.get("pvEdit").fire("click", { detail: 1 }); out.editAtOnce = { ...
 
 // the Templates page's + menu: New template, made and opened once the page is drawn without the menu
 seed(); app.set({ view: TPLS }); fns.render(); await drawnNow();
-{ const n0 = [...maps.trainings.values()].filter((t) => t.clientId === TPL).length, it = (byId.get("tAdd").fire("click", { detail: 1 }), null); await drawnNow(); out.newMenu = drawn.over; begin(); menuRow("New template").fire("click", { detail: 1 }); out.newAtOnce = { ...tapped(), made: [...maps.trainings.values()].filter((t) => t.clientId === TPL).length - n0 }; await advance(60); out.newTpl = { ...look(), ...since(), made: [...maps.trainings.values()].filter((t) => t.clientId === TPL).length - n0 }; }
+{ const n0 = [...maps.trainings.values()].filter((t) => t.clientId === TPL).length, it = (byId.get("tAdd").fire("click", { detail: 1 }), null); await drawnNow(); out.newMenu = drawn.over; begin(); menuRow("New Template").fire("click", { detail: 1 }); out.newAtOnce = { ...tapped(), made: [...maps.trainings.values()].filter((t) => t.clientId === TPL).length - n0 }; await advance(60); out.newTpl = { ...look(), ...since(), made: [...maps.trainings.values()].filter((t) => t.clientId === TPL).length - n0 }; }
 
 // a template's preview: Use for client, a client, a day: the workout made, the page stays with the note (v333: the new workout opened until then)
 seed(); app.set({ view: TPLS }); fns.render(); await drawnNow(); fns.openPreview("t1"); await drawnNow();

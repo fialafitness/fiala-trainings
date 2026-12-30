@@ -13,7 +13,7 @@ const ok = (o, k) => { assert.ok(o[k] && !o[k].error, k + ": " + JSON.stringify(
 
 test("R5-1: Coaching, Videos, Only you names his video by its card and workout as they are now (VoiceOver too)", () => {
   const r = ok(P(), "videoNames");
-  assert.strictEqual(r.length, 1); assert.strictEqual(r[0].t, "Goblet squat"); assert.match(r[0].aria, /^Video, Goblet squat, Lower body, /);
+  assert.strictEqual(r.length, 1); assert.strictEqual(r[0].t, "Goblet Squat"); assert.match(r[0].aria, /^Video, Goblet Squat, Lower body, /);
 });
 
 test("R5-2: on his note's page opened from Videos (or Notes), another client's message, Show Conversation, then her name at the top: back on Videos (or Notes), his side", () => {
@@ -30,8 +30,8 @@ test("R5-3: after a reload on a note's page opened from the exercise's sheet, No
 test("R5-4: the swipe back from a page the message banner opened, to the conversation it left, brings in that conversation's exercise in the bar", () => {
   const r = ok(P(), "swipeCopy");
   assert.strictEqual(r.live, "Deadlift", "the other client's conversation painted the bar's pill last");
-  assert.ok(r.copy.length && r.copy.every((x) => x === "Back squat"), JSON.stringify(r.copy));
-  assert.deepStrictEqual(r.landed, { so: "post", name: "Back squat" });
+  assert.ok(r.copy.length && r.copy.every((x) => x === "Back Squat"), JSON.stringify(r.copy));
+  assert.deepStrictEqual(r.landed, { so: "post", name: "Back Squat" });
 });
 
 test("R5-5: his video gone after 7 days, with words: its row on the sheet's Only you side says so (VoiceOver too); one with no words says it once", () => {

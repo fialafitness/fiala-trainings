@@ -16,7 +16,7 @@ const made = new Map();                                   // file -> when it wen
 const server = () => {
   const sb = makeSupabase();
   sb.seed("ft_clients", C, { id: C, name: "Avery Sample", unit: "lb", email: "avery@x.com", choices: { zone: { state: "deny", at: "2026-12-01T16:00:00.000Z" } } });
-  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(-10), createdAt: "2026-11-20T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back squat"), ex("ht", "2a", "Hip thrust"), ex("hc", "2b", "Hamstring curl")] }, { client_id: C });
+  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(-10), createdAt: "2026-11-20T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back Squat"), ex("ht", "2a", "Hip thrust"), ex("hc", "2b", "Hamstring Curl")] }, { client_id: C });
   // as client_my_data (client-access.sql / client-plan.sql): no workouts for a paused client or a monthly plan past its day
   sb.rpcs.client_my_data = async () => { const cd = sb.tables.ft_clients.get(C).data, hidden = cd.paused === true || (cd.plan && cd.plan.kind === "monthly" && cd.plan.until && cd.plan.until < day(0)); return { clients: [{ id: C, data: (({ notes, ...rest }) => rest)(JSON.parse(JSON.stringify(cd))) }], trainings: hidden ? [] : [...sb.tables.ft_trainings.values()].map((t) => ({ id: t.id, data: JSON.parse(JSON.stringify(t.data)), updated_at: t.updated_at })) }; };
   sb.storage.from = ((orig) => (b) => { const o = orig(b), up = o.upload; o.upload = async (path, ...rest) => { const r = await up(path, ...rest); if (!r.error) made.set(b + "/" + path, made.get(b + "/" + path) || new Date().toISOString()); return r; };

@@ -47,7 +47,7 @@ await runScene(async (p) => {
     window.__vt = (el) => [...el.childNodes].map((x) => x.nodeType === 3 ? x.textContent : getComputedStyle(x).position === "absolute" ? "" : window.__vt(x)).join("");   // the words in sight (round 19, AL-2: the whole ones kept apart for VoiceOver)
     window.__rd = (el) => [...el.childNodes].map((x) => x.nodeType === 3 ? x.textContent : x.getAttribute("aria-hidden") === "true" ? "" : window.__rd(x)).join("");   // the words VoiceOver reads
     return true; })()`);
-  await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Bench press" }, { id: "b", label: "2", name: "Seated row" }] }); maps.clients.set("c2", { id: "c2", name: "Bob Stone", unit: "lb", notes: { log: [] } }); fns.render(); await __wait(300); return true;`);
+  await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Bench Press" }, { id: "b", label: "2", name: "Seated Row" }] }); maps.clients.set("c2", { id: "c2", name: "Bob Stone", unit: "lb", notes: { log: [] } }); fns.render(); await __wait(300); return true;`);
   const toBob = async (open) => {
     const opened = ev(open); await sleep(450); const row = () => ev(`const b = $("pickSheet").hidden ? null : $("pickList").querySelector('button[data-id="c2"]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`);
     const pt = await row(); if (pt) await tapAt(pt); await opened; await sleep(600);
@@ -55,7 +55,7 @@ await runScene(async (p) => {
   };
 
   if (SCENE === "copy") {
-    out.noteUnder = await ev(`fns.addedOn({ cid: "c1", line: "Push day \u00b7 2 days", date: fns.today() }); fns.openDatePicker({ clientId: "c2", title: "Copy to Bob Stone", ok: () => true, multi: { verb: "Copy", hint: "Select days to copy to" }, onPick: () => {} }); await __wait(400);
+    out.noteUnder = await ev(`fns.addedOn({ cid: "c1", line: "Push day \u00b7 2 days", date: fns.today() }); fns.openDatePicker({ clientId: "c2", title: "Copy to Bob Stone", ok: () => true, multi: { verb: "Copy", hint: "Select Days to Copy To" }, onPick: () => {} }); await __wait(400);
       const during = { inert: $("addedNote").inert === true, up: !$("addedNote").hidden }; fns.closeDatePicker(); await __wait(100); const after = { inert: $("addedNote").inert === true }; fns.addedOff(); return { during, after };`);   // a note still up from before, the days opened from the keyboard (no press to take the note away): round 2, D-4
     await toBob(`fns.copyWorkout("t1"); return true;`);
     out.opened = await foot(); out.dockUp = await ev(`return { dock: $("dock").inert, main: document.querySelector("main").inert };`);
@@ -95,7 +95,7 @@ await runScene(async (p) => {
   } else if (SCENE === "preview") {
     await ev(`i.set({ view: { name: "client", id: "c1" } }); fns.render(); await __wait(300); fns.openPreview("t1"); await __wait(600); return true;`);
     out.pv = await ev(`return !!fns.previewState();`);
-    await tap("#pvMore"); out.pvMenu = await pickMenu("Copy workout"); await sleep(300);
+    await tap("#pvMore"); out.pvMenu = await pickMenu("Copy Workout"); await sleep(300);
     const pt = await ev(`const b = $("pickList").querySelector('button[data-id="c1"]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`); if (pt) await tapAt(pt); await sleep(600);
     out.opened = await foot();
     const a = await dayOf(8), b = await dayOf(22); await tapDay(a); await tapDay(b); out.two = await foot();
@@ -105,7 +105,7 @@ await runScene(async (p) => {
     await tap("#back"); await sleep(700); out.back = await where();
   } else if (SCENE === "history") {   // a finished workout's preview opened from History: Show leaves History for her week, Back comes back to History
     await ev(`const t = maps.trainings.get("t1"); maps.trainings.set("t1", { ...t, date: fns.today().slice(0, 8) + "01", completedAt: new Date(Date.now() - 864e5 * 10).toISOString() }); i.set({ view: { name: "client", id: "c1" } }); fns.render(); await __wait(300); fns.showHistory(); await __wait(400); fns.openPreview("t1"); await __wait(600); return true;`);
-    await tap("#pvMore"); out.pvMenu = await pickMenu("Copy workout"); await sleep(300);
+    await tap("#pvMore"); out.pvMenu = await pickMenu("Copy Workout"); await sleep(300);
     const pt = await ev(`const b = $("pickList").querySelector('button[data-id="c1"]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`); if (pt) await tapAt(pt); await sleep(600);
     const a = await dayOf(10), b = await dayOf(12); await tapDay(a); await tapDay(b); await tap("#dpDone"); await sleep(600);
     const page = () => ev(`const v = i.get().view; return { view: v.name, id: v.id || null, back: $("backLabel").textContent, page: ["vHistory", "vClient", "vClients"].find((id) => !$(id).hidden) || null };`);
@@ -123,7 +123,7 @@ await runScene(async (p) => {
     await ev(`i.set({ view: { name: "client", id: "c1" }, tab: "progress" }); fns.leaveSettings(); fns.render(); await __wait(300); fns.openWorkouts(); await __wait(400); return true;`);
     out.wOn = await page();
     await ev(`fns.openPreview("t1"); await __wait(600); return true;`);
-    await tap("#pvMore"); await pickMenu("Copy workout"); await pickClient("c2");
+    await tap("#pvMore"); await pickMenu("Copy Workout"); await pickClient("c2");
     await tapDay(await dayOf(10)); await tapDay(await dayOf(12)); await tap("#dpDone"); await sleep(600);
     await tap("#addedGo"); await sleep(700); out.wShown = await page();
     out.wBack1 = await back(); out.wBack2 = await back();
@@ -137,7 +137,7 @@ await runScene(async (p) => {
     await ev(`maps.clients.set("c3", { id: "c3", name: "Kid Smith", unit: "lb", notes: { log: [] } }); i.set({ view: { name: "client", id: "c1", from: "kid", back: { id: "c3" } }, renderedTraining: null }); fns.render(); await __wait(300); return true;`);
     out.kOn = await page();
     await ev(`fns.openPreview("t1"); await __wait(600); return true;`);
-    await tap("#pvMore"); await pickMenu("Copy workout"); await pickClient("c1");
+    await tap("#pvMore"); await pickMenu("Copy Workout"); await pickClient("c1");
     await tapDay(await dayOf(8)); await tapDay(await dayOf(22)); await tap("#dpDone"); await sleep(600);
     await tap("#addedGo"); await sleep(700); out.kShown = await page();
     out.kBack = await back();
@@ -185,7 +185,7 @@ await runScene(async (p) => {
     await tap("#calToggle"); await sleep(600);
     out.mOpen = await ev(`return fns.calState ? fns.calState().open : null;`);
     await ev(`fns.openPreview("t1"); await __wait(600); return true;`);
-    await tap("#pvMore"); await pickMenu("Copy workout"); await pickClient("c1");
+    await tap("#pvMore"); await pickMenu("Copy Workout"); await pickClient("c1");
     await tap("#dpNext"); await sleep(600);
     const mo = await ev(`return fns.datePicker().month;`), a = mo + "-10", b = mo + "-17";
     await tapDay(a); await tapDay(b); await tap("#dpDone"); await sleep(600);
@@ -243,7 +243,7 @@ await runScene(async (p) => {
     await p.evalJs("location.reload(); true").catch(() => {}); await sleep(2500);
     await p.evalJs(`(async () => { const m = await import("/app/main.js?v=" + ${JSON.stringify(String(await p.evalJs("(/main\\.js\\?v=(\\d+)/.exec(document.documentElement.outerHTML) || [])[1]")))}); window.__i = m.internals(); return true; })()`); await sleep(1500);
     const { PAGE_HELPERS } = await import("./chrome-page.js"); await p.evalJs(PAGE_HELPERS);
-    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Bench press" }] }); maps.clients.set("c2", { id: "c2", name: "Bob Stone", unit: "lb", notes: { log: [] } }); fns.render(); await __wait(300); return true;`);
+    await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Bench Press" }] }); maps.clients.set("c2", { id: "c2", name: "Bob Stone", unit: "lb", notes: { log: [] } }); fns.render(); await __wait(300); return true;`);
     const root = /^\d/.test(process.argv[3] || "") ? process.argv[3] : "";
     if (root) await ev(`document.documentElement.style.fontSize = ${JSON.stringify(root + "px")}; fns.render(); await __wait(200); return true;`);
     await toBob(`fns.copyWorkout("t1"); return true;`);
@@ -260,7 +260,7 @@ await runScene(async (p) => {
   } else if (SCENE === "r4-back") {   // check round 4, G-1 and G-2: Back (the edge swipe, or the button) from Show to a long workout left in the other view than Settings' Open workouts in, read to its end
     const how = process.argv[5] === "button" ? "button" : "swipe", openAs = how === "swipe" ? "coach" : "client", other = openAs === "coach" ? "client" : "coach";
     const st = () => ev(`const v = i.get().view; return { view: v.name + "/" + (v.id || ""), client: document.body.classList.contains("client"), y: Math.round(window.scrollY), max: Math.round(document.documentElement.scrollHeight - innerHeight) };`);
-    const rows = Array.from({ length: 12 }, (_, k) => ({ id: "r" + k, label: String(k + 1), name: ["Bench press", "Seated row", "Back squat", "Deadlift", "Lunge", "Plank"][k % 6] }));
+    const rows = Array.from({ length: 12 }, (_, k) => ({ id: "r" + k, label: String(k + 1), name: ["Bench Press", "Seated Row", "Back Squat", "Deadlift", "Lunge", "Plank"][k % 6] }));
     await ev(`__seed({ view: "training", rows: ${JSON.stringify(rows)} }); maps.clients.set("c2", { id: "c2", name: "Bob Stone", unit: "lb", notes: { log: [] } }); fns.setOpenAs(${JSON.stringify(openAs)}); fns.forceSwipe(true); i.set({ syncedOnce: true, view: { name: "client", id: "c1" } }); fns.render(); await __wait(300); fns.go({ name: "training", id: "t1" }); await __wait(400); return true;`);   // (the home-screen app's edge swipe on; the workout opened from her page)
     await tapAt({ x: 200, y: 300 }); await sleep(200);   // a real touch first: the page's pictures are taken only after one
     await ev(`const b = $("viewSeg").querySelector('button[data-view="${'V'}"]'.replace("V", ${JSON.stringify(other)})); if (b) b.click(); await __wait(400); window.scrollTo(0, document.documentElement.scrollHeight); await __wait(300); return true;`);
@@ -277,7 +277,7 @@ await runScene(async (p) => {
     out.landed = await st(); out.how = how;
   } else if (SCENE === "r4-look") {   // check round 4, H-1 to H-4: the note over her page hides the tab bar under it; the pinned foot's hairline a little above Repeat; a long name gives way to the count; VoiceOver hears what a day is before its workouts
     await ev(`const t = maps.trainings.get("t1"); maps.trainings.set("t1", { ...t, title: "Upper body strength and conditioning" }); maps.trainings.set("c1w", { id: "c1w", clientId: "c1", title: "Full body", date: fns.today().slice(0, 8) + "16", createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [] }); i.set({ view: { name: "client", id: "c1" } }); fns.render(); await __wait(400); fns.openPreview("t1"); await __wait(600); return true;`);
-    await tap("#pvMore"); await pickMenu("Copy workout"); await pickClient("c1");
+    await tap("#pvMore"); await pickMenu("Copy Workout"); await pickClient("c1");
     const d16 = await dayOf(16); await tapDay(d16); await repeatWeeks(2);
     out.label = await ev(`return document.querySelector('#dpGrid button[data-day="${'D'}"]'.replace("D", ${JSON.stringify(d16)})).getAttribute("aria-label");`);
     out.foot = await ev(`const f = $("dpFoot").getBoundingClientRect(), r = $("dpRep").getBoundingClientRect(); return { pos: getComputedStyle($("dpFoot")).position, gap: +(r.top - f.top).toFixed(1) };`);
@@ -292,14 +292,14 @@ await runScene(async (p) => {
     const enter = async () => { await p.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: "\r", unmodifiedText: "\r" }); await p.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 }); };
     out.chip = await ev(`const b = document.querySelector('.week button[data-day="' + fns.today() + '"]'); if (!b) return false; b.focus(); return document.activeElement === b;`);
     await enter(); await sleep(700);
-    await tap("#pvMore"); await pickMenu("Copy workout"); await pickClient("c2");
+    await tap("#pvMore"); await pickMenu("Copy Workout"); await pickClient("c2");
     await tapDay(await dayOf(9)); await tapDay(await dayOf(16));
     await ev(`$("dpDone").focus(); return true;`); await p.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: "\r", unmodifiedText: "\r" }); await p.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 }); await sleep(700);
     out.j = { note: await box("#addedNote"), tabbar: await box("#tabbar"), add: await box("#addBtn"), focus: await ev(`const a = document.activeElement; return a === document.body ? "body" : a && a.dataset && a.dataset.day === fns.today() ? "today" : (a && a.id) || "other";`) };
     // I-1: a press begun inside the eaten window after a tap's Copy, its click after it, on her client card's disc
     await ev(`fns.addedOff(); return true;`);
     await ev(`fns.openPreview("t1"); await __wait(600); return true;`);
-    await tap("#pvMore"); await pickMenu("Copy workout"); await pickClient("c2");
+    await tap("#pvMore"); await pickMenu("Copy Workout"); await pickClient("c2");
     await tapDay(await dayOf(10)); await tapDay(await dayOf(17));
     const done = await mid("#dpDone"), card = await mid("#cardDisc") || await mid("header .me-disc") || { x: 370, y: 40 };
     await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: done.x, y: done.y, id: 1 }] }); await sleep(30); await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(250);
@@ -337,10 +337,10 @@ await runScene(async (p) => {
     }
     await ev(`const Y = +fns.today().slice(0, 4);
       maps.clients.set("k1", { id: "k1", name: "Leo Lee", first: "Leo", last: "Lee", unit: "lb", notes: { log: [] }, birthday: (Y - 8) + "-05-02", dobAt: "2026-12-11T10:00:00.000Z", parent: { id: "c1" }, choices: { child: { state: "agreed", at: "2026-12-11T10:00:00.000Z", by: "parent", name: "Jane Smith", via: "coach" } } });
-      maps.trainings.set("kt1", { id: "kt1", clientId: "k1", title: "Upper body", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "a", label: "1", name: "Bench press", sets: 3, reps: "8", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
+      maps.trainings.set("kt1", { id: "kt1", clientId: "k1", title: "Upper body", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "a", label: "1", name: "Bench Press", sets: 3, reps: "8", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
       i.set({ view: { name: "client", id: "k1" }, tab: "workouts" }); fns.render(); await __wait(300); fns.openPreview("kt1"); await __wait(600); return true;`);
-    // K-2: her own workout's preview, its "…", Copy workout, herself, two days, Copy 2 workouts (real touches)
-    await tap("#pvMore"); await pickMenu("Copy workout"); await pickClient("k1");
+    // K-2: her own workout's preview, its "…", Copy workout, herself, two days, Copy 2 Workouts (real touches)
+    await tap("#pvMore"); await pickMenu("Copy Workout"); await pickClient("k1");
     await tapDay(await dayOf(9)); await tapDay(await dayOf(16)); await tap("#dpDone"); await sleep(700);
     out.kid = { ...(await nm()), tabs: await ev(`return [...$("tabbar").children].filter((b) => !b.hidden).length;`), made: await ev(`return [...maps.trainings.values()].filter((t) => t.clientId === "k1").length;`) };
     // K-1: a mouse pressed on Show, slid off and let go over her name: the note stays; a click on her name: it goes
@@ -401,9 +401,9 @@ await runScene(async (p) => {
         note: b($("addedNote")), add: b([$("addBtn"), $("addExBtn")].find((x) => !x.hidden && x.getClientRects().length) || null), vw: document.documentElement.clientWidth };`);
     await ev(`fns.addedOff(); const Y = +fns.today().slice(0, 4);
       maps.clients.set("k2", { id: "k2", name: "Emma Clark", first: "Emma", last: "Clark", unit: "lb", notes: { log: [] }, birthday: (Y - 9) + "-03-02", dobAt: "2026-12-11T10:00:00.000Z", parent: { id: "c1" }, choices: { child: { state: "agreed", at: "2026-12-11T10:00:00.000Z", by: "parent", name: "Jane Smith", via: "coach" } } });
-      maps.trainings.set("et1", { id: "et1", clientId: "k2", title: "Upper body", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "a", label: "1", name: "Bench press", sets: 3, reps: "8", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
+      maps.trainings.set("et1", { id: "et1", clientId: "k2", title: "Upper body", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "a", label: "1", name: "Bench Press", sets: 3, reps: "8", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
       i.set({ view: { name: "client", id: "k2" }, tab: "workouts" }); fns.render(); await __wait(300); fns.openPreview("et1"); await __wait(600); return true;`);
-    await tap("#pvMore"); await pickMenu("Copy workout"); await pickClient("k2");
+    await tap("#pvMore"); await pickMenu("Copy Workout"); await pickClient("k2");
     await tapDay(await dayOf(9)); await tapDay(await dayOf(16)); await tap("#dpDone"); await sleep(700);
     out.kid = await words();
     // N-4: a template's week from a day next year at its own place (the Templates page): a shorter day before the name goes, and before "…"
@@ -416,7 +416,7 @@ await runScene(async (p) => {
       out.tpl.push({ line, day, ...(await words()) });
     }
     // N-5: his Coach view of a workout, a copy to Bob on two days: the note ends 14 before the round + (on his Mac it sat at the column's left, 178 from it)
-    await ev(`fns.addedOff(); document.documentElement.style.fontSize = ""; maps.clients.set("c2", { id: "c2", name: "Bob Stone", unit: "lb", notes: { log: [] } }); maps.trainings.set("t1", { id: "t1", clientId: "c1", title: "Upper body", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "a", label: "1", name: "Bench press", sets: 3, reps: "8", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
+    await ev(`fns.addedOff(); document.documentElement.style.fontSize = ""; maps.clients.set("c2", { id: "c2", name: "Bob Stone", unit: "lb", notes: { log: [] } }); maps.trainings.set("t1", { id: "t1", clientId: "c1", title: "Upper body", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "a", label: "1", name: "Bench Press", sets: 3, reps: "8", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
       fns.setPreview(false); i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(300); return true;`);
     await toBob(`fns.copyWorkout("t1"); return true;`);
     await tapDay(await dayOf(13)); await tapDay(await dayOf(20)); await tap("#dpDone"); await sleep(600);
@@ -465,7 +465,7 @@ await runScene(async (p) => {
     await ev(`const { fmtDay } = await import("/app/util.js"); fns.addedOff(); fns.addedOn({ cid: "c1", line: "Week 1", tail: " \u00b7 from " + fmtDay("${soon}"), day: "${soon}", date: fns.today() }); await __wait(100); return true;`);
     out.v2 = { soon, ...(await measure()) };
     // P-5: a template with unsaved changes: the round + and the note float 14 above the Unsaved changes bar, however tall the Text Size makes it
-    await ev(`fns.addedOff(); maps.trainings.set("tp", { id: "tp", clientId: window.__T, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x", label: "1", name: "Push-up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
+    await ev(`fns.addedOff(); maps.trainings.set("tp", { id: "tp", clientId: window.__T, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x", label: "1", name: "Push-Up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
       i.set({ view: { name: "training", id: "tp" }, renderedTraining: null }); fns.render(); await __wait(300); maps.trainings.get("tp").title = "Push day B"; const d = i.get().templateDraft; if (d) d.dirty = true; fns.render(); await __wait(300);
       fns.addedOn({ cid: "c1", line: "Push day B", tail: " · 2 days", date: fns.today() }); await __wait(200); return true;`);
     out.p5 = await ev(`const bar = $("draftBar"), plus = [$("addExBtn"), $("addBtn")].find((b) => !b.hidden && b.getClientRects().length), n = $("addedNote"); return { bar: !bar.hidden ? +bar.getBoundingClientRect().top.toFixed(1) : null, barH: +bar.getBoundingClientRect().height.toFixed(1), plus: plus ? +plus.getBoundingClientRect().bottom.toFixed(1) : null, note: !n.hidden ? +n.getBoundingClientRect().bottom.toFixed(1) : null };`);
@@ -489,7 +489,7 @@ await runScene(async (p) => {
     out.target = target;
     await ev(`fns.openPreview(${JSON.stringify(target.tid)}); await __wait(600); return true;`);
     const self = process.argv[5] === "self";   // (round 9, Q-2) the copy to her own self: her page under History folds again on the way back
-    await tap("#pvMore"); await pickMenu("Copy workout"); await pickClient(self ? "c1" : "c2");
+    await tap("#pvMore"); await pickMenu("Copy Workout"); await pickClient(self ? "c1" : "c2");
     await tapDay(await dayOf(10)); await tapDay(await dayOf(12)); await tap("#dpDone"); await sleep(600);
     out.before = await ev(`return { open: fns.settingsPage().open, y: window.scrollY, note: !$("addedNote").hidden };`);
     await tap("#addedGo"); await sleep(700);
@@ -519,7 +519,7 @@ await runScene(async (p) => {
     await ev(`const { fmtDay } = await import("/app/util.js"); document.documentElement.style.fontSize = ${JSON.stringify(root ? root + "px" : "")}; fns.addedOff(); i.set({ view: { name: "client", id: window.__T } }); fns.render(); await __wait(250); fns.addedOn({ cid: "c1", line: "Week 1", tail: " · from " + fmtDay("${far}"), day: "${far}", date: fns.today() }); await __wait(150); return true;`);
     out.q3 = { far, ...(await state()) };
     // Q-1: a template with unsaved changes, the note up; the home indicator's room comes (34) with nothing else changed
-    await ev(`fns.addedOff(); maps.trainings.set("tp", { id: "tp", clientId: window.__T, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x", label: "1", name: "Push-up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
+    await ev(`fns.addedOff(); maps.trainings.set("tp", { id: "tp", clientId: window.__T, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x", label: "1", name: "Push-Up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
       i.set({ view: { name: "training", id: "tp" }, renderedTraining: null }); fns.render(); await __wait(300); maps.trainings.get("tp").title = "Push day B"; const d = i.get().templateDraft; if (d) d.dirty = true; fns.render(); await __wait(300);
       fns.addedOn({ cid: "c1", line: "Push day B", tail: " · 2 days", date: fns.today() }); await __wait(200); return true;`);
     const foot = () => ev(`const bar = $("draftBar"), plus = [$("addExBtn"), $("addBtn")].find((b) => !b.hidden && b.getClientRects().length), n = $("addedNote"); return { bar: +bar.getBoundingClientRect().top.toFixed(1), barH: +bar.getBoundingClientRect().height.toFixed(1), plus: plus ? +plus.getBoundingClientRect().bottom.toFixed(1) : null, note: !n.hidden ? +n.getBoundingClientRect().bottom.toFixed(1) : null };`);
@@ -584,7 +584,7 @@ await runScene(async (p) => {
     out.x1.cancelled = await ev(`return { up: !$("datePick").hidden && !!fns.datePicker() };`);
     // W-2: a child's workout copied to Bob, Show, her record shut meanwhile, Back
     await ev(`const Y = +fns.today().slice(0, 4); maps.clients.set("k1", { id: "k1", name: "Leo Lee", first: "Leo", last: "Lee", unit: "lb", notes: { log: [] }, birthday: (Y - 8) + "-05-02", dobAt: "2026-12-11T10:00:00.000Z", parent: { id: "c1" }, choices: { child: { state: "agreed", at: "2026-12-11T10:00:00.000Z", by: "parent", name: "Jane Smith", via: "coach" } } });
-      maps.trainings.set("kt1", { id: "kt1", clientId: "k1", title: "Kids circuit", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "a", label: "1", name: "Bench press", sets: 3, reps: "8", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
+      maps.trainings.set("kt1", { id: "kt1", clientId: "k1", title: "Kids circuit", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "a", label: "1", name: "Bench Press", sets: 3, reps: "8", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
       fns.forceSwipe(true); i.set({ view: { name: "client", id: "k1" }, tab: "workouts" }); fns.render(); await __wait(300); fns.go({ name: "training", id: "kt1" }); fns.render(); await __wait(300); return true;`);
     await toBob(`fns.copyWorkout("kt1"); return true;`);
     await tapDay(await dayOf(11)); await tapDay(await dayOf(18)); await tap("#dpDone"); await sleep(600);
@@ -597,7 +597,7 @@ await runScene(async (p) => {
   } else if (SCENE === "r13") {   // check round 13, Y-1: an empty template's Use for client (the Templates list, its own page) takes one day
     await ev(`const { TEMPLATES_ID } = await import("/app/model.js"); window.__T = TEMPLATES_ID; maps.clients.set(TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates", unit: "lb" });
       maps.trainings.set("te", { id: "te", clientId: TEMPLATES_ID, title: "", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [] });
-      maps.trainings.set("tf", { id: "tf", clientId: TEMPLATES_ID, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x", label: "1", name: "Push-up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
+      maps.trainings.set("tf", { id: "tf", clientId: TEMPLATES_ID, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x", label: "1", name: "Push-Up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
       maps.trainings.set("tn", { id: "tn", clientId: TEMPLATES_ID, title: "", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [], template: { program: "My templates", phase: 0, stage: 0, n: 4 } });   // (round 14, AA-1) as the app makes them: numbered, "Workout 4"
       maps.trainings.set("tp0", { id: "tp0", clientId: TEMPLATES_ID, title: "Push day B", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [] });
       i.set({ view: { name: "client", id: TEMPLATES_ID }, renderedTraining: null }); fns.render(); await __wait(300); return true;`);
@@ -646,7 +646,7 @@ await runScene(async (p) => {
     await ev(`fns.closeDatePicker(); await __wait(250); return true;`);
     // AC-2: a template with unsaved changes whose earlier pick's move waits (pendingGo): Use for client, a client: no days, the bar nudged
     await ev(`const { TEMPLATES_ID } = await import("/app/model.js"); maps.clients.set(TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates", unit: "lb" });
-      maps.trainings.set("tp", { id: "tp", clientId: TEMPLATES_ID, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x", label: "1", name: "Push-up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
+      maps.trainings.set("tp", { id: "tp", clientId: TEMPLATES_ID, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x", label: "1", name: "Push-Up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
       i.set({ view: { name: "training", id: "tp" }, renderedTraining: null }); fns.render(); await __wait(300); maps.trainings.get("tp").title = "Push day B"; const d = i.get().templateDraft; if (d) d.dirty = true; fns.render(); await __wait(300);
       i.set({ pendingGo: { next: { name: "client", id: "c2" }, back: false } }); return { draft: !$("draftBar").hidden };`);
     await tap("#useBtn"); await sleep(300);
@@ -677,16 +677,16 @@ await runScene(async (p) => {
     out.ae1 = { copy: await ev(`const v = i.get().view, made = [...maps.trainings.values()].filter((t) => t.clientId === "c2"); return { made: made.length, view: v.name, opened: v.name === "training" && made.some((t) => t.id === v.id) };`) };
     // AE-1 (Use, its own page): the client list open, the template emptied meanwhile, then a client: one day
     await ev(`const { TEMPLATES_ID } = await import("/app/model.js"); maps.clients.set(TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates", unit: "lb" });
-      maps.trainings.set("tp", { id: "tp", clientId: TEMPLATES_ID, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x", label: "1", name: "Push-up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
+      maps.trainings.set("tp", { id: "tp", clientId: TEMPLATES_ID, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x", label: "1", name: "Push-Up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
       i.set({ view: { name: "training", id: "tp" }, renderedTraining: null }); fns.render(); await __wait(300); return true;`);
     await tap("#useBtn"); await sleep(300);
     await ev(`const T = maps.trainings.get("tp"); maps.trainings.set("tp", { ...T, rows: [] }); return true;`);
     { const pt = await ev(`const b = [...$("usePick").querySelectorAll("button")].find((x) => x.textContent.includes("Bob")); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`); if (pt) await tapAt(pt); await sleep(600); }
     out.ae1.use = await ev(`const dp = fns.datePicker(); return dp ? { multi: !!dp.multi } : null;`);
     await ev(`fns.closeDatePicker(); await __wait(300); return true;`);
-    out.af5.one = await ev(`fns.openDatePicker({ clientId: "c1", title: "Move to", selected: fns.today(), onPick() {} }); await __wait(400); const v = document.querySelector("#datePick .sheet").getAttribute("aria-describedby"); fns.closeDatePicker(); await __wait(300); return v;`);
+    out.af5.one = await ev(`fns.openDatePicker({ clientId: "c1", title: "Move To", selected: fns.today(), onPick() {} }); await __wait(400); const v = document.querySelector("#datePick .sheet").getAttribute("aria-describedby"); fns.closeDatePicker(); await __wait(300); return v;`);
     // AF-2: an earlier pick's move waits (pendingGo) with unsaved changes: Use for client refused at once, the list not opening
-    await ev(`maps.trainings.set("tp", { ...maps.trainings.get("tp"), title: "Push day B", rows: [{ id: "x", label: "1", name: "Push-up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] }); i.set({ view: { name: "training", id: "tp" }, renderedTraining: null }); fns.render(); await __wait(300); const d = i.get().templateDraft; if (d) d.dirty = true; fns.render(); await __wait(300); $("usePick").hidden = true; $("draftBar").classList.remove("nudge"); i.set({ pendingGo: { next: { name: "client", id: "c2" }, back: false } }); return true;`);
+    await ev(`maps.trainings.set("tp", { ...maps.trainings.get("tp"), title: "Push day B", rows: [{ id: "x", label: "1", name: "Push-Up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] }); i.set({ view: { name: "training", id: "tp" }, renderedTraining: null }); fns.render(); await __wait(300); const d = i.get().templateDraft; if (d) d.dirty = true; fns.render(); await __wait(300); $("usePick").hidden = true; $("draftBar").classList.remove("nudge"); i.set({ pendingGo: { next: { name: "client", id: "c2" }, back: false } }); return true;`);
     await tap("#useBtn"); await sleep(400);
     out.af2 = await ev(`return { list: !$("usePick").hidden, nudged: $("draftBar").classList.contains("nudge"), picker: !!fns.datePicker(), pending: !!i.get().pendingGo };`);
     await ev(`i.set({ pendingGo: null }); $("draftBar").classList.remove("nudge"); return true;`); await tap("#useBtn"); await sleep(300);   // (round 17, AG-1) the list open, then a move waits: Use closes the list, and again refuses
@@ -698,7 +698,7 @@ await runScene(async (p) => {
     out.ag1.again = await ev(`return { list: !$("usePick").hidden, nudged: $("draftBar").classList.contains("nudge") };`);
     await ev(`i.set({ pendingGo: null }); const d = i.get().templateDraft; if (d) d.dirty = false; return true;`);
     // AF-4 and AF-6, measured at this size: Repeat's menu reaches its last row, "Every Month"; a finger dragged up over the days scrolls the sheet
-    await ev(`i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); maps.trainings.set("t1", { ...maps.trainings.get("t1"), rows: [{ id: "a", label: "1", name: "Bench press", sets: 3, reps: "8", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] }); fns.render(); await __wait(300); return true;`);
+    await ev(`i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); maps.trainings.set("t1", { ...maps.trainings.get("t1"), rows: [{ id: "a", label: "1", name: "Bench Press", sets: 3, reps: "8", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] }); fns.render(); await __wait(300); return true;`);
     await toBob(`fns.copyWorkout("t1"); return true;`);
     await tapDay(await dayOf(5));
     const before = await sheetBox(), grid = await ev(`const r = $("dpGrid").getBoundingClientRect(); return { x: r.left + r.width / 2, y: Math.min(innerHeight - 20, r.top + 200) };`);   // a point on the days, on the screen
@@ -719,7 +719,7 @@ await runScene(async (p) => {
   } else if (SCENE === "r18") {   // check round 18, AI-1: a template's own page, Use for client, a client's row clicked: a press on Repeat as the days come up (a double press's second) opens no menu; a press after it does (that list swallows nothing, as Copy's own list does)
     const click = async (pt) => { await p.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: pt.x, y: pt.y }); await p.send("Input.dispatchMouseEvent", { type: "mousePressed", x: pt.x, y: pt.y, button: "left", clickCount: 1 }); await p.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: pt.x, y: pt.y, button: "left", clickCount: 1 }); };
     await ev(`const { TEMPLATES_ID } = await import("/app/model.js"); maps.clients.set(TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates", unit: "lb" });
-      maps.trainings.set("tp", { id: "tp", clientId: TEMPLATES_ID, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x", label: "1", name: "Push-up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
+      maps.trainings.set("tp", { id: "tp", clientId: TEMPLATES_ID, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x", label: "1", name: "Push-Up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
       i.set({ view: { name: "training", id: "tp" }, renderedTraining: null }); fns.render(); await __wait(300); return true;`);
     { const u = await mid("#useBtn"); await click(u); await sleep(400); }
     { const pt = await ev(`const b = [...$("usePick").querySelectorAll("button")].find((x) => x.textContent.includes("Bob")); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`); if (pt) await click(pt);
@@ -731,7 +731,7 @@ await runScene(async (p) => {
     const click = async (pt) => { await p.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: pt.x, y: pt.y }); await p.send("Input.dispatchMouseEvent", { type: "mousePressed", x: pt.x, y: pt.y, button: "left", clickCount: 1 }); await p.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: pt.x, y: pt.y, button: "left", clickCount: 1 }); };
     const root = /^\d/.test(process.argv[3] || "") ? process.argv[3] : "";
     await ev(`const { TEMPLATES_ID } = await import("/app/model.js"); maps.clients.set(TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates", unit: "lb" });
-      maps.trainings.set("tp", { id: "tp", clientId: TEMPLATES_ID, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x", label: "1", name: "Push-up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
+      maps.trainings.set("tp", { id: "tp", clientId: TEMPLATES_ID, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x", label: "1", name: "Push-Up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
       i.set({ view: { name: "training", id: "tp" }, renderedTraining: null }); fns.render(); await __wait(300); return true;`);
     // AL-1 (no Text Size change yet)
     { const u = await mid("#useBtn"); await click(u); await sleep(400); }
@@ -868,13 +868,13 @@ await runScene(async (p) => {
     await p.evalJs(`(() => { window.__reached = []; document.addEventListener("click", (e) => { if (e.isTrusted) window.__reached.push(((e.target.closest && e.target.closest("[id]")) || e.target).id || e.target.tagName); }); return true; })()`);   // the clicks that reached the page (an eaten one never bubbles)
     const slow = async (pt, a, b) => { await ev(`window.__reached = []; return true;`); await touchAt(pt, 40, a); await sleep(170); const hit = await ev(`const el = document.elementFromPoint(${pt.x}, ${pt.y}); return el ? (el.closest("[id]") || el).id : null;`); await touchAt(pt, 280, b); await sleep(700); return { hit, reached: await ev(`return window.__reached;`) }; };
     await ev(`fns.addedOff(); i.set({ view: { name: "client", id: "c1" }, tab: "workouts" }); fns.render(); await __wait(300); fns.openPreview("t1"); await __wait(600); return true;`);
-    await tap("#pvMore"); await pickMenu("Copy workout"); await pickClient("c2"); await tapDay(await dayOf(9)); await tapDay(await dayOf(11)); await sleep(400);
+    await tap("#pvMore"); await pickMenu("Copy Workout"); await pickClient("c2"); await tapDay(await dayOf(9)); await tapDay(await dayOf(11)); await sleep(400);
     const d = await ev(`const r = $("dpDone").getBoundingClientRect(); return { x: r.right - 46, y: r.top + r.height / 2 };`);
     out.au2 = { before: await state() }; out.au2.hit = await slow(d, 81, 82); out.au2.after = await state();
     await ev(`fns.addedOff(); i.set({ view: { name: "client", id: "c1" }, tab: "workouts" }); fns.render(); await __wait(300); fns.addedOn({ cid: "c2", line: "Upper body", tail: " · 2 days", date: fns.today(), home: "c1" }); await __wait(600); return true;`);
     const g = await mid("#addedGo"); out.au1 = { hit: await slow(g, 83, 84), after: await state() };
     await ev(`fns.addedOff(); const { TEMPLATES_ID } = await import("/app/model.js"); maps.clients.set(TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates", unit: "lb" });
-      maps.trainings.set("tp", { id: "tp", clientId: TEMPLATES_ID, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x", label: "1", name: "Push-up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
+      maps.trainings.set("tp", { id: "tp", clientId: TEMPLATES_ID, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x", label: "1", name: "Push-Up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
       i.set({ view: { name: "client", id: TEMPLATES_ID } }); fns.render(); await __wait(300); return true;`);
     const used = ev(`await fns.useForClient("tp"); return true;`); await sleep(450); await pickClient("c1"); await tapDay(await dayOf(23)); await sleep(300); await tap("#dpDone"); await used; await sleep(700);
     const o = await mid("#addedGo"); out.open = { words: await ev(`return $("addedGo").textContent;`), hit: await slow(o, 85, 86), after: await state() };
@@ -905,7 +905,7 @@ await runScene(async (p) => {
     await ev(`__seed({ view: "client", c: { plan: { id: "p10", name: "10 sessions", kind: "sessions", size: 10, startedOn: "2026-01-01", adjust: 4 } } }); await __wait(1500); return true;`);
     out.settled = await ev(pct);
     await ev(`fns.openPreview("t1"); await __wait(600); return true;`);
-    await tap("#pvMore"); await pickMenu("Copy workout"); await pickClient("c1");
+    await tap("#pvMore"); await pickMenu("Copy Workout"); await pickClient("c1");
     await tapDay(await dayOf(22)); await tapDay(await dayOf(24)); await tap("#dpDone"); await sleep(700);
     out.before = await ev(pct);
     await ev(`window.__w = []; const bar = document.getElementById("planBar"), t0 = performance.now(); const f = () => { if (performance.now() - t0 > 700) return; window.__w.push(Math.round(1000 * bar.firstElementChild.getBoundingClientRect().width / bar.getBoundingClientRect().width) / 10); requestAnimationFrame(f); }; requestAnimationFrame(f); return true;`);
@@ -940,7 +940,7 @@ await runScene(async (p) => {
     const state = () => ev(`const v = i.get().view; return { note: !$("addedNote").hidden, view: v.name + "/" + v.id, tab: i.get().tab, jane: [...maps.trainings.values()].filter((t) => t.clientId === "c1").length, focus: document.activeElement ? document.activeElement.id || document.activeElement.tagName : null };`);
     const box = (id) => ev(`const el = $(${JSON.stringify(id)}); if (!el || !el.getClientRects().length) return null; const r = el.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, x: r.left + r.width / 2, y: r.top + r.height / 2 };`);
     const copyTwo = async () => { await ev(`fns.addedOff(); for (const [k, t] of [...maps.trainings]) if (t.clientId === "c2") maps.trainings.delete(k); document.activeElement && document.activeElement.blur && document.activeElement.blur(); i.set({ view: { name: "client", id: "c1" }, tab: "workouts" }); fns.render(); await __wait(300); fns.openPreview("t1"); await __wait(600); return true;`);
-      await tap("#pvMore"); await pickMenu("Copy workout"); await pickClient("c2"); await tapDay(await dayOf(22)); await tapDay(await dayOf(24)); await sleep(400);
+      await tap("#pvMore"); await pickMenu("Copy Workout"); await pickClient("c2"); await tapDay(await dayOf(22)); await tapDay(await dayOf(24)); await sleep(400);
       await ev(`window.__shown = 0; const n = $("addedNote"); new MutationObserver(() => { if (!n.hidden && !window.__shown) window.__shown = performance.now(); }).observe(n, { attributes: true }); return true;`); return box("dpDone"); };
     let plus, show; { const d = await copyTwo(); await press({ x: d.x, y: d.y }); await sleep(500); plus = await box("addBtn"); show = await box("addedGo"); }
     if (mac && plus) { const d = await copyTwo(), pt = { x: plus.x, y: d.y };
@@ -989,7 +989,7 @@ await runScene(async (p) => {
     await ev(`fns.go({ name: "training", id: "t1" }); fns.render(); await __wait(500); return true;`); out.loop.again = await page();
     out.loop.back1 = await back(); out.loop.back2 = await back();
     await ev(`const t = maps.trainings.get("t1"); maps.trainings.set("t1", { ...t, date: fns.today().slice(0, 8) + "01", completedAt: new Date(Date.now() - 864e5 * 10).toISOString() }); fns.addedOff(); i.set({ view: { name: "client", id: "c1" }, tab: "workouts" }); fns.render(); await __wait(300); fns.showHistory(); await __wait(400); fns.openPreview("t1"); await __wait(600); return true;`);
-    await tap("#pvMore"); await pickMenu("Copy workout"); await pickClient("c1"); await tapDay(await dayOf(22)); await tapDay(await dayOf(24)); await tap("#dpDone"); await sleep(700); await tap("#addedGo"); await sleep(700);
+    await tap("#pvMore"); await pickMenu("Copy Workout"); await pickClient("c1"); await tapDay(await dayOf(22)); await tapDay(await dayOf(24)); await tap("#dpDone"); await sleep(700); await tap("#addedGo"); await sleep(700);
     out.hist = { shown: await page() }; await ev(`fns.showHistory(); await __wait(400); return true;`); out.hist.back1 = await back();
   } else if (SCENE === "r33") {   // check round 33, BN-1: Copy N workouts leaves a form video playing on the workout page he stays on
     await ev(`fns.addedOff(); for (const r of maps.trainings.get("t1").rows) r.video = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"; i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(400); return true;`);
@@ -1052,7 +1052,7 @@ await runScene(async (p) => {
     await ev(`fns.addedOff(); i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(400); return true;`);
     await pick(`fns.copyWorkout("t1"); return true;`, "c2");
     out.copy = { yesterday: await dayState(y), today: await dayState(td) }; await clickDay(y); await clickDay(td); out.copy.ticks = (await foot()).ticks;
-    await ev(`fns.closeDatePicker(); await __wait(300); const { TEMPLATES_ID } = await import("/app/model.js"); maps.clients.set(TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates", unit: "lb" }); maps.trainings.set("tp", { id: "tp", clientId: TEMPLATES_ID, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x", label: "1", name: "Push-up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] }); i.set({ view: { name: "client", id: TEMPLATES_ID } }); fns.render(); await __wait(300); return true;`);
+    await ev(`fns.closeDatePicker(); await __wait(300); const { TEMPLATES_ID } = await import("/app/model.js"); maps.clients.set(TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates", unit: "lb" }); maps.trainings.set("tp", { id: "tp", clientId: TEMPLATES_ID, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x", label: "1", name: "Push-Up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] }); i.set({ view: { name: "client", id: TEMPLATES_ID } }); fns.render(); await __wait(300); return true;`);
     await pick(`await fns.useForClient("tp"); return true;`, "c1");
     out.tpl = { multi: await ev(`return !!(fns.datePicker() && fns.datePicker().multi);`), yesterday: await dayState(y) };
     await ev(`fns.closeDatePicker(); await __wait(300); maps.trainings.set("e1", { id: "e1", clientId: "c1", title: "", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [] }); i.set({ view: { name: "training", id: "e1" }, renderedTraining: null }); fns.render(); await __wait(400); return true;`);
@@ -1381,7 +1381,7 @@ await runScene(async (p) => {
       await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(900);
       out.cj1.after = await st(); }
     if (SCENE === "r51-name" || SCENE === "r53-name-long") {   // CJ-2: four exercises, a name box scrolled under +; (round 53, CL-3) held over 5 s past the close
-    await ev(`const t = maps.trainings.get("t1"), ex = (id, label, name) => ({ id, label, name, sets: 3, reps: "10", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }); maps.trainings.set("t1", { ...t, rows: [ex("a", "1", "Bench press"), ex("b", "2", "Seated row"), ex("c", "3", "Squat"), ex("d", "4", "Lunge")] }); return true;`);
+    await ev(`const t = maps.trainings.get("t1"), ex = (id, label, name) => ({ id, label, name, sets: 3, reps: "10", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }); maps.trainings.set("t1", { ...t, rows: [ex("a", "1", "Bench Press"), ex("b", "2", "Seated Row"), ex("c", "3", "Squat"), ex("d", "4", "Lunge")] }); return true;`);
     { let pr = await reopen(); await ev(`fns.closeDatePicker(); await __wait(300); return true;`);
       out.cj2 = { placed: await ev(`const ins = [...document.querySelectorAll("input.name, textarea.name, .name")].filter((x) => /^(INPUT|TEXTAREA)$/.test(x.tagName) && x.getClientRects().length); const se = document.scrollingElement; const before = ins.map((x) => Math.round(x.getBoundingClientRect().top)); const inp = ins.find((x) => x.getBoundingClientRect().top + 10 > ${pr.y}) || ins[ins.length - 1]; if (!inp) return { ins: before }; const r = inp.getBoundingClientRect(); window.scrollBy(0, r.top + r.height / 2 - ${pr.y}); await __wait(300); return { ins: before, scroll: se.scrollTop, at: Math.round(inp.getBoundingClientRect().top + inp.getBoundingClientRect().height / 2), want: ${Math.round(pr.y)} };`) };
       out.cj2.under = await ev(`const el = document.elementFromPoint(${pr.x}, ${pr.y}); return el ? el.tagName : null;`);   // (measured before the days open: under them the page is inert, which a hit test passes over)
@@ -1418,7 +1418,7 @@ await runScene(async (p) => {
       out.after = await st();
     } else {
       await ev(`i.set({ view: { name: "client", id: "c1" } }); fns.render(); await __wait(300); fns.openPreview("t1"); await __wait(700); return true;`);
-      await tap("#pvMore"); await sleep(450); await pickMenu("Copy workout"); await pickBob(null); await setUp();
+      await tap("#pvMore"); await sleep(450); await pickMenu("Copy Workout"); await pickBob(null); await setUp();
       const pr = await mid("#dpEndPlus");
       await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: pr.x, y: pr.y, id: 43 }] }); await sleep(1000);
       out.upDuring = await shut(); await sleep(300);
@@ -1500,7 +1500,7 @@ await runScene(async (p) => {
       await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(800);
       out.held = await after();
     } else {
-      await ev(`const t = maps.trainings.get("t1"), ex = (id, label, name) => ({ id, label, name, sets: 3, reps: "10", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }); maps.trainings.set("t1", { ...t, rows: [ex("a", "1", "Bench press"), ex("b", "2", "Seated row"), ex("c", "3", "Squat")] }); return true;`);
+      await ev(`const t = maps.trainings.get("t1"), ex = (id, label, name) => ({ id, label, name, sets: 3, reps: "10", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }); maps.trainings.set("t1", { ...t, rows: [ex("a", "1", "Bench Press"), ex("b", "2", "Seated Row"), ex("c", "3", "Squat")] }); return true;`);
       await openDays(); await ev(`fns.closeDatePicker(); await __wait(300); return true;`);
       const cs = await ev(`const els = [...document.querySelectorAll("label.complete")].filter((x) => x.getClientRects().length); const el = els.find((x) => { const r = x.getBoundingClientRect(); return r.top > innerHeight * 0.45 && r.bottom < innerHeight - 20; }) || null; if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`);
       out.found = !!cs;
@@ -1553,7 +1553,7 @@ await runScene(async (p) => {
   } else if (SCENE === "r57-pulltap" || SCENE === "r57-menutouch") {   // check round 57: CP-1 a tap begun during the pull's slide, let go just before its end (its click 10 ms on, after the close) lands on nothing (round 56 let any press let go under 120 ms before the close go with the pull's own); CP-2 with Repeat's menu up, a press on a day held while a sync redraws the days: its release is heard, so a later close with no finger down raises no cover (the iPhone sent it to the day drawn away, and the cover stood 30 s over every tap)
     const state = () => ev(`return { days: !$("datePick").hidden, cover: !!$("dpShield") && !$("dpShield").hidden, menu: !$("whenBg").hidden, sets: maps.trainings.get("t1").rows.reduce((s, r) => s + (Number(r.setsDone) || 0), 0) };`);
     if (SCENE === "r57-pulltap") {
-      await ev(`const t = maps.trainings.get("t1"), ex = (id, label, name) => ({ id, label, name, sets: 3, reps: "10", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }); maps.trainings.set("t1", { ...t, rows: ["a", "b", "c", "d", "e", "f"].map((id, k) => ex(id, String(k + 1), ["Bench press", "Seated row", "Squat", "Lunge", "Plank", "Curl"][k])) }); i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(400); return true;`);
+      await ev(`const t = maps.trainings.get("t1"), ex = (id, label, name) => ({ id, label, name, sets: 3, reps: "10", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }); maps.trainings.set("t1", { ...t, rows: ["a", "b", "c", "d", "e", "f"].map((id, k) => ex(id, String(k + 1), ["Bench Press", "Seated Row", "Squat", "Lunge", "Plank", "Curl"][k])) }); i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(400); return true;`);
       await ev(`fns.openDatePicker({ clientId: "c1", title: "Reschedule", selected: fns.today(), onPick() {} }); await __wait(700); return true;`);
       const b = await ev(`const s = document.querySelector("#datePick .sheet").getBoundingClientRect(); $("datePick").style.visibility = "hidden"; const els = [...document.querySelectorAll("label.complete")].filter((x) => x.getClientRects().length).map((el) => { const r = el.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; }); $("datePick").style.visibility = ""; return els.find((c) => c.y > s.top + 20 && c.y < s.bottom - 60) || null;`);
       out.found = !!b;
@@ -1729,7 +1729,7 @@ await runScene(async (p) => {
         out.sync = await ev(`const a = document.activeElement, v = i.get().view; return { days: !!fns.datePicker() && !$("datePick").hidden, q: !$("whenBg").hidden, through: window.__through, active: a && /^(INPUT|TEXTAREA)$/.test(a.tagName) ? a.tagName : null, view: v.name + "/" + (v.id || "") };`); }
       await ev(`maps.clients.set("c2", window.__bob); fns.render(); await __wait(300); const s = $("dpShield"); if (s) s.hidden = true; return true;`); await sleep(300);
       // SA-3: Alternatives, a name typed, then a tap on the dim
-      await ev(`i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(300); maps.trainings.get("t1").rows[0].alts = []; fns.editAlts("t1", ${JSON.stringify(rid)}, false); await __wait(800); const b = document.querySelector("#altSheet .alt-addb"); if (b) b.click(); await __wait(400); const f = document.querySelector("#altSheet .alt-field"); if (f) { f.value = "Push-up"; f.dispatchEvent(new Event("input", { bubbles: true })); f.blur(); } return !!f;`); await sleep(500);
+      await ev(`i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(300); maps.trainings.get("t1").rows[0].alts = []; fns.editAlts("t1", ${JSON.stringify(rid)}, false); await __wait(800); const b = document.querySelector("#altSheet .alt-addb"); if (b) b.click(); await __wait(400); const f = document.querySelector("#altSheet .alt-field"); if (f) { f.value = "Push-Up"; f.dispatchEvent(new Event("input", { bubbles: true })); f.blur(); } return !!f;`); await sleep(500);
       await tapAt(await dimOf("altSheet")); await sleep(600); out.altTop = { asked: await asked(), up: await ev(`return !$("altSheet").hidden;`) };   // a phone (28 Dec 2026, every card as high as Apple's): nothing of the dim is above the card, a tap at its top closes and asks nothing
       await p.send("Emulation.setDeviceMetricsOverride", { width: 820, height: 1180, deviceScaleFactor: 2, mobile: true }); await sleep(600);   // an iPad: the card is as tall as what is in it, the dim over it
       await tapAt(await dimOf("altSheet")); await sleep(600);
@@ -1744,7 +1744,7 @@ await runScene(async (p) => {
       await ev(`${mk} window.__pick = fns.sheetList({ title: "Fat Burn", rows: [mk("a", "Week 1"), mk("b", "Week 2")], up: "Templates" }); await __wait(700); return true;`);
       out.deep = await lay();
       await tap("#pickUp"); await sleep(500); out.res = await ev(`return await Promise.race([window.__pick, new Promise((r) => setTimeout(() => r("pending"), 300))]);`);
-      await ev(`${mk} window.__pick = fns.sheetList({ title: "Move “Push day” to", rows: [mk("a", "My templates"), mk("b", "Fat Burn")] }); await __wait(700); return true;`);
+      await ev(`${mk} window.__pick = fns.sheetList({ title: "Move “Push day” To", rows: [mk("a", "My Templates"), mk("b", "Fat Burn")] }); await __wait(700); return true;`);
       out.top = await lay();
       await tap("#pickNo"); await sleep(500); out.res2 = await ev(`return await Promise.race([window.__pick, new Promise((r) => setTimeout(() => r("pending"), 300))]);`);
     } else if (SCENE === "v389-follow") {   // a phone's keyboard going down as the X is tapped slides the sheet to the foot (measured on the iOS 27.2 simulator): the question follows its X; played here by a window 174 points shorter, which moves the sheet and its X up as well
@@ -1887,14 +1887,14 @@ await runScene(async (p) => {
       await tap("#textNo"); await sleep(600); out.text.asked = await asked(); await pickMenu("Discard Changes"); await sleep(600); out.text.closed = await ev(`return $("textSheet").hidden;`);
       await ev(`i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(300); fns.editAlts("t1", ${JSON.stringify(rid)}, false); await __wait(800); return true;`);
       out.alt = await head("altSheet", "altX");
-      await ev(`const b = document.querySelector("#altSheet .alt-addb"); if (b) b.click(); await __wait(400); const f = document.querySelector("#altSheet .alt-field"); if (f) { f.value = "Push-up"; f.dispatchEvent(new Event("input", { bubbles: true })); f.blur(); } return !!f;`); await sleep(300);
+      await ev(`const b = document.querySelector("#altSheet .alt-addb"); if (b) b.click(); await __wait(400); const f = document.querySelector("#altSheet .alt-field"); if (f) { f.value = "Push-Up"; f.dispatchEvent(new Event("input", { bubbles: true })); f.blur(); } return !!f;`); await sleep(300);
       await tap("#altX"); await sleep(600); out.alt.asked = await asked(); await pickMenu("Discard Changes"); await sleep(600); out.alt.closed = await ev(`return $("altSheet").hidden;`);
       await ev(`i.set({ view: { name: "client", id: "c1" }, tab: "workouts" }); fns.render(); await __wait(300); fns.openReport({ detail: 0 }); await __wait(1000); return true;`);
       out.rep = await head("repSheet", "repNo"); await tap("#repNo"); await sleep(600); out.rep.closed = await ev(`return $("repSheet").hidden;`);
     }
   } else if (SCENE === "r1-draft") {   // check round 1, A-3: a template's own page with unsaved changes, two days two weeks on: Show waits for Save template, then lands on their week
     await ev(`const { TEMPLATES_ID } = await import("/app/model.js"); maps.clients.set(TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates", unit: "lb" });
-      maps.trainings.set("tp", { id: "tp", clientId: TEMPLATES_ID, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x", label: "1", name: "Push-up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
+      maps.trainings.set("tp", { id: "tp", clientId: TEMPLATES_ID, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x", label: "1", name: "Push-Up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
       i.set({ view: { name: "training", id: "tp" }, renderedTraining: null }); fns.render(); await __wait(300);
       maps.trainings.get("tp").title = "Push day B"; const d = i.get().templateDraft; if (d) d.dirty = true; fns.render(); await __wait(200); return true;`);
     await tap("#useBtn"); await sleep(300);
@@ -1921,7 +1921,7 @@ await runScene(async (p) => {
     out.root = root;
   } else if (SCENE === "templates") {
     const T = await ev(`const { TEMPLATES_ID } = await import("/app/model.js"); maps.clients.set(TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates", unit: "lb" });
-      maps.trainings.set("tp", { id: "tp", clientId: TEMPLATES_ID, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x", label: "1", name: "Push-up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
+      maps.trainings.set("tp", { id: "tp", clientId: TEMPLATES_ID, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x", label: "1", name: "Push-Up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
       i.set({ view: { name: "client", id: TEMPLATES_ID } }); fns.render(); await __wait(300); return TEMPLATES_ID;`);
     await toBob(`await fns.useForClient("tp"); return true;`);
     out.opened = await foot();
@@ -1937,7 +1937,7 @@ await runScene(async (p) => {
     await tap("#dpDone"); await sleep(600);
     out.pageAfter = { ...(await where()), note: await note(), made: (await workoutsOf("c1")).filter((w) => w.title === "Push day"), day: c, tail: await ev(`const s = $("addedWhat").querySelector(".an-t"); return s ? s.textContent : null;`) };   // (round 5, J-3) the day kept apart from the name
   } else if (SCENE === "single") {
-    await ev(`i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(200); fns.openDatePicker({ clientId: "c1", moving: "t1", title: "Move to", selected: maps.trainings.get("t1").date, onPick: (d) => { window.__picked = d; } }); await __wait(500); return true;`);
+    await ev(`i.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render(); await __wait(200); fns.openDatePicker({ clientId: "c1", moving: "t1", title: "Move To", selected: maps.trainings.get("t1").date, onPick: (d) => { window.__picked = d; } }); await __wait(500); return true;`);
     out.move = await foot();
     const d = await dayOf(9); await tapDay(d); await sleep(300);
     out.moved = { picked: await ev(`return window.__picked || null;`), day: d, up: !(await foot()).up ? false : true };

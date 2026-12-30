@@ -16,7 +16,7 @@ const gymDoc = (posts) => ({ id: G, clientId: C, kind: "gym", title: "Gym & equi
 const server = () => {
   const sb = makeSupabase();
   sb.seed("ft_clients", C, { id: C, name: "Avery Sample", unit: "lb", email: "avery@x.com", choices: { zone: { state: "deny", at: "2026-12-01T16:00:00.000Z" } } });
-  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back squat")] }, { client_id: C });
+  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back Squat")] }, { client_id: C });
   sb.rpcs.client_my_data = async () => ({ clients: [{ id: C, data: JSON.parse(JSON.stringify(sb.tables.ft_clients.get(C).data)) }], trainings: [...sb.tables.ft_trainings.values()].map((t) => ({ id: t.id, data: JSON.parse(JSON.stringify(t.data)), updated_at: t.updated_at })) });
   sb.rpcs.client_row_post = async ({ p_training, p_row, p_post }) => {      // as client-videos.sql: her first gym post makes her gym
     if (p_row === "gym" && !sb.tables.ft_trainings.get(p_training)) { if (p_training !== G) throw P0001("not allowed"); sb.seed("ft_trainings", G, gymDoc(null), { client_id: C }); }

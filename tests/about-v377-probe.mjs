@@ -48,7 +48,7 @@ await runScene(async (p) => { const o = await p.evalJs(`(async () => {
   await seed(); fns.showClientCard(); await __wait(300);
   o.card = { goals: T($("cardGoals")), safety: T($("cardSafety")) }; $("cardGoals").click(); await __wait(300); o.card.goalsPage = { goals: vis("vGoals"), about: vis("vAbout") };
   $("back").click(); await __wait(400); $("cardSafety").click(); await __wait(300); o.card.safetyPage = { safety: vis("vSafety"), about: vis("vAbout") };
-  /* nothing agreed yet: the goals as ever, the health rows greyed, Not set, no tap, the line under Training says why */
+  /* nothing agreed yet: the goals as ever, the health rows greyed, Not Set, no tap, the line under Training says why */
   await seed({ choices: { zone: AG.zone }, health: undefined }); $("tileGoals").click(); await __wait(400);
   o.waiting = { rows: rows().map((r) => [r.f, r.sub || r.val, r.off]), greyed: ["aboutGoals", "aboutTraining", "aboutMedical", "aboutEmergency"].map((k) => $(k).classList.contains("ab-off")), foot: T($("aboutFoot")), preg: $("vAbout").querySelector(".ios-switch").disabled, calls: $("vAbout").querySelectorAll(".call-disc").length,
     dim: getComputedStyle(row("limits")).opacity, swOpacity: getComputedStyle($("vAbout").querySelector(".ios-switch")).opacity };

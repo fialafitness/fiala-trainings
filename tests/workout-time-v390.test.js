@@ -15,7 +15,7 @@ import { validateBackup, TIME_RE, timeOf, TEMPLATES_ID } from "../app/model.js";
 const app = await load();
 const { fns, maps } = app;
 const day = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return fns.localIso(d); };   // local days, never UTC
-const W = (id, extra) => ({ id, clientId: "c1", title: "Legs", date: day(0), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: id + "r", label: "1", name: "Back squat", sets: 3, reps: "5", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }], ...(extra || {}) });
+const W = (id, extra) => ({ id, clientId: "c1", title: "Legs", date: day(0), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: id + "r", label: "1", name: "Back Squat", sets: 3, reps: "5", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }], ...(extra || {}) });
 const setup = (clientMode, sb) => { app.reset(); app.set({ ...(sb ? { sb, backend: clientMode ? fns.clientBackend : fns.cloudBackend } : {}), signedIn: true, clientMode, myClientId: clientMode ? "c1" : null, tab: "workouts" }); maps.clients.set("c1", { id: "c1", name: "Jane Smith", unit: "lb" }); };
 const settle = async () => { const until = Date.now() + 15000; do await tick(5); while ((app.get().inflight > 0 || maps.timers.size) && Date.now() < until); };
 

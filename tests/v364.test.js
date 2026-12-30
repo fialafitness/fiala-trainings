@@ -72,7 +72,7 @@ test("v364 (v358's R2-5, his pick): a paused client made Active again: the worko
   app.set({ signedIn: true, clientMode: false, myClientId: null, tab: "workouts" });
   maps.clients.set(TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates", packages: [] });
   maps.clients.set("c1", { id: "c1", name: "Jane Smith", unit: "lb", notes: { log: [] }, paused: true });
-  const row = { id: "r", label: "1", name: "Back squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "" };
+  const row = { id: "r", label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "" };
   for (const n of [-6, -4, -2]) maps.trainings.set("m" + n, { id: "m" + n, clientId: "c1", title: "Legs", date: day(n), createdAt: day(n - 7) + "T12:00:00.000Z", completedAt: null, inPerson: true, skippedAt: null, rows: [{ ...row, id: "r" + n }] });
   app.set({ view: { name: "client", id: "c1" } }); fns.render();
   assert.strictEqual(fns.clientNews(maps.clients.get("c1")).others.filter((o) => o.k === "miss").length, 3, "three missed while she was paused");
@@ -88,19 +88,19 @@ test("v364 (v358's R2-5, his pick): a paused client made Active again: the worko
 test("v364 on the real page (headless Chrome): Carry over under When it's done; Plan, Starts and Ends as the app's own menus; the day picker's coloured days, its line, Cancel and Done; the day already set marked; the report's Month", () => {
   const out = JSON.parse(execFileSync(process.execPath, [path.join(here, "v364-probe.mjs")], { encoding: "utf8", timeout: 180000 }));
   assert.ok(!out.error, out.error);
-  assert.deepStrictEqual(out.carry, { renew: ["When it’s done", "Carry over unused sessions"], pause: ["When it’s done"], sessions: ["Length", "Sessions included", "Sessions", "Session type", "In person by default"] }, "Carry over right under When it's done, with Renew; the sessions' card without it (Not-done.jpg)");
+  assert.deepStrictEqual(out.carry, { renew: ["When It’s Done", "Carry Over Unused Sessions"], pause: ["When It’s Done"], sessions: ["Length", "Sessions Included", "Sessions", "Session Type", "In Person by Default"] }, "Carry over right under When it's done, with Renew; the sessions' card without it (Not-done.jpg)");
   const m = out.menus, nat = daysLater(m.s0, 27), wd = (d) => new Date(d + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", ...(new Date(d + "T12:00:00").getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) });
   assert.deepStrictEqual(m.kind, { plan: "BUTTON", starts: "BUTTON", ends: "BUTTON" }, "the app's own pop-up buttons, never the browser's select or date box");
   assert.deepStrictEqual(m.planRows.map((r) => [r.label, r.ticked]), [["None", false], ["Concierge Month", false], ["4-Week Program", true], ["In-home 10", false]], "Plan: the app's menu, the package in effect ticked (Month-and-Plan.jpg)");
   assert.deepStrictEqual(m.startRows, [{ label: "Today", sub: "", ticked: false }, { label: "Select Date", sub: wd(m.s0), ticked: true }], "Starts: Today or Select Date (Starts-idea.jpg)");
-  assert.deepStrictEqual(m.endRows, [{ label: "After 4 weeks", sub: wd(nat), ticked: true }, { label: "Sunday after 4 weeks", sub: wd(sundayAfter(nat)), ticked: false }, { label: "Select Date", sub: "", ticked: false }], "Ends: After 4 weeks, Sunday after 4 weeks (her 4 weeks end on a Tuesday), Select Date (Sunday-end.jpg)");
+  assert.deepStrictEqual(m.endRows, [{ label: "After 4 Weeks", sub: wd(nat), ticked: true }, { label: "Sunday After 4 Weeks", sub: wd(sundayAfter(nat)), ticked: false }, { label: "Select Date", sub: "", ticked: false }], "Ends: After 4 weeks, Sunday after 4 weeks (her 4 weeks end on a Tuesday), Select Date (Sunday-end.jpg)");
   assert.deepStrictEqual([m.values, m.foot], [[wd(m.s0), wd(nat)], true], "the rows' days; no grey line while Ends is her own length");
   const e = out.ends;
   assert.deepStrictEqual(e.open, { title: "Ends", foot: true, line: "4 weeks · Ends " + wd(nat), sel: 0 }, "Select Date: the days, their line and Done");
   assert.deepStrictEqual(e.look, { days: 30, more: 2, end: daysLater(nat, 2), start: m.s0, light: "rgba(111, 107, 153, 0.17)", dark: "rgba(111, 107, 153, 0.36)", circle: "rgb(111, 107, 153)", number: "rgb(255, 255, 255)", line: "4 weeks and 2 days · Ends " + wd(daysLater(nat, 2)), still: true }, "a day two past its length tapped: her 4 weeks light, the 2 days added darker, the last day in the purple circle (Ends-editable.jpg); nothing saved yet");
   assert.deepStrictEqual(e.cancelled, { closed: true, same: true }, "Cancel changes nothing");
   assert.deepStrictEqual(e.done, { closed: true, until: true, end: wd(daysLater(nat, 2)), foot: "4 weeks and 2 days." }, "Done: Ends that day, the grey line under it");
-  assert.deepStrictEqual(e.after.map((r) => [r.label, r.sub, r.ticked]), [["After 4 weeks", wd(nat), false], ["Sunday after 4 weeks", wd(sundayAfter(nat)), false], ["Select Date", wd(daysLater(nat, 2)), true]], "its menu then: Select Date ticked with the day (After 4 weeks puts it back)");
+  assert.deepStrictEqual(e.after.map((r) => [r.label, r.sub, r.ticked]), [["After 4 Weeks", wd(nat), false], ["Sunday After 4 Weeks", wd(sundayAfter(nat)), false], ["Select Date", wd(daysLater(nat, 2)), true]], "its menu then: Select Date ticked with the day (After 4 weeks puts it back)");
   const s = out.starts;
   assert.deepStrictEqual([s.look.days, s.look.more, s.look.start, /^4 weeks · Ends /.test(s.look.line)], [28, 0, true, true], "Starts' Select Date: a day tapped colours its 4 weeks (Starts-idea.jpg)");
   assert.deepStrictEqual(s.ask && s.ask.yes, "Start Over", "on a package already running Done asks first: it starts over from that day, sessions too");

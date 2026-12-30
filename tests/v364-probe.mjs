@@ -14,7 +14,7 @@ await runScene(async (p) => {
   // 1. the builder: Carry over right under When it's done, and only beside Renew
   out.carry = await p.evalJs(`(async () => { ${lib} __seed({ view: "client" }); tpl(); f.showPackages(); await __wait(100); f.openPk("pc", ${tap}); await __wait(450);
     const cards = () => [...$("pkForm").querySelectorAll(":scope > ul")].map((ul) => [...ul.children].map((li) => (li.querySelector(".srow > span") || li).textContent.trim()));
-    const done = (cs) => cs.find((c) => c[0] === "When it\u2019s done") || null;
+    const done = (cs) => cs.find((c) => c[0] === "When It\u2019s Done") || null;
     const renew = cards(); $("pkDone").value = "pause"; $("pkDone").dispatchEvent(new Event("change")); await __wait(100); const pause = cards(); f.closePk(); return { renew: done(renew), pause: done(pause), sessions: renew.find((c) => c[0] === "Length") }; })()`);
   // 2. Plan & Access: the Plan pop-up's menu, Starts' and Ends' menus (a 4-week package that pauses, started on a Wednesday a week ago)
   out.menus = await p.evalJs(`(async () => { ${lib} const s0 = (() => { let d = day(-7); while (new Date(d + "T12:00:00").getDay() !== 3) d = (() => { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() - 1); return f.localIso(x); })(); return d; })();

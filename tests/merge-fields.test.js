@@ -152,7 +152,7 @@ const news = () => { const x = fns.clientNews(maps.clients.get(C)); return { not
 test("a note of Jane's read on the iPad stays read when the Mac, not synced since, reads her other note: both are read on the server, and after the Mac's next sync neither shows as news (the twenty-third check round: the Mac's list replaced the iPad's, and the note on Leg press came back as news on both devices)", async () => {
   marksHeld();
   const sb = makeSupabase(); coach(sb); let log = {};
-  sb.seed("ft_clients", C, JANE()); sb.seed("ft_trainings", W1, finished(W1, -1, [exRow("r1", "1", "Leg press", "Knee felt tight"), exRow("r2", "2", "Leg curl", "Easy today")]), { client_id: C });
+  sb.seed("ft_clients", C, JANE()); sb.seed("ft_trainings", W1, finished(W1, -1, [exRow("r1", "1", "Leg Press", "Knee felt tight"), exRow("r2", "2", "Leg Curl", "Easy today")]), { client_id: C });
   try {
     await sync();
     log.before = news().notes;
@@ -169,11 +169,11 @@ test("a note of Jane's read on the iPad stays read when the Mac, not synced sinc
 test("a workout Jane finished, cleared from the New list on the iPad, stays cleared when the Mac, not synced since, leaves its own New list (markWorkoutsSeen): every one is read on the server, and after the Mac's next sync none is new (the twenty-third check round: the Mac's list of two replaced the iPad's three, and her newest workout was New again)", async () => {
   const sb = makeSupabase(); coach(sb); let log = {};
   sb.seed("ft_clients", C, JANE());
-  sb.seed("ft_trainings", W1, finished(W1, -3, [exRow("a1", "1", "Back squat")]), { client_id: C }); sb.seed("ft_trainings", W2, finished(W2, -2, [exRow("a2", "1", "Back squat")]), { client_id: C });
+  sb.seed("ft_trainings", W1, finished(W1, -3, [exRow("a1", "1", "Back Squat")]), { client_id: C }); sb.seed("ft_trainings", W2, finished(W2, -2, [exRow("a2", "1", "Back Squat")]), { client_id: C });
   try {
     await sync();                                                         // the Mac knows W1 and W2, both New
     log.before = news().finished;
-    sb.seed("ft_trainings", W3, finished(W3, -1, [exRow("a3", "1", "Back squat")]), { client_id: C });   // she finishes a third; the iPad syncs, its New list shown and left: all three read
+    sb.seed("ft_trainings", W3, finished(W3, -1, [exRow("a3", "1", "Back Squat")]), { client_id: C });   // she finishes a third; the iPad syncs, its New list shown and left: all three read
     onIpad(sb, "ft_clients", C, (d) => { d.seenFinished = [W1, W2, W3]; d.seenDoneAt = "2026-11-24T18:00:00.000Z"; });
     fns.markWorkoutsSeen(maps.clients.get(C)); await settle();            // the Mac: its New list (W1, W2) shown and left
     log.server = [...sb.tables.ft_clients.get(C).data.seenFinished].sort();
@@ -188,7 +188,7 @@ test("a note the Mac forgot stays forgotten through the merge: Jane deleted her 
   marksHeld();
   const sb = makeSupabase(); coach(sb); let log = {};
   sb.seed("ft_clients", C, { ...JANE(), seenNotes: [seenMark(W1, "r1", "1")] });   // her note on Leg press, read long ago
-  sb.seed("ft_trainings", W1, finished(W1, -1, [exRow("r1", "1", "Leg press", "Knee felt tight"), exRow("r2", "2", "Leg curl", "Easy today")]), { client_id: C });
+  sb.seed("ft_trainings", W1, finished(W1, -1, [exRow("r1", "1", "Leg Press", "Knee felt tight"), exRow("r2", "2", "Leg Curl", "Easy today")]), { client_id: C });
   try {
     await sync();
     onIpad(sb, "ft_trainings", W1, (d) => { const r = d.rows.find((x) => x.id === "r1"); delete r.clientNote; delete r.clientNoteBy; delete r.clientNoteAt; });   // her phone: that note deleted
@@ -200,11 +200,11 @@ test("a note the Mac forgot stays forgotten through the merge: Jane deleted her 
     await sync();
     log.after = news().notes; log.phone = sb.tables.ft_clients.get(C).data.phone;
   } finally { done(); }
-  assert.deepStrictEqual(log, { server: [seenMark(W1, "r2", "2")], after: [noteId(W1, "r1")], phone: "3105550199" }, "her new note on Leg press is not news (the forgotten note came back as read), or the iPad's phone number was lost: " + JSON.stringify(log));
+  assert.deepStrictEqual(log, { server: [seenMark(W1, "r2", "2")], after: [noteId(W1, "r1")], phone: "3105550199" }, "her new note on Leg Press is not news (the forgotten note came back as read), or the iPad's phone number was lost: " + JSON.stringify(log));
 });
 
 // ---------- the twenty-fourth check round: an id either device let go stays gone, the copy on screen joins, only ids join ----------
-const threeNotes = () => finished(W1, -1, [exRow("r1", "1", "Leg press", "Knee felt tight"), exRow("r2", "2", "Leg curl", "Easy today"), exRow("r3", "3", "Calf raise", "Calf cramped")]);
+const threeNotes = () => finished(W1, -1, [exRow("r1", "1", "Leg Press", "Knee felt tight"), exRow("r2", "2", "Leg Curl", "Easy today"), exRow("r3", "3", "Calf raise", "Calf cramped")]);
 const dropNote = (d, rid) => { const r = d.rows.find((x) => x.id === rid); delete r.clientNote; delete r.clientNoteBy; delete r.clientNoteAt; };   // her phone: her note on that exercise deleted
 const newNote = (d, rid, text) => Object.assign(d.rows.find((x) => x.id === rid), { clientNote: text, clientNoteBy: "client", clientNoteAt: "2026-11-24T19:00:00.000Z" });   // her phone: a new note on that exercise (the same exercise, so the same id: noteId)
 const listOf = (c, f) => [...((c && c[f]) || [])].sort();
@@ -226,15 +226,15 @@ test("a note the iPad let go stays gone when the Mac, not synced since, reads an
     log.after = news().notes;
   } finally { done(); }
   const read = [seenMark(W1, "r2", "2"), seenMark(W1, "r3", "3")];
-  assert.deepStrictEqual(log.before, [noteId(W1, "r2"), noteId(W1, "r3")], "(the setup: her notes on Leg curl and Calf raise are news on the Mac): " + JSON.stringify(log));
+  assert.deepStrictEqual(log.before, [noteId(W1, "r2"), noteId(W1, "r3")], "(the setup: her notes on Leg Curl and Calf raise are news on the Mac): " + JSON.stringify(log));
   assert.deepStrictEqual({ server: log.server, mac: log.mac }, { server: read, mac: read }, "the note the iPad let go came back as read (on the server, or on the Mac's screen): " + JSON.stringify(log));
-  assert.deepStrictEqual(log.after, [noteId(W1, "r1")], "her new note on Leg press is not news: " + JSON.stringify(log));
+  assert.deepStrictEqual(log.after, [noteId(W1, "r1")], "her new note on Leg Press is not news: " + JSON.stringify(log));
 });
 
 test("a finish the iPad let go stays gone when the Mac, not synced since, leaves its New list: Jane took back her finish of the Legs two days ago (Undo); the iPad, synced, left its New list (its list let that finish go); the Mac then left its own; the server and the Mac hold only yesterday's, and when she finishes the earlier one again it is New (the twenty-fourth check round: the Mac's older list put the finish taken back in again as read, and her second finish never showed as New)", async () => {
   const sb = makeSupabase(); coach(sb); let log = {};
   sb.seed("ft_clients", C, { ...JANE(), seenFinished: [W1], seenDoneAt: "2026-11-23T10:00:00.000Z" });   // the one two days ago, finished and seen long ago
-  sb.seed("ft_trainings", W1, finished(W1, -2, [exRow("a1", "1", "Back squat")]), { client_id: C }); sb.seed("ft_trainings", W2, finished(W2, -1, [exRow("a2", "1", "Back squat")]), { client_id: C });
+  sb.seed("ft_trainings", W1, finished(W1, -2, [exRow("a1", "1", "Back Squat")]), { client_id: C }); sb.seed("ft_trainings", W2, finished(W2, -1, [exRow("a2", "1", "Back Squat")]), { client_id: C });
   try {
     await sync();                                                         // the Mac's last sync: yesterday's is New
     log.before = news().finished;
@@ -316,10 +316,10 @@ const DELETE_LINES = ["t.rows = t.rows.filter((x) => x.id !== r.id); renumber(t,
 const cardsOf = (rows) => { const ys = JSON.parse(JSON.stringify(rows || [])); tidyLabels(ys); ys.sort((a, b) => cmpLabel(a.label, b.label)); return fns.groupsOf(ys).map((g) => g.rows.map((r) => r.label + " " + r.name).join(" + ")); };   // the cards as the page draws them: its numbers tidied (normalizeLabels), a superset one card
 const together = (cards) => cards.map((c) => c.split(" + ").map((x) => x.replace(/^\S+ /, "")).sort().join(" + ")).sort();   // which exercises share a card, whatever its number
 
-for (const change of Object.keys(MAC_CHANGE)) test("an exercise deleted on the iPad and changed on the Mac, open on that workout and not synced since (" + change + "), comes back after the others, on a number of its own: the iPad deleted Back squat, exercise 1 of Jane's Legs (Leg curl and Calf raise closed up to 1 and 2); the server, the Mac and the Mac after its next sync draw three cards, 1 Leg curl, 2 Calf raise, 3 Back squat, with the Mac's change (the twenty-fourth check round: Back squat kept its old 1 beside Leg curl's new 1, a superset nobody made, saved to the server and her phone)", async () => {
-  for (const line of DELETE_LINES) assert.ok(src.includes(line), "(the setup: main.js's Delete exercise, reps box, weight box or Mark set as not done no longer reads as this file copies it): " + line);
+for (const change of Object.keys(MAC_CHANGE)) test("an exercise deleted on the iPad and changed on the Mac, open on that workout and not synced since (" + change + "), comes back after the others, on a number of its own: the iPad deleted Back Squat, exercise 1 of Jane's Legs (Leg Curl and Calf raise closed up to 1 and 2); the server, the Mac and the Mac after its next sync draw three cards, 1 Leg Curl, 2 Calf raise, 3 Back Squat, with the Mac's change (the twenty-fourth check round: Back Squat kept its old 1 beside Leg Curl's new 1, a superset nobody made, saved to the server and her phone)", async () => {
+  for (const line of DELETE_LINES) assert.ok(src.includes(line), "(the setup: main.js's Delete Exercise, reps box, weight box or Mark set as not done no longer reads as this file copies it): " + line);
   const sb = makeSupabase(); coach(sb); let log = {}; const [edit, kept] = MAC_CHANGE[change];
-  sb.seed("ft_clients", C, JANE()); sb.seed("ft_trainings", W1, legs([lift("r1", "1", "Back squat", change === "Mark set 1 as not done"), lift("r2", "2", "Leg curl"), lift("r3", "3", "Calf raise")]), { client_id: C });
+  sb.seed("ft_clients", C, JANE()); sb.seed("ft_trainings", W1, legs([lift("r1", "1", "Back Squat", change === "Mark set 1 as not done"), lift("r2", "2", "Leg Curl"), lift("r3", "3", "Calf raise")]), { client_id: C });
   try {
     await sync();                                                         // the Mac's last sync
     iPadDeletes(sb, "r1"); log.iPad = cardsOf(sb.tables.ft_trainings.get(W1).data.rows);
@@ -328,14 +328,14 @@ for (const change of Object.keys(MAC_CHANGE)) test("an exercise deleted on the i
     log.server = cardsOf(sb.tables.ft_trainings.get(W1).data.rows); log.mac = cardsOf(maps.trainings.get(W1).rows); log.kept = !!sq && kept(sq);
     await sync(); log.after = cardsOf(maps.trainings.get(W1).rows);
   } finally { done(); }
-  const want = ["1 Leg curl", "2 Calf raise", "3 Back squat"];
-  assert.deepStrictEqual(log.iPad, ["1 Leg curl", "2 Calf raise"], "(the setup: the iPad's Delete exercise closes up the rest): " + JSON.stringify(log));
-  assert.deepStrictEqual({ server: log.server, mac: log.mac, after: log.after, kept: log.kept }, { server: want, mac: want, after: want, kept: true }, "Back squat shares a card with the exercise the iPad moved onto its number (a superset nobody made), or the Mac's change on it was lost: " + JSON.stringify(log));
+  const want = ["1 Leg Curl", "2 Calf raise", "3 Back Squat"];
+  assert.deepStrictEqual(log.iPad, ["1 Leg Curl", "2 Calf raise"], "(the setup: the iPad's Delete exercise closes up the rest): " + JSON.stringify(log));
+  assert.deepStrictEqual({ server: log.server, mac: log.mac, after: log.after, kept: log.kept }, { server: want, mac: want, after: want, kept: true }, "Back Squat shares a card with the exercise the iPad moved onto its number (a superset nobody made), or the Mac's change on it was lost: " + JSON.stringify(log));
 });
 
-for (const route of ["online", "with no signal, then a sync first", "with no signal, then the waiting save first"]) test("a superset deleted on the iPad and changed on the Mac, both its exercises, not synced since (" + route + "), comes back whole after the others: the iPad deleted superset 1 of Jane's Legs (1a Back squat, 1b Lunge; Leg curl and Calf raise closed up to 1 and 2); the server, the Mac and the Mac after its next sync draw 1 Leg curl, 2 Calf raise, then 3a Back squat and 3b Lunge, one superset (the twenty-fourth check round: Leg curl's new 1 joined them, a tri-set nobody made)", async () => {
+for (const route of ["online", "with no signal, then a sync first", "with no signal, then the waiting save first"]) test("a superset deleted on the iPad and changed on the Mac, both its exercises, not synced since (" + route + "), comes back whole after the others: the iPad deleted superset 1 of Jane's Legs (1a Back Squat, 1b Lunge; Leg Curl and Calf raise closed up to 1 and 2); the server, the Mac and the Mac after its next sync draw 1 Leg Curl, 2 Calf raise, then 3a Back Squat and 3b Lunge, one superset (the twenty-fourth check round: Leg Curl's new 1 joined them, a tri-set nobody made)", async () => {
   const sb = makeSupabase(); coach(sb); let log = {};
-  sb.seed("ft_clients", C, JANE()); sb.seed("ft_trainings", W1, legs([lift("r1", "1a", "Back squat"), lift("r4", "1b", "Lunge"), lift("r2", "2", "Leg curl"), lift("r3", "3", "Calf raise")]), { client_id: C });
+  sb.seed("ft_clients", C, JANE()); sb.seed("ft_trainings", W1, legs([lift("r1", "1a", "Back Squat"), lift("r4", "1b", "Lunge"), lift("r2", "2", "Leg Curl"), lift("r3", "3", "Calf raise")]), { client_id: C });
   try {
     await sync();
     iPadDeletes(sb, "r1", "r4");
@@ -349,15 +349,15 @@ for (const route of ["online", "with no signal, then a sync first", "with no sig
     log.server = cardsOf(sb.tables.ft_trainings.get(W1).data.rows); log.mac = cardsOf(maps.trainings.get(W1).rows); log.waiting = [...maps.dirty.keys()];
     await sync(); log.after = cardsOf(maps.trainings.get(W1).rows);
   } finally { done(); }
-  const want = ["1 Leg curl", "2 Calf raise", "3a Back squat + 3b Lunge"];
+  const want = ["1 Leg Curl", "2 Calf raise", "3a Back Squat + 3b Lunge"];
   if (route !== "online") assert.deepStrictEqual(log.offline, { offline: true, waiting: ["trainings/" + W1] }, "(the setup: the Mac's changes wait for the signal): " + JSON.stringify(log));
-  assert.deepStrictEqual({ server: log.server, mac: log.mac, waiting: log.waiting, after: log.after }, { server: want, mac: want, waiting: [], after: want }, "the superset the iPad deleted took in Leg curl (a tri-set nobody made), or came back split: " + JSON.stringify(log));
+  assert.deepStrictEqual({ server: log.server, mac: log.mac, waiting: log.waiting, after: log.after }, { server: want, mac: want, waiting: [], after: want }, "the superset the iPad deleted took in Leg Curl (a tri-set nobody made), or came back split: " + JSON.stringify(log));
 });
 
 test("no change for a superset the iPad only shortened, the Mac open all along and not synced since: the iPad deleted Lunge (1b) from superset 1 and the Mac changed Lunge: it stays in superset 1 with Back squat (the twenty-fourth check round's rule moves an exercise deleted there and kept here only off a number the iPad gave another exercise, and a superset moves whole); and a superset the Mac's own Delete exercise only renumbered stays deleted: the iPad deleted superset 2 (2a Lunge, 2b Step-up) and the Mac deleted Back squat, exercise 1 (its Delete exercise moved 2a and 2b to 1a and 1b, their number and nothing else): Leg curl is the only card left (v321, the twenty-sixth check round, R26-MRG-1: a number changed here read as a change, and the superset came back)", async () => {
   const CASES = {
-    "the iPad deletes Lunge, the Mac changed it": [[lift("r1", "1a", "Back squat"), lift("r4", "1b", "Lunge"), lift("r2", "2", "Leg curl")], (sb) => iPadDeletes(sb, "r4"), () => MAC_CHANGE["its planned reps"][0]("r4"), ["Back squat + Lunge", "Leg curl"]],
-    "the iPad deletes superset 2, the Mac deletes Back squat": [[lift("r1", "1", "Back squat"), lift("r4", "2a", "Lunge"), lift("r5", "2b", "Step-up"), lift("r2", "3", "Leg curl")], (sb) => iPadDeletes(sb, "r4", "r5"), () => { const t = maps.trainings.get(W1), r = macRow("r1"); t.rows = t.rows.filter((x) => x.id !== r.id); fns.renumber(t, r); fns.touchState(W1, "orderDel"); }, ["Leg curl"]],   // the card's Delete exercise (deleteRow), once its question is answered (DELETE_LINES[0]: it claims the order)
+    "the iPad deletes Lunge, the Mac changed it": [[lift("r1", "1a", "Back Squat"), lift("r4", "1b", "Lunge"), lift("r2", "2", "Leg Curl")], (sb) => iPadDeletes(sb, "r4"), () => MAC_CHANGE["its planned reps"][0]("r4"), ["Back Squat + Lunge", "Leg Curl"]],
+    "the iPad deletes superset 2, the Mac deletes Back Squat": [[lift("r1", "1", "Back Squat"), lift("r4", "2a", "Lunge"), lift("r5", "2b", "Step-up"), lift("r2", "3", "Leg Curl")], (sb) => iPadDeletes(sb, "r4", "r5"), () => { const t = maps.trainings.get(W1), r = macRow("r1"); t.rows = t.rows.filter((x) => x.id !== r.id); fns.renumber(t, r); fns.touchState(W1, "orderDel"); }, ["Leg Curl"]],   // the card's Delete exercise (deleteRow), once its question is answered (DELETE_LINES[0]: it claims the order)
   };
   const got = {}, wanted = {}, drawn = {};
   for (const [how, [rows, ipad, mac, end]] of Object.entries(CASES)) {
@@ -370,7 +370,7 @@ test("no change for a superset the iPad only shortened, the Mac open all along a
     } finally { done(); }
     wanted[how] = { server: end, mac: end, waiting: [] };
   }
-  assert.deepStrictEqual(got, wanted, "a superset the iPad only shortened was split, or one the Mac renumbered came back split or joined with Leg curl: " + JSON.stringify(drawn));
+  assert.deepStrictEqual(got, wanted, "a superset the iPad only shortened was split, or one the Mac renumbered came back split or joined with Leg Curl: " + JSON.stringify(drawn));
 });
 
 // ---------- both devices add an exercise before either synced (the twenty-fifth check round, R25-MRG-1, R25-MRG-4) ----------
@@ -392,7 +392,7 @@ const ADD_LINES = [                                                       // mai
   "const markNamed = () => { if (S.clientMode) return; if (!trainerNamed.has(t.id)) trainerNamed.set(t.id, new Set()); trainerNamed.get(t.id).add(r.id); };",
   'r.label = n; lastEditedId = r.id; ownNumber(from); q(".label").value = n; numpick.hidden = true; takeCardSets(cur); closeUp(cur); save(); S.renderedTraining = null; render();',   // v328: the numbers closed up (closeNumbers)   // (v321, R26-CRD-7: the picker also moves the card state with the number, ownNumber; card state is no part of what this file reads)
 ];
-const addHeld = () => { for (const line of ADD_LINES) assert.ok(src.includes(line), "(the setup: main.js's + Add exercise, name box or number picker no longer reads as this file copies it): " + line); };
+const addHeld = () => { for (const line of ADD_LINES) assert.ok(src.includes(line), "(the setup: main.js's + Add Exercise, name box or number picker no longer reads as this file copies it): " + line); };
 const iPadAdds = (sb, id, name, join) => onIpad(sb, "ft_trainings", W1, (d) => {   // the iPad: + Add exercise (newRow(nextLabel(t))), its name typed, and with join its number picked (its page tidies the numbers), its save landed
   let max = 0; for (const r of d.rows) { const k = labelKey(r.label)[0]; if (Number.isFinite(k)) max = Math.max(max, k); }
   d.rows.push({ id, label: String(max + 1), name, sets: 4, reps: "", tempo: "", rest: "", weights: [], repsDone: [], setsDone: 0, note: "" });
@@ -402,10 +402,10 @@ const onWorkout = (fn) => { app.set({ view: { name: "training", id: W1 }, render
 const macPage = () => onWorkout(() => fns.render());                    // the Mac's page drawn: its numbers tidied and saved (renderTraining: normalizeLabels, tidySave)
 const macNew = (name) => { onWorkout(() => fns.addExercise()); const t = maps.trainings.get(W1), r = t.rows[t.rows.length - 1]; r.name = name; if (!maps.trainerNamed.has(W1)) maps.trainerNamed.set(W1, new Set()); maps.trainerNamed.get(W1).add(r.id); fns.scheduleSave("trainings", W1); return r.id; };   // the Mac: + Add exercise (main.js addExercise: numbered next, saved), then its name typed (the name box: r.name, markNamed, save)
 const macJoins = (rid, num) => { const r = macRow(rid), prev = r.label; r.label = String(num); fns.closeNumbers(maps.trainings.get(W1), r, prev); fns.scheduleSave("trainings", W1); macPage(); };   // the card's number picker: that number, saved, the page drawn again (3 and 3 tidied into 3a and 3b, and saved)
-const two = () => [lift("r1", "1", "Back squat"), lift("r2", "2", "Leg curl")];
+const two = () => [lift("r1", "1", "Back Squat"), lift("r2", "2", "Leg Curl")];
 const signalBack = async (sb, route) => { sb.setFail(null); app.set({ offline: false }); if (route.endsWith("a sync first")) await sync(); else { fns.flushOne("trainings", W1); await settle(); } };   // the signal back on the Mac, then a sync first or its waiting save first
 
-for (const route of ["online", "with no signal, then a sync first", "with no signal, then the waiting save first"]) test("both devices add an exercise to Jane's Legs before either synced (" + route + "): the iPad added Plank and the Mac, open on the workout, Calf raise, + Add exercise numbering each 3; the server, the Mac and the Mac after its next sync draw four cards, 1 Back squat, 2 Leg curl, 3 Plank, 4 Calf raise (the twenty-fifth check round, R25-MRG-1: both kept 3, and the page made them one superset nobody made, 3a Calf raise + 3b Plank, saved to the server and her phone)", async () => {
+for (const route of ["online", "with no signal, then a sync first", "with no signal, then the waiting save first"]) test("both devices add an exercise to Jane's Legs before either synced (" + route + "): the iPad added Plank and the Mac, open on the workout, Calf raise, + Add exercise numbering each 3; the server, the Mac and the Mac after its next sync draw four cards, 1 Back Squat, 2 Leg Curl, 3 Plank, 4 Calf raise (the twenty-fifth check round, R25-MRG-1: both kept 3, and the page made them one superset nobody made, 3a Calf raise + 3b Plank, saved to the server and her phone)", async () => {
   addHeld();
   const sb = makeSupabase(); coach(sb); let log = {};
   sb.seed("ft_clients", C, JANE()); sb.seed("ft_trainings", W1, legs(two()), { client_id: C });
@@ -419,8 +419,8 @@ for (const route of ["online", "with no signal, then a sync first", "with no sig
     log.server = cardsOf(sb.tables.ft_trainings.get(W1).data.rows); log.mac = cardsOf(maps.trainings.get(W1).rows); log.waiting = [...maps.dirty.keys()];
     await sync(); log.after = cardsOf(maps.trainings.get(W1).rows);
   } finally { done(); }
-  const want = ["1 Back squat", "2 Leg curl", "3 Plank", "4 Calf raise"];
-  assert.deepStrictEqual([log.iPad, log.macAlone], [["1 Back squat", "2 Leg curl", "3 Plank"], ["1 Back squat", "2 Leg curl", "3 Calf raise"]], "(the setup: each device's + Add exercise numbered its new exercise 3): " + JSON.stringify(log));
+  const want = ["1 Back Squat", "2 Leg Curl", "3 Plank", "4 Calf raise"];
+  assert.deepStrictEqual([log.iPad, log.macAlone], [["1 Back Squat", "2 Leg Curl", "3 Plank"], ["1 Back Squat", "2 Leg Curl", "3 Calf raise"]], "(the setup: each device's + Add exercise numbered its new exercise 3): " + JSON.stringify(log));
   if (route !== "online") assert.deepStrictEqual(log.offline, { offline: true, waiting: ["trainings/" + W1] }, "(the setup: the Mac's save waits for the signal): " + JSON.stringify(log));
   assert.deepStrictEqual({ server: log.server, mac: log.mac, waiting: log.waiting, after: log.after }, { server: want, mac: want, waiting: [], after: want }, "Plank and Calf raise share a card (a superset nobody made), or one was lost: " + JSON.stringify(log));
 });
@@ -428,11 +428,11 @@ for (const route of ["online", "with no signal, then a sync first", "with no sig
 test("both devices adding exercises keep each one's cards as made, the Mac with no signal while it works, then its waiting save once the signal is back: the iPad's two (Plank, Side plank) and the Mac's one (Calf raise) make 3, 4 and 5; the Mac's own superset (Calf raise, then Step-up given its number, 3) and the iPad's Plank make 3 Plank and the superset 4a and 4b; a new exercise each joined into superset 2 (the number picker) makes one superset of four; the iPad deleted Calf raise (3) and the Mac changed it and joined a new Step-up to it: one superset, 3a Calf raise + 3b Step-up; and no change for the Mac's own superset and Hip thrust after it when the iPad renamed the workout (the twenty-fifth check round, R25-MRG-1: a superset nobody made, a tri-set, and the twenty-fourth round's rule splitting his own superset into 3 Step-up and 4 Calf raise)", async () => {
   addHeld();
   const CASES = {                                                         // [the rows seeded, the iPad's change, the Mac's change, the cards after]
-    "the iPad adds two, the Mac one": [two(), (sb) => { iPadAdds(sb, "r8", "Plank"); iPadAdds(sb, "r7", "Side plank"); }, () => macNew("Calf raise"), ["1 Back squat", "2 Leg curl", "3 Plank", "4 Side plank", "5 Calf raise"]],
-    "the Mac makes a superset of its own, the iPad adds one": [two(), (sb) => iPadAdds(sb, "r8", "Plank"), () => { macNew("Calf raise"); macJoins(macNew("Step-up"), 3); }, ["1 Back squat", "2 Leg curl", "3 Plank", "4a Calf raise + 4b Step-up"]],
-    "each joins a new exercise into superset 2": [[lift("r1", "1", "Back squat"), lift("r2", "2a", "Leg curl"), lift("r3", "2b", "Lunge")], (sb) => iPadAdds(sb, "r8", "Plank", 2), () => macJoins(macNew("Step-up"), 2), ["1 Back squat", "2a Leg curl + 2b Lunge + 2c Step-up + 2d Plank"]],
-    "the iPad deletes Calf raise, the Mac changes it and joins Step-up to it": [[...two(), lift("r3", "3", "Calf raise")], (sb) => iPadDeletes(sb, "r3"), () => { MAC_CHANGE["its planned reps"][0]("r3"); macJoins(macNew("Step-up"), 3); }, ["1 Back squat", "2 Leg curl", "3a Calf raise + 3b Step-up"]],
-    "the iPad renames the workout, the Mac makes a superset and adds Hip thrust after it": [two(), (sb) => onIpad(sb, "ft_trainings", W1, (d) => { d.title = "Legs day"; }), () => { macNew("Calf raise"); macJoins(macNew("Step-up"), 3); macNew("Hip thrust"); }, ["1 Back squat", "2 Leg curl", "3a Calf raise + 3b Step-up", "4 Hip thrust"]],
+    "the iPad adds two, the Mac one": [two(), (sb) => { iPadAdds(sb, "r8", "Plank"); iPadAdds(sb, "r7", "Side Plank"); }, () => macNew("Calf raise"), ["1 Back Squat", "2 Leg Curl", "3 Plank", "4 Side Plank", "5 Calf raise"]],
+    "the Mac makes a superset of its own, the iPad adds one": [two(), (sb) => iPadAdds(sb, "r8", "Plank"), () => { macNew("Calf raise"); macJoins(macNew("Step-up"), 3); }, ["1 Back Squat", "2 Leg Curl", "3 Plank", "4a Calf raise + 4b Step-up"]],
+    "each joins a new exercise into superset 2": [[lift("r1", "1", "Back Squat"), lift("r2", "2a", "Leg Curl"), lift("r3", "2b", "Lunge")], (sb) => iPadAdds(sb, "r8", "Plank", 2), () => macJoins(macNew("Step-up"), 2), ["1 Back Squat", "2a Leg Curl + 2b Lunge + 2c Step-up + 2d Plank"]],
+    "the iPad deletes Calf raise, the Mac changes it and joins Step-up to it": [[...two(), lift("r3", "3", "Calf raise")], (sb) => iPadDeletes(sb, "r3"), () => { MAC_CHANGE["its planned reps"][0]("r3"); macJoins(macNew("Step-up"), 3); }, ["1 Back Squat", "2 Leg Curl", "3a Calf raise + 3b Step-up"]],
+    "the iPad renames the workout, the Mac makes a superset and adds Hip thrust after it": [two(), (sb) => onIpad(sb, "ft_trainings", W1, (d) => { d.title = "Legs day"; }), () => { macNew("Calf raise"); macJoins(macNew("Step-up"), 3); macNew("Hip thrust"); }, ["1 Back Squat", "2 Leg Curl", "3a Calf raise + 3b Step-up", "4 Hip thrust"]],
   };
   const got = {}, wanted = {};
   for (const [how, [rows, ipad, mac, end]] of Object.entries(CASES)) {
@@ -452,10 +452,10 @@ test("both devices adding exercises keep each one's cards as made, the Mac with 
 });
 
 const numbers = (cards) => cards.map((c) => parseInt(c, 10));            // the cards' numbers, top to bottom
-for (const changed of [false, true]) test("a deletion on the iPad and an exercise added on the Mac leave no number out: the iPad deleted Back squat, exercise 1 of Jane's Legs (Leg curl and Hip thrust closed up to 1 and 2), and the Mac, open on the workout and not synced since, " + (changed ? "changed Back squat's planned reps and " : "") + "added Calf raise (+ Add exercise numbered it 4); the server, the Mac and the Mac after its next sync number the cards " + (changed ? "1 to 4, Back squat and Calf raise each a card of its own" : "1 Leg curl, 2 Hip thrust, 3 Calf raise") + " (the twenty-fifth check round, R25-MRG-4: Exercise 1, 2, 4" + (changed ? ", 5" : "") + ", and she looked for an exercise 3)", async () => {
+for (const changed of [false, true]) test("a deletion on the iPad and an exercise added on the Mac leave no number out: the iPad deleted Back Squat, exercise 1 of Jane's Legs (Leg Curl and Hip thrust closed up to 1 and 2), and the Mac, open on the workout and not synced since, " + (changed ? "changed Back Squat's planned reps and " : "") + "added Calf raise (+ Add exercise numbered it 4); the server, the Mac and the Mac after its next sync number the cards " + (changed ? "1 to 4, Back Squat and Calf raise each a card of its own" : "1 Leg Curl, 2 Hip thrust, 3 Calf raise") + " (the twenty-fifth check round, R25-MRG-4: Exercise 1, 2, 4" + (changed ? ", 5" : "") + ", and she looked for an exercise 3)", async () => {
   addHeld();
   const sb = makeSupabase(); coach(sb); let log = {};
-  sb.seed("ft_clients", C, JANE()); sb.seed("ft_trainings", W1, legs([lift("r1", "1", "Back squat"), lift("r2", "2", "Leg curl"), lift("r3", "3", "Hip thrust")]), { client_id: C });
+  sb.seed("ft_clients", C, JANE()); sb.seed("ft_trainings", W1, legs([lift("r1", "1", "Back Squat"), lift("r2", "2", "Leg Curl"), lift("r3", "3", "Hip thrust")]), { client_id: C });
   try {
     await sync(); macPage();
     iPadDeletes(sb, "r1"); log.iPad = cardsOf(sb.tables.ft_trainings.get(W1).data.rows);
@@ -465,9 +465,9 @@ for (const changed of [false, true]) test("a deletion on the iPad and an exercis
     log.server = cardsOf(sb.tables.ft_trainings.get(W1).data.rows); log.mac = cardsOf(maps.trainings.get(W1).rows); log.waiting = [...maps.dirty.keys()];
     await sync(); log.after = cardsOf(maps.trainings.get(W1).rows);
   } finally { done(); }
-  assert.deepStrictEqual([log.iPad, log.macAlone[3]], [["1 Leg curl", "2 Hip thrust"], "4 Calf raise"], "(the setup: the iPad's Delete exercise closed up the rest, the Mac's + Add exercise numbered Calf raise 4): " + JSON.stringify(log));
+  assert.deepStrictEqual([log.iPad, log.macAlone[3]], [["1 Leg Curl", "2 Hip thrust"], "4 Calf raise"], "(the setup: the iPad's Delete exercise closed up the rest, the Mac's + Add exercise numbered Calf raise 4): " + JSON.stringify(log));
   const look = (cards) => (changed ? { numbers: numbers(cards), cards: together(cards) } : cards);
-  const want = changed ? { numbers: [1, 2, 3, 4], cards: ["Back squat", "Calf raise", "Hip thrust", "Leg curl"] } : ["1 Leg curl", "2 Hip thrust", "3 Calf raise"];
+  const want = changed ? { numbers: [1, 2, 3, 4], cards: ["Back Squat", "Calf raise", "Hip thrust", "Leg Curl"] } : ["1 Leg Curl", "2 Hip thrust", "3 Calf raise"];
   assert.deepStrictEqual({ server: look(log.server), mac: look(log.mac), waiting: log.waiting, after: look(log.after) }, { server: want, mac: want, waiting: [], after: want }, "a number was left out (or an exercise lost, or two shared a card): " + JSON.stringify(log));
 });
 
@@ -476,7 +476,7 @@ for (const changed of [false, true]) test("a deletion on the iPad and an exercis
 test("the coach's Reorder stands beside an exercise the iPad deleted: on the Mac, not synced since, Reorder put Leg curl last (3) and the coach changed its reps; the iPad had deleted Leg curl and added Hip thrust (3); the server, the Mac and the Mac after its next sync draw 1 Back squat, 2 Calf raise, 3 Leg curl, 4 Hip thrust (the twenty-fifth check round, R25-TW-11: run under his Reorder's claim, the deleted-exercise rule put Hip thrust on 3 and Leg curl after it, against his order)", async () => {
   addHeld();
   const sb = makeSupabase(); coach(sb); let log = {};
-  sb.seed("ft_clients", C, JANE()); sb.seed("ft_trainings", W1, legs([lift("r1", "1", "Back squat"), lift("r2", "2", "Leg curl"), lift("r3", "3", "Calf raise")]), { client_id: C });
+  sb.seed("ft_clients", C, JANE()); sb.seed("ft_trainings", W1, legs([lift("r1", "1", "Back Squat"), lift("r2", "2", "Leg Curl"), lift("r3", "3", "Calf raise")]), { client_id: C });
   try {
     await sync();                                                         // the Mac's last sync
     iPadDeletes(sb, "r2"); iPadAdds(sb, "r9", "Hip thrust"); log.iPad = cardsOf(sb.tables.ft_trainings.get(W1).data.rows);   // the iPad: Delete exercise on Leg curl (Calf raise closed up to 2), then + Add exercise, Hip thrust
@@ -486,9 +486,9 @@ test("the coach's Reorder stands beside an exercise the iPad deleted: on the Mac
     log.kept = (sb.tables.ft_trainings.get(W1).data.rows.find((x) => x.id === "r2") || {}).reps;
     await sync(); log.after = cardsOf(maps.trainings.get(W1).rows);
   } finally { done(); }
-  assert.deepStrictEqual([log.iPad, log.moved], [["1 Back squat", "2 Calf raise", "3 Hip thrust"], true], "(the setup: the iPad's Delete exercise and + Add exercise, and the Mac's Reorder): " + JSON.stringify(log));
-  const want = ["1 Back squat", "2 Calf raise", "3 Leg curl", "4 Hip thrust"];
-  assert.deepStrictEqual({ server: log.server, mac: log.mac, waiting: log.waiting, after: log.after, kept: log.kept }, { server: want, mac: want, waiting: [], after: want, kept: "12" }, "the Mac's Reorder lost to the iPad's numbers (Hip thrust on 3), or Leg curl or its reps were lost: " + JSON.stringify(log));
+  assert.deepStrictEqual([log.iPad, log.moved], [["1 Back Squat", "2 Calf raise", "3 Hip thrust"], true], "(the setup: the iPad's Delete exercise and + Add exercise, and the Mac's Reorder): " + JSON.stringify(log));
+  const want = ["1 Back Squat", "2 Calf raise", "3 Leg Curl", "4 Hip thrust"];
+  assert.deepStrictEqual({ server: log.server, mac: log.mac, waiting: log.waiting, after: log.after, kept: log.kept }, { server: want, mac: want, waiting: [], after: want, kept: "12" }, "the Mac's Reorder lost to the iPad's numbers (Hip thrust on 3), or Leg Curl or its reps were lost: " + JSON.stringify(log));
 });
 
 // ---------- a client's plan and a package, both devices changing them (the twenty-fourth check round, R24-MRG-1 and R24-MRG-2; the owner's pick
@@ -607,9 +607,9 @@ for (const r of ROUTES) test("the iPad's Active until and + 4 weeks stay when th
 
 const OVER = [                                                            // a switch or None on the iPad beats a detail the Mac changed on that plan: [what each device did, the plans seeded, the iPad's change, the Mac's change, the server's packages after, the cards after]
   ["the iPad moved Jane from 10 sessions to 20 sessions (the Plan pop-up) and the Mac saved a Change of +1 on her card: she is on 20 sessions, 0 of 20 (the +1 was made on the plan she left)",
-    (D) => ({ [C]: tenOf(D) }), (sb) => onIpadCard(sb, C, "pick", "p3"), () => onMac(C, "change", 1), null, () => ({ [C]: "20 sessions: 0 of 20" })],
+    (D) => ({ [C]: tenOf(D) }), (sb) => onIpadCard(sb, C, "pick", "p3"), () => onMac(C, "change", 1), null, () => ({ [C]: "20 Sessions: 0 of 20" })],
   ["the iPad moved Omar from 10 sessions to 20 sessions and Jane from 10 sessions to the 4-week plan, and the Mac renamed 10 sessions to 10 sessions (PT) (Save changes): both stay where the iPad put them, Jane's 10 sessions on record, and the package takes the new name",
-    (D) => ({ [C]: tenOf(D), [O]: tenOf(D, { adjust: 3 }) }), (sb) => { onIpadCard(sb, O, "pick", "p3"); onIpadCard(sb, C, "pickOn", "p2", [fns.today(), laToday()].sort()[0]); }   /* (v365's round 8, R8-3: a Time package picked on a v365 iPad starts on the earlier clock's day, main.js's t0) */, () => macPack("p1", { name: "10 sessions (PT)", kind: "sessions", size: "10", inPerson: true }), "p1: 10 sessions (PT) (10, In person)", (iPad) => ({ [C]: "4-week plan: Until " + fmtDate(iPad[C].plan && iPad[C].plan.until), [O]: "20 sessions: 3 of 20" })],
+    (D) => ({ [C]: tenOf(D), [O]: tenOf(D, { adjust: 3 }) }), (sb) => { onIpadCard(sb, O, "pick", "p3"); onIpadCard(sb, C, "pickOn", "p2", [fns.today(), laToday()].sort()[0]); }   /* (v365's round 8, R8-3: a Time package picked on a v365 iPad starts on the earlier clock's day, main.js's t0) */, () => macPack("p1", { name: "10 sessions (PT)", kind: "sessions", size: "10", inPerson: true }), "p1: 10 sessions (PT) (10, In person)", (iPad) => ({ [C]: "4-Week Plan: Until " + fmtDate(iPad[C].plan && iPad[C].plan.until), [O]: "20 Sessions: 3 of 20" })],
   ["the iPad set Jane's and Omar's plans to None, and the Mac picked a last day in Jane's Active until and pressed + 4 weeks on Omar's card: both have no plan, the 4-week plan on record",
     (D) => ({ [C]: monthOf(D), [O]: monthOf(D) }), (sb) => { onIpadCard(sb, C, "pick", ""); onIpadCard(sb, O, "pick", ""); }, (D) => { onMac(C, "until", D.later); onMac(O, "plus4"); }, null, () => ({ [C]: "no plan card", [O]: "no plan card" })],
 ];
@@ -636,11 +636,11 @@ test("a plan both devices changed merges detail by detail against the copy last 
   linesHeld();
   const D = dates();
   const CASES = {                                                         // [Jane's plan seeded, the iPad's change, the Mac's change, her plan after, her card after]
-    "the iPad resizes 10 sessions to 12, the Mac saves a Change of +1": [tenOf(D), (sb) => iPadPack(sb, "p1", { name: "12 sessions", kind: "sessions", size: 12, inPerson: true }), () => onMac(C, "change", 1), { plan: tenOf(D, { name: "12 sessions", size: 12, adjust: 1 }), history: [] }, "12 sessions: 1 of 12"],
+    "the iPad resizes 10 sessions to 12, the Mac saves a Change of +1": [tenOf(D), (sb) => iPadPack(sb, "p1", { name: "12 sessions", kind: "sessions", size: 12, inPerson: true }), () => onMac(C, "change", 1), { plan: tenOf(D, { name: "12 sessions", size: 12, adjust: 1 }), history: [] }, "12 Sessions: 1 of 12"],
     "the iPad's + 4 weeks, the Mac renames 4-week plan to Monthly plan": [monthOf(D), (sb) => onIpadCard(sb, C, "plus4"), () => macPack("p2", { name: "Monthly plan", kind: "monthly", size: "", inPerson: false }), { plan: monthOf(D, { name: "Monthly plan", until: D.plus4 }), history: [] }, "Monthly plan: Until " + fmtDate(D.plus4)],
-    "both set Active until: the iPad + 4 weeks, the Mac a later day picked": [monthOf(D), (sb) => onIpadCard(sb, C, "plus4"), () => onMac(C, "until", D.later), { plan: monthOf(D, { until: D.later }), history: [] }, "4-week plan: Until " + fmtDate(D.later)],
-    "both save a Change: the iPad -1, the Mac +1": [tenOf(D, { adjust: 2 }), (sb) => onIpadCard(sb, C, "change", -1), () => onMac(C, "change", 1), { plan: tenOf(D, { adjust: 3 }), history: [] }, "10 sessions: 3 of 10"],
-    "the iPad saves a Change of -1, the Mac moves her to 20 sessions": [tenOf(D, { adjust: 2 }), (sb) => onIpadCard(sb, C, "change", -1), () => onMac(C, "pick", "p3"), { plan: { id: "p3", name: "20 sessions", kind: "sessions", size: 20, startedOn: D.start, adjust: 2, carried: 0 }, history: [] }, "20 sessions: 2 of 20"],
+    "both set Active until: the iPad + 4 weeks, the Mac a later day picked": [monthOf(D), (sb) => onIpadCard(sb, C, "plus4"), () => onMac(C, "until", D.later), { plan: monthOf(D, { until: D.later }), history: [] }, "4-Week Plan: Until " + fmtDate(D.later)],
+    "both save a Change: the iPad -1, the Mac +1": [tenOf(D, { adjust: 2 }), (sb) => onIpadCard(sb, C, "change", -1), () => onMac(C, "change", 1), { plan: tenOf(D, { adjust: 3 }), history: [] }, "10 Sessions: 3 of 10"],
+    "the iPad saves a Change of -1, the Mac moves her to 20 sessions": [tenOf(D, { adjust: 2 }), (sb) => onIpadCard(sb, C, "change", -1), () => onMac(C, "pick", "p3"), { plan: { id: "p3", name: "20 sessions", kind: "sessions", size: 20, startedOn: D.start, adjust: 2, carried: 0 }, history: [] }, "20 Sessions: 2 of 20"],
     "the iPad's + 4 weeks, the Mac sets her plan to None": [monthOf(D), (sb) => onIpadCard(sb, C, "plus4"), () => onMac(C, "pick", ""), (mine) => ({ plan: null, history: [{ ...monthOf(D), endedOn: mine.history.length ? mine.history[0].endedOn : "none" }] }), "no plan card"],   // (the day she left it: the Mac's own, as it switched)
   };
   const got = {}, wanted = {};
@@ -679,7 +679,7 @@ for (const r of BACK) test("a package the Mac put back as it was read takes the 
   assert.deepStrictEqual(log.route, r.off ? { offline: true, waiting: ["clients/" + TEMPLATES_ID, "clients/" + C, "clients/" + O].sort() } : { offline: false, waiting: [] }, "(the setup: the Mac's saves " + (r.off ? "wait for the signal" : "land at once") + "): " + JSON.stringify(log));
   assert.deepStrictEqual(log.server, twelve, "the server's Packages list and a client's plan disagree, or the iPad's 12 sessions was lost: " + JSON.stringify(log));
   assert.deepStrictEqual(log.mac, { ...twelve, waiting: [] }, "the Mac's Packages list and a client's plan disagree, or the iPad's 12 sessions was lost (or a save still waits): " + JSON.stringify(log));
-  assert.deepStrictEqual(log.after, { packageOf: "p1: 12 sessions (12)", jane: "12 sessions: 0 of 12", omar: "12 sessions: 3 of 12" }, "after the next sync her new workouts take another package than her card counts to, or a card counts to 10: " + JSON.stringify(log));
+  assert.deepStrictEqual(log.after, { packageOf: "p1: 12 sessions (12)", jane: "12 Sessions: 0 of 12", omar: "12 Sessions: 3 of 12" }, "after the next sync her new workouts take another package than her card counts to, or a card counts to 10: " + JSON.stringify(log));
 });
 
 test("a package both devices changed merges detail by detail, the Mac open all along and not synced since, Jane on it: the iPad made 10 sessions 12 sessions, size 12, and the Mac turned In person off: 12 sessions, size 12, In person off; the iPad turned In person off and the Mac renamed it 10 sessions (PT): the new name, In person off; the iPad 12 sessions, size 12, In person off, and the Mac 15 sessions, size 15: 15 sessions, In person off; and both a new name and size: the Mac's. The Packages list and her plan say the same on the server and on the Mac, and after the next sync her new workouts take the package her card counts to (the twenty-fourth check round, R24-MRG-2: the Mac's whole package stood, the iPad's change of another detail lost)", async () => {
@@ -701,7 +701,7 @@ test("a package both devices changed merges detail by detail, the Mac open all a
       got[how] = { server: [packOf(srvOf(sb, TEMPLATES_ID), "p1"), sp.name, sp.size], mac: [packOf(tc(), "p1"), mp.name, mp.size], waiting: [...maps.dirty.keys()] };
       await sync(); { const pk = fns.packageOf(maps.clients.get(C)); got[how].after = [pk ? said(pk) : null, cardOf(C)]; }
     } finally { done(); }
-    wanted[how] = { server: [pack, name, size], mac: [pack, name, size], waiting: [], after: [pack, name + ": 0 of " + size] };
+    wanted[how] = { server: [pack, name, size], mac: [pack, name, size], waiting: [], after: [pack, name.replace(/^(\d+) sessions$/, "$1 Sessions") + ": 0 of " + size] };
   }
   assert.deepStrictEqual(got, wanted, "a detail of the package one device changed was lost, or the Packages list and her plan disagree: " + JSON.stringify(got));
 });
@@ -717,12 +717,12 @@ test("a package both devices changed merges detail by detail, the Mac open all a
 // changed counts as a switch (the device that started it afresh keeps it whole). A package saved from 14 to 20 Oct 2026 has no In person on record,
 // and Save changes writes In person off: that read as a change, so the iPad's In person went, and a package the iPad deleted came back. A missing
 // In person now reads as off. Last, tests for two undos of the twenty-fourth round's plan merge that no test caught (R25-TW-9).
-const metWith = (k, i) => ({ id: "4b8e2f1a-6" + String(i).padStart(3, "0") + "-4c3d-9e5f-6a7b8c9d0e1f", clientId: C, title: "Session " + i, date: day(k), createdAt: AT, inPerson: true, completedAt: day(k) + "T19:00:00.000Z", skippedAt: null, rows: [lift("s" + i, "1", "Back squat", true)] });   // a session with the coach, finished (In person)
+const metWith = (k, i) => ({ id: "4b8e2f1a-6" + String(i).padStart(3, "0") + "-4c3d-9e5f-6a7b8c9d0e1f", clientId: C, title: "Session " + i, date: day(k), createdAt: AT, inPerson: true, completedAt: day(k) + "T19:00:00.000Z", skippedAt: null, rows: [lift("s" + i, "1", "Back Squat", true)] });   // a session with the coach, finished (In person)
 const sessionsOf = (id) => {                                              // that client's Progress tab on the Mac, drawn by main.js: the Sessions tile's words, each piece between bars
   app.set({ view: { name: "client", id }, tab: "profile" }); fns.render(); app.set({ tab: "workouts" });
   return String(document.getElementById("pgSessions").innerHTML).replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "|").replace(/\|+/g, "|");
 };
-const TAP_LINE = '$("pkName").value = pk ? pk.name || "" : ""; $("pkClient").value = pk ? pk.clientName || "" : ""; $("pkSize").value = pk && pk.size ? String(pk.size) : time ? "" : "10";';   // v360: the package sheet filled from his copy (pkFill; v362: a new Sessions package starts at 10, the wheel's value)
+const TAP_LINE = '$("pkName").value = pk ? packTitle(pk.name || "") : ""; $("pkClient").value = pk ? pk.clientName || "" : ""; $("pkSize").value = pk && pk.size ? String(pk.size) : time ? "" : "10";';   // v360: the package sheet filled from his copy (pkFill; v362: a new Sessions package starts at 10, the wheel's value)
 const macTaps = (id, change = {}) => {                                    // the Mac: Packages, that package tapped (main.js fills the form from the Mac's copy), the change typed, Save changes
   assert.ok(src.includes(TAP_LINE), "(the setup: main.js's tap on a package no longer fills the form as this file copies it): " + TAP_LINE);
   const pk = packList().find((x) => x.id === id); macPack(id, { name: pk.name || "", kind: pk.kind === "monthly" ? "monthly" : "sessions", size: String(pk.size || ""), inPerson: !!pk.inPerson, ...change });
@@ -747,7 +747,7 @@ for (const r of ROUTES) test("a session count's correction and what it carried o
   assert.deepStrictEqual(log.route, r.off ? { offline: true, waiting: ["clients/" + C] } : { offline: false, waiting: [] }, "(the setup: the Mac's save " + (r.off ? "waits for the signal" : "lands at once") + "): " + JSON.stringify(log));
   const want = { plan: tenOf(D, { adjust: 1 }), history: [] };
   assert.deepStrictEqual({ server: log.server, mac: log.mac, waiting: log.waiting }, { server: want, mac: want, waiting: [] }, "her plan holds one device's correction beside the other's sessions carried over: " + JSON.stringify(log));
-  assert.deepStrictEqual([log.card, log.sessions], ["10 sessions: 3 of 10", "|Sessions|Package 2|13|with you|This package: 3 of 10|"], "her card or her Progress counts other sessions than the 13 she had with him: " + JSON.stringify(log));
+  assert.deepStrictEqual([log.card, log.sessions], ["10 Sessions: 3 of 10", "|Sessions|Package 2|13|with you|This package: 3 of 10|"], "her card or her Progress counts other sessions than the 13 she had with him: " + JSON.stringify(log));
 });
 
 for (const r of ROUTES.filter((x) => x.off)) test("a plan the iPad started afresh stands whole: Jane on 10 sessions; the iPad set her plan to None yesterday and picked 10 sessions again today (a new package from today), while the Mac, not synced since, saved a Change of +1 on the package she left, " + r.how + ": the server and the Mac hold the iPad's new package and the old one on record, and her card says 0 of 10 (the twenty-fifth check round, R25-MRG-2: the Mac's +1 landed on the new package, 1 of 10 with no session done)", async () => {
@@ -766,7 +766,7 @@ for (const r of ROUTES.filter((x) => x.off)) test("a plan the iPad started afres
   const fresh = { plan: { id: "p1", name: "10 sessions", kind: "sessions", size: 10, startedOn: D.today, adjust: 0 }, history: [{ ...old, endedOn: D.yesterday }] };
   assert.deepStrictEqual(log.iPad, fresh, "(the setup: the iPad's new package from today, the old one on record): " + JSON.stringify(log));
   assert.deepStrictEqual(log.route, { offline: true, waiting: ["clients/" + C] }, "(the setup: the Mac's save waits for the signal): " + JSON.stringify(log));
-  assert.deepStrictEqual({ server: log.server, mac: log.mac, waiting: log.waiting, card: log.card }, { server: fresh, mac: fresh, waiting: [], card: "10 sessions: 0 of 10" }, "the Mac's +1 on the package she left landed on her new one (or the iPad's new package was lost): " + JSON.stringify(log));
+  assert.deepStrictEqual({ server: log.server, mac: log.mac, waiting: log.waiting, card: log.card }, { server: fresh, mac: fresh, waiting: [], card: "10 Sessions: 0 of 10" }, "the Mac's +1 on the package she left landed on her new one (or the iPad's new package was lost): " + JSON.stringify(log));
 });
 
 for (const r of ROUTES.filter((x) => x.off)) test("a plan the Mac started afresh stands whole: Jane on 10 sessions; the iPad saved a Change of +1 on her card, while the Mac, not synced since, set her plan to None yesterday and picked 10 sessions again today (a new package from today), " + r.how + ": the server and the Mac hold the Mac's new package and the old one on record, and her card says 0 of 10 (the twenty-fifth check round, R25-MRG-2: the iPad's +1 on the package she left landed on the new one)", async () => {
@@ -784,7 +784,7 @@ for (const r of ROUTES.filter((x) => x.off)) test("a plan the Mac started afresh
   const fresh = { plan: { id: "p1", name: "10 sessions", kind: "sessions", size: 10, startedOn: D.today, adjust: 0 }, history: [{ ...old, endedOn: D.yesterday }] };
   assert.deepStrictEqual(log.iPad, { plan: tenOf(D, { adjust: 1 }), history: [] }, "(the setup: the iPad's +1): " + JSON.stringify(log));
   assert.deepStrictEqual(log.route, { offline: true, waiting: ["clients/" + C] }, "(the setup: the Mac's save waits for the signal): " + JSON.stringify(log));
-  assert.deepStrictEqual({ server: log.server, mac: log.mac, waiting: log.waiting, card: log.card }, { server: fresh, mac: fresh, waiting: [], card: "10 sessions: 0 of 10" }, "the iPad's +1 on the package she left landed on the Mac's new one: " + JSON.stringify(log));
+  assert.deepStrictEqual({ server: log.server, mac: log.mac, waiting: log.waiting, card: log.card }, { server: fresh, mac: fresh, waiting: [], card: "10 Sessions: 0 of 10" }, "the iPad's +1 on the package she left landed on the Mac's new one: " + JSON.stringify(log));
 });
 
 test("a package's kind and its size merge as one detail, Jane on it, the Mac open all along and not synced since: the iPad made 10 sessions a monthly plan (its name kept, or renamed Monthly) and the Mac made it 12 sessions, size 12 (each Save changes): the Packages list, her plan, the package her new workouts take and her card are the Mac's 12 sessions, never a monthly plan with a size (the twenty-fifth check round, R25-MRG-2: the package and her plan became a monthly plan named 12 sessions, with a size of 12)", async () => {
@@ -803,7 +803,7 @@ test("a package's kind and its size merge as one detail, Jane on it, the Mac ope
       await sync(); { const pk = fns.packageOf(maps.clients.get(C)); got[how].after = [pk ? said(pk) + ", " + pk.kind : null, cardOf(C)]; }
     } finally { done(); }
     const twelve = ["p1: 12 sessions (12, In person), sessions", ["12 sessions", "sessions", 12]];
-    wanted[how] = { server: twelve, mac: twelve, waiting: [], after: [twelve[0], "12 sessions: 0 of 12"] };
+    wanted[how] = { server: twelve, mac: twelve, waiting: [], after: [twelve[0], "12 Sessions: 0 of 12"] };
   }
   assert.deepStrictEqual(got, wanted, "the package or her plan took one device's kind beside the other's size (a monthly plan with a size): " + JSON.stringify(got));
 });

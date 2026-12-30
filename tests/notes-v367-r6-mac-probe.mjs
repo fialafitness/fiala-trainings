@@ -9,7 +9,7 @@ await runScene(async (p) => {
   const own = async (k, fn) => { try { out[k] = await fn(); } catch (e) { out[k] = { error: String((e && e.message) || e).slice(0, 500) }; } };
   await p.evalJs(`(() => {
     window.__open = async (re) => { const f = __i.fns, at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString(); if (f.closePosts) f.closePosts(); await __wait(60);
-      __seed({ view: "client", c: { notes: { log: [{ id: "notelong01", at: at(1), text: ${JSON.stringify(LONG)} }, { id: "notelink01", at: at(2), text: ${JSON.stringify(LINKED)} }] } }, rows: [{ id: "a", label: "1", name: "Back squat" }] }); await __wait(250);
+      __seed({ view: "client", c: { notes: { log: [{ id: "notelong01", at: at(1), text: ${JSON.stringify(LONG)} }, { id: "notelink01", at: at(2), text: ${JSON.stringify(LINKED)} }] } }, rows: [{ id: "a", label: "1", name: "Back Squat" }] }); await __wait(250);
       __i.set({ tab: "notes" }); f.render(); await __wait(200); document.getElementById("tileNotes").click(); await __wait(300); document.querySelector('#coachSeg button[data-side="own"]').click(); await __wait(300);
       [...document.querySelectorAll("#noteList button.co-row")].find((x) => re.test(x.textContent)).click(); await __wait(600); return true; };
     return true; })()`);

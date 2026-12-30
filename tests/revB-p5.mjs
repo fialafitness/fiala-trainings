@@ -112,7 +112,7 @@ document.body.children = [main, header, whenBg, altSheet, askSheet, goalSheet];
 const app = (await import("../app/main.js")).internals();
 const { fns, maps } = app;
 const NOTES = () => ({ log: [{ id: "n1", at: new Date(Date.now() - 3 * 86400000).toISOString(), text: "Knee feels better. Full depth on goblet squats, no pain." }, { id: "n2", at: new Date(Date.now() - 20 * 86400000).toISOString(), text: "Left knee sore on deep lunges" }] });
-const ROW = (extra = {}) => ({ id: "r1", label: "1", name: "Back squat", sets: 4, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb", ...extra });
+const ROW = (extra = {}) => ({ id: "r1", label: "1", name: "Back Squat", sets: 4, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb", ...extra });
 function seed({ client = false, tab = "notes", c = {}, done = 0 } = {}) {
   fire(document.body, "keydown", { key: "Escape" });
   app.reset(); fns.setPreview(false); made.length = 0;
@@ -161,7 +161,7 @@ const N = {};
   await tap($("barThread")); await advance(100); log.push(["name->", S1()]);
   for (let i = 1; i <= 4; i++) await back(log, "back" + i); N.bannerName = log; }
 // N2: his Only you note on an exercise: Notes (Only you) -> its conversation -> name -> workout -> Back x3
-{ base(); const c = maps.clients.get("c1"); c.notes = fns.packNotes([{ id: "own1", at: new Date().toISOString(), text: "Watch her left knee", workout: { id: "w1", title: "Legs", date: today() }, ex: { id: "r1", name: "Back squat" } }], []); fns.render(); const log = [];
+{ base(); const c = maps.clients.get("c1"); c.notes = fns.packNotes([{ id: "own1", at: new Date().toISOString(), text: "Watch her left knee", workout: { id: "w1", title: "Legs", date: today() }, ex: { id: "r1", name: "Back Squat" } }], []); fns.render(); const log = [];
   await tap($("tileNotes")); await tap($("coachOwn")); log.push(["own", S1(), rows()]);
   await tap(findAll($("noteList"), ".co-row")[0]); log.push(["own->", S1(), txt($("btName"))]);
   await tap($("barThread")); await advance(100); log.push(["name->", S1()]);

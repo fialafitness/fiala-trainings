@@ -64,7 +64,7 @@ fns.go({ name: "training", id: "w1" }); await wait(5);
 fns.showPicture("blob:picture", null);
 out.held = fns.heldNow(); out.swipe = await swipe(); out.pictureUp = !!document.querySelector(".pic-view");
 fire("keydown", { key: "Escape" }); await wait(5);
-setup(false, { rows: [{ id: "r1", label: "1", name: "Back squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "" }] });
+setup(false, { rows: [{ id: "r1", label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "" }] });
 app.set({ view: { name: "client", id: "c1" }, renderedTraining: null }); fns.render(); await wait(5);
 $("askSheet").hidden = true; fns.openPosts(maps.trainings.get("w1"), { rows: maps.trainings.get("w1").rows }); await wait(5);
 fns.showPicture("blob:picture2", null); fire("keydown", { key: "Escape" }); await wait(5);

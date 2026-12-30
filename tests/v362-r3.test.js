@@ -16,7 +16,7 @@ const LO = Math.round((Date.parse(laToday() + "T12:00:00") - Date.parse(BASE + "
 const at = (n) => { const d = new Date(BASE + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString(); };
 const stop = () => { for (const t of maps.timers.values()) clearTimeout(t); maps.timers.clear(); };
 const PKS = [{ id: "pc", name: "Concierge Month", kind: "monthly", size: 8, inPerson: true, whenDone: "renew", carry: true }, { id: "pp", name: "Monthly 8", kind: "monthly", size: 8, inPerson: true, whenDone: "pause" }, { id: "pa", name: "In-home 10", kind: "sessions", size: 10, inPerson: true }];
-const row = (id) => ({ id, label: "1", name: "Back squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
+const row = (id) => ({ id, label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
 const done = (id, n, extra = {}) => ({ id, clientId: "c1", title: "Legs " + id, date: day(n), createdAt: at(n - 3), completedAt: at(n), completedBy: "trainer", inPerson: true, skippedAt: null, rows: [row("r" + id)], ...extra });
 function page(plan, list = []) {
   stop(); app.reset(); fns.setPreview(false);

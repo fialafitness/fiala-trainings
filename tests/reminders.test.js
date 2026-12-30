@@ -90,7 +90,7 @@ test("her app: her package card says so while it is within the numbers on her pl
 
 test("the page: from the row at the foot of Packages (its grey line says the setting); Back goes to Packages, one step (his rule)", () => {
   page(plan10()); fns.showPackages();
-  assert.strictEqual(document.getElementById("remindSub").textContent, "Coach only · 2 sessions or 3 days left");
+  assert.strictEqual(document.getElementById("remindSub").textContent, "Coach Only · 2 sessions or 3 days left");
   fns.showRemind(); assert.deepStrictEqual([fns.settingsPage(), document.getElementById("backLabel").textContent], [{ open: "remind", from: "packages" }, "Packages"]);
   fns.remindPut({ on: false }); assert.strictEqual(document.getElementById("remindMore").hidden, true, "off: Send to and When go");
   fns.leaveSettings ? 0 : 0;

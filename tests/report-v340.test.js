@@ -13,13 +13,13 @@ test("v340 (check round F3): the monthly report says \"skipped · Sick\" for an 
     const row = (id, label, name, extra) => ({ id, label, name, sets: 3, reps: "10", weights: [], repsDone: [], setsDone: 0, done: false, note: "", ...extra });
     const c = { id: "c1", name: "Jane Smith", unit: "lb", notes: { log: [] } }; maps.clients.set("c1", c);
     maps.trainings.set("w1", { id: "w1", clientId: "c1", title: "Legs", date: day(1), createdAt: "2026-11-01T10:00:00.000Z", completedAt: new Date(day(1) + "T18:00:00").toISOString(), completedBy: "client", skippedAt: null,
-      rows: [row("a", "1a", "Walking lunge", { done: true, earlyReason: "Sick" }),                                                      // skipped from the start: nothing logged
+      rows: [row("a", "1a", "Walking Lunge", { done: true, earlyReason: "Sick" }),                                                      // skipped from the start: nothing logged
         row("b", "1b", "Step-up", { setsDone: 3, done: true, weights: ["40", "40", "40"], repsDone: ["10", "10", "10"] }),
-        row("d", "2", "Leg curl", { setsDone: 1, done: true, weights: ["60"], repsDone: ["10"], earlyReason: "Discomfort" })] });   // stopped after its first set
+        row("d", "2", "Leg Curl", { setsDone: 1, done: true, weights: ["60"], repsDone: ["10"], earlyReason: "Discomfort" })] });   // stopped after its first set
     const s = Buffer.from(fns.buildReport("month", null, c).bytes).toString("latin1");
     const said = (name) => { const at = s.lastIndexOf("(" + name + ") Tj"); return at < 0 ? null : (/\(([^)]*)\) Tj/.exec(s.slice(at + name.length + 6)) || [])[1]; };   // the words after the exercise's name in Sessions (the last place it is named: Progress comes first)
-    assert.ok(/^skipped\s+·\s+Sick$/.test(said("Walking lunge") || ""), "skipped from the start: " + said("Walking lunge"));
+    assert.ok(/^skipped\s+·\s+Sick$/.test(said("Walking Lunge") || ""), "skipped from the start: " + said("Walking Lunge"));
     assert.ok(!/not started\s+·\s+finished early/.test(s), "never \"not started · finished early\"");
-    assert.ok(/finished early: Discomfort/.test(said("Leg curl") || ""), "one stopped after a set: " + said("Leg curl"));
+    assert.ok(/finished early: Discomfort/.test(said("Leg Curl") || ""), "one stopped after a set: " + said("Leg Curl"));
   } finally { app.reset(); maps.clients.delete("c1"); maps.trainings.delete("w1"); }
 });

@@ -29,7 +29,7 @@ test("v373 (check round 5, S-1): the page Back lands on shows the date the wheel
 });
 
 test("v373 (check round 5, S-3): a pause that came while her wheel was open: turned again, it closes, says Access is paused, and the date she had turned to waits on the phone", () => {
-  assert.deepStrictEqual([P.s3.wheel === "dob", P.s3.alerts.some((a) => /Access is paused/.test(a)), P.s3.rec, P.s3.queued], [false, true, (P.y - 38) + "-03-14", ["birthday"]], JSON.stringify(P.s3));
+  assert.deepStrictEqual([P.s3.wheel === "dob", P.s3.alerts.some((a) => /Access Is Paused/.test(a)), P.s3.rec, P.s3.queued], [false, true, (P.y - 38) + "-03-14", ["birthday"]], JSON.stringify(P.s3));
 });
 
 test("v373 (check round 5, S-5): a child under 13 by a year kept opens her own row only in the year she turns 13, on her own birth year, and keeps only a date in it", () => {

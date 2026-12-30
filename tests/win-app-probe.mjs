@@ -45,7 +45,7 @@ sb.auth.stopAutoRefresh = () => { stopped++; };
 const coachSession = async () => ({ data: { session: { user: { email: COACH } } }, error: null });
 sb.auth.signOut = async () => { sb.auth.getSession = async () => ({ data: { session: null }, error: null }); if (told) told("SIGNED_OUT", null); return { error: null }; };   // as supabase-js does: the session gone, then SIGNED_OUT
 sb.seed("ft_clients", C, { id: C, name: "Jane Testperson", unit: "lb", email: "jane@x.com", choices: { zone: { state: "deny", at: "2026-11-18T17:00:00.000Z" }, health: { state: "agreed", at: "2026-11-18T17:00:00.000Z" } } });
-sb.seed("ft_trainings", WK, { id: WK, clientId: C, title: "Legs", date: "2026-11-27", createdAt: "2026-11-10T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "sq", label: "1", name: "Back squat", sets: 4, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb" }] }, { client_id: C });
+sb.seed("ft_trainings", WK, { id: WK, clientId: C, title: "Legs", date: "2026-11-27", createdAt: "2026-11-10T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "sq", label: "1", name: "Back Squat", sets: 4, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb" }] }, { client_id: C });
 globalThis.supabase = { createClient: () => sb };
 await fns.boot(); await settle();
 out.booted = { signedIn: app.get().signedIn, coach: !app.get().clientMode, workout: maps.trainings.has(WK), lost: W.winLost(), rec: JSON.parse(localStorage.getItem("fiala.window") || "null") ? JSON.parse(localStorage.getItem("fiala.window")).tab === W.winTab() : false };
@@ -53,7 +53,7 @@ out.booted = { signedIn: app.get().signedIn, coach: !app.get().clientMode, worko
 // the drafts add-on: what the hand-over keeps, for this account
 const k = fns.keptMaps();
 k.noteDraft.set(C, "Asked about his knee"); k.cardNoteDraft.set(WK + "/1", "Knee ok, sore after set 3"); k.cardNoteBase.set(WK + "/1", "Knee ok"); k.cardNoteBase.set(WK + "/9", "a box with no words: not kept");
-fns.editText({ keep: "safety:" + C + "/limits", title: "Injuries and limits", value: "Left knee", onSave: () => { out.savedByMove = true; } });
+fns.editText({ keep: "safety:" + C + "/limits", title: "Injuries and Limits", value: "Left knee", onSave: () => { out.savedByMove = true; } });
 const $ = (id) => document.getElementById(id); $("textField").value = "Left knee: no lunges";
 await W.winHooks.handOver();
 const kept = JSON.parse(localStorage.getItem("fiala.kept") || "null");
@@ -65,9 +65,9 @@ for (const m of [k.keptText, k.noteDraft, k.cardNoteDraft, k.cardNoteBase]) m.cl
 { const r = JSON.parse(localStorage.getItem("fiala.kept") || "null"); if (r) { r.tab = "window-A"; localStorage.setItem("fiala.kept", JSON.stringify(r)); } }
 fns.takeKept(COACH);
 out.taken = { notes: [...k.noteDraft], cards: [...k.cardNoteDraft], bases: [...k.cardNoteBase], text: [...k.keptText], left: localStorage.getItem("fiala.kept") };
-fns.editText({ keep: "safety:" + C + "/limits", title: "Injuries and limits", value: "Left knee", onSave: () => {} });
+fns.editText({ keep: "safety:" + C + "/limits", title: "Injuries and Limits", value: "Left knee", onSave: () => {} });
 out.sheetBack = $("textField").value; $("textNo").click && $("textNo").click();
-fns.editText({ keep: "safety:" + C + "/limits", title: "Injuries and limits", value: "Left knee", onSave: () => {} });
+fns.editText({ keep: "safety:" + C + "/limits", title: "Injuries and Limits", value: "Left knee", onSave: () => {} });
 out.sheetOnce = $("textField").value;
 // another account's words are never given back, and leave the device
 localStorage.setItem("fiala.kept", JSON.stringify({ owner: "jane@x.com", tab: "x", at: 1, text: { "safety:c1/limits": "hers" }, cards: [[WK + "/1", "hers"]], bases: [], notes: [[C, "hers"]] }));

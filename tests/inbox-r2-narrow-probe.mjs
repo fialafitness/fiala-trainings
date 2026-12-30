@@ -9,7 +9,7 @@ await runScene(async (p) => {
     __seed({ view: "clients" }); maps.clients.clear(); maps.trainings.clear();
     maps.clients.set("c3", { id: "c3", name: "Sam Rivera", unit: "lb", createdAt: "2026-11-01T10:00:00.000Z", seenFinished: [], seenNotes: [], seenOther: [], notes: { log: [] }${PHONE ? ', phone: "+1 555 0100"' : ""} });
     maps.trainings.set("td", { id: "td", clientId: "c3", title: "Upper body B", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: new Date(Date.now() - 30e3).toISOString(), completedBy: "client", skippedAt: null,
-      rows: [{ id: "rd1", label: "1", name: "Bench press", sets: 3, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
+      rows: [{ id: "rd1", label: "1", name: "Bench Press", sets: 3, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
     i.set({ view: { name: "clients" }, renderedTraining: null, tab: "workouts" }); fns.render(); return true; })()`);
   await sleep(300);
   const bar = `(() => { const box = (id) => { const e = document.getElementById(id); return e && !e.hidden && e.getClientRects().length && getComputedStyle(e).display !== "none" ? Math.round(e.getBoundingClientRect().right) : null; };

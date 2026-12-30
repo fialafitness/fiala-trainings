@@ -20,10 +20,10 @@ const chip = (list, tid) => list.find((x) => x.tid === tid);
 test("v355: his workout's … has Late cancel for a client on a session package, in the app's purple, right above the red Delete workout (light and dark)", () => {
   for (const look of ["light", "dark"]) {
     const m = scene(look, "menu"); assert.ok(!m.noMenu, look + ": the workout's …");
-    const k = m.rows.findIndex((r) => r.text === "Late cancel"); assert.ok(k >= 0, look + ": a Late cancel row: " + m.rows.map((r) => r.text).join(", "));
+    const k = m.rows.findIndex((r) => r.text === "Late Cancel"); assert.ok(k >= 0, look + ": a Late Cancel row: " + m.rows.map((r) => r.text).join(", "));
     const late = m.rows[k], del = m.rows[k + 1];
     assert.strictEqual(late.color, m.purple, look + ": Late cancel in purple");
-    assert.ok(del && del.text === "Delete workout" && del.color === m.red, look + ": right above the red Delete workout");
+    assert.ok(del && del.text === "Delete Workout" && del.color === m.red, look + ": right above the red Delete Workout");
     assert.ok(Math.abs(late.box.b - del.box.y) < 0.5, look + ": nothing between them");
   }
 });
@@ -64,6 +64,6 @@ test("v355: no calendar leaves a skipped or missed workout out (the week strip, 
   assert.deepStrictEqual(["tMiss", "tDone", "tSkip", "t1", "tLate"].filter((tid) => !p.chips.includes(tid)), [], "the day picker's months show all five");
   assert.ok(/: Finished, finished; Skipped, skipped$/.test(c.said.tDone), "today: " + c.said.tDone);
   assert.ok(/: Missed, missed$/.test(c.said.tMiss), "yesterday: " + c.said.tMiss);
-  assert.ok(/: Late, skipped$/.test(c.said.tLate), "a Late cancel: skipped: " + c.said.tLate);
+  assert.ok(/: Late, skipped$/.test(c.said.tLate), "a Late Cancel: skipped: " + c.said.tLate);
   assert.ok(/: Planned$/.test(c.said.t1), "still to do: its name alone: " + c.said.t1);
 });

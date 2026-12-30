@@ -15,7 +15,7 @@ const day = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.
 const ex = (id, label, name, extra = {}) => ({ id, label, name, sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "", ...extra });
 let n = 0; const bump = (s) => { s.updated_at = "2026-12-03T19:" + String(10 + Math.floor(n / 50) % 50).padStart(2, "0") + ":" + String(10 + (n++ % 50)).padStart(2, "0") + ".000Z"; };
 const P0001 = (m) => Object.assign(new Error(m), { code: "P0001" });
-const K = (id, text, wid = "w9") => ({ id, at: "2026-10-09T17:05:00.000Z", text, by: "coach", exercise: "Back squat", workout: { id: wid, title: "Lower body", date: "2026-10-09" } });
+const K = (id, text, wid = "w9") => ({ id, at: "2026-10-09T17:05:00.000Z", text, by: "coach", exercise: "Back Squat", workout: { id: wid, title: "Lower body", date: "2026-10-09" } });
 
 test("notes.kept: kept as their own list beside the log; a log written again keeps them; a record without any is written as before", () => {
   const notes = packNotes([{ id: "n1", at: null, text: "Mine" }], [K("row/w9/r1", "Belt on")]);
@@ -43,7 +43,7 @@ test("notes.kept merge: both devices' kept join; one deleted on either device si
 const server = () => {
   const sb = makeSupabase();
   sb.seed("ft_clients", C, { id: C, name: "Avery Sample", unit: "lb", email: "avery@x.com", choices: { zone: { state: "deny", at: "2026-12-01T16:00:00.000Z" } } });
-  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(-1), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back squat", { posts: [{ id: "avpost00001", at: "2026-12-02T17:40:00.000Z", by: "client", text: "Is this deep enough?", video: { secs: 9.4, w: 406, h: 720, type: "mp4" } }, { id: "avpost00002", at: "2026-12-02T17:41:00.000Z", by: "client", text: "Knee ok." }] })] }, { client_id: C });
+  sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(-1), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back Squat", { posts: [{ id: "avpost00001", at: "2026-12-02T17:40:00.000Z", by: "client", text: "Is this deep enough?", video: { secs: 9.4, w: 406, h: 720, type: "mp4" } }, { id: "avpost00002", at: "2026-12-02T17:41:00.000Z", by: "client", text: "Knee ok." }] })] }, { client_id: C });
   sb.rpcs.client_my_data = async () => ({ clients: [{ id: C, data: JSON.parse(JSON.stringify(sb.tables.ft_clients.get(C).data)) }], trainings: [...sb.tables.ft_trainings.values()].map((t) => ({ id: t.id, data: JSON.parse(JSON.stringify(t.data)), updated_at: t.updated_at })) });
   sb.rpcs.client_row_post = async ({ p_training, p_row, p_post }) => {   // as client-videos.sql (the parts this needs)
     const s = sb.tables.ft_trainings.get(p_training), r = s && s.data.rows.find((x) => x.id === p_row); if (!r) throw P0001("row not found");

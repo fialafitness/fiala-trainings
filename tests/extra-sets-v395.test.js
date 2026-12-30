@@ -31,9 +31,9 @@ test("the finished card's one rule (his picks, 26 Dec 2026): a checkmark for his
   const L = (r) => rowStatus(r).lines.map((l) => T(lineText(l)));
   const K = (r) => rowStatus(r).lines[0].map((x) => x.k);
   assert.deepStrictEqual([L(R("a", "1", 4, 4)), K(R("a", "1", 4, 4))], [["✓ 4 of 4 sets"], ["ok"]], "your sets, all done: green");
-  assert.deepStrictEqual([L(R("a", "1", 4, 2, { earlyReason: "Short on time" })), K(R("a", "1", 4, 2, { earlyReason: "Short on time" }))], [["✓ 2 of 4 sets", "Short on time"], ["part"]], "stopped early: orange, the reason under it (no \"2 sets not completed\")");
+  assert.deepStrictEqual([L(R("a", "1", 4, 2, { earlyReason: "Short on time" })), K(R("a", "1", 4, 2, { earlyReason: "Short on time" }))], [["✓ 2 of 4 sets", "Short on Time"], ["part"]], "stopped early: orange, the reason under it (no \"2 sets not completed\")");
   assert.deepStrictEqual([L(R("a", "1", 5, 5, { extra: 2 })), K(R("a", "1", 5, 5, { extra: 2 }))], [["✓ 3 of 3 sets ✓ 2 of 2 extra sets"], ["ok", "ok"]], "extra sets all done: both green, no plus (his \"maybe no plus ... another checkmark instead\")");
-  assert.deepStrictEqual([L(R("a", "1", 5, 4, { extra: 2, earlyReason: "Short on time" })), K(R("a", "1", 5, 4, { extra: 2 }))], [["✓ 3 of 3 sets ✓ 1 of 2 extra sets", "Short on time"], ["ok", "part"]], "some extra sets: the second orange");
+  assert.deepStrictEqual([L(R("a", "1", 5, 4, { extra: 2, earlyReason: "Short on time" })), K(R("a", "1", 5, 4, { extra: 2 }))], [["✓ 3 of 3 sets ✓ 1 of 2 extra sets", "Short on Time"], ["ok", "part"]], "some extra sets: the second orange");
   const none = rowStatus(R("a", "1", 5, 3, { extra: 2 })).lines[0][1]; assert.deepStrictEqual([T(none.t), none.k, !!none.mark], ["0 of 2 extra sets", "part", false], "none of hers done: orange with no checkmark (his \"0 of 2 in orange makes sense\")");
   assert.deepStrictEqual(L(R("a", "1", 3, 0, { done: true, earlyReason: "Discomfort" })), ["Skipped · Discomfort"], "nothing done: Skipped, grey");
   assert.deepStrictEqual(L(R("a", "1", 1, 1)), ["✓ 1 of 1 set"]); assert.deepStrictEqual(L(R("a", "1", 2, 2, { extra: 1 })), ["✓ 1 of 1 set ✓ 1 of 1 extra set"], "one set: \"set\"");
@@ -51,7 +51,7 @@ test("her extra sets on the record: extraOf and plannedOf never leave him fewer 
 test("a superset's card (his pick of 26 Dec, the picture Superset-checkmarks): each exercise its own lines under its own name; Reorder's one line: the card's own count when all are done, else each exercise's in turn", () => {
   const g = (rows) => fns.groupSummary({ rows });
   const all = g([R("a", "1a", 3, 3), R("b", "1b", 3, 3)]); assert.deepStrictEqual([all.per.map((ls) => ls.map((l) => T(lineText(l)))), all.lines.map(T), all.early], [[["✓ 3 of 3 sets"], ["✓ 3 of 3 sets"]], ["✓ 3 of 3 sets"], false]);
-  const one = g([R("a", "2a", 3, 3), R("b", "2b", 3, 2, { earlyReason: "Short on time" })]); assert.deepStrictEqual([one.per.map((ls) => ls.map((l) => T(lineText(l)))), one.lines.map(T), one.early], [[["✓ 3 of 3 sets"], ["✓ 2 of 3 sets", "Short on time"]], ["✓ 3 of 3 · ✓ 2 of 3"], true]);
+  const one = g([R("a", "2a", 3, 3), R("b", "2b", 3, 2, { earlyReason: "Short on time" })]); assert.deepStrictEqual([one.per.map((ls) => ls.map((l) => T(lineText(l)))), one.lines.map(T), one.early], [[["✓ 3 of 3 sets"], ["✓ 2 of 3 sets", "Short on Time"]], ["✓ 3 of 3 · ✓ 2 of 3"], true]);
   const sk = g([R("a", "3a", 3, 3), R("b", "3b", 3, 0, { done: true, earlyReason: "Discomfort" })]); assert.deepStrictEqual(sk.per.map((ls) => ls.map((l) => T(lineText(l)))), [["✓ 3 of 3 sets"], ["Skipped · Discomfort"]]);
   const ex = g([R("a", "4a", 4, 4, { extra: 1 }), R("b", "4b", 4, 4, { extra: 1 })]); assert.deepStrictEqual(ex.per.map((ls) => ls.map((l) => T(lineText(l)))), [["✓ 3 of 3 sets ✓ 1 of 1 extra set"], ["✓ 3 of 3 sets ✓ 1 of 1 extra set"]]);
   assert.strictEqual(g([R("a", "1", 3, 3)]).per, null, "a single exercise: its lines on the card itself");
@@ -186,16 +186,16 @@ test("on the real page (headless Chrome): the + from his last planned set on and
   assert.ok(!P.error, P.error);
   assert.deepStrictEqual(P.plusAt, { set1: false, set2: false, set3: true }, "the + only from his last planned set (3 of 3)");
   assert.deepStrictEqual(P.card, { open: true, glass: true, hung: true, text: "3 sets 3 planned", minusDim: true, labels: ["hapticSwitch", "hapticSwitch"] }, "the menu glass, minus dimmed at his number; both buttons labels of the switch (the iPhone's tick, his ask)");
-  assert.deepStrictEqual(P.added, { open: true, text: "4 sets 3 planned + 1 extra", chips: "1,2,3 of 4,4", pill: "Complete set →", grow: true, sets: 4, extra: 1, setsDone: 2 }, "+ adds at the end, logs nothing, the card stays up, the set grows into the bar");
-  assert.deepStrictEqual(P.removedBack, { sets: 3, extra: 0, setsDone: 2, chips: "1,2,3 of 3", pill: "Complete last set →" });
+  assert.deepStrictEqual(P.added, { open: true, text: "4 sets 3 planned + 1 extra", chips: "1,2,3 of 4,4", pill: "Complete Set →", grow: true, sets: 4, extra: 1, setsDone: 2 }, "+ adds at the end, logs nothing, the card stays up, the set grows into the bar");
+  assert.deepStrictEqual(P.removedBack, { sets: 3, extra: 0, setsDone: 2, chips: "1,2,3 of 3", pill: "Complete Last Set →" });
   assert.deepStrictEqual(P.asked, { title: "Remove set 4?", text: "The weight and reps you entered will be removed.", yes: "Remove Set" }, "a set with her numbers asks first");
-  assert.deepStrictEqual(P.afterYes, { sets: 3, extra: 0, setsDone: 2, w: "45|45|45", pill: "Complete last set →" }, "on set 4: back on set 3 with its numbers, to press Complete last set");
-  assert.deepStrictEqual(P.bottom, { none: ["Skip workout"], one: ["Finish early"], all: ["Finish workout"] }, "one button at the bottom, never two");
-  assert.deepStrictEqual(P.skipped, { cards: ["block ahead", "block ahead"], open: 0, button: "Undo skip" }, "a skipped workout locked, every card folded");
+  assert.deepStrictEqual(P.afterYes, { sets: 3, extra: 0, setsDone: 2, w: "45|45|45", pill: "Complete Last Set →" }, "on set 4: back on set 3 with its numbers, to press Complete last set");
+  assert.deepStrictEqual(P.bottom, { none: ["Skip Workout"], one: ["Finish Early"], all: ["Finish Workout"] }, "one button at the bottom, never two");
+  assert.deepStrictEqual(P.skipped, { cards: ["block ahead", "block ahead"], open: 0, button: "Undo Skip" }, "a skipped workout locked, every card folded");
   assert.deepStrictEqual(P.finished, { full: { resume: false, help: true }, early: { resume: true, help: true }, old: { resume: false, help: false, readOnly: true } }, "Resume only finished early; the help line and the fixes for 7 days");
-  assert.deepStrictEqual(P.finishedOn, { title: "Finished on", pickable: 7, lastIsToday: true, moved: true, clock: "18:30" }, "the last 7 days, never later; the time stays");
+  assert.deepStrictEqual(P.finishedOn, { title: "Finished On", pickable: 7, lastIsToday: true, moved: true, clock: "18:30" }, "the last 7 days, never later; the time stays");
   assert.deepStrictEqual(P.swipe, { extra: ["Extra", "Extra"], open: "translateX(-84px)", after: { sets: 4, extra: 1 } }, "her sets say Extra; a swipe shows the trash; a tap takes the set away");
-  assert.deepStrictEqual(P.superset, { lines: [["✓ 3 of 3 sets"], ["✓ 2 of 3 sets", "Short on time"]], cardSum: "none" }, "each exercise its own lines under its name");
+  assert.deepStrictEqual(P.superset, { lines: [["✓ 3 of 3 sets"], ["✓ 2 of 3 sets", "Short on Time"]], cardSum: "none" }, "each exercise its own lines under its name");
   assert.deepStrictEqual([P.colours.ok, P.colours.part], [P.colours.done, P.colours.partVar], "green is the finished green, orange the new --part");
 });
 
@@ -294,7 +294,7 @@ test("v395 check round 2, C1: a finish day her other page sent is let go here wi
   app.set({ sb, signedIn: true, clientMode: true, myClientId: "c1", backend: fns.clientBackend, sessionEmail: "jane@x.com", setsReady: true, view: { name: "client", id: "c1" } });
   maps.clients.set("c1", { id: "c1", name: "Jane Smith", unit: "lb", email: "jane@x.com" });
   const fin = new Date(Date.now() - 2 * 864e5); fin.setHours(9, 0, 0, 0);
-  const base = { id: "T", clientId: "c1", title: "Legs", date: fns.localIso(fin), createdAt: "2026-11-20T10:00:00.000Z", completedAt: fin.toISOString(), completedBy: "client", skippedAt: null, rows: [{ id: "r1", label: "1", name: "Back squat", sets: 3, reps: "8", weights: ["1", "1", "1"], repsDone: ["8", "8", "8"], setsDone: 3, done: true }] };
+  const base = { id: "T", clientId: "c1", title: "Legs", date: fns.localIso(fin), createdAt: "2026-11-20T10:00:00.000Z", completedAt: fin.toISOString(), completedBy: "client", skippedAt: null, rows: [{ id: "r1", label: "1", name: "Back Squat", sets: 3, reps: "8", weights: ["1", "1", "1"], repsDone: ["8", "8", "8"], setsDone: 3, done: true }] };
   sb.seed("ft_trainings", "T", base, { client_id: "c1" });
   const calls = []; sb.rpcs.client_set_finish_day = async (a) => { calls.push({ ...a }); return null; };
   maps.trainings.set("T", JSON.parse(JSON.stringify(base)));
@@ -406,12 +406,12 @@ test("v395 check round 2, on the real page (headless Chrome): D1 the sets card s
   assert.strictEqual(P.bookkeeping, true, "her send's number and the server's set time draw no card anew");
   assert.deepStrictEqual(P.skipItems, { preview: 0, row: 0, fresh: 1 }, "a begun workout offers no Skip on its rows or its preview; one with nothing logged does");
   assert.deepStrictEqual(P.skippedShows, ["✓ 1 of 3 sets", ""], "a skipped workout shows what was logged (it was out of sight for good)");
-  assert.deepStrictEqual(P.undo, { skipped: "Undo skip", missed: "Undo" }, "under Missed his Undo says Undo, as before");
+  assert.deepStrictEqual(P.undo, { skipped: "Undo Skip", missed: "Undo" }, "under Missed his Undo says Undo, as before");
   assert.deepStrictEqual(P.trash, { wheel: ["translateX(-84px)", "none"], focused: ["none", "translateX(-84px)"], afterEnter: 4 }, "a trackpad's swipe opens it; the keyboard's place on the trash slides it open and Enter takes the set away");
   assert.deepStrictEqual([P.wrap.wrapped, P.wrap.overDisc, P.wrap.inCard], [true, false, true], "at 24 points on 320 the second count goes to the next line, never under the disc or off the card");
-  assert.deepStrictEqual(P.arrow, { rects: 1, text: "set →" }, "the arrow never alone on a line");
+  assert.deepStrictEqual(P.arrow, { rects: 1, text: "Set →" }, "the arrow never alone on a line");
   for (const [at, w] of Object.entries(P.words)) {   // the words' text was right all along: only what is drawn shows the space (fails on v395, "Completeset →": a flex box drops the space its first words end in)
-    const last = / last/.test(at); assert.deepStrictEqual([w.text, w.plus, w.whole, w.middle], [last ? "Complete last set →" : "Complete set →", / last$/.test(at), true, true], at + ": \"set →\" in one piece, each line in the button's middle: " + JSON.stringify(w));
-    assert.strictEqual(w.one, !/^(320|360) 24 last/.test(at), at + ": one line, but on a small phone at the largest Text Size"); if (w.one) assert.ok(w.space > 0.2 && w.space < 0.4, at + ": a space between Complete and set, " + w.space + " of the letters' size");
+    const last = / last/.test(at); assert.deepStrictEqual([w.text, w.plus, w.whole, w.middle], [last ? "Complete Last Set →" : "Complete Set →", / last$/.test(at), true, true], at + ": \"set →\" in one piece, each line in the button's middle: " + JSON.stringify(w));
+    assert.strictEqual(w.one, !/^(320|360|390) 24 last/.test(at), at + ": one line, but on a phone narrower than his at the largest Text Size (390 points since v415: its capitals are wider)"); if (w.one) assert.ok(w.space > 0.2 && w.space < 0.4, at + ": a space between Complete and set, " + w.space + " of the letters' size");
   }
 });

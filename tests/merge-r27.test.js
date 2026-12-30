@@ -68,7 +68,7 @@ const iPadDeletes = (sb, ...rids) => onIpad(sb, (d) => { for (const rid of rids)
 const iPadAdds = (sb, id, name, join = null) => onIpad(sb, (d) => { let max = 0; for (const r of d.rows) { const k = labelKey(r.label)[0]; if (Number.isFinite(k)) max = Math.max(max, k); } d.rows.push({ id, label: String(max + 1), name, sets: 4, reps: "", tempo: "", rest: "", weights: [], repsDone: [], setsDone: 0, note: "" }); if (join != null) { d.rows[d.rows.length - 1].label = String(join); tidyLabels(d.rows, id); } });   // + Add exercise (newRow(nextLabel(t))), its name typed, with join its number picked (its page tidies the numbers)
 const herStart = (sb, key, logRid = null) => onIpad(sb, (d) => {        // her Start this exercise (client_order_rows writes her numbers), and with logRid her first set on that exercise (client_log_set)
   const HER = "her-" + W1, t = { ...JSON.parse(JSON.stringify(d)), id: HER }; app.set({ clientMode: true }); let res; try { res = fns.startExerciseNow(t, key); } finally { app.set({ clientMode: false }); }   // main.js's own Start this exercise, on her copy under its own id (nothing of this page's state is touched)
-  if (!res || !res.changed) throw new Error("(the setup) her Start this exercise changed nothing");
+  if (!res || !res.changed) throw new Error("(the setup) her Start This Exercise changed nothing");
   maps.pendingOrder.delete(HER); const hk = "trainings/" + HER; clearTimeout(maps.timers.get(hk)); maps.timers.delete(hk); maps.dirty.delete(hk);   // (her phone's queue is not this page's)
   const lab = new Map(t.rows.map((r) => [r.id, r.label])); for (const r of d.rows) if (lab.has(r.id)) r.label = lab.get(r.id);
   if (logRid) { const r = d.rows.find((x) => x.id === logRid); r.weights = ["30"]; r.repsDone = ["10"]; r.setsDone = 1; r.unit = "lb"; }
@@ -118,18 +118,18 @@ test("the lines this file copies from main.js still read so (the card's Delete e
 // ---------- R26-MRG-1: an exercise deleted on the other device, only renumbered here, goes ----------
 test("an exercise deleted on the iPad stays deleted when the Mac, open on the workout and not synced since, deletes an earlier one with the card's \"…\" > Delete exercise (its Delete moved the rest up a number, nothing else): the iPad deleted Calf raise (3), the Mac Back squat (1); the server, the Mac and the Mac after its next sync hold 1 Romanian deadlift alone, online and with no signal (v321, the twenty-sixth check round, R26-MRG-1: Calf raise's new number read as a change made on the Mac, and it came back as 2, on the server and her phone)", async () => {
   for (const line of LINES) assert.ok(src.includes(line), "(the setup: main.js no longer reads as this file copies it): " + line);
-  const out = await crossed([ex("r1", "1", "Back squat"), ex("r2", "2", "Romanian deadlift"), ex("r3", "3", "Calf raise")], (sb) => iPadDeletes(sb, "r3"), () => macDeletes("r1"));
-  setup(out, "iPad", ["1 Back squat", "2 Romanian deadlift"], "the iPad's Delete exercise");
-  setup(out, "macAlone", ["1 Romanian deadlift", "2 Calf raise"], "the Mac's Delete exercise closed up the rest");
+  const out = await crossed([ex("r1", "1", "Back Squat"), ex("r2", "2", "Romanian deadlift"), ex("r3", "3", "Calf raise")], (sb) => iPadDeletes(sb, "r3"), () => macDeletes("r1"));
+  setup(out, "iPad", ["1 Back Squat", "2 Romanian deadlift"], "the iPad's Delete Exercise");
+  setup(out, "macAlone", ["1 Romanian deadlift", "2 Calf raise"], "the Mac's Delete Exercise closed up the rest");
   holds(out, ["1 Romanian deadlift"], "the exercise the iPad deleted came back");
 });
 
 test("the same for what was logged on it, a superset, one exercise of a superset each, and Reorder's trash: Calf raise deleted on the iPad with Ava's three sets on it stays deleted, sets and all; superset 2 (2a Lunge, 2b Step-up) deleted on the iPad stays deleted when the Mac deletes Back squat (1): 1 Leg curl; each deletes one exercise of superset 2 (the iPad Leg curl, the Mac Lunge): 1 Back squat, 2 Calf raise; the Mac deletes Back squat with Reorder's trash: 1 Romanian deadlift (v321, the twenty-sixth check round, R26-MRG-1)", async () => {
-  const three = () => [ex("r1", "1", "Back squat"), ex("r2", "2", "Romanian deadlift"), ex("r3", "3", "Calf raise")];
+  const three = () => [ex("r1", "1", "Back Squat"), ex("r2", "2", "Romanian deadlift"), ex("r3", "3", "Calf raise")];
   const CASES = {
-    "her sets on it": [[ex("r1", "1", "Back squat"), ex("r2", "2", "Romanian deadlift"), ex("r3", "3", "Calf raise", true)], (sb) => iPadDeletes(sb, "r3"), () => macDeletes("r1"), ["1 Romanian deadlift"]],
-    "a superset": [[ex("r1", "1", "Back squat"), ex("r4", "2a", "Lunge"), ex("r5", "2b", "Step-up"), ex("r2", "3", "Leg curl")], (sb) => iPadDeletes(sb, "r4", "r5"), () => macDeletes("r1"), ["1 Leg curl"]],
-    "one of a superset each": [[ex("r1", "1", "Back squat"), ex("r2", "2a", "Leg curl"), ex("r4", "2b", "Lunge"), ex("r3", "3", "Calf raise")], (sb) => iPadDeletes(sb, "r2"), () => macDeletes("r4"), ["1 Back squat", "2 Calf raise"]],
+    "her sets on it": [[ex("r1", "1", "Back Squat"), ex("r2", "2", "Romanian deadlift"), ex("r3", "3", "Calf raise", true)], (sb) => iPadDeletes(sb, "r3"), () => macDeletes("r1"), ["1 Romanian deadlift"]],
+    "a superset": [[ex("r1", "1", "Back Squat"), ex("r4", "2a", "Lunge"), ex("r5", "2b", "Step-up"), ex("r2", "3", "Leg Curl")], (sb) => iPadDeletes(sb, "r4", "r5"), () => macDeletes("r1"), ["1 Leg Curl"]],
+    "one of a superset each": [[ex("r1", "1", "Back Squat"), ex("r2", "2a", "Leg Curl"), ex("r4", "2b", "Lunge"), ex("r3", "3", "Calf raise")], (sb) => iPadDeletes(sb, "r2"), () => macDeletes("r4"), ["1 Back Squat", "2 Calf raise"]],
     "Reorder's trash": [three(), (sb) => iPadDeletes(sb, "r3"), () => roTrash("r1"), ["1 Romanian deadlift"]],
   };
   for (const [how, [rows, ipad, mac, want]] of Object.entries(CASES)) {
@@ -140,101 +140,105 @@ test("the same for what was logged on it, a superset, one exercise of a superset
 });
 
 test("no change for an exercise deleted on the iPad and changed on the Mac (#4): its planned reps changed on the Mac (the iPad deleted Back squat and Calf raise): 1 Romanian deadlift, 2 Calf raise; the Mac deleted Back squat and typed a weight on Calf raise, which the iPad deleted: 1 Romanian deadlift, 2 Calf raise; and the other order (the iPad deleted Back squat, the Mac Calf raise): 1 Romanian deadlift", async () => {
-  const three = () => [ex("r1", "1", "Back squat"), ex("r2", "2", "Romanian deadlift"), ex("r3", "3", "Calf raise")];
+  const three = () => [ex("r1", "1", "Back Squat"), ex("r2", "2", "Romanian deadlift"), ex("r3", "3", "Calf raise")];
   const CASES = {
     "its planned reps": [(sb) => iPadDeletes(sb, "r1", "r3"), () => macReps("r3", "15"), ["1 Romanian deadlift", "2 Calf raise"]],
-    "a Delete exercise and a weight typed": [(sb) => iPadDeletes(sb, "r3"), () => { macDeletes("r1"); macWeight("r3", "40"); }, ["1 Romanian deadlift", "2 Calf raise"]],
+    "a Delete Exercise and a weight typed": [(sb) => iPadDeletes(sb, "r3"), () => { macDeletes("r1"); macWeight("r3", "40"); }, ["1 Romanian deadlift", "2 Calf raise"]],
     "the other order": [(sb) => iPadDeletes(sb, "r1"), () => macDeletes("r3"), ["1 Romanian deadlift"]],
   };
   for (const [how, [ipad, mac, want]] of Object.entries(CASES)) holds(await crossed(three(), ipad, mac), want, how + ": an exercise changed on the Mac was dropped, or a deletion undone");
 });
 
 test("an exercise deleted on the iPad that the Mac only moved with Reorder, or only joined a new exercise to, goes too (the behaviour R26-MRG-1's fix changes, v321: before, it came back): the iPad deleted Calf raise (3); the Mac's Reorder put Calf raise first: 1 Back squat, 2 Romanian deadlift; the Mac added Step-up and gave it Calf raise's number (3): 1 Back squat, 2 Romanian deadlift, 3 Step-up", async () => {
-  const three = () => [ex("r1", "1", "Back squat"), ex("r2", "2", "Romanian deadlift"), ex("r3", "3", "Calf raise")];
-  holds(await crossed(three(), (sb) => iPadDeletes(sb, "r3"), () => roMove("r3", 0)), ["1 Back squat", "2 Romanian deadlift"], "Reorder's move brought back the exercise the iPad deleted");
-  holds(await crossed(three(), (sb) => iPadDeletes(sb, "r3"), () => macJoins(macNew("Step-up"), 3)), ["1 Back squat", "2 Romanian deadlift", "3 Step-up"], "a join brought back the exercise the iPad deleted, or lost the new exercise");
+  const three = () => [ex("r1", "1", "Back Squat"), ex("r2", "2", "Romanian deadlift"), ex("r3", "3", "Calf raise")];
+  holds(await crossed(three(), (sb) => iPadDeletes(sb, "r3"), () => roMove("r3", 0)), ["1 Back Squat", "2 Romanian deadlift"], "Reorder's move brought back the exercise the iPad deleted");
+  holds(await crossed(three(), (sb) => iPadDeletes(sb, "r3"), () => macJoins(macNew("Step-up"), 3)), ["1 Back Squat", "2 Romanian deadlift", "3 Step-up"], "a join brought back the exercise the iPad deleted, or lost the new exercise");
+});
+
+test("an exercise deleted on the iPad goes here too when only the capitals of its name stand otherwise on the Mac (v415: the version before had drawn the old Band face-pull as Band face pull, which now reads Band Face Pull): the iPad deleted it (3), the Mac Back squat (1): 1 Romanian deadlift", async () => {
+  holds(await crossed([ex("r1", "1", "Back Squat"), ex("r2", "2", "Romanian deadlift"), ex("r3", "3", "Band face-pull")], (sb) => iPadDeletes(sb, "r3"), () => { macRow("r3").name = "Band face pull"; macDeletes("r1"); }), ["1 Romanian deadlift"], "its name's capitals brought back the exercise the iPad deleted");
 });
 
 // ---------- R26-MRG-5: no number left out when both copies had none ----------
 test("no number left out when both copies had every number from 1 on: the iPad added Plank (+ Add exercise numbered it 4) and the Mac deleted Calf raise (3): 1 Back squat, 2 Romanian deadlift, 3 Plank; both deleted, the iPad Back squat (1) and the Mac Leg curl (2): 1 Calf raise, 2 Plank; online and with no signal (v321, the twenty-sixth check round, R26-MRG-5: 1, 2, 4 Plank, and 2 Calf raise, 3 Plank with no exercise 1)", async () => {
-  const a = await crossed([ex("r1", "1", "Back squat"), ex("r2", "2", "Romanian deadlift"), ex("r3", "3", "Calf raise")], (sb) => iPadAdds(sb, "r8", "Plank"), () => macDeletes("r3"));
-  setup(a, "iPad", ["1 Back squat", "2 Romanian deadlift", "3 Calf raise", "4 Plank"], "the iPad's + Add exercise numbered Plank 4");
-  holds(a, ["1 Back squat", "2 Romanian deadlift", "3 Plank"], "a number was left out");
-  const b = await crossed([ex("r1", "1", "Back squat"), ex("r2", "2", "Leg curl"), ex("r3", "3", "Calf raise"), ex("r4", "4", "Plank")], (sb) => iPadDeletes(sb, "r1"), () => macDeletes("r2"));
+  const a = await crossed([ex("r1", "1", "Back Squat"), ex("r2", "2", "Romanian deadlift"), ex("r3", "3", "Calf raise")], (sb) => iPadAdds(sb, "r8", "Plank"), () => macDeletes("r3"));
+  setup(a, "iPad", ["1 Back Squat", "2 Romanian deadlift", "3 Calf raise", "4 Plank"], "the iPad's + Add Exercise numbered Plank 4");
+  holds(a, ["1 Back Squat", "2 Romanian deadlift", "3 Plank"], "a number was left out");
+  const b = await crossed([ex("r1", "1", "Back Squat"), ex("r2", "2", "Leg Curl"), ex("r3", "3", "Calf raise"), ex("r4", "4", "Plank")], (sb) => iPadDeletes(sb, "r1"), () => macDeletes("r2"));
   holds(b, ["1 Calf raise", "2 Plank"], "no exercise 1");
 });
 
 test("no number left out after Reorder's trash beside her begun card: Ava finished Back squat, Leg curl and Calf raise (the Mac read them finished) and began Plank since; the Mac, not synced since her set, deleted Leg curl and Calf raise with Reorder's trash: 1 Back squat, 2 Plank (v321, the twenty-sixth check round, R26-MRG-5: 1 Back squat, 4 Plank; the twenty-seventh, R27-MRG-7: an exercise she finished after the copy was read comes back instead, merge-r27b.test.js)", async () => {
-  const out = await crossed([ex("r1", "1", "Back squat", true), ex("r2", "2", "Leg curl", true), ex("r3", "3", "Calf raise", true), ex("r4", "4", "Plank")], (sb) => { herSets(sb, "r4", 1); }, async () => { await roTrash("r2"); await roTrash("r3"); });
-  holds(out, ["1 Back squat", "2 Plank"], "a number was left out, or her begun card moved");
+  const out = await crossed([ex("r1", "1", "Back Squat", true), ex("r2", "2", "Leg Curl", true), ex("r3", "3", "Calf raise", true), ex("r4", "4", "Plank")], (sb) => { herSets(sb, "r4", 1); }, async () => { await roTrash("r2"); await roTrash("r3"); });
+  holds(out, ["1 Back Squat", "2 Plank"], "a number was left out, or her begun card moved");
 });
 
 test("a number typed past the end closes up on the Mac (v328, the owner's ask, 30 Nov 2026: the numbers always run on; before, a number left out on purpose stayed): the Mac typed 4 for Calf raise while the iPad saved a change to Back squat: 1 Back squat, 2 Leg curl, 3 Calf raise; a gap the iPad left on an older release still stays: the iPad typed 5 for Calf raise (1, 2, 4, 5) and the Mac deleted Plank (4): 1 Back squat, 2 Leg curl, 5 Calf raise (only copies that both had every number from 1 on close up in the merge)", async () => {
-  const a = await crossed([ex("r1", "1", "Back squat"), ex("r2", "2", "Leg curl"), ex("r3", "3", "Calf raise")], (sb) => onIpad(sb, (d) => { d.rows.find((x) => x.id === "r1").reps = "5"; }), () => macTypes({ r3: "4" }));
-  holds(a, ["1 Back squat", "2 Leg curl", "3 Calf raise"], "the Mac's typed 4 was not closed up");
-  holds(await crossed([ex("r1", "1", "Back squat"), ex("r2", "2", "Leg curl"), ex("r3", "3", "Calf raise"), ex("r4", "4", "Plank")], (sb) => onIpad(sb, (d) => { d.rows.find((x) => x.id === "r3").label = "5"; }), () => macDeletes("r4")), ["1 Back squat", "2 Leg curl", "5 Calf raise"], "the iPad's own number was closed up");
+  const a = await crossed([ex("r1", "1", "Back Squat"), ex("r2", "2", "Leg Curl"), ex("r3", "3", "Calf raise")], (sb) => onIpad(sb, (d) => { d.rows.find((x) => x.id === "r1").reps = "5"; }), () => macTypes({ r3: "4" }));
+  holds(a, ["1 Back Squat", "2 Leg Curl", "3 Calf raise"], "the Mac's typed 4 was not closed up");
+  holds(await crossed([ex("r1", "1", "Back Squat"), ex("r2", "2", "Leg Curl"), ex("r3", "3", "Calf raise"), ex("r4", "4", "Plank")], (sb) => onIpad(sb, (d) => { d.rows.find((x) => x.id === "r3").label = "5"; }), () => macDeletes("r4")), ["1 Back Squat", "2 Leg Curl", "5 Calf raise"], "the iPad's own number was closed up");
 });
 
 // ---------- R26-MRG-3: the card's Delete exercise claims the order, as Reorder's trash ----------
 test("the exercise Ava has begun stays where she put it when the Mac, not synced since her Start this exercise, deletes another with the card's \"…\" > Delete exercise, as with Reorder's trash: she put Plank first and logged a set; the Mac deleted Back squat: 1 Plank (her set kept), 2 Leg curl, 3 Calf raise; the Mac deleted Leg curl instead: 1 Plank, 2 Back squat, 3 Calf raise; before her first set, his order stands with no superset nobody made: 1 Back squat, 2 Calf raise, 3 Plank (v321, the twenty-sixth check round, R26-MRG-3: Plank went back to 3 and her phone opened Leg curl; or 2a Back squat + 2b Calf raise, a superset nobody made, and no exercise 1)", async () => {
-  const four = () => [ex("r1", "1", "Back squat"), ex("r2", "2", "Leg curl"), ex("r3", "3", "Calf raise"), ex("r4", "4", "Plank")];
+  const four = () => [ex("r1", "1", "Back Squat"), ex("r2", "2", "Leg Curl"), ex("r3", "3", "Calf raise"), ex("r4", "4", "Plank")];
   const a = await crossed(four(), (sb) => herStart(sb, "4", "r4"), () => macDeletes("r1"));
-  setup(a, "iPad", ["1 Plank", "2 Back squat", "3 Leg curl", "4 Calf raise"], "her Start this exercise put Plank first");
-  setup(a, "claim", ["orderDel"], "the card's Delete exercise claims the order");
-  holds(a, ["1 Plank", "2 Leg curl", "3 Calf raise"], "the exercise she has begun moved");
+  setup(a, "iPad", ["1 Plank", "2 Back Squat", "3 Leg Curl", "4 Calf raise"], "her Start This Exercise put Plank first");
+  setup(a, "claim", ["orderDel"], "the card's Delete Exercise claims the order");
+  holds(a, ["1 Plank", "2 Leg Curl", "3 Calf raise"], "the exercise she has begun moved");
   for (const log of Object.values(a)) assert.deepStrictEqual(log.rows.find((x) => x.id === "r4").weights, ["30"], "her set on Plank was lost: " + JSON.stringify(log.rows));
-  holds(await crossed(four(), (sb) => herStart(sb, "4", "r4"), () => macDeletes("r2")), ["1 Plank", "2 Back squat", "3 Calf raise"], "the exercise she has begun moved, or a superset nobody made");
-  holds(await crossed(four(), (sb) => herStart(sb, "4"), () => macDeletes("r2")), ["1 Back squat", "2 Calf raise", "3 Plank"], "a superset nobody made, or a number left out");
+  holds(await crossed(four(), (sb) => herStart(sb, "4", "r4"), () => macDeletes("r2")), ["1 Plank", "2 Back Squat", "3 Calf raise"], "the exercise she has begun moved, or a superset nobody made");
+  holds(await crossed(four(), (sb) => herStart(sb, "4"), () => macDeletes("r2")), ["1 Back Squat", "2 Calf raise", "3 Plank"], "a superset nobody made, or a number left out");
 });
 
 // ---------- R26-MRG-2: a number and its letter, each three ways ----------
 test("a number and its letter merge each on its own: the iPad deleted Back squat (superset 2 moved to 1a and 1b) and the Mac, not synced since, swapped the superset's letters by typing (2a Lunge, 2b Leg curl): 1a Lunge, 1b Leg curl, 2 Calf raise; her Start this exercise on the superset crossing the same swap: 1a Lunge, 1b Leg curl, 2 Back squat, 3 Calf raise; and two Delete exercise (the iPad Back squat, the Mac Lunge, 2b): W Bike, 1 Leg curl, 2 Calf raise, Finisher Sled push; a label in words still merges whole (the iPad made Back squat the warm-up, W) (v321, the twenty-sixth check round, R26-MRG-2: taken whole, a label made a superset or a tri-set nobody made, and left no exercise 1)", async () => {
-  const sup = () => [ex("r1", "1", "Back squat"), ex("r2", "2a", "Leg curl"), ex("r4", "2b", "Lunge"), ex("r3", "3", "Calf raise")];
-  holds(await crossed(sup(), (sb) => iPadDeletes(sb, "r1"), () => macTypes({ r2: "2b", r4: "2a" })), ["1a Lunge + 1b Leg curl", "2 Calf raise"], "the iPad's numbers and the Mac's letters made a card nobody made");
-  holds(await crossed(sup(), (sb) => herStart(sb, "2"), () => macTypes({ r2: "2b", r4: "2a" })), ["1a Lunge + 1b Leg curl", "2 Back squat", "3 Calf raise"], "her numbers and the Mac's letters made a card nobody made");
-  holds(await crossed([ex("w", "W", "Bike"), ex("r1", "1", "Back squat"), ex("r2", "2a", "Leg curl"), ex("r4", "2b", "Lunge"), ex("r3", "3", "Calf raise"), ex("f", "Finisher", "Sled push")], (sb) => iPadDeletes(sb, "r1"), () => macDeletes("r4")), ["W Bike", "1 Leg curl", "2 Calf raise", "Finisher Sled push"], "two cards on one number, or a number left out");
-  holds(await crossed([ex("r1", "1", "Back squat"), ex("r2", "2", "Leg curl"), ex("r3", "3", "Calf raise")], (sb) => onIpad(sb, (d) => { d.rows.find((x) => x.id === "r1").label = "W"; tidyLabels(d.rows, "r1"); }), () => macReps("r2", "12")), ["W Back squat", "2 Leg curl", "3 Calf raise"], "a label in words (the warm-up's W) picked on the iPad was lost");   // a label that is no number and letter merges whole, as before
+  const sup = () => [ex("r1", "1", "Back Squat"), ex("r2", "2a", "Leg Curl"), ex("r4", "2b", "Lunge"), ex("r3", "3", "Calf raise")];
+  holds(await crossed(sup(), (sb) => iPadDeletes(sb, "r1"), () => macTypes({ r2: "2b", r4: "2a" })), ["1a Lunge + 1b Leg Curl", "2 Calf raise"], "the iPad's numbers and the Mac's letters made a card nobody made");
+  holds(await crossed(sup(), (sb) => herStart(sb, "2"), () => macTypes({ r2: "2b", r4: "2a" })), ["1a Lunge + 1b Leg Curl", "2 Back Squat", "3 Calf raise"], "her numbers and the Mac's letters made a card nobody made");
+  holds(await crossed([ex("w", "W", "Bike"), ex("r1", "1", "Back Squat"), ex("r2", "2a", "Leg Curl"), ex("r4", "2b", "Lunge"), ex("r3", "3", "Calf raise"), ex("f", "Finisher", "Sled Push")], (sb) => iPadDeletes(sb, "r1"), () => macDeletes("r4")), ["W Bike", "1 Leg Curl", "2 Calf raise", "Finisher Sled Push"], "two cards on one number, or a number left out");
+  holds(await crossed([ex("r1", "1", "Back Squat"), ex("r2", "2", "Leg Curl"), ex("r3", "3", "Calf raise")], (sb) => onIpad(sb, (d) => { d.rows.find((x) => x.id === "r1").label = "W"; tidyLabels(d.rows, "r1"); }), () => macReps("r2", "12")), ["W Back Squat", "2 Leg Curl", "3 Calf raise"], "a label in words (the warm-up's W) picked on the iPad was lost");   // a label that is no number and letter merges whole, as before
 });
 
 // ---------- R26-MRG-4 (in part): an exercise only one side has follows its card ----------
 test("an exercise only one device has follows its card through the other device's renumbering: the iPad deleted Back squat (superset 2 moved to 1) and the Mac, not synced since, added Step-up and joined it into superset 2 with the number picker: one tri-set, 1a Leg curl, 1b Lunge, 1c Step-up, then 2 Calf raise; the iPad deleted Back squat and the Mac joined a new Step-up into Lunge's card (3): 1 Leg curl, 2a Lunge + 2b Step-up, 3 Deadlift; Ava's Start this exercise on Calf raise (3) crossing the Mac's new Step-up joined into Leg curl's card (2): 1 Calf raise, 2 Back squat, 3a Leg curl + 3b Step-up (v321, the twenty-sixth check round, R26-MRG-4: his tri-set was split, Step-up joined Deadlift, or Back squat joined his superset)", async () => {
-  holds(await crossed([ex("r1", "1", "Back squat"), ex("r2", "2a", "Leg curl"), ex("r4", "2b", "Lunge"), ex("r3", "3", "Calf raise")], (sb) => iPadDeletes(sb, "r1"), () => macJoins(macNew("Step-up"), 2)), ["1a Leg curl + 1b Lunge + 1c Step-up", "2 Calf raise"], "his tri-set was split");
-  holds(await crossed([ex("r1", "1", "Back squat"), ex("r2", "2", "Leg curl"), ex("r3", "3", "Lunge"), ex("r4", "4", "Deadlift")], (sb) => iPadDeletes(sb, "r1"), () => macJoins(macNew("Step-up"), 3)), ["1 Leg curl", "2a Lunge + 2b Step-up", "3 Deadlift"], "his superset was split, or made with another exercise");
-  holds(await crossed([ex("r1", "1", "Back squat"), ex("r2", "2", "Leg curl"), ex("r3", "3", "Calf raise")], (sb) => herStart(sb, "3"), () => macJoins(macNew("Step-up"), 2)), ["1 Calf raise", "2 Back squat", "3a Leg curl + 3b Step-up"], "his superset was made with another exercise");
+  holds(await crossed([ex("r1", "1", "Back Squat"), ex("r2", "2a", "Leg Curl"), ex("r4", "2b", "Lunge"), ex("r3", "3", "Calf raise")], (sb) => iPadDeletes(sb, "r1"), () => macJoins(macNew("Step-up"), 2)), ["1a Leg Curl + 1b Lunge + 1c Step-up", "2 Calf raise"], "his tri-set was split");
+  holds(await crossed([ex("r1", "1", "Back Squat"), ex("r2", "2", "Leg Curl"), ex("r3", "3", "Lunge"), ex("r4", "4", "Deadlift")], (sb) => iPadDeletes(sb, "r1"), () => macJoins(macNew("Step-up"), 3)), ["1 Leg Curl", "2a Lunge + 2b Step-up", "3 Deadlift"], "his superset was split, or made with another exercise");
+  holds(await crossed([ex("r1", "1", "Back Squat"), ex("r2", "2", "Leg Curl"), ex("r3", "3", "Calf raise")], (sb) => herStart(sb, "3"), () => macJoins(macNew("Step-up"), 2)), ["1 Calf raise", "2 Back Squat", "3a Leg Curl + 3b Step-up"], "his superset was made with another exercise");
 });
 
 // ---------- R26-MRG-6, R26-TW-1: his own new exercises keep his order ----------
 test("the Mac's own new exercises keep the order he added them in when the iPad added one too: Legs 1 to 5; the iPad added Hip thrust (6) and the Mac, not synced since, Step-up and then Hop: 6 Hip thrust, 7 Step-up, 8 Hop, online and with no signal (v321, the twenty-sixth check round, R26-MRG-6, R26-TW-1: the round-25 known limit, 7 Hop, 8 Step-up)", async () => {
-  const out = await crossed([ex("r1", "1", "Back squat"), ex("r2", "2", "Leg curl"), ex("r3", "3", "Calf raise"), ex("r4", "4", "Plank"), ex("r5", "5", "Lunge")], (sb) => iPadAdds(sb, "r8", "Hip thrust"), () => { macNew("Step-up"); macNew("Hop"); });
-  setup(out, "macAlone", ["1 Back squat", "2 Leg curl", "3 Calf raise", "4 Plank", "5 Lunge", "6 Step-up", "7 Hop"], "the Mac's + Add exercise numbered Step-up 6 and Hop 7");
-  holds(out, ["1 Back squat", "2 Leg curl", "3 Calf raise", "4 Plank", "5 Lunge", "6 Hip thrust", "7 Step-up", "8 Hop"], "his two new exercises came back in each other's places");
+  const out = await crossed([ex("r1", "1", "Back Squat"), ex("r2", "2", "Leg Curl"), ex("r3", "3", "Calf raise"), ex("r4", "4", "Plank"), ex("r5", "5", "Lunge")], (sb) => iPadAdds(sb, "r8", "Hip thrust"), () => { macNew("Step-up"); macNew("Hop"); });
+  setup(out, "macAlone", ["1 Back Squat", "2 Leg Curl", "3 Calf raise", "4 Plank", "5 Lunge", "6 Step-up", "7 Hop"], "the Mac's + Add Exercise numbered Step-up 6 and Hop 7");
+  holds(out, ["1 Back Squat", "2 Leg Curl", "3 Calf raise", "4 Plank", "5 Lunge", "6 Hip thrust", "7 Step-up", "8 Hop"], "his two new exercises came back in each other's places");
 });
 
 // round 25's four MISS tests (its fix of R25-MRG-1 missed these; r25/fix/t25-merge/undo/miss/miss-test.js), on this file's stand-ins
-const two = () => [ex("r1", "1", "Back squat"), ex("r2", "2", "Leg curl")];
+const two = () => [ex("r1", "1", "Back Squat"), ex("r2", "2", "Leg Curl")];
 for (const [how, mac, end] of [
-  ["the Mac added two (Calf raise, then Hip thrust), the iPad one (Plank)", () => { macNew("Calf raise"); macNew("Hip thrust"); }, ["1 Back squat", "2 Leg curl", "3 Plank", "4 Calf raise", "5 Hip thrust"]],
-  ["the Mac made a superset (Calf raise, then Step-up given its number, 3) and added Hip thrust after it, the iPad added Plank", () => { macNew("Calf raise"); macJoins(macNew("Step-up"), 3); macNew("Hip thrust"); }, ["1 Back squat", "2 Leg curl", "3 Plank", "4a Calf raise + 4b Step-up", "5 Hip thrust"]],
+  ["the Mac added two (Calf raise, then Hip thrust), the iPad one (Plank)", () => { macNew("Calf raise"); macNew("Hip thrust"); }, ["1 Back Squat", "2 Leg Curl", "3 Plank", "4 Calf raise", "5 Hip thrust"]],
+  ["the Mac made a superset (Calf raise, then Step-up given its number, 3) and added Hip thrust after it, the iPad added Plank", () => { macNew("Calf raise"); macJoins(macNew("Step-up"), 3); macNew("Hip thrust"); }, ["1 Back Squat", "2 Leg Curl", "3 Plank", "4a Calf raise + 4b Step-up", "5 Hip thrust"]],
 ]) for (const route of ["online", "with no signal, then the waiting save first"]) test("both devices adding exercises keep the coach's own order on the Mac (" + route + "): " + how + ": the Mac's exercises come after the iPad's in the order he added them (v321, the twenty-sixth check round, R26-TW-1: round 25's MISS tests)", async () => {
   holds(await crossed(two(), (sb) => iPadAdds(sb, "r8", "Plank"), mac, [route]), end, "the Mac's own exercises came out in another order than he added them");
 });
 
 test("the Mac's own new exercises keep his order while its first save is still on its way (a slow signal): the iPad added Plank; the Mac added Calf raise, and Hip thrust while that save was out: 3 Plank, 4 Calf raise, 5 Hip thrust (v321, the twenty-sixth check round, R26-TW-1)", async () => {
-  holds(await crossed(two(), (sb) => iPadAdds(sb, "r8", "Plank"), async (sb) => { sb.delayMs = 300; macNew("Calf raise"); await tick(700); macNew("Hip thrust"); }, ["online"]), ["1 Back squat", "2 Leg curl", "3 Plank", "4 Calf raise", "5 Hip thrust"], "his exercises came back in each other's places");
+  holds(await crossed(two(), (sb) => iPadAdds(sb, "r8", "Plank"), async (sb) => { sb.delayMs = 300; macNew("Calf raise"); await tick(700); macNew("Hip thrust"); }, ["online"]), ["1 Back Squat", "2 Leg Curl", "3 Plank", "4 Calf raise", "5 Hip thrust"], "his exercises came back in each other's places");
 });
 
 test("nine and ten keep their order: eight exercises on the server; the iPad renamed the workout and the Mac added Calf raise and Hip thrust (9 and 10): 9 Calf raise, 10 Hip thrust; with the iPad's Plank (9) as well: 9 Plank, 10 Calf raise, 11 Hip thrust; online and with no signal (v321, the twenty-sixth check round, R26-TW-9: the closing-up sorts numbers, not words)", async () => {
-  const eight = () => ["Back squat", "Leg curl", "Lunge", "Step-up", "Deadlift", "Leg press", "Hip abduction", "Calf press"].map((nm, i) => ex("e" + (i + 1), String(i + 1), nm));
-  const head = ["1 Back squat", "2 Leg curl", "3 Lunge", "4 Step-up", "5 Deadlift", "6 Leg press", "7 Hip abduction", "8 Calf press"];
+  const eight = () => ["Back Squat", "Leg Curl", "Lunge", "Step-up", "Deadlift", "Leg Press", "Hip Abduction", "Calf press"].map((nm, i) => ex("e" + (i + 1), String(i + 1), nm));
+  const head = ["1 Back Squat", "2 Leg Curl", "3 Lunge", "4 Step-up", "5 Deadlift", "6 Leg Press", "7 Hip Abduction", "8 Calf press"];
   const a = await crossed(eight(), (sb) => onIpad(sb, (d) => { d.title = "Legs day"; }), () => { macNew("Calf raise"); macNew("Hip thrust"); });
   holds(a, [...head, "9 Calf raise", "10 Hip thrust"], "9 and 10 came back in each other's places");
   holds(await crossed(eight(), (sb) => iPadAdds(sb, "r8", "Plank"), () => { macNew("Calf raise"); macNew("Hip thrust"); }), [...head, "9 Plank", "10 Calf raise", "11 Hip thrust"], "his 10 and 11 came back in each other's places");
 });
 
 test("an exercise deleted on the iPad and changed on the Mac comes back after the iPad's exercises, among the Mac's own in his order: the iPad deleted Back squat (1); the Mac changed its reps and then added Calf raise: 1 Leg curl, 2 Hip thrust, 3 Back squat, 4 Calf raise (v321, the twenty-sixth check round, R26-TW-1: before, after everything, 4 Back squat)", async () => {
-  const out = await crossed([ex("r1", "1", "Back squat"), ex("r2", "2", "Leg curl"), ex("r3", "3", "Hip thrust")], (sb) => iPadDeletes(sb, "r1"), () => { macReps("r1", "5"); macNew("Calf raise"); });
-  holds(out, ["1 Leg curl", "2 Hip thrust", "3 Back squat", "4 Calf raise"], "the order changed, or an exercise was lost");
-  for (const log of Object.values(out)) assert.strictEqual(log.rows.find((x) => x.id === "r1").reps, "5", "the Mac's change on Back squat was lost: " + JSON.stringify(log.rows));
+  const out = await crossed([ex("r1", "1", "Back Squat"), ex("r2", "2", "Leg Curl"), ex("r3", "3", "Hip thrust")], (sb) => iPadDeletes(sb, "r1"), () => { macReps("r1", "5"); macNew("Calf raise"); });
+  holds(out, ["1 Leg Curl", "2 Hip thrust", "3 Back Squat", "4 Calf raise"], "the order changed, or an exercise was lost");
+  for (const log of Object.values(out)) assert.strictEqual(log.rows.find((x) => x.id === "r1").reps, "5", "the Mac's change on Back Squat was lost: " + JSON.stringify(log.rows));
 });
 
 // ---------- R26-TW-9: a read drops the read marks that went stale, and the merge keeps them dropped ----------
@@ -245,7 +249,7 @@ test("a read of a note drops the read marks that went stale, even when the note 
   const noted = (id, label, name, note, at) => ({ ...ex(id, label, name), clientNote: note, clientNoteBy: "client", clientNoteAt: at });
   const stale = [noteId("r1"), mk("r2", TB), mk("r9", TA)];
   const sb = makeSupabase(); coach(sb); const log = {};
-  sb.seed("ft_clients", C, AVA({ seenNotes: stale })); sb.seed("ft_trainings", W1, legs([noted("r1", "1", "Leg press", "Knee felt tight", TA), noted("r2", "2", "Leg curl", "Easy today, more weight", TB2)]), { client_id: C });
+  sb.seed("ft_clients", C, AVA({ seenNotes: stale })); sb.seed("ft_trainings", W1, legs([noted("r1", "1", "Leg Press", "Knee felt tight", TA), noted("r2", "2", "Leg Curl", "Easy today, more weight", TB2)]), { client_id: C });
   try {
     await sync();
     const s = sb.tables.ft_clients.get(C); s.data.phone = "3105550199"; bump(s);   // the iPad, synced: her new phone number (its list as it was)
@@ -259,17 +263,17 @@ test("a read of a note drops the read marks that went stale, even when the note 
 
 // ---------- v321, the twenty-seventh check round (tests lens): follow's other side and two-number case (R26-MRG-4), the closing-up's sorts (R26-MRG-5) ----------
 test("v321 (the twenty-seventh check round, tests lens): an exercise only the iPad has follows its card through the Mac's renumbering: the iPad added Step-up and joined it into Lunge's card (2a Lunge, 2b Step-up); the Mac, not synced since, gave Lunge the last number with the number picker (4, closed up to 3 since v328): Step-up goes with Lunge, online and with no signal (follow's server side, R26-MRG-4)", async () => {
-  const out = await crossed([ex("r1", "1", "Back squat"), ex("r2", "2", "Lunge"), ex("r3", "3", "Calf raise")], (sb) => iPadAdds(sb, "r4", "Step-up", 2), () => macJoins("r2", 4));
-  setup(out, "iPad", ["1 Back squat", "2a Lunge + 2b Step-up", "3 Calf raise"], "the iPad's join");
-  setup(out, "macAlone", ["1 Back squat", "2 Calf raise", "3 Lunge"], "the Mac's number pick");
-  holds(out, ["1 Back squat", "2 Calf raise", "3a Lunge + 3b Step-up"], "Step-up stays on Lunge's card (not 2b beside Calf raise, a superset nobody made)");
+  const out = await crossed([ex("r1", "1", "Back Squat"), ex("r2", "2", "Lunge"), ex("r3", "3", "Calf raise")], (sb) => iPadAdds(sb, "r4", "Step-up", 2), () => macJoins("r2", 4));
+  setup(out, "iPad", ["1 Back Squat", "2a Lunge + 2b Step-up", "3 Calf raise"], "the iPad's join");
+  setup(out, "macAlone", ["1 Back Squat", "2 Calf raise", "3 Lunge"], "the Mac's number pick");
+  holds(out, ["1 Back Squat", "2 Calf raise", "3a Lunge + 3b Step-up"], "Step-up stays on Lunge's card (not 2b beside Calf raise, a superset nobody made)");
 });
 
 test("v321 (the twenty-seventh check round, tests lens): no exercise 1 left out when her Start this exercise left the server's exercises out of their order: the iPad deleted Back squat, then Ava started Plank first (her rule changes only the numbers, the list keeps its order), and the Mac, not synced since, deleted Leg curl: 1 Calf raise, 2 Plank (R26-MRG-5's closing-up reads the server's numbers sorted)", async () => {
-  const out = await crossed([ex("r1", "1", "Back squat"), ex("r2", "2", "Leg curl"), ex("r3", "3", "Calf raise"), ex("r4", "4", "Plank")], (sb) => { iPadDeletes(sb, "r1"); herStart(sb, "3"); }, () => macDeletes("r2"));
-  setup(out, "iPad", ["1 Plank", "2 Leg curl", "3 Calf raise"], "the iPad's Delete and her Start");
-  for (const [route, log] of Object.entries(out)) assert.deepStrictEqual(log.rowsIn, ["2 Leg curl", "3 Calf raise", "1 Plank"], "(the setup: the server's list in its old order) [" + route + "]");
-  setup(out, "macAlone", ["1 Back squat", "2 Calf raise", "3 Plank"], "the Mac's Delete");
+  const out = await crossed([ex("r1", "1", "Back Squat"), ex("r2", "2", "Leg Curl"), ex("r3", "3", "Calf raise"), ex("r4", "4", "Plank")], (sb) => { iPadDeletes(sb, "r1"); herStart(sb, "3"); }, () => macDeletes("r2"));
+  setup(out, "iPad", ["1 Plank", "2 Leg Curl", "3 Calf raise"], "the iPad's Delete and her Start");
+  for (const [route, log] of Object.entries(out)) assert.deepStrictEqual(log.rowsIn, ["2 Leg Curl", "3 Calf raise", "1 Plank"], "(the setup: the server's list in its old order) [" + route + "]");
+  setup(out, "macAlone", ["1 Back Squat", "2 Calf raise", "3 Plank"], "the Mac's Delete");
   holds(out, ["1 Calf raise", "2 Plank"], "no number left out");
 });
 
@@ -283,29 +287,29 @@ test("v321 (the twenty-seventh check round, tests lens): eleven exercises, both 
 
 test("v321 (the twenty-seventh check round, tests lens): an exercise only the Mac has, on a superset the iPad split, stays where its card's number stayed: the Mac added Step-up into 2 (2a Lunge, 2b Leg curl, 2c Step-up); the iPad, not synced, gave Lunge 4 with the number picker: Step-up stays on card 2 with Leg curl, Lunge 4 (its card-mates went to two numbers: follow moves it to neither; the letters aside)", async () => {
   let sid = null;
-  const out = await crossed([ex("r1", "1", "Back squat"), ex("r2", "2a", "Lunge"), ex("r3", "2b", "Leg curl"), ex("r4", "3", "Calf raise")], (sb) => onIpad(sb, (d) => { d.rows.find((x) => x.id === "r2").label = "4"; tidyLabels(d.rows, "r2"); }), () => { sid = macNew("Step-up"); macJoins(sid, 2); });
-  setup(out, "iPad", ["1 Back squat", "2 Leg curl", "3 Calf raise", "4 Lunge"], "the iPad's pick");
-  setup(out, "macAlone", ["1 Back squat", "2a Lunge + 2b Leg curl + 2c Step-up", "3 Calf raise"], "the Mac's new exercise in the superset");
+  const out = await crossed([ex("r1", "1", "Back Squat"), ex("r2", "2a", "Lunge"), ex("r3", "2b", "Leg Curl"), ex("r4", "3", "Calf raise")], (sb) => onIpad(sb, (d) => { d.rows.find((x) => x.id === "r2").label = "4"; tidyLabels(d.rows, "r2"); }), () => { sid = macNew("Step-up"); macJoins(sid, 2); });
+  setup(out, "iPad", ["1 Back Squat", "2 Leg Curl", "3 Calf raise", "4 Lunge"], "the iPad's pick");
+  setup(out, "macAlone", ["1 Back Squat", "2a Lunge + 2b Leg Curl + 2c Step-up", "3 Calf raise"], "the Mac's new exercise in the superset");
   const letterless = (cs) => cs.map((c) => c.split(" + ").map((x) => x.replace(/^(\d+)[a-z]? /, "$1 ")).sort().join(" + "));
-  for (const [route, log] of Object.entries(out)) for (const k of ["server", "mac", "after"]) assert.deepStrictEqual(letterless(log[k]), ["1 Back squat", "2 Leg curl + 2 Step-up", "3 Calf raise", "4 Lunge"], "Step-up stays on card 2 [" + route + "] " + k + ": " + JSON.stringify(log[k]));
+  for (const [route, log] of Object.entries(out)) for (const k of ["server", "mac", "after"]) assert.deepStrictEqual(letterless(log[k]), ["1 Back Squat", "2 Leg Curl + 2 Step-up", "3 Calf raise", "4 Lunge"], "Step-up stays on card 2 [" + route + "] " + k + ": " + JSON.stringify(log[k]));
 });
 
 // ---------- v321, the twenty-seventh check round (tests lens, R27-TW-11): a superset's order through a letter the other device dropped ----------
 // The other device left an exercise of the superset alone on its card (its letter dropped: "2"), while this device put an exercise of its own
 // into that card: the dropped letter was taken, and a number with no letter sorts last in its card, so the superset came out in another order.
 test("v321 (the twenty-seventh check round, R27-TW-11): the superset keeps the Mac's order through the iPad's split: the Mac added Step-up into 2 (2a Lunge, 2b Leg curl, 2c Step-up); the iPad, not synced, gave Lunge 4 with the number picker: 2a Leg curl, 2b Step-up, 4 Lunge (Leg curl's letter, dropped on the iPad alone, is no reason to move it behind Step-up)", async () => {
-  const out = await crossed([ex("r1", "1", "Back squat"), ex("r2", "2a", "Lunge"), ex("r3", "2b", "Leg curl"), ex("r4", "3", "Calf raise")], (sb) => onIpad(sb, (d) => { d.rows.find((x) => x.id === "r2").label = "4"; tidyLabels(d.rows, "r2"); }), () => { const sid = macNew("Step-up"); macJoins(sid, 2); });
-  setup(out, "iPad", ["1 Back squat", "2 Leg curl", "3 Calf raise", "4 Lunge"], "the iPad's pick");
-  setup(out, "macAlone", ["1 Back squat", "2a Lunge + 2b Leg curl + 2c Step-up", "3 Calf raise"], "the Mac's new exercise in the superset");
-  holds(out, ["1 Back squat", "2a Leg curl + 2b Step-up", "3 Calf raise", "4 Lunge"], "the superset in the Mac's order");
+  const out = await crossed([ex("r1", "1", "Back Squat"), ex("r2", "2a", "Lunge"), ex("r3", "2b", "Leg Curl"), ex("r4", "3", "Calf raise")], (sb) => onIpad(sb, (d) => { d.rows.find((x) => x.id === "r2").label = "4"; tidyLabels(d.rows, "r2"); }), () => { const sid = macNew("Step-up"); macJoins(sid, 2); });
+  setup(out, "iPad", ["1 Back Squat", "2 Leg Curl", "3 Calf raise", "4 Lunge"], "the iPad's pick");
+  setup(out, "macAlone", ["1 Back Squat", "2a Lunge + 2b Leg Curl + 2c Step-up", "3 Calf raise"], "the Mac's new exercise in the superset");
+  holds(out, ["1 Back Squat", "2a Leg Curl + 2b Step-up", "3 Calf raise", "4 Lunge"], "the superset in the Mac's order");
 });
 test("v321 (the twenty-seventh check round, R27-TW-11): the same when the iPad gave the superset's second exercise another number: the Mac added Step-up into 2; the iPad gave Leg curl 4: 2a Lunge, 2b Step-up, 4 Leg curl", async () => {
-  const out = await crossed([ex("r1", "1", "Back squat"), ex("r2", "2a", "Lunge"), ex("r3", "2b", "Leg curl"), ex("r4", "3", "Calf raise")], (sb) => onIpad(sb, (d) => { d.rows.find((x) => x.id === "r3").label = "4"; tidyLabels(d.rows, "r3"); }), () => { const sid = macNew("Step-up"); macJoins(sid, 2); });
-  setup(out, "iPad", ["1 Back squat", "2 Lunge", "3 Calf raise", "4 Leg curl"], "the iPad's pick");
-  holds(out, ["1 Back squat", "2a Lunge + 2b Step-up", "3 Calf raise", "4 Leg curl"], "the superset in the Mac's order");
+  const out = await crossed([ex("r1", "1", "Back Squat"), ex("r2", "2a", "Lunge"), ex("r3", "2b", "Leg Curl"), ex("r4", "3", "Calf raise")], (sb) => onIpad(sb, (d) => { d.rows.find((x) => x.id === "r3").label = "4"; tidyLabels(d.rows, "r3"); }), () => { const sid = macNew("Step-up"); macJoins(sid, 2); });
+  setup(out, "iPad", ["1 Back Squat", "2 Lunge", "3 Calf raise", "4 Leg Curl"], "the iPad's pick");
+  holds(out, ["1 Back Squat", "2a Lunge + 2b Step-up", "3 Calf raise", "4 Leg Curl"], "the superset in the Mac's order");
 });
 test("v321 (the twenty-seventh check round, R27-TW-11): an exercise of a superset deleted on the iPad and changed on the Mac stays in its place (#4): 2a Lunge, 2b Leg curl; the iPad deleted Leg curl, the Mac, not synced since, changed its reps: 2a Lunge, 2b Leg curl", async () => {
-  const out = await crossed([ex("r1", "1", "Back squat"), ex("r2", "2a", "Lunge"), ex("r3", "2b", "Leg curl"), ex("r4", "3", "Calf raise")], (sb) => iPadDeletes(sb, "r3"), () => macReps("r3", "12"));
-  setup(out, "iPad", ["1 Back squat", "2 Lunge", "3 Calf raise"], "the iPad's Delete");
-  holds(out, ["1 Back squat", "2a Lunge + 2b Leg curl", "3 Calf raise"], "the superset in its order");
+  const out = await crossed([ex("r1", "1", "Back Squat"), ex("r2", "2a", "Lunge"), ex("r3", "2b", "Leg Curl"), ex("r4", "3", "Calf raise")], (sb) => iPadDeletes(sb, "r3"), () => macReps("r3", "12"));
+  setup(out, "iPad", ["1 Back Squat", "2 Lunge", "3 Calf raise"], "the iPad's Delete");
+  holds(out, ["1 Back Squat", "2a Lunge + 2b Leg Curl", "3 Calf raise"], "the superset in its order");
 });

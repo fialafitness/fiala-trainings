@@ -74,7 +74,7 @@ function server({ who = COACH, health = null, templates = false, cid = C, wid = 
   sb.as = (email) => { session = email; trainers(); }; sb.who = () => session;
   trainers();
   sb.seed("ft_clients", cid, { id: cid, name: "Jane Testperson", unit: "lb", email: JANE, ...(health || {}) });
-  sb.seed("ft_trainings", wid, { id: wid, clientId: cid, title: "Legs", date: day(2), createdAt: "2026-11-10T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "sq", label: "1", name: "Back squat", sets: 3, reps: "8", rest: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb" }] }, { client_id: C });
+  sb.seed("ft_trainings", wid, { id: wid, clientId: cid, title: "Legs", date: day(2), createdAt: "2026-11-10T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "sq", label: "1", name: "Back Squat", sets: 3, reps: "8", rest: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb" }] }, { client_id: C });
   if (templates) sb.seed("ft_clients", TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates", templatesVersion: 3, builtinsAdopted: 1, folders: [{ id: "f1", name: "Strength", parent: null, kind: "folder", at: "2026-11-10T16:00:00.000Z" }] });
   sb.rpcs.client_my_data = async () => ({ clients: [...sb.tables.ft_clients.values()].filter((c) => c.data.email === JANE).map((c) => ({ id: c.id, data: (({ notes, ...rest }) => rest)(clone(c.data)), updated_at: c.updated_at })), trainings: [...sb.tables.ft_trainings.values()].filter((t) => t.client_id === cid).map((t) => ({ id: t.id, data: clone(t.data), updated_at: t.updated_at })) });
   sb.rpcs.client_set_zone = async () => null; sb.rpcs.client_set_profile = async () => null;
@@ -107,7 +107,7 @@ function server2(who) {
   const rpc0 = sb.rpc; sb.rpc = (n, a) => { seen.push(n + " as " + (session || "anon")); return rpc0(n, a); };
   const from0 = sb.from; sb.from = (t) => { seen.push(t + " as " + (session || "anon")); return from0(t); };
   trainers();
-  const rows = (id) => [{ id: id + "a", label: "1", name: "Back squat", sets: 3, reps: "8", rest: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb" }];
+  const rows = (id) => [{ id: id + "a", label: "1", name: "Back Squat", sets: 3, reps: "8", rest: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb" }];
   sb.seed("ft_clients", "c1", { id: "c1", name: "Jane Testperson", unit: "lb", email: JANE });
   sb.seed("ft_clients", "c2", { id: "c2", name: "Mia Madeup", unit: "kg", email: MIA });
   sb.seed("ft_trainings", "w1", { id: "w1", clientId: "c1", title: "Legs", date: day(0), createdAt: "2026-11-10T16:00:00.000Z", completedAt: null, skippedAt: null, rows: rows("w1") }, { client_id: "c1" });

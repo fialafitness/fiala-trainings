@@ -202,7 +202,7 @@ const findStores = () => ({ exn: SPY.sets.size === 1 ? [...SPY.sets][0] : null, 
 const out = {};
 
 // ---------- the two note stores, found: Mia's note on Leg curl unfolded (See note), then a word added to it (Edit, typing) ----------
-{ const sb = makeSupabase(), W = wid(); sb.seed("ft_clients", C, MIA); seed(sb, W, [R("sq", "1", "Back squat", DONE), R("lc", "2", "Leg curl", NOTE)]); coachOn(sb); await sync(); await openW(W);
+{ const sb = makeSupabase(), W = wid(); sb.seed("ft_clients", C, MIA); seed(sb, W, [R("sq", "1", "Back Squat", DONE), R("lc", "2", "Leg Curl", NOTE)]); coachOn(sb); await sync(); await openW(W);
   await seeNote(W, "lc"); await editNote("lc"); await typeNote(W, "lc", " (looked at)"); leave();
   out.found = findStores(); EXN = out.found.exn; DRF = out.found.drf; out.found = { sets: out.found.sets, maps: out.found.maps, distinct: !!EXN && !!DRF && EXN !== fns.cardSets().openBlocks && DRF !== fns.cardSets().setSel };
   if (EXN) EXN.delete(W + "/2"); if (DRF) DRF.delete(W + "/2"); }
@@ -211,24 +211,24 @@ const out = {};
 const COACH = { clientNote: "Keep the knee soft", clientNoteBy: "coach", clientNoteAt: "2026-11-23T09:00:00.000Z" };
 const SHAPES = {
   triset: {                                                            // Mia's note is on Leg curl (2b); the other copy has Leg press out of the tri-set, on its own as 3
-    here: [R("sq", "1", "Back squat", DONE), R("lp", "2a", "Leg press"), R("lc", "2b", "Leg curl", NOTE), R("cr", "2c", "Calf raise")],
-    other: [R("sq", "1", "Back squat", DONE), R("lc", "2a", "Leg curl", NOTE), R("cr", "2b", "Calf raise"), R("lp", "3", "Leg press")],
+    here: [R("sq", "1", "Back Squat", DONE), R("lp", "2a", "Leg Press"), R("lc", "2b", "Leg Curl", NOTE), R("cr", "2c", "Calf raise")],
+    other: [R("sq", "1", "Back Squat", DONE), R("lc", "2a", "Leg Curl", NOTE), R("cr", "2b", "Calf raise"), R("lp", "3", "Leg Press")],
     act: async (W) => { await seeNote(W, "lc"); await editNote("lc"); await typeNote(W, "lc", ", sore after set 3"); leave(); },   // See note, Edit, a few words added, a tap elsewhere
   },
   merge: {                                                             // two cards, each with a new note half written; the other copy makes them one superset (Bench press first)
-    here: [R("sq", "1", "Back squat", DONE), R("bp", "2", "Bench press"), R("fl", "3", "Fly")],
-    other: [R("sq", "1", "Back squat", DONE), R("bp", "2a", "Bench press"), R("fl", "2b", "Fly")],
+    here: [R("sq", "1", "Back Squat", DONE), R("bp", "2", "Bench Press"), R("fl", "3", "Fly")],
+    other: [R("sq", "1", "Back Squat", DONE), R("bp", "2a", "Bench Press"), R("fl", "2b", "Fly")],
     act: async (W) => { await addNote("bp"); await typeNote(W, "bp", "Bench: shoulder ok"); leave(); await addNote("fl"); await typeNote(W, "fl", "Fly: elbow pinch"); leave(); },
   },
   swap: {                                                              // a new note half written on card 3 (for Fly, its first); the other copy has Row and Fly swapped between the supersets
-    here: [R("sq", "1", "Back squat", DONE), R("bp", "2a", "Bench press"), R("rw", "2b", "Row"), R("fl", "3a", "Fly"), R("cu", "3b", "Curl")],
-    other: [R("sq", "1", "Back squat", DONE), R("bp", "2a", "Bench press"), R("fl", "2b", "Fly"), R("rw", "3a", "Row"), R("cu", "3b", "Curl")],
+    here: [R("sq", "1", "Back Squat", DONE), R("bp", "2a", "Bench Press"), R("rw", "2b", "Row"), R("fl", "3a", "Fly"), R("cu", "3b", "Curl")],
+    other: [R("sq", "1", "Back Squat", DONE), R("bp", "2a", "Bench Press"), R("fl", "2b", "Fly"), R("rw", "3a", "Row"), R("cu", "3b", "Curl")],
     act: async (W) => { await addNote("fl"); await typeNote(W, "fl", "Fly: left elbow pinches"); leave(); },
   },
   arrive: {                                                            // a new note half written on the superset (for Leg press, its first); the other copy, by a sync, has Mia's note on Leg curl, the card's other exercise
-    here: [R("sq", "1", "Back squat", DONE), R("lp", "2a", "Leg press"), R("lc", "2b", "Leg curl")],
-    other: [R("sq", "1", "Back squat", DONE), R("lp", "2a", "Leg press"), R("lc", "2b", "Leg curl", NOTE)],
-    act: async (W) => { await addNote("lp"); await typeNote(W, "lp", "Leg press: felt easy today"); leave(); },
+    here: [R("sq", "1", "Back Squat", DONE), R("lp", "2a", "Leg Press"), R("lc", "2b", "Leg Curl")],
+    other: [R("sq", "1", "Back Squat", DONE), R("lp", "2a", "Leg Press"), R("lc", "2b", "Leg Curl", NOTE)],
+    act: async (W) => { await addNote("lp"); await typeNote(W, "lp", "Leg Press: felt easy today"); leave(); },
   },
 };
 async function noteCase(shape, path) {                                 // path: "restore" (the coach's Mac: the file has the other copy) or "mac" (a sync brings the other copy); since v337 her phone has no card note box (her sheet: out.phoneSheet)
@@ -246,7 +246,7 @@ async function noteCase(shape, path) {                                 // path: 
     else { serverRows(sb, W, other); await sync(); }                    // the other copy reaches this page by a sync
     o.after = { page: look(W), state: state(W), here: here(W) };
     const boxed = blocks().filter((b) => { const nb = part(b, ".exnote"); return nb && !nb.hidden; });
-    if (boxed.length) { await noteButton(rowIds(boxed[0])[0], "Save note"); await settle(); o.saved = { here: here(W), server: server(sb, W), sent: sb.log.filter((x) => x.rpc === "client_row_note").map((x) => x.args.p_row + ": " + x.args.p_note) }; }   // Save note where the box is
+    if (boxed.length) { await noteButton(rowIds(boxed[0])[0], "Save Note"); await settle(); o.saved = { here: here(W), server: server(sb, W), sent: sb.log.filter((x) => x.rpc === "client_row_note").map((x) => x.args.p_row + ": " + x.args.p_note) }; }   // Save note where the box is
   } catch (e) { o.error = String((e && e.stack) || e); }
   return o;
 }
@@ -259,7 +259,7 @@ out.phoneSheet = {};
 for (const [name, lc] of [["no note", {}], ["her note", NOTE], ["coach note", COACH]]) out.phoneSheet[name] = await (async () => {
   const o = {};
   try {
-    const sb = makeSupabase(), W = wid(); sb.seed("ft_clients", C, MIA); seed(sb, W, [R("sq", "1", "Back squat", DONE), R("lp", "2a", "Leg press"), R("lc", "2b", "Leg curl", lc)]); phoneOn(sb); await sync(); await openW(W);
+    const sb = makeSupabase(), W = wid(); sb.seed("ft_clients", C, MIA); seed(sb, W, [R("sq", "1", "Back Squat", DONE), R("lp", "2a", "Leg Press"), R("lc", "2b", "Leg Curl", lc)]); phoneOn(sb); await sync(); await openW(W);
     const sheet = byId.get("postSheet"), box = () => blocks().filter((b) => { const nb = part(b, ".exnote"); return nb && !nb.hidden; }).length;
     o.before = { sheet: !sheet.hidden, boxes: box(), state: state(W) };
     await tap(part(blockOf("lp"), ".add-note"));                          // the card's link, as she taps it
@@ -271,9 +271,9 @@ for (const [name, lc] of [["no note", {}], ["her note", NOTE], ["coach note", CO
 })();
 
 // ---------- live: the coach's own save merges her Start this exercise or the iPad's renumbering (R23-MRG-3, R23-DRF-2) ----------
-const LEGS = [R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press"), R("lc", "3", "Leg curl")];
+const LEGS = [R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press"), R("lc", "3", "Leg Curl")];
 const curlStarts = (sb, W) => { const s = sb.tables.ft_trainings.get(W); s.data.rows.find((r) => r.id === "lc").label = "2"; s.data.rows.find((r) => r.id === "lp").label = "3"; bump(s); };   // her Start this exercise on Leg curl (her phone's rule writes the numbers on the server's copy)
-const PULL = [R("bs", "1", "Back squat", { sets: 4 }), R("rd", "2", "Romanian deadlift"), R("wl", "3", "Walking lunge")];
+const PULL = [R("bs", "1", "Back Squat", { sets: 4 }), R("rd", "2", "Romanian deadlift"), R("wl", "3", "Walking Lunge")];
 const rdlStarts = (sb, W) => { const s = sb.tables.ft_trainings.get(W); s.data.rows.find((r) => r.id === "rd").label = "1"; s.data.rows.find((r) => r.id === "bs").label = "2"; bump(s); };   // her Start this exercise on Romanian deadlift: it goes first, Back squat second
 async function live(rows) { const sb = makeSupabase(), W = wid(); sb.seed("ft_clients", C, MIA); seed(sb, W, rows); coachOn(sb); await sync(); await openW(W); return { sb, W }; }
 const run = async (f) => { const o = {}; try { await f(o); } catch (e) { o.error = String((e && e.stack) || e); } return o; };
@@ -302,12 +302,12 @@ for (const [name, rows, starts, rid] of [["leg press", LEGS, curlStarts, "lp"], 
   await addNote(rid); o.typed1 = await typeNote(W, rid, "Knees out"); await settle();
   o.landed = { page: look(W), state: state(W), here: here(W) };
   o.typed2 = await typeNote(W, rid, " today");
-  if (end === "save") await noteButton(rid, "Save note"); else if (end === "discard") { await noteButton(rid, "Discard"); o.asked = await answer(true); }
+  if (end === "save") await noteButton(rid, "Save Note"); else if (end === "discard") { await noteButton(rid, "Discard"); o.asked = await answer(true); }
   leave(); await settle(); await sync();
   o.after = { page: look(W), state: state(W), here: here(W), server: server(sb, W) };
 });
 out.live.gone = await run(async (o) => {                               // a new note on the superset (for Leg press, its first) as his save goes; Mia's note on Leg curl, on the server before his next sync, comes in with it: Leg press no longer takes the card's note
-  const { sb, W } = await live([R("sq", "1", "Back squat", DONE), R("lp", "2a", "Leg press"), R("lc", "2b", "Leg curl")]);
+  const { sb, W } = await live([R("sq", "1", "Back Squat", DONE), R("lp", "2a", "Leg Press"), R("lc", "2b", "Leg Curl")]);
   { const s = sb.tables.ft_trainings.get(W); Object.assign(s.data.rows.find((r) => r.id === "lc"), NOTE); bump(s); }
   rename(W, "Legs B"); await addNote("lp"); o.typed1 = await typeNote(W, "lp", "Knees"); await settle();
   o.landed = { page: look(W), state: state(W), here: here(W) };
@@ -315,8 +315,8 @@ out.live.gone = await run(async (o) => {                               // a new 
   o.after = { page: look(W), state: state(W), here: here(W), server: server(sb, W) };
 });
 out.live.opened = await run(async (o) => {                             // the iPad deletes Back squat (Leg press, done, becomes 1); his weight typed into Leg curl merges it under his finger; a tap on Leg press's finished card, still drawn as 2
-  const { sb, W } = await live([R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press", DONE), R("lc", "3", "Leg curl"), R("cr", "4", "Calf raise")]);
-  serverRows(sb, W, [R("lp", "1", "Leg press", DONE), R("lc", "2", "Leg curl"), R("cr", "3", "Calf raise")]);
+  const { sb, W } = await live([R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press", DONE), R("lc", "3", "Leg Curl"), R("cr", "4", "Calf raise")]);
+  serverRows(sb, W, [R("lp", "1", "Leg Press", DONE), R("lc", "2", "Leg Curl"), R("cr", "3", "Calf raise")]);
   o.typed = await typeWeight("lc", "50"); await settle();
   o.landed = { page: look(W), here: here(W) };
   leave(); o.tapped = await openCard("lp"); await sync();
@@ -326,10 +326,10 @@ out.live.opened = await run(async (o) => {                             // the iP
 // ---------- a workout deleted and brought back keeps no note state of before (R23-HND-4) ----------
 out.deleted = {};
 for (const how of ["here", "ipad"]) out.deleted[how] = await run(async (o) => {   // here: the coach's Delete here, then his restore of a backup from before Leg curl went ahead; ipad: the iPad's Delete, then its own restore, both seen by this page's syncs
-  const sb = makeSupabase(), W = wid(), file = [R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press", COACH), R("lc", "3", "Leg curl", NOTE)];
+  const sb = makeSupabase(), W = wid(), file = [R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press", COACH), R("lc", "3", "Leg Curl", NOTE)];
   sb.seed("ft_clients", C, MIA); seed(sb, W, file); coachOn(sb); await sync();
   const backup = clone(fns.backupData());
-  serverRows(sb, W, [R("sq", "1", "Back squat", DONE), R("lc", "2", "Leg curl", { ...NOTE, setsDone: 1, weights: ["50", "", ""], repsDone: ["8", "", ""] }), R("lp", "3", "Leg press", COACH)]); await sync();   // her Start this exercise on Leg curl, a set logged
+  serverRows(sb, W, [R("sq", "1", "Back Squat", DONE), R("lc", "2", "Leg Curl", { ...NOTE, setsDone: 1, weights: ["50", "", ""], repsDone: ["8", "", ""] }), R("lp", "3", "Leg Press", COACH)]); await sync();   // her Start this exercise on Leg curl, a set logged
   await openW(W); await seeNote(W, "lc"); await editNote("lc"); await typeNote(W, "lc", ", sore after set 3"); leave();   // her note unfolded on Leg curl's card (2), words added to it
   o.before = { page: look(W), state: state(W) };
   if (how === "here") { fns.deleteTraining(W); await settle(); fns.applyRestore(fns.planRestore(clone(backup))); fns.render(); await settle(); }
@@ -352,7 +352,7 @@ const namesOf = (W, b) => rowIds(b).map((id) => nameOf(W, id)).join("+");
 const glided = async (W) => { await advance(3000); const b = blocks().find((x) => topOf(x) - 12 === SC.scrollTop); return { card: b ? namesOf(W, b) : "none (scrolled to " + SC.scrollTop + ")", keys: [...new Set(glideKeys)] }; };   // where the page came to rest once the glide was over, and the numbers it looked for
 const focusOn = (W) => { const a = document.activeElement; let n = a; while (n && MK.has(n) && !classesOf(n).has("block")) n = n.parent; const b = n && MK.has(n) && classesOf(n).has("block") ? n : null; return { card: b ? namesOf(W, b) : null, on: a && MK.has(a) ? ["tr-count", "complete", "undo-set", "card-chev"].find((c) => classesOf(a).has(c)) || String(a.className || a.tagName) : null, drawn: !!b && b.parent === rowsEl }; };   // the card the keyboard's place is on, the control, and whether that card is on the page
 const keyTap = (e) => { if (!e) return false; fire(e, "click", { detail: 0, isTrusted: true }); return true; };   // Return or Space on a control: a click of no clicks, from the keyboard
-const LEGS4 = [R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press"), R("lc", "3", "Leg curl"), R("cr", "4", "Calf raise")];
+const LEGS4 = [R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press"), R("lc", "3", "Leg Curl"), R("cr", "4", "Calf raise")];
 const calfFirst = (sb, W) => { const s = sb.tables.ft_trainings.get(W); s.data.rows.find((r) => r.id === "cr").label = "3"; s.data.rows.find((r) => r.id === "lc").label = "4"; bump(s); };   // the iPad: Calf raise put before Leg curl
 const setsHere = (W) => Object.fromEntries(maps.trainings.get(W).rows.map((r) => [r.name, { sets: r.sets, done: r.setsDone, finished: r.done }]));
 out.atTap = {};
@@ -376,8 +376,8 @@ out.atTap.complete = await run(async (o) => {                          // her St
 });
 out.atTap.resume = await run(async (o) => {                            // Leg press finished early (1 of 3 sets); the iPad deletes Back squat (Leg press becomes 1); his weight typed into Leg curl merges that under his finger; Leg press's card, still drawn as 2, opened, and Resume this exercise
   const EARLY = { weights: ["95", "", ""], repsDone: ["10", "", ""], setsDone: 1, done: true };
-  const { sb, W } = await live([R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press", EARLY), R("lc", "3", "Leg curl"), R("cr", "4", "Calf raise")]);
-  serverRows(sb, W, [R("lp", "1", "Leg press", EARLY), R("lc", "2", "Leg curl"), R("cr", "3", "Calf raise")]);
+  const { sb, W } = await live([R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press", EARLY), R("lc", "3", "Leg Curl"), R("cr", "4", "Calf raise")]);
+  serverRows(sb, W, [R("lp", "1", "Leg Press", EARLY), R("lc", "2", "Leg Curl"), R("cr", "3", "Calf raise")]);
   o.typed = await typeWeight("lc", "50"); await settle();
   o.landed = { page: look(W), here: here(W) };
   leave(); await openCard("lp");
@@ -400,7 +400,7 @@ out.atTap.count = await run(async (o) => {                             // the iP
   await settle();
 });
 out.atTap.undo = await run(async (o) => {                              // Leg curl, its first set logged, on Set 1 (a set done); the iPad puts Calf raise before it; his weight typed into Leg press merges it; from the keyboard, Mark set 1 as not done on Leg curl's card (still drawn as 3), its question answered
-  const { sb, W } = await live([R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press"), R("lc", "3", "Leg curl", { weights: ["50", "", ""], repsDone: ["8", "", ""], setsDone: 1 }), R("cr", "4", "Calf raise")]);
+  const { sb, W } = await live([R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press"), R("lc", "3", "Leg Curl", { weights: ["50", "", ""], repsDone: ["8", "", ""], setsDone: 1 }), R("cr", "4", "Calf raise")]);
   await chip("lc", 1); calfFirst(sb, W);
   o.typed = await typeWeight("lp", "100"); await settle();
   const u = part(blockOf("lc"), ".undo-set");
@@ -417,7 +417,7 @@ const logOf = (W, rid) => { const r = maps.trainings.get(W).rows.find((x) => x.i
 const ONE = { weights: ["95", "", ""], repsDone: ["10", "", ""], setsDone: 1 };   // a set logged, two to come
 const sentW = (sb, W, rid, v) => ((((sb.tables.ft_trainings.get(W) || {}).data || {}).rows || []).find((r) => r.id === rid) || { weights: [] }).weights.includes(v);   // the weight he typed is on the server: his save went
 out.atTap.countNo = await run(async (o) => {                           // Leg curl, 2 of its 3 sets done and set 3's weight typed ahead; the iPad puts Calf raise before it; his weight typed into Leg press merges that under his finger; from the keyboard, Leg curl's sets count (its card still drawn as 3), 2 sets from its list, and No to its question
-  const { sb, W } = await live([R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press"), R("lc", "3", "Leg curl", { weights: ["50", "50", "50"], repsDone: ["8", "8", ""], setsDone: 2 }), R("cr", "4", "Calf raise")]);
+  const { sb, W } = await live([R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press"), R("lc", "3", "Leg Curl", { weights: ["50", "50", "50"], repsDone: ["8", "8", ""], setsDone: 2 }), R("cr", "4", "Calf raise")]);
   calfFirst(sb, W);
   o.typed = await typeWeight("lp", "100"); await settle();
   o.landed = { page: look(W), here: here(W) };
@@ -429,7 +429,7 @@ out.atTap.countNo = await run(async (o) => {                           // Leg cu
   await settle();
 });
 out.atTap.undoNo = await run(async (o) => {                            // as the undo case (Leg curl, its first set logged, on Set 1, its card still drawn as 3), its question answered No
-  const { sb, W } = await live([R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press"), R("lc", "3", "Leg curl", { weights: ["50", "", ""], repsDone: ["8", "", ""], setsDone: 1 }), R("cr", "4", "Calf raise")]);
+  const { sb, W } = await live([R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press"), R("lc", "3", "Leg Curl", { weights: ["50", "", ""], repsDone: ["8", "", ""], setsDone: 1 }), R("cr", "4", "Calf raise")]);
   await chip("lc", 1); calfFirst(sb, W);
   o.typed = await typeWeight("lp", "100"); await settle();
   const u = part(blockOf("lc"), ".undo-set");
@@ -439,7 +439,7 @@ out.atTap.undoNo = await run(async (o) => {                            // as the
   await settle();
 });
 out.atTap.finishEarly = await run(async (o) => {                       // Leg press, a set logged; her Start this exercise on Leg curl (2 Leg curl, 3 Leg press) merged by his save as he types Calf raise's weight; Finish early on Leg press's card, still drawn as 2, then Finish & move on
-  const { sb, W } = await live([R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press", ONE), R("lc", "3", "Leg curl"), R("cr", "4", "Calf raise")]);
+  const { sb, W } = await live([R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press", ONE), R("lc", "3", "Leg Curl"), R("cr", "4", "Calf raise")]);
   curlStarts(sb, W);
   o.typed = await typeWeight("cr", "40"); await settle();
   o.landed = { page: look(W), here: here(W) };
@@ -450,7 +450,7 @@ out.atTap.finishEarly = await run(async (o) => {                       // Leg pr
   o.after = { page: look(W), here: here(W), sets: setsHere(W), up: !byId.get("earlySheet").hidden };
 });
 out.atTap.finishEarlyMid = await run(async (o) => {                    // Leg curl on Set 2; her Start this exercise on Leg curl waits on the server; his weight typed into Leg press and, before his save goes, Finish early on its card; the save lands while the sheet is up, her numbers merged in (2 Leg curl, 3 Leg press); then Finish & move on
-  const { sb, W } = await live([R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press", ONE), R("lc", "3", "Leg curl"), R("cr", "4", "Calf raise")]);
+  const { sb, W } = await live([R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press", ONE), R("lc", "3", "Leg Curl"), R("cr", "4", "Calf raise")]);
   await chip("lc", 2); curlStarts(sb, W);
   const before = maps.trainings.get(W);
   o.typed = await typeWeight("lp", "100"); leave(); await tap(early("lp"));
@@ -484,15 +484,15 @@ out.r24 = {};
 {
   const saveWhereBox = async (sb, W) => {                               // Save note on the card whose note box is open, if one is
     const b = blocks().find((x) => { const nb = part(x, ".exnote"); return !!nb && !nb.hidden; }); if (!b) return { card: null };
-    const card = namesOf(W, b); await noteButton(rowIds(b)[0], "Save note"); await settle();
+    const card = namesOf(W, b); await noteButton(rowIds(b)[0], "Save Note"); await settle();
     return { card, here: here(W), server: server(sb, W) };
   };
   const rowOf = (rid) => { const b = blockOf(rid); return (b && findAll(b, ".row").find((r) => r.dataset.id === rid)) || null; };   // the exercise's row as drawn now
   const weightBox = (rid) => { const row = rowOf(rid); return row ? row.querySelector(".setlog .w") : null; };
 
   // ---------- R24-CRD-1: a save's merge, and the note's state ----------
-  const TRI = [R("sq", "1", "Back squat", DONE), R("lp", "2a", "Leg press"), R("lc", "2b", "Leg curl", NOTE), R("cr", "2c", "Calf raise")];
-  const TRI_IPAD = [R("sq", "1", "Back squat", DONE), R("lc", "2a", "Leg curl", NOTE), R("cr", "2b", "Calf raise"), R("lp", "3", "Leg press")];   // the iPad: Leg press out of the tri-set, on its own as 3
+  const TRI = [R("sq", "1", "Back Squat", DONE), R("lp", "2a", "Leg Press"), R("lc", "2b", "Leg Curl", NOTE), R("cr", "2c", "Calf raise")];
+  const TRI_IPAD = [R("sq", "1", "Back Squat", DONE), R("lc", "2a", "Leg Curl", NOTE), R("cr", "2b", "Calf raise"), R("lp", "3", "Leg Press")];   // the iPad: Leg press out of the tri-set, on its own as 3
   out.r24.note = {};
   for (const how of ["save", "sync"]) out.r24.note["ipad " + how] = await run(async (o) => {   // her note on Leg curl unfolded, Edit, words added, a tap elsewhere; then his rename's save meets the iPad's copy and merges it (or a sync brings it)
     const { sb, W } = await live(TRI);
@@ -510,7 +510,7 @@ out.r24 = {};
     o.typed2 = await typeNote(W, "lc", " after set 3"); leave(); await settle(); await sync();
     o.after = { page: look(W), state: state(W), here: here(W) };
   });
-  const SS = [R("sq", "1", "Back squat", DONE), R("lp", "2a", "Leg press"), R("lc", "2b", "Leg curl", NOTE), R("cr", "3", "Calf raise")];
+  const SS = [R("sq", "1", "Back Squat", DONE), R("lp", "2a", "Leg Press"), R("lc", "2b", "Leg Curl", NOTE), R("cr", "3", "Calf raise")];
   const calfStarts = (sb, W) => { const s = sb.tables.ft_trainings.get(W); for (const [id, l] of [["cr", "2"], ["lp", "3a"], ["lc", "3b"]]) s.data.rows.find((r) => r.id === id).label = l; bump(s); };   // her Start this exercise on Calf raise: it goes ahead of the superset, now 3
   for (const how of ["rename", "weight"]) out.r24.note["start " + how] = await run(async (o) => {   // one coach device: her note on Leg curl (2b) unfolded and edited; her Start this exercise on Calf raise, merged by his rename's save, or by his save of a weight typed into Calf raise (his finger in its box; then a tap elsewhere and a sync)
     const { sb, W } = await live(SS);
@@ -525,7 +525,7 @@ out.r24 = {};
   const delEx = async (rid) => {                                         // the exercise's "…", Delete exercise, then Delete in its question
     const row = rowOf(rid), mb = row && row.querySelector(".more-btn"); if (!mb) return "no … button";
     fire(mb, "click", { detail: 1 }); await advance(30);
-    const item = byId.get("whenPop").children.find((x) => /Delete exercise/.test(String(x.textContent || "") + String(x.innerHTML || ""))); if (!item) return "no Delete exercise in its menu";
+    const item = byId.get("whenPop").children.find((x) => /Delete Exercise/.test(String(x.textContent || "") + String(x.innerHTML || ""))); if (!item) return "no Delete Exercise in its menu";
     fire(item, "click", { detail: 1 }); await advance(30);
     const q = await answer(true); await settle(); return q;
   };
@@ -595,17 +595,17 @@ out.r24 = {};
   const LOG1 = { weights: ["50", "", ""], repsDone: ["8", "", ""], setsDone: 1 };   // a set logged, two to come
   out.r24.gone = {};
   for (const [what, pick] of [["set", 2], ["complete", 3]]) out.r24.gone[what] = await run(async (o) => {   // Leg curl (a set logged) picked on Set 2, or on Set 3 ahead; the iPad deletes Leg press; his weight typed into Calf raise merges that under his finger (Leg press's card still drawn); then Set 3, or Complete set, on Leg press's card
-    const { sb, W } = await live([R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press"), R("lc", "3", "Leg curl", LOG1), R("cr", "4", "Calf raise")]);
+    const { sb, W } = await live([R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press"), R("lc", "3", "Leg Curl", LOG1), R("cr", "4", "Calf raise")]);
     await chip("lc", pick);
-    serverRows(sb, W, [R("sq", "1", "Back squat", DONE), R("lc", "2", "Leg curl", LOG1), R("cr", "3", "Calf raise")]);
+    serverRows(sb, W, [R("sq", "1", "Back Squat", DONE), R("lc", "2", "Leg Curl", LOG1), R("cr", "3", "Calf raise")]);
     o.typed = await typeWeight("cr", "40"); await settle();
     o.landed = { page: look(W), here: here(W), state: state(W), drawn: !!blockOf("lp") };
     leave(); o.tapped = what === "set" ? await chip("lp", 3) : await complete("lp"); await advance(50); await settle();
     o.after = { page: look(W), state: state(W), here: here(W) };
   });
   out.r24.gone.superset = await run(async (o) => {                      // the superset's first exercise deleted on the iPad (2a Leg press, 2b Leg curl become 2 Leg curl); Set 2 tapped on the card still drawn
-    const { sb, W } = await live([R("sq", "1", "Back squat", DONE), R("lp", "2a", "Leg press"), R("lc", "2b", "Leg curl"), R("cr", "3", "Calf raise")]);
-    serverRows(sb, W, [R("sq", "1", "Back squat", DONE), R("lc", "2", "Leg curl"), R("cr", "3", "Calf raise")]);
+    const { sb, W } = await live([R("sq", "1", "Back Squat", DONE), R("lp", "2a", "Leg Press"), R("lc", "2b", "Leg Curl"), R("cr", "3", "Calf raise")]);
+    serverRows(sb, W, [R("sq", "1", "Back Squat", DONE), R("lc", "2", "Leg Curl"), R("cr", "3", "Calf raise")]);
     o.typed = await typeWeight("cr", "40"); await settle();
     o.landed = { page: look(W), here: here(W) };
     leave(); o.tapped = await chip("lc", 2); await advance(50); await settle();
@@ -619,31 +619,31 @@ out.r24 = {};
   const V1 = { weights: ["60", "", ""], repsDone: ["12", "", ""], setsDone: 1 }, V2 = { weights: ["60", "60", ""], repsDone: ["12", "12", ""], setsDone: 2 };
   const noSquat = (sb, W) => { const s = sb.tables.ft_trainings.get(W); s.data.rows = s.data.rows.filter((r) => r.id !== "sq"); for (const r of s.data.rows) r.label = String(Number(r.label) - 1); bump(s); };   // the iPad deletes Back squat: the others move up one
   const lpAfterLc = (sb, W) => { const s = sb.tables.ft_trainings.get(W); s.data.rows.find((r) => r.id === "lc").label = "2"; s.data.rows.find((r) => r.id === "lp").label = "3"; bump(s); };   // the iPad puts Leg curl before Leg press
-  const CR5 = () => [R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press"), R("lc", "3", "Leg curl"), R("cr", "4", "Calf raise"), R("ca", "5", "Cable row")];
+  const CR5 = () => [R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press"), R("lc", "3", "Leg Curl"), R("cr", "4", "Calf raise"), R("ca", "5", "Cable row")];
   out.r24.taps = {};
   out.r24.taps.count = await run(async (o) => {                         // Leg curl (drawn 3, now 2) and Calf raise (drawn 4, now 3) each on Set 3; Leg curl's sets count, 4 sets
-    const { sb, W } = await live([R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press"), R("lc", "3", "Leg curl", V1), R("cr", "4", "Calf raise", V1)]);
+    const { sb, W } = await live([R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press"), R("lc", "3", "Leg Curl", V1), R("cr", "4", "Calf raise", V1)]);
     await chip("lc", 3); await chip("cr", 3); o.picked = { lc: vCur("lc"), cr: vCur("cr") };
     noSquat(sb, W); o.typed = await typeWeight("lp", "110"); await settle(); o.landed = { keys: look(W).map((x) => x.key + " " + x.names), state: state(W) };
     leave(); await tap(part(blockOf("lc"), ".tr-count")); const row = byId.get("whenPop").children.find((x) => x.textContent === "4 sets"); o.row = !!row; await tap(row, 400); await settle();
     o.after = { lc: vCur("lc"), cr: vCur("cr"), state: state(W) };
   });
   out.r24.taps.undo = await run(async (o) => {                          // Leg curl, 2 sets done, on Set 1 (its Mark set 1 as not done shows); Calf raise on Set 3; Mark set 1 as not done on Leg curl's card, answered
-    const { sb, W } = await live([R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press"), R("lc", "3", "Leg curl", V2), R("cr", "4", "Calf raise", V1)]);
+    const { sb, W } = await live([R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press"), R("lc", "3", "Leg Curl", V2), R("cr", "4", "Calf raise", V1)]);
     await chip("lc", 1); await chip("cr", 3); o.picked = { lc: vCur("lc"), cr: vCur("cr") };
     noSquat(sb, W); o.typed = await typeWeight("lp", "110"); await settle();
     leave(); const u = part(blockOf("lc"), ".undo-set"); o.button = u && !u.hidden ? u.textContent : null; await tap(u && !u.hidden ? u : null); o.asked = await answer(true); await settle();
     o.after = { lc: vCur("lc"), cr: vCur("cr"), state: state(W) };
   });
   out.r24.taps.back = await run(async (o) => {                          // Leg curl on Set 3, ahead of its Set 2 (its button reads Back to set 2); Calf raise on Set 3; Back to set 2 on Leg curl's card
-    const { sb, W } = await live([R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press"), R("lc", "3", "Leg curl", V1), R("cr", "4", "Calf raise", V1)]);
+    const { sb, W } = await live([R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press"), R("lc", "3", "Leg Curl", V1), R("cr", "4", "Calf raise", V1)]);
     await chip("lc", 3); await chip("cr", 3);
     noSquat(sb, W); o.typed = await typeWeight("lp", "110"); await settle();
     leave(); const c = part(blockOf("lc"), ".complete"); o.button = c ? c.textContent : null; o.tapped = await complete("lc"); await advance(50); await settle();
     o.after = { lc: vCur("lc"), cr: vCur("cr"), state: state(W) };
   });
   out.r24.taps.finish = await run(async (o) => {                        // Leg press finished and opened (2); the iPad puts Leg curl before it (Leg curl 2, Leg press 3); his weight typed into Calf raise; Complete last set on Leg curl's card (drawn 3)
-    const { sb, W } = await live([R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press", DONE), R("lc", "3", "Leg curl", V2), R("cr", "4", "Calf raise")]);
+    const { sb, W } = await live([R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press", DONE), R("lc", "3", "Leg Curl", V2), R("cr", "4", "Calf raise")]);
     await openCard("lp"); o.opened = vFlags("lp");
     lpAfterLc(sb, W); o.typed = await typeWeight("cr", "40"); await settle(); o.landed = { keys: look(W).map((x) => x.key + " " + x.names), lp: vFlags("lp"), state: state(W) };
     leave(); o.button = (part(blockOf("lc"), ".complete") || {}).textContent; o.tapped = await complete("lc"); await advance(50); await settle();
@@ -651,7 +651,7 @@ out.r24 = {};
   });
   out.r24.taps.resume = await run(async (o) => {                        // Leg press finished early (2); Leg curl on Set 3 (3); the iPad deletes Back squat (Leg press 1, Leg curl 2); his weight typed into Calf raise; Leg press's card (drawn 2) opened, Resume this exercise
     const EARLY = { weights: ["95", "", ""], repsDone: ["10", "", ""], setsDone: 1, done: true };
-    const { sb, W } = await live([R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press", EARLY), R("lc", "3", "Leg curl", V1), R("cr", "4", "Calf raise")]);
+    const { sb, W } = await live([R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press", EARLY), R("lc", "3", "Leg Curl", V1), R("cr", "4", "Calf raise")]);
     await chip("lc", 3); o.picked = vCur("lc");
     noSquat(sb, W); o.typed = await typeWeight("cr", "40"); await settle(); o.landed = { lc: vCur("lc"), state: state(W) };
     leave(); await openCard("lp");
@@ -661,14 +661,14 @@ out.r24 = {};
     o.after = { lc: vCur("lc"), sets: setsHere(W), state: state(W) };
   });
   out.r24.taps.full = await run(async (o) => {                          // Leg press all done (2); the iPad deletes Back squat (Leg press 1); his weight typed into Leg curl; Leg press's card (drawn 2) opened, Resume this exercise
-    const { sb, W } = await live([R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press", DONE), R("lc", "3", "Leg curl"), R("cr", "4", "Calf raise")]);
+    const { sb, W } = await live([R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press", DONE), R("lc", "3", "Leg Curl"), R("cr", "4", "Calf raise")]);
     noSquat(sb, W); o.typed = await typeWeight("lc", "55"); await settle();
     leave(); await openCard("lp"); o.opened = vFlags("lp");
     const full = part(blockOf("lp"), ".resume-full"); o.button = full && !full.hidden ? full.textContent : null; await tap(full && !full.hidden ? full : null); await settle();
     o.after = { lp: vFlags("lp"), state: state(W) };
   });
   out.r24.taps.chev = await run(async (o) => {                          // Leg press all done (2); the iPad deletes Back squat (Leg press 1); his weight typed into Leg curl; the chevron on Leg press's card (drawn 2), then a sync draws the page again
-    const { sb, W } = await live([R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press", DONE), R("lc", "3", "Leg curl"), R("cr", "4", "Calf raise")]);
+    const { sb, W } = await live([R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press", DONE), R("lc", "3", "Leg Curl"), R("cr", "4", "Calf raise")]);
     noSquat(sb, W); o.typed = await typeWeight("lc", "55"); await settle();
     leave(); o.tapped = await tap(part(blockOf("lp"), ".card-chev")); o.at = vFlags("lp");
     await sync(); o.after = { lp: vFlags("lp"), state: state(W) };
@@ -689,14 +689,14 @@ out.r24 = {};
     fns.setPreview(false);
   });
   out.r24.taps.see = await run(async (o) => {                           // Mia's note on Leg curl (3); the iPad deletes Back squat (Leg curl 2); his weight typed into Leg press; See note on Leg curl's card (drawn 3), then a sync draws the page again
-    const { sb, W } = await live([R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press"), R("lc", "3", "Leg curl", NOTE), R("cr", "4", "Calf raise")]);
+    const { sb, W } = await live([R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press"), R("lc", "3", "Leg Curl", NOTE), R("cr", "4", "Calf raise")]);
     noSquat(sb, W); o.typed = await typeWeight("lp", "110"); await settle();
     leave(); await tap(part(blockOf("lc"), ".add-note")); o.at = { shown: vNote("lc"), state: state(W) };
     await sync(); o.after = { shown: vNote("lc"), state: state(W) };
   });
   out.r24.taps.del = await run(async (o) => {                           // Mia's notes on Leg curl (3) and Calf raise (4), both unfolded; the iPad deletes Back squat (Leg curl 2, Calf raise 3); his weight typed into Leg press; Delete on Leg curl's note (its card drawn 3), answered
     const N2 = { clientNote: "Calves tight today", clientNoteBy: "client", clientNoteAt: "2026-11-22T18:30:00.000Z" };
-    const { sb, W } = await live([R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press"), R("lc", "3", "Leg curl", NOTE), R("cr", "4", "Calf raise", N2)]);
+    const { sb, W } = await live([R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press"), R("lc", "3", "Leg Curl", NOTE), R("cr", "4", "Calf raise", N2)]);
     await tap(part(blockOf("lc"), ".add-note")); await tap(part(blockOf("cr"), ".add-note")); o.shown = { lc: vNote("lc"), cr: vNote("cr") };
     noSquat(sb, W); o.typed = await typeWeight("lp", "110"); await settle(); o.landed = { lc: vNote("lc"), cr: vNote("cr"), state: state(W) };
     leave(); const sh = part(blockOf("lc"), ".client-note"), d = sh && part(sh, "button", "Delete"); o.button = !!d; await tap(d); o.asked = await answer(true); await settle();
@@ -711,7 +711,7 @@ out.r24 = {};
   // merge that gives the card another number keeps the note its box was opened on with the note's exercise; box: that note is kept only while its
   // box is open. The third note store is found as the others are: the Map an Edit tap writes the card's key and the note's words into.
   let BASE = null;
-  { const sb = makeSupabase(), W = wid(); sb.seed("ft_clients", C, MIA); seed(sb, W, [R("sq", "1", "Back squat", DONE), R("lc", "2", "Leg curl", NOTE)]); coachOn(sb); await sync(); await openW(W);
+  { const sb = makeSupabase(), W = wid(); sb.seed("ft_clients", C, MIA); seed(sb, W, [R("sq", "1", "Back Squat", DONE), R("lc", "2", "Leg Curl", NOTE)]); coachOn(sb); await sync(); await openW(W);
     await seeNote(W, "lc"); const sh = part(blockOf("lc"), ".client-note"), ed = sh && part(sh, "button", "Edit");
     if (ed) { SPY.on = { kind: "base", key: W + "/2", value: NOTE.clientNote }; fire(ed, "click", { detail: 1 }); SPY.on = null; await advance(20); }
     BASE = SPY.bases.size === 1 ? [...SPY.bases][0] : null;
@@ -720,7 +720,7 @@ out.r24 = {};
   const notesOf = (W) => ({ open: EXN ? own(W, EXN) : "not found", drafts: DRF ? ownMap(W, DRF) : "not found", bases: BASE ? ownMap(W, BASE) : "not found" });   // the notes unfolded, the notes half written, and the note each open box was opened on
   const sheetNow = () => (askSheet.hidden ? { open: false } : { open: true, title: byId.get("askTitle").textContent, text: byId.get("askText").hidden ? "" : byId.get("askText").textContent, yes: byId.get("askYes").textContent, red: classesOf(byId.get("askYes")).has("danger") });
   const saveAs = async (rid, reply) => {                                 // Save note on the open box of the card with that exercise in it; a question that comes up is read, then answered: "replace" (its red button) or "cancel"
-    const b = blockOf(rid), nb = b && part(b, ".exnote"), s = nb && !nb.hidden ? part(nb, "button", "Save note") : null; if (!s) return { tapped: false };
+    const b = blockOf(rid), nb = b && part(b, ".exnote"), s = nb && !nb.hidden ? part(nb, "button", "Save Note") : null; if (!s) return { tapped: false };
     fire(s, "click", { detail: 1 }); await advance(400);
     const q = sheetNow(); if (q.open) { fire(byId.get(reply === "replace" ? "askYes" : "askNo"), "click", { detail: 1 }); await advance(400); }
     return q;
@@ -731,7 +731,7 @@ out.r24 = {};
   const later = async (sb, W, rid) => { leave(); await settle(); await sync(); return { card: cardWith(W, rid), notes: notesOf(W), here: here(W), server: server(sb, W) }; };   // a tap elsewhere, and the next sync
   const HERS = { clientNote: "Left knee hurts on the way down", clientNoteBy: "client", clientNoteAt: "2026-11-24T15:00:00.000Z" }, HERS2 = { ...HERS, clientNote: "Knee hurts now, stopping" };
   const HIS = { clientNote: "Keep the knees out", clientNoteBy: "coach", clientNoteAt: "2026-11-24T15:00:00.000Z" };
-  const LP = () => [R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press"), R("lc", "3", "Leg curl")], LPN = () => [R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press", NOTE), R("lc", "3", "Leg curl")];
+  const LP = () => [R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press"), R("lc", "3", "Leg Curl")], LPN = () => [R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press", NOTE), R("lc", "3", "Leg Curl")];
   const herSet = (sb, W) => { const s = sb.tables.ft_trainings.get(W); Object.assign(s.data.rows.find((r) => r.id === "lc"), { weights: ["50", "", ""], repsDone: ["8", "", ""], setsDone: 1 }); bump(s); };   // her set logged on Leg curl: the page is drawn again, her note as it was
   out.r24.ask = {};
   for (const reply of ["cancel", "replace"]) {
@@ -864,7 +864,7 @@ out.r24 = {};
   const dropNote = (sb, W, rid) => { const s = sb.tables.ft_trainings.get(W), r = s.data.rows.find((x) => x.id === rid); delete r.clientNote; delete r.clientNoteBy; delete r.clientNoteAt; bump(s); };   // the other side's Delete of the note reaches the server
   const emptyBox = async (rid) => { const nb = part(blockOf(rid), ".exnote"), ta = nb && part(nb, "textarea"); if (!ta || nb.hidden) return "no box"; ta.focus(); ta.value = ""; fire(ta, "input"); await advance(20); return ta.value; };   // every word in the open box deleted, the caret left in it
   const saveSays = async (rid, replies) => {                             // Save note on the open box of the card with that exercise in it; every question that comes up is read, then answered in turn ("yes": its own button, Replace, Delete or Save; else Cancel); null when no box is open
-    const nb = part(blockOf(rid), ".exnote"), s = nb && !nb.hidden ? part(nb, "button", "Save note") : null; if (!s) return null;
+    const nb = part(blockOf(rid), ".exnote"), s = nb && !nb.hidden ? part(nb, "button", "Save Note") : null; if (!s) return null;
     fire(s, "click", { detail: 1 }); await advance(400); const asked = [];
     for (let i = 0; i < 4; i++) { const q = sheetNow(); if (!q.open) break; asked.push(q); fire(byId.get(replies[i] === "yes" ? "askYes" : "askNo"), "click", { detail: 1 }); await advance(400); }
     return asked;
@@ -921,7 +921,7 @@ out.r24 = {};
 
   // ---------- R25-CRD-2: a note on the superset's other exercise, under his finger ----------
   out.r25.gone = {};
-  const SS0 = () => [R("sq", "1", "Back squat", DONE), R("lp", "2a", "Leg press"), R("lc", "2b", "Leg curl"), R("cr", "3", "Calf raise")];   // the superset 2a Leg press, 2b Leg curl, no note on it yet
+  const SS0 = () => [R("sq", "1", "Back Squat", DONE), R("lp", "2a", "Leg Press"), R("lc", "2b", "Leg Curl"), R("cr", "3", "Calf raise")];   // the superset 2a Leg press, 2b Leg curl, no note on it yet
   for (const [name, note, reply] of [["cancel", NOTE, "no"], ["replace", NOTE, "yes"], ["coach", HIS, "no"]]) out.r25.gone[name] = await run(async (o) => {   // a weight typed into Leg press, Add note on the superset (its box writes on Leg press, the first) and his words, his finger in the box; a note on Leg curl (Mia's; for "coach" his own, from his iPad) reaches the server and his weight's save merges it under his finger; Save note, answered (after Cancel: words typed on, a tap elsewhere and a sync; then she changes her note, a sync, and Save note once more, Replace)
     const { sb, W } = await live(SS0());
     o.w = await typeWeight("lp", "100"); await addNote("lp"); o.typed = await typeNote(W, "lp", "Knees out");
@@ -950,9 +950,9 @@ out.r24 = {};
   out.r25.early = {};
   const LC3 = { weights: ["50", "", ""], repsDone: ["8", "", ""], setsDone: 1 };   // a set logged on Leg curl, two to come
   for (const [name, lp] of [["skip", {}], ["finish", { weights: ["90", "", ""], repsDone: ["10", "", ""], setsDone: 1 }]]) out.r25.early[name] = await run(async (o) => {   // Leg curl (a set logged) picked on Set 3, ahead; the iPad deletes Leg press (Leg curl takes its number 2); his weight typed into Calf raise merges that under his finger, Leg press's card still drawn; Skip exercise on that card (Finish early, a set logged on Leg press), then Skip (Finish & move on)
-    const { sb, W } = await live([R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press", lp), R("lc", "3", "Leg curl", LC3), R("cr", "4", "Calf raise")]);
+    const { sb, W } = await live([R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press", lp), R("lc", "3", "Leg Curl", LC3), R("cr", "4", "Calf raise")]);
     await chip("lc", 3);
-    serverRows(sb, W, [R("sq", "1", "Back squat", DONE), R("lc", "2", "Leg curl", LC3), R("cr", "3", "Calf raise")]);
+    serverRows(sb, W, [R("sq", "1", "Back Squat", DONE), R("lc", "2", "Leg Curl", LC3), R("cr", "3", "Calf raise")]);
     o.typed = await typeWeight("cr", "40"); await settle();
     o.landed = { page: look(W), here: here(W), state: state(W), drawn: !!blockOf("lp") };
     leave(); const e = early("lp"); o.button = e ? e.textContent : null; await tap(e);
@@ -1012,13 +1012,13 @@ out.r24 = {};
     o.asked = await saveSays("lc", ["no"]); o.after = await later(sb, W, "lc");
   });
   out.r25.renumber = await run(async (o) => {   // 2a Leg press holds Mia's note, the superset's note; 2b Leg curl has a note of its own; her note on Leg press unfolded, Edit, his words added, a tap elsewhere; Delete exercise on Leg curl; Save note
-    const { sb, W } = await live([R("sq", "1", "Back squat", DONE), R("lp", "2a", "Leg press", NOTE), R("lc", "2b", "Leg curl", CALF), R("cr", "3", "Calf raise")]);
+    const { sb, W } = await live([R("sq", "1", "Back Squat", DONE), R("lp", "2a", "Leg Press", NOTE), R("lc", "2b", "Leg Curl", CALF), R("cr", "3", "Calf raise")]);
     await seeNote(W, "lp"); await editNote("lp"); o.typed = await typeNote(W, "lp", ", sore after set 3"); leave();
     o.asked0 = await delEx("lc"); o.after = { card: cardWith(W, "lp"), here: here(W), notes: notesOf(W) };
     o.asked = await saveSays("lp", ["no"]); o.last = await later(sb, W, "lp");
   });
   out.r25.twoBoxes = await run(async (o) => {   // Edit on Mia's note on Leg curl (3) and his words, a tap elsewhere; then Add note on Leg press (2) and words, a tap elsewhere; Delete exercise on Leg press (Leg curl becomes 2); Save note on Leg curl's card
-    const { sb, W } = await live([R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press"), R("lc", "3", "Leg curl", CALF)]);
+    const { sb, W } = await live([R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press"), R("lc", "3", "Leg Curl", CALF)]);
     await seeNote(W, "lc"); await editNote("lc"); o.typed = await typeNote(W, "lc", ", sore after set 3"); leave();
     await addNote("lp"); o.typed2 = await typeNote(W, "lp", "Seat one notch lower"); leave();
     o.opened = notesOf(W); o.asked0 = await delEx("lp");
@@ -1060,7 +1060,7 @@ out.r24 = {};
   for (const [name, change, replies] of [["delete", "change", ["yes", "yes"]], ["cancel", "change", ["yes", "no"]], ["gone", "gone", ["yes"]]]) out.r26["emptied " + name] = await run(async (o) => {   // a weight typed into Leg press; her note unfolded, Edit, every word in the box deleted (the caret stays in it); Save note ("Delete this note?" up); she changes her note (or deletes it), merged by his weight's save under the question; Delete, and what comes after it answered
     const { sb, W } = await live(LPN());
     o.w = await typeWeight("lp", "100"); await seeNote(W, "lp"); await editNote("lp"); o.emptied = await emptyBox("lp");
-    o.q = await tapAsks("lp", ".exnote", "Save note"); o.under = await meanwhile(sb, W, "lp", change);
+    o.q = await tapAsks("lp", ".exnote", "Save Note"); o.under = await meanwhile(sb, W, "lp", change);
     o.asked = await answerAll(replies); o.mid = { card: cardWith(W, "lp"), here: here(W) };
     o.after = await later(sb, W, "lp");
   });
@@ -1069,7 +1069,7 @@ out.r24 = {};
     await addNote("lp"); o.typed = await typeNote(W, "lp", "Knees out"); leave();
     putNote(sb, W, "lp", HERS); await sync(); o.drawn = cardWith(W, "lp");
     o.w = await typeWeight("lc", "60"); leave();
-    o.q = await tapAsks("lp", ".exnote", "Save note"); o.under = await meanwhile(sb, W, "lp", "change");
+    o.q = await tapAsks("lp", ".exnote", "Save Note"); o.under = await meanwhile(sb, W, "lp", "change");
     o.asked = await answerAll(["yes", reply === "replace" ? "yes" : "no"]); o.mid = { card: cardWith(W, "lp"), here: here(W) };
     o.after = await later(sb, W, "lp");
   });
@@ -1078,7 +1078,7 @@ out.r24 = {};
     await seeNote(W, "lp"); await editNote("lp"); o.typed = await typeNote(W, "lp", ", sore after set 3"); leave();
     dropNote(sb, W, "lp"); await sync(); o.drawn = cardWith(W, "lp");
     o.w = await typeWeight("lc", "60"); leave();
-    o.q = await tapAsks("lp", ".exnote", "Save note"); o.under = await meanwhile(sb, W, "lp", "change");
+    o.q = await tapAsks("lp", ".exnote", "Save Note"); o.under = await meanwhile(sb, W, "lp", "change");
     o.asked = await answerAll(["yes", reply === "replace" ? "yes" : "no"]); o.mid = { card: cardWith(W, "lp"), here: here(W) };
     o.after = await later(sb, W, "lp");
   });
@@ -1098,9 +1098,9 @@ out.r24 = {};
     const boxed = (W) => blocks().filter((x) => { const nb = part(x, ".exnote"); return !!nb && !nb.hidden; }).map((b) => namesOf(W, b) + ": " + part(part(b, ".exnote"), "textarea").value);   // every note box open on the page: its card's exercises and its words
     const redraw = async () => { leave(); app.set({ renderedTraining: null }); fns.render(); await advance(50); };   // the cards drawn again (a set tapped on another card, a sync with a change)
     const start = async (view, rows) => { const sb = makeSupabase(), W = wid(); sb.seed("ft_clients", C, MIA); seed(sb, W, rows); if (view === "phone") phoneOn(sb); else coachOn(sb); await sync(); if (view === "client view") fns.setPreview(true); await openW(W); return { sb, W }; };
-    const MINE2B = () => [R("sq", "1", "Back squat", DONE), R("lp", "2a", "Leg press"), R("lc", "2b", "Leg curl", { clientNote: "Left knee hurts", clientNoteBy: "client", clientNoteAt: "2026-11-24T14:00:00.000Z" }), R("cr", "3", "Calf raise")];   // on her phone: her own note on 2b
-    const JN = () => [R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press", NOTE), R("lc", "3", "Leg curl", CALF), R("cr", "4", "Calf raise")];   // two cards, each with a note of hers
-    const SS4 = () => [R("sq", "1", "Back squat", DONE), R("lp", "2a", "Leg press"), R("lc", "2b", "Leg curl", NOTE), R("cr", "4", "Calf raise")];
+    const MINE2B = () => [R("sq", "1", "Back Squat", DONE), R("lp", "2a", "Leg Press"), R("lc", "2b", "Leg Curl", { clientNote: "Left knee hurts", clientNoteBy: "client", clientNoteAt: "2026-11-24T14:00:00.000Z" }), R("cr", "3", "Calf raise")];   // on her phone: her own note on 2b
+    const JN = () => [R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press", NOTE), R("lc", "3", "Leg Curl", CALF), R("cr", "4", "Calf raise")];   // two cards, each with a note of hers
+    const SS4 = () => [R("sq", "1", "Back Squat", DONE), R("lp", "2a", "Leg Press"), R("lc", "2b", "Leg Curl", NOTE), R("cr", "4", "Calf raise")];
     const labelOf = (rid) => { const row = rowOf(rid); return row ? row.querySelector(".label") : null; };
     const pickNumber = async (rid, n, focus = true) => { const lab = labelOf(rid); if (!lab) return "no number box"; if (focus) { fire(lab, "focus"); lab.focus(); await advance(20); } const np = lab.parent && lab.parent.querySelector(".numpick"), all = np ? findAll(np, "button") : [], b = all.find((x) => x.textContent === String(n)); if (!b) return "no " + n + " in the picker (" + all.map((x) => x.textContent).join(",") + ")"; fire(b, "click", { detail: 1 }); await advance(50); return true; };   // the number box's picker, that number tapped (the box keeps the focus)
     const typeNumber = async (rid, n) => { const lab = labelOf(rid); if (!lab) return "no number box"; fire(lab, "focus"); lab.focus(); await advance(20); lab.value = String(n); fire(lab, "input"); await advance(20); return lab.value; };   // a number typed over the one in the box, the caret left in it
@@ -1172,7 +1172,7 @@ out.r24 = {};
       o.w = await typeWeight("lp", "100"); await addNote("lp"); o.typed = await typeNote(W, "lp", "Knees out");
       putNote(sb, W, "lc", NOTE); await settle(); o.finger = inBox(); o.landed = { card: cardWith(W, "lp"), here: here(W) };
       if (how === "more") o.typed2 = await typeNote(W, "lp", " today");
-      if (how === "q") o.q = await tapAsks("lp", ".exnote", "Save note");
+      if (how === "q") o.q = await tapAsks("lp", ".exnote", "Save Note");
       o.boxA = boxed(W); await handOver(); o.kept = keptNow(); await newWindow("coach@x.com"); o.boxB = boxed(W);
       const rid = boxRid(W); if (rid) { o.askedB = asks(await saveSays(rid, ["no"])); o.midB = { box: boxed(W), here: here(W) }; o.againB = asks(await saveSays(rid, ["yes"])); await settle(); o.afterB = { box: boxed(W), here: here(W), server: server(sb, W) }; }
       fns.setPreview(false);
@@ -1296,16 +1296,16 @@ out.r24 = {};
     const editLp = async (o, W) => { await seeNote(W, "lp"); await editNote("lp"); o.typed = await typeNote(W, "lp", ", seat lower"); };   // Mia's note on Leg press ("Knee ok today"), Edit, his words
     for (const reply of ["no", "yes"]) {
       out.r27.ask["pick " + reply] = await askCase(JN(), editLc, async (o) => { o.picked = await pickNumber("lc", 2); o.asked = await answerQ(reply); });   // Leg curl given 2 from the picker (Leg press, Mia's note, is 2)
-      out.r27.ask["typed " + reply] = await askCase(JN(), editLc, async (o) => { o.typedNo = await typeNumber("lc", "2"); fire(document.body, "keydown", { key: "Tab" }); leave(); o.asked = await answerQ(reply); o.focus = document.activeElement === labelOf("lc") ? "Leg curl's number box" : document.activeElement && document.activeElement.tagName; });   // 2 typed over 3 in Leg curl's number box, then Tab: the keyboard leaves the box (after Cancel its place is the number box again)
+      out.r27.ask["typed " + reply] = await askCase(JN(), editLc, async (o) => { o.typedNo = await typeNumber("lc", "2"); fire(document.body, "keydown", { key: "Tab" }); leave(); o.asked = await answerQ(reply); o.focus = document.activeElement === labelOf("lc") ? "Leg Curl's number box" : document.activeElement && document.activeElement.tagName; });   // 2 typed over 3 in Leg curl's number box, then Tab: the keyboard leaves the box (after Cancel its place is the number box again)
       out.r27.ask["typed then picked " + reply] = await askCase(JN(), editLc, async (o) => { o.typedNo = await typeNumber("lc", "4"); o.picked = await pickNumber("lc", 2, false); o.asked = await answerQ(reply); });   // 4 typed (Calf raise: no question), then 2 tapped in the picker still open
       out.r27.ask["reverse " + reply] = await askCase(JN(), editLp, async (o) => { o.picked = await pickNumber("lp", 3); o.asked = await answerQ(reply); });   // the box on Leg press's note; Leg press given 3 (Leg curl, Mia's note: Leg curl stays first, 3a)
     }
     for (const reply of ["no", "yes"]) out.r27.ask["typed 3a into the box " + reply] = await askCase(JN(), editLc, async (o) => { o.typedNo = await typeNumber("lp", "3a"); leave(); o.asked = await answerQ(reply); });   // the box on Leg curl's note; 3a typed in Leg press's number box (Leg press, Mia's note, goes first in Leg curl's card), then a tap elsewhere
-    out.r27.ask["add note, no other note"] = await askCase([R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press"), R("lc", "3", "Leg curl"), R("cr", "4", "Calf raise")], async (o, W) => { await addNote("lc"); o.typed = await typeNote(W, "lc", "Seat one notch lower"); }, async (o) => { o.picked = await pickNumber("lc", 2); o.asked = await answerQ("yes"); });   // Add note on Leg curl and words, no note anywhere; Leg curl given 2 beside Leg press: nothing asked (no other note), joined
+    out.r27.ask["add note, no other note"] = await askCase([R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press"), R("lc", "3", "Leg Curl"), R("cr", "4", "Calf raise")], async (o, W) => { await addNote("lc"); o.typed = await typeNote(W, "lc", "Seat one notch lower"); }, async (o) => { o.picked = await pickNumber("lc", 2); o.asked = await answerQ("yes"); });   // Add note on Leg curl and words, no note anywhere; Leg curl given 2 beside Leg press: nothing asked (no other note), joined
     out.r27.ask["into the box"] = await askCase(JN(), editLc, async (o) => { o.picked = await pickNumber("lp", 3); o.asked = await answerQ("yes"); });   // Leg press (no box) given 3, beside Leg curl and its box: nothing asked, the box stays with Leg curl
     out.r27.ask["nothing typed"] = await askCase(JN(), async (o, W) => { await seeNote(W, "lc"); await editNote("lc"); }, async (o) => { o.picked = await pickNumber("lc", 2); o.asked = await answerQ("yes"); });   // Edit opened on Leg curl's note, nothing typed: nothing asked, joined
     out.r27.ask["no other note"] = await askCase(JN(), editLc, async (o) => { o.picked = await pickNumber("lc", 4); o.asked = await answerQ("yes"); });   // Leg curl given 4, beside Calf raise holding no note: nothing asked, the box goes with Leg curl
-    out.r27.ask["coach note"] = await askCase([R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press", COACHN), R("lc", "3", "Leg curl", CALF), R("cr", "4", "Calf raise")], editLc, async (o) => { o.picked = await pickNumber("lc", 2); o.asked = await answerQ("no"); });   // Leg press holds the coach's own note: the line says "a note"
+    out.r27.ask["coach note"] = await askCase([R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press", COACHN), R("lc", "3", "Leg Curl", CALF), R("cr", "4", "Calf raise")], editLc, async (o) => { o.picked = await pickNumber("lc", 2); o.asked = await answerQ("no"); });   // Leg press holds the coach's own note: the line says "a note"
     for (const reply of ["yes", "no"]) out.r27.ask["gone " + reply] = await askCase(JN(), editLc, async (o, W, sb) => {   // the question up, Legs deleted on the coach's iPad and a sync passes; then Discard (or Cancel)
       o.picked = await pickNumber("lc", 2); await advance(400); o.up = sheetNow();
       sb.tables.ft_trainings.delete(W); await sync(); o.gone = { here: maps.trainings.has(W), view: app.get().view.name };
@@ -1422,7 +1422,7 @@ out.r24 = {};
         const rid = boxRid(W); o.save = rid ? asks(await saveSays(rid, ["yes", "yes"])) : null; await settle(); o.after = here(W);
       });
       // R27-CRD-4: two notes of hers on the superset (2a Leg press, the card's; 2b Leg curl "Knee ok today"); his edit of Leg press's; her Delete of it merged under his finger, or his own Delete; Save note
-      const TWO = () => [R("sq", "1", "Back squat", DONE), R("lp", "2a", "Leg press", AN), R("lc", "2b", "Leg curl", NOTE), R("cr", "3", "Calf raise")];
+      const TWO = () => [R("sq", "1", "Back Squat", DONE), R("lp", "2a", "Leg Press", AN), R("lc", "2b", "Leg Curl", NOTE), R("cr", "3", "Calf raise")];
       for (const how of ["her", "own"]) out.r27.v["c4 " + how] = await run(async (o) => {
         const { sb, W } = await start("coach", TWO());
         if (how === "her") { o.w = await typeWeight("lp", "100"); await seeNote(W, "lp"); await editNote("lp"); o.typed = await typeNote(W, "lp", " (stop at 90)"); dropNote(sb, W, "lp"); await settle(); }
@@ -1464,7 +1464,7 @@ out.r24 = {};
     out.r27.rev = {};
     {
       const AN = { clientNote: "Left knee hurts on the way down", clientNoteBy: "client", clientNoteAt: "2026-11-24T15:00:00.000Z" };   // her new note
-      const TWO = () => [R("sq", "1", "Back squat", DONE), R("lp", "2a", "Leg press", AN), R("lc", "2b", "Leg curl", NOTE), R("cr", "3", "Calf raise")];   // two notes on one superset card
+      const TWO = () => [R("sq", "1", "Back Squat", DONE), R("lp", "2a", "Leg Press", AN), R("lc", "2b", "Leg Curl", NOTE), R("cr", "3", "Calf raise")];   // two notes on one superset card
       const cardsNow = (W) => look(W).map((c) => c.names + (c.composer != null ? " [box: " + c.composer + "]" : "") + (c.note != null ? " [shown: " + c.note + "]" : "") + " (" + c.button + ")");
       const regroup = (sb, W, pairs) => { const s = sb.tables.ft_trainings.get(W), r = s.data.rows.find((x) => x.id === "lc"); delete r.clientNote; delete r.clientNoteBy; delete r.clientNoteAt; for (const [id, l] of pairs) s.data.rows.find((x) => x.id === id).label = l; bump(s); };   // her Delete of Leg curl's note, with the iPad's new numbers, on the server
       // residue: his own Delete of the note on 2b with his box open, then her new note on 2a (her phone writes a card with no note on its first) merged by his weight's save under his finger, words typed on
@@ -1585,25 +1585,25 @@ out.r24 = {};
         await redraw(); await settle(); o.here = here(W); o.server = server(sb, W); o.sharedHere = shared((maps.trainings.get(W) || {}).rows); o.sharedServer = shared(rowsOn(sb, W));
         const b = boxRid(); o.save = b ? asks(await saveSays(b, ["yes", "yes"])) : "no box"; await settle(); o.after = here(W); o.serverAfter = server(sb, W);
       });
-      const JN = () => [R("sq", "1", "Back squat", DONE), R("lp", "2", "Leg press", NOTE), R("lc", "3", "Leg curl", CALF), R("cr", "4", "Calf raise")];   // two cards, each with a note of hers
+      const JN = () => [R("sq", "1", "Back Squat", DONE), R("lp", "2", "Leg Press", NOTE), R("lc", "3", "Leg Curl", CALF), R("cr", "4", "Calf raise")];   // two cards, each with a note of hers
       const editOn = (rid, words) => async (o, W) => { await seeNote(W, rid); await editNote(rid); o.typed = await typeNote(W, rid, words); };
       const herStart = (sb, W) => onSrv(sb, W, (d) => setLabels(d, [["cr", "2"], ["lp", "3"], ["lc", "4"]]));   // her Start this exercise on Calf raise (Back squat finished stays 1)
       const iPadDel = (sb, W) => onSrv(sb, W, (d) => { d.rows = d.rows.filter((x) => x.id !== "sq"); setLabels(d, [["lp", "1"], ["lc", "2"], ["cr", "3"]]); });   // the iPad's Delete exercise of Back squat
       for (const reply of ["no", "yes"]) out.r28["dat5 " + reply] = await typedCase(JN(), { open: editOn("lc", ", stretch first"), other: herStart, reply });
       for (const reply of ["no", "yes"]) out.r28["dat6 " + reply] = await typedCase(JN(), { open: editOn("lc", ", stretch first"), other: iPadDel, reply });
       // revive: her set on Leg press (the Mac not synced since); his Delete exercise of Leg press with no signal (Leg curl 2, Calf raise 3); then his edit of her Leg curl note and 1 typed in Leg curl's number box (Back squat's card, her note); the signal back: his waiting save merges and brings Leg press back on 2
-      for (const reply of ["no", "yes"]) out.r28["dat6 revive " + reply] = await typedCase([R("sq", "1", "Back squat", { ...DONE, ...NOTE }), R("lp", "2", "Leg press"), R("lc", "3", "Leg curl", CALF), R("cr", "4", "Calf raise")], {
+      for (const reply of ["no", "yes"]) out.r28["dat6 revive " + reply] = await typedCase([R("sq", "1", "Back Squat", { ...DONE, ...NOTE }), R("lp", "2", "Leg Press"), R("lc", "3", "Leg Curl", CALF), R("cr", "4", "Calf raise")], {
         to: "1", open: editOn("lc", ", stretch first"), reply,
         before: async (o, sb, W) => { onSrv(sb, W, (d) => { Object.assign(d.rows.find((x) => x.id === "lp"), { weights: ["40"], repsDone: ["10"], setsDone: 1, unit: "lb", logSeq: 1 }); }); sb.setFail({ times: 1e6, message: "Failed to fetch" }); o.del = await delEx("lp"); o.offline = true; },
       });
       // a warm-up: Add note on Bike (W) and words, a tap elsewhere; 1 typed in its number box (Back squat's card, her note); the iPad makes Calf raise a warm-up too (Wa Bike, Wb Calf raise) and his number's save merges it; Cancel: Bike stays a warm-up (beside Calf raise), never a numbered card of its own
-      out.r28["dat6 warm-up no"] = await typedCase([R("bk", "W", "Bike"), R("sq", "1", "Back squat", { ...DONE, ...NOTE }), R("lc", "2", "Leg curl"), R("cr", "3", "Calf raise")], {
+      out.r28["dat6 warm-up no"] = await typedCase([R("bk", "W", "Bike"), R("sq", "1", "Back Squat", { ...DONE, ...NOTE }), R("lc", "2", "Leg Curl"), R("cr", "3", "Calf raise")], {
         rid: "bk", to: "1", open: async (o, W) => { await addNote("bk"); o.typed = await typeNote(W, "bk", "Seat one notch higher"); }, reply: "no",
         other: (sb, W) => onSrv(sb, W, (d) => { d.rows.find((x) => x.id === "bk").label = "Wa"; d.rows.find((x) => x.id === "cr").label = "Wb"; }),   // (the iPad's picker W on Calf raise, its page's tidy: Wa Bike, Wb Calf raise)
       });
       // r29 (the merge lens, M29-4): "Ask first"'s Cancel after a merge under his typed number, with a pick earlier in the same save (Plank into Calf raise's card, no signal: v328 marks every exercise); the iPad's Delete of Leg press lands; Cancel puts Leg curl back and the numbers close up (1, 3, 4 stayed)
       out.r29 = {};
-      const FIVEN = () => [R("sq", "1", "Back squat", { ...DONE, ...NOTE }), R("lp", "2", "Leg press"), R("lc", "3", "Leg curl", CALF), R("cr", "4", "Calf raise"), R("pk", "5", "Plank")];
+      const FIVEN = () => [R("sq", "1", "Back Squat", { ...DONE, ...NOTE }), R("lp", "2", "Leg Press"), R("lc", "3", "Leg Curl", CALF), R("cr", "4", "Calf raise"), R("pk", "5", "Plank")];
       const ipDelLp = (sb, W) => onSrv(sb, W, (d) => { d.rows = d.rows.filter((x) => x.id !== "lp"); setLabels(d, [["lc", "2"], ["cr", "3"], ["pk", "4"]]); });   // the iPad's Delete of Leg press (this release)
       for (const pick of [false, true]) for (const reply of ["no", "yes"]) out.r29[(pick ? "marks " : "plain ") + reply] = await typedCase(FIVEN(), {
         to: "1", open: editOn("lc", ", stretch first"), other: ipDelLp, reply,
@@ -1611,15 +1611,15 @@ out.r24 = {};
       });
       // r29 (the merge verifier, M29-5): Cancel puts a warm-up back as the first of the warm-ups it was alone in before the typing (Add note on Bike, W, his words; 1 typed; the iPad makes Calf raise a warm-up too, Wa Bike, Wb Calf raise, merged under his caret); and a number's sibling: the iPad joins Plank into Leg curl's card (2a Leg curl, 2b Plank) while 1 is typed in Leg curl's box: Cancel keeps the iPad's superset and Leg curl first in it
       out.r29v = {};
-      for (const reply of ["no", "yes"]) out.r29v["warm-up " + reply] = await typedCase([R("bk", "W", "Bike"), R("sq", "1", "Back squat", { ...DONE, ...NOTE }), R("lc", "2", "Leg curl"), R("cr", "3", "Calf raise")], {
+      for (const reply of ["no", "yes"]) out.r29v["warm-up " + reply] = await typedCase([R("bk", "W", "Bike"), R("sq", "1", "Back Squat", { ...DONE, ...NOTE }), R("lc", "2", "Leg Curl"), R("cr", "3", "Calf raise")], {
         rid: "bk", to: "1", open: async (o, W) => { await addNote("bk"); o.typed = await typeNote(W, "bk", "Seat one notch higher"); }, reply,
         other: (sb, W) => onSrv(sb, W, (d) => { d.rows.find((x) => x.id === "bk").label = "Wa"; d.rows.find((x) => x.id === "cr").label = "Wb"; }),
       });
-      out.r29v["warm-up, two came"] = await typedCase([R("bk", "W", "Bike"), R("sq", "1", "Back squat", { ...DONE, ...NOTE }), R("lc", "2", "Leg curl"), R("cr", "3", "Calf raise")], {
+      out.r29v["warm-up, two came"] = await typedCase([R("bk", "W", "Bike"), R("sq", "1", "Back Squat", { ...DONE, ...NOTE }), R("lc", "2", "Leg Curl"), R("cr", "3", "Calf raise")], {
         rid: "bk", to: "1", open: async (o, W) => { await addNote("bk"); o.typed = await typeNote(W, "bk", "Seat one notch higher"); }, reply: "no",
         other: (sb, W) => onSrv(sb, W, (d) => { d.rows.find((x) => x.id === "bk").label = "Wa"; d.rows.find((x) => x.id === "lc").label = "Wb"; d.rows.find((x) => x.id === "cr").label = "Wc"; }),
       });
-      out.r29v["join into his card"] = await typedCase([R("sq", "1", "Back squat", { ...DONE, ...NOTE }), R("lc", "2", "Leg curl", CALF), R("cr", "3", "Calf raise"), R("pk", "4", "Plank")], {
+      out.r29v["join into his card"] = await typedCase([R("sq", "1", "Back Squat", { ...DONE, ...NOTE }), R("lc", "2", "Leg Curl", CALF), R("cr", "3", "Calf raise"), R("pk", "4", "Plank")], {
         to: "1", open: editOn("lc", ", stretch first"), reply: "no",
         other: (sb, W) => onSrv(sb, W, (d) => setLabels(d, [["lc", "2a"], ["pk", "2b"], ["cr", "3"]])),
       });
@@ -1637,7 +1637,7 @@ out.r24 = {};
     sb.auth.signInWithPassword = async ({ email }) => { as(email); return { data: { session: { user: { email } } }, error: null }; };   // the sign-in form's call
     sb.rpcs.client_my_data = async () => ({ clients: [{ id: C, data: (({ notes, ...rest }) => rest)(clone(sb.tables.ft_clients.get(C).data)) }], trainings: [...sb.tables.ft_trainings.values()].filter((t) => t.client_id === C).map((t) => ({ id: t.id, data: clone(t.data), updated_at: t.updated_at })) });
     sb.rpcs.client_row_note = async (a) => { const s = sb.tables.ft_trainings.get(a.p_training), r = s && s.data.rows.find((x) => x.id === a.p_row); if (!r) throw Object.assign(new Error("no such exercise"), { code: "P0001" }); if (a.p_note) Object.assign(r, { clientNote: a.p_note, clientNoteBy: "client", clientNoteAt: "2026-11-24T18:00:00.000Z" }); else { delete r.clientNote; delete r.clientNoteBy; delete r.clientNoteAt; } bump(s); return null; };
-    sb.seed("ft_clients", C, MIA); seed(sb, W, [R("sq", "1", "Back squat", { ...DONE, ...NOTE }), R("lp", "2", "Leg press"), R("lc", "3", "Leg curl")]);
+    sb.seed("ft_clients", C, MIA); seed(sb, W, [R("sq", "1", "Back Squat", { ...DONE, ...NOTE }), R("lp", "2", "Leg Press"), R("lc", "3", "Leg Curl")]);
     as("coach@x.com"); globalThis.supabase = { createClient: () => sb }; try { await fns.boot(); await settle(); } finally { delete globalThis.supabase; }   // main.js's own boot: the coach's session
     o.coach = { signedIn: app.get().signedIn, clientMode: app.get().clientMode, has: maps.trainings.has(W) };
     app.set({ view: { name: "training", id: W }, renderedTraining: null }); fns.setPreview(false); fns.render(); await advance(50);

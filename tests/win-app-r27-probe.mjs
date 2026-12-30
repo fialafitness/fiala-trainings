@@ -88,7 +88,7 @@ function server({ who = COACH, health = null, templates = false, cid = C, wid = 
   sb.as = (email) => { session = email; trainers(); }; sb.who = () => session;
   trainers();
   sb.seed("ft_clients", cid, { id: cid, name: "Jane Testperson", unit: "lb", email: JANE, ...(health || {}) });
-  sb.seed("ft_trainings", wid, { id: wid, clientId: cid, title: "Legs", date: day(2), createdAt: "2026-11-10T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "sq", label: "1", name: "Back squat", sets: 3, reps: "8", rest: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb" }] }, { client_id: C });
+  sb.seed("ft_trainings", wid, { id: wid, clientId: cid, title: "Legs", date: day(2), createdAt: "2026-11-10T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "sq", label: "1", name: "Back Squat", sets: 3, reps: "8", rest: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb" }] }, { client_id: C });
   if (templates) sb.seed("ft_clients", TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates", templatesVersion: 3, builtinsAdopted: 1, folders: [{ id: "f1", name: "Strength", parent: null, kind: "folder", at: "2026-11-10T16:00:00.000Z" }] });
   sb.rpcs.client_my_data = async () => ({ clients: [...sb.tables.ft_clients.values()].filter((c) => c.data.email === JANE).map((c) => ({ id: c.id, data: (({ notes, ...rest }) => rest)(clone(c.data)), updated_at: c.updated_at })), trainings: [...sb.tables.ft_trainings.values()].filter((t) => t.client_id === cid).map((t) => ({ id: t.id, data: clone(t.data), updated_at: t.updated_at })) });
   sb.rpcs.client_set_zone = async () => null; sb.rpcs.client_set_profile = async () => null;
@@ -109,10 +109,10 @@ const modes = {
   // changed, then Use here in another window: no exercise words are kept for that window
   async exerciseLeft() {
     server(); await fns.boot(); await settle(); const out = {};
-    const key = "backsquat"; fns.showExercise("Back squat", key);
+    const key = "backsquat"; fns.showExercise("Back Squat", key);
     await W.winHooks.handOver(); out.untouched = onDevice() && onDevice().text; W.winHooks.shown && W.winHooks.shown();
     localStorage.removeItem(KEPT); newPage();
-    fns.showExercise("Back squat", key); $("exSub").value = "High bar, heels on plates";
+    fns.showExercise("Back Squat", key); $("exSub").value = "High bar, heels on plates";
     $("back").click(); await wait(400); out.asked = !$("askSheet").hidden && $("askTitle").textContent; $("askYes").click(); await wait(100);
     out.page = fns.settingsPage().open;
     await W.winHooks.handOver(); out.discarded = onDevice() && onDevice().text;
@@ -222,7 +222,7 @@ const modes = {
   // opens again on that page; then the changes come back once; another kept change of it, then his Done with what he typed fresh
   async exercise() {
     const sb = server(); await fns.boot(); await settle();
-    const key = "backsquat"; fns.showExercise("Back squat", key); const painted = { sub: $("exSub").value, video: $("exVideo").value };
+    const key = "backsquat"; fns.showExercise("Back Squat", key); const painted = { sub: $("exSub").value, video: $("exVideo").value };
     $("exSub").value = "High bar, heels on plates"; $("exVideo").value = "https://youtu.be/abc123xyz00";
     await W.winHooks.handOver();
     const kept = onDevice() && onDevice().text;
@@ -230,11 +230,11 @@ const modes = {
     newPage(); $("exSub").value = ""; $("exVideo").value = ""; app.set({ syncedOnce: false });   // the window Fiala moved to: no sync yet, the page reopened as it was left
     await fns.boot(); await settle(); fns.render(); await wait(20);
     const newWindow = { page: fns.settingsPage().open, sub: $("exSub").value, video: $("exVideo").value };
-    fns.showExercise("Back squat", key); const again = { sub: $("exSub").value, video: $("exVideo").value };   // opened again: given back once only
-    k.keptText.set("exercise:" + key, JSON.stringify({ name: "Back squat", sub: "Kept from the other window", video: "" }));   // words kept for it, not given back (he typed on the page meanwhile)
+    fns.showExercise("Back Squat", key); const again = { sub: $("exSub").value, video: $("exVideo").value };   // opened again: given back once only
+    k.keptText.set("exercise:" + key, JSON.stringify({ name: "Back Squat", sub: "Kept from the other window", video: "" }));   // words kept for it, not given back (he typed on the page meanwhile)
     $("exVideo").value = "https://youtu.be/zzz999yyy11"; await fns.saveExercise(); await settle();   // Done: the link he typed fresh is saved
     const doneTo = fns.settingsPage().open, savedVideo = ((sb.tables.ft_exercise_videos.get(key) || {}).video_id) || null;
-    fns.showExercise("Back squat", key); const afterSave = { sub: $("exSub").value, video: $("exVideo").value, keptLeft: k.keptText.has("exercise:" + key) };
+    fns.showExercise("Back Squat", key); const afterSave = { sub: $("exSub").value, video: $("exVideo").value, keptLeft: k.keptText.has("exercise:" + key) };
     return { painted, kept, newWindow, again, doneTo, savedVideo, afterSave };
   },
   // R26-WAP-9: the coach flicks Jane's Weight wheel in Health details and Use here is pressed in another window while it still turns

@@ -21,7 +21,7 @@ const TYPED = "Upper A, his new 6-week block";                                  
 let n = 0; const bump = (s) => { s.updated_at = "2026-11-24T18:" + String(10 + Math.floor(n / 50) % 50).padStart(2, "0") + ":" + String(10 + (n++ % 50)).padStart(2, "0") + ".000Z"; };   // another device's write
 const day = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k); return fns.localIso(d); };   // the app's local day (never UTC)
 const ex = (id, label, name) => ({ id, label, name, sets: 3, reps: "8", rest: "", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
-const legsOf = (id, clientId, title) => ({ id, clientId, title, date: day(1), createdAt: AT, completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back squat"), ex("lp", "2", "Leg press")] });
+const legsOf = (id, clientId, title) => ({ id, clientId, title, date: day(1), createdAt: AT, completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back Squat"), ex("lp", "2", "Leg Press")] });
 const said = (t) => (t ? [t.title, ...[...(t.rows || [])].sort((a, b) => cmpLabel(a.label, b.label)).map((r) => r.label + " " + r.name)] : null);
 const quiet = () => { for (const tm of maps.timers.values()) clearTimeout(tm); maps.timers.clear(); clearTimeout(app.get().syncTimer); };
 const done = () => { quiet(); app.set({ templateDraft: null, view: { name: "clients" } }); app.reset(); fns.leaveSettings(); localStorage.clear(); };
@@ -41,7 +41,7 @@ const server = ({ template = false } = {}) => {                           // the
   sb.seed("ft_trainings", OW, om, { client_id: OC });
   if (template) {
     sb.seed("ft_clients", TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates", templatesVersion: 3, builtinsAdopted: 1, folders: [{ id: "f1", name: "Strength", parent: null, kind: "folder", at: AT }] });
-    sb.seed("ft_trainings", TP, { id: TP, clientId: TEMPLATES_ID, title: "Upper A", date: "2026-01-01", createdAt: AT, completedAt: null, skippedAt: null, template: { program: "My templates", phase: 0, stage: 0, n: 1, folder: "f1" }, rows: [ex("t1", "1", "Bench press")] });
+    sb.seed("ft_trainings", TP, { id: TP, clientId: TEMPLATES_ID, title: "Upper A", date: "2026-01-01", createdAt: AT, completedAt: null, skippedAt: null, template: { program: "My templates", phase: 0, stage: 0, n: 1, folder: "f1" }, rows: [ex("t1", "1", "Bench Press")] });
   }
   return sb;
 };
@@ -79,5 +79,5 @@ test("R4-3: the coach's unsent words in his open note sheet never reach the next
     log.herBox = ps && ps.ta ? ps.ta.value : null; log.client = app.get().clientMode;
   } finally { fns.closePosts(); delete globalThis.supabase; done(); }
   assert.deepStrictEqual(log.wiped, { signedIn: false, copy: [] }, "(the setup) the device wiped: " + JSON.stringify(log));
-  assert.deepStrictEqual([log.client, log.herBox], [true, ""], "Jane's sheet on Back squat shows the coach's words: " + JSON.stringify(log));
+  assert.deepStrictEqual([log.client, log.herBox], [true, ""], "Jane's sheet on Back Squat shows the coach's words: " + JSON.stringify(log));
 });

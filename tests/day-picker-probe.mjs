@@ -43,7 +43,7 @@ const workout = (clientMode) => {
 };
 const setup = (opts = {}) => {
   workout(false); picked = [];
-  fns.openDatePicker({ clientId: "c1", title: "Move to", selected: fns.today(), onPick: (d) => picked.push(d), ...opts });
+  fns.openDatePicker({ clientId: "c1", title: "Move To", selected: fns.today(), onPick: (d) => picked.push(d), ...opts });
 };
 const wait = (ms) => new Promise((res) => setTimeout(res, ms));
 const track = () => g.firstElementChild;
@@ -177,8 +177,8 @@ document.activeElement = null; more.fire("click", { detail: 1, stopPropagation()
   seed(); fns.openDatePicker({ clientId: "c1", title: "Add to Jane", onPick: () => {} }); out.chips.addTo = chipsOn(day(1)); out.chips.today = dayBtn(new Date().getDate(), fns.datePicker().months.indexOf(fns.today().slice(0, 7))).classes.has("today"); fns.closeDatePicker();
   seed(); maps.trainings.set("g1", { id: "g1", clientId: "c1", title: "", date: day(-2), createdAt: new Date(Date.now() - 3 * 864e5).toISOString(), completedAt: null, skippedAt: null, rows: [] });   // the nineteenth check round: an empty workout whose day has gone (an accidental day tap) beside a real one
   maps.trainings.set("g2", { id: "g2", clientId: "c1", title: "Core", date: day(-2), createdAt: "2026-11-01T09:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "q", label: "1", name: "Plank", sets: 3, reps: "60", weights: [], repsDone: [], setsDone: 0, done: false }] });
-  fns.openDatePicker({ clientId: "c1", title: "Move to", selected: day(-2), onPick: () => {} }); out.chips.gone = chipsOn(day(-2)); fns.closeDatePicker();
-  fns.openDatePicker({ clientId: "c1", moving: "g1", title: "Move to", selected: day(-2), onPick: () => {} }); out.chips.goneMoving = chipsOn(day(-2)); fns.closeDatePicker(); }
+  fns.openDatePicker({ clientId: "c1", title: "Move To", selected: day(-2), onPick: () => {} }); out.chips.gone = chipsOn(day(-2)); fns.closeDatePicker();
+  fns.openDatePicker({ clientId: "c1", moving: "g1", title: "Move To", selected: day(-2), onPick: () => {} }); out.chips.goneMoving = chipsOn(day(-2)); fns.closeDatePicker(); }
 
 // ---------- the twenty-first check round: each real path that opens the days for a workout passes that workout (its chip outlined, and an empty one whose day has gone still shown) ----------
 { const movingNow = () => { const dp = fns.datePicker(); return dp ? [dp.title, dp.moving || null] : null; }, close = () => { try { fns.closeDatePicker(); } catch (_) {} };

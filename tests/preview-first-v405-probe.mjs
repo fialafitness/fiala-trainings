@@ -16,7 +16,7 @@ import { runScene } from "./chrome-page.js";
 const [scene, V = "client"] = process.argv.slice(2), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), client = V === "client";
 
 // one made-up client's workouts, every state a row can be in; each named for what it is
-const WORK = `const EX = [["w", "W", "Band pull-apart", 2], ["a", "1", "Barbell bench press", 4], ["b", "2", "Seated cable row", 3], ["c", "3", "Dumbbell shoulder press", 4], ["d", "4", "Lat pulldown", 3], ["e", "5", "Cable triceps pushdown", 3]];
+const WORK = `const EX = [["w", "W", "Band pull-apart", 2], ["a", "1", "Barbell bench press", 4], ["b", "2", "Seated Cable Row", 3], ["c", "3", "Dumbbell shoulder press", 4], ["d", "4", "Lat Pulldown", 3], ["e", "5", "Cable triceps pushdown", 3]];
   const rows = (done = {}, at = new Date().toISOString(), typed = 0) => EX.map(([id, label, name, sets], k) => { const n = done[id] || 0; return { id, label, name, sets, reps: "8", rest: "60 sec", tempo: "", note: "", alts: [], weights: k === 1 && typed ? ["60"] : Array(n).fill("60"), repsDone: Array(n).fill("8"), setsDone: n, done: n >= sets, ...(n ? { loggedAt: at } : {}) }; });
   const put = (id, title, n, rs = rows(), x = {}) => maps.trainings.set(id, { id, clientId: "c1", title, date: day(n), createdAt: "2026-11-02T10:00:00.000Z", completedAt: null, skippedAt: null, rows: rs, ...x });`;
 const kit = (p) => {
@@ -147,7 +147,7 @@ if (scene === "back" || scene === "over") await runScene(async (p) => {
   await open(); out.menu = await menu("#pvMore"); out.menuBack = await back(); out.menuBack2 = await back(); await after("menuBack2");
   await open(); await menu("#pvMore"); out.days = await pick("Reschedule"); out.daysBack = await back(); out.daysBack2 = await back(); await tap("#dpCancel"); await settled(); await rest(); out.daysShut = await at(); out.daysBack3 = await back(); await after("daysBack3");
   if (!client) {   // his Delete, the client's first set just in: "it stays" (an alert, no sheet) comes over the preview
-    await open(); await menu("#pvMore"); await pick("Delete workout"); await ev(`const t = maps.trainings.get("x"), r = t.rows.map((y) => ({ ...y })); Object.assign(r[0], { setsDone: 1, weights: ["60"], repsDone: ["8"], loggedAt: new Date().toISOString(), loggedBy: "client" }); maps.trainings.set("x", { ...t, rows: r }); return true;`); await tap("#askYes"); await settled(); await sleep(300); out.alert = await at();
+    await open(); await menu("#pvMore"); await pick("Delete Workout"); await ev(`const t = maps.trainings.get("x"), r = t.rows.map((y) => ({ ...y })); Object.assign(r[0], { setsDone: 1, weights: ["60"], repsDone: ["8"], loggedAt: new Date().toISOString(), loggedBy: "client" }); maps.trainings.set("x", { ...t, rows: r }); return true;`); await tap("#askYes"); await settled(); await sleep(300); out.alert = await at();
     out.alertBack = await back(); out.alertBack2 = await back(); await tap(".pa-ask button"); await settled(); await rest(); out.alertShut = await at(); out.alertBack3 = await back(); await after("alertBack3"); await come(k, BACKS);
   }
   await tap('#week .day-ev[data-tid="x"]'); await settled(); await rest(); out.chip = await at(); out.chipBack = await back(); await after("chipBack");

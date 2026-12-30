@@ -26,24 +26,24 @@ const legs = (id, rows, extra = {}) => ({ id, clientId: C, title: "Legs", date: 
 
 test("v357, the rule (v397, the owner's rule of 27 Dec 2026: at the second midnight after the last set, the first when nothing was left to do): one exercise with all its sets logged: finished, dated at that set; less stays as it is", () => {
   const last = on(-2), earlier = on(-2, 17), now = Date.now(), at = (n, hh, mm) => Date.parse(on(n, hh, mm));
-  const full = legs(W, [row("r1", "1", "Back squat", did(3, earlier)), row("r2", "2", "Leg curl", did(1, last)), row("r3", "3", "Calf raise")], { date: day(-2) });
+  const full = legs(W, [row("r1", "1", "Back Squat", did(3, earlier)), row("r2", "2", "Leg Curl", did(1, last)), row("r3", "3", "Calf raise")], { date: day(-2) });
   assert.strictEqual(autoFinishAt(full, now), Date.parse(last), "dated at the last set of the workout (Leg curl's), not the full exercise's");
   assert.strictEqual(lastSetAt(full), Date.parse(last)); assert.strictEqual(AUTO_FINISH_MS, 24 * H);
   assert.deepStrictEqual([autoFinishAt(full, at(-1, 18, 1)), autoFinishAt(full, at(-1, 23, 59)), autoFinishAt(full, at(0, 0, 0))], [null, null, Date.parse(last)], "24 hours after the last set: not yet; nor the whole next day; from the midnight after it");
   assert.deepStrictEqual([autoFinishAt({ ...full, date: day(-1) }, now), autoFinishAt({ ...full, date: day(-1) }, at(1, 0, 0))], [null, Date.parse(last)], "begun a day ahead of its day: it waits for that day, then for the next one");
-  const whole = legs(W, [row("r1", "1", "Back squat", did(3, last))], { date: day(-2) });
+  const whole = legs(W, [row("r1", "1", "Back Squat", did(3, last))], { date: day(-2) });
   assert.deepStrictEqual([autoFinishAt(whole, at(-2, 23, 59)), autoFinishAt(whole, at(-1, 0, 0))], [null, Date.parse(last)], "every set done, only Finish not tapped: at the first midnight");
-  assert.strictEqual(autoFinishAt(legs(W, [row("r1", "1", "Back squat", did(2, last))]), now), null, "2 of 3 sets: stays Missed");
-  assert.strictEqual(autoFinishAt(legs(W, [row("a", "1a", "Walking lunge", did(3, last)), row("b", "1b", "Step-up", did(2, last))]), now), null, "a superset with one exercise short of its sets: not in full");
-  assert.strictEqual(autoFinishAt(legs(W, [row("a", "1a", "Walking lunge", did(3, earlier)), row("b", "1b", "Step-up", did(3, last))]), now), Date.parse(last), "the whole superset logged: finished");
-  assert.strictEqual(autoFinishAt(legs(W, [row("r1", "1", "Back squat", did(2, last, { done: true, earlyReason: "Discomfort" }))]), now), null, "an exercise finished early is not in full");
-  assert.strictEqual(autoFinishAt(legs(W, [row("w", "W", "Bike", did(3, last)), row("r1", "1", "Back squat")]), now), null, "a warm-up is not an exercise of the workout");
-  assert.strictEqual(autoFinishAt(legs(W, [row("r1", "1", "Back squat", did(3))]), now), null, "sets with no time (logged before v357): never");
+  assert.strictEqual(autoFinishAt(legs(W, [row("r1", "1", "Back Squat", did(2, last))]), now), null, "2 of 3 sets: stays Missed");
+  assert.strictEqual(autoFinishAt(legs(W, [row("a", "1a", "Walking Lunge", did(3, last)), row("b", "1b", "Step-up", did(2, last))]), now), null, "a superset with one exercise short of its sets: not in full");
+  assert.strictEqual(autoFinishAt(legs(W, [row("a", "1a", "Walking Lunge", did(3, earlier)), row("b", "1b", "Step-up", did(3, last))]), now), Date.parse(last), "the whole superset logged: finished");
+  assert.strictEqual(autoFinishAt(legs(W, [row("r1", "1", "Back Squat", did(2, last, { done: true, earlyReason: "Discomfort" }))]), now), null, "an exercise finished early is not in full");
+  assert.strictEqual(autoFinishAt(legs(W, [row("w", "W", "Bike", did(3, last)), row("r1", "1", "Back Squat")]), now), null, "a warm-up is not an exercise of the workout");
+  assert.strictEqual(autoFinishAt(legs(W, [row("r1", "1", "Back Squat", did(3))]), now), null, "sets with no time (logged before v357): never");
   assert.strictEqual(autoFinishAt({ ...full, completedAt: last }, now), null, "finished already");
   assert.strictEqual(autoFinishAt({ ...full, skippedAt: last }, now), null, "skipped (or filed as missed after a week)");
   assert.strictEqual(autoFinishAt({ ...full, autoOff: ago(1) }, now), null, "its automatic finish taken back after the last set: not again");
   assert.strictEqual(autoFinishAt({ ...full, autoOff: on(-2, 17, 30) }, now), Date.parse(last), "a set logged after that Undo brings the rule back");
-  assert.strictEqual(fullCard(legs(W, [row("r1", "1", "Back squat", { setsDone: 3, done: true, sets: 3 })])), true, "a full card: every planned set");
+  assert.strictEqual(fullCard(legs(W, [row("r1", "1", "Back Squat", { setsDone: 3, done: true, sets: 3 })])), true, "a full card: every planned set");
 });
 
 test("v357, his app after a sync: her workout of two days ago is finished, dated at that set, by \"auto\", and saved to the server; one with 2 of 3 sets stays open", async () => {
@@ -51,8 +51,8 @@ test("v357, his app after a sync: her workout of two days ago is finished, dated
   app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: "coach@x.com", view: { name: "clients" }, tab: "workouts" });
   const last = on(-2);
   sb.seed("ft_clients", C, { id: C, name: "Ava Example", unit: "lb" });
-  sb.seed("ft_trainings", W, legs(W, [row("r1", "1", "Back squat", did(3, last)), row("r2", "2", "Leg curl")], { date: day(-2) }), { client_id: C });
-  sb.seed("ft_trainings", W2, legs(W2, [row("r1", "1", "Back squat", did(2, last))]), { client_id: C });
+  sb.seed("ft_trainings", W, legs(W, [row("r1", "1", "Back Squat", did(3, last)), row("r2", "2", "Leg Curl")], { date: day(-2) }), { client_id: C });
+  sb.seed("ft_trainings", W2, legs(W2, [row("r1", "1", "Back Squat", did(2, last))]), { client_id: C });
   await fns.syncDownNow(); await settle();
   const t = maps.trainings.get(W);
   assert.deepStrictEqual([t.completedAt, t.completedBy], [last, "auto"], "finished, dated at her last set");
@@ -61,9 +61,9 @@ test("v357, his app after a sync: her workout of two days ago is finished, dated
   assert.deepStrictEqual([server.completedAt, server.completedBy, Date.parse(server.autoAt) > Date.now() - 60e3], [last, "auto", true], "and saved");
   assert.strictEqual(maps.trainings.get(W2).completedAt, null, "2 of 3 sets: open, Missed as before");
   assert.strictEqual(sb.tables.ft_trainings.get(W2).data.completedAt, null);
-  maps.clients.set(TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates" }); maps.trainings.set("tp", { ...legs("tp", [row("r1", "1", "Back squat", did(3, last))]), clientId: TEMPLATES_ID });
+  maps.clients.set(TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates" }); maps.trainings.set("tp", { ...legs("tp", [row("r1", "1", "Back Squat", did(3, last))]), clientId: TEMPLATES_ID });
   fns.autoFinishPass(); assert.strictEqual(maps.trainings.get("tp").completedAt, null, "a template never");
-  maps.trainings.set("gone", legs("gone", [row("r1", "1", "Back squat", did(3, last))], { clientId: "no-such-client" }));
+  maps.trainings.set("gone", legs("gone", [row("r1", "1", "Back Squat", did(3, last))], { clientId: "no-such-client" }));
   fns.autoFinishPass(); assert.strictEqual(maps.trainings.get("gone").completedAt, null, "a workout whose client is gone never");
   stop(); app.reset();
 });
@@ -74,9 +74,9 @@ test("v357, her app: the same rule; her phone sends it through her finish rule w
   maps.clients.set(C, { id: C, name: "Ava Example", unit: "lb" });
   const last = on(-2), sent = [];
   sb.rpcs.client_finish_training = async (a) => { sent.push(a); return null; };
-  maps.trainings.set(W, legs(W, [row("r1", "1", "Back squat", did(3, last)), row("r2", "2", "Leg curl")], { date: day(-2) }));
+  maps.trainings.set(W, legs(W, [row("r1", "1", "Back Squat", did(3, last)), row("r2", "2", "Leg Curl")], { date: day(-2) }));
   maps.clients.set("someone-else", { id: "someone-else", name: "Sam Example", unit: "lb" });   // (a second record on her phone: only an account switch leaves one)
-  maps.trainings.set(W2, { ...legs(W2, [row("r1", "1", "Back squat", did(3, last))]), clientId: "someone-else" });
+  maps.trainings.set(W2, { ...legs(W2, [row("r1", "1", "Back Squat", did(3, last))]), clientId: "someone-else" });
   fns.autoFinishPass();
   const t = maps.trainings.get(W);
   assert.deepStrictEqual([t.completedAt, t.completedBy, maps.pendingFinish.has(W)], [last, "auto", true], "finished here and queued for the server");
@@ -91,7 +91,7 @@ test("v357, her app: the same rule; her phone sends it through her finish rule w
   app.set({ sb: sb2, signedIn: true, clientMode: true, myClientId: C, backend: fns.clientBackend, tab: "workouts", view: { name: "client", id: C }, autoMissing: false });
   maps.clients.set(C, { id: C, name: "Ava Example", unit: "lb" });
   sb2.rpcs.client_finish_training = async (args) => { calls.push(args); if ("p_auto" in args) { const e = new Error("Could not find the function"); e.code = "PGRST202"; throw e; } return null; };
-  maps.trainings.set(W, legs(W, [row("r1", "1", "Back squat", did(3, last))]));
+  maps.trainings.set(W, legs(W, [row("r1", "1", "Back Squat", did(3, last))]));
   fns.autoFinishPass(); fns.flushOne("trainings", W); await settle();
   assert.deepStrictEqual(calls.map((c) => "p_auto" in c), [true, false], "asked with p_auto, then without it");
   assert.deepStrictEqual([calls[1].p_at, app.get().autoMissing, maps.pendingFinish.has(W)], [last, true, false], "a plain finish of hers at her last set landed; no later finish asks for p_auto until a reload");
@@ -108,7 +108,7 @@ function open(clientMode, extra = {}, rows = []) {                // (the Node p
 
 test("v357: the app's own finish reads \"Finished automatically\" in his Coach view only; his Client view and her app read a normal finish", () => {
   const auto = { completedAt: ago(25), completedBy: "auto", autoAt: ago(1) };
-  open(false, auto); assert.ok($("finishedText").textContent.startsWith("✓ Finished automatically · "), "his Coach view: " + $("finishedText").textContent);
+  open(false, auto); assert.ok($("finishedText").textContent.startsWith("✓ Finished Automatically · "), "his Coach view: " + $("finishedText").textContent);
   fns.setPreview(true); app.set({ renderedTraining: null }); fns.render(); assert.ok($("finishedText").textContent.startsWith("✓ Finished · "), "his Client view: " + $("finishedText").textContent);
   fns.setPreview(false);
   open(true, auto); assert.ok($("finishedText").textContent.startsWith("✓ Finished · "), "her app: " + $("finishedText").textContent);
@@ -129,13 +129,13 @@ test("v357: Undo of a finish (the app's own, or hers: the check round, F2) leave
   assert.deepStrictEqual([t.completedAt, t.completedBy, t.autoAt, Math.abs(Date.parse(t.autoOff) - Date.now()) < 60e3], [null, undefined, undefined, true], "open again, autoOff now, autoAt gone");
   assert.ok(maps.trainerState.get(W) && maps.trainerState.get(W).has("autoOff"), "his change, marked for the merge");
   stop(); maps.dirty.clear();                                          // (as if his save had landed: a copy with changes still to send waits anyway, F4)
-  t.rows = [row("r1", "1", "Back squat", did(3, ago(25)))]; maps.hadLeft.clear();   // her Back squat, all 3 sets, 25 hours ago (before the Undo). (v397: as if it had never asked for more, or the app would leave it alone for ten minutes: check round 5, G-25)
+  t.rows = [row("r1", "1", "Back Squat", did(3, ago(25)))]; maps.hadLeft.clear();   // her Back squat, all 3 sets, 25 hours ago (before the Undo). (v397: as if it had never asked for more, or the app would leave it alone for ten minutes: check round 5, G-25)
   fns.autoFinishPass(); assert.strictEqual(t.completedAt, null, "not finished again");
   t.autoOff = ago(48); t.rows[0].loggedAt = ago(25);                  // the Undo two days ago, a set logged since, 25 hours ago
   fns.autoFinishPass(); assert.deepStrictEqual([t.completedAt, t.completedBy], [t.rows[0].loggedAt, "auto"], "finished again, at that set");
   const own = open(false, { completedAt: ago(25), completedBy: "client" }); fns.setFinished(false); stop(); maps.dirty.clear();
   assert.ok(Math.abs(Date.parse(own.autoOff) - Date.now()) < 60e3, "his Undo of her own finish leaves autoOff too");
-  own.rows = [row("r1", "1", "Back squat", did(3, ago(25)))]; fns.autoFinishPass();
+  own.rows = [row("r1", "1", "Back Squat", did(3, ago(25)))]; fns.autoFinishPass();
   assert.strictEqual(own.completedAt, null, "so it sticks: the app does not finish it again (it did, within a minute)");
   stop(); app.reset();
 });
@@ -144,9 +144,9 @@ test("v357: his save keeps when her last set was logged (her rule writes loggedA
   const sb = makeSupabase(); stop(); app.reset(); localStorage.clear(); fns.leaveSettings();
   app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: "coach@x.com", view: { name: "client", id: C }, tab: "workouts" });
   sb.seed("ft_clients", C, { id: C, name: "Ava Example", unit: "lb" });
-  sb.seed("ft_trainings", W, legs(W, [row("r1", "1", "Back squat", did(1, ago(3))), row("r2", "2", "Leg curl", did(1, ago(3)))], { date: day(0) }), { client_id: C });
+  sb.seed("ft_trainings", W, legs(W, [row("r1", "1", "Back Squat", did(1, ago(3))), row("r2", "2", "Leg Curl", did(1, ago(3)))], { date: day(0) }), { client_id: C });
   await fns.syncDownNow(); await settle();
-  const hers = legs(W, [row("r1", "1", "Back squat", did(2, ago(1))), row("r2", "2", "Leg curl", did(2, ago(1)))], { date: day(0) });
+  const hers = legs(W, [row("r1", "1", "Back Squat", did(2, ago(1))), row("r2", "2", "Leg Curl", did(2, ago(1)))], { date: day(0) });
   await sb.from("ft_trainings").update({ data: hers }).eq("id", W);    // her phone: a second set on each, her rule's time on each
   const t = maps.trainings.get(W); t.title = "Legs A"; t.rows[1].weights = ["105"]; t.rows[1].loggedAt = ago(2);   // his Mac, not synced since: a rename, and his own weight on Leg curl's first set
   if (!maps.trainerTouched.has(W)) maps.trainerTouched.set(W, new Set()); maps.trainerTouched.get(W).add("r2");
@@ -161,7 +161,7 @@ test("v357: his save keeps when her last set was logged (her rule writes loggedA
 test("v357: the app's own finish and its Undo are workout state: his save takes her Undo's autoOff and never writes the finish back; restore keeps both as here", async () => {
   const sb = makeSupabase(); stop(); app.reset(); localStorage.clear(); fns.leaveSettings();
   app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: "coach@x.com", view: { name: "client", id: C }, tab: "workouts" });
-  const fin = legs(W, [row("r1", "1", "Back squat", did(3, ago(30)))], { completedAt: ago(30), completedBy: "auto", autoAt: ago(5) });
+  const fin = legs(W, [row("r1", "1", "Back Squat", did(3, ago(30)))], { completedAt: ago(30), completedBy: "auto", autoAt: ago(5) });
   sb.seed("ft_clients", C, { id: C, name: "Ava Example", unit: "lb" }); sb.seed("ft_trainings", W, fin, { client_id: C });
   await fns.syncDownNow(); await settle();
   const undone = { ...fin, autoOff: ago(1) }; delete undone.completedAt; delete undone.completedBy; delete undone.autoAt;
@@ -208,7 +208,7 @@ test("v357 (the check rounds, F3 and round 3): her Undo sends how long ago she t
 test("v357 (the check round, F4): a workout with changes still to send, or held back, waits for the server's copy before the app finishes it", () => {
   stop(); app.reset(); app.set({ signedIn: true, clientMode: false, tab: "workouts", view: { name: "clients" } });
   maps.clients.set(C, { id: C, name: "Ava Example", unit: "lb" });
-  const t = legs(W, [row("r1", "1", "Back squat", did(3, ago(25)))]); maps.trainings.set(W, t);
+  const t = legs(W, [row("r1", "1", "Back Squat", did(3, ago(25)))]); maps.trainings.set(W, t);
   maps.dirty.set("trainings/" + W, 1); fns.autoFinishPass(); assert.strictEqual(t.completedAt, null, "changes still to send: waits");
   maps.dirty.delete("trainings/" + W);
   if (typeof maps.heldBack.add === "function") maps.heldBack.add(W); else maps.heldBack.set(W, 1);
@@ -219,7 +219,7 @@ test("v357 (the check round, F4): a workout with changes still to send, or held 
 
 test("v357 (the check round, F5): a restore keeps an Undo made here since the backup (the backup's open copy had none, and the next sync finished it again)", () => {
   stop(); app.reset(); app.set({ signedIn: true, clientMode: false, tab: "workouts" }); maps.clients.set(C, { id: C, name: "Ava Example", unit: "lb" });
-  const off = ago(2), newer = ago(1), rows = () => [row("r1", "1", "Back squat", did(3, ago(30)))];
+  const off = ago(2), newer = ago(1), rows = () => [row("r1", "1", "Back Squat", did(3, ago(30)))];
   const here = legs(W, rows(), { autoOff: off });
   const file = legs(W, rows()); fns.keepClientLogs(file, here, null); assert.strictEqual(file.autoOff, off, "the backup's copy takes the Undo made here");
   const file2 = legs(W, rows(), { autoOff: newer }); fns.keepClientLogs(file2, here, null); assert.strictEqual(file2.autoOff, newer, "a later one in the file stays");
@@ -232,7 +232,7 @@ test("v357 (the check round, F5): a restore keeps an Undo made here since the ba
 });
 
 test("v357 (the check round): a copied exercise (Copy workout, a template used, Save as template) carries no set time", () => {
-  const x = freshRow(row("r1", "1", "Back squat", did(3, ago(25))));
+  const x = freshRow(row("r1", "1", "Back Squat", did(3, ago(25))));
   assert.deepStrictEqual(["loggedAt" in x, x.setsDone, x.done], [false, 0, false]);
 });
 
@@ -241,7 +241,7 @@ test("v357 (check round 3): her phone sends each set's age (seconds since she co
   app.set({ sb, signedIn: true, clientMode: true, myClientId: C, backend: fns.clientBackend, tab: "workouts", logAgeMissing: false });
   maps.clients.set(C, { id: C, name: "Ava Example", unit: "lb" });
   const calls = []; sb.rpcs.client_log_set = async (a) => { calls.push(a); return a.p_seq ?? null; };
-  const t = legs(W, [row("r1", "1", "Back squat", did(2, ago(2)))]); maps.trainings.set(W, t);
+  const t = legs(W, [row("r1", "1", "Back Squat", did(2, ago(2)))]); maps.trainings.set(W, t);
   maps.pendingWeightRows.set(W, new Set(["r1"])); fns.scheduleSave("trainings", W); fns.flushOne("trainings", W); await settle();
   const a = calls[calls.length - 1];
   assert.ok(a && Math.abs(a.p_age - 7200) < 30, "sent with its age: " + JSON.stringify(a));

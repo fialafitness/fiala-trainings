@@ -25,9 +25,9 @@ const day = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.
 const D2 = day(2), D3 = day(3);                                         // Legs' day, and the day the iPad moves it to (read once: a test running past midnight compares the days it wrote)
 const ex = (id, label, name) => ({ id, label, name, sets: 4, reps: "8", rest: "", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
 const JANE = () => ({ id: C, name: "Jane Testperson", unit: "lb", email: "jane@x.com", phone: "3105550142", notes: { log: [{ id: "n1", at: AT, text: "Left knee: no deep lunges" }, { id: "n2", at: "2026-11-12T16:00:00.000Z", text: "Prefers mornings" }] }, bodyWeight: { v: 142, u: "lb" }, health: { limits: "Left knee: no deep lunges" } });
-const legs = () => ({ id: W, clientId: C, title: "Legs", date: D2, createdAt: AT, completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back squat"), ex("lp", "2", "Leg press"), ex("lc", "3", "Leg curl"), ex("ca", "4", "Calf raise")] });
+const legs = () => ({ id: W, clientId: C, title: "Legs", date: D2, createdAt: AT, completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back Squat"), ex("lp", "2", "Leg Press"), ex("lc", "3", "Leg Curl"), ex("ca", "4", "Calf raise")] });
 const TPL = () => ({ id: TEMPLATES_ID, name: "Templates", kind: "templates", templatesVersion: 3, builtinsAdopted: 1, folders: [{ id: "f1", name: "Strength", parent: null, kind: "folder", at: AT }, { id: "f2", name: "Rehab", parent: null, kind: "folder", at: AT }, { id: "f3", name: "Mobility", parent: null, kind: "folder", at: AT }], packages: [{ id: "p1", name: "10 sessions", kind: "sessions", size: 10, inPerson: true }, { id: "p2", name: "4-week plan", kind: "monthly", size: null, inPerson: false }] });
-const upperA = () => ({ id: TP, clientId: TEMPLATES_ID, title: "Upper A", date: "2026-01-01", createdAt: AT, completedAt: null, skippedAt: null, template: { program: "My templates", phase: 0, stage: 0, n: 1, folder: "f1" }, rows: [ex("t1", "1", "Bench press")] });
+const upperA = () => ({ id: TP, clientId: TEMPLATES_ID, title: "Upper A", date: "2026-01-01", createdAt: AT, completedAt: null, skippedAt: null, template: { program: "My templates", phase: 0, stage: 0, n: 1, folder: "f1" }, rows: [ex("t1", "1", "Bench Press")] });
 const coach = (sb) => { app.reset(); fns.leaveSettings(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: "coach@x.com", view: { name: "clients" }, templateDraft: null }); };
 const phone = (sb) => {                                                   // Jane's own phone: her record and her workouts as the server has them now (client_my_data)
   sb.rpcs.client_my_data = async () => ({ clients: [{ id: C, data: JSON.parse(JSON.stringify(sb.tables.ft_clients.get(C).data)) }], trainings: [...sb.tables.ft_trainings.values()].filter((t) => t.client_id === C).map((t) => ({ id: t.id, data: JSON.parse(JSON.stringify(t.data)), updated_at: t.updated_at })) });
@@ -59,14 +59,14 @@ const edit = async (sb, how, change) => {                                 // the
 };
 const whileClosed = (sb, title) => {                                      // while the Mac was closed: the iPad deletes Leg press (the numbers close up), adds Leg extension and moves Legs a day on (and renames it); then Jane's phone: Start this exercise on Calf raise
   const s = sb.tables.ft_trainings.get(W);
-  s.data.rows = [ex("sq", "1", "Back squat"), ex("lc", "2", "Leg curl"), ex("ca", "3", "Calf raise"), ex("le", "4", "Leg extension")]; s.data.date = D3; if (title) s.data.title = title; bump(s);
+  s.data.rows = [ex("sq", "1", "Back Squat"), ex("lc", "2", "Leg Curl"), ex("ca", "3", "Calf raise"), ex("le", "4", "Leg Extension")]; s.data.date = D3; if (title) s.data.title = title; bump(s);
   for (const [id, l] of [["ca", "1"], ["sq", "2"], ["lc", "3"]]) s.data.rows.find((r) => r.id === id).label = l; bump(s);
 };
-const MERGED = ["1 Calf raise", "2 Back squat", "3 Leg curl", "4 Leg extension"];
+const MERGED = ["1 Calf raise", "2 Back Squat", "3 Leg Curl", "4 Leg Extension"];
 const shape = (t) => (t ? [t.title, t.date === D3 ? "a day on" : t.date === D2 ? "its old day" : t.date, ...said(t.rows)] : null);
 
 // ---------- a workout ----------
-for (const mine of ["renames it Legs B", "gives Back squat a fifth set"]) for (const how of HOWS) test("a client workout the Mac last read before it closed, the app opened again: Leg press deleted on the iPad, Leg extension added there, the day the iPad moved it to (and its new name) and Jane's Start this exercise on Calf raise all stay when the Mac " + mine + " " + how + " (the twenty-second check round: with no copy read at the launch the Mac's whole older workout was written over them)", async () => {
+for (const mine of ["renames it Legs B", "gives Back Squat a fifth set"]) for (const how of HOWS) test("a client workout the Mac last read before it closed, the app opened again: Leg Press deleted on the iPad, Leg Extension added there, the day the iPad moved it to (and its new name) and Jane's Start this exercise on Calf raise all stay when the Mac " + mine + " " + how + " (the twenty-second check round: with no copy read at the launch the Mac's whole older workout was written over them)", async () => {
   const sb = makeSupabase(); coach(sb); let log = {};
   const fifth = mine.includes("fifth"), title = fifth ? "Legs, knee-friendly" : null;
   sb.seed("ft_clients", C, JANE()); sb.seed("ft_trainings", W, legs(), { client_id: C });
@@ -79,9 +79,9 @@ for (const mine of ["renames it Legs B", "gives Back squat a fifth set"]) for (c
     log = { server: shape(s), here: shape(t), sets: [s, t].map((x) => x.rows.find((r) => r.id === "sq").sets), waiting: maps.dirty.has(WK) };
   } finally { done(); }
   const want = [fifth ? title : "Legs B", "a day on", ...MERGED];
-  assert.deepStrictEqual(log.server, want, "the server holds the Mac's older workout (Leg press back, Leg extension gone, Jane's numbers undone, the iPad's day or name undone) or lost the Mac's own change: " + JSON.stringify(log));
+  assert.deepStrictEqual(log.server, want, "the server holds the Mac's older workout (Leg Press back, Leg Extension gone, Jane's numbers undone, the iPad's day or name undone) or lost the Mac's own change: " + JSON.stringify(log));
   assert.deepStrictEqual(log.here, want, "the Mac shows another workout than the one its save wrote: " + JSON.stringify(log));
-  assert.deepStrictEqual([log.sets, log.waiting], [fifth ? [5, 5] : [4, 4], false], "Back squat's sets are not the Mac's (or the save is still waiting): " + JSON.stringify(log));
+  assert.deepStrictEqual([log.sets, log.waiting], [fifth ? [5, 5] : [4, 4], false], "Back Squat's sets are not the Mac's (or the save is still waiting): " + JSON.stringify(log));
 });
 
 for (const what of ["workout", "client"]) for (const how of HOWS) test((what === "workout" ? "a workout deleted on the iPad while the Mac was closed stays deleted when the Mac, opened again, renames it " : "a client deleted on the iPad (her workouts with her) while the Mac was closed stays deleted when the Mac, opened again, changes her email ") + how + ": never written again, gone from the Mac too, nothing left waiting (the twenty-second check round: with no stamp kept the Mac's save wrote the whole " + what + " back)", async () => {
@@ -127,7 +127,7 @@ for (const how of HOWS) test("the Templates record and a template not open as a 
   try {
     await sync();
     { const s = sb.tables.ft_clients.get(TEMPLATES_ID); s.data.folders = s.data.folders.filter((f) => f.id !== "f3"); s.data.packages = [...s.data.packages.filter((p) => p.id !== "p2"), { id: "p3", name: "5 sessions", kind: "sessions", size: 5, inPerson: false }]; bump(s); }   // the iPad: Delete folder Mobility, Delete package 4-week plan, a new package
-    { const s = sb.tables.ft_trainings.get(TP); s.data.title = "Upper A, push-pull"; s.data.rows.push(ex("t2", "2", "Pull-up")); bump(s); }   // the iPad: Upper A renamed, Pull-up added, Save template
+    { const s = sb.tables.ft_trainings.get(TP); s.data.title = "Upper A, push-pull"; s.data.rows.push(ex("t2", "2", "Pull-Up")); bump(s); }   // the iPad: Upper A renamed, Pull-up added, Save template
     await relaunch(sb, { signal: how === HOWS[0] });
     await edit(sb, how, () => {
       const tc = maps.clients.get(TEMPLATES_ID); tc.folders = tc.folders.map((f) => (f.id === "f1" ? { ...f, name: "Strength block" } : f)); maps.folderTouched.set("f1", TEMPLATES_ID); fns.scheduleSave("clients", TEMPLATES_ID);   // as Rename folder does once its question is answered
@@ -136,7 +136,7 @@ for (const how of HOWS) test("the Templates record and a template not open as a 
     const pick = (tc, t) => ({ folders: tc.folders.map((f) => f.name), packages: tc.packages.map((p) => p.name), upperA: [t.title, t.template.folder, ...said(t.rows)] });
     log = { server: pick(sb.tables.ft_clients.get(TEMPLATES_ID).data, sb.tables.ft_trainings.get(TP).data), here: pick(maps.clients.get(TEMPLATES_ID), maps.trainings.get(TP)), waiting: [...maps.dirty.keys()] };
   } finally { done(); }
-  const want = { folders: ["Strength block", "Rehab"], packages: ["10 sessions", "5 sessions"], upperA: ["Upper A, push-pull", "f2", "1 Bench press", "2 Pull-up"] };
+  const want = { folders: ["Strength block", "Rehab"], packages: ["10 sessions", "5 sessions"], upperA: ["Upper A, push-pull", "f2", "1 Bench Press", "2 Pull-Up"] };
   assert.deepStrictEqual(log.server, want, "the server holds a folder or a package deleted on the iPad, lost its new one, holds the Mac's older Upper A, or lost the Mac's own changes: " + JSON.stringify(log));
   assert.deepStrictEqual([log.here, log.waiting], [want, []], "the Mac shows other Templates than the ones its saves wrote: " + JSON.stringify(log));
 });
@@ -180,7 +180,7 @@ test("no change for a save still waiting when the app closed with no copy read (
   assert.deepStrictEqual([log.base, log.server], [false, ["Legs B", "a day on"]], "the device copy, which holds the waiting rename, was taken for the copy it read, and the save took the server's old name back: " + JSON.stringify(log));
 });
 
-for (const how of HOWS) test("a device copy from before this release (no stamps kept): opened again, the Mac's rename " + how + " still merges the exercise list against the copy the device holds, by the read before a write: Leg press deleted on the iPad, Leg extension added, Jane's numbers all stay", async () => {
+for (const how of HOWS) test("a device copy from before this release (no stamps kept): opened again, the Mac's rename " + how + " still merges the exercise list against the copy the device holds, by the read before a write: Leg Press deleted on the iPad, Leg Extension added, Jane's numbers all stay", async () => {
   const sb = makeSupabase(); coach(sb); let log = {};
   sb.seed("ft_clients", C, JANE()); sb.seed("ft_trainings", W, legs(), { client_id: C });
   try {
@@ -195,13 +195,13 @@ for (const how of HOWS) test("a device copy from before this release (no stamps 
   assert.deepStrictEqual(log.boot, { copy: true, stamp: false }, "(the launch takes the record as the device copy holds it, with no stamp: there is none): " + JSON.stringify(log));
 });
 
-for (const how of [HOWS[0], HOWS[2]]) test("no change for a template left with unsaved changes when the app closed: opened again, the draft is back unsaved and its Save template " + how.replace("his waiting save", "the waiting Save") + " measures against the template as saved, under the stamp it was typed under (draftBase), never the draft as typed: the name typed on the Mac, and the iPad's move to Rehab and its Pull-up, all stand", async () => {
+for (const how of [HOWS[0], HOWS[2]]) test("no change for a template left with unsaved changes when the app closed: opened again, the draft is back unsaved and its Save template " + how.replace("his waiting save", "the waiting Save") + " measures against the template as saved, under the stamp it was typed under (draftBase), never the draft as typed: the name typed on the Mac, and the iPad's move to Rehab and its Pull-Up, all stand", async () => {
   const sb = makeSupabase(); coach(sb); let log = {};
   sb.seed("ft_clients", TEMPLATES_ID, TPL()); sb.seed("ft_trainings", TP, upperA());
   try {
     await sync(); const stamp = maps.seenAt.get(TK);
     fns.draftFor(maps.trainings.get(TP)); maps.trainings.get(TP).title = "Upper A, heavy"; fns.scheduleSave("trainings", TP);   // the template opened, a new name typed, no Save
-    { const s = sb.tables.ft_trainings.get(TP); s.data.template.folder = "f2"; s.data.rows.push(ex("t2", "2", "Pull-up")); bump(s); }   // the iPad: Move to Rehab, Pull-up added
+    { const s = sb.tables.ft_trainings.get(TP); s.data.template.folder = "f2"; s.data.rows.push(ex("t2", "2", "Pull-Up")); bump(s); }   // the iPad: Move to Rehab, Pull-up added
     await relaunch(sb, { signal: how === HOWS[0] });
     const d = app.get().templateDraft;
     log.boot = { unsaved: !!(d && d.dirty), base: JSON.parse(maps.seenDoc.get(TK) || "null").title, stamp: maps.seenAt.get(TK) === stamp };
@@ -209,7 +209,7 @@ for (const how of [HOWS[0], HOWS[2]]) test("no change for a template left with u
     const s = sb.tables.ft_trainings.get(TP).data;
     log.server = [s.title, s.template.folder, ...said(s.rows)];
   } finally { done(); }
-  assert.deepStrictEqual(log.server, ["Upper A, heavy", "f2", "1 Bench press", "2 Pull-up"], "Save template lost the name typed on the Mac, or the iPad's move or Pull-up: " + JSON.stringify(log));
+  assert.deepStrictEqual(log.server, ["Upper A, heavy", "f2", "1 Bench Press", "2 Pull-Up"], "Save template lost the name typed on the Mac, or the iPad's move or Pull-Up: " + JSON.stringify(log));
   assert.deepStrictEqual(log.boot, { unsaved: true, base: "Upper A", stamp: true }, "the draft taken back at the launch measures against another copy than the template as saved, or another stamp than the one it was typed under: " + JSON.stringify(log));
 });
 
@@ -243,7 +243,7 @@ test("the cost: a device copy of 5000 workouts (40 clients): the launch takes ev
   for (let c = 0; c < 40; c++) sb.seed("ft_clients", "c" + String(c).padStart(2, "0"), { id: "c" + String(c).padStart(2, "0"), name: "Client " + c, unit: "lb", email: "client" + c + "@x.com", phone: "310555" + String(1000 + c), notes: { log: [{ id: "n" + c, at: AT, text: "A note" }] } });
   for (let i = 0; i < 5000; i++) {
     const id = "w" + String(i).padStart(4, "0"), cid = "c" + String(i % 40).padStart(2, "0"); ids.push(id);
-    const rows = [ex("a", "1", "Back squat"), ex("b", "2a", "Leg press"), ex("c", "2b", "Leg curl"), ex("d", "3", "Calf raise"), ex("e", "4", "Plank"), ex("f", "5", "Bike")];
+    const rows = [ex("a", "1", "Back Squat"), ex("b", "2a", "Leg Press"), ex("c", "2b", "Leg Curl"), ex("d", "3", "Calf raise"), ex("e", "4", "Plank"), ex("f", "5", "Bike")];
     if (i % 2) for (const r of rows.slice(0, 3)) { r.weights = ["135", "135", "140", "140"]; r.repsDone = ["8", "8", "8", "6"]; r.setsDone = 4; r.done = true; }
     sb.seed("ft_trainings", id, { id, clientId: cid, title: "Workout " + i, date: day((i % 60) - 30), createdAt: AT, completedAt: i % 2 ? AT : null, skippedAt: null, rows }, { client_id: cid });
   }
@@ -270,27 +270,27 @@ test("the cost: a device copy of 5000 workouts (40 clients): the launch takes ev
 // newer copy against the older one, its second rename undone and the exercise it deleted back) ----------
 const onUpdate = (sb, nth, what) => { const real = sb.from; let k = 0, over = false; sb.from = (table) => { const b = real(table), up = b.update, then = b.then; let upd = false; b.update = (row) => { upd = true; up(row); return b; }; b.then = (res, rej) => { if (table === "ft_trainings" && upd && !over && ++k === nth) { over = true; const r = what(); if (r) return Promise.resolve(r).then(res, rej); } return then.call(b, res, rej); }; return b; }; return () => { sb.from = real; }; };   // just before the nth write of a workout goes: the iPad writes, or (what() answering) the write is lost on the way
 const COPIES = ["from before this release (no stamps kept)", "of this release"];
-const legs3 = (row = ex) => ({ ...legs(), rows: [row("sq", "1", "Back squat"), row("lp", "2", "Leg press"), row("lc", "3", "Leg curl")] });
+const legs3 = (row = ex) => ({ ...legs(), rows: [row("sq", "1", "Back Squat"), row("lp", "2", "Leg Press"), row("lc", "3", "Leg Curl")] });
 for (const copy of COPIES) test("the iPad writing again while the Mac's first save after a relaunch is out (a device copy " + copy + "): the iPad's second change is merged against the copy that save just read, never an older one: its second rename and its deletion of the exercise it had added both stand, beside the Mac's fifth set", async () => {
   const sb = makeSupabase(); coach(sb); let log = {};
   sb.seed("ft_clients", C, JANE()); sb.seed("ft_trainings", W, legs3(), { client_id: C });
   try {
     await sync();
     await relaunch(sb, { before: copy === COPIES[0] ? oldCopy : null });
-    { const s = sb.tables.ft_trainings.get(W); s.data.title = "Legs (iPad)"; s.data.rows.push(ex("le", "4", "Leg extension")); bump(s); }   // the iPad: renamed, Leg extension added
+    { const s = sb.tables.ft_trainings.get(W); s.data.title = "Legs (iPad)"; s.data.rows.push(ex("le", "4", "Leg Extension")); bump(s); }   // the iPad: renamed, Leg extension added
     const undo = onUpdate(sb, 1, () => { const s = sb.tables.ft_trainings.get(W); s.data.title = "Legs, knee-friendly"; s.data.rows = s.data.rows.filter((r) => r.id !== "le"); bump(s); });   // the iPad again, between the Mac's read and its write
     try { maps.trainings.get(W).rows.find((r) => r.id === "sq").sets = 5; fns.scheduleSave("trainings", W); await settle(); } finally { undo(); }   // the Mac: Back squat's fifth set
     const t = sb.tables.ft_trainings.get(W).data; log = { server: [t.title, ...said(t.rows)], sets: t.rows.find((r) => r.id === "sq").sets };
   } finally { done(); }
-  assert.deepStrictEqual(log, { server: ["Legs, knee-friendly", "1 Back squat", "2 Leg press", "3 Leg curl"], sets: 5 }, "the iPad's second rename and its deletion of Leg extension stand, and the Mac's fifth set: " + JSON.stringify(log));
+  assert.deepStrictEqual(log, { server: ["Legs, knee-friendly", "1 Back Squat", "2 Leg Press", "3 Leg Curl"], sets: 5 }, "the iPad's second rename and its deletion of Leg Extension stand, and the Mac's fifth set: " + JSON.stringify(log));
 });
-for (const copy of COPIES) test("the Mac's first save after a relaunch lost on the way and sent again after the iPad wrote once more (a device copy " + copy + "): the copy it waits with is the one it read, so the iPad's second change is merged against it: its second rename and its deletion of Leg extension stand, beside the Mac's fifth set", async () => {
+for (const copy of COPIES) test("the Mac's first save after a relaunch lost on the way and sent again after the iPad wrote once more (a device copy " + copy + "): the copy it waits with is the one it read, so the iPad's second change is merged against it: its second rename and its deletion of Leg Extension stand, beside the Mac's fifth set", async () => {
   const sb = makeSupabase(); coach(sb); let log = {};
   sb.seed("ft_clients", C, JANE()); sb.seed("ft_trainings", W, legs3(), { client_id: C });
   try {
     await sync();
     await relaunch(sb, { before: copy === COPIES[0] ? oldCopy : null });
-    { const s = sb.tables.ft_trainings.get(W); s.data.title = "Legs (iPad)"; s.data.rows.push(ex("le", "4", "Leg extension")); bump(s); }
+    { const s = sb.tables.ft_trainings.get(W); s.data.title = "Legs (iPad)"; s.data.rows.push(ex("le", "4", "Leg Extension")); bump(s); }
     const undo = onUpdate(sb, 1, () => ({ data: null, error: { message: "Failed to fetch" } }));   // one bar of signal: the write never arrives
     try { maps.trainings.get(W).rows.find((r) => r.id === "sq").sets = 5; fns.scheduleSave("trainings", W); await settle(); } finally { undo(); }
     log.waiting = maps.dirty.has(WK);
@@ -298,10 +298,10 @@ for (const copy of COPIES) test("the Mac's first save after a relaunch lost on t
     app.set({ offline: false }); fns.flushOne("trainings", W); await settle();   // the signal back: the waiting save goes
     const t = sb.tables.ft_trainings.get(W).data; log.server = [t.title, ...said(t.rows)]; log.sets = t.rows.find((r) => r.id === "sq").sets;
   } finally { done(); }
-  assert.deepStrictEqual(log, { waiting: true, server: ["Legs, knee-friendly", "1 Back squat", "2 Leg press", "3 Leg curl"], sets: 5 }, "the iPad's second rename and its deletion of Leg extension stand, and the Mac's fifth set: " + JSON.stringify(log));
+  assert.deepStrictEqual(log, { waiting: true, server: ["Legs, knee-friendly", "1 Back Squat", "2 Leg Press", "3 Leg Curl"], sets: 5 }, "the iPad's second rename and its deletion of Leg Extension stand, and the Mac's fifth set: " + JSON.stringify(log));
 });
 const bare = (id, label, name) => ({ id, label, name, sets: 4, reps: "8", done: false });   // an exercise as a release before logged sets and alternatives wrote it: no lists at all
-for (const copy of COPIES) test("exercises saved by an old release, with no lists of sets or alternatives (a device copy " + copy + "): the Mac's save after a relaunch merges the iPad's rename, then meets the iPad's Delete of Leg curl: an empty list the first merge wrote is no change of the Mac's, so Leg curl stays deleted", async () => {
+for (const copy of COPIES) test("exercises saved by an old release, with no lists of sets or alternatives (a device copy " + copy + "): the Mac's save after a relaunch merges the iPad's rename, then meets the iPad's Delete of Leg Curl: an empty list the first merge wrote is no change of the Mac's, so Leg Curl stays deleted", async () => {
   const sb = makeSupabase(); coach(sb); let log = {};
   sb.seed("ft_clients", C, JANE()); sb.seed("ft_trainings", W, legs3(bare), { client_id: C });
   try {
@@ -312,7 +312,7 @@ for (const copy of COPIES) test("exercises saved by an old release, with no list
     try { maps.trainings.get(W).rows.find((r) => r.id === "sq").sets = 5; fns.scheduleSave("trainings", W); await settle(); } finally { undo(); }
     const t = sb.tables.ft_trainings.get(W).data; log = { server: [t.title, ...said(t.rows)], sets: t.rows.find((r) => r.id === "sq").sets };
   } finally { done(); }
-  assert.deepStrictEqual(log, { server: ["Legs (iPad)", "1 Back squat", "2 Leg press"], sets: 5 }, "the iPad's rename and its Delete of Leg curl stand, and the Mac's fifth set: " + JSON.stringify(log));
+  assert.deepStrictEqual(log, { server: ["Legs (iPad)", "1 Back Squat", "2 Leg Press"], sets: 5 }, "the iPad's rename and its Delete of Leg Curl stand, and the Mac's fifth set: " + JSON.stringify(log));
 });
 test("the device copy moved into the browser's database at a launch keeps the server's stamps, so a workout deleted on the iPad while the Mac was closed stays deleted when the Mac edits it before its first sync (the stamps were lost in the move: the edit wrote it back)", () => {
   const r = JSON.parse(execFileSync(process.execPath, [new URL("./relaunch-copy-probe.mjs", import.meta.url).pathname], { encoding: "utf8", timeout: 60000 }).trim().split("\n").pop());
@@ -364,15 +364,15 @@ const added = async (sb) => {                                             // Leg
   sb.seed("ft_clients", C, JANE()); await sync();
   fns.addTraining(C, null, D2, true); const t = [...maps.trainings.values()].find((x) => x.clientId === C);
   app.set({ view: { name: "training", id: t.id } });
-  for (const name of ["Back squat", "Leg press", "Leg curl"]) { const was = t.rows.length; try { fns.addExercise(); } catch (_) {} assert.strictEqual(t.rows.length, was + 1, "+ Add exercise added no exercise"); Object.assign(t.rows[was], { name, reps: "8" }); fns.scheduleSave("trainings", t.id); }   // (the page it draws after adding does not draw in Node: caught)
+  for (const name of ["Back Squat", "Leg Press", "Leg Curl"]) { const was = t.rows.length; try { fns.addExercise(); } catch (_) {} assert.strictEqual(t.rows.length, was + 1, "+ Add exercise added no exercise"); Object.assign(t.rows[was], { name, reps: "8" }); fns.scheduleSave("trainings", t.id); }   // (the page it draws after adding does not draw in Node: caught)
   t.title = "Legs"; fns.scheduleSave("trainings", t.id); await settle(); app.set({ view: { name: "clients" } });
-  assert.deepStrictEqual(sb.tables.ft_trainings.get(t.id).data.rows.map((r) => r.name + ("done" in r ? " (with a done key)" : "")), ["Back squat", "Leg press", "Leg curl"], "(the setup: the server holds the three exercises as + Add exercise made them, with no done key)");
+  assert.deepStrictEqual(sb.tables.ft_trainings.get(t.id).data.rows.map((r) => r.name + ("done" in r ? " (with a done key)" : "")), ["Back Squat", "Leg Press", "Leg Curl"], "(the setup: the server holds the three exercises as + Add exercise made them, with no done key)");
   return t.id;
 };
-const janeLogs = (sb, id) => { const s = sb.tables.ft_trainings.get(id), r = s.data.rows.find((x) => x.name === "Leg press"); Object.assign(r, { weights: ["90"], repsDone: ["10"], setsDone: 1, done: false }); bump(s); };   // her phone (client_log_set): Leg press, set 1
-const iPadDeletesCurl = (sb, id) => { const s = sb.tables.ft_trainings.get(id); s.data.rows = s.data.rows.filter((r) => r.name !== "Leg curl"); bump(s); };   // the iPad: Delete exercise on Leg curl (the last one: nothing to renumber)
-const AGAIN = ["its write is lost and the iPad deletes Leg curl before the save goes again", "the iPad deletes Leg curl between that read and the Mac's write"];
-for (const when of AGAIN) test("a workout built with + Add exercise (no done key), the Mac open all along: its rename meets Jane's set and merges it, then " + when + ": Leg curl stays deleted, beside the rename and her set (the twenty-third check round: after the first merge every exercise read as changed here, and Leg curl was written back)", async () => {
+const janeLogs = (sb, id) => { const s = sb.tables.ft_trainings.get(id), r = s.data.rows.find((x) => x.name === "Leg Press"); Object.assign(r, { weights: ["90"], repsDone: ["10"], setsDone: 1, done: false }); bump(s); };   // her phone (client_log_set): Leg press, set 1
+const iPadDeletesCurl = (sb, id) => { const s = sb.tables.ft_trainings.get(id); s.data.rows = s.data.rows.filter((r) => r.name !== "Leg Curl"); bump(s); };   // the iPad: Delete exercise on Leg curl (the last one: nothing to renumber)
+const AGAIN = ["its write is lost and the iPad deletes Leg Curl before the save goes again", "the iPad deletes Leg Curl between that read and the Mac's write"];
+for (const when of AGAIN) test("a workout built with + Add exercise (no done key), the Mac open all along: its rename meets Jane's set and merges it, then " + when + ": Leg Curl stays deleted, beside the rename and her set (the twenty-third check round: after the first merge every exercise read as changed here, and Leg Curl was written back)", async () => {
   const sb = makeSupabase(); coach(sb); let log = {};
   const lost = when === AGAIN[0];
   try {
@@ -381,11 +381,11 @@ for (const when of AGAIN) test("a workout built with + Add exercise (no done key
     const undo = onUpdate(sb, 2, lost ? LOST : () => { iPadDeletesCurl(sb, id); });   // the first write meets her set (a conflict: merged); the second never arrives, or the iPad writes just before it
     try { maps.trainings.get(id).title = "Legs B"; fns.scheduleSave("trainings", id); await settle(); } finally { undo(); }
     if (lost) { log.waiting = maps.dirty.has(k); iPadDeletesCurl(sb, id); app.set({ offline: false }); fns.flushOne("trainings", id); await settle(); }   // the signal back: the waiting save goes
-    const s = sb.tables.ft_trainings.get(id).data; log.server = [s.title, ...said(s.rows)]; log.set = (s.rows.find((r) => r.name === "Leg press") || {}).weights; log.left = maps.dirty.has(k);
+    const s = sb.tables.ft_trainings.get(id).data; log.server = [s.title, ...said(s.rows)]; log.set = (s.rows.find((r) => r.name === "Leg Press") || {}).weights; log.left = maps.dirty.has(k);
   } finally { done(); }
-  assert.deepStrictEqual(log, { ...(lost ? { waiting: true } : {}), server: ["Legs B", "1 Back squat", "2 Leg press"], set: ["90"], left: false }, "Leg curl, deleted on the iPad, came back (or the rename or Jane's set was lost): " + JSON.stringify(log));
+  assert.deepStrictEqual(log, { ...(lost ? { waiting: true } : {}), server: ["Legs B", "1 Back Squat", "2 Leg Press"], set: ["90"], left: false }, "Leg Curl, deleted on the iPad, came back (or the rename or Jane's set was lost): " + JSON.stringify(log));
 });
-for (const copy of COPIES) for (const when of AGAIN) test("a workout built with + Add exercise (no done key), renamed on the iPad while the Mac was closed (a device copy " + copy + "): the Mac's first save after the relaunch (Back squat's fifth set) merges the rename, then " + when + ": Leg curl stays deleted, beside the iPad's rename and the fifth set (the twenty-third check round: Leg curl was written back)", async () => {
+for (const copy of COPIES) for (const when of AGAIN) test("a workout built with + Add exercise (no done key), renamed on the iPad while the Mac was closed (a device copy " + copy + "): the Mac's first save after the relaunch (Back Squat's fifth set) merges the rename, then " + when + ": Leg Curl stays deleted, beside the iPad's rename and the fifth set (the twenty-third check round: Leg Curl was written back)", async () => {
   const sb = makeSupabase(); coach(sb); let log = {};
   const lost = when === AGAIN[0], nth = copy === COPIES[0] ? 1 : 2;      // no stamp: the save reads first and merges, so its first write follows the merge; a stamp: its first write meets the rename (a conflict), the second follows the merge
   try {
@@ -393,11 +393,11 @@ for (const copy of COPIES) for (const when of AGAIN) test("a workout built with 
     { const s = sb.tables.ft_trainings.get(id); s.data.title = "Legs (iPad)"; bump(s); }   // the iPad, while the Mac was closed
     await relaunch(sb, { before: copy === COPIES[0] ? oldCopy : null });
     const undo = onUpdate(sb, nth, lost ? LOST : () => { iPadDeletesCurl(sb, id); });
-    try { maps.trainings.get(id).rows.find((r) => r.name === "Back squat").sets = 5; fns.scheduleSave("trainings", id); await settle(); } finally { undo(); }
+    try { maps.trainings.get(id).rows.find((r) => r.name === "Back Squat").sets = 5; fns.scheduleSave("trainings", id); await settle(); } finally { undo(); }
     if (lost) { log.waiting = maps.dirty.has(k); iPadDeletesCurl(sb, id); app.set({ offline: false }); fns.flushOne("trainings", id); await settle(); }
-    const s = sb.tables.ft_trainings.get(id).data; log.server = [s.title, ...said(s.rows)]; log.sets = s.rows.find((r) => r.name === "Back squat").sets; log.left = maps.dirty.has(k);
+    const s = sb.tables.ft_trainings.get(id).data; log.server = [s.title, ...said(s.rows)]; log.sets = s.rows.find((r) => r.name === "Back Squat").sets; log.left = maps.dirty.has(k);
   } finally { done(); }
-  assert.deepStrictEqual(log, { ...(lost ? { waiting: true } : {}), server: ["Legs (iPad)", "1 Back squat", "2 Leg press"], sets: 5, left: false }, "Leg curl, deleted on the iPad, came back (or the iPad's rename or the fifth set was lost): " + JSON.stringify(log));
+  assert.deepStrictEqual(log, { ...(lost ? { waiting: true } : {}), server: ["Legs (iPad)", "1 Back Squat", "2 Leg Press"], sets: 5, left: false }, "Leg Curl, deleted on the iPad, came back (or the iPad's rename or the fifth set was lost): " + JSON.stringify(log));
 });
 
 // ---------- the coach's account, then a client's, on one device (the twenty-third check round, R23-RLN-1): no sign-out cleared the stamps or
@@ -515,7 +515,7 @@ test("no change for the coach himself: his session ended elsewhere while his ren
     const s = sb.tables.ft_trainings.get(W).data; log.server = said(s.rows); log.sets = s.rows.find((r) => r.id === "sq").sets; log.omar = sb.tables.ft_trainings.get(W2).data.title; log.waiting = [...maps.dirty.keys()];
   } finally { delete globalThis.supabase; done(); }
   assert.deepStrictEqual(log.before, { coach: true, synced: false }, "(the setup: signed in again as the coach, his first sync not in yet): " + JSON.stringify(log));
-  assert.deepStrictEqual([log.server, log.sets, log.omar, log.waiting], [["1 Back squat", "2 Leg curl", "3 Calf raise"], 5, "Legs B", []], "Leg press, deleted on the iPad, came back with his fifth set, or his waiting rename was lost: " + JSON.stringify(log));
+  assert.deepStrictEqual([log.server, log.sets, log.omar, log.waiting], [["1 Back Squat", "2 Leg Curl", "3 Calf raise"], 5, "Legs B", []], "Leg Press, deleted on the iPad, came back with his fifth set, or his waiting rename was lost: " + JSON.stringify(log));
   assert.deepStrictEqual(log.base, { copy: true, stamp: true }, "the launch took no copy read of Legs (or no stamp) on a device that remembers no account: " + JSON.stringify(log));
 });
 

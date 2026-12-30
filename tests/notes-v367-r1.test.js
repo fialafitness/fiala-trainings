@@ -36,7 +36,7 @@ test("R1-2: the swipe back from a workout opened by a note's exercise shows the 
   assert.deepStrictEqual(r.onWorkout, { name: "training", from: "note" });
   assert.ok(r.mid, "the swipe began");
   assert.strictEqual(r.mid.words, "Lower back rounds after rep 6. Drop to 95 lb next time.", "the picture of the note holds its words");
-  assert.ok(r.mid.bars.some((b) => b.includes("barThread")) && r.mid.pill.includes("Back squat"), "the incoming bar holds the note's exercise: " + JSON.stringify(r.mid));
+  assert.ok(r.mid.bars.some((b) => b.includes("barThread")) && r.mid.pill.includes("Back Squat"), "the incoming bar holds the note's exercise: " + JSON.stringify(r.mid));
 });
 
 test("R1-3: a whole-workout note (Add Note) is a note at its first words, the page remembered on it; typing more changes that one note; Back keeps it", () => {

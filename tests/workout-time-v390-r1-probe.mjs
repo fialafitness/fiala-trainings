@@ -15,7 +15,7 @@ const COACH = "coach@x.com", JANE = "jane@x.com";
 let n = 0; const bump = (s) => { s.updated_at = "2026-11-24T18:" + String(10 + Math.floor(n / 50) % 50).padStart(2, "0") + ":" + String(10 + (n++ % 50)).padStart(2, "0") + ".000Z"; };
 const day = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k); return fns.localIso(d); };
 const ex = (id, label, name) => ({ id, label, name, sets: 3, reps: "8", rest: "", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
-const legsOf = (id, clientId, title) => ({ id, clientId, title, date: day(1), createdAt: AT, completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back squat"), ex("lp", "2", "Leg press")] });
+const legsOf = (id, clientId, title) => ({ id, clientId, title, date: day(1), createdAt: AT, completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back Squat"), ex("lp", "2", "Leg Press")] });
 const said = (t) => (t ? [t.title, t.time || "no time", ...[...(t.rows || [])].sort((a, b) => cmpLabel(a.label, b.label)).map((r) => r.label + " " + r.name)] : null);
 const quiet = () => { for (const tm of maps.timers.values()) clearTimeout(tm); maps.timers.clear(); clearTimeout(app.get().syncTimer); };
 const done = () => { quiet(); app.set({ templateDraft: null, view: { name: "clients" } }); app.reset(); fns.leaveSettings(); localStorage.clear(); };
@@ -49,7 +49,7 @@ for (const how of ["on that page", "after the app was closed and opened again"])
     if (how.startsWith("after")) closeApp();
     await openApp(sb, COACH);
     log.coachIn = { client: app.get().clientMode, pendingTime: [...maps.pendingTime], queue: queued(), here: said(maps.trainings.get(JW)) };
-    { const s = sb.tables.ft_trainings.get(JW); s.data.title = "Legs (from the Mac)"; s.data.rows.push(ex("le", "3", "Leg extension")); s.data.rows[0].weights = ["135"]; s.data.rows[0].repsDone = ["8"]; s.data.rows[0].setsDone = 1; bump(s); }   // his Mac renames it; another client set logged (made-up)
+    { const s = sb.tables.ft_trainings.get(JW); s.data.title = "Legs (from the Mac)"; s.data.rows.push(ex("le", "3", "Leg Extension")); s.data.rows[0].weights = ["135"]; s.data.rows[0].repsDone = ["8"]; s.data.rows[0].setsDone = 1; bump(s); }   // his Mac renames it; another client set logged (made-up)
     await fns.syncDownNow(); await settle();
     log.synced = { here: said(maps.trainings.get(JW)), server: said(sb.tables.ft_trainings.get(JW).data) };
     closeApp(); await openApp(sb, COACH);

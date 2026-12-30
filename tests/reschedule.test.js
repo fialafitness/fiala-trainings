@@ -70,7 +70,7 @@ test("the day picker for a reschedule starts at today's month and nothing before
   assert.strictEqual(dp.month, fns.today().slice(0, 7), "a workout already overdue opens on this month");
   assert.ok(dp.months.length >= 13, "a year ahead to choose from");
   fns.closeDatePicker();
-  fns.openDatePicker({ clientId: "c1", title: "Move to", selected: day(0), onPick: () => {} });
+  fns.openDatePicker({ clientId: "c1", title: "Move To", selected: day(0), onPick: () => {} });
   assert.ok(fns.datePicker().months[0] < fns.today().slice(0, 7), "the coach's picker still reaches back");
   fns.closeDatePicker();
 });
@@ -80,7 +80,7 @@ test("five years ahead or back, the coach's Move to still holds the workout's mo
   const tm = fns.today().slice(0, 7), y = Number(tm.slice(0, 4)), mm = tm.slice(5, 7);
   for (const years of [5, -5, 4]) {
     const sm = (y + years) + "-" + mm;
-    fns.openDatePicker({ clientId: "c1", title: "Move to", selected: sm + "-15", onPick: () => {} });
+    fns.openDatePicker({ clientId: "c1", title: "Move To", selected: sm + "-15", onPick: () => {} });
     const dp = fns.datePicker();
     assert.ok(dp.months.includes(sm) && dp.months.includes(tm), years + " years: both months are there");
     assert.strictEqual(dp.month, sm, years + " years: it opens on the workout's month");

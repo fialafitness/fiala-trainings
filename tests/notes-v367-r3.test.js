@@ -21,8 +21,8 @@ test("R3-1: a note opened from Coaching, its words all deleted, then Done: its e
 
 test("R3-2: a note's own page names its exercise as the card is called now (a swap, a new name), with the workout's title as it is now; the stored name once the card is gone", () => {
   const r = ok(P(), "names");
-  assert.deepStrictEqual(r.renamed, ["Goblet squat", "Lower body"]); assert.strictEqual(r.aria, "Open Goblet squat in its workout");
-  assert.deepStrictEqual(r.cardGone, ["Back squat", "Upper body"]);
+  assert.deepStrictEqual(r.renamed, ["Goblet Squat", "Lower body"]); assert.strictEqual(r.aria, "Open Goblet Squat in its workout");
+  assert.deepStrictEqual(r.cardGone, ["Back Squat", "Upper body"]);
 });
 
 test("R3-3: a workout opened from a note: Back says Note and the swipe back's picture is the note's while it is there; the note gone, both name Notes, where Back lands", () => {

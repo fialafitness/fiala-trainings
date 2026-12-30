@@ -100,7 +100,7 @@ function seed() {
   app.reset(); fns.setPreview(false); made.length = 0; rowsEl.replaceChildren();
   app.set({ signedIn: true, clientMode: false, myClientId: null, tab: "workouts", templateDraft: null });
   maps.clients.set("c1", { id: "c1", name: "Jane", unit: "lb" });
-  maps.trainings.set("t1", { id: "t1", clientId: "c1", title: "Legs", date: today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [R("a", "1", "Leg press", ""), R("b", "2", "Curl", "Elbows still")] });
+  maps.trainings.set("t1", { id: "t1", clientId: "c1", title: "Legs", date: today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [R("a", "1", "Leg Press", ""), R("b", "2", "Curl", "Elbows still")] });
   maps.trainings.set("t2", { id: "t2", clientId: TPL, title: "Week 1", createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [R("a", "1", "Squat", "")] });
   app.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render();
   noteSheet.hidden = true; maps.dirty.clear(); document.activeElement = null;
@@ -118,7 +118,7 @@ const discard = () => { const b = qRow(); if (!b || whenBg.hidden) return false;
 const out = {};
 { seed();   // a new one from the "…": the sheet asks for words, Add waits for them, and nothing is saved before Add
   out.menu = rowOf("a")._ctx().map((x) => x.label);
-  out.picked = pick("a", "Add instructions");
+  out.picked = pick("a", "Add Instructions");
   out.addOpen = look(); await advance(400); out.addArmed = look();
   type("   "); out.spacesOnly = { off: !!ok.disabled }; fire(ok, "click"); out.spacesNotAdded = { open: !noteSheet.hidden, note: noteNow("t1", "a") };
   type("  Feet low on the platform.\nPush through the heels.  "); out.typed = { off: !!ok.disabled, saved: maps.dirty.has("trainings/t1"), note: noteNow("t1", "a") };
@@ -126,33 +126,33 @@ const out = {};
   out.menuAfter = rowOf("a")._ctx().map((x) => x.label);
 }
 { seed();   // the double tap's second tap lands on nothing
-  pick("a", "Add instructions"); type("Quick"); fire(ok, "click"); out.early = { open: !noteSheet.hidden, note: noteNow("t1", "a") };
+  pick("a", "Add Instructions"); type("Quick"); fire(ok, "click"); out.early = { open: !noteSheet.hidden, note: noteNow("t1", "a") };
   fire(noteSheet, "pointerdown"); fire(noteSheet, "click"); out.earlyDim = { open: !noteSheet.hidden };
   await advance(400); fire(ok, "click"); out.late = { open: !noteSheet.hidden, note: noteNow("t1", "a") };
 }
 { seed();   // some there: Edit, Save; Cancel keeps them as they were
-  out.picked2 = pick("b", "Edit instructions"); out.editOpen = look(); await advance(400); out.editArmed = { off: !!ok.disabled };
+  out.picked2 = pick("b", "Edit Instructions"); out.editOpen = look(); await advance(400); out.editArmed = { off: !!ok.disabled };
   type("Elbows still, slow down"); fire(no, "click"); out.cancelAsked = asked() && !noteSheet.hidden; discard(); out.cancelled = { open: !noteSheet.hidden, note: noteNow("t1", "b"), saved: maps.dirty.has("trainings/t1"), asking: !!app.get().asking, behind: main.inert === true };
-  pick("b", "Edit instructions"); await advance(400); type("Elbows still, slow down"); fire(noteSheet, "pointerdown"); fire(noteSheet, "click"); out.dimAsked = asked() && !noteSheet.hidden; discard(); out.dimmed = { open: !noteSheet.hidden, note: noteNow("t1", "b"), saved: maps.dirty.has("trainings/t1") };
-  pick("b", "Edit instructions"); await advance(400); type("Changed"); fire(noteField, "keydown", { key: "Escape" }); out.escAsked = asked() && !noteSheet.hidden; discard(); out.escaped = { open: !noteSheet.hidden, note: noteNow("t1", "b"), saved: maps.dirty.has("trainings/t1") };
-  pick("b", "Edit instructions"); await advance(400); type("Elbows still, slow down"); fire(ok, "click"); out.saved = { open: !noteSheet.hidden, note: noteNow("t1", "b"), saved: maps.dirty.has("trainings/t1") };
-  maps.dirty.clear(); pick("b", "Edit instructions"); await advance(400); fire(ok, "click"); out.unchanged = { open: !noteSheet.hidden, saved: maps.dirty.has("trainings/t1") };
-  pick("b", "Edit instructions"); await advance(400); type(""); out.emptyOff = { off: !!ok.disabled }; fire(ok, "click"); out.removed = { open: !noteSheet.hidden, note: noteNow("t1", "b"), saved: maps.dirty.has("trainings/t1") };
+  pick("b", "Edit Instructions"); await advance(400); type("Elbows still, slow down"); fire(noteSheet, "pointerdown"); fire(noteSheet, "click"); out.dimAsked = asked() && !noteSheet.hidden; discard(); out.dimmed = { open: !noteSheet.hidden, note: noteNow("t1", "b"), saved: maps.dirty.has("trainings/t1") };
+  pick("b", "Edit Instructions"); await advance(400); type("Changed"); fire(noteField, "keydown", { key: "Escape" }); out.escAsked = asked() && !noteSheet.hidden; discard(); out.escaped = { open: !noteSheet.hidden, note: noteNow("t1", "b"), saved: maps.dirty.has("trainings/t1") };
+  pick("b", "Edit Instructions"); await advance(400); type("Elbows still, slow down"); fire(ok, "click"); out.saved = { open: !noteSheet.hidden, note: noteNow("t1", "b"), saved: maps.dirty.has("trainings/t1") };
+  maps.dirty.clear(); pick("b", "Edit Instructions"); await advance(400); fire(ok, "click"); out.unchanged = { open: !noteSheet.hidden, saved: maps.dirty.has("trainings/t1") };
+  pick("b", "Edit Instructions"); await advance(400); type(""); out.emptyOff = { off: !!ok.disabled }; fire(ok, "click"); out.removed = { open: !noteSheet.hidden, note: noteNow("t1", "b"), saved: maps.dirty.has("trainings/t1") };
   out.menuRemoved = rowOf("b")._ctx().map((x) => x.label);
 }
 { seed();   // the Mac's Command-Return adds; Return alone is a new line
-  pick("a", "Add instructions"); await advance(400); type("Hold the top");
+  pick("a", "Add Instructions"); await advance(400); type("Hold the top");
   const plain = fire(noteField, "keydown", { key: "Enter" }); out.returnKey = { open: !noteSheet.hidden, kept: plain.defaultPrevented };
   fire(noteField, "keydown", { key: "Enter", metaKey: true }); out.commandReturn = { open: !noteSheet.hidden, note: noteNow("t1", "a") };
 }
 { seed();   // from the keyboard (VoiceOver too): the field takes it, and on closing its place is back on the exercise's "…"
-  pick("a", "Add instructions", { detail: 0, isTrusted: true }); out.keysOpen = { focus: document.activeElement === noteField };
+  pick("a", "Add Instructions", { detail: 0, isTrusted: true }); out.keysOpen = { focus: document.activeElement === noteField };
   fire(no, "click"); out.keysBack = { more: document.activeElement === rowOf("a").qs[".more-btn"] };
-  pick("a", "Add instructions"); fire(no, "click"); out.tapBack = { more: document.activeElement === rowOf("a").qs[".more-btn"] };
+  pick("a", "Add Instructions"); fire(no, "click"); out.tapBack = { more: document.activeElement === rowOf("a").qs[".more-btn"] };
 }
 { seed();   // the keyboard up: the sheet's foot clears it; a small phone gets a shorter box, never shorter than three lines
   Object.defineProperty(noteField, "offsetHeight", { get: () => (noteField.style.maxHeight === "0px" ? 24 : 143), configurable: true });   // squeezed to nothing, a box keeps its padding
-  const before = (VV.H.resize || []).length; pick("a", "Add instructions"); const during = (VV.H.resize || []).length; noteBox.scrollHeight = 300; VV.height = 874 - 336;
+  const before = (VV.H.resize || []).length; pick("a", "Add Instructions"); const during = (VV.H.resize || []).length; noteBox.scrollHeight = 300; VV.height = 874 - 336;
   for (const fn of VV.H.resize || []) fn(); out.liftRoomy = { pad: noteBox.style.paddingBottom, cap: noteField.style.maxHeight };
   noteBox.scrollHeight = 760; for (const fn of VV.H.resize || []) fn(); out.liftTight = { cap: noteField.style.maxHeight };
   noteBox.scrollHeight = 820; for (const fn of VV.H.resize || []) fn(); out.liftFloor = { cap: noteField.style.maxHeight };
@@ -170,7 +170,7 @@ const out = {};
   out.noRow = (() => { fns.editNote("t1", "zz", false); return !noteSheet.hidden; })();
 }
 { seed();   // words selected with the mouse and let go past the sheet's edge: the click lands on the dim, and must not throw them away
-  pick("b", "Edit instructions"); await advance(400); type("Elbows still, hips down");
+  pick("b", "Edit Instructions"); await advance(400); type("Elbows still, hips down");
   fire(noteField, "pointerdown"); fire(noteSheet, "click"); out.dragOut = { open: !noteSheet.hidden, value: noteField.value, note: noteNow("t1", "b") };
   fire(noteSheet, "pointerdown"); fire(noteSheet, "click"); out.tapDimAsked = asked() && !noteSheet.hidden; discard(); out.tapDim = { open: !noteSheet.hidden, note: noteNow("t1", "b") };
 }
@@ -178,11 +178,11 @@ const out = {};
   const kids = () => ({ key: (L.keydown || []).length, resize: (VV.H.resize || []).length, scroll: (VV.H.scroll || []).length, input: (noteField.H.input || []).length, ok: (ok.H.click || []).length, no: (no.H.click || []).length, dim: (noteSheet.H.click || []).length, press: (noteSheet.H.pointerdown || []).length });
   const base = JSON.stringify(kids()); const left = {};
   const ways = { cancel: () => fire(no, "click"), dim: () => { fire(noteSheet, "pointerdown"); fire(noteSheet, "click"); }, escape: () => fire(noteField, "keydown", { key: "Escape" }), add: () => { type("Go slow"); fire(ok, "click"); }, command: () => { type("Go slower"); fire(noteField, "keydown", { key: "Enter", metaKey: true }); } };
-  for (const [k, close] of Object.entries(ways)) { maps.trainings.get("t1").rows[0].note = ""; pick("a", "Add instructions"); await advance(400); close(); left[k] = noteSheet.hidden && JSON.stringify(kids()) === base; }
+  for (const [k, close] of Object.entries(ways)) { maps.trainings.get("t1").rows[0].note = ""; pick("a", "Add Instructions"); await advance(400); close(); left[k] = noteSheet.hidden && JSON.stringify(kids()) === base; }
   out.cleanup = left;
   maps.trainings.get("t1").rows[0].note = ""; maps.dirty.clear();
-  pick("a", "Add instructions"); await advance(400); type("Leg press words"); fire(no, "click"); out.othersAsked = asked(); discard();
-  pick("b", "Edit instructions"); await advance(400); type("Curl words"); fire(noteField, "keydown", { key: "Enter", metaKey: true });
+  pick("a", "Add Instructions"); await advance(400); type("Leg Press words"); fire(no, "click"); out.othersAsked = asked(); discard();
+  pick("b", "Edit Instructions"); await advance(400); type("Curl words"); fire(noteField, "keydown", { key: "Enter", metaKey: true });
   out.others = { a: noteNow("t1", "a"), b: noteNow("t1", "b") };
   maps.dirty.clear(); fire(document.body, "keydown", { key: "Enter", metaKey: true }); fire(document.body, "keydown", { key: "Escape" });
   out.stray = { a: noteNow("t1", "a"), b: noteNow("t1", "b"), saved: maps.dirty.has("trainings/t1") };

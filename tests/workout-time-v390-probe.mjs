@@ -13,7 +13,7 @@ await runScene(async (p) => {
   const seed = (client) => ev(`__seed({ client: ${client}, view: "training", rows: [{ id: "a", label: "1", name: "Barbell bench press" }] });
     const T = fns.today(), add = (id, name, sort) => maps.clients.set(id, { id, name, email: id + "@example.com", unit: "lb", sort, notes: { log: [] }, createdAt: "2026-09-28T10:00:00.000Z" });
     maps.clients.get("c1").sort = 0; ${client ? "" : `add("c2", "Bob Stone", 1); add("c3", "Sam Rivera", 2); add("c4", "Ava Chen", 3);`}
-    const R = (id) => [{ id: id + "a", label: "1", name: "Back squat", sets: 3, reps: "8", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }];
+    const R = (id) => [{ id: id + "a", label: "1", name: "Back Squat", sets: 3, reps: "8", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }];
     const d2 = new Date(); d2.setHours(12, 0, 0, 0); d2.setDate(d2.getDate() + 2);
     maps.trainings.set("t2", { id: "t2", clientId: "c1", title: "Legs", date: fns.localIso(d2), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: R("t2") });
     const w = (id, cid, title, extra = {}) => maps.trainings.set(id, { id, clientId: cid, title, date: T, createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: R(id), ...extra });
@@ -111,7 +111,7 @@ await runScene(async (p) => {
   await p.send("Emulation.setDeviceMetricsOverride", { width: 402, height: 812, deviceScaleFactor: 1, mobile: true }); await sleep(300);
   // (check round 2, C-1) a template's own page: Use, a client, Add Time in the days' Time row, two days, Done: each workout at that time
   await ev(`const { TEMPLATES_ID } = await import("/app/model.js"); maps.clients.set(TEMPLATES_ID, { id: TEMPLATES_ID, name: "Templates", kind: "templates", unit: "lb" });
-    maps.trainings.set("tp", { id: "tp", clientId: TEMPLATES_ID, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "tpa", label: "1", name: "Push-up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
+    maps.trainings.set("tp", { id: "tp", clientId: TEMPLATES_ID, title: "Push day", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "tpa", label: "1", name: "Push-Up", sets: 3, reps: "12", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
     i.set({ view: { name: "training", id: "tp" }, renderedTraining: null }); fns.render(); await __wait(400); return true;`);
   await tap("#useBtn"); await sleep(400);
   { const pt = await ev(`const b = [...$("usePick").querySelectorAll("button")].find((x) => x.textContent.includes("Bob")); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`); if (pt) await tapAt(pt); await sleep(700); }

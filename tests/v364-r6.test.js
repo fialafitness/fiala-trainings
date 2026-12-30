@@ -88,5 +88,5 @@ test("R6-1, unchanged beside it: an Ends that keeps her stretch (day 20) still g
 test("R6-2: VoiceOver names Starts' and Ends' days by their title; a picker given no title is still \"Pick a day\" (headless Chrome's accessibility tree)", () => {
   const out = JSON.parse(execFileSync(process.execPath, [path.join(here, "v364-r6-probe.mjs")], { encoding: "utf8", timeout: 120000 }));
   assert.ok(!out.error, out.error);
-  assert.deepStrictEqual({ ends: out.ends, starts: out.starts, plain: out.plain }, { ends: ["Ends"], starts: ["Starts"], plain: ["Pick a day"] });
+  assert.deepStrictEqual({ ends: out.ends, starts: out.starts, plain: out.plain }, { ends: ["Ends"], starts: ["Starts"], plain: ["Pick a Day"] });
 });

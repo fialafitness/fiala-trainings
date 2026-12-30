@@ -37,7 +37,7 @@ This covers what you enter in the app and what you tell your coach. We use them 
 
 We don't sell consumer health data, and we have no affiliates. Supabase stores it for us as our service provider and may use it only to run the app for us. The alert services named above carry it only locked, so they can't read it. Apart from that, we share it only in these cases, and only what's needed:
 
-- **In an emergency during training, if you allowed it** (a separate question in the app, "Share in an emergency?", or a separate box on the paper form), with emergency services, your emergency contact or your doctor, to get you help: the health details they need, such as an injury, a condition, a medication, an allergy or a pregnancy.
+- **In an emergency during training, if you allowed it** (a separate question in the app, "Share in an Emergency?", or a separate box on the paper form), with emergency services, your emergency contact or your doctor, to get you help: the health details they need, such as an injury, a condition, a medication, an allergy or a pregnancy.
 - **When you ask us to,** with anyone you choose, such as your doctor, a physical therapist, or a parent or guardian: only what you give us separate written permission to share.
 - **When the law requires it,** with a court or government authority, for example under a court order: only what the law requires.
 
@@ -54,7 +54,7 @@ You can:
 - **have it deleted;**
 - **see and change** your health details.
 
-**In the app.** Your health details are in Settings, under Health Details and Health & Safety, where you can see and change them. While your access is paused, or a parent's or guardian's agreement is awaited, you can see them but not change them in the app. Turning off Store health details in Settings → Privacy withdraws your consent and deletes them all, at any time. Turning off Share in an emergency withdraws your consent to sharing them in an emergency (nothing is deleted). If you're under 18, your parent or guardian can also do this on your phone.
+**In the app.** Your health details are in Settings, under Health Details and Health & Safety, where you can see and change them. While your access is paused, or a parent's or guardian's agreement is awaited, you can see them but not change them in the app. Turning off Store Health Details in Settings → Privacy withdraws your consent and deletes them all, at any time. Turning off Share in an Emergency withdraws your consent to sharing them in an emergency (nothing is deleted). If you're under 18, your parent or guardian can also do this on your phone.
 
 **By email, or through your coach.** For anything else, such as a copy, the list of who we've shared it with, a correction, or deleting your reasons, notes or training record, write to michal@fialafitness.com. To withdraw your consent without the app, for example if you agreed on a paper form, write to us or tell your coach, and we'll delete your health details within 15 days; to withdraw your consent to sharing them in an emergency, the same, and we'll record it within 15 days. If you have an account, send your email from the account's email address, so we know it's you; if we can't confirm that, we may ask for a little more information. You don't need to create an account to make a request. If you're under 18, your parent or guardian can also withdraw consent for your health details, or ask us to delete them, this way.
 

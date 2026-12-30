@@ -10,12 +10,12 @@ await runScene(async (p) => {
     try { Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: (s) => { __copied.push(String(s)); return Promise.resolve(); } } }); } catch (e) {}
     window.open = (u, t, f) => { __opened.push([String(u), String(t), String(f)]); return null; };
     window.__notesSeed = async ({ view = "training", log = null, phone = true } = {}) => { const i = __i, f = i.fns; if (f.closePosts) f.closePosts(); await __wait(60);
-      const d = f.today(), W = { id: "t1", title: "Upper body", date: d }, EX = { id: "a", name: "Back squat" }, at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
+      const d = f.today(), W = { id: "t1", title: "Upper body", date: d }, EX = { id: "a", name: "Back Squat" }, at = (k) => new Date(Date.now() - (100 - k) * 60000).toISOString();
       const L = log || [{ id: "noten00001", at: at(1), text: "Lower back rounds after rep 6. Drop to 95 lb next time.", workout: W, ex: EX },
         { id: "noten00002", at: at(2), text: "Show this hinge drill: https://youtu.be/Fr2pTqYk3cM", workout: W, ex: EX },
         { id: "noten00003", at: at(3), text: "Prefers morning sessions. Old left knee injury." },
         { id: "noten00004", at: at(4), text: "Low energy today, slept 5 hours.", workout: W }];
-      __seed({ view, c: { notes: { log: L }, ...(phone ? {} : { phone: "" }) }, rows: [{ id: "a", label: "1", name: "Back squat", posts: [{ id: "herpost0001", at: at(5), by: "client", text: "Felt my lower back round. Can you check?" }] }, { id: "b", label: "2", name: "Leg curl" }] });
+      __seed({ view, c: { notes: { log: L }, ...(phone ? {} : { phone: "" }) }, rows: [{ id: "a", label: "1", name: "Back Squat", posts: [{ id: "herpost0001", at: at(5), by: "client", text: "Felt my lower back round. Can you check?" }] }, { id: "b", label: "2", name: "Leg Curl" }] });
       await __wait(250); return true; };
     window.__menu = () => ({ up: !document.getElementById("whenBg").hidden, rows: [...document.querySelectorAll("#whenPop .wopt")].map((b) => b.textContent.trim()) });
     window.__noteState = () => { const v = document.getElementById("vNote"), bt = document.getElementById("barThread"), box = document.getElementById("cNotes");
@@ -120,7 +120,7 @@ await runScene(async (p) => {
 
   // the note of check round 1: the sheet lists his notes oldest first, whatever order the log holds after a merge
   await own("order", async () => {
-    const at = (m) => new Date(Date.now() - m * 60000).toISOString(), W = { id: "t1", title: "Upper body" }, EX = { id: "a", name: "Back squat" };
+    const at = (m) => new Date(Date.now() - m * 60000).toISOString(), W = { id: "t1", title: "Upper body" }, EX = { id: "a", name: "Back Squat" };
     await ownSheet({ log: [{ id: "noteo00001", at: at(90), text: "First of all.", workout: W, ex: EX }, { id: "noteo00002", at: at(10), text: "Newest one.", workout: W, ex: EX }, { id: "noteo00003", at: at(30), text: "Middle one.", workout: W, ex: EX }] });
     const r = await p.evalJs(`__rows("#psBody .ps-rows li").map((x) => x.title)`); await leave(); return r; });
   return out;

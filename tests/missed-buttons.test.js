@@ -10,17 +10,17 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const run = (v) => new Promise((done) => execFile(process.execPath, [path.join(here, "missed-buttons-probe.mjs"), v], { encoding: "utf8", timeout: 180000 }, (e, so) => { try { done(JSON.parse(String(so).trim().split("\n").pop())); } catch (_) { done({ error: String((e && e.message) || so || "no answer").slice(0, 600) }); } }));
 const views = await Promise.all([["the client's app", "client"], ["Coach view", "coach"], ["Client view", "cview"]].map(async ([who, v]) => [who, await run(v), v !== "client"]));
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) <= 0.6, msg + ": " + a + ", want " + b);
-const OWN = ["Copy workout", "Save as template", "!Delete workout"];
+const OWN = ["Copy Workout", "Save as Template", "!Delete Workout"];
 const each = (fn) => { for (const [who, o, coach] of views) { assert.ok(!o.error, who + ": " + o.error); fn(who, o, coach); } };
 
 test("a missed workout's preview: Start workout, and under it Reschedule and Skip, two equal grey buttons 8 apart; every other workout's has its one button where it was", () => each((who, o) => {
-  const m = o.states.miss, say = who + ": " + JSON.stringify(m); assert.deepStrictEqual([m.state, m.goWords], ["miss", "Start workout"], say); assert.ok(m.move && m.skip, say);
+  const m = o.states.miss, say = who + ": " + JSON.stringify(m); assert.deepStrictEqual([m.state, m.goWords], ["miss", "Start Workout"], say); assert.ok(m.move && m.skip, say);
   near(m.move.w, m.skip.w, say); near(m.move.y, m.skip.y, say); near(m.skip.x - m.move.r, 8, say); near(m.move.x, m.go.x, say); near(m.skip.r, m.go.r, say); near(m.move.y - m.go.b, 18, say); near(m.move.h, 50, say); near(m.sheet.b - m.move.b, 16, say);
   for (const k of ["today", "next", "done"]) { const x = o.states[k]; assert.deepStrictEqual([x.move, x.skip], [null, null], who + ", " + k); near(x.sheet.b - x.go.b, 16, who + ", " + k); }
 }));
 
 test("one missed with a set logged: Reschedule alone, the whole row wide, no Skip (as everywhere)", () => each((who, o) => {
-  const b = o.states.begun, say = who + ": " + JSON.stringify(b); assert.deepStrictEqual([b.state, b.goWords, b.skip], ["miss", "Continue workout", null], say); near(b.move.w, b.go.w, say);
+  const b = o.states.begun, say = who + ": " + JSON.stringify(b); assert.deepStrictEqual([b.state, b.goWords, b.skip], ["miss", "Continue Workout", null], say); near(b.move.w, b.go.w, say);
 }));
 
 test("its \"…\": no Do it today, Reschedule or Skip; the client's is not there at all, the coach's keeps Copy workout, Save as template and Delete workout; a workout still to do keeps its own rows", () => each((who, o, coach) => {

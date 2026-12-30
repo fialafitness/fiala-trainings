@@ -3,8 +3,8 @@
 // list of exercises, then the card going on with the two stopped exercises greyed.
 import { runScene } from "./chrome-page.js";
 await runScene(async (p) => p.evalJs(`(async () => { const two = (w) => ({ weights: [w, w], repsDone: ["10", "10"], setsDone: 2 });
-  __seed({ client: true, rows: [{ id: "sq", label: "1", name: "Back squat", sets: 4, weights: ["135", "155", "155", "155"], repsDone: ["8", "8", "8", "8"], setsDone: 4, done: true },
-    { id: "g1", label: "2a", name: "Romanian deadlift", sets: 3, ...two("95") }, { id: "g2", label: "2b", name: "Walking lunge", sets: 3, ...two("30") }, { id: "g3", label: "2c", name: "Step-up", sets: 3, ...two("25") }, { id: "g4", label: "2d", name: "Plank", sets: 3, reps: "45 sec", weights: ["", ""], repsDone: ["45", "45"], setsDone: 2 }] }); await __wait(300);
+  __seed({ client: true, rows: [{ id: "sq", label: "1", name: "Back Squat", sets: 4, weights: ["135", "155", "155", "155"], repsDone: ["8", "8", "8", "8"], setsDone: 4, done: true },
+    { id: "g1", label: "2a", name: "Romanian deadlift", sets: 3, ...two("95") }, { id: "g2", label: "2b", name: "Walking Lunge", sets: 3, ...two("30") }, { id: "g3", label: "2c", name: "Step-up", sets: 3, ...two("25") }, { id: "g4", label: "2d", name: "Plank", sets: 3, reps: "45 sec", weights: ["", ""], repsDone: ["45", "45"], setsDone: 2 }] }); await __wait(300);
   const card = () => document.querySelector('#rows .block[data-key="2"]'), fe = card() && [...card().querySelectorAll(".finish-early")].find((b) => !b.classList.contains("undo-set") && b.getClientRects().length);
   if (!fe) return { opened: false }; fe.click(); await __wait(500);
   const bg = document.getElementById("earlySheet"); if (bg.hidden) return { opened: false }; await __cardHome();

@@ -4,7 +4,7 @@ import { runScene } from "./chrome-page.js";
 await runScene(async (p) => {
   await p.evalJs(`(() => { const i = window.__i, { fns, maps } = i; __seed({ view: "client" }); maps.trainings.delete("t1");
     const day = (n) => { const x = new Date(fns.today() + "T12:00:00"); x.setDate(x.getDate() + n); const z = (v) => String(v).padStart(2, "0"); return x.getFullYear() + "-" + z(x.getMonth() + 1) + "-" + z(x.getDate()); };
-    const lift = (w) => [{ id: "x" + w, label: "1", name: "Back squat", sets: 3, reps: "8", weights: [w, w, w], repsDone: ["8", "8", "8"], setsDone: 3, done: true }];
+    const lift = (w) => [{ id: "x" + w, label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [w, w, w], repsDone: ["8", "8", "8"], setsDone: 3, done: true }];
     for (let k = 40; k >= 0; k -= 4) maps.trainings.set("w" + k, { id: "w" + k, clientId: "c1", title: "Legs", date: day(-k), createdAt: new Date(day(-k - 1) + "T12:00:00").toISOString(), completedAt: new Date(day(-k) + "T12:00:00").toISOString(), skippedAt: null, rows: lift(String(185 - k * 2)) });
     i.set({ view: { name: "client", id: "c1" }, tab: "profile" }); fns.render(); return true; })()`);
   await p.evalJs("__wait(300)");

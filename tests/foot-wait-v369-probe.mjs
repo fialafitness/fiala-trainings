@@ -12,10 +12,10 @@ await runScene(async (p) => {
   const look = async (kind) => { const warm = kind !== "his", ss = kind === "superset", key = ss ? "2" : "3";
     await p.evalJs(`(async () => { __seed({ view: "training", rows: [
         ...(${warm} ? [{ id: "w", label: "W", name: "Bike", sets: 1, reps: "5 min" }] : []),
-        { id: "a", label: "1", name: "Goblet squat", sets: 3, reps: "10", rest: "60 sec", ...(${warm} ? {} : { setsDone: 3, done: true, weights: ["35", "35", "35"], repsDone: ["10", "10", "10"] }) },
-        ...(${ss} ? [{ id: "c", label: "2a", name: "Dumbbell Romanian deadlift", sets: 3, reps: "10", rest: "60 sec transition" }, { id: "e", label: "2b", name: "Lying leg curl", sets: 3, reps: "10", rest: "60 sec" }]
-          : [{ id: "b", label: "2", name: "Dumbbell bench press", sets: 3, reps: "10", rest: "60 sec" }, { id: "c", label: "3", name: "Dumbbell Romanian deadlift", sets: 3, reps: "10", rest: "60 sec", weights: ["25"] }]),
-        { id: "d", label: ${ss} ? "3" : "4", name: "Bent-over reverse fly", sets: 3, reps: "10", rest: "60 sec" }] });
+        { id: "a", label: "1", name: "Goblet Squat", sets: 3, reps: "10", rest: "60 sec", ...(${warm} ? {} : { setsDone: 3, done: true, weights: ["35", "35", "35"], repsDone: ["10", "10", "10"] }) },
+        ...(${ss} ? [{ id: "c", label: "2a", name: "Dumbbell Romanian Deadlift", sets: 3, reps: "10", rest: "60 sec transition" }, { id: "e", label: "2b", name: "Lying Leg Curl", sets: 3, reps: "10", rest: "60 sec" }]
+          : [{ id: "b", label: "2", name: "Dumbbell Bench Press", sets: 3, reps: "10", rest: "60 sec" }, { id: "c", label: "3", name: "Dumbbell Romanian Deadlift", sets: 3, reps: "10", rest: "60 sec", weights: ["25"] }]),
+        { id: "d", label: ${ss} ? "3" : "4", name: "Bent-Over Reverse Fly", sets: 3, reps: "10", rest: "60 sec" }] });
       await __wait(200); __i.fns.setPreview(true); __i.set({ renderedTraining: null }); __i.fns.render(); await __wait(400);
       const b = document.querySelector('#rows .block[data-key="${key}"]'); b.scrollIntoView({ block: "center" }); await __wait(200); return true; })()`);
     const folded = await p.evalJs(`(() => { const b = document.querySelector('#rows .block[data-key="${key}"]'); const r = b.querySelector(".row .top").getBoundingClientRect(); return { ahead: b.classList.contains("ahead"), x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);

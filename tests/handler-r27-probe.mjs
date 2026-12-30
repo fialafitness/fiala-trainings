@@ -128,7 +128,7 @@ const settle = async () => { const end = NOW + 30000; do await advance(100); whi
 const sync = async () => { const p = fns.syncDownNow(); await settle(); await p; await settle(); };
 const run = async (f) => { const o = {}; try { await f(o); } catch (e) { o.error = String((e && e.stack) || e).slice(0, 1500); } return o; };
 const fresh = () => { fire(document.body, "keydown", { key: "Escape" }); Q.length = 0; delete globalThis.supabase; app.reset(); fns.leaveSettings(); fns.setPreview(false); made.length = 0; rowsEl.replaceChildren(); for (const x of [whenBg, askSheet, earlySheet, skipSheet, datePick]) x.hidden = true; document.activeElement = null; for (const x of [main, header, whenBg, altSheet, askSheet, earlySheet, skipSheet, datePick, backBtn]) x.inert = false; lift.inert = true; status.textContent = ""; };
-const seed = (sb, W) => sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(0), createdAt: AT, completedAt: null, skippedAt: null, rows: [R("sq", "1", "Back squat"), R("lp", "2", "Leg press")] }, { client_id: C });
+const seed = (sb, W) => sb.seed("ft_trainings", W, { id: W, clientId: C, title: "Legs", date: day(0), createdAt: AT, completedAt: null, skippedAt: null, rows: [R("sq", "1", "Back Squat"), R("lp", "2", "Leg Press")] }, { client_id: C });
 const coachOn = (sb) => { fresh(); app.set({ sb, signedIn: true, clientMode: false, backend: fns.cloudBackend, sessionEmail: COACH, view: { name: "clients" }, tab: "workouts" }); };   // the coach's Mac
 const phoneOn = (sb) => {                                                // Nina's own phone: her record and her workouts as the server has them now (client_my_data)
   sb.rpcs.client_my_data = async () => ({ clients: [{ id: C, data: clone(sb.tables.ft_clients.get(C).data) }], trainings: [...sb.tables.ft_trainings.values()].filter((t) => t.client_id === C).map((t) => ({ id: t.id, data: clone(t.data), updated_at: t.updated_at })) });
@@ -148,7 +148,7 @@ const OPEN = {                                                           // what
   menu: async () => tap(part(rowOf("sq"), ".more-btn")),                  // Back squat's "…": Add alternatives · Add instructions · Delete exercise
   skip: async (W) => { fns.openSkip(W); await advance(50); },             // Skip workout's sheet
   early: async () => tap(findAll(blockOf("sq"), ".finish-early").find((x) => !classesOf(x).has("undo-set"))),   // Back squat's card, nothing logged: Skip exercise's sheet (not its Mark set N as not done)
-  days: async (W) => { fns.openDatePicker({ clientId: C, moving: W, title: "Move to", selected: day(0), onPick() {} }); await advance(50); },   // Reschedule's days
+  days: async (W) => { fns.openDatePicker({ clientId: C, moving: W, title: "Move To", selected: day(0), onPick() {} }); await advance(50); },   // Reschedule's days
 };
 for (const who of ["coach", "client"]) for (const what of who === "coach" ? ["question", "menu", "skip", "early", "days"] : ["question", "skip", "early"]) out.gone[who + " " + what] = await run(async (o) => {
   const sb = makeSupabase(), W = wid(); sb.seed("ft_clients", C, NINA); seed(sb, W);

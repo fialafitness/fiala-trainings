@@ -32,61 +32,61 @@ test("the menu over a pop-up button: from the button's top, its edge at the butt
 
 test("the coach: the chevrons at the end of the name field where there is an alternative (a blank or the exercise's own name is none); the menu from them, its edge at theirs, its top 10 above them (the button's own top, measured); a pick swaps, saved, the one replaced among the alternatives", () => {
   assert.deepStrictEqual(r.coachChevrons, { a: { pop: true, wrap: true }, b: { pop: false, wrap: false }, c: { pop: false, wrap: false }, d: { pop: true, wrap: true }, clientPops: 0 });
-  assert.deepStrictEqual(r.coachMenu, { open: true, rows: ["✓ Leg press", "Hack squat", "Goblet squat", "—", "Edit alternatives"], classes: ["menu", "checks", "hung"], left: "89px", top: "436px", tick: ["Leg press"], seps: ["separator"], stopped: true, keptFocus: true }, "339 - 250, 446 - 10; the press moves no focus (a name being typed keeps its caret), the tap goes no further");
-  assert.deepStrictEqual(r.coachSwap, { name: "Goblet squat", alts: ["Hack squat", "Leg press"], named: true, saved: true, closed: true, pending: false, redrawn: true });
-  assert.deepStrictEqual(r.coachMenuAfter, ["✓ Goblet squat", "Hack squat", "Leg press", "—", "Edit alternatives"]);
-  assert.deepStrictEqual(r.coachCheckedPick, { name: "Goblet squat", closed: true }, "the ticked one: the menu closes, nothing changes");
+  assert.deepStrictEqual(r.coachMenu, { open: true, rows: ["✓ Leg Press", "Hack Squat", "Goblet Squat", "—", "Edit Alternatives"], classes: ["menu", "checks", "hung"], left: "89px", top: "436px", tick: ["Leg Press"], seps: ["separator"], stopped: true, keptFocus: true }, "339 - 250, 446 - 10; the press moves no focus (a name being typed keeps its caret), the tap goes no further");
+  assert.deepStrictEqual(r.coachSwap, { name: "Goblet Squat", alts: ["Hack Squat", "Leg Press"], named: true, saved: true, closed: true, pending: false, redrawn: true });
+  assert.deepStrictEqual(r.coachMenuAfter, ["✓ Goblet Squat", "Hack Squat", "Leg Press", "—", "Edit Alternatives"]);
+  assert.deepStrictEqual(r.coachCheckedPick, { name: "Goblet Squat", closed: true }, "the ticked one: the menu closes, nothing changes");
 });
 
 test("the client: the name is the pop-up button, its last word and the chevrons wrapping together, its subtitle under it; the menu without Edit, from where the words start; the swap waits for the sync as before; no chevrons on a finished workout; on a card still to come the tap is the card's", () => {
   const btn = (parts) => ({ tag: "BUTTON", type: "button", popup: "menu", hiddenFromReader: null, parts });
-  assert.deepStrictEqual(r.clientName, { a: btn(["Leg ", "nw:press+chev"]), b: false, c: false, d: { ...btn(["nw:Lunge+chev", "sub:walking"]), popup: null }, coachPops: [true, true] }, "read by VoiceOver as a menu button where it is one (the old view hid itself from it); Lunge's card is still to come: no menu promised there");
-  assert.deepStrictEqual(r.clientMenu, { open: true, rows: ["✓ Leg press", "Hack squat", "Goblet squat"], classes: ["menu", "checks", "hung"], left: "74px", top: "380px", tick: ["Leg press"], seps: [], stopped: true }, "32 + the superset letter's 42");
-  assert.deepStrictEqual(r.clientSwap, { name: "Hack squat", alts: ["Leg press", "Goblet squat"], pending: "Hack squat", named: false, saved: true });
+  assert.deepStrictEqual(r.clientName, { a: btn(["Leg ", "nw:Press+chev"]), b: false, c: false, d: { ...btn(["nw:Lunge+chev", "sub:Walking"]), popup: null }, coachPops: [true, true] }, "read by VoiceOver as a menu button where it is one (the old view hid itself from it); Lunge's card is still to come: no menu promised there");
+  assert.deepStrictEqual(r.clientMenu, { open: true, rows: ["✓ Leg Press", "Hack Squat", "Goblet Squat"], classes: ["menu", "checks", "hung"], left: "74px", top: "380px", tick: ["Leg Press"], seps: [], stopped: true }, "32 + the superset letter's 42");
+  assert.deepStrictEqual(r.clientSwap, { name: "Hack Squat", alts: ["Leg Press", "Goblet Squat"], pending: "Hack Squat", named: false, saved: true });
   assert.deepStrictEqual(r.clientAhead, { chev: true, opened: false, stopped: false });
   assert.deepStrictEqual(r.clientLocked, { pops: 0 }, "a finished workout: the name alone (the lock's rule, his 11 Nov)");
-  assert.deepStrictEqual([r.previewPop, r.previewMenu], [true, ["✓ Leg press", "Hack squat", "Goblet squat"]], "the coach looking as the client: the client's");
+  assert.deepStrictEqual([r.previewPop, r.previewMenu], [true, ["✓ Leg Press", "Hack Squat", "Goblet Squat"]], "the coach looking as the client: the client's");
 });
 
 test("Edit alternatives: the sheet over the page (the page out of reach, syncs held), focused on itself from a tap, each alternative with Apple's red minus; a minus shows Delete (one at a time; again, or a tap anywhere else, takes it back); Delete removes it, saved", () => {
-  assert.deepStrictEqual(r.sheetOpen, { open: true, lead: "Your client can swap Leg press for one of these.", rows: ["Hack squat", "Goblet squat"], menuClosed: true, asking: true, inert: [true, true, true], focus: "sheet" }, "two: no row to add a third");
-  assert.deepStrictEqual([r.minusOnce, r.minusTwice, r.minusOther, r.tapElsewhere], [["Hack squat [Delete] (open)", "Goblet squat"], ["Hack squat", "Goblet squat"], ["Hack squat", "Goblet squat [Delete] (open)"], ["Hack squat", "Goblet squat"]]);
-  assert.deepStrictEqual(r.deleted, { rows: ["Goblet squat", "+ Add alternative"], alts: ["Goblet squat"], saved: true, named: true, open: true });
+  assert.deepStrictEqual(r.sheetOpen, { open: true, lead: "Your client can swap Leg Press for one of these.", rows: ["Hack Squat", "Goblet Squat"], menuClosed: true, asking: true, inert: [true, true, true], focus: "sheet" }, "two: no row to add a third");
+  assert.deepStrictEqual([r.minusOnce, r.minusTwice, r.minusOther, r.tapElsewhere], [["Hack Squat [Delete] (open)", "Goblet Squat"], ["Hack Squat", "Goblet Squat"], ["Hack Squat", "Goblet Squat [Delete] (open)"], ["Hack Squat", "Goblet Squat"]]);
+  assert.deepStrictEqual(r.deleted, { rows: ["Goblet Squat", "+ Add Alternative"], alts: ["Goblet Squat"], saved: true, named: true, open: true });
 });
 
 test("Add alternative: a field in its row, in the tap that asked (the phone's keyboard), the names that start so first and never one it has; a pick adds it; Enter adds what is typed in the list's own spelling, never the exercise itself or one it has twice; Escape or leaving it empty gives the row back", () => {
-  assert.deepStrictEqual(r.adding, { rows: ["Goblet squat", "+ [] (typing)"], focus: true, how: { preventScroll: true }, attrs: { placeholder: "Exercise", max: 120, key: "done", label: "Alternative exercise" } });
+  assert.deepStrictEqual(r.adding, { rows: ["Goblet Squat", "+ [] (typing)"], focus: true, how: { preventScroll: true }, attrs: { placeholder: "Exercise", max: 120, key: "done", label: "Alternative exercise" } });
   assert.ok(r.typed.n > 3 && r.typed.n <= 20 && r.typed.startsFirst && r.typed.shortestFirst && r.typed.noTaken, JSON.stringify(r.typed));
   assert.deepStrictEqual([r.typedTaken, r.typedShort], [[], 0], "Goblet squat is one already; one letter offers nothing yet");
-  assert.deepStrictEqual(r.picked, { name: r.typed.first[0], keptFocus: true, rows: ["Goblet squat", r.typed.first[0]], alts: ["Goblet squat", r.typed.first[0]], saved: true, hits: 0 }, "two now: the row to add one goes");
-  assert.deepStrictEqual(r.enterAlias, { alts: ["Goblet squat", "Band face pull"], rows: ["Goblet squat", "Band face pull"], prevented: true }, "\"  band   face-pull \": the catalogue's Band face pull");
-  for (const k of ["enterSelf", "enterDup", "enterBlank"]) assert.deepStrictEqual(r[k], { alts: ["Goblet squat"], rows: ["Goblet squat", "+ Add alternative"] }, k);
-  assert.deepStrictEqual(r.escField, { alts: ["Goblet squat"], rows: ["Goblet squat", "+ Add alternative"], open: true, stopped: true }, "Escape in the field: its row back, the sheet stays");
-  assert.deepStrictEqual(r.blurEmpty, { before: ["Goblet squat", "+ []"], after: ["Goblet squat", "+ Add alternative"] }, "0.2 s after leaving it empty");
-  assert.deepStrictEqual(r.blurTyped, ["Goblet squat", "+ [Sled]"], "left with words in it: kept");
-  assert.deepStrictEqual(r.minusWhileAdding, ["Goblet squat [Delete] (open)", "+ Add alternative"], "a minus tapped while typing: the field goes, Delete shows");
+  assert.deepStrictEqual(r.picked, { name: r.typed.first[0], keptFocus: true, rows: ["Goblet Squat", r.typed.first[0]], alts: ["Goblet Squat", r.typed.first[0]], saved: true, hits: 0 }, "two now: the row to add one goes");
+  assert.deepStrictEqual(r.enterAlias, { alts: ["Goblet Squat", "Band Face Pull"], rows: ["Goblet Squat", "Band Face Pull"], prevented: true }, "\"  band   face-pull \": the catalogue's Band face pull");
+  for (const k of ["enterSelf", "enterDup", "enterBlank"]) assert.deepStrictEqual(r[k], { alts: ["Goblet Squat"], rows: ["Goblet Squat", "+ Add Alternative"] }, k);
+  assert.deepStrictEqual(r.escField, { alts: ["Goblet Squat"], rows: ["Goblet Squat", "+ Add Alternative"], open: true, stopped: true }, "Escape in the field: its row back, the sheet stays");
+  assert.deepStrictEqual(r.blurEmpty, { before: ["Goblet Squat", "+ []"], after: ["Goblet Squat", "+ Add Alternative"] }, "0.2 s after leaving it empty");
+  assert.deepStrictEqual(r.blurTyped, ["Goblet Squat", "+ [Sled]"], "left with words in it: kept");
+  assert.deepStrictEqual(r.minusWhileAdding, ["Goblet Squat [Delete] (open)", "+ Add Alternative"], "a minus tapped while typing: the field goes, Delete shows");
   assert.deepStrictEqual(r.kbClosed, { capped: true, after: "" }, "closed with the keyboard up: the list's height goes with it");
   assert.deepStrictEqual([r.vvWatch, r.kbLift, r.kbTight, r.kbDown, r.vvLeft], [2, ["390px", "488px"], "132px", ["", ""], 0], "the keyboard up (374): the rows 16 above it, the list no taller than the room left (874 - 62 - 24 - 300; never under three rows); down: as it was; closed: no watch left");
 });
 
 test("the sheet closes by Done, by a tap on the dim (not the second tap of a double tap), by Escape (after Escape takes a Delete back), by another question, and when its exercise is gone; it leaves nothing behind and the exercise is drawn again", () => {
-  assert.deepStrictEqual(r.escDelete, { rows: ["Hack squat", "Goblet squat"], open: true });
+  assert.deepStrictEqual(r.escDelete, { rows: ["Hack Squat", "Goblet Squat"], open: true });
   assert.deepStrictEqual(r.escClose, { open: false, asking: false, inert: [false, false, false], keyLeft: 0, clicksLeft: 0, rowsLeft: 0 });
   assert.deepStrictEqual([r.bgEarly, r.bgLate], [true, { open: false, redrawn: false }], "nothing changed: the page is not drawn again");
   assert.deepStrictEqual([r.done, r.otherAsk, r.rowGone], [{ open: false, asking: false }, { open: false }, { open: false, asking: false }]);
 });
 
 test("after the review: Done keeps a name typed and not entered (the dim asks first since v389, check round 1, SA-3: Discard Changes drops it, as the X and a slide down); closing draws only the exercise's chevrons, not the page (an open video plays on); the minus turns in place; from the keyboard Delete and Escape keep its place; a workout gone under it closes the sheet; a script's pick is not the keyboard's", () => {
-  assert.deepStrictEqual(r.doneKeeps, { alts: ["Goblet squat", "Sled push"], open: false, redrawn: false, pop: true, measured: true }, "the name boxes measured again: the chevrons' room changes a name's lines");
+  assert.deepStrictEqual(r.doneKeeps, { alts: ["Goblet Squat", "Sled Push"], open: false, redrawn: false, pop: true, measured: true }, "the name boxes measured again: the chevrons' room changes a name's lines");
   assert.deepStrictEqual(r.syncAfter, { redrawn: false }, "the next sync with nothing new keeps the cards (the recheck: the old picture made it rebuild them, stopping a video)");
-  assert.deepStrictEqual(r.dimAsks, { asked: true, alts: ["Goblet squat"], open: true }, "v389: the dim asks, nothing saved yet");
-  assert.deepStrictEqual(r.dimKeeps, { alts: ["Goblet squat"], open: false }, "Discard Changes: the name typed goes");
+  assert.deepStrictEqual(r.dimAsks, { asked: true, alts: ["Goblet Squat"], open: true }, "v389: the dim asks, nothing saved yet");
+  assert.deepStrictEqual(r.dimKeeps, { alts: ["Goblet Squat"], open: false }, "Discard Changes: the name typed goes");
   assert.strictEqual(r.twoNoAdd, true);
-  assert.deepStrictEqual(r.inPlace, { same: true, rows: ["Hack squat [Delete] (open)", "Goblet squat"], cls: true });
-  assert.deepStrictEqual(r.inPlaceBack, { same: true, cls: false, rows: ["Hack squat", "Goblet squat"] });
-  assert.deepStrictEqual(r.keysDelete, { rows: ["Goblet squat", "+ Add alternative"], focus: "next minus" });
-  assert.deepStrictEqual(r.keysDeleteLast, { rows: ["+ Add alternative"], focus: "add" });
-  assert.deepStrictEqual(r.keysEscape, { rows: ["+ Add alternative"], focus: "add" });
+  assert.deepStrictEqual(r.inPlace, { same: true, rows: ["Hack Squat [Delete] (open)", "Goblet Squat"], cls: true });
+  assert.deepStrictEqual(r.inPlaceBack, { same: true, cls: false, rows: ["Hack Squat", "Goblet Squat"] });
+  assert.deepStrictEqual(r.keysDelete, { rows: ["Goblet Squat", "+ Add Alternative"], focus: "next minus" });
+  assert.deepStrictEqual(r.keysDeleteLast, { rows: ["+ Add Alternative"], focus: "add" });
+  assert.deepStrictEqual(r.keysEscape, { rows: ["+ Add Alternative"], focus: "add" });
   assert.deepStrictEqual([r.goneDelete, r.goneBetween], [{ open: false, asking: false }, { open: false, asking: false }], "the workout gone before the minus, or between the minus and Delete");
   assert.strictEqual(r.scriptPick, "sheet");
 });
@@ -98,20 +98,20 @@ test("the client's name is a pop-up button only where its chevrons show (the rev
 
 test("a keyboard's place in the sheet (the review: every action dropped it): on the Delete a minus showed, back on its minus with Escape, after a name picked on the row to add another or the name it added", () => {
   assert.strictEqual(r.keysMinus, "its Delete");
-  assert.deepStrictEqual(r.keysEscDelete, { rows: ["Hack squat", "Goblet squat"], focus: "its minus", open: true });
+  assert.deepStrictEqual(r.keysEscDelete, { rows: ["Hack Squat", "Goblet Squat"], focus: "its minus", open: true });
   assert.deepStrictEqual(r.keysPick, { rows: 2, focus: "the new one's minus" });
-  assert.deepStrictEqual(r.keysMinusFromField, { rows: ["Goblet squat [Delete] (open)", "+ Add alternative"], focus: "its Delete" }, "a minus pressed with the field still open: on the Delete of the row drawn anew");
-  assert.deepStrictEqual(r.keysBlurRedraw, { rows: ["Goblet squat", "+ Add alternative"], focus: "its minus" }, "the empty field's own redraw keeps the minus it moved to");
-  assert.deepStrictEqual(r.keysReturn, { rows: ["Goblet squat", "Sled push"], focus: "the new one's minus" }, "Return from the keyboard: on the name it added");
+  assert.deepStrictEqual(r.keysMinusFromField, { rows: ["Goblet Squat [Delete] (open)", "+ Add Alternative"], focus: "its Delete" }, "a minus pressed with the field still open: on the Delete of the row drawn anew");
+  assert.deepStrictEqual(r.keysBlurRedraw, { rows: ["Goblet Squat", "+ Add Alternative"], focus: "its minus" }, "the empty field's own redraw keeps the minus it moved to");
+  assert.deepStrictEqual(r.keysReturn, { rows: ["Goblet Squat", "Sled Push"], focus: "the new one's minus" }, "Return from the keyboard: on the name it added");
   assert.strictEqual(r.touchReturn, "let go", "Return on the phone's keys in a tapped sheet: the keyboard goes, no button ringed");
 });
 
 test("the menu over its button stays where it shows: up from the button's foot when the keyboard's top would cut it, never under the status bar; the number picker is left alone; a sync's copy of the workout under an open menu takes the swap", () => {
   assert.deepStrictEqual([r.overKeyboard, r.overStatus, r.overScrolled], ["264px", "70px", "170px"]);
   assert.strictEqual(r.numpick, true);
-  assert.deepStrictEqual(r.syncedSwap, { name: "Hack squat", alts: ["Leg press", "Goblet squat"] });
-  assert.deepStrictEqual(r.syncedGone, { name: "Leg press", alts: ["Goblet squat"] }, "the one picked no longer among them in the sync's copy: nothing swapped (the recheck: it made the exercise its own alternative)");
-  assert.deepStrictEqual(r.syncedSame, { name: "Hack squat", alts: ["Leg press", "Goblet squat"] }, "the client swapped to it meanwhile: nothing to do, as the server's rule");
+  assert.deepStrictEqual(r.syncedSwap, { name: "Hack Squat", alts: ["Leg Press", "Goblet Squat"] });
+  assert.deepStrictEqual(r.syncedGone, { name: "Leg Press", alts: ["Goblet Squat"] }, "the one picked no longer among them in the sync's copy: nothing swapped (the recheck: it made the exercise its own alternative)");
+  assert.deepStrictEqual(r.syncedSame, { name: "Hack Squat", alts: ["Leg Press", "Goblet Squat"] }, "the client swapped to it meanwhile: nothing to do, as the server's rule");
   assert.deepStrictEqual(r.menuOnRebuild, { before: true, after: false }, "the cards rebuilt by a sync: the menu hung from them goes");
   assert.deepStrictEqual(r.longWord, ["Dumbbell Supercalifragilisticexpialidoc", "nw:ious"], "a last word too long to keep whole with the chevrons: only its end goes with them, the rest wraps");
 });
@@ -123,12 +123,12 @@ test("from the keyboard or VoiceOver: into the sheet on its first button, and ba
 });
 
 test("the exercise's \"…\": Add alternatives with none, Edit alternatives with some; both open the same sheet", () => {
-  assert.deepStrictEqual(r.moreNone, ["Add alternatives", "Add instructions", "Delete exercise"]);
+  assert.deepStrictEqual(r.moreNone, ["Add Alternatives", "Add Instructions", "Delete Exercise"]);
   assert.deepStrictEqual(r.letGo, { blurred: true, typingLook: false }, "a field being typed in is let go first, and the typing look with it");
-  assert.deepStrictEqual(r.ownName, { open: true, lead: "Your client can swap Calf raise for one of these.", rows: ["+ Add alternative"], focus: "add" }, "an alternative that is its own name is none; from the keyboard, focus on the first button");
-  assert.deepStrictEqual(r.moreOpened, { open: true, lead: "Your client can swap Plank for one of these.", rows: ["+ Add alternative"], focus: "sheet" });
-  assert.deepStrictEqual(r.moreAdded, { alts: ["Side plank"], rows: ["Side plank", "+ Add alternative"] });
-  assert.deepStrictEqual([r.moreAfter, r.moreSome], [{ pop: true }, ["Edit alternatives", "Add instructions", "Delete exercise"]]);
+  assert.deepStrictEqual(r.ownName, { open: true, lead: "Your client can swap Calf Raise for one of these.", rows: ["+ Add Alternative"], focus: "add" }, "an alternative that is its own name is none; from the keyboard, focus on the first button");
+  assert.deepStrictEqual(r.moreOpened, { open: true, lead: "Your client can swap Plank for one of these.", rows: ["+ Add Alternative"], focus: "sheet" });
+  assert.deepStrictEqual(r.moreAdded, { alts: ["Side Plank"], rows: ["Side Plank", "+ Add Alternative"] });
+  assert.deepStrictEqual([r.moreAfter, r.moreSome], [{ pop: true }, ["Edit Alternatives", "Add Instructions", "Delete Exercise"]]);
 });
 
 test("the look, as measured: the chevrons 9 by 13 at 17 points on the baseline, 6.6 after the words, in Apple's secondary label (138 on white); the tick 23 from the menu's edge, the words 45; the line 1 point, 24 in, 10 clear, 8% black (8% white in the dark)", () => {

@@ -10,7 +10,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SHOWN = `(() => [...document.querySelectorAll("main > section")].filter((s) => !s.hidden).map((s) => s.id))()`;
 const PLAN = `{ plan: { id: "pm", name: "4-week plan", kind: "monthly", startedOn: window.__i.fns.today(), until: window.__i.fns.today() } }`;
 // a superset: Walking lunge stopped after its first set (Discomfort), Step-up on with 2 of 3 done (look-v336-probe.mjs's card)
-const ROWS = `[{ id: "a", label: "1a", name: "Walking lunge", sets: 3, setsDone: 1, done: true, earlyReason: "Discomfort", weights: ["95"], repsDone: ["8"] },
+const ROWS = `[{ id: "a", label: "1a", name: "Walking Lunge", sets: 3, setsDone: 1, done: true, earlyReason: "Discomfort", weights: ["95"], repsDone: ["8"] },
   { id: "b", label: "1b", name: "Step-up", sets: 3, setsDone: 2, weights: ["50", "50"], repsDone: ["10", "10"] },
   { id: "c", label: "2", name: "Plank", sets: 3, reps: "30 sec" }]`;
 await runScene(async (p) => {
@@ -21,7 +21,7 @@ await runScene(async (p) => {
     const day = (n) => { const x = new Date(fns.today() + "T12:00:00"); x.setDate(x.getDate() + n); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
     const noon = (n) => new Date(day(n) + "T12:00:00").toISOString(), now = new Date().toISOString();
     const W = (id, title, date, extra) => maps.trainings.set(id, { id, clientId: "c1", title, date, createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null,
-      rows: [{ id: id + "r", label: "1", name: "Back squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false }], ...extra });
+      rows: [{ id: id + "r", label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false }], ...extra });
     maps.trainings.delete("t1");
     W("up", "Upper", day(0), { completedAt: now, createdAt: "2026-11-02T10:00:00.000Z" });
     W("core", "Core", day(0), { skippedAt: now, skipReason: "Busy" });
@@ -79,7 +79,7 @@ await runScene(async (p) => {
       if (preview) { f.setPreview(true); i.set({ renderedTraining: null }); f.render(); } await __wait(300);
       const blk = () => document.querySelector('#rows .block[data-key="1"]'), line = () => blk() && blk().querySelector('.row[data-id="a"] .setlog-short');
       const words = (e) => { const c = e.cloneNode(true); c.querySelectorAll(".vh").forEach((x) => x.remove()); return c.textContent.replace(/Resume$/, "").trim(); };   /* what is in sight (v395: VoiceOver's own words for the checkmark are a .vh) */
-      const said = blk() ? [...blk().querySelectorAll('.st-line')].filter(vis).map(words) : [];   /* v395: a finished workout folds every card to its status lines (the agreed picture), Walking lunge's first */
+      const said = blk() ? [...blk().querySelectorAll('.st-line')].filter(vis).map(words) : [];   /* v395: a finished workout folds every card to its status lines (the agreed picture), Walking Lunge's first */
       if (!vis(line())) { const chev = blk() && [...blk().querySelectorAll("button.card-chev")].find(vis); if (chev) chev.click(); await __wait(300); }   /* a finished card opened for a look */
       const res = blk() && blk().querySelector('.row[data-id="a"] .short-resume');
       return { look: document.body.classList.contains("client") ? "client" : "coach", line: vis(line()) ? words(line()) : null, said, resume: vis(res) }; };

@@ -59,7 +59,7 @@ test("a workout a sync deleted while its preview was up: the preview closes, not
 });
 
 test("one still to do: Start workout opens it from the client's page, as before (Back goes there, not to History)", () => {
-  assert.strictEqual(r.todoGo, "Start workout");
+  assert.strictEqual(r.todoGo, "Start Workout");
   assert.deepStrictEqual(r.todo, { view: "training", id: "todo", from: null, shown: ["vTraining"], preview: null, y: 0, depth: 1, key: "training/todo/////||", steps: STEPS.slice(0, 2), backKey: CLIENT,
     back: onPage("vClient", { y: 0, depth: 0, key: CLIENT, steps: [...STEPS.slice(0, 2), "go -1"] }) });
 });

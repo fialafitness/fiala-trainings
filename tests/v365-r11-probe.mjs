@@ -19,7 +19,7 @@ const stop = () => { for (const t of maps.timers.values()) clearTimeout(t); maps
 const tap = { detail: 0, isTrusted: false, preventDefault() {}, stopPropagation() {} };
 const P40 = { id: "p40", name: "40 days", kind: "monthly", length: 40, unit: "days", size: null }, P6 = { id: "p6w", name: "6-Week Program", kind: "monthly", length: 6, unit: "weeks", size: null };
 const S10 = { id: "s10", name: "10 Sessions", kind: "sessions", size: 10, inPerson: true }, R4 = { id: "r4", name: "Monthly Renew", kind: "monthly", length: 4, unit: "weeks", whenDone: "renew", size: null };
-const row = (id) => ({ id, label: "1", name: "Back squat", sets: 3, reps: "5", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
+const row = (id) => ({ id, label: "1", name: "Back Squat", sets: 3, reps: "5", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
 const w = (id, n) => ({ id, clientId: "c1", title: id, date: day(n), createdAt: at(-30), completedAt: null, skippedAt: null, rows: [row("r" + id)] });
 function page(c, { client = false, list = [] } = {}) {
   stop(); app.reset(); fns.setPreview(false);

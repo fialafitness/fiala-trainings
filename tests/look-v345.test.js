@@ -20,7 +20,7 @@ test("v345: Up next opened has a second up chevron at its title's right, in line
   assert.strictEqual(f0.fold, null, "folded: no chevron at the title");
   assert.ok(f0.foot && f0.foot.text === "17 more", "folded: the foot reads 17 more");
   assert.ok(f1.fold, "opened: the chevron at the title's right");
-  assert.strictEqual(f1.fold.label, "Show less", "VoiceOver: Show less");
+  assert.strictEqual(f1.fold.label, "Show Less", "VoiceOver: Show less");
   near(f1.fold.svg.x, 358, 0.5, "the chevron's left edge"); near(f1.fold.svg.r, 372, 0.5, "its right edge");
   near(f1.fold.svg.x, f1.foot.svg.x, 0.5, "in line with the foot's fold"); near(cx(f1.fold.svg), cx(f1.row.chev), 1.5, "and with the rows' chevrons");
   near(cy(f1.fold.svg), cy(f1.h2), 1, "on the title's centre line");

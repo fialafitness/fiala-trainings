@@ -114,7 +114,7 @@ function seed({ client = false, a = {}, b = null } = {}) {
   app.set({ signedIn: true, clientMode: client, myClientId: client ? "c1" : null, tab: "workouts", templateDraft: null });
   maps.clients.set("c1", { id: "c1", name: "Jane Smith", unit: "lb", notes: { log: [{ id: "n1", at: new Date().toISOString(), text: "Left knee clicked on set 4." }] } });
   maps.trainings.set("t1", { id: "t1", clientId: "c1", title: "Upper body", date: today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null,
-    rows: [R("a", b ? "1a" : "1", "Barbell bench press", a), ...(b ? [R("b", "1b", "Seated cable row", b)] : [])] });
+    rows: [R("a", b ? "1a" : "1", "Barbell bench press", a), ...(b ? [R("b", "1b", "Seated Cable Row", b)] : [])] });
   app.set({ view: { name: "training", id: "t1" }, renderedTraining: null }); fns.render();
   whenBg.hidden = true; askSheet.hidden = true; repSheet.hidden = true; maps.dirty.clear(); document.activeElement = null;
   for (const n of [main, header, whenBg, altSheet, askSheet, repSheet]) n.inert = false;

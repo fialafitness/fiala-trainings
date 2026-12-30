@@ -12,6 +12,24 @@ export const fmtDay = (s) => { if (!s) return ""; const [y, m, d] = s.split("-")
 export const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 export const norm = (s) => String(s || "").trim().toLowerCase();
 export const squash = (s) => norm(s).replace(/[^a-z0-9]+/g, "");   // "Push-up", "push up" and "pushup" all become "pushup"
+// v415 (the owner's rule of 30 Dec 2026, "use it like Apple for every button in my app", and of the exercises the same day: "make the exercise database and the exercise show match too"):
+// Apple's capitals for a name, or for a label built from words the app also writes small in its sentences ("Dumbbell bench press" -> "Dumbbell Bench Press", "giant set" -> "Giant Set",
+// "4 weeks" -> "4 Weeks"). Every main word; the small ones (a, and, of, with, over ...) only as the first or the last, beside a bracket, a comma or a dash, or as part of the verb
+// ("Jump In and Out of Tire", "Bent Over Row"). A word that has a capital or begins with a digit stays as it was typed (EZ, McGill, 21s), and so does a unit after a number (45-60 min);
+// a short form every gym writes in capitals gets them all (typed "ez-bar curl" or "Db row": EZ-Bar Curl, DB Row, as the list's own EZ Bar Curl).
+// Letters' case only, never a word: what is kept matches it by squash; said twice it changes nothing.
+const LITTLE = /^(?:a|an|the|and|but|or|nor|for|so|yet|as|to|of|in|on|at|by|from|with|into|onto|over|off|per|via|vs|n|w|x)$/, UNITS = /^(?:min|sec|s|m|km|cm|mm|ft|kg|lbs?)$/, SHORT = /^(?:db|bb|kb|ez|rdl|trx|ghd)$/i;
+export const titled = (text) => { const s = String(text == null ? "" : text); return s.replace(/[\p{L}\d][\p{L}\p{M}\d'\u2019.]*/gu, (w, at) => {
+  if (SHORT.test(w)) return w.toUpperCase();
+  if (!/^\p{Ll}/u.test(w) || /\p{Lu}/u.test(w)) return w;
+  const was = s.slice(0, at), next = s.slice(at + w.length), c = w[0].toUpperCase(), up = c[0] + c.slice(1).toLowerCase() + w.slice(1);   // (a letter that becomes two, as a pasted "fl" in one: "Flat")
+  if (UNITS.test(w) && /\d\s?$/.test(was)) return w;
+  if (!LITTLE.test(w)) return up;
+  if (w === "w" && next[0] === "/") return w;
+  if (/[\p{L}\d]-$/u.test(was)) return next[0] === "-" ? w : up;   // "Stir-the-Pot", but "Bent-Over"
+  if (next[0] === "-" || /(?:^|[(\[,;:/+&\u00b7\u2013\u2014"\u201c]|\s-)\s*$/.test(was) || /^\s*(?:$|[)\],;:/+&\u00b7\u2013\u2014"\u201d?!]|-\s)/.test(next)) return up;
+  return (/^(?:in|on|over|off)$/.test(w) && /^\s+(?:and|or|with|to|for|of|from|at|into)\s/.test(next)) || (w === "over" && /\bbent\s$/i.test(was)) ? up : w;
+}); };
 export const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 export const lsSet = (k, v) => { if (winLost()) return false; try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 // v391 (his ask of 22 Dec 2026, "switch between am/pm and 24 military time"; his pick A, Units & Time): how this device writes a clock time,

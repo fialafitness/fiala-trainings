@@ -18,7 +18,7 @@ await runScene(async (p) => {
   const own = async (k, fn) => { try { out[k] = await fn(); } catch (e) { out[k] = { error: String((e && e.message) || e).slice(0, 600) }; } };
   // the banner's look (Apple's, measured on the iOS 27.2 simulator: 386 wide, 8 from each side, 25 round, the tab bar's glass); opened: more solid, the page dimmed
   await own("look", async () => {
-    await p.evalJs(`(async () => { __seed({ view: "clients", rows: [{ id: "r1", label: "1", name: "Back squat" }] }); window.__i.set({ syncedOnce: true }); window.__i.fns.render(); await __wait(300); return true; })()`);
+    await p.evalJs(`(async () => { __seed({ view: "clients", rows: [{ id: "r1", label: "1", name: "Back Squat" }] }); window.__i.set({ syncedOnce: true }); window.__i.fns.render(); await __wait(300); return true; })()`);
     const r = { news: await p.evalJs(NEWS("t1", "r1", "pz00000001", "Is this deep enough? My knee felt a little off on the last two reps today")) };
     const LOOK = `(() => { const b = document.getElementById("msgBanner"), tb = document.getElementById("tabbar"), d = document.getElementById("msgDim"), pe = (e, w) => getComputedStyle(e, w);
       return { shown: !b.hidden && !!b.getClientRects().length, box: __box(b), radius: getComputedStyle(b).borderTopLeftRadius, role: b.getAttribute("role"),
@@ -33,7 +33,7 @@ await runScene(async (p) => {
   });
   // VoiceOver's activate on the banner (a click with no pointer events before it) opens it (check round F10)
   await own("vo", async () => {
-    await p.evalJs(`(async () => { __seed({ view: "clients", rows: [{ id: "r1", label: "1", name: "Back squat" }] }); window.__i.set({ syncedOnce: true }); window.__i.fns.render(); await __wait(300); return true; })()`);
+    await p.evalJs(`(async () => { __seed({ view: "clients", rows: [{ id: "r1", label: "1", name: "Back Squat" }] }); window.__i.set({ syncedOnce: true }); window.__i.fns.render(); await __wait(300); return true; })()`);
     const r = { news: await p.evalJs(NEWS("t1", "r1", "pz00000005", "Is this deep enough?")) };
     r.opened = await p.evalJs(VO); r.role = await p.evalJs(`document.getElementById("msgBanner").getAttribute("role")`);
     await p.evalJs(`(async () => { document.getElementById("mbClose").click(); await __wait(500); return true; })()`);
@@ -45,8 +45,8 @@ await runScene(async (p) => {
     r.ready = await p.evalJs(`(async () => { const i = window.__i, f = i.fns, TPL = "00000000-0000-4000-8000-0000000000f1";
       __seed({ view: "clients" }); i.set({ syncedOnce: true });
       i.maps.clients.set(TPL, { id: TPL, name: "Templates", unit: "lb" }); i.maps.clients.set("c2", { id: "c2", name: "Alex Moreno", unit: "lb", notes: { log: [] } });
-      i.maps.trainings.set("tp1", { id: "tp1", clientId: TPL, title: "Leg day template", date: "", createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x1", label: "1", name: "Back squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "" }] });
-      i.maps.trainings.set("w2", { id: "w2", clientId: "c2", title: "Upper", date: f.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "y1", label: "1", name: "Bench press", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "" }] });
+      i.maps.trainings.set("tp1", { id: "tp1", clientId: TPL, title: "Leg day template", date: "", createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "x1", label: "1", name: "Back Squat", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "" }] });
+      i.maps.trainings.set("w2", { id: "w2", clientId: "c2", title: "Upper", date: f.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "y1", label: "1", name: "Bench Press", sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "" }] });
       f.go({ name: "training", id: "tp1" }); await __wait(400);
       const reps = document.querySelector('#rows .row[data-id="x1"] input.reps'); if (!reps) return { reps: false };
       reps.focus(); reps.value = "10"; reps.dispatchEvent(new Event("input", { bubbles: true })); reps.dispatchEvent(new Event("change", { bubbles: true })); reps.blur(); await __wait(300);   /* a change typed on the template */
@@ -61,9 +61,9 @@ await runScene(async (p) => {
   // the conversation icon from an exercise page with unsaved changes asks first, as Back does (check round F5)
   await own("exercise", async () => {
     const r = {};
-    r.ready = await p.evalJs(`(async () => { const i = window.__i, f = i.fns; __seed({ view: "clients", rows: [{ id: "r1", label: "1", name: "Back squat" }] }); i.set({ syncedOnce: true }); f.render(); await __wait(300);
-      f.showExercise("Back squat", "backsquat"); await __wait(400); const n = document.getElementById("exName"); if (!n || !n.getClientRects().length) return { page: f.settingsPage().open };
-      n.value = "Back squat (high bar)"; n.dispatchEvent(new Event("input", { bubbles: true })); await __wait(100); return { page: f.settingsPage().open, name: n.value }; })()`);
+    r.ready = await p.evalJs(`(async () => { const i = window.__i, f = i.fns; __seed({ view: "clients", rows: [{ id: "r1", label: "1", name: "Back Squat" }] }); i.set({ syncedOnce: true }); f.render(); await __wait(300);
+      f.showExercise("Back Squat", "backsquat"); await __wait(400); const n = document.getElementById("exName"); if (!n || !n.getClientRects().length) return { page: f.settingsPage().open };
+      n.value = "Back Squat (high bar)"; n.dispatchEvent(new Event("input", { bubbles: true })); await __wait(100); return { page: f.settingsPage().open, name: n.value }; })()`);
     r.news = await p.evalJs(NEWS("t1", "r1", "pz00000003", "Is this deep enough?"));
     r.opened = await tap(p);
     r.asked = await p.evalJs(`(async () => { document.getElementById("mbGo").click(); await __wait(500); return document.getElementById("askSheet").hidden ? null : document.getElementById("askTitle").textContent; })()`);
@@ -74,7 +74,7 @@ await runScene(async (p) => {
   // his answer typed in the opened banner stays, the banner up, when its workout went meanwhile (check round F9: it vanished without a word)
   await own("gone", async () => {
     const r = {};
-    await p.evalJs(`(async () => { __seed({ view: "clients", rows: [{ id: "r1", label: "1", name: "Back squat" }] }); window.__i.set({ syncedOnce: true }); window.__i.fns.render(); await __wait(300); return true; })()`);
+    await p.evalJs(`(async () => { __seed({ view: "clients", rows: [{ id: "r1", label: "1", name: "Back Squat" }] }); window.__i.set({ syncedOnce: true }); window.__i.fns.render(); await __wait(300); return true; })()`);
     r.news = await p.evalJs(NEWS("t1", "r1", "pz00000004", "Is this deep enough?"));
     r.opened = await tap(p);
     r.after = await p.evalJs(`(async () => { const i = window.__i, f = i.fns, ta = document.getElementById("mbText"); ta.value = "Go a little lower next time"; ta.dispatchEvent(new Event("input", { bubbles: true }));

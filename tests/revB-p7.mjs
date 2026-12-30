@@ -112,7 +112,7 @@ document.body.children = [main, header, whenBg, altSheet, askSheet, goalSheet];
 const app = (await import("../app/main.js")).internals();
 const { fns, maps } = app;
 const NOTES = () => ({ log: [{ id: "n1", at: new Date(Date.now() - 3 * 86400000).toISOString(), text: "Knee feels better. Full depth on goblet squats, no pain." }, { id: "n2", at: new Date(Date.now() - 20 * 86400000).toISOString(), text: "Left knee sore on deep lunges" }] });
-const ROW = (extra = {}) => ({ id: "r1", label: "1", name: "Back squat", sets: 4, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb", ...extra });
+const ROW = (extra = {}) => ({ id: "r1", label: "1", name: "Back Squat", sets: 4, reps: "8", rest: "60 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], unit: "lb", ...extra });
 function seed({ client = false, tab = "notes", c = {}, done = 0 } = {}) {
   fire(document.body, "keydown", { key: "Escape" });
   app.reset(); fns.setPreview(false); made.length = 0;
@@ -147,7 +147,7 @@ const V = () => { const v = app.get().view; return [v.name, v.id, v.from || ""].
 const S1 = () => ({ v: V(), up: pageUp().join(","), key: fns.navState().key, tab: app.get().tab, back: $("back").hidden ? null : txt($("backLabel")) });
 async function back(log, label) { const want = fns.backKey(); await tap($("back")); await advance(100); const s = S1(); s.wanted = want; s.agree = want === s.key; log.push([label, s]); return s; }
 const openBanner = async () => { fire($("msgBanner"), "pointerdown", { clientY: 800, pointerId: 9, button: 0 }); fire($("msgBanner"), "pointerup", { clientY: 800, pointerId: 9 }); await advance(50); };
-const W5 = () => maps.trainings.set("w5", { id: "w5", clientId: "c1", title: "Push", date: daysLater(today(), -1), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [ROW({ id: "q1", name: "Bench press" })] });
+const W5 = () => maps.trainings.set("w5", { id: "w5", clientId: "c1", title: "Push", date: daysLater(today(), -1), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [ROW({ id: "q1", name: "Bench Press" })] });
 const M = {};
 { seed(); $("vLogin").hidden = true; for (const id of ["msgBanner", "msgDim"]) $(id).hidden = true; W5(); app.set({ syncedOnce: true, view: { name: "training", id: "w1" }, tab: "workouts", renderedTraining: null }); fns.render(); fns.bnNews();
   const log = []; log.push(["start", S1()]);

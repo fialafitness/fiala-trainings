@@ -11,7 +11,7 @@ const app = await load();
 const { fns, maps } = app;
 const CATS = ["ft_exercises", "ft_exercise_videos", "ft_exercise_hidden", "ft_exercise_subtitles"];
 const day = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return fns.localIso(d); };
-const W = (id) => ({ id, clientId: "c1", title: "Legs", date: day(1), createdAt: new Date().toISOString(), completedAt: null, skippedAt: null, rows: [{ id: "sq", label: "1", name: "Back squat", sets: 3, reps: "8", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
+const W = (id) => ({ id, clientId: "c1", title: "Legs", date: day(1), createdAt: new Date().toISOString(), completedAt: null, skippedAt: null, rows: [{ id: "sq", label: "1", name: "Back Squat", sets: 3, reps: "8", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [] }] });
 const settle = async () => { const until = Date.now() + 15000; do await tick(5); while ((app.get().inflight > 0 || maps.timers.size) && Date.now() < until); };
 const holdLists = (sb) => {                                            // the four lists answer only once let go; every query notes when it was sent
   let letGo; const gate = new Promise((r) => { letGo = r; }); const sent = [];

@@ -44,7 +44,7 @@ test("the model: a Time package set to start on a later day has not started (Ses
 
 test("his views before it starts: the Clients list says when it starts (tomorrow, the weekday within a week, else the date), her card says when and how long (the line empty: the real page, below); no Change Count", () => {
   const t0 = fns.today(), wd = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(undefined, { weekday: "short" }), gap = (iso) => Math.round((Date.parse(iso + "T12:00:00") - Date.parse(t0 + "T12:00:00")) / 864e5);
-  const words = (iso) => "Starts " + (gap(iso) === 1 ? "tomorrow" : gap(iso) < 7 ? wd(iso) : fmtDate(iso));
+  const words = (iso) => "Starts " + (gap(iso) === 1 ? "Tomorrow" : gap(iso) < 7 ? wd(iso) : fmtDate(iso));
   page(startPlan({ ...P40 }, day(3)));
   assert.deepStrictEqual([card(), list()], ["Starts " + fmtDay(day(3)) + " | 40 days", words(day(3))]);
   assert.strictEqual(document.getElementById("pausedKicker").hidden, false); assert.strictEqual(document.getElementById("pausedKicker").textContent, "Starts " + fmtDay(day(3)), "over her name, as Plan ended");
@@ -72,7 +72,7 @@ test("her app before it starts: the paused page with its own card (when it start
 test("from its first day it counts today in: 40 on a 40-day package, 2 the day before its last, Ends today on its last; a package that renews as before (40, then Renews)", () => {
   page(startPlan({ ...P40 }, day(LO))); assert.deepStrictEqual([card(), list()], [(40 + LO) + " days left | Until " + fmtDate(day(LO + 39)), (40 + LO) + " days left"], "(begun on Los Angeles's today, counted from the app's day)");
   page({ ...startPlan({ ...P40 }, day(-38)), until: day(1) }); assert.deepStrictEqual([card(), list()], ["2 days left | Until " + fmtDate(day(1)), "2 days left"]);
-  page({ ...startPlan({ ...P40 }, day(-39)), until: day(0) }); assert.deepStrictEqual([card(), list()], ["Ends today | ", "Ends today"]);
+  page({ ...startPlan({ ...P40 }, day(-39)), until: day(0) }); assert.deepStrictEqual([card(), list()], ["Ends Today | ", "Ends Today"]);
   page(startPlan({ ...R40 }, day(LO))); assert.deepStrictEqual([card(), list()], [(40 + LO) + " days left | Renews " + fmtDate(day(LO + 40)), (40 + LO) + " days left"]);
   stop();
 });

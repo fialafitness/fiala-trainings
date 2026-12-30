@@ -112,7 +112,7 @@ test("v395 (his picks, 26 Dec 2026: \"They can only resume finished early or ski
   try { open(false, { ...all, completedAt: ago(1) }); fns.setPreview(true); app.set({ renderedTraining: null }); draw(); assert.deepStrictEqual([page().undoFinish, !$("finHelp").hidden], [false, true], "his Client view: the same"); } finally { fns.setPreview(false); }
   open(false, { ...all, completedAt: ago(24 * 30) }); assert.deepStrictEqual([page().undoFinish, !$("finHelp").hidden], [true, true], "his Coach view: Resume and the line, any age");
   const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  assert.ok(html.includes('<button class="btn tint wide soft" id="unfinishBtn" type="button">Resume workout</button>') && html.includes('<button class="btn tint wide soft" id="unskipBtn" type="button">Undo skip</button>'), "full width, Skip workout's look, Apple's words");
+  assert.ok(html.includes('<button class="btn tint wide soft" id="unfinishBtn" type="button">Resume Workout</button>') && html.includes('<button class="btn tint wide soft" id="unskipBtn" type="button">Undo Skip</button>'), "full width, Skip workout's look, Apple's words");
   assert.ok(html.includes('<p class="fin-help" id="finHelp" hidden>Tap an exercise to change a weight or reps, or add a note.</p>'), "the help line, his pick of 24 Dec");
 });
 

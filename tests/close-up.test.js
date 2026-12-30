@@ -34,7 +34,7 @@ const relaunch = async (sb) => {                                         // the 
 const AVA = () => ({ id: C, name: "Ava Example", unit: "lb", email: "ava@example.com", phone: "3105550111", notes: { log: [] } });
 const legs = (rows) => ({ id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-11-20T16:00:00.000Z", rows, completedAt: null, skippedAt: null });
 const ex = (id, label, name) => ({ id, label, name, sets: 3, reps: "10", tempo: "", rest: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
-const FOUR = () => [ex("bs", "1", "Back squat"), ex("lu", "2", "Lunge"), ex("lp", "3", "Leg press"), ex("pk", "4", "Plank")];
+const FOUR = () => [ex("bs", "1", "Back Squat"), ex("lu", "2", "Lunge"), ex("lp", "3", "Leg Press"), ex("pk", "4", "Plank")];
 const cards = (rows) => { const ys = JSON.parse(JSON.stringify(rows || [])); tidyLabels(ys); ys.sort((a, b) => cmpLabel(a.label, b.label)); return fns.groupsOf(ys).map((g) => g.rows.map((r) => r.label + " " + r.name + (r.id === "lu" || !r.setsDone ? "" : " " + r.setsDone + "/3")).join(" + ")); };   // the cards as the page draws them (Lunge's sets aside: joined into a begun card it takes the card's round, as before v328)
 const page = () => { app.set({ view: { name: "training", id: W }, renderedTraining: null }); try { fns.render(); } catch (_) {} app.set({ view: { name: "clients" }, renderedTraining: null }); };   // the Mac's page drawn (its tidy saved)
 const onServer = (sb, fn) => { const s = sb.tables.ft_trainings.get(W); fn(s.data); bump(s); };
@@ -45,7 +45,7 @@ const other = {
   start: (rid) => (d) => {                                                // her Start this exercise (main.js's own, on a copy under its own id, in client mode)
     const t = { ...JSON.parse(JSON.stringify(d)), id: "phone-" + W }, key = String(t.rows.find((x) => x.id === rid).label).match(/^\d+/)[0];
     app.set({ clientMode: true }); let res; try { res = fns.startExerciseNow(t, key); } finally { app.set({ clientMode: false }); maps.pendingOrder.delete(t.id); const k = "trainings/" + t.id; clearTimeout(maps.timers.get(k)); maps.timers.delete(k); maps.dirty.delete(k); }
-    if (!res || !res.changed) throw new Error("(the setup) her Start this exercise changed nothing");
+    if (!res || !res.changed) throw new Error("(the setup) her Start This Exercise changed nothing");
     const lab = new Map(t.rows.map((x) => [x.id, x.label])); for (const x of d.rows) if (lab.has(x.id)) x.label = lab.get(x.id);
   },
   set: (rid) => (d) => { const r = d.rows.find((x) => x.id === rid); r.weights = ["30"]; r.repsDone = ["10"]; r.setsDone = 1; r.unit = "lb"; r.logSeq = (r.logSeq || 0) + 1; },   // her set 1 (client_log_set's fields)
@@ -84,14 +84,14 @@ async function crossed(rows, theirs, mine) {                              // per
 const each = (out, check) => { for (const [route, l] of Object.entries(out)) { assert.deepStrictEqual(l.mac, l.server, route + ": the Mac after its save shows what the server holds"); assert.deepStrictEqual(l.after, l.server, route + ": and after its next sync"); check(l, route); } };
 
 test("his case: 1, 2, 3 and exercise 2 joined into 1 (the number picker) is 1a, 1b, 2, never 1a, 1b, 3; Delete still closes up as before; moved to the end, to W or typed past the end, the numbers close up too", () => {
-  const t = legs([ex("bs", "1", "Back squat"), ex("lu", "2", "Lunge"), ex("lp", "3", "Leg press")]); maps.trainings.set(W, t);
+  const t = legs([ex("bs", "1", "Back Squat"), ex("lu", "2", "Lunge"), ex("lp", "3", "Leg Press")]); maps.trainings.set(W, t);
   const pick = (rid, to) => { const r = t.rows.find((x) => x.id === rid), prev = r.label; r.label = String(to); fns.closeNumbers(t, r, prev); tidyLabels(t.rows, rid); t.rows.sort((a, b) => cmpLabel(a.label, b.label)); return t.rows.map((x) => x.label + " " + x.name); };
   try {
-    assert.deepStrictEqual(pick("lu", 1), ["1a Back squat", "1b Lunge", "2 Leg press"], "exercise 3 becomes exercise 2");
-    assert.deepStrictEqual(pick("bs", 3), ["1 Lunge", "2 Leg press", "3 Back squat"], "the superset's first moved to the end (3): its partner is alone, and nothing is left on 2");
-    assert.deepStrictEqual(pick("lu", "W"), ["W Lunge", "1 Leg press", "2 Back squat"], "a warm-up has no number: the others start at 1");
-    assert.deepStrictEqual(pick("lp", "12"), ["W Lunge", "1 Back squat", "2 Leg press"], "typed past the end (12): the last place");
-    assert.deepStrictEqual(pick("bs", 2), ["W Lunge", "1a Leg press", "1b Back squat"], "joined into the next card: that card takes number 1");
+    assert.deepStrictEqual(pick("lu", 1), ["1a Back Squat", "1b Lunge", "2 Leg Press"], "exercise 3 becomes exercise 2");
+    assert.deepStrictEqual(pick("bs", 3), ["1 Lunge", "2 Leg Press", "3 Back Squat"], "the superset's first moved to the end (3): its partner is alone, and nothing is left on 2");
+    assert.deepStrictEqual(pick("lu", "W"), ["W Lunge", "1 Leg Press", "2 Back Squat"], "a warm-up has no number: the others start at 1");
+    assert.deepStrictEqual(pick("lp", "12"), ["W Lunge", "1 Back Squat", "2 Leg Press"], "typed past the end (12): the last place");
+    assert.deepStrictEqual(pick("bs", 2), ["W Lunge", "1a Leg Press", "1b Back Squat"], "joined into the next card: that card takes number 1");
     const before = t.rows.map((x) => x.label); assert.strictEqual(fns.closeNumbers(t, t.rows[1]), false, "no number left empty: nothing changes"); assert.deepStrictEqual(t.rows.map((x) => x.label), before);
   } finally { maps.trainings.delete(W); maps.trainerState.delete(W); done(); }
 });
@@ -102,7 +102,7 @@ test("the marks a save's merge reads: in a client workout each number he picks i
     const pick = (rid, to) => { const r = t.rows.find((x) => x.id === rid), prev = r.label; r.label = String(to); const ch = fns.closeNumbers(t, r, prev); tidyLabels(t.rows, rid); t.rows.sort((a, b) => cmpLabel(a.label, b.label)); return ch; };
     assert.strictEqual(pick("lu", 1), true); assert.deepStrictEqual(st(), ["hand:bs=1", "hand:lp=3", "hand:lu=1", "hand:pk=4"], "Lunge joined card 1; the others as they were");
     assert.strictEqual(pick("pk", 2), false, "Plank into Leg press's card from the last place: nothing to close up"); assert.deepStrictEqual(st(), ["hand:bs=1", "hand:lp=3", "hand:lu=1", "hand:pk=3"], "marked all the same, on Leg press's 3 (the v328 review, F1: unmarked, the merge split his superset)");
-    assert.deepStrictEqual(t.rows.map((x) => x.label + " " + x.name), ["1a Back squat", "1b Lunge", "2a Leg press", "2b Plank"]);
+    assert.deepStrictEqual(t.rows.map((x) => x.label + " " + x.name), ["1a Back Squat", "1b Lunge", "2a Leg Press", "2b Plank"]);
     pick("bs", 3); assert.deepStrictEqual(st(), ["hand:bs=4", "hand:lp=3", "hand:lu=1", "hand:pk=3"], "Back squat to the end: one past the last (4)");
     pick("pk", 0); assert.deepStrictEqual(st().filter((f) => f.startsWith("hand:pk")), ["hand:pk=0"], "a 0 typed: before them all");
     pick("lu", "W"); assert.deepStrictEqual(st().filter((f) => f.startsWith("hand:lu")), ["hand:lu="], "a warm-up: no number");
@@ -112,7 +112,7 @@ test("the marks a save's merge reads: in a client workout each number he picks i
   try {
     const tp = { ...legs(FOUR()), id: "tpl-x", clientId: TEMPLATES_ID }; maps.trainings.set(tp.id, tp); maps.trainerState.delete(tp.id);
     const r = tp.rows.find((x) => x.id === "lu"); r.label = "1"; assert.strictEqual(fns.closeNumbers(tp, r), true); assert.strictEqual(maps.trainerState.has(tp.id), false, "a template: no marks");
-    assert.deepStrictEqual(tp.rows.map((x) => x.label + " " + x.name), ["1 Back squat", "1 Lunge", "2 Leg press", "3 Plank"]);
+    assert.deepStrictEqual(tp.rows.map((x) => x.label + " " + x.name), ["1 Back Squat", "1 Lunge", "2 Leg Press", "3 Plank"]);
   } finally { maps.trainings.delete("tpl-x"); maps.trainerState.delete("tpl-x"); done(); }
 });
 test("main.js closes the numbers up after the number picker's pick and after a number typed, once the card the exercise left has been read for its sets (takeCardSets)", () => {
@@ -122,55 +122,55 @@ test("main.js closes the numbers up after the number picker's pick and after a n
 });
 
 test("alone: his join (Lunge into Back squat's card) closes up on the server: 1a Back squat + 1b Lunge, 2 Leg press, 3 Plank, by every route", async () => {
-  each(await crossed(FOUR(), other.none(), macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1a Back squat + 1b Lunge", "2 Leg press", "3 Plank"], route));
+  each(await crossed(FOUR(), other.none(), macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1a Back Squat + 1b Lunge", "2 Leg Press", "3 Plank"], route));
 });
 test("her set on Back squat crossing his join: her set stands, his superset stands, the numbers close up", async () => {
-  each(await crossed(FOUR(), other.set("bs"), macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1a Back squat 1/3 + 1b Lunge", "2 Leg press", "3 Plank"], route));
+  each(await crossed(FOUR(), other.set("bs"), macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1a Back Squat 1/3 + 1b Lunge", "2 Leg Press", "3 Plank"], route));
 });
 test("her Start this exercise (Plank, with and without a set; Leg press with a set) crossing his join: the card she began stays first, his superset stays together, nothing joins a card nobody put it in, no gap", async () => {
-  each(await crossed(FOUR(), other.start("pk"), macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank", "2a Back squat + 2b Lunge", "3 Leg press"], route));
-  each(await crossed(FOUR(), other.all(other.start("pk"), other.set("pk")), macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank 1/3", "2a Back squat + 2b Lunge", "3 Leg press"], route));
-  each(await crossed(FOUR(), other.all(other.start("lp"), other.set("lp")), macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1 Leg press 1/3", "2a Back squat + 2b Lunge", "3 Plank"], route));
+  each(await crossed(FOUR(), other.start("pk"), macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank", "2a Back Squat + 2b Lunge", "3 Leg Press"], route));
+  each(await crossed(FOUR(), other.all(other.start("pk"), other.set("pk")), macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank 1/3", "2a Back Squat + 2b Lunge", "3 Leg Press"], route));
+  each(await crossed(FOUR(), other.all(other.start("lp"), other.set("lp")), macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1 Leg Press 1/3", "2a Back Squat + 2b Lunge", "3 Plank"], route));
 });
 test("his move of Back squat to the end crossing her Start this exercise on Plank: her order stands and Back squat is last on a card of its own (read as his own numbers, the close-up made 3a Leg press + 3b Back squat, a superset nobody made)", async () => {
-  each(await crossed(FOUR(), other.start("pk"), macPick(["bs", 5])), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank", "2 Lunge", "3 Leg press", "4 Back squat"], route));
-  each(await crossed(FOUR(), other.all(other.start("pk"), other.set("pk")), macPick(["bs", 5])), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank 1/3", "2 Lunge", "3 Leg press", "4 Back squat"], route));
+  each(await crossed(FOUR(), other.start("pk"), macPick(["bs", 5])), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank", "2 Lunge", "3 Leg Press", "4 Back Squat"], route));
+  each(await crossed(FOUR(), other.all(other.start("pk"), other.set("pk")), macPick(["bs", 5])), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank 1/3", "2 Lunge", "3 Leg Press", "4 Back Squat"], route));
 });
 test("his iPad's change crossing his join on the Mac: its Delete of Plank, its Delete of Back squat, and its join of Plank into Leg press's card all stand (read as his own numbers, the iPad's join was split: 2 Leg press, 3 Plank)", async () => {
-  each(await crossed(FOUR(), other.del("pk"), macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1a Back squat + 1b Lunge", "2 Leg press"], route));
-  each(await crossed(FOUR(), other.del("bs"), macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1 Lunge", "2 Leg press", "3 Plank"], route));
-  each(await crossed(FOUR(), other.pick("pk", 3), macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1a Back squat + 1b Lunge", "2a Leg press + 2b Plank"], route));
-  each(await crossed(FOUR(), other.pick("pk", 3, true), macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1a Back squat + 1b Lunge", "2a Leg press + 2b Plank"], route + " (the iPad on this release)"));
+  each(await crossed(FOUR(), other.del("pk"), macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1a Back Squat + 1b Lunge", "2 Leg Press"], route));
+  each(await crossed(FOUR(), other.del("bs"), macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1 Lunge", "2 Leg Press", "3 Plank"], route));
+  each(await crossed(FOUR(), other.pick("pk", 3), macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1a Back Squat + 1b Lunge", "2a Leg Press + 2b Plank"], route));
+  each(await crossed(FOUR(), other.pick("pk", 3, true), macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1a Back Squat + 1b Lunge", "2a Leg Press + 2b Plank"], route + " (the iPad on this release)"));
 });
 test("two joins crossing on the same exercise (the Mac puts Lunge with Leg press, the iPad puts Leg press with Back squat): both stand, in one card, and the numbers close up once both devices close up", async () => {
-  each(await crossed(FOUR(), other.pick("lp", 1, true), macPick(["lu", 3])), (l, route) => assert.deepStrictEqual(l.server, ["1a Back squat + 1b Leg press + 1c Lunge", "2 Plank"], route));
+  each(await crossed(FOUR(), other.pick("lp", 1, true), macPick(["lu", 3])), (l, route) => assert.deepStrictEqual(l.server, ["1a Back Squat + 1b Leg Press + 1c Lunge", "2 Plank"], route));
 });
 test("a warm-up made on the Mac crossing her set on Lunge, and two picks before one save crossing her Start: the numbers start at 1 after the warm-up, her set and order stand", async () => {
-  each(await crossed(FOUR(), other.set("lu"), macPick(["bs", "W"])), (l, route) => assert.deepStrictEqual(l.server, ["W Back squat", "1 Lunge", "2 Leg press", "3 Plank"], route));
-  each(await crossed(FOUR(), other.start("pk"), macPick(["lu", 1], ["lp", "W"])), (l, route) => assert.deepStrictEqual(l.server, ["W Leg press", "1 Plank", "2a Back squat + 2b Lunge"], route));
+  each(await crossed(FOUR(), other.set("lu"), macPick(["bs", "W"])), (l, route) => assert.deepStrictEqual(l.server, ["W Back Squat", "1 Lunge", "2 Leg Press", "3 Plank"], route));
+  each(await crossed(FOUR(), other.start("pk"), macPick(["lu", 1], ["lp", "W"])), (l, route) => assert.deepStrictEqual(l.server, ["W Leg Press", "1 Plank", "2a Back Squat + 2b Lunge"], route));
 });
 
 // ---------- the v328 review (F1 to F7): what the release before kept right, with no gap now ----------
 test("F1: two picks before one save (Lunge into Back squat's card, which closes up; then Plank into Leg press's card, which closes nothing) crossing her set on Back squat, or her Start on Leg press: both his supersets stand", async () => {
-  each(await crossed(FOUR(), other.set("bs"), macPick(["lu", 1], ["pk", 2])), (l, route) => assert.deepStrictEqual(l.server, ["1a Back squat 1/3 + 1b Lunge", "2a Leg press + 2b Plank"], route));
-  each(await crossed(FOUR(), other.start("lp"), macPick(["lu", 1], ["pk", 2])), (l, route) => assert.deepStrictEqual(l.server, ["1a Leg press + 1b Plank", "2a Back squat + 2b Lunge"], route));
-  each(await crossed(FOUR(), other.start("pk"), macPick(["lu", 1], ["pk", 2])), (l, route) => { assert.deepStrictEqual(together(l.server), ["Back squat + Lunge", "Leg press + Plank"], route); assert.ok(tightCards(l.server), route + ": a gap " + l.server); });
+  each(await crossed(FOUR(), other.set("bs"), macPick(["lu", 1], ["pk", 2])), (l, route) => assert.deepStrictEqual(l.server, ["1a Back Squat 1/3 + 1b Lunge", "2a Leg Press + 2b Plank"], route));
+  each(await crossed(FOUR(), other.start("lp"), macPick(["lu", 1], ["pk", 2])), (l, route) => assert.deepStrictEqual(l.server, ["1a Leg Press + 1b Plank", "2a Back Squat + 2b Lunge"], route));
+  each(await crossed(FOUR(), other.start("pk"), macPick(["lu", 1], ["pk", 2])), (l, route) => { assert.deepStrictEqual(together(l.server), ["Back Squat + Lunge", "Leg Press + Plank"], route); assert.ok(tightCards(l.server), route + ": a gap " + l.server); });
 });
 test("F2: his join crossing the iPad's warm-up or word on an exercise his close-up renumbered: the warm-up and the word stand, nothing joins Leg press", async () => {
-  each(await crossed(FOUR(), other.pick("pk", "W"), macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["W Plank", "1a Back squat + 1b Lunge", "2 Leg press"], route));
-  each(await crossed(FOUR(), (d) => { d.rows.find((x) => x.id === "pk").label = "Finisher"; }, macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1a Back squat + 1b Lunge", "2 Leg press", "Finisher Plank"], route));
-  each(await crossed(FOUR(), other.pick("lp", "W"), macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["W Leg press", "1a Back squat + 1b Lunge", "2 Plank"], route));
-  each(await crossed(FOUR(), other.pick("pk", "W"), macPick(["bs", "W"])), (l, route) => assert.deepStrictEqual(together(l.server), ["Back squat + Plank", "Leg press", "Lunge"], route));
+  each(await crossed(FOUR(), other.pick("pk", "W"), macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["W Plank", "1a Back Squat + 1b Lunge", "2 Leg Press"], route));
+  each(await crossed(FOUR(), (d) => { d.rows.find((x) => x.id === "pk").label = "Finisher"; }, macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1a Back Squat + 1b Lunge", "2 Leg Press", "Finisher Plank"], route));
+  each(await crossed(FOUR(), other.pick("lp", "W"), macPick(["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["W Leg Press", "1a Back Squat + 1b Lunge", "2 Plank"], route));
+  each(await crossed(FOUR(), other.pick("pk", "W"), macPick(["bs", "W"])), (l, route) => assert.deepStrictEqual(together(l.server), ["Back Squat + Plank", "Leg Press", "Lunge"], route));
 });
 test("F3: the marks a save carried go when it lands, even with another edit made while it was out; so they never undo the iPad's later move of that exercise", async () => {
-  for (const [move, want] of [[other.pick("lu", 2, true), ["1 Back squat", "2a Leg press + 2b Lunge", "3 Plank"]], [other.pick("lu", 5, true), ["1 Back squat", "2 Leg press", "3 Plank", "4 Lunge"]]]) {   // the iPad (this release): Lunge into Leg press's card, or to the end
+  for (const [move, want] of [[other.pick("lu", 2, true), ["1 Back Squat", "2a Leg Press + 2b Lunge", "3 Plank"]], [other.pick("lu", 5, true), ["1 Back Squat", "2 Leg Press", "3 Plank", "4 Lunge"]]]) {   // the iPad (this release): Lunge into Leg press's card, or to the end
     const sb = makeSupabase(); coach(sb); sb.seed("ft_clients", C, AVA()); sb.seed("ft_trainings", W, legs(FOUR()), { client_id: C });
     try {
       await sync(); page(); await settle();
       macPick(["lu", 1])(); hold(); sb.delayMs = 300; fns.flushOne("trainings", W); await tick(5);   // his save goes out
       maps.trainings.get(W).rows.find((x) => x.id === "bs").reps = "6"; fns.scheduleSave("trainings", W); hold();   // reps typed while it is out
       await landed(); sb.delayMs = 0; sb.setFail({ times: 1e6, message: "Failed to fetch" }); await settle();   // his first save landed; then no signal for the second
-      const seen = cards(sb.tables.ft_trainings.get(W).data.rows); assert.deepStrictEqual(seen, ["1a Back squat + 1b Lunge", "2 Leg press", "3 Plank"], "(the setup) his first save landed");
+      const seen = cards(sb.tables.ft_trainings.get(W).data.rows); assert.deepStrictEqual(seen, ["1a Back Squat + 1b Lunge", "2 Leg Press", "3 Plank"], "(the setup) his first save landed");
       assert.deepStrictEqual([...(maps.trainerState.get(W) || [])].filter((f) => f.startsWith("hand:")), [], "the marks the landed save carried went with it, the reps typed meanwhile still waiting (they outlived it, and read the numbers as before it)");
       onServer(sb, move); assert.deepStrictEqual(cards(sb.tables.ft_trainings.get(W).data.rows), want, "(the setup) the iPad's move"); sb.setFail(null); app.set({ offline: false }); fns.flushOne("trainings", W); await settle(); page(); await settle();
       assert.deepStrictEqual(cards(sb.tables.ft_trainings.get(W).data.rows), want, "the iPad's move was undone");
@@ -178,14 +178,14 @@ test("F3: the marks a save carried go when it lands, even with another edit made
   }
 });
 test("F4: his join then his Delete of Back squat, crossing the iPad's warm-up and her Start on Plank: her Start stands", async () => {
-  each(await crossed(FOUR(), other.all(other.pick("lp", "W"), other.start("pk")), seq(macPick(["lu", 1]), macDel("bs"))), (l, route) => assert.deepStrictEqual(l.server, ["W Leg press", "1 Plank", "2 Lunge"], route));
+  each(await crossed(FOUR(), other.all(other.pick("lp", "W"), other.start("pk")), seq(macPick(["lu", 1]), macDel("bs"))), (l, route) => assert.deepStrictEqual(l.server, ["W Leg Press", "1 Plank", "2 Lunge"], route));
 });
 test("F5: a save that meets a second change while its merge is out (her second Start, or the iPad's warm-up): her order and the warm-up stand, his cards stand, nothing joins a card nobody put it in", async () => {
   const twice = (later) => async () => { const sb = app.get().sb, orig = sb.from; let armed = true; sb.from = (tb) => { const b = orig(tb); if (tb !== "ft_trainings") return b; let read = true; for (const op of ["update", "upsert", "insert", "delete"]) { const f = b[op]; b[op] = (...a) => { read = false; return f(...a); }; } const th = b.then; b.then = (res, rej) => th.call(b, (out) => { if (armed && read && out && out.data && !Array.isArray(out.data)) { armed = false; onServer(sb, later); } return res(out); }, rej); return b; }; };
   for (const [name, first, later, mine, want] of [
-    ["Back squat to the end, her Starts on Plank then Leg press", other.start("pk"), other.start("lp"), macPick(["bs", 5]), ["1 Leg press", "2 Plank", "3 Lunge", "4 Back squat"]],
-    ["Lunge into Back squat's card, her Starts on Plank then Leg press", other.start("pk"), other.start("lp"), macPick(["lu", 1]), ["1 Leg press", "2 Plank", "3a Back squat + 3b Lunge"]],
-    ["Lunge into Back squat's card, her Start on Plank then the iPad's warm-up", other.start("pk"), other.pick("lp", "W"), macPick(["lu", 1]), ["W Leg press", "1 Plank", "2a Back squat + 2b Lunge"]],
+    ["Back Squat to the end, her Starts on Plank then Leg Press", other.start("pk"), other.start("lp"), macPick(["bs", 5]), ["1 Leg Press", "2 Plank", "3 Lunge", "4 Back Squat"]],
+    ["Lunge into Back Squat's card, her Starts on Plank then Leg Press", other.start("pk"), other.start("lp"), macPick(["lu", 1]), ["1 Leg Press", "2 Plank", "3a Back Squat + 3b Lunge"]],
+    ["Lunge into Back Squat's card, her Start on Plank then the iPad's warm-up", other.start("pk"), other.pick("lp", "W"), macPick(["lu", 1]), ["W Leg Press", "1 Plank", "2a Back Squat + 2b Lunge"]],
   ]) {
     const sb = makeSupabase(); coach(sb); sb.seed("ft_clients", C, AVA()); sb.seed("ft_trainings", W, legs(FOUR()), { client_id: C });
     try {
@@ -203,42 +203,42 @@ test("F6: an exercise joined into a card new on the Mac (Step-up, just added) cr
   });
 });
 test("F7: two picks that each close up, making a card of his own at the end, crossing her set: his card and his order stand", async () => {
-  each(await crossed(FOUR(), other.set("bs"), macPick(["lu", 5], ["pk", 4])), (l, route) => assert.deepStrictEqual(l.server, ["1 Back squat 1/3", "2 Leg press", "3a Lunge + 3b Plank"], route));
-  each(await crossed(FOUR(), other.set("bs"), macPick(["lu", 5], ["lp", 4])), (l, route) => assert.deepStrictEqual(l.server, ["1 Back squat 1/3", "2 Plank", "3a Lunge + 3b Leg press"], route));
-  each(await crossed([...FOUR(), ex("cr", "5", "Calf raise")], other.set("cr"), macPick(["lu", 6], ["bs", 5])), (l, route) => assert.deepStrictEqual(l.server, ["1 Leg press", "2 Plank", "3 Calf raise 1/3", "4a Lunge + 4b Back squat"], route));
+  each(await crossed(FOUR(), other.set("bs"), macPick(["lu", 5], ["pk", 4])), (l, route) => assert.deepStrictEqual(l.server, ["1 Back Squat 1/3", "2 Leg Press", "3a Lunge + 3b Plank"], route));
+  each(await crossed(FOUR(), other.set("bs"), macPick(["lu", 5], ["lp", 4])), (l, route) => assert.deepStrictEqual(l.server, ["1 Back Squat 1/3", "2 Plank", "3a Lunge + 3b Leg Press"], route));
+  each(await crossed([...FOUR(), ex("cr", "5", "Calf raise")], other.set("cr"), macPick(["lu", 6], ["bs", 5])), (l, route) => assert.deepStrictEqual(l.server, ["1 Leg Press", "2 Plank", "3 Calf raise 1/3", "4a Lunge + 4b Back Squat"], route));
 });
 // ---------- the second review (G1): his copy read as cards he made wherever they stood, so the other side's change was lost ----------
 test("G1: a superset he made then reordered (Leg press into Lunge's card, then Lunge's own 2 picked to put it last), crossing her Start on Plank, the iPad's warm-up or the iPad's join: each stands", async () => {
   const mine = macPick(["lp", 2], ["lu", 2]);
-  each(await crossed(FOUR(), other.start("pk"), mine), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank", "2 Back squat", "3a Leg press + 3b Lunge"], route));
-  each(await crossed(FOUR(), other.pick("pk", "W"), mine), (l, route) => assert.deepStrictEqual(l.server, ["W Plank", "1 Back squat", "2a Leg press + 2b Lunge"], route));
-  each(await crossed(FOUR(), other.pick("pk", 1), mine), (l, route) => assert.deepStrictEqual(l.server, ["1a Back squat + 1b Plank", "2a Leg press + 2b Lunge"], route));
-  each(await crossed([ex("bs", "W", "Back squat"), ex("lu", "1", "Lunge"), ex("lp", "2", "Leg press"), ex("pk", "3", "Plank")], other.start("pk"), macPick(["bs", 1], ["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank", "2a Back squat + 2b Lunge", "3 Leg press"], route + " (a warm-up read)"));
+  each(await crossed(FOUR(), other.start("pk"), mine), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank", "2 Back Squat", "3a Leg Press + 3b Lunge"], route));
+  each(await crossed(FOUR(), other.pick("pk", "W"), mine), (l, route) => assert.deepStrictEqual(l.server, ["W Plank", "1 Back Squat", "2a Leg Press + 2b Lunge"], route));
+  each(await crossed(FOUR(), other.pick("pk", 1), mine), (l, route) => assert.deepStrictEqual(l.server, ["1a Back Squat + 1b Plank", "2a Leg Press + 2b Lunge"], route));
+  each(await crossed([ex("bs", "W", "Back Squat"), ex("lu", "1", "Lunge"), ex("lp", "2", "Leg Press"), ex("pk", "3", "Plank")], other.start("pk"), macPick(["bs", 1], ["lu", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank", "2a Back Squat + 2b Lunge", "3 Leg Press"], route + " (a warm-up read)"));
 });
 test("G1: a superset read, split (Leg press to the end), then Lunge's own number picked again, crossing her Start on Calf raise or the iPad's warm-up: each stands", async () => {
-  const rows = () => [ex("bs", "1", "Back squat"), ex("lu", "2a", "Lunge"), ex("lp", "2b", "Leg press"), ex("pk", "3", "Plank"), ex("cr", "4", "Calf raise")], mine = macPick(["lp", 5], ["lu", 2]);
-  each(await crossed(rows(), other.start("cr"), mine), (l, route) => assert.deepStrictEqual(l.server, ["1 Calf raise", "2 Back squat", "3 Lunge", "4 Plank", "5 Leg press"], route));
-  each(await crossed(rows(), other.pick("pk", "W"), mine), (l, route) => assert.deepStrictEqual(l.server, ["W Plank", "1 Back squat", "2 Lunge", "3 Calf raise", "4 Leg press"], route));
+  const rows = () => [ex("bs", "1", "Back Squat"), ex("lu", "2a", "Lunge"), ex("lp", "2b", "Leg Press"), ex("pk", "3", "Plank"), ex("cr", "4", "Calf raise")], mine = macPick(["lp", 5], ["lu", 2]);
+  each(await crossed(rows(), other.start("cr"), mine), (l, route) => assert.deepStrictEqual(l.server, ["1 Calf raise", "2 Back Squat", "3 Lunge", "4 Plank", "5 Leg Press"], route));
+  each(await crossed(rows(), other.pick("pk", "W"), mine), (l, route) => assert.deepStrictEqual(l.server, ["W Plank", "1 Back Squat", "2 Lunge", "3 Calf raise", "4 Leg Press"], route));
 });
 test("G1: 0 typed for Plank (the way to put an exercise first), crossing her Start on Leg press, the iPad's warm-up or the iPad's join: each stands, Plank first among the numbers", async () => {
   const mine = macPick(["pk", 0]);
-  each(await crossed(FOUR(), other.start("lp"), mine), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank", "2 Leg press", "3 Back squat", "4 Lunge"], route));
-  each(await crossed(FOUR(), other.pick("lu", "W"), mine), (l, route) => assert.deepStrictEqual(l.server, ["W Lunge", "1 Plank", "2 Back squat", "3 Leg press"], route));
-  each(await crossed(FOUR(), other.pick("lp", 1), mine), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank", "2a Back squat + 2b Leg press", "3 Lunge"], route));
+  each(await crossed(FOUR(), other.start("lp"), mine), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank", "2 Leg Press", "3 Back Squat", "4 Lunge"], route));
+  each(await crossed(FOUR(), other.pick("lu", "W"), mine), (l, route) => assert.deepStrictEqual(l.server, ["W Lunge", "1 Plank", "2 Back Squat", "3 Leg Press"], route));
+  each(await crossed(FOUR(), other.pick("lp", 1), mine), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank", "2a Back Squat + 2b Leg Press", "3 Lunge"], route));
 });
 // ---------- the third review (H1): a card he made at the end put back on a number read ----------
 test("H1: Leg press moved to the end, then Plank into its card, crossing the iPad's Delete or warm-up of Leg press and her Start on Plank: never Plank with Lunge, nobody made that (as the release before, with the numbers closed up)", async () => {
   const mine = macPick(["lp", 5], ["pk", 4]);
-  each(await crossed(FOUR(), other.all(other.del("lp"), other.start("pk")), mine), (l, route) => assert.deepStrictEqual(l.server, ["1 Back squat", "2 Lunge", "3 Plank"], route));
-  each(await crossed(FOUR(), other.all(other.pick("lp", "W"), other.start("pk")), mine), (l, route) => assert.deepStrictEqual(l.server, ["1 Back squat", "2 Lunge", "3a Leg press + 3b Plank"], route));
-  each(await crossed(FOUR(), other.start("lp"), mine), (l, route) => { assert.deepStrictEqual(together(l.server), ["Back squat", "Leg press + Plank", "Lunge"], route); assert.ok(tightCards(l.server), route + ": a gap " + l.server); });
+  each(await crossed(FOUR(), other.all(other.del("lp"), other.start("pk")), mine), (l, route) => assert.deepStrictEqual(l.server, ["1 Back Squat", "2 Lunge", "3 Plank"], route));
+  each(await crossed(FOUR(), other.all(other.pick("lp", "W"), other.start("pk")), mine), (l, route) => assert.deepStrictEqual(l.server, ["1 Back Squat", "2 Lunge", "3a Leg Press + 3b Plank"], route));
+  each(await crossed(FOUR(), other.start("lp"), mine), (l, route) => { assert.deepStrictEqual(together(l.server), ["Back Squat", "Leg Press + Plank", "Lunge"], route); assert.ok(tightCards(l.server), route + ": a gap " + l.server); });
 });
 // ---------- the fourth review (I1, I2): guessed, a card he made at the end went past the end ----------
 test("I1: Lunge into Plank's card, then Plank's own number (Plank last), crossing her Start on Plank (with and without a set) or the iPad's join of Plank into Back squat's card; and Step-up added into Plank's card the same way: as the release before, with the numbers closed up", async () => {
   const mine = macPick(["lu", 4], ["pk", 3]);
-  each(await crossed(FOUR(), other.start("pk"), mine), (l, route) => assert.deepStrictEqual(l.server, ["1a Lunge + 1b Plank", "2 Back squat", "3 Leg press"], route));
-  each(await crossed(FOUR(), other.all(other.start("pk"), other.set("pk")), mine), (l, route) => assert.deepStrictEqual(l.server, ["1a Lunge + 1b Plank 1/3", "2 Back squat", "3 Leg press"], route));
-  each(await crossed(FOUR(), other.pick("pk", 1), mine), (l, route) => { assert.deepStrictEqual(together(l.server), ["Back squat + Lunge + Plank", "Leg press"], route); assert.ok(tightCards(l.server), route + ": a gap " + l.server); });
+  each(await crossed(FOUR(), other.start("pk"), mine), (l, route) => assert.deepStrictEqual(l.server, ["1a Lunge + 1b Plank", "2 Back Squat", "3 Leg Press"], route));
+  each(await crossed(FOUR(), other.all(other.start("pk"), other.set("pk")), mine), (l, route) => assert.deepStrictEqual(l.server, ["1a Lunge + 1b Plank 1/3", "2 Back Squat", "3 Leg Press"], route));
+  each(await crossed(FOUR(), other.pick("pk", 1), mine), (l, route) => { assert.deepStrictEqual(together(l.server), ["Back Squat + Lunge + Plank", "Leg Press"], route); assert.ok(tightCards(l.server), route + ": a gap " + l.server); });
   for (const theirs of [other.start("pk"), other.pick("pk", "W")]) each(await crossed(FOUR(), theirs, seq(macAdd("su", "Step-up"), macPick(["su", 4], ["pk", 4]))), (l, route) => {
     assert.ok(together(l.server).includes("Plank + Step-up"), route + ": his new superset split: " + l.server.join(", "));
     assert.ok(tightCards(l.server), route + ": a gap " + l.server);
@@ -246,8 +246,8 @@ test("I1: Lunge into Plank's card, then Plank's own number (Plank last), crossin
 });
 test("I2: a mark that outlived its save (Lunge moved to the end), then Step-up added into Lunge's card with no signal, crossing the iPad's move of Lunge into Back squat's card or her Start on Lunge: Lunge and Step-up stay together, and the other side's change stands", async () => {
   for (const [theirs, check] of [
-    [other.pick("lu", 1, true), (c) => assert.deepStrictEqual(together(c), ["Back squat + Lunge + Step-up", "Leg press", "Plank"])],
-    [other.start("lu"), (c) => { assert.deepStrictEqual(together(c), ["Back squat", "Leg press", "Lunge + Step-up", "Plank"]); assert.ok(/^1a Lunge \+ 1b Step-up$/.test(c[0]), "her Start: Lunge's card first, " + c.join(", ")); }],
+    [other.pick("lu", 1, true), (c) => assert.deepStrictEqual(together(c), ["Back Squat + Lunge + Step-up", "Leg Press", "Plank"])],
+    [other.start("lu"), (c) => { assert.deepStrictEqual(together(c), ["Back Squat", "Leg Press", "Lunge + Step-up", "Plank"]); assert.ok(/^1a Lunge \+ 1b Step-up$/.test(c[0]), "her Start: Lunge's card first, " + c.join(", ")); }],
   ]) {
     const sb = makeSupabase(); coach(sb); sb.seed("ft_clients", C, AVA()); sb.seed("ft_trainings", W, legs(FOUR()), { client_id: C });
     try {
@@ -255,7 +255,7 @@ test("I2: a mark that outlived its save (Lunge moved to the end), then Step-up a
       macPick(["lu", 5])(); hold(); sb.delayMs = 300; fns.flushOne("trainings", W); await tick(5);
       maps.trainings.get(W).rows.find((x) => x.id === "bs").reps = "6"; fns.scheduleSave("trainings", W); hold();
       await landed(); sb.delayMs = 0; sb.setFail({ times: 1e6, message: "Failed to fetch" }); await settle();
-      assert.deepStrictEqual(cards(sb.tables.ft_trainings.get(W).data.rows), ["1 Back squat", "2 Leg press", "3 Plank", "4 Lunge"], "(the setup) his first save landed");
+      assert.deepStrictEqual(cards(sb.tables.ft_trainings.get(W).data.rows), ["1 Back Squat", "2 Leg Press", "3 Plank", "4 Lunge"], "(the setup) his first save landed");
       await seq(macAdd("su", "Step-up"), macPick(["su", 4]))(); await settle();
       onServer(sb, theirs); sb.setFail(null); app.set({ offline: false }); fns.flushOne("trainings", W); await settle(); page(); await settle();
       const server = cards(sb.tables.ft_trainings.get(W).data.rows); check(server); assert.ok(tightCards(server), "a gap " + server); await sync(); assert.deepStrictEqual(cards(maps.trainings.get(W).rows), server);
@@ -265,11 +265,11 @@ test("I2: a mark that outlived its save (Lunge moved to the end), then Step-up a
 // ---------- the fifth review (J1, J2): a mark read as no change, and a pick made while a save was out ----------
 test("J1: Lunge into Back squat's card, then Leg press to the end (back on its number read, 3), crossing her Start on Plank (with and without a set), the iPad's warm-up or join of Plank: each stands; and with five exercises, Plank to the end crossing her Start on Leg press", async () => {
   const mine = macPick(["lu", 1], ["lp", 4]);
-  each(await crossed(FOUR(), other.start("pk"), mine), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank", "2a Back squat + 2b Lunge", "3 Leg press"], route));
-  each(await crossed(FOUR(), other.all(other.start("pk"), other.set("pk")), mine), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank 1/3", "2a Back squat + 2b Lunge", "3 Leg press"], route));
-  each(await crossed(FOUR(), other.pick("pk", "W"), mine), (l, route) => assert.deepStrictEqual(l.server, ["W Plank", "1a Back squat + 1b Lunge", "2 Leg press"], route));
-  each(await crossed(FOUR(), other.pick("pk", 1), mine), (l, route) => { assert.deepStrictEqual(together(l.server), ["Back squat + Lunge + Plank", "Leg press"], route); assert.ok(tightCards(l.server), route + ": a gap " + l.server); });
-  each(await crossed([...FOUR(), ex("cr", "5", "Calf raise")], other.start("lp"), macPick(["lu", 1], ["pk", 5])), (l, route) => assert.deepStrictEqual(l.server, ["1 Leg press", "2a Back squat + 2b Lunge", "3 Calf raise", "4 Plank"], route));
+  each(await crossed(FOUR(), other.start("pk"), mine), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank", "2a Back Squat + 2b Lunge", "3 Leg Press"], route));
+  each(await crossed(FOUR(), other.all(other.start("pk"), other.set("pk")), mine), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank 1/3", "2a Back Squat + 2b Lunge", "3 Leg Press"], route));
+  each(await crossed(FOUR(), other.pick("pk", "W"), mine), (l, route) => assert.deepStrictEqual(l.server, ["W Plank", "1a Back Squat + 1b Lunge", "2 Leg Press"], route));
+  each(await crossed(FOUR(), other.pick("pk", 1), mine), (l, route) => { assert.deepStrictEqual(together(l.server), ["Back Squat + Lunge + Plank", "Leg Press"], route); assert.ok(tightCards(l.server), route + ": a gap " + l.server); });
+  each(await crossed([...FOUR(), ex("cr", "5", "Calf raise")], other.start("lp"), macPick(["lu", 1], ["pk", 5])), (l, route) => assert.deepStrictEqual(l.server, ["1 Leg Press", "2a Back Squat + 2b Lunge", "3 Calf raise", "4 Plank"], route));
 });
 test("J2: a pick made while his save is out is no part of that save's merge: it keeps her Start or the iPad's warm-up, and the next save brings the pick", async () => {
   const during = async (first, theirs, second, later) => {
@@ -284,17 +284,17 @@ test("J2: a pick made while his save is out is no part of that save's merge: it 
     } finally { done(); sb.delayMs = 0; }
   };
   let o = await during(["lu", 1], other.start("lp"), ["pk", 1], other.pick("lp", "W"));
-  assert.deepStrictEqual(o.a, ["1 Leg press", "2a Back squat + 2b Lunge", "3 Plank"], "the first save kept her Start");
-  assert.deepStrictEqual([o.final, o.mac], [["W Leg press", "1a Back squat + 1b Lunge + 1c Plank"], ["W Leg press", "1a Back squat + 1b Lunge + 1c Plank"]], "the iPad's warm-up and his join");
+  assert.deepStrictEqual(o.a, ["1 Leg Press", "2a Back Squat + 2b Lunge", "3 Plank"], "the first save kept her Start");
+  assert.deepStrictEqual([o.final, o.mac], [["W Leg Press", "1a Back Squat + 1b Lunge + 1c Plank"], ["W Leg Press", "1a Back Squat + 1b Lunge + 1c Plank"]], "the iPad's warm-up and his join");
   o = await during(["lu", 1], other.pick("pk", "W"), ["lp", 4], other.start("lp"));
-  assert.deepStrictEqual(o.a, ["W Plank", "1a Back squat + 1b Lunge", "2 Leg press"], "the first save kept the iPad's warm-up");
-  assert.ok(o.final[0] === "W Plank" && together(o.final).includes("Back squat + Lunge") && tightCards(o.final), "the warm-up and his superset: " + o.final.join(", ")); assert.deepStrictEqual(o.mac, o.final);
+  assert.deepStrictEqual(o.a, ["W Plank", "1a Back Squat + 1b Lunge", "2 Leg Press"], "the first save kept the iPad's warm-up");
+  assert.ok(o.final[0] === "W Plank" && together(o.final).includes("Back Squat + Lunge") && tightCards(o.final), "the warm-up and his superset: " + o.final.join(", ")); assert.deepStrictEqual(o.mac, o.final);
   o = await during(["lu", 1], other.start("pk"), ["pk", 2], other.set("bs"));
-  assert.deepStrictEqual(o.a, ["1 Plank", "2a Back squat + 2b Lunge", "3 Leg press"], "the first save kept her Start");
-  assert.deepStrictEqual(together(o.final), ["Back squat + Lunge", "Leg press + Plank"], "his two supersets: " + o.final.join(", ")); assert.ok(tightCards(o.final)); assert.deepStrictEqual(o.mac, o.final);
+  assert.deepStrictEqual(o.a, ["1 Plank", "2a Back Squat + 2b Lunge", "3 Leg Press"], "the first save kept her Start");
+  assert.deepStrictEqual(together(o.final), ["Back Squat + Lunge", "Leg Press + Plank"], "his two supersets: " + o.final.join(", ")); assert.ok(tightCards(o.final)); assert.deepStrictEqual(o.mac, o.final);
 });
 test("K1: two picks made while his save is out build a card at the end (Lunge to the end, Plank into its card); once it lands, her Start on Leg press or the iPad's warm-up before his next save stands", async () => {
-  for (const [later, want] of [[other.start("lp"), ["1 Leg press", "2 Back squat", "3 Calf raise", "4a Lunge + 4b Plank"]], [other.pick("lp", "W"), ["W Leg press", "1 Back squat", "2 Calf raise", "3a Lunge + 3b Plank"]]]) {
+  for (const [later, want] of [[other.start("lp"), ["1 Leg Press", "2 Back Squat", "3 Calf raise", "4a Lunge + 4b Plank"]], [other.pick("lp", "W"), ["W Leg Press", "1 Back Squat", "2 Calf raise", "3a Lunge + 3b Plank"]]]) {
     const sb = makeSupabase(); coach(sb); sb.seed("ft_clients", C, AVA()); sb.seed("ft_trainings", W, legs([...FOUR(), ex("cr", "5", "Calf raise")]), { client_id: C });
     try {
       await sync(); page(); await settle();
@@ -307,14 +307,14 @@ test("K1: two picks made while his save is out build a card at the end (Lunge to
   }
 });
 test("L1: the first card's own number tapped again (the picker closed on its highlighted number) is no move: her Start on Plank (with and without a set) and the iPad's join of Plank into Back squat's card stand; and with Lunge then moved to the end, her Start on Leg press", async () => {
-  each(await crossed(FOUR(), other.start("pk"), macPick(["bs", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank", "2 Back squat", "3 Lunge", "4 Leg press"], route));
-  each(await crossed(FOUR(), other.all(other.start("pk"), other.set("pk")), macPick(["bs", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank 1/3", "2 Back squat", "3 Lunge", "4 Leg press"], route));
-  each(await crossed(FOUR(), other.pick("pk", 1), macPick(["bs", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1a Back squat + 1b Plank", "2 Lunge", "3 Leg press"], route));
-  each(await crossed(FOUR(), other.start("lp"), macPick(["bs", 1], ["lu", 5])), (l, route) => assert.deepStrictEqual(l.server, ["1 Leg press", "2 Back squat", "3 Plank", "4 Lunge"], route));
+  each(await crossed(FOUR(), other.start("pk"), macPick(["bs", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank", "2 Back Squat", "3 Lunge", "4 Leg Press"], route));
+  each(await crossed(FOUR(), other.all(other.start("pk"), other.set("pk")), macPick(["bs", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1 Plank 1/3", "2 Back Squat", "3 Lunge", "4 Leg Press"], route));
+  each(await crossed(FOUR(), other.pick("pk", 1), macPick(["bs", 1])), (l, route) => assert.deepStrictEqual(l.server, ["1a Back Squat + 1b Plank", "2 Lunge", "3 Leg Press"], route));
+  each(await crossed(FOUR(), other.start("lp"), macPick(["bs", 1], ["lu", 5])), (l, route) => assert.deepStrictEqual(l.server, ["1 Leg Press", "2 Back Squat", "3 Plank", "4 Lunge"], route));
 });
 test("M1: the last card picked onto the picker's last number (it is already last) is numbered past itself, as the release before did: her Start on Plank never puts Calf raise into a card nobody made; and with four, Plank to the end after Leg press joined Lunge, crossing her Start on Leg press", async () => {
   const five = () => [...FOUR(), ex("cr", "5", "Calf raise")];
-  each(await crossed(five(), other.start("pk"), macPick(["pk", 3], ["cr", 5])), (l, route) => { assert.deepStrictEqual(together(l.server), ["Back squat", "Calf raise", "Leg press + Plank", "Lunge"], route); assert.ok(tightCards(l.server), route + ": a gap " + l.server); });
-  each(await crossed(five(), other.all(other.start("pk"), other.set("pk")), macPick(["pk", 3], ["cr", 5])), (l, route) => { assert.deepStrictEqual(together(l.server), ["Back squat", "Calf raise", "Leg press + Plank", "Lunge"], route); assert.ok(tightCards(l.server)); });
-  each(await crossed(FOUR(), other.start("lp"), macPick(["lp", 2], ["pk", 4])), (l, route) => { assert.deepStrictEqual(together(l.server), ["Back squat", "Leg press + Lunge", "Plank"], route); assert.ok(tightCards(l.server)); });
+  each(await crossed(five(), other.start("pk"), macPick(["pk", 3], ["cr", 5])), (l, route) => { assert.deepStrictEqual(together(l.server), ["Back Squat", "Calf raise", "Leg Press + Plank", "Lunge"], route); assert.ok(tightCards(l.server), route + ": a gap " + l.server); });
+  each(await crossed(five(), other.all(other.start("pk"), other.set("pk")), macPick(["pk", 3], ["cr", 5])), (l, route) => { assert.deepStrictEqual(together(l.server), ["Back Squat", "Calf raise", "Leg Press + Plank", "Lunge"], route); assert.ok(tightCards(l.server)); });
+  each(await crossed(FOUR(), other.start("lp"), macPick(["lp", 2], ["pk", 4])), (l, route) => { assert.deepStrictEqual(together(l.server), ["Back Squat", "Leg Press + Lunge", "Plank"], route); assert.ok(tightCards(l.server)); });
 });

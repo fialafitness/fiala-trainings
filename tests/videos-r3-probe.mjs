@@ -14,7 +14,7 @@ const until = async (ok, what) => { for (let i = 0; i < 4000 && !ok(); i++) awai
 const C = "7b2e4d6f-1111-4a3c-9e5b-2d4f6a8c0e1b", W = "7b2e4d6f-2222-4a3c-9e5b-2d4f6a8c0e1b";
 const day = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k); return fns.localIso(d); };
 const ex = (id, label, name) => ({ id, label, name, sets: 3, reps: "8", weights: [], repsDone: [], setsDone: 0, done: false, note: "" });
-const legs = () => ({ id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back squat"), ex("lp", "2", "Leg press")] });
+const legs = () => ({ id: W, clientId: C, title: "Legs", date: day(0), createdAt: "2026-12-01T16:00:00.000Z", completedAt: null, skippedAt: null, rows: [ex("sq", "1", "Back Squat"), ex("lp", "2", "Leg Press")] });
 let n = 0; const bump = (s) => { s.updated_at = "2026-12-03T20:" + String(10 + Math.floor(n / 50) % 50).padStart(2, "0") + ":" + String(10 + (n++ % 50)).padStart(2, "0") + ".000Z"; };
 const P0001 = (m) => Object.assign(new Error(m), { code: "P0001" });
 const NET = () => Object.assign(new Error("Failed to fetch"), { code: "NET" });
@@ -65,7 +65,7 @@ test("R3-1 'paused' on her note on one exercise holds back her deletion on a lat
   const net = sb.rpcs.client_row_post, del0 = sb.rpcs.client_row_post_del; sb.rpcs.client_row_post = async () => { throw NET(); }; sb.rpcs.client_row_post_del = async () => { throw NET(); };   // no signal
   addPost(W, "sq", { text: "Lower back tight on the last set" }); await settle();   // a new note on Back squat waits
   deletePost(W, "lp", "avpost000l1"); await settle();                         // "It's deleted for you and your coach." waits
-  console.log("    waiting: rows queued:", JSON.stringify([...(maps.pendingPostRows.get(W) || [])]), "| postsDel on Leg press:", JSON.stringify(maps.trainings.get(W).rows.find((r) => r.id === "lp").postsDel));
+  console.log("    waiting: rows queued:", JSON.stringify([...(maps.pendingPostRows.get(W) || [])]), "| postsDel on Leg Press:", JSON.stringify(maps.trainings.get(W).rows.find((r) => r.id === "lp").postsDel));
   pause(sb, true); sb.rpcs.client_row_post = net; sb.rpcs.client_row_post_del = del0;   // he pauses her; her signal comes back (still paused)
   app.set({ offline: false }); for (let i = 0; i < 3; i++) { await fns.syncDownNow(); await settle(); await flushVideos(); await settle(); }
   const dels = sb.log.filter((x) => x.rpc === "client_row_post_del").length;
