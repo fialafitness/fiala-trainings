@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="modulepreload" href="./app/win.js">
-<link rel="modulepreload" href="./app/main.js?v=406">
+<link rel="modulepreload" href="./app/main.js?v=407">
 <link rel="modulepreload" href="./app/sync.js">
 <link rel="modulepreload" href="./app/model.js">
 <link rel="modulepreload" href="./app/catalog.js">
@@ -67,7 +67,7 @@
     --fade: 0s;                        /* v399: how long a button fades as the pointer comes over it, and only for a pointer (below): on a touch screen nothing fades. While a fade of opacity, a transform or a filter RUNS, WebKit draws that element as a picture of its own, its words up to half a point off their place, and puts them back as it ends (measured on the iOS 27.2 simulator, a client's row: +0.5 pt as the finger lands, the row touched before it back by as much): the owner's "very tiny movement ... quick up and down" at every touch. An opacity that changes at once moves nothing */
     --swipe-row: #e5e5ea;              /* a workout row swiped to its actions: iOS systemGray5, as Apple's swiped rows (measured, iOS 27.2) */
     --swipe-label: rgba(60,60,67,0.6);  /* the title under a swipe action: iOS secondary label (measured 138,138,142 on white, the glyphs' core) */
-    --swipe-preview: #006072;          /* the Preview capsule, its one job (his pick, 10 Nov: "I do like the peacock teal"): a deep concierge-clinic teal (measured: The Lanby's peacock pill #004253, lifted to read on black), one value in both modes; white on it 7.2:1. His Steel blue is saved for its Bible meaning, rest (a rest timer) */
+    --swipe-time: #006072;             /* the Time capsule, its one job (v407; Preview's until then: his pick, 10 Nov, "I do like the peacock teal"): a deep concierge-clinic teal (measured: The Lanby's peacock pill #004253, lifted to read on black), one value in both modes; white on it 7.2:1. His Steel blue is saved for its Bible meaning, rest (a rest timer) */
     --swipe-skip: #c7c7cc;             /* the Skip capsule: systemGray3, as Reminders' Details (measured 199,199,204) */
     --swipe-clip: padding-box;          /* while a row is out the card's white stops inside its clear edge: no white line round the gap */
     --inset: #f2f2f4; --inset-field: #ffffff;   /* (--inset-field unused since v393: a superset has no panels) a superset: each exercise on a grey panel inside the white card, its boxes white on it */
@@ -312,7 +312,10 @@
   html { -webkit-text-size-adjust: 100%; overscroll-behavior-x: none; }   /* Safari: no text inflation when the phone turns, no sideways rubber band; the type follows the phone's Text Size setting through the root size (see fitText), the way a native app does, not through pinch */
   #typeProbe { position: absolute; left: -9999px; top: 0; font: -apple-system-body; visibility: hidden; }   /* a hidden line in the system font: its size is the Text Size setting */
   body { touch-action: pan-x pan-y; }                /* scroll, never pinch or double-tap zoom: a zoomed page is what drifts side to side in Safari */
-  main { overflow-x: clip; }
+  /* ONE sideways clip above the page, never two (v407, the owner's screenshot of 29 Dec 2026, "the swipe also lifts a little bit"): main had one of its own
+     inside the body's until then, and with one inside the other WebKit cuts with a box 33 million points tall, where its numbers place a layer only to the
+     nearest point or two: a row stood 1.3 points too high for as long as it was slid (4 pixels of the screenshot), and whatever else on the page moved or
+     faded 1.45 too high to 0.88 too low (measured in WebKit's own layers); with the body's alone each stands in its place, to the screen's pixel (row-still.test.js) */
   body { overflow-x: clip; }                         /* the page sliding off under the swipe back never widens the page, on every device (v286: the iPhone's home-screen app widened it too now, 402 to 804 points as the page slid off, and the phone could zoom out to fit: the two pages side by side at half size); clip, unlike hidden, makes no scroller of body. The viewport's minimum-scale=1 and shrink-to-fit=no keep WebKit from zooming out to fit a page laid out wider than the screen at all */
   main > section:not([hidden]) { display: flow-root; }   /* a section keeps its first child's top margin inside it (nothing on screen moves): its copy under the swipe then lays out exactly like it, at any depth (the home's title margin made the copy 20 points low, measured 7 Nov) */
   body {
@@ -763,6 +766,7 @@
   .pv-day:empty { display: none; }
   .pv-day .missed { color: var(--danger); }
   .pv-today { font-weight: 600; color: var(--text-primary); }   /* v405 (his pick A, in white, 29 Dec 2026): today's workout, so it is known from the others while sliding between them */
+  .pv-time { font-variant-numeric: tabular-nums; } .pv-day.tp-on .pv-time { display: inline-block; white-space: nowrap; }   /* v407: the time, a piece of its own; while its wheel is up its box keeps the width it opened with (main.js pvTime) and a longer time runs on past it, so the line never wraps or moves, as on the workout's page */
   .pv-day.st-done { color: var(--done); font-weight: 500; } .pv-day.st-skip { color: var(--chip-plan-ink); font-weight: 500; } .pv-day.st-miss { color: var(--danger); font-weight: 500; } .pv-day.st-part { color: var(--part); font-weight: 500; }   /* (v397: Unfinished in its orange) */   /* History's and the missed ones say what they are, the whole line in their colour (his picks, 11 Nov): "✓ Finished", "Skipped", "Missed" */
   .pv-cards.st-done .pv-card.done { border-color: var(--done); background: linear-gradient(var(--done-tint), var(--done-tint)), var(--pv-card); }   /* a finished workout's cards as History's own page draws them (his pick A, without its number squares): the fern edge and wash on the ones done (.block.done); one skipped with nothing logged, or never started, plain, as its page keeps it (.block.done.skipped: no fern anywhere) */
   .pv-cards.st-done .pv-card.done .pv-foot { color: var(--done); }
@@ -2625,7 +2629,7 @@
   .swipe-act .sa-cap { position: relative; flex: none; width: 61px; height: 37px; border-radius: 18.5px; background: var(--brand-fill); color: #ffffff; }   /* Apple's two-line rows: a 61 x 37 capsule, the title under it */
   .swipe-act .sa-cap .mi { position: absolute; top: 50%; left: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; transition: left 200ms ease, margin-left 200ms ease; }
   .swipe-act.sa-skip .sa-cap { background: var(--swipe-skip); }
-  .swipe-act.sa-prev .sa-cap { background: var(--swipe-preview); }           /* Preview: his peacock teal, beside Skip's grey and Reschedule's purple */
+  .swipe-act.sa-time .sa-cap { background: var(--swipe-time); }              /* Time (v407, in Preview's place): his peacock teal, between Skip's grey and Reschedule's purple */
   .swipe-act.sa-read .sa-cap { background: var(--swipe-skip); }        /* v376: Read, a notification's, in Skip's grey (his pick B) */
   .swipe-act.sa-del .sa-cap { background: var(--danger); }            /* Delete: the app's one red, as every Delete (Move to keeps Reschedule's purple, his pick, 12 Nov) */
   .armed .swipe-act:last-child .sa-cap .mi { left: 20px; margin-left: 0; }      /* armed (the row's edge within 81 points of its start): the outer icon at its capsule's leading edge, as Apple's */
@@ -3728,7 +3732,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=406").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=407").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

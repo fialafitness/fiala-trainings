@@ -4173,11 +4173,11 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   // (a Mac's way). Two fingers on a Mac's trackpad open and close it but stop there (below): the actions are clicked. Skip asks first, with
   // the workout page's own sheet; the workout page holds both too (its "…" and its Skip workout): Apple, never a gesture only. The trainer's
   // view of a client's page swipes the same (his pick, 9 Nov): his Reschedule takes any day, as his date on the workout page ("Move to") does.
-  const RS_GAP = 11.67, RS_BETWEEN = 10.33, RS_END = 10.67, RS_HOLD = 8, RS_ARM_EDGE = 81, RS_FLICK = 0.3, RS_ARM_PAST = 50;   // RS_FLICK: px per ms; a let-go faster than this goes its own way. RS_ARM_PAST: never armed while merely open (a 320-point phone or a large Text Size with a missed workout's three actions): 50 past the open width at least, the room a row of two already has on the narrowest phone (205 - 154.67)
+  const RS_GAP = 11.67, RS_BETWEEN = 10.33, RS_END = 10.67, RS_HOLD = 8, RS_ARM_EDGE = 81, RS_FLICK = 0.3, RS_ARM_PAST = 50;   // RS_FLICK: px per ms; a let-go faster than this goes its own way. RS_ARM_PAST: never armed while merely open (a 320-point phone or a large Text Size with a row's three actions): 50 past the open width at least, the room a row of two already has on the narrowest phone (205 - 154.67)
   const SA_CALENDAR = '<svg class="mi" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4.2 2.9h7.6c1.2 0 2.2 1 2.2 2.2v7c0 1.2-1 2.2-2.2 2.2H4.2C3 14.3 2 13.3 2 12.1v-7c0-1.2 1-2.2 2.2-2.2zM3.5 6.6v5.5c0 .4.3.7.7.7h7.6c.4 0 .7-.3.7-.7V6.6z"/><path fill="currentColor" d="M5 8h1.6v1.6H5zM7.2 8h1.6v1.6H7.2zM9.4 8H11v1.6H9.4zM5 10.2h1.6v1.6H5zM7.2 10.2h1.6v1.6H7.2z"/><path d="M5.2 1.5v2.2M10.8 1.5v2.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';   // the calendar filled, as Apple's swipe actions use the fill variants (HIG, SF Symbols)
   const SA_SKIP = '<svg class="mi" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 3.4v9.2c0 .6.6.9 1.1.6l7-4.6c.4-.3.4-.9 0-1.2l-7-4.6C3.6 2.5 3 2.8 3 3.4z"/><rect x="11.6" y="2.6" width="2" height="10.8" rx="1" fill="currentColor"/></svg>';   // forward.end.fill: skip, as media controls draw it
   const REPS_DEFAULT = "10";                                          // blank reps read as 10: the reps field's grey, the client's filled-in value, the preview
-  const SA_EYE = '<svg class="mi" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 3.6c3.1 0 5.6 2.1 6.7 4.1a.6.6 0 0 1 0 .6C13.6 10.3 11.1 12.4 8 12.4S2.4 10.3 1.3 8.3a.6.6 0 0 1 0-.6C2.4 5.7 4.9 3.6 8 3.6zm0 2.1a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z"/></svg>';   // eye.fill: Preview, as Apple's Quick Look
+  const SA_CLOCK = '<svg class="mi" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1.3 8A6.7 6.7 0 1 1 14.7 8A6.7 6.7 0 1 1 1.3 8ZM7.13 3.9L7.13 8A0.87 0.87 0 0 0 8 8.88L11.1 8.88A0.87 0.87 0 0 0 11.1 7.13L9.23 7.13A0.35 0.35 0 0 1 8.88 6.78L8.88 3.9A0.87 0.87 0 0 0 7.13 3.9Z"/></svg>';   // clock.fill: Time (v407), the clock beside a client's local time (NAME_ICONS.time), filled as the swipe's others are
   const SA_FOLDER = '<svg class="mi" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1.6 4.1C1.6 3.3 2.2 2.7 3 2.7H6.05C6.47 2.7 6.87 2.89 7.13 3.22L7.9 4.2H13C13.8 4.2 14.4 4.8 14.4 5.6V11.9C14.4 12.7 13.8 13.3 13 13.3H3C2.2 13.3 1.6 12.7 1.6 11.9Z"/></svg>';   // folder.fill: Move to, the folder New folder draws without its plus (Notes moves a note with a folder)
   const SA_TRASH = '<svg class="mi" viewBox="-7.3 -3.3 62.6 62.6" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M17.75 0.5H30.25A4.5 4.5 0 0 1 34.75 5V10.25H31V6.5A2.5 2.5 0 0 0 28.5 4H19.5A2.5 2.5 0 0 0 17 6.5V10.25H13.25V5A4.5 4.5 0 0 1 17.75 0.5ZM1.45 10.25H46.55A1.45 1.45 0 0 1 48 11.7V12.2A1.45 1.45 0 0 1 46.55 13.65H1.45A1.45 1.45 0 0 1 0 12.2V11.7A1.45 1.45 0 0 1 1.45 10.25ZM5 13.65H43L41.25 50.5A5 5 0 0 1 36.25 55.5H11.75A5 5 0 0 1 6.75 50.5ZM14.5 19.78L15 46.28A1.5 1.5 0 0 0 18 46.22L17.5 19.72A1.5 1.5 0 0 0 14.5 19.78ZM22.5 19.75L22.5 46.25A1.5 1.5 0 0 0 25.5 46.25L25.5 19.75A1.5 1.5 0 0 0 22.5 19.75ZM30.5 19.72L30 46.22A1.5 1.5 0 0 0 33 46.28L33.5 19.78A1.5 1.5 0 0 0 30.5 19.72Z"/></svg>';   // trash.fill: Delete, the menu's own trash (MI.trash) filled, its three slits cut through, as Apple's swiped rows show it
   const SA_READ = '<svg class="mi" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M2.19 5.61L7.39 2.11Q8 1.7 8.61 2.11L13.81 5.61L8 9.42Z"/><path d="M1.6 6.78L8 10.98L14.4 6.78V12.4A1.6 1.6 0 0 1 12.8 14H3.2A1.6 1.6 0 0 1 1.6 12.4Z"/></svg>';   /* v376 (his pick B of 12 Dec 2026, "Ok let's do just read", after the picture .claude/mockups/inbox-swipe/Swipe-to-clear.jpg): Read, an open envelope filled as Apple's swipe actions use the fill variants, its fold cut through */
@@ -4228,6 +4228,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   }
   function rsBegin(li, quiet) {                                     // a row starts to move: it and its actions, measured as they are now (quiet: put back open by a redraw, no grey fading in)
     if (li && li._going === true) return null;                      // (v376 check round 4, R4-1) a notification read on its way off the list moves no more
+    if (!quiet && popClose) popClose();                              // (v407, check round 1, B's F1) a bubble goes as a row begins to slide, as at a scroll and as in the preview: the time's wheel had hung on beside the next row, and over the full swipe's days, unseen, it took the first tap
     const prev = li._rs && li._rs.busy ? li._rs : null;              // a row still closing after a finger moved on to another one: the same row, taken up again as it is (never a second state whose close would take its actions from under the finger)
     if (prev && rs !== prev) { if (rs) rsSettle(rs, 0, 0); rs = prev; }
     if (rs && rs.li === li) {                                       // the open or settling row, taken up again where it is on the screen (a settle has already set its x to where it was going)
@@ -8614,19 +8615,19 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const open = () => { if (settingsOpen === "history") openFromHistory(t.id); else openAsRow(t.id); };   // on History the page is a settings page over the client's: it has to come off first
     b.addEventListener("click", (e) => { askEat(e); open(); });       /* ((v364's round 9, R9-3) a double tap's second eaten: on her page today's row lies where Complete set comes up, and it logged set 1) */
     li.dataset.tid = t.id; li.dataset.mode = mode; li.appendChild(b);   /* (v390: the mode its line was drawn in, for rowTime's repaint) */
-    if (missed) {                                                        // the missed workout's choices (his pick B, 10 Nov): a "…" where the chevron would be, opening Do it today, Reschedule, Skip and Preview, as Apple keeps an overdue row plain and its choices in a menu; the touch and hold gives the same four, its swipe every row's three (his ask, 10 Nov: Do it today only here)
+    if (missed) {                                                        // the missed workout's choices (his pick B, 10 Nov): a "…" where the chevron would be, opening Do it today, Reschedule, Skip and Preview, as Apple keeps an overdue row plain and its choices in a menu; the touch and hold gives the same four, its swipe Skip and Reschedule (his ask, 10 Nov: Do it today only here)
       const more = document.createElement("button"); more.type = "button"; more.className = "miss-more"; more.setAttribute("aria-label", "More");
       more.innerHTML = DOTS;
       more.addEventListener("click", (e) => { e.stopPropagation(); const items = missItems(t.id); if (items.length) showMenu(more, items, { align: "right", focus: e.detail === 0 }); });   // a keyboard's Enter or VoiceOver's activation (detail 0) goes into the menu
       li.appendChild(more);                                              // after the row's button: read after it, and its own tap
     }
-    if (swipe && (mode === "today" || mode === "next" || mode === "part" || missed) && canSwipeRow(t)) {   // swiped to the left: Preview, Skip and Reschedule behind the row (the workout page holds the last two: its Skip workout and its "…"); a missed workout's the same three, its Do it today in its "…" and touch and hold (his ask, 10 Nov: "keep do it today … the sliding menu can only have reschedule skip and preview to keep it clean")
+    if (swipe && (mode === "today" || mode === "next" || mode === "part" || missed) && canSwipeRow(t)) {   // swiped to the left: Skip, Time and Reschedule behind the row (v407, the owner's ask of 29 Dec 2026: "I don't need the preview on the swipe of the workout can we change that to add time", "Just make add time and reschedule next to each other", and of its word, "Maybe it can say just time ?": a tap on the row opens its preview since v405; before, Preview, Skip and Reschedule). A missed workout's, Skip and Reschedule: its row says no time, and its Do it today is in its "…" and its touch and hold (his ask, 10 Nov)
       li.classList.add("swipe-row");
       const layer = document.createElement("div"); layer.className = "swipe-acts"; layer.setAttribute("aria-hidden", "true");
-      const act = (cls, icon, label, run) => { const b = document.createElement("button"); b.type = "button"; b.className = "swipe-act " + cls; b.tabIndex = -1; b.innerHTML = '<span class="sa-cap">' + icon + '</span><span class="sa-lbl">' + label + '</span>'; b.addEventListener("click", (e) => { e.stopPropagation(); run(); }); return b; };
+      const act = (cls, icon, label, run) => { const b = document.createElement("button"); b.type = "button"; b.className = "swipe-act " + cls; b.tabIndex = -1; b.innerHTML = '<span class="sa-cap">' + icon + '</span><span class="sa-lbl">' + label + '</span>'; b.addEventListener("click", (e) => { e.stopPropagation(); run(e); }); return b; };
       const skip = act("sa-skip", SA_SKIP, "Skip", () => { if (rs && rs.li === li) rsSettle(rs, 0, 0); rowSkip(t.id); });   // asks first, as the workout page does
-      const prev = act("sa-prev", SA_EYE, "Preview", () => { if (rs && rs.li === li) rsSettle(rs, 0, 0); openPreview(t.id); });   // innermost, on the same swipe as Skip and Reschedule (his pick, 10 Nov): a look at the workout, the row closing as it opens
-      layer.append(...(anyLogged(t) ? [prev] : [prev, skip]), act("sa-resched", SA_CALENDAR, "Reschedule", () => { if (rs && rs.li === li) rsFire(rs); else rowReschedule(t.id); }));   // outermost: the full swipe's
+      const time = act("sa-time", SA_CLOCK, "Time", (e) => { if (rs && rs.li === li) rsSettle(rs, 0, 0); askEat(e); rowTime(t.id, li, e); });   // v407: beside Reschedule, the time by the day, as in the row's touch and hold: the same wheel at the row, which closes as it opens (askEat here too, as after a menu's row: the workout finished on another device a moment ago and the redraw still held back, no wheel comes, and a double tap's second opened that workout). Time, set or not: "Change Time" had no room beside Reschedule
+      layer.append(...(anyLogged(t) ? [] : [skip]), ...(!missed && canTime(t) && timeOnRow(t) ? [time] : []), act("sa-resched", SA_CALENDAR, "Reschedule", () => { if (rs && rs.li === li) rsFire(rs); else rowReschedule(t.id); }));   // outermost: the full swipe's
       li._full = () => rowReschedule(t.id);
       li.appendChild(layer);                                             // last, under the row's own parts: they slide off it
       li._ctx = () => (missed ? missItems(t.id) : rowMenu(t.id, li)); li._ctx.ok = () => canSwipeRow(trainings.get(t.id)); li._ctx.open = open; li._ctx.stays = () => previewFirst(trainings.get(t.id));   // a right-click: the same actions, at the pointer; a touch and hold: the same under the lifted row, a tap on which opens it (stays: its preview, over this page)
@@ -8803,7 +8804,8 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     $("trainingEmpty").hidden = list.length > 0;
     };
     cardsDraw(c, list, $); lightRow();
-    if (pv && !pg) { const pt = trainings.get(pv.id); if (pt && pt.clientId === c.id && (S.clientMode || canPlan(c))) {   /* (check round 10, J-1: a record shut while its preview is up: it closes) */ const more = $("pvMore"), y0 = popClose && popAnchor === more ? more.getBoundingClientRect().top : null; paintPreview(pt); if (popClose && popAnchor === more && (menuRows(pvItems(pt)) !== popRows || more.getBoundingClientRect().top !== y0)) popClose(); } else closePreview(); } else if (pv) pvArrows();   // a sync's redraw: the preview shows the workout as it is now (its "…" menu closes if what it offers changed, or if the "…" moved: the sheet sits at the screen's foot as tall as its workout, and the menu stays where it was placed), or goes with it; a slide under way paints where it lands, its arrows and its "…" at once (Skip's and Delete's own redraw as the slide to the next workout begins: the one skipped or deleted is no longer either side of it)
+    if (pv && !pg) { const pt = trainings.get(pv.id); if (pt && pt.clientId === c.id && (S.clientMode || canPlan(c))) {   /* (check round 10, J-1: a record shut while its preview is up: it closes) */ const at = pvPops() ? popAnchor : null, foot = () => at.getBoundingClientRect().bottom, y0 = at ? foot() : null; paintPreview(pt); if (at && popClose && popAnchor === at && ((at === $("pvMore") ? menuRows(pvItems(pt)) !== popRows : !pvCanTime(pt)) || foot() !== y0)) popClose(); } else closePreview(); } else if (pv) pvArrows();   // a sync's redraw: the preview shows the workout as it is now (its "…" menu closes if what it offers changed, or if the "…" moved: the sheet sits at the screen's foot as tall as its workout, and the menu stays where it was placed; v407: so does the time's wheel, once its day line says no time or has moved, and any other redraw leaves it turning), or goes with it; a slide under way paints where it lands, its arrows and its "…" at once (Skip's and Delete's own redraw as the slide to the next workout begins: the one skipped or deleted is no longer either side of it)
+    if (popClose && tpKey && tpKey !== "dp" && !canTime(trainings.get(tpKey))) popClose();   // v407 (check round 1, A's F2): the time's wheel up at a row whose workout a sync finished, skipped or deleted goes with it, as the workout page's own and the preview's do: it stood on over the next row, its turns kept nowhere
     $("delClientConfirm").hidden = true; $("delClient").hidden = false;
   }
 
@@ -9978,22 +9980,24 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       if (e.key === "Escape") close(); else if (isMenu && (e.key === "ArrowDown" || e.key === "ArrowUp") && pop.contains(document.activeElement)) { const rs = [...pop.querySelectorAll(".wopt")].filter((x) => !x.closest("[inert]")), i = rs.indexOf(document.activeElement), to = rs[i < 0 ? 0 : clamp(i + (e.key === "ArrowDown" ? 1 : -1), 0, rs.length - 1)]; e.preventDefault(); if (to) to.focus(); } };   // ↑ ↓ go from row to row, as in a Mac's menu (the sets' list has 20)
     let refollow = null;                                             // (v389) a question that follows its X: set below
     const onScroll = (e) => { if ((e && pop.contains(e.target)) || pulledBack(e && e.target)) return; if (refollow) { refollow(); return; } close(); };   /* (v389, check rounds 2 and 3, SB-1, SC-1, SC-2) a question follows its X through any scroll and goes once the X is out of sight (again, below): its own sheet brought the X into sight as it asked; a box or a list scrolled back as the keys went down had closed it as it came up; a scroll by hand took it off the screen with the X */   /* (v376 check rounds 7-9: not the list drawn back at its end as a read row's place closes up; his own scroll, a wheel, keys or two fingers, closes it as ever) */   /* (v376 check round 7, R7-2: not the scroll a read row's place closing up draws back at the end of a list) */   // the page scrolled: the bubble goes; a long list scrolling inside itself stays (a scroll listened for in capture hears every scroll)
+    const born = performance.now();                                  // opts.calm (v407, the time's wheel): a tap outside in its first 350 ms closes nothing and lands on nothing: the second of a double tap on what opened it had closed the wheel as it came, the time it had just written left standing
     let down = null, eat = null;                                     // a tap outside closes the bubble and goes no further (as a system menu's dismissing tap): nothing under it is pressed or given focus; a finger that drags the page does not close it
     const uneat = () => { if (eat) { document.removeEventListener("mousedown", eat, true); eat = null; } };
     const onDown = (e) => {
       if (pop.contains(e.target)) { down = null; return; }
       if (lift) { down = { x: e.clientX, y: e.clientY }; return; }   // over the dimmed page nothing under the tap can take focus or a press, and a cancelled press makes iOS hold the tap's click (see onUp)
-      e.preventDefault(); down = { x: e.clientX, y: e.clientY };     // no mouse events follow a cancelled pointerdown, so a field under the tap is not focused (focus is mousedown's doing); on the phone that mousedown comes after pointerup, so it is eaten there too
+      const now = performance.now(), hit = e.timeStamp > now - 2000 && e.timeStamp < now ? e.timeStamp : now;   // the press's own moment (check round 1, B's F2): a page busy as the wheel comes hears the second tap late
+      e.preventDefault(); down = { x: e.clientX, y: e.clientY, calm: !!(opts && opts.calm) && hit - born < 350 };     // no mouse events follow a cancelled pointerdown, so a field under the tap is not focused (focus is mousedown's doing); on the phone that mousedown comes after pointerup, so it is eaten there too
       uneat(); eat = (ev) => { ev.preventDefault(); uneat(); }; document.addEventListener("mousedown", eat, true); setTimeout(uneat, 400);
     };
     const onUp = (e) => {
-      if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null; if (moved > 10) { uneat(); return; }
+      if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), calm = down.calm; down = null; if (moved > 10) { uneat(); return; }
       if (lift) { clearTimeout(liftLate); liftLate = setTimeout(close, 600); return; }   // a touch and hold's menu: the dimmed page's own click closes it (liftClick). Closing here changed the page under the tap, and iOS then held that tap's click 0.4 s and gave it to what was under the dim (measured: the calendar day); the click comes at once when nothing changes (measured: 35 ms)
       if (e.button === 0 && e.isPrimary) {                            // only a primary tap is followed by a click; a right or middle button, or a second finger, is not, and must not leave the swallower waiting for someone else's click
         const swallow = (ev) => { ev.stopPropagation(); ev.preventDefault(); disarm(); }, disarm = () => { document.removeEventListener("click", swallow, true); document.removeEventListener("pointerdown", disarm, true); uneat(); };
         document.addEventListener("click", swallow, true); document.addEventListener("pointerdown", disarm, true); setTimeout(disarm, 400);   // the click that follows this tap is the dismissal, not a press on what lies under
       }
-      close();
+      if (!calm) close();
     };
     if (lift) liftClick = (e) => {                                    // the dimmed page's click: the menu closes; on the lifted workout it opens it, as Apple's open what they lift (measured: Contacts opens the contact)
       const v = lift.vis, onItem = !!(v && e.clientX >= v.left && e.clientX <= v.right && e.clientY >= v.top && e.clientY <= v.bottom);
@@ -10056,9 +10060,10 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     showMenu(it, items, { at, focus: !pressed, back, onClose: () => it.classList.remove("ctx-on") });   // (with no press, focus goes into the menu, as a system menu takes it)
   });
   const timeOnRow = (t) => { const st = todoState(t); return st === "going" ? effDate(t) === today() : st !== "part"; };   // v397 (check round 3, F-1): whether a row says its workout's time, and so whether its touch and hold offers one: not Unfinished, nor one in progress today that is another day's (its preview and its page say it)
-  const rowMenu = (id, li) => [                                          // a workout row's right-click and touch and hold: its swipe's actions, outermost first: Reschedule (the full swipe's), Skip, then Preview; Reschedule and Skip ask before they act (the days, the reasons); no ellipsis (his pick, 10 Nov)
+  const timeWord = (t) => (timeOf(t) ? "Change Time" : "Add Time");       // what the time's action says in the touch and hold and in the preview's "…" (the swipe's button: Time)
+  const rowMenu = (id, li) => [                                          // a workout row's right-click and touch and hold: its swipe's actions, outermost first: Reschedule (the full swipe's), Add Time, Skip; then Preview, here alone since v407; Reschedule and Skip ask before they act (the days, the reasons); no ellipsis (his pick, 10 Nov)
     { label: "Reschedule", icon: MI.calendar, onPick: () => rowReschedule(id) },
-    ...(canTime(trainings.get(id)) && timeOnRow(trainings.get(id)) ? [{ label: timeOf(trainings.get(id)) ? "Change Time" : "Add Time", icon: MI_CLOCK, onPick: (e) => rowTime(id, li, e) }] : []),   // v390 (his ask: "hold on up next"): right under Reschedule
+    ...(canTime(trainings.get(id)) && timeOnRow(trainings.get(id)) ? [{ label: timeWord(trainings.get(id)), icon: MI_CLOCK, onPick: (e) => rowTime(id, li, e) }] : []),   // v390 (his ask: "hold on up next"): right under Reschedule
     ...(anyLogged(trainings.get(id)) ? [] : [{ label: "Skip", icon: MI.skip, onPick: () => rowSkip(id) }]),
     { label: "Preview", icon: MI.eye, onPick: () => openPreview(id) },
     ...rowDeleteItem(id),
@@ -10081,11 +10086,11 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     return ok;
   }
   const miToday = () => MI.calendar.replace("</svg>", '<text x="8" y="12.3" text-anchor="middle" font-size="5.6" font-weight="600" fill="currentColor" stroke="none">' + Number(today().slice(8)) + "</text></svg>");   // Do it today: the calendar with today's date on it, as Reminders marks its Today
-  const missItems = (id) => [                                        // a missed workout's "…", touch and hold and right-click (his pick B, 10 Nov): Do it today (the likeliest; only here, not on its swipe), then the swipe's own, outermost first: Reschedule (the days), Skip (its reasons), Preview
+  const missItems = (id) => [                                        // a missed workout's "…", touch and hold and right-click (his pick B, 10 Nov): Do it today (the likeliest; only here, not on its swipe), then the swipe's own, outermost first: Reschedule (the days), Skip (its reasons); Preview
     { label: "Do it today", icon: miToday(), onPick: () => doToday(id) },
     { label: "Reschedule", icon: MI.calendar, onPick: () => rowReschedule(id) },
     ...(anyLogged(trainings.get(id)) ? [] : [{ label: "Skip", icon: MI.skip, onPick: () => rowSkip(id) }]),
-    { label: "Preview", icon: MI.eye, onPick: () => openPreview(id) },   // last of the swipe's, as on it: the innermost
+    { label: "Preview", icon: MI.eye, onPick: () => openPreview(id) },
     ...rowDeleteItem(id),
   ];
   // touch and hold: the phone's right-click (his pick, 10 Nov: "do 4"), with the same menus, opened the way iOS 27.2 opens them (measured on
@@ -11136,7 +11141,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   }
   // ---------- the workout preview (his ask, 10 Nov: "I want to be able to see preview of the workout cleanly … at the bottom … go to workout and
   // cancel"; "it can look like my closed cards in actual workout", "not exactly like that but aesthetically pleasing and simple", "no green
-  // lines", "it can say start workout … whatever Apple would say"). A row's swipe (Preview, beside Skip and Reschedule), its touch and hold
+  // lines", "it can say start workout … whatever Apple would say"). The calendar, a tap on a row with nothing logged (v405), its touch and hold
   // and a missed workout's "…" open a sheet on the page's grey: the workout's title and day, then its cards as Apple draws an inset grouped
   // list, one card per number (a superset together): each exercise's number (quiet), its name, and "4 sets · 10 reps" under it, a hairline
   // from the name to the card's edge between them; a finished card says so in a quiet line, nothing green; Start workout (Apple's Fitness
@@ -11203,16 +11208,24 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     return m ? "Phase " + m.phase + (pn ? " \u00b7 " + pn : "") + " \u00b7 Week " + m.stage : S.view.program;
   }
   const pvToday = (t) => !pvTpl(t) && effDate(t) === today();         // v405: a workout whose day is today, by this device's own day (one in progress planned for another day stands on the Today card too: its own day is said, no Today)
-  function pvFill(t, titleEl, dayEl, cardsEl) {                        // a workout's page: its title, its day, its cards (the list's own, or the one sliding in beside it)
-    const span = (cls, text) => { const s = document.createElement("span"); s.className = cls; s.textContent = text; return s; };
-    const tpl = pvTpl(t); titleEl.textContent = tpl ? pvTplName(t) : pvName(t);
+  const pvSpan = (cls, text) => { const s = document.createElement("span"); s.className = cls; s.textContent = text; return s; };
+  const pvWord = (t) => {                                              // what its page says it is, first on the line under its name ("" for one still to do), and that state's colour
+    const tpl = pvTpl(t), state = tpl ? "todo" : pvState(t);
+    return [state, { done: "\u2713 Finished", skip: !S.clientMode && lateCancelled(t) ? "Late cancel" : "Skipped", miss: !S.clientMode && lateCancelled(t) ? "Late cancel" : "Missed", part: "Unfinished" }[state] || ""];   /* (v355; v397: unfinished) */
+  };
+  function pvDayLine(t, dayEl) {                                       // the line under its name: today's says Today first, then its state, its day and its time
+    const span = pvSpan, tpl = pvTpl(t), [state, word] = pvWord(t);
     const now = pvToday(t), long = tpl ? tplPlace() : fmtDayLong(effDate(t) || ""), day = now ? long.replace(/ (?=\d+$)/, "\u00a0") : long;   // a template has no day (its stored date is a placeholder): the page it is on (v405: today's line, a word longer, never breaks between the month and its day)
-    const state = tpl ? "todo" : pvState(t), word = { done: "\u2713 Finished", skip: !S.clientMode && lateCancelled(t) ? "Late cancel" : "Skipped", miss: !S.clientMode && lateCancelled(t) ? "Late cancel" : "Missed", part: "Unfinished" }[state];   /* (v355; v397: unfinished) */
-    dayEl.className = "pv-day" + (word ? " st-" + state : ""); cardsEl.className = "pv-cards" + (word ? " st-" + state : "");   // History's and the missed ones in their colour (his picks, 11 Nov): the day line and the cards, as History's own page draws a finished one; one still to do plain
-    const first = now ? [span("pv-today", "Today"), document.createTextNode("\u00a0\u00b7 ")] : [], rest = day + (!tpl && timeOf(t) ? "\u00a0\u00b7 " + fmtTime(timeOf(t)).replace(/ /g, "\u00a0") : "");   // v405 (the owner's ask of 29 Dec 2026: "next to day and time can we give people clear way to see it's today just in case they start scrolling between workouts ?"; the pick A after the picture `.claude/mockups/today-preview/Today-in-preview.jpg`, and white after `Today-white-or-green.jpg`): the word Today before the rest, in the title's ink, whatever the workout's state: green, red and orange on this line are its states', and purple is something to tap. As Apple's Fitness writes its planned workouts
+    const up = !word && dayEl === $("pvDay") && popClose && popAnchor === dayEl && tpKey === t.id ? dayEl.querySelector(".pv-time") : null;   // v407: its time's wheel is up (pvTime): a sync's redraw keeps the time's own piece, whose words follow the wheel, as wide as it was
+    dayEl.className = "pv-day" + (word ? " st-" + state : "") + (up ? " tp-on" : "");
+    const first = now ? [span("pv-today", "Today"), document.createTextNode("\u00a0\u00b7 ")] : [], time = tpl || word ? "" : fmtTime(timeOf(t)).replace(/ /g, "\u00a0"), at = up || (time ? span("pv-time", time) : null);   // v405 (the owner's ask of 29 Dec 2026: "next to day and time can we give people clear way to see it's today just in case they start scrolling between workouts ?"; the pick A after the picture `.claude/mockups/today-preview/Today-in-preview.jpg`, and white after `Today-white-or-green.jpg`): the word Today before the rest, in the title's ink, whatever the workout's state: green, red and orange on this line are its states', and purple is something to tap. As Apple's Fitness writes its planned workouts
     if (word) dayEl.replaceChildren(...first, span({ done: "finished", skip: "skipped", part: "unfinished" }[state] || "missed", word), document.createTextNode(day ? " \u00b7 " + day : ""));   // it says what it is first (a missed one in red, as its row does)
-    else if (now) dayEl.replaceChildren(...first, document.createTextNode(rest));
-    else dayEl.textContent = rest;   /* (check round 7, K-2) the time whole, a break only after the dot, as the lists' (it broke "12:45" over "PM") */   // v390: and its time ("Monday, Dec 21 \u00b7 5:30 PM", the approved picture)
+    else if (now || at) dayEl.replaceChildren(...first, document.createTextNode(day + (at ? "\u00a0\u00b7 " : "")), ...(at ? [at] : []));   /* (check round 7, K-2) the time whole, a break only after the dot, as the lists' (it broke "12:45" over "PM") */   // v390: and its time ("Monday, Dec 21 \u00b7 5:30 PM", the approved picture)
+    else dayEl.textContent = day;
+  }
+  function pvFill(t, titleEl, dayEl, cardsEl) {                        // a workout's page: its title, its day, its cards (the list's own, or the one sliding in beside it)
+    const span = pvSpan, [state, word] = pvWord(t); titleEl.textContent = pvTpl(t) ? pvTplName(t) : pvName(t);
+    pvDayLine(t, dayEl); cardsEl.className = "pv-cards" + (word ? " st-" + state : "");   // History's and the missed ones in their colour (his picks, 11 Nov): the day line and the cards, as History's own page draws a finished one; one still to do plain
     const cards = groupsOf(t.rows).map((g) => {
       const st = cardClosed(t, g) ? groupSummary(g, !g.rows.every((r) => r.done)) : null;   // (v395: a card a finished workout closed half done shows what was logged)
       const card = document.createElement("div"); card.className = "pv-card" + (st && !st.skipped ? " done" : "");   // done as its page marks a card (.block.done): finished, or finished early with sets logged; skipped with nothing logged, or never started, plain (the review's catch: a finished workout's preview had made every card green)
@@ -11243,10 +11256,11 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const say = $("pvSay"); if (say.textContent && say.textContent !== pvLine(t)) say.textContent = "";   // VoiceOver's line never tells of another workout or an old day
     pvFit(); pvArrows(); pvTitleRoom();                               // (a sync's redraw: it may scroll now, or no longer; the workouts either side may have changed)
   }
-  function openPreview(id) {                                           // the calendar, a row's tap while nothing is logged (openAsRow, v405), its swipe's Preview, its touch and hold, a missed workout's "…"
+  function openPreview(id) {                                           // the calendar, a row's tap while nothing is logged (openAsRow, v405), its touch and hold, a missed workout's "…"
     const t = trainings.get(id); if (!t || pv || S.asking) return false;   // (another question up: it waits for that one; a template's from its row on the Templates pages)
     if (!S.clientMode) { const c = clients.get(t.clientId); if (c && !canPlan(c)) { childBlocked(c); return false; } }   // v374: a child's workout stays shut until a parent agrees (the Today circles, the calendar's chips)
     if (bnCur && !bnOpen) bnHide(false);                               // v405 (check round 1, F3): a message's banner up as it opens goes, unread, as when a set's sheet opens (openFinishEarly): it lay over the preview's cross and "…", out of reach
+    if (popClose) popClose();                                        // v407 (check round 1, A's F5 and F6): a row's wheel or menu still up goes (another row's press let go a little to the side; Return on another row, on a calendar's day or on a template's card): it stood over the preview, and the preview's own "…" opened out of reach, its layer taken for one of the page's behind
     cardReady($("pvSheet")); paintPreview(t);
     const bg = $("pvSheet"); pv = { id, at: performance.now(), step: hasState(), back: document.activeElement, behind: [...document.body.children].filter((el) => el !== bg && !el.inert && !(el.hidden && (el.id === "whenBg" || (el.classList && el.classList.contains("sheet-bg"))))) };   // (what was inert already, as #ctxLift, stays so; the menu layer and the other sheets, hidden, stay usable: the preview's "…" opens them over it)
     for (const el of pv.behind) el.inert = true;                       // the page behind is out of reach until the sheet goes, as every sheet's
@@ -11256,7 +11270,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     return true;
   }
   function closePreview(refocus) {                                    // refocus: closed by a keyboard or VoiceOver (Escape, the cross's Enter): its place goes back where it was (the "…" it came from, else the row), as the menus and the day picker give it back; a tap leaves focus where WebKit put it (no ring on a row nobody chose)
-    if (!pv) return false; const p = pv; pv = null; if (askOpen) askOpen(false); if (sk) closeSkip(); if (dp) closeDatePicker(); clearTimeout(pvAnim); pvAnim = null; pvUnhear(pvDrag); pvDrag = null; { const g = pg; pg = null; cardLater($("pvSheet"), () => { pvReset(); pvSlideReset(g); pvBarReset(); }); } $("pvSay").textContent = ""; if (popClose && popAnchor === $("pvMore")) popClose(); $("pvSheet").hidden = true; $("pvSheet").inert = false; document.body.classList.remove("pv-up"); for (const el of p.behind) el.inert = false; S.asking = false;   // (a question up over it goes with it, as UIKit dismisses what is above a sheet it takes away)
+    if (!pv) return false; const p = pv; pv = null; if (askOpen) askOpen(false); if (sk) closeSkip(); if (dp) closeDatePicker(); clearTimeout(pvAnim); pvAnim = null; pvUnhear(pvDrag); pvDrag = null; { const g = pg; pg = null; cardLater($("pvSheet"), () => { pvReset(); pvSlideReset(g); pvBarReset(); }); } $("pvSay").textContent = ""; if (pvPops()) popClose(); $("pvSheet").hidden = true; $("pvSheet").inert = false; document.body.classList.remove("pv-up"); for (const el of p.behind) el.inert = false; S.asking = false;   // (a question up over it goes with it, as UIKit dismisses what is above a sheet it takes away)
     if (p.step) { if (nav.depth > 0) { nav.depth--; histQuiet(1); } navTrim(); }   // v405: closed by anything but the phone's Back: its step goes too
     if (refocus) { const drawn = (el) => typeof el.getClientRects !== "function" || el.getClientRects().length > 0, b = p.back, ok = b && b !== document.body && b.isConnected !== false && drawn(b) && !(b.closest && b.closest(".swipe-acts")); const day = !ok && b && b.dataset && b.dataset.day ? [...$("vClient").querySelectorAll('button[data-day="' + b.dataset.day + '"]')].find((x) => x.tabIndex >= 0 && drawn(x)) : null; const to = ok ? b : day || $("vClient").querySelector('li[data-tid="' + CSS.escape(p.id) + '"] > button'); if (to && typeof to.focus === "function") to.focus({ preventScroll: true }); }   // (gone: off the page, or not drawn, as a row of a list that went with it; a calendar day a redraw drew anew: the same day, the week's or the month's shown, never a side month's; else the row)
     rsFlush();                                                        // what a sync brought while it was pulled or springing
@@ -11399,7 +11413,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       if (ax >= PV_SIDE && ax >= PV_CONE * ay && e.cancelable && !pg) { e.preventDefault(); d.slide = dx > 0 ? PV_SIDE : -PV_SIDE; pvSlideStart(); return; }   // sideways, within 30 degrees of level: a slide to the workout before or after (refused at once, so iOS starts no scroll of the list; it follows from the next move, never a jump)
       if (!d.top) { if (ay >= PV_SLOP) pvDrop(); return; }            // a scrolled list: up or down is its own scroll, and the sheet stays for that touch (measured)
       if ((d.inList && dy <= -PV_SLOP) || (ax > PV_SLOP && ax > ay)) { pvDrop(); return; }   // up, the list scrolls; between 30 and 45 degrees nobody's
-      if (dy >= PV_SLOP) { d.on = true; d.from = cardLand($("pvSheet")); pvDim = pvDimNow(); if (popClose && popAnchor === $("pvMore")) popClose(); }   // (its "…" menu goes as the sheet starts to move, as a slide takes it)
+      if (dy >= PV_SLOP) { d.on = true; d.from = cardLand($("pvSheet")); pvDim = pvDimNow(); if (pvPops()) popClose(); }   // (its "…" menu, or the time's wheel, goes as the sheet starts to move, as a slide takes it)
     }
     if (d.on && !d.inList && e.cancelable) e.preventDefault();       // the header's pull is ours (nothing is refused until the pull itself, so a tap on the cross that rolls a point stays a tap); on the list nothing ever is, and iOS scrolls it as its own
     pvSample(d, e, dy);
@@ -11525,7 +11539,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     rsFlush();                                                        // a sync's redraw that waited for it
   }
   function pvSlideReset(g = pg) { pg = null; if (g && g.peek) g.peek.remove(); if (g && g.out) g.out.remove(); const sc = $("pvScroll"), bar = $("pvBar"); sc.style.transition = ""; sc.style.transform = ""; bar.style.removeProperty("--pv-veil-x"); bar.style.removeProperty("--pv-veil-tr"); }
-  const pvSlideStart = () => { pg = { dir: 0, to: null, x: 0, peek: null, settling: false, finish: null }; if (popClose && popAnchor === $("pvMore")) popClose(); return pg; };
+  const pvSlideStart = () => { pg = { dir: 0, to: null, x: 0, peek: null, settling: false, finish: null }; if (pvPops()) popClose(); return pg; };
   function pvGo(dir) {                                               // an arrow, a key, or after Skip or Delete: the same slide on its own; a slide still landing lands at once first (two quick taps: two workouts, as the month's arrows)
     if (!pv || pvDrag || pvAnim) return false;
     if (pg && pg.finish) pg.finish(); if (pg || !pv) return false;
@@ -11541,17 +11555,35 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     move(d) { if (pvWx === null || !pg || pg.settling) return true; const W = pvW(); pvWx = Math.max(-W, Math.min(W, pvWx + d)); pvFollow(pvWx); return Math.abs(pvWx) >= W; },
     end() { if (pvWx === null) return; pvWx = null; if (pg && !pg.settling) pvLetGo(monthLetGo("cal", pg.x, pvW())); },
   };
-  function pvItems(t) {                                              // the "…": Do it today on a missed one (first, as its row's), Reschedule and Skip on any still to do; the coach's own view adds Copy workout, Save as template and, last and red, Delete workout. History's workouts (finished, skipped, missed after a week) have none: no "…" at all (his rule, 11 Nov), their page has the rest; except the coach's own view of a finished one: Copy workout and Save as template (his ask, 12 Nov: "in finished workouts preview for coaches view ... bring the 3 dot button and give me option to save as template and copy workout")
+  function pvItems(t) {                                              // the "…": Do it today on a missed one (first, as its row's), Reschedule, Add Time (v407) and Skip on any still to do; the coach's own view adds Copy workout, Save as template and, last and red, Delete workout. History's workouts (finished, skipped, missed after a week) have none: no "…" at all (his rule, 11 Nov), their page has the rest; except the coach's own view of a finished one: Copy workout and Save as template (his ask, 12 Nov: "in finished workouts preview for coaches view ... bring the 3 dot button and give me option to save as template and copy workout")
     if (!t || isTemplateClient(t.clientId)) return [];
     const id = t.id, todo = canSwipeRow(t), mine = coachMore(t), items = [];
     if (!todo && !(mine && t.completedAt)) return [];
     if (pvMissed(t)) items.push({ label: "Do it today", icon: miToday(), onPick: () => doToday(id) });
-    if (todo) items.push({ label: "Reschedule", icon: MI.calendar, onPick: () => rowReschedule(id) }, ...(anyLogged(t) ? [] : [{ label: "Skip", icon: MI.skip, onPick: () => pvSkip(id) }]));
+    if (todo) items.push({ label: "Reschedule", icon: MI.calendar, onPick: () => rowReschedule(id) }, ...(pvCanTime(t) ? [{ label: timeWord(t), icon: MI_CLOCK, onPick: (e) => pvTime(id, e) }] : []), ...(anyLogged(t) ? [] : [{ label: "Skip", icon: MI.skip, onPick: () => pvSkip(id) }]));   // v407: Add Time by Reschedule, as in the row's touch and hold
     if (mine) {
       items.push({ label: "Copy workout", icon: MI.copy, onPick: () => pvCopy(id) }, { label: "Save as template", icon: MI.save, onPick: () => pvSave(id) });   // as the workout page's "…" (his pick, 12 Nov: on a workout still to do too)
       if (todo) items.push({ label: "Delete workout", icon: MI.trash, danger: true, onPick: () => pvDelete(id) });
     }
     return items;
+  }
+  // Add Time in the preview (v407, the owner's ask of 29 Dec 2026: "can I have add time from the ... button in preview", after the picture
+  // .claude/mockups/time-preview-swipe/Add-Time-options.jpg): the app's one wheel for a workout's time (openTimePick), centred under the day line, where
+  // the time shows as it turns. It is offered only where that line says a time: never a missed or an unfinished workout's, as their rows' touch and hold.
+  const pvCanTime = (t) => canTime(t) && pvState(t) === "todo";
+  const pvPops = () => !!popClose && (popAnchor === $("pvMore") || popAnchor === $("pvDay"));   // what hangs in the preview: its "…" menu, or the time's wheel
+  function pvTime(id, e) {
+    const day = $("pvDay"), sc = $("pvScroll"), t = () => trainings.get(id), here = () => !!pv && pv.id === id, piece = () => day.querySelector(".pv-time"), line = () => { if (here() && t()) pvDayLine(t(), day); };
+    const open = () => {
+      if (!here() || pg || pvAnim || !pvCanTime(t())) return;
+      openTimePick(day, { key: id, align: "center", back: () => ($("pvMore").hidden ? pvFocusTo() : $("pvMore")), get: () => timeOf(t()), ok: () => canTime(t()),
+        set: (v, had) => { setTime(id, v, had); if (!piece()) line(); },   // its first time, written before the wheel is placed: the line may need a second row for it
+        show: (v) => { const p = piece(); if (p && here()) p.textContent = fmtTime(v).replace(/ /g, "\u00a0"); },
+        done: () => { line(); if (here()) pvFit(); rowLine(id); } }, e);   // the day line alone, and the row on the page behind: no card is drawn under the finger whose tap closed the wheel
+      const p = popAnchor === day && piece(); if (p) { p.style.width = p.getBoundingClientRect().width + "px"; day.classList.add("tp-on"); }   // as wide as it stands until the wheel goes, a longer time running on past it: the line never wraps or moves as it turns (as the workout page's)
+    };
+    if (!((sc.scrollTop || 0) >= 1)) { open(); return; }
+    sc.scrollTop = 0; pvHeader(); requestAnimationFrame(() => requestAnimationFrame(open));   // scrolled: back to its top first, one scroll, for the line the wheel hangs from; the wheel once that scroll has been told (any scroll closes a bubble)
   }
   $("pvMore").addEventListener("click", (e) => { if (!pv || !pvSettled(e) || pvAnim) return; if (pg && pg.finish) pg.finish(); if (!pv || pg) return; const items = pvItems(trainings.get(pv.id)); if (items.length) showMenu($("pvMore"), items, { align: "right", focus: e.detail === 0 }); });   // (a slide still landing lands first; one still under the fingers opens nothing)
   function pvOn(id) {                                                // after Skip or Delete (his pick, 11 Nov): the next workout, else the one before, as Mail goes on to the next message; the last one closes the preview
@@ -11705,6 +11737,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (!o.ok()) return;
     if (popClose && popAnchor === anchor && tpKey === o.key) { popClose(); return; }   /* (check round 2, D-2) its own button pressed again (a Return on it, or Tab round to it): it closes, as Calendar's pill */
     if (popClose) popClose();   /* (D-2) any bubble up closes before this one is built: the old wheel's close took the new one's look and key */
+    if (e) askEat(e);                                                  // v407 (check round 1, A's F3) a double tap's second click lands on nothing, as after a menu's row: with the phone on its side the wheel lies over the workout page's own time, and that click picked the number under it ("5:30 PM" became 3:30 PM, saved)
     const held = anchor === $("tTime") ? $("tTimeText") : null; if (held) held.style.width = held.getBoundingClientRect().width + "px"; if (o.tint) anchor.classList.add("tp-on");   /* (check rounds 2, 6 and 7, D-3, J-1, K-1) the time's box kept as wide as it was before the wheel, "Add Time" too, before its first time is written, its words running on past it as the wheel turns: the line never wraps or moves, as it opens, turns or closes (a steady 4.9em wrapped it at the largest Text Sizes as it opened; Add Time's first time, narrower or wider, moved it 46 points) */
     const pad = (x) => String(x).padStart(2, "0"), had = o.get(); let v = had;
     if (!v) { v = nextHour(new Date()); o.set(v, had); }   // Add Time: the next whole hour, at once, as Reminders' Time switch and Calendar's new event (measured on the iOS 27.2 simulator); Remove Time takes it back
@@ -11723,7 +11756,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (o.tint) anchor.classList.add("tp-on"); tpKey = o.key; if (o.show) o.show(v);
     let close = null, gone = false;
     del.addEventListener("click", (ev) => { ev.stopPropagation(); askEat(ev); gone = true; for (const c of cols) c.stop(); if (o.ok()) o.set("", had); if (close) close(); });
-    close = openPop(anchor, { back: o.back, align: o.align, beforeClose: () => { if (!gone) for (const c of cols) c.now(); }, onClose: () => { for (const c of cols) c.stop(); if (held) held.style.width = ""; pop.classList.remove("tpick"); if (live != null) pop.setAttribute("aria-live", live); pop.removeAttribute("aria-label"); anchor.classList.remove("tp-on"); if (tpKey === o.key) tpKey = null; if (o.done) o.done(); } });   // what stands under the band is kept as it closes, as the Health details' wheel
+    close = openPop(anchor, { back: o.back, align: o.align, calm: true, beforeClose: () => { if (!gone) for (const c of cols) c.now(); }, onClose: () => { for (const c of cols) c.stop(); if (held) held.style.width = ""; pop.classList.remove("tpick"); if (live != null) pop.setAttribute("aria-live", live); pop.removeAttribute("aria-label"); anchor.classList.remove("tp-on"); if (tpKey === o.key) tpKey = null; if (o.done) o.done(); } });   // what stands under the band is kept as it closes, as the Health details' wheel
     for (const c of cols) c.place();
     if (e && byKeys(e)) cols[0].el.focus({ preventScroll: true });   // a keyboard's or VoiceOver's: into the wheel, its arrows turning it
   }
@@ -11731,10 +11764,15 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const t = trainings.get(S.view.id); if (!t || S.view.name !== "training") return; const id = t.id, here = () => S.view.name === "training" && S.view.id === id;
     openTimePick($("tTime"), { key: id, tint: true, get: () => timeOf(trainings.get(id)), set: (v, had) => setTime(id, v, had), ok: () => here() && canTime(trainings.get(id)), show: (v) => { if (here()) { $("tTimeText").textContent = fmtTime(v); $("tTime").classList.remove("no-time"); } }, done: () => { const cur = trainings.get(id); if (cur && here()) paintWhen(cur); } }, e);
   });
-  function rowTime(id, at, e) {                                          // a held workout's Add Time (his ask: "hold on up next"): the wheel at its row (at: the row held; drawn anew meanwhile, found again by its workout)
-    const li = at && at.isConnected !== false ? at : [...document.querySelectorAll("li[data-tid]")].find((x) => x.dataset.tid === id && x.getClientRects().length); if (!li || !canTime(trainings.get(id))) return;
-    const rowNow = () => [...document.querySelectorAll("li[data-tid]")].find((x) => x.dataset.tid === id && x.getClientRects().length) || null, btn = () => { const x = rowNow(); return (x && x.querySelector("button")) || null; };
-    openTimePick(li, { key: id, get: () => timeOf(trainings.get(id)), set: (v, had) => setTime(id, v, had), ok: () => canTime(trainings.get(id)), back: btn, done: () => { const x = rowNow(), cur = trainings.get(id); if (!x || !cur || !x.dataset.mode) return; const s1 = x.querySelector(".sec"), s2 = workoutRow(cur, x.dataset.mode, false).querySelector(".sec"); if (s1 && s2) { s1.replaceChildren(...s2.childNodes); s1.className = s2.className; /* (v397's check round 2, D-1: its parts, the words for VoiceOver alone and the coloured count, not their text run together) */ } } }, e);   /* (check round 2, D-1) the keyboard's place back on the row's own button; (check round 3, F-1) and only the row's line drawn anew, the list never inside the event that closes it (a right-click on another row with the wheel up gave that row no ring, and from the keyboard its menu came at the screen's corner) */   /* (check round 1, B-2) picked from the keyboard or VoiceOver: into the wheel, as the page's own (the time it set was out of reach, and an arrow scrolled the page and closed it) */
+  const rowNow = (id) => [...document.querySelectorAll("li[data-tid]")].find((x) => x.dataset.tid === id && x.getClientRects().length) || null;   // a workout's row as the page shows it now
+  function rowLine(id) {                                                 // a time set or taken off: its row's line says so; no row there (a day of the calendar), nothing to do
+    const x = rowNow(id), cur = trainings.get(id); if (!x || !cur || !x.dataset.mode) return;
+    const s1 = x.querySelector(".sec"), s2 = workoutRow(cur, x.dataset.mode, false).querySelector(".sec"); if (s1 && s2) { s1.replaceChildren(...s2.childNodes); s1.className = s2.className; }   /* (v397's check round 2, D-1: its parts, the words for VoiceOver alone and the coloured count, not their text run together) */
+  }
+  function rowTime(id, at, e) {                                          // a held workout's Add Time (his ask: "hold on up next"), and (v407) its swipe's Time: the wheel at its row (at: the row held or swiped; drawn anew meanwhile, found again by its workout)
+    const li = at && at.isConnected !== false ? at : rowNow(id); if (!li || !canTime(trainings.get(id))) return;
+    const btn = () => { const x = rowNow(id); return (x && x.querySelector("button")) || null; };
+    openTimePick(li, { key: id, get: () => timeOf(trainings.get(id)), set: (v, had) => setTime(id, v, had), ok: () => canTime(trainings.get(id)), back: btn, done: () => rowLine(id) }, e);   /* (check round 2, D-1) the keyboard's place back on the row's own button; (check round 3, F-1) and only the row's line drawn anew, the list never inside the event that closes it (a right-click on another row with the wheel up gave that row no ring, and from the keyboard its menu came at the screen's corner) */   /* (check round 1, B-2) picked from the keyboard or VoiceOver: into the wheel, as the page's own (the time it set was out of reach, and an arrow scrolled the page and closed it) */
   }
   const MI_CLOCK = '<svg class="mi" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.6V8l2.4 1.5"/></svg>';   // the menu's clock, drawn as its calendar
   $("tDate").addEventListener("click", () => {

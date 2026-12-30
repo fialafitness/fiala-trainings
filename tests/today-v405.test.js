@@ -24,7 +24,7 @@ test("a workout of today: Today first on the line under its name, bold and in th
     const day = whole(m.names[0]);
     for (const [k, time] of [["plain", ""], ["timed", "\u00a0\u00b7 " + nb(m.clock[0])], ["going", "\u00a0\u00b7 " + nb(m.clock[1])]]) {
       assert.strictEqual(m[k].text, "Today\u00a0\u00b7 " + day + time, say(k)); assert.strictEqual(m[k].cls, "pv-day", say(k)); assert.strictEqual(m[k].lines.length, 1, say(k)); assert.ok(m[k].inside, say(k));
-      assert.deepStrictEqual(m[k].kids[0], ["Today", "pv-today", ink.title, "600"], say(k)); for (const x of m[k].kids.slice(1)) assert.deepStrictEqual(x.slice(1), ["", ink.grey, "400"], say(k));
+      assert.deepStrictEqual(m[k].kids[0], ["Today", "pv-today", ink.title, "600"], say(k)); for (const x of m[k].kids.slice(1)) assert.deepStrictEqual(x.slice(1), [time && x === m[k].kids[m[k].kids.length - 1] ? "pv-time" : "", ink.grey, "400"], say(k));   // (v407: the time a piece of its own, its wheel's; the same grey)
     }
   });
 });
@@ -40,7 +40,7 @@ test("one finished today, on its own day or ahead of it, and one skipped today: 
 
 test("as they were: tomorrow's with its time, one weeks away, a missed, an unfinished and an older finished one: no Today, the same words and colours", () => {
   each((m, ink, say) => {
-    assert.deepStrictEqual([m.next.text, m.next.kids], [m.names[1] + "\u00a0\u00b7 " + nb(m.clock[0]), [[m.names[1] + "\u00a0\u00b7 " + nb(m.clock[0]), "", ink.grey, "400"]]], say("next")); assert.deepStrictEqual([m.later.text, m.later.kids.length], [m.names[40], 1], say("later"));
+    assert.deepStrictEqual([m.next.text, m.next.kids], [m.names[1] + "\u00a0\u00b7 " + nb(m.clock[0]), [[m.names[1] + "\u00a0\u00b7 ", "", ink.grey, "400"], [nb(m.clock[0]), "pv-time", ink.grey, "400"]]], say("next")); assert.deepStrictEqual([m.later.text, m.later.kids.length], [m.names[40], 1], say("later"));
     for (const [k, word, cls, st, colour, n] of [["miss", "Missed", "missed", "st-miss", ink.red, -1], ["part", "Unfinished", "unfinished", "st-part", ink.part, -1], ["was", "\u2713 Finished", "finished", "st-done", ink.done, -4]]) assert.deepStrictEqual([m[k].cls, m[k].kids], ["pv-day " + st, [[word, cls, colour, "500"], [" \u00b7 " + m.names[n], "", colour, "500"]]], say(k));
   });
 });

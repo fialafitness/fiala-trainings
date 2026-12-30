@@ -14,7 +14,7 @@ const probe = path.join(path.dirname(fileURLToPath(import.meta.url)), "month-men
 const r = JSON.parse(execFileSync(process.execPath, [probe], { encoding: "utf8", timeout: 60000 }).trim().split("\n").pop());
 
 test("a missed workout's \u2026: Do it today, Reschedule, Skip, Preview; its Skip asks first (the sheet, nothing skipped yet), Skip workout files it as skipped, Cancel leaves it; its Do it today moves it to today", () => {
-  assert.deepStrictEqual(r.missed.rows, ["Do it today", "Reschedule", "Skip", "Preview"], "Do it today first (his pick B, 10 Nov; only here and in touch and hold, not on its swipe), then the swipe's three outermost first, Preview last (innermost on the swipe)");
+  assert.deepStrictEqual(r.missed.rows, ["Do it today", "Reschedule", "Skip", "Preview"], "Do it today first (his pick B, 10 Nov; only here and in touch and hold, not on its swipe), then the swipe's two, outermost first, then Preview (on the swipe too until v407)");
   assert.strictEqual(r.missed.open, true, "the \u2026 opens it"); assert.strictEqual(r.missed.menuClosed, true, "a pick closes it");
   assert.deepStrictEqual({ asked: r.missed.asked, asking: r.missed.asking }, { asked: true, asking: true }, "the same question as the row's swipe and the workout page");
   assert.strictEqual(r.missed.skippedAtOnce, false, "not skipped by the tap itself");
@@ -153,7 +153,7 @@ test("where a right-click's menu goes: its corner at the pointer, turned left or
 
 test("a workout row's menu: Reschedule (the calendar) then Skip (the skip glyph in outline, as a menu has it); the let-go rule both months share", () => {
   const m = fns.rowMenu("w1");
-  assert.deepStrictEqual(m.map((x) => x.label), ["Reschedule", "Skip", "Preview", "Delete"], "the swipe's, outermost first: Preview last of them (innermost on the swipe, his pick 10 Nov); then the coach's Delete (v298)");
+  assert.deepStrictEqual(m.map((x) => x.label), ["Reschedule", "Skip", "Preview", "Delete"], "the swipe's, outermost first, then Preview (innermost on the swipe, his pick 10 Nov, until v407); then the coach's Delete (v298)");
   assert.deepStrictEqual(m.map((x) => x.icon), [fns.menuIcons().calendar, fns.menuIcons().skip, fns.menuIcons().eye, fns.menuIcons().trash]);
   assert.ok(/fill="none"/.test(fns.menuIcons().eye) && /stroke-width="1.5"/.test(fns.menuIcons().eye), "the eye in outline, of the same weight");
   assert.ok(/fill="none"/.test(fns.menuIcons().skip) && /stroke-width="1.5"/.test(fns.menuIcons().skip), "drawn as the calendar beside it is: an outline of the same weight");

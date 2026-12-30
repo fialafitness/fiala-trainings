@@ -53,7 +53,7 @@ if (scene === "tight") await runScene(async (p) => {
   // a day of the longest name: the line's length is the day's own, so every weekday's name is tried in its place (the look alone; the words are the app's)
   for (const [w, h] of [[320, 568], [375, 667], [402, 812]]) for (const px of [17, 22, 25.5]) {
     await p.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: true }); await ev(`$("typeProbe").style.fontSize = "${px}px"; document.dispatchEvent(new Event("visibilitychange")); return true;`); await seed(ALL);
-    out[w + " " + px] = await ev(`const o = []; for (const id of ["plain", "timed", "going", "fin", "skip"]) { await open(id); const d = $("pvDay"), last = d.lastChild, was = last.data; for (const name of ["Wednesday, Nov 30", "Friday, Jan 1", null]) { last.data = name ? was.replace(/[A-Z][a-z]+day, [A-Z][a-z]{2}\\u00a0\\d+/, name.replace(/ (?=\\d+$)/, "\\u00a0")) : was; const r = read(d); o.push([id, name || "as it is", r.lines, r.inside]); } } return { size: parseFloat(getComputedStyle(document.documentElement).fontSize), o };`);
+    out[w + " " + px] = await ev(`const o = []; for (const id of ["plain", "timed", "going", "fin", "skip"]) { await open(id); const d = $("pvDay"), last = [...d.childNodes].find((n) => n.nodeType === 3 && /day, /.test(n.data)), was = last.data; for (const name of ["Wednesday, Nov 30", "Friday, Jan 1", null]) { last.data = name ? was.replace(/[A-Z][a-z]+day, [A-Z][a-z]{2}\\u00a0\\d+/, name.replace(/ (?=\\d+$)/, "\\u00a0")) : was; const r = read(d); o.push([id, name || "as it is", r.lines, r.inside]); } } return { size: parseFloat(getComputedStyle(document.documentElement).fontSize), o };`);
   }
   return out;
 }, { ...PHONE, scale: 1 });

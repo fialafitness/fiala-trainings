@@ -23,10 +23,10 @@ test("the walk: every workout of the client by its day and then as made, History
   assert.deepStrictEqual(r.near, { a: { prev: "m1", next: "b" }, m2: { prev: "om", next: "m1" }, d: { prev: "c", next: null }, f: { prev: null, next: "s" }, gone: { prev: null, next: null } });
 });
 
-test("the \"…\": Reschedule and Skip on any workout still to do; Do it today first on a missed one; the coach's own view adds Copy workout, Save as template (his pick, 12 Nov) and, last and red, Delete workout; on a finished one the coach's own view has Copy workout and Save as template alone (his ask, 12 Nov), the client's still nothing, the \"…\" not there at all (his rule, 11 Nov)", () => {
-  assert.deepStrictEqual(r.items, { coach: ["Reschedule", "Skip", "Copy workout", "Save as template", "!Delete workout"], coachMissed: ["Do it today", "Reschedule", "Skip", "Copy workout", "Save as template", "!Delete workout"], coachFinished: ["Copy workout", "Save as template"],
-    client: ["Reschedule", "Skip"], clientMissed: ["Do it today", "Reschedule", "Skip"], clientFinished: [] });
-  assert.deepStrictEqual(r.menu, { rows: ["Reschedule", "Skip", "Copy workout", "Save as template", "!Delete workout"], bgHidden: false, closedOnSlide: true }, "the menu opens over the preview with those rows, and a slide closes it");
+test("the \"…\": Reschedule, Add Time (v407) and Skip on any workout still to do, no Add Time on a missed one; Do it today first on a missed one; the coach's own view adds Copy workout, Save as template (his pick, 12 Nov) and, last and red, Delete workout; on a finished one the coach's own view has Copy workout and Save as template alone (his ask, 12 Nov), the client's still nothing, the \"…\" not there at all (his rule, 11 Nov)", () => {
+  assert.deepStrictEqual(r.items, { coach: ["Reschedule", "Add Time", "Skip", "Copy workout", "Save as template", "!Delete workout"], coachMissed: ["Do it today", "Reschedule", "Skip", "Copy workout", "Save as template", "!Delete workout"], coachFinished: ["Copy workout", "Save as template"],
+    client: ["Reschedule", "Add Time", "Skip"], clientMissed: ["Do it today", "Reschedule", "Skip"], clientFinished: [] });
+  assert.deepStrictEqual(r.menu, { rows: ["Reschedule", "Add Time", "Skip", "Copy workout", "Save as template", "!Delete workout"], bgHidden: false, closedOnSlide: true }, "the menu opens over the preview with those rows, and a slide closes it");
 });
 
 test("the arrows: dimmed at the first and the last workout; nothing in the sheet's first 350 ms (a double tap's second tap); a tap slides on the month view's curve: the workout it goes to is the preview's at once (its name, its list at its top, still, VoiceOver hears it), as the month view takes its month at the let-go; a copy of the page going out slides away over it and the incoming one comes in beside that (each from its top, out of reach of taps and VoiceOver), the header's veil leaving with the page under it; it lands at 360 ms at the latest (or on the page going out's own transitionend), the copies gone", () => {
@@ -109,7 +109,7 @@ test("Copy workout (the coach's): which client gets it, over the preview; then t
 
 test("Reschedule: the days over the preview (the preview waits; the page behind stays held), then the same workout on its new day, among its new neighbours; Do it today: the same workout, today's, no longer missed", () => {
   assert.deepStrictEqual(r.resched, { during: { open: true, pvInert: true }, closed: { pvInert: false, mainInert: true, asking: true }, now: at("a", false, false), date: true, day: true, near: { prev: "c", next: "d" } });
-  assert.deepStrictEqual(r.today, { before: "Missed", now: at("m1", false, false), date: true, items: ["Reschedule", "Skip", "Copy workout", "Save as template", "!Delete workout"] });
+  assert.deepStrictEqual(r.today, { before: "Missed", now: at("m1", false, false), date: true, items: ["Reschedule", "Add Time", "Skip", "Copy workout", "Save as template", "!Delete workout"] });
 });
 
 test("a missed workout says so before its day, the one red word (as its row says it), and VoiceOver hears it", () => {
@@ -134,7 +134,7 @@ test("a click or a key while a slide is still landing acts on the workout it wen
   assert.deepStrictEqual(r.startMid, { view: "training", id: "b", open: false });
   assert.strictEqual(r.startKey, "b");
   assert.deepStrictEqual(r.startWheel, { full: true, id: "b" });
-  assert.deepStrictEqual(r.moreMid, { menu: true, sliding: false, id: "b", rows: 5 });   // Reschedule, Skip, Copy workout, Save as template, Delete workout
+  assert.deepStrictEqual(r.moreMid, { menu: true, sliding: false, id: "b", rows: 6 });   // Reschedule, Add Time, Skip, Copy workout, Save as template, Delete workout
   assert.deepStrictEqual(r.goneStart, { threw: false, view: "client", open: false });
 });
 
@@ -187,7 +187,7 @@ test("a slide from a scrolled list: the header's veil stays over that list's car
 
 test("the \"…\" is not there when it has nothing to offer (a sync finished the workout: History's now), and back the moment the slide after Skip begins on one still to do; each of its rows its own glyph", async () => {
   assert.deepStrictEqual(r.moreOff, { before: false, id: "a", off: true, underSlide: false, landed: { ...at("b", false, false), off: false } });
-  assert.deepStrictEqual(r.g25, ["calendar", "skip", "copy", "save", "trash"]);
+  assert.deepStrictEqual(r.g25, ["calendar", "clock", "skip", "copy", "save", "trash"]);
   const fs = await import("node:fs"); const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.ok(!html.includes(".pv-more:disabled") && html.includes("@media (hover: hover) and (pointer: fine) { .pv-x:hover:not(:disabled) { opacity: 0.85; } }") && html.includes("  .pv-x.pr:not(:disabled) { opacity: 0.6; }"), "hidden, never dimmed; (v399) pressed it dims, no longer shrinks");
 });

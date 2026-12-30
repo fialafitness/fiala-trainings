@@ -264,7 +264,7 @@ const cardsOf = (hgt) => { const real = document.createElement; document.createE
 { await openOn("a"); byId.get("pvNext").fire("click", { detail: 1 }); await advance(100); const m = fns.monthWheel({ closest: (s) => (s === "#pvBox" ? pvBox : null) });   // two fingers while an arrow's slide lands: it lands at once and they take the next one
   const began = !!(m && m.begin()); if (began) { m.move(-100); m.end(); } await advance(400); out.g23 = { began, on: look().id }; }
 { await openOn("a"); byId.get("pvMore").fire("click", { detail: 1 }); const MI = fns.menuIcons();   // each row of the "…" its own glyph
-  out.g25 = (byId.get("whenPop").children || []).map((b) => Object.keys(MI).find((k) => MI[k] === b.innerHTML) || "?"); key("Escape"); }
+  out.g25 = (byId.get("whenPop").children || []).map((b) => Object.keys(MI).find((k) => MI[k] === b.innerHTML) || (/<circle cx="8" cy="8" r="6.2"\/><path d="M8 4.6V8l2.4 1.5"\/>/.test(b.innerHTML) ? "clock" : "?")); key("Escape"); }   // (Add Time's clock is drawn beside its wheel, not in MI)
 { seed(); maps.clients.set("c3", { id: "c3", name: "Lee", unit: "lb" }); maps.trainings.set("x", { ...W("x", 1, "08:00"), clientId: "c3" }); app.set({ view: { name: "client", id: "c3" } }); fns.render();   // Delete on a client's only workout: the preview closes, the page behind is redrawn
   const listShown = byId.get("trainingEmpty").hidden; fns.openPreview("x"); await advance(400);
   byId.get("pvMore").fire("click", { detail: 1 }); pick("Delete workout").fire("click", {}); await advance(400); byId.get("askYes").fire("click", {}); await flush(); await advance(400);
