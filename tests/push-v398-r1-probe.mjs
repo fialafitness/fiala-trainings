@@ -36,7 +36,7 @@ await runScene(async (p) => {
     held: window.__held ? window.__held.endpoint : null, mark: localStorage.getItem(${JSON.stringify(MARK)}), signedIn: i.get().signedIn, login: !$("vLogin").hidden, sub: s.sub ? s.sub.endpoint : null, saved: s.saved, log: window.__log.splice(0) };`);
   const allow = async (email) => { await seed(email); await ev(`window.__perm = "default"; window.__answer = "granted"; window.__hang = {}; window.__held = null; window.__log.splice(0); return true;`); await toNotif(); await tap("#notifOn"); await sleep(500); return page(); };
   const signOut = () => ev(`const t0 = performance.now(); await fns.signOut(); await __wait(300); return { ms: Math.round(performance.now() - t0) };`);
-  await ev(`fns.pushWait.ask = 900; fns.pushWait.net = 1500; return true;`);   // the waits shortened (15 s, 20 s in the app)
+  await ev(`fns.pushWait.ask = 900; fns.pushWait.net = 1500; return true;`);   // the waits shortened (90 s, 20 s in the app)
 
   // B1: a client's message banner over his Notifications page, Show Conversation, then Back, Back, Back: one step each
   {

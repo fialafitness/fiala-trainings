@@ -201,7 +201,7 @@ const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), ne
 self.addEventListener("push", (event) => {
   let d = {}; try { d = event.data ? event.data.json() : {}; } catch (_) { d = {}; }
   if (!d || typeof d !== "object") d = {};
-  const opts = { body: String(d.body || ""), data: { url: String(d.url || "./") }, icon: alertIcon() };
+  const opts = { body: String(d.body || ""), data: { url: String(d.url || "./") }, icon: alertIcon(), silent: false };   // silent: false, "with a sound" (the owner's "Add the sound", 30 Dec 2026): a Mac plays none for an alert that leaves it unsaid; an iPhone, an iPad and Chrome play theirs either way
   if (d.tag) opts.tag = String(d.tag);
   if (d.open && typeof d.open === "object") opts.data.open = d.open;   // what a tap opens (below)
   const test = typeof d.test === "string" && /^[A-Za-z0-9-]{1,40}$/.test(d.test) ? d.test : "";   // a test alert's own number (v398, check round 5, J1, K1): the page learns it came, here or once it is back on screen

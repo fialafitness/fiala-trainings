@@ -63,7 +63,7 @@ await runScene(async (p) => {
   await tap("#notifOn"); await sleep(500); await ev(`window.__log.splice(0); window.__rpcErr = { code: "P0001", message: "bad address" }; return true;`);
   await tap("#notifOn"); await sleep(500); out.badHost = await page(); await ev(`window.__rpcErr = null; return true;`);
   // no wait without an end (v386's rule): on the iOS 27.2 simulator WebKit's push service never starts and subscribe never answered (measured
-  // 24 Dec 2026); the waits shortened to 0.9 s here (15 s once the question is answered, 20 s for the server, in the app)
+  // 24 Dec 2026); the waits shortened to 0.9 s here (90 s once the question is answered, 20 s for the server, in the app)
   out.waits = await ev(`return fns.pushWait ? { ...fns.pushWait } : null;`);
   await ev(`if (fns.pushWait) { fns.pushWait.ask = 900; fns.pushWait.net = 900; } window.__held = null; window.__perm = "default"; window.__answer = "granted"; window.__hang = { sub: true, question: true }; return true;`);
   await tap("#notifOn"); await sleep(1500); out.questionUp = await page();                              // the question still up: no end to the wait (he may take his time)
@@ -80,7 +80,7 @@ await runScene(async (p) => {
   await tap("#notifTest"); await sleep(100); out.testHanging = await page(); await sleep(1800); out.testHung = await page();   // the test, the server silent
   await ev(`window.__hang = {}; window.__invoke = { data: { devices: 1, sent: 1, gone: 0, failed: 0 }, error: null }; return true;`);
   await tap("#notifTest"); await sleep(500); out.testAfter = await page();
-  await ev(`if (fns.pushWait) { fns.pushWait.ask = 15000; fns.pushWait.net = 20000; } return true;`);
+  await ev(`if (fns.pushWait) { fns.pushWait.ask = 90000; fns.pushWait.net = 20000; } return true;`);
   // a Safari tab on an iPhone (no push there): the Home Screen words, the switch shut
   await ev(`window.__here = false; window.__held = null; return true;`);
   await tap("#back"); await sleep(400); await tap("#setNotif"); await sleep(500); out.tab = await page(); await shot("06-his-page-safari-tab");

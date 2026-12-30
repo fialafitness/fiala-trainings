@@ -228,7 +228,16 @@ test("a moved workout's alert is written on the phone, its day and time as the a
   setClockPick(null);
   const m = fn.alertOf(MOVE(1)); for (const w of [worker({ clock: "never" }), worker({ open: "never" })]) { await w.push(m); assert.strictEqual(w.shown.length, 1); assert.ok(w.shown[0].ms < 1500, "its own words late: the function's stand, a second at most (" + w.shown[0].ms + ")"); }
   const bad = worker(); await bad.push({ ...m, when: { a: "x", d: "soon", t: "17:30", z: "" } }); assert.strictEqual(bad.shown[0].body, m.body, "a day it cannot read: the function's words");
-  for (const a of [DONE(1), NOTE(2), HEALTH(3)].map(fn.alertOf)) { const w = worker({ open: "never" }); await w.push(a); const { ms, ...o } = w.shown[0]; assert.deepStrictEqual(o, { title: a.title, body: a.body, tag: a.tag, icon: "./icon-192.png", data: { url: "./", open: a.open } }); assert.ok(ms < 300, "every other alert at once"); }
+  for (const a of [DONE(1), NOTE(2), HEALTH(3)].map(fn.alertOf)) { const w = worker({ open: "never" }); await w.push(a); const { ms, ...o } = w.shown[0]; assert.deepStrictEqual(o, { title: a.title, body: a.body, tag: a.tag, icon: "./icon-192.png", silent: false, data: { url: "./", open: a.open } }); assert.ok(ms < 300, "every other alert at once"); }
+});
+
+// The owner's "Add the sound" (30 Dec 2026): alerts came to the owner's Mac without one. WebKit plays an alert's sound on an iPhone and an iPad unless the alert says
+// silent: true, on a Mac only if it says silent: false (platformShouldPlaySound in WebKit's webpushd/WebPushDaemon.mm; Apple's WWDC23 session 10120 says the same);
+// Chrome reads silent: false and nothing said alike (boolean silent = false in its notification_options.idl). So every alert says it, whatever it carries.
+test("every alert comes with its sound, on a Mac too: each kind, a test alert, one with nothing in it", async () => {
+  const pushes = [DONE(1), SKIP(2), MOVE(3), NOTE(4), HEALTH(5)].map(fn.alertOf).concat([{ title: "Test Alert", body: "x", url: "./", test: "abc-1" }, { title: "Workout in 1 hour", body: "x", when: { h: "Workout ", m: Date.now() + 36e5, l: 60, a: "Upper Body \u00b7 ", t: "17:30", n: 1 } }, {}, null, "words", 7]);
+  for (const ua of ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148", "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36", null])
+    for (const p of pushes) { const w = worker({ ua }); await w.push(p); assert.strictEqual(w.shown.length, 1); assert.strictEqual(w.shown[0].silent, false, "with its sound: " + JSON.stringify(p) + " on " + ua); }
 });
 
 test("a tap: noted for the page, told to the pages open now, then the app comes up; within WebKit's two seconds whatever the phone's store does", async () => {

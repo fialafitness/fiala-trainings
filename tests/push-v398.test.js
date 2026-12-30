@@ -297,8 +297,8 @@ test("the worker shows every alert, with its words, and a tap brings the app up:
   assert.ok(listeners.push && listeners.notificationclick, "both listen");
   const fire = async (type, ev) => { const w = []; listeners[type]({ ...ev, waitUntil: (p) => w.push(p) }); await Promise.all(w); };
   await fire("push", { data: { json: () => ({ title: "Test Alert", body: "Alerts from Fiala work on this device.", tag: "test", url: "./" }) } });
-  assert.deepStrictEqual(shown.pop(), { title: "Test Alert", o: { body: "Alerts from Fiala work on this device.", data: { url: "./" }, icon: "./icon-192.png", tag: "test" } });
-  await fire("push", { data: null }); assert.deepStrictEqual(shown.pop(), { title: "Fiala", o: { body: "", data: { url: "./" }, icon: "./icon-192.png" } }, "a push with nothing in it still shows an alert");
+  assert.deepStrictEqual(shown.pop(), { title: "Test Alert", o: { body: "Alerts from Fiala work on this device.", data: { url: "./" }, icon: "./icon-192.png", silent: false, tag: "test" } });
+  await fire("push", { data: null }); assert.deepStrictEqual(shown.pop(), { title: "Fiala", o: { body: "", data: { url: "./" }, icon: "./icon-192.png", silent: false } }, "a push with nothing in it still shows an alert");
   await fire("push", { data: { json: () => { throw new Error("not JSON"); } } }); assert.strictEqual(shown.pop().title, "Fiala");
   const note = (url) => ({ notification: { data: { url }, close: () => {} } });
   wins = [{ url: "https://app.fialafitness.com/", focus: async function () { focused.push(this.url); } }];
@@ -370,7 +370,7 @@ test("in the browser: Don't Allow, the server's rules missing, a Safari tab: eac
 });
 
 test("no wait without an end (v386's rule; on the iOS 27.2 simulator WebKit's push service never starts and subscribe never answered, measured 24 Dec 2026): the switch and the test free within their waits, with words; none while the device's question is up", () => {
-  assert.deepStrictEqual(r.waits, { ask: 15000, max: 120000, net: 20000, lead: 5000, room: 5000 }, "15 s once the question is answered, 2 minutes in all, 20 s for the server; a test alert sent 5 s after its answer, 5 s for its way (rounds 4 to 8; no clock rules it out)");
+  assert.deepStrictEqual(r.waits, { ask: 90000, say: 2000, max: 120000, net: 20000, lead: 5000, room: 5000 }, "90 s once the question is answered (15 until 30 Dec 2026), 2 minutes for the question, 20 s for the server; a test alert sent 5 s after its answer, 5 s for its way (rounds 4 to 8; no clock rules it out)");
   const s = (x) => ({ busy: x.busy, checked: x.checked, foot: x.foot });
   assert.deepStrictEqual(s(r.questionUp), { busy: "true", checked: "true", foot: "Get alerts on this iPhone, even when Fiala is closed." }, "the question still up: he may take his time (the switch on while it turns on, check round 1, B8)");
   assert.deepStrictEqual(s(r.questionAnswered), { busy: null, checked: "false", foot: "Couldn\u2019t turn alerts on here. Try again." }, "answered, the push service silent");
