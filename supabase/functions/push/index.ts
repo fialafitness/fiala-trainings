@@ -1,12 +1,14 @@
 // @ts-nocheck   (plain JavaScript: no type checks, so the dashboard's editor marks nothing in red; check round 3)
 // The push function (v398, step 1 of phone alerts: the owner's "Yes" of 23 Dec 2026 to "the Notifications pages ... plus one test alert to
-// your iPhone"; the coach's own alerts since: his "Build mine first" of 28 Dec 2026). It runs on Supabase (Edge Functions, Deno), deployed by
-// hand from the dashboard (see CLAUDE.md, Phone alerts); its one secret, VAPID_PRIVATE_KEY, is set there and never written anywhere in this
-// repo. Plain JavaScript in a .ts file, so the tests run the very same file in Node. It answers two kinds of request.
+// your iPhone"; the coach's own alerts since: his "Build mine first" of 28 Dec 2026; the clients' since the "Build them" of 29 Dec 2026). It
+// runs on Supabase (Edge Functions, Deno), deployed by hand from the dashboard (see CLAUDE.md, Phone alerts); its one secret,
+// VAPID_PRIVATE_KEY, is set there and never written anywhere in this repo. Plain JavaScript in a .ts file, so the tests run the very same file
+// in Node. It answers two kinds of request.
 //
-// POST { kind: "deliver", key } from the database itself (supabase/alerts.sql), as something a client did is due: with that key, which works
-// once, it reads what is due and the coach's devices (push_take), sends each alert to each device in the Inbox's own words, one after the
-// other, and says how it went (push_done): sent, a push service down or too busy (that device again later), an address gone (dropped).
+// POST { kind: "deliver", key } from the database itself (supabase/alerts.sql), as an alert is due: with that key, which works once, it reads
+// what is due, each alert with the addresses it goes to (push_take2: the coach's own to the coach's devices, a client's to that client's
+// alone), sends each to its devices, a device's one after the other, and says how it went (push_done): sent, a push service down or too busy
+// (that device again later), an address gone (dropped). A database without the clients' alerts yet has push_take, the coach's alone.
 //
 // POST { kind: "test", endpoint, delay, id } with a sign-in's own token: one test alert to the device whose address the app sent, when it is
 // one of the devices that sign-in allowed alerts on (push_mine in supabase/push.sql, read with that same token, so only its own; once in 5
@@ -24,7 +26,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const enc = new TextEncoder();
 export const SEND_WAIT = 10000;   // the longest wait for a push service or the database: Apple's held a request it would not take with no answer at all (measured 24 Dec 2026)
 export const CALL_WAIT = 14000;   // the whole call answers within this, under the app's 20 s (check round 1, A2: a slow read, send and drop added up to 30)
-export const DELIVER_WAIT = 90000;   // a call sends the coach's alerts for this long at most, what is left then goes with a later one: the database gives out anew what a call has held for two minutes
+export const DELIVER_WAIT = 90000;   // a call sends alerts for this long at most, what is left then goes with a later one: the database gives out anew what a call has held for two minutes
 const until = (ms) => (typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined);
 const hostOf = (url) => { try { return new URL(url).host; } catch (_) { return "?"; } };
 const SIGNED = new Map();   // one signature an hour for each push service (check round 2, C2: Apple's page, read 24 Dec 2026, "Don't refresh your JWT more frequently than once per hour")
@@ -102,14 +104,25 @@ export async function sendOne(sub, message, privateD, net = fetch, ttl = 300, pu
 
 export const TEST = { title: "Test Alert", body: "Alerts from Fiala work on this device.", url: "./" };   // no tag: a second test while the first still shows comes as an alert of its own, with its sound (check round 1, A5)
 
-// ---------- the coach's own alerts ----------
-export const ALERT_TTL = 86400;   // a phone that is off gets it for a day; Unread and the Inbox in the app keep it anyway
+// ---------- the alerts the server sends by itself ----------
+export const ALERT_TTL = 86400;   // a phone that is off gets it for a day, or for as long as the database says it is worth showing (a reminder: until the workout starts); the app keeps the rest anyway
 const text = (v) => String(v == null ? "" : v).trim();
 const cut = (s, n) => { const c = [...s]; return c.length > n ? c.slice(0, n - 1).join("").trimEnd() + "\u2026" : s; };   // by whole characters: a lock screen shows a few lines, and a push carries 4 KB at most
 const setsDone = (r) => { const n = parseInt(r && r.setsDone, 10); return Number.isFinite(n) ? Math.min(20, Math.max(0, n)) : (r && r.done ? 20 : 0); };   // as doneCount in app/model.js
 // the day and the time in American words: what a phone's older worker shows. The app's own worker writes them anew as that phone writes a day and a time (`when`)
-const dayWords = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); if (!m) return ""; const now = new Date().toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", year: "numeric" }); return new Date(Date.UTC(+m[1], m[2] - 1, +m[3], 12)).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", ...(m[1] === now ? {} : { year: "numeric" }) }); };
+const daysOff = (d, today) => Math.round((Date.parse(d + "T12:00:00Z") - Date.parse(today + "T12:00:00Z")) / 864e5);   // how many days from today; no number when either is none
+const dayWords = (d, today) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); if (!m) return ""; const now = new Date().toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", year: "numeric" }); return new Date(Date.UTC(+m[1], m[2] - 1, +m[3], 12)).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", ...(m[1] === now || Math.abs(daysOff(d, today)) < 300 ? {} : { year: "numeric" }) }); };   // (to a client, with today given: "Fri, Jan 1" three days ahead needs no year)
 const timeWords = (t) => { const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(t || ""); return m ? ((+m[1] + 11) % 12) + 1 + ":" + m[2] + (+m[1] < 12 ? " AM" : " PM") : ""; };
+// a body with a day, a time or both in it (`when`), written out in American words: a the words before, d the day, t the time, z what stands for a
+// time taken off; n: a day that is today or tomorrow says so (1 "Today", 2 "today", inside a sentence); s and e: from one day to another ("Dec 31
+// to Jan 23"; no d then, so a worker that knows no such pair leaves these words as they are); a reminder also carries its title's own: h the words
+// before how long is left, m the moment the workout starts by the clock the server goes by, l the minutes before it that were asked for, o the
+// workout's own day and time, for a phone whose clock is another since (home from a trip: check round 2)
+const whenBody = (w, today) => {
+  const off = w.n ? daysOff(w.d, today) : NaN, near = off === 0 ? "Today" : off === 1 ? "Tomorrow" : "", t = timeWords(w.t), short = (d) => dayWords(d, today).replace(/^\w+, /, "");
+  if (w.e) return w.a + short(w.s) + " to " + short(w.e);
+  return w.a + (!w.d ? t : (near ? (w.n === 2 ? near.toLowerCase() : near) : dayWords(w.d, w.n ? today : "")) + (t ? " at " + t : w.z || ""));
+};
 
 // one alert as the phone gets it: the client's name, what happened in the Inbox's own words (ibWords in app/main.js: tests compare the two),
 // its own name (a repeat takes the first one's place), and what a tap opens
@@ -118,36 +131,79 @@ export function alertOf(a) {
   let body = "", when = null;
   if (a.kind === "done") { const rows = (Array.isArray(a.rows) ? a.rows : []).filter(Boolean), n = rows.filter((r) => r.done && (setsDone(r) > 0 || (Array.isArray(r.repsDone) ? r.repsDone : []).some((v) => text(v)))).length; body = "Finished " + title + " \u00b7 " + n + " of " + rows.length + (rows.length === 1 ? " exercise" : " exercises"); }
   else if (a.kind === "skip") body = "Skipped " + title + (text(a.reason) ? " \u00b7 " + text(a.reason) : "");
-  else if (a.kind === "move") { when = { a: "Moved " + title + " \u00b7 to ", d: text(a.date), t: timeWords(a.time) ? a.time : "", z: a.had && !timeWords(a.time) ? ", no time" : "" }; body = when.a + dayWords(when.d) + (when.t ? " at " + timeWords(when.t) : when.z); }
+  else if (a.kind === "move") { when = { a: "Moved " + title + " \u00b7 to ", d: text(a.date), t: timeWords(a.time) ? a.time : "", z: a.had && !timeWords(a.time) ? ", no time" : "" }; body = whenBody(when); }
   else if (a.kind === "note") { const what = !a.media ? "Note" : a.media === "jpg" ? "Picture" : "Video"; body = (a.gym ? "Gym " + what.toLowerCase() : what + " on " + ex) + (said ? ": " + said : ""); }
   else if (a.kind === "health") body = "Updated Health & Safety";   // never what: it may stand on a locked phone
   else return null;
   return { title: text(a.name) || "Client", body: cut(body, 300), tag: a.event, open: JSON.parse(JSON.stringify(open)), ...(when ? { when } : {}) };
 }
-// what is due, as alerts: a client's skips (or moves) made in one go are one alert, whose tap opens that client's page
-export function gather(list) {
+// how long is left before a workout: the alert's own lead when it goes in time ("in 1 hour", "tomorrow", "now"), else what is really left, from
+// three hours up in hours alone. The app's worker says it anew as the alert shows, by the very same lines (leadWords in sw.js): a phone that was
+// off, or had no signal, gets it late
+const leadWords = (left, lead, tomorrow) => {
+  const l = Number(lead) || 0, real = Math.max(0, Math.round(Number(left) || 0)), near = Math.abs(real - l) <= 2 ? l : real, m = near < 180 ? near : Math.round(near / 60) * 60, h = Math.floor(m / 60), r = m % 60, of = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+  return l === 1440 && tomorrow ? "tomorrow" : m < 1 ? "now" : "in " + [h ? of(h, "hour") : "", r ? of(r, "minute") : ""].filter(Boolean).join(" ");
+};
+const COACH = "Michal";                                              // the one coach, by the first name the app itself uses
+// one alert to a client as the phone gets it: the words of the pictures of 23 to 29 Dec 2026. What the coach did comes from the coach by name, as a message would;
+// what the clock brings says what it is. c: whose it is, so a phone since signed in to another account opens nothing of it;
+// d: the day a new or moved workout is on, so a phone that still holds the old one waits for its own sync
+export function herAlertOf(a) {
+  const title = text(a.title), open = { k: a.kind, c: a.client, t: a.training, r: a.row, p: a.post, d: ["new", "shift"].includes(a.kind) ? a.date : undefined }, n = Number(a.n) || 0; let head = COACH, body = "", when = null;
+  if (a.kind === "soon") {
+    const what = (a.person ? "Session with " + COACH : "Workout") + " "; head = what + leadWords(a.left, a.lead, daysOff(text(a.date), text(a.today)) === 1);
+    when = a.person ? { a: (title ? title + " \u00b7 " : "") + (a.virtual ? "Virtual" : "In person") + " \u00b7 ", d: "", t: text(a.time), z: "" } : { a: (title || "Workout") + " \u00b7 ", d: text(a.date), t: text(a.time), z: "", n: 1 };
+    if (Number(a.starts) > 0) Object.assign(when, { h: what, m: Number(a.starts), l: Number(a.lead) || 0, o: text(a.date) + "T" + text(a.time) });
+  } else if (a.kind === "left") {
+    const of = Number(a.of) || 0; head = "Did you finish " + (title || "your workout") + "?"; body = (n >= of && of > 2 ? "All " + of : n + " of " + of) + (of === 1 ? " set" : " sets") + " done";
+  } else if (a.kind === "new") {
+    const days = text(a.last) && a.last !== a.date, many = "Added " + n + " workouts \u00b7 ";
+    when = n === 1 ? { a: "Added " + (title || "a workout") + " \u00b7 ", d: text(a.date), t: timeWords(a.time) ? a.time : "", z: "", n: 1 } : days ? { a: many, d: "", t: "", z: "", s: text(a.date), e: a.last } : { a: many, d: text(a.date), t: "", z: "", n: 1 };
+  } else if (a.kind === "shift") {
+    if (n === 1) when = { a: "Moved " + (title || "a workout") + " \u00b7 to ", d: text(a.date), t: timeWords(a.time) ? a.time : "", z: a.had && !timeWords(a.time) ? ", no time" : "", n: 2 }; else body = "Moved " + n + " workouts";
+  } else if (a.kind === "say") {
+    const what = !a.media ? "Note" : a.media === "jpg" ? "Picture" : "Video", said = text(a.text); body = (a.gym ? "Gym " + what.toLowerCase() : what + " on " + (text(a.exercise) || "Exercise")) + (said ? ": " + said : "");
+  } else if (a.kind === "pack") {
+    const next = a.renew ? "The next one starts by itself." : "Message " + COACH + " about the next one.", days = n + (n === 1 ? " day" : " days");
+    if (a.k === "s") { head = n + (n === 1 ? " session left" : " sessions left"); body = "Your package is almost used up. " + next; }
+    else if (a.renew) { head = "Package renews " + (n <= 1 ? "tomorrow" : "in " + days); body = next; }
+    else { head = n <= 1 ? "Package ends today" : days + " left"; body = (n <= 1 ? "" : "Your package is almost over. ") + next; }
+  } else return null;
+  if (when) body = whenBody(when, text(a.today));
+  return { title: head, body: cut(body, 300), tag: a.event, open: JSON.parse(JSON.stringify(open)), ...(when ? { when } : {}) };
+}
+const HERS = ["soon", "left", "new", "shift", "say", "pack"];
+// what is due, as alerts: a client's skips (or moves) made in one go are one alert, whose tap opens that client's page. Each goes to the
+// addresses the database gave with it (to), for as long as it says (ttl); all: from a database without the clients' alerts, whose every device
+// is the coach's. One with no addresses of its own goes nowhere
+export function gather(list, all = false) {
   const out = [], by = new Map();
   for (const a of list) {
-    let m = null; try { m = alertOf(a); } catch (_) { console.error("push: one alert could not be worded"); } if (!m) { out.push({ events: [a.event], todo: null, message: null }); continue; }
+    const hers = HERS.includes(a.kind), to = all ? (hers ? [] : null) : Array.isArray(a.to) ? a.to : [], ttl = Math.min(ALERT_TTL, Math.max(60, Number(a.ttl) || ALERT_TTL));
+    let m = null; try { m = hers ? herAlertOf(a) : alertOf(a); } catch (_) { console.error("push: one alert could not be worded"); } if (!m) { out.push({ events: [a.event], todo: null, message: null, to: [], ttl }); continue; }
     const todo = Array.isArray(a.todo) ? a.todo : null, k = a.kind === "skip" || a.kind === "move" ? [a.kind, a.client, JSON.stringify(todo)].join("|") : "", g = k && by.get(k);
     if (g) { g.events.push(a.event); const w = g.message; w.body = (a.kind === "skip" ? "Skipped " : "Moved ") + g.events.length + " workouts"; w.open = { k: "client", c: a.client }; delete w.when; continue; }
-    const one = { events: [a.event], todo, message: m }; out.push(one); if (k) by.set(k, one);
+    const one = { events: [a.event], todo, message: m, to, ttl }; out.push(one); if (k) by.set(k, one);
   }
   return out;
 }
 async function deliver(key, { base, apikey, d, pub, net, wait, end }) {
   const rpc = (name, args) => net(base + "/rest/v1/rpc/" + name, { method: "POST", redirect: "manual", headers: { apikey, "Content-Type": "application/json" }, body: JSON.stringify(args), signal: until(wait) });   // no one's token: the key is what lets it in
   const out = { alerts: 0, devices: 0, sent: 0, busy: 0, gone: 0, refused: 0 };
-  let got = null; try { const r = await rpc("push_take", { p_key: key }); if (r.ok) got = await r.json(); else console.error("push: push_take answered " + r.status); } catch (_) { console.error("push: push_take answered nothing"); }
+  let got = null, all = false;
+  try {
+    let r = await rpc("push_take2", { p_key: key }); if (r.status === 404) { all = true; r = await rpc("push_take", { p_key: key }); }   // not there: alerts.sql from before the clients' alerts
+    if (r.ok) got = await r.json(); else console.error("push: push_take answered " + r.status);
+  } catch (_) { console.error("push: push_take answered nothing"); }
   if (!got || !Array.isArray(got.alerts)) return { ...out, error: "take" };
-  const list = gather(got.alerts), devices = Array.isArray(got.devices) ? got.devices : [], again = new Map(list.map((a) => [a, []])), gone = [];
+  const list = gather(got.alerts, all), devices = Array.isArray(got.devices) ? got.devices : [], again = new Map(list.map((a) => [a, []])), gone = [];
   out.alerts = list.length; out.devices = devices.length; if (!list.length) return out;
-  await Promise.all(devices.map(async (dev) => {   // every device at once, each its alerts in order
+  await Promise.all(devices.map(async (dev) => {   // every device at once, each its own alerts in order
     let busy = false;
     for (const a of list) {
-      if (!a.message || (a.todo && !a.todo.includes(dev.endpoint))) continue;
+      if (!a.message || (a.to && !a.to.includes(dev.endpoint)) || (a.todo && !a.todo.includes(dev.endpoint))) continue;   // another's, or one this device has already
       if (busy || Date.now() > end) { again.get(a).push(dev.endpoint); out.busy++; continue; }   // its push service silent or too busy a moment ago, or this call long enough under way: the rest later too
-      let o = null; try { o = await sendOne(dev, a.message, d, net, ALERT_TTL, pub, wait); } catch (e) { o = { status: 0, gone: false, late: /^(Timeout|Abort)Error$/.test(String(e && e.name)) }; }
+      let o = null; try { o = await sendOne(dev, a.message, d, net, a.ttl, pub, wait); } catch (e) { o = { status: 0, gone: false, late: /^(Timeout|Abort)Error$/.test(String(e && e.name)) }; }
       const st = o.status;
       if (st >= 200 && st < 300) out.sent++;
       else if (o.gone) { gone.push(dev.endpoint); out.gone++; if (o.keys) console.error("push: " + hostOf(dev.endpoint) + " keys unusable"); return; }
@@ -169,7 +225,7 @@ export async function handle(req, env = (k) => Deno.env.get(k), net = fetch) {
   if (!base || !d) { console.error(!base ? "push: SUPABASE_URL is not set" : env("VAPID_PRIVATE_KEY") ? "push: the secret VAPID_PRIVATE_KEY could not be read as a key" : "push: the secret VAPID_PRIVATE_KEY is not set"); return json({ error: "not set up", why: base ? "secret" : "url" }, 503); }   // never the value (check round 2, C3); which step, for the app's words (round 4, H5)
   let body = null; try { body = await req.json(); } catch (_) {}
   const own = !!body && body.kind === "deliver";                    // the database's own call: no sign-in, a key that works once (push_take refuses any other)
-  if (own && !/^[0-9a-f]{64}$/.test(String(body.key || ""))) return json({ error: "unknown" }, 400);
+  if (own && !/^[0-9a-f]{64}$/.test(String(body.key || ""))) return json({ error: "unknown", clients: true }, 400);   // clients: this copy knows the clients' alerts (the check after a deploy asks so)
   if (!own && !/^Bearer \S+$/.test(auth)) return json({ error: "not signed in" }, 401);
   if (!(await keyOk(d, pub))) { console.error("push: the secret VAPID_PRIVATE_KEY is not the private half of the app's key"); return json({ error: "not set up", why: "secret" }, 503); }   // the whole secret before the request's body, so the app's look (any other kind, answered 400 below) hears of a wrong one too (check round 16, AG1: it answered 400, and the app ordered a lock for an alert that could not come)
   if (own) {                                                        // answered at once: the database waits 5 seconds at most, a push service may take longer

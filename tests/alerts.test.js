@@ -13,48 +13,11 @@ import { load } from "./load.js";
 import { makeSupabase } from "./fake-supabase.js";
 import { setClockPick } from "../app/util.js";
 import * as fn from "../supabase/functions/push/index.ts";
+import { pair, env, UA, unlock, PHONE, MAC, CHROME, dev, KEY, SECRET, PUB, ask, silent, net, quietly, worker } from "./push-world.js";
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, "..");
 const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
 const app = await load(); const { fns, maps } = app;
 
-// ---------- a made-up project: its key pair, his devices (RFC 8291's example keys stand in for a phone's), a stand-in network ----------
-const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign"]), SECRET = (await crypto.subtle.exportKey("jwk", pair.privateKey)).d, PUB = fn.b64u(await crypto.subtle.exportKey("raw", pair.publicKey));
-const env = (k) => ({ SUPABASE_URL: "https://proj.example.co", VAPID_PRIVATE_KEY: SECRET, VAPID_PUBLIC_KEY: PUB, PUSH_WAIT_MS: "300" })[k];
-const UA = { p256dh: "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4", auth: "BTBZMqHH6r4Tts7J_aSIgg" }, UA_PRIVATE = "q1dXpw3UpT5VOmu_cf_v6ih07Aems3njxI-JWgLcM94";
-const uaKeys = await (async () => { const pub = fn.unb64u(UA.p256dh), alg = { name: "ECDH", namedCurve: "P-256" }; return crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", d: UA_PRIVATE, x: fn.b64u(pub.slice(1, 33)), y: fn.b64u(pub.slice(33, 65)), ext: true }, alg, true, ["deriveBits"]); })();
-async function unlock(body) {                                        // a device's own side of RFC 8291: what its browser does to read an alert
-  const salt = body.slice(0, 16), n = body[20], asPub = body.slice(21, 21 + n), sealed = body.slice(21 + n), e = new TextEncoder();
-  const hmac = async (k, d) => new Uint8Array(await crypto.subtle.sign("HMAC", await crypto.subtle.importKey("raw", k, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]), d));
-  const cat = (...p) => { const o = new Uint8Array(p.reduce((s, x) => s + x.length, 0)); let i = 0; for (const x of p) { o.set(x, i); i += x.length; } return o; };
-  const asKey = await crypto.subtle.importKey("raw", asPub, { name: "ECDH", namedCurve: "P-256" }, false, []), ecdh = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: asKey }, uaKeys, 256));
-  const ikm = await hmac(await hmac(fn.unb64u(UA.auth), ecdh), cat(e.encode("WebPush: info\0"), fn.unb64u(UA.p256dh), asPub, Uint8Array.of(1))), prk = await hmac(salt, ikm);
-  const cek = (await hmac(prk, cat(e.encode("Content-Encoding: aes128gcm\0"), Uint8Array.of(1)))).slice(0, 16), nonce = (await hmac(prk, cat(e.encode("Content-Encoding: nonce\0"), Uint8Array.of(1)))).slice(0, 12);
-  const plain = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: nonce, tagLength: 128 }, await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["decrypt"]), sealed));
-  return JSON.parse(new TextDecoder().decode(plain.slice(0, -1)));
-}
-const PHONE = "https://web.push.apple.com/phone-1", MAC = "https://web.push.apple.com/mac-2", CHROME = "https://fcm.googleapis.com/fcm/send/chrome-3";
-const dev = (endpoint) => ({ endpoint, ...UA }), KEY = "0123456789abcdef".repeat(4);
-const ask = (body = { kind: "deliver", key: KEY }, headers = { apikey: "pk" }) => new Request("https://proj.example.co/functions/v1/push", { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
-const silent = (o) => new Promise((_, no) => { const t = setTimeout(() => {}, 60000); o.signal.addEventListener("abort", () => { clearTimeout(t); no(o.signal.reason); }); });   // never answers, until its asker gives up (the timer: Node ends a run that waits on nothing but such a signal)
-// the database and the push services: what was asked of each, in order; `answer(url)` a push service's status (201 when it says none)
-function net({ alerts = [], devices = [dev(PHONE)], take = 200, done = 204, answer = () => 201 } = {}) {
-  const log = { rpc: [], sent: [] };
-  log.net = async (url, o) => {
-    if (url.startsWith("https://proj.example.co/rest/v1/rpc/")) {
-      const name = url.split("/").pop(); log.rpc.push({ name, headers: o.headers, args: JSON.parse(o.body), redirect: o.redirect });
-      if (name === "push_take") return take === 200 ? new Response(JSON.stringify({ alerts, devices }), { status: 200 }) : new Response(JSON.stringify({ code: "P0001", message: "not allowed" }), { status: take });
-      return new Response(null, { status: done });
-    }
-    const st = answer(url, log.sent.filter((s) => s.url === url).length); log.sent.push({ url, o, message: await unlock(o.body) });
-    if (st === "silent") return silent(o); if (st === "cut") throw new TypeError("fetch failed");
-    return typeof st === "object" ? new Response(JSON.stringify(st.body), { status: st.status }) : new Response("", { status: st });
-  };
-  log.said = () => log.rpc.find((c) => c.name === "push_done"); return log;
-}
-async function quietly(f) {                                          // the function's own lines, kept rather than printed
-  const lines = [], e = console.error, l = console.log; console.error = (...a) => lines.push(a.join(" ")); console.log = (...a) => lines.push(a.join(" "));
-  try { return { out: await f(), lines }; } finally { console.error = e; console.log = l; }
-}
 const uid = (n) => "00000000-0000-4000-8000-" + String(n).padStart(12, "0");
 const DONE = (n, x = {}) => ({ event: uid(n), kind: "done", client: uid(901), name: "Jane Smith", todo: null, training: uid(800 + n), title: "Upper Body", rows: [{ done: true, setsDone: 3, repsDone: ["8", "8", "8"] }, { done: false, setsDone: 0, repsDone: [] }], ...x });
 const SKIP = (n, x = {}) => ({ event: uid(n), kind: "skip", client: uid(901), name: "Jane Smith", todo: null, training: uid(800 + n), title: "Conditioning", reason: "Knee is sore", ...x });
@@ -66,7 +29,7 @@ test("the database's own call: read with its key and no one's sign-in, each aler
   const w = net({ alerts: [DONE(1), NOTE(2), HEALTH(3)], devices: [dev(PHONE), dev(CHROME)] });
   const { out, lines } = await quietly(async () => fn.handle(ask(), env, w.net));
   assert.strictEqual(out.status, 200); assert.deepStrictEqual(await out.json(), { alerts: 3, devices: 2, sent: 6, busy: 0, gone: 0, refused: 0 });
-  assert.deepStrictEqual(w.rpc.map((c) => c.name), ["push_take", "push_done"]);
+  assert.deepStrictEqual(w.rpc.map((c) => c.name), ["push_take2", "push_done"]);
   assert.deepStrictEqual(w.rpc[0].args, { p_key: KEY });
   assert.deepStrictEqual(w.rpc[1].args, { p_key: KEY, p_sent: [1, 2, 3].map((n) => ({ event: uid(n), again: [] })), p_gone: [] });
   for (const c of w.rpc) { assert.deepStrictEqual(Object.keys(c.headers).map((k) => k.toLowerCase()).sort(), ["apikey", "content-type"], "the app's own key and no token: the rule is open to that key alone"); assert.strictEqual(c.headers.apikey, "pk"); assert.strictEqual(c.redirect, "manual"); }
@@ -148,13 +111,13 @@ test("an alert that waits for one device goes to that one alone; a repeat within
 
 test("no key, a wrong one, a used one, no secret: nothing read, nothing sent, nothing said of anyone", async () => {
   for (const key of [undefined, "", "short", KEY.toUpperCase().replace(/[0-9]/g, "A"), KEY + "0", KEY.slice(1), { a: 1 }, KEY.slice(0, 63) + "'"]) {
-    const { out } = await quietly(() => fn.handle(ask({ kind: "deliver", key }), env, async () => { throw new Error("no call"); })); assert.strictEqual(out.status, 400, JSON.stringify(key)); assert.deepStrictEqual(await out.json(), { error: "unknown" });
+    const { out } = await quietly(() => fn.handle(ask({ kind: "deliver", key }), env, async () => { throw new Error("no call"); })); assert.strictEqual(out.status, 400, JSON.stringify(key)); assert.deepStrictEqual(await out.json(), { error: "unknown", clients: true }, "(and that it is the copy that knows the clients' alerts: the look after a deploy asks so)");
   }
   const used = net({ alerts: [DONE(1)], take: 400 }); const u = await quietly(async () => (await fn.handle(ask(), env, used.net)).json());
-  assert.deepStrictEqual(u.out, { alerts: 0, devices: 0, sent: 0, busy: 0, gone: 0, refused: 0, error: "take" }); assert.deepStrictEqual(used.rpc.map((c) => c.name), ["push_take"]); assert.deepStrictEqual(used.sent, []); assert.deepStrictEqual(u.lines, ["push: push_take answered 400"]);
+  assert.deepStrictEqual(u.out, { alerts: 0, devices: 0, sent: 0, busy: 0, gone: 0, refused: 0, error: "take" }); assert.deepStrictEqual(used.rpc.map((c) => c.name), ["push_take2"], "refused: never asked again under the older name"); assert.deepStrictEqual(used.sent, []); assert.deepStrictEqual(u.lines, ["push: push_take answered 400"]);
   const down = await quietly(async () => (await fn.handle(ask(), env, async (url, o) => silent(o))).json()); assert.strictEqual(down.out.error, "take", "the database silent: given up within its wait"); assert.deepStrictEqual(down.lines, ["push: push_take answered nothing"]);
   for (const bad of [undefined, PUB]) { const { out } = await quietly(() => fn.handle(ask(), (k) => (k === "VAPID_PRIVATE_KEY" ? bad : env(k)), async () => { throw new Error("no call"); })); assert.strictEqual(out.status, 503, "a missing or wrong secret: the key is not spent, the alert waits"); }
-  const none = net({ alerts: [] }); const n = await quietly(async () => (await fn.handle(ask(), env, none.net)).json()); assert.strictEqual(n.out.alerts, 0); assert.deepStrictEqual(none.rpc.map((c) => c.name), ["push_take"], "nothing due: nothing to say");
+  const none = net({ alerts: [] }); const n = await quietly(async () => (await fn.handle(ask(), env, none.net)).json()); assert.strictEqual(n.out.alerts, 0); assert.deepStrictEqual(none.rpc.map((c) => c.name), ["push_take2"], "nothing due: nothing to say");
   const nodev = net({ alerts: [DONE(1)], devices: [] }); await quietly(() => fn.handle(ask(), env, nodev.net)); assert.deepStrictEqual(nodev.said().args.p_sent, [{ event: uid(1), again: [] }], "no device left: done with");
   assert.strictEqual((await quietly(() => fn.handle(ask({ kind: "test", endpoint: PHONE }), env, async () => { throw new Error("no call"); }))).out.status, 401, "every other request still asks for a sign-in");
 });
@@ -194,18 +157,19 @@ test("the logs hold no name, no words, no address and no key", async () => {
   for (const x of ["Jane", "Smith", "Upper Body", "Conditioning", "Full Body", "Bench", "shoulder", "Knee", "phone-1", "mac-2", "chrome-3", KEY, SECRET, uid(901)]) assert.ok(!all.includes(x), x + " in: " + all);
 });
 
-test("alerts.sql calls this project's own function with the app's own publishable key, and opens nothing but its three rules", () => {
+test("alerts.sql calls this project's own function with the app's own publishable key, and opens nothing but its six rules", () => {
   const sql = read("supabase/alerts.sql"), main = read("app/main.js");
   const url = /SUPABASE_URL = "([^"]+)"/.exec(main)[1], key = /SUPABASE_KEY = "([^"]+)"/.exec(main)[1];
   assert.ok(sql.includes("'" + url + "/functions/v1/push'"), "the function's address"); assert.ok(key.startsWith("sb_publishable_") && sql.includes("'" + key + "'"), "the publishable key, no secret one"); assert.ok(!/sb_secret|service_role|eyJ/.test(sql));
-  const open = { push_take: "anon", push_done: "anon", client_moved: "authenticated" }, names = [...sql.matchAll(/^create or replace function (\w+)\(/gm)].map((m) => m[1]); assert.ok(names.length >= 11, names.join());
+  const open = { push_take: "anon", push_take2: "anon", push_done: "anon", client_moved: "authenticated", client_alerts: "authenticated", coach_packages: "authenticated" }, names = [...sql.matchAll(/^create or replace function (\w+)\(/gm)].map((m) => m[1]); assert.ok(names.length >= 25, names.join());
   for (const f of names) {
     const rev = new RegExp("^revoke execute on function " + f + "\\([^;]*\\) from ([^;]+);", "m").exec(sql); assert.ok(rev, f + " is closed first"); const shut = rev[1].split(/,\s*/);
     assert.ok(shut.includes("public"), f); for (const role of ["anon", "authenticated"]) if (open[f] !== role) assert.ok(shut.includes(role), f + " closed to " + role);
     const g = [...sql.matchAll(new RegExp("^grant execute on function " + f + "\\([^;]*\\) to ([^;]+);", "gm"))].map((m) => m[1]); assert.deepStrictEqual(g, open[f] ? [open[f]] : [], f);
     const head = new RegExp("function " + f + "\\([\\s\\S]*?as \\$\\$").exec(sql)[0]; assert.ok(/set search_path = public/.test(head), f + ": its own search path");
   }
-  for (const t of ["ft_alerts", "ft_push_calls", "ft_told"]) { assert.ok(new RegExp("alter table " + t + " enable row level security").test(sql), t); assert.ok(new RegExp("revoke all on (table )?" + t + " from [^;]*anon[^;]*authenticated").test(sql), t + " closed to the app"); }
+  assert.deepStrictEqual([...sql.matchAll(/^create table if not exists (\w+)/gm)].map((m) => m[1]), ["ft_alerts", "ft_push_calls", "ft_told", "ft_alert_prefs", "ft_alert_packs", "ft_alert_lone", "ft_alert_clock"]);
+  for (const t of ["ft_alerts", "ft_push_calls", "ft_told", "ft_alert_prefs", "ft_alert_packs", "ft_alert_lone", "ft_alert_clock"]) { assert.ok(new RegExp("alter table " + t + " enable row level security").test(sql), t); assert.ok(new RegExp("revoke all on (table )?" + t + " from [^;]*anon[^;]*authenticated").test(sql), t + " closed to the app"); }
 });
 
 // ---------- the app's side: made-up people on his phone, or on a client's ----------
@@ -252,16 +216,6 @@ test("each alert says word for word what the Inbox's row of it says: 700 made-up
   assert.ok(seen.done >= 100 && seen.skip >= 100 && seen.move >= 100 && seen.note >= 100 && seen.vid >= 50, JSON.stringify(seen));
 });
 
-// ---------- the worker (sw.js), on its own ----------
-function worker({ clock = "", open: slow = null } = {}) {
-  const src = read("sw.js"), listeners = {}, w = { shown: [], puts: [], order: [], wins: [], opened: [], refuse: false };
-  const win = (url) => ({ url, postMessage: (m) => { w.order.push("told " + url); (w.told = w.told || []).push(m); }, focus: async () => { if (w.refuse) throw new TypeError("WindowClient focus failed"); w.order.push("focus " + url); } });
-  const self = { location: { href: "https://app.fialafitness.com/sw.js" }, addEventListener: (t, f) => { listeners[t] = f; }, registration: { scope: "https://app.fialafitness.com/", showNotification: async (title, o) => { w.shown.push({ title, ...o, ms: Date.now() - w.t0 }); } }, clients: { matchAll: async () => w.wins.map(win), openWindow: async (u) => { w.order.push("open " + u); } } };
-  const cache = { match: async (k) => (k === "/clock" && clock !== null ? (clock === "never" ? new Promise(() => {}) : clock ? new Response(clock) : undefined) : undefined), put: async (k, res) => { w.puts.push({ k, v: JSON.parse(await res.text()) }); w.order.push("noted"); }, delete: async () => true, keys: async () => [] };
-  new Function("self", "caches", "fetch", "Request", "Response", "URL", "setTimeout", src)(self, { open: async () => (slow ? new Promise((r) => { if (slow !== "never") setTimeout(() => r(cache), slow); }) : cache), keys: async () => [], match: async () => null, delete: async () => true }, async () => new Response(""), Request, Response, URL, setTimeout);
-  const fire = async (type, ev) => { const wait = []; w.t0 = Date.now(); listeners[type]({ ...ev, waitUntil: (p) => wait.push(p) }); await Promise.all(wait); };
-  w.push = (d) => fire("push", { data: { json: () => clone(d) } }); w.tap = (d) => fire("notificationclick", { notification: { data: clone(d), close: () => { w.order.push("closed"); } } }); return w;
-}
 const APP = "https://app.fialafitness.com/";
 
 test("a moved workout's alert is written on the phone, its day and time as the app writes them there, 12 or 24-hour as he picked", async () => {
@@ -531,7 +485,7 @@ test("Fiala closed or away: it opens straight on the thing, nothing else drawn b
   assert.ok(!F.error, F.error); assert.strictEqual(F.first.view, "clients");
   assert.deepStrictEqual(F.done[0], ["vTraining"], "the first page drawn"); on(F.done[1], "training/t1", "workouts", "vTraining"); assert.strictEqual(F.done[2], false, "its note read once"); on(F.done[3], "client/c1", "workouts", "vClient"); assert.strictEqual(F.done[4].view, "clients");
   assert.strictEqual(F.closedOn, "settings"); assert.deepStrictEqual(F.note[0], ["vPost"]); on(F.note[1], "client/c1", "notes", "vPost post"); on(F.note[2], "client/c1", "notes", "vClient"); assert.strictEqual(F.again.view, "clients", "started again: nothing moves him a second time");
-  assert.strictEqual(F.tooOld[0].view, "clients"); assert.strictEqual(F.tooOld[1], false); assert.deepStrictEqual(F.news[0], ["vClient", "vTraining"], "a workout just made: her page, then the workout"); on(F.news[1], "training/t9", "workouts", "vTraining"); assert.strictEqual(F.news[2], false, "and read");
+  assert.strictEqual(F.tooOld[0].view, "clients"); assert.strictEqual(F.tooOld[1], false); for (const [seen, h] of F.notHis) { assert.deepStrictEqual(seen, ["vClient"], "a client's own alert, on the coach's phone now: nothing of it (the clients' alerts' check round 1)"); assert.strictEqual(h.view, "client/c2", "the page it was closed on"); } assert.deepStrictEqual(F.news[0], ["vClient", "vTraining"], "a workout just made: her page, then the workout"); on(F.news[1], "training/t9", "workouts", "vTraining"); assert.strictEqual(F.news[2], false, "and read");
   on(F.away[0], "training/t2", "workouts", "vTraining", "back on screen"); assert.strictEqual(F.away[1], false); on(F.late, "training/t10", "workouts", "vTraining", "the worker a moment late"); on(F.noSignal[0], "client/c1", "workouts", "vClient"); on(F.noSignal[1], "training/t11", "workouts", "vTraining", "once the signal is back");
   on(F.lostFirst[0], "client/c1", "workouts", "vClient", "the server in trouble for the first requests after the return"); on(F.lostFirst[1], "training/t12", "workouts", "vTraining", "asked again two seconds on");
   assert.strictEqual(F.overDraft[0], true); assert.deepStrictEqual(F.overDraft[1], ["vTraining"], "closed on a template with unsaved changes: that page first"); assert.deepStrictEqual([F.overDraft[2].view, F.overDraft[2].title, F.overDraft[3]], ["training/tp1", "My template 2", true], "its bar asking"); on(F.overDraft[4], "training/t1", "workouts", "vTraining", "Discard goes on");

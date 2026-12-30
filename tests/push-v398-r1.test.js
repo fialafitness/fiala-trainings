@@ -51,8 +51,8 @@ test("check round 1, B8 and its note: the switch goes on as it is tapped; a ques
   assert.deepStrictEqual({ checked: r.questionGone.checked, busy: r.questionGone.busy, foot: r.questionGone.foot }, { checked: "false", busy: null, foot: "Couldn\u2019t turn alerts on here. Try again." });
   assert.deepStrictEqual({ checked: r.onAgain.checked, saved: r.onAgain.saved }, { checked: "true", saved: true });
   assert.deepStrictEqual({ checked: r.offNow.checked, busy: r.offNow.busy }, { checked: "false", busy: null }, "off at once, free at once (the server's drop goes on by itself)");
-  assert.deepStrictEqual({ checked: r.onAfterOff.checked, log: r.onAfterOff.log }, { checked: "true", log: ["subscribe"] }, "the next On subscribes at once");
-  assert.deepStrictEqual({ checked: r.onSaved.checked, saved: r.onSaved.saved, more: r.onSaved.more }, { checked: "true", saved: true, more: true }, "saved once the drop has had its wait");
+  assert.deepStrictEqual({ checked: r.onAfterOff.checked, log: r.onAfterOff.log.map((l) => l.split('","p_p256dh')[0]) }, { checked: "true", log: ["subscribe", 'rpc push_save {"p_endpoint":"https://web.push.apple.com/made-up-9'] }, "the next On subscribes at once, and its new address is saved at once: the drop still out is the old one's (the clients' alerts, check round 2, RB-4; before, it waited for any)");
+  assert.deepStrictEqual({ checked: r.onSaved.checked, saved: r.onSaved.saved, more: r.onSaved.more, log: r.onSaved.log }, { checked: "true", saved: true, more: true, log: [] }, "saved, once");
 });
 
 test("check round 1, B9: a test left mid-way: back on the page it still says Sending…, a tap sends no second one, then its own answer", () => {

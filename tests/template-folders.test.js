@@ -1026,7 +1026,7 @@ test("Move to everywhere it is offered, and what each leaves behind: a template'
     const r = fns.deleteTemplateRow("t3"); await tick(400); a.yes(); await r;
     assert.deepStrictEqual([maps.trainings.has("t3"), app.get().templateDraft], [false, null], "Delete forgets the draft kept for it");
   } finally { sh.off(); a.done(); }
-  assert.ok(html.includes("\n  .list li.swipe-row.flash > :not(.swipe-acts) { animation: flash-row 1200ms ease; }") && html.includes("@keyframes flash-row { 0% { box-shadow: inset 0 0 0 100vmax rgba(111,107,153,0.28); } 100% { box-shadow: inset 0 0 0 100vmax rgba(111,107,153,0); } }"), "the light that finds a template (Back to its template) laid over a swipe row's solid part");
+  assert.ok(html.includes("\n  .list li.swipe-row.flash > :not(.swipe-acts) { animation: flash-row 1200ms ease var(--lit, 0ms); }") && html.includes("@keyframes flash-row { 0% { box-shadow: inset 0 0 0 100vmax rgba(111,107,153,0.28); } 100% { box-shadow: inset 0 0 0 100vmax rgba(111,107,153,0); } }"), "the light that finds a template (Back to its template) laid over a swipe row's solid part");
   quiet();
 });
 

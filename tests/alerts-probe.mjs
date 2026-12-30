@@ -212,6 +212,8 @@ if (PART === "closed") await runScene(async (p) => {
   await ev(`fns.go({ name: "clients" }); return true;`); await sleep(300); await start(); await settled(); await sleep(150); out.again = await here();
   // too old a tap (three minutes): it opens where it was closed
   await closed(KINDS.done, 180000); await settled(); await sleep(150); out.tooOld = [await here(), await left()];
+  // a client's own alert, left on a phone that is the coach's now (a client's sign-in was on it before): the page it was closed on, the first drawn and the last
+  await ev(`fns.go({ name: "client", id: "c2" }); return true;`); await sleep(400); out.notHis = []; for (const o of [{ k: "say", c: "c1", t: "t1", r: "a1", p: "p1" }, { k: "soon", c: "c1", t: "t1" }]) { await closed(o); await settled(); await sleep(150); out.notHis.push([await seen(), await here()]); } await ev(`fns.go({ name: "clients" }); return true;`); await sleep(300);
   // a workout this phone has not heard of yet: her page at once, the workout as the server's answer brings it
   const add = (id, x = "") => ev(`const rows = JSON.parse(localStorage.getItem("__ft_trainings")); const t = { ...__open("${id}", "New one", __day(0), [__row("n1", "1", "Bike")], { completedAt: __ago(1), completedBy: "client" }), ${x} }; rows.push({ id: "${id}", data: t, updated_at: new Date().toISOString() }); localStorage.setItem("__ft_trainings", JSON.stringify(rows)); return true;`);
   await add("t9"); await ev(`localStorage.setItem("__slow", "250"); return true;`); await closed({ k: "done", c: "c1", t: "t9" }); await settled(); await sleep(300); out.news = [await seen(), await here(), await ev(`return fns.inboxItems().some((x) => x.t.id === "t9");`)];

@@ -309,11 +309,11 @@ test("the worker shows every alert, with its words, and a tap brings the app up:
   await fire("notificationclick", note("https://evil.example.com/")); assert.strictEqual(opened.pop(), "https://app.fialafitness.com/", "an address off the app opens the app");
 });
 
-test("his view only for now: the row is his (trainer-only) on a card of its own right after My number and Email; both sign-outs stop this device's alerts before signing out; each sign-in says its address again", () => {
+test("the row is on a card of its own right after My number and Email (one card for both views since the clients' alerts: alerts-hers.test.js); both sign-outs stop this device's alerts before signing out; each sign-in says its address again", () => {
   const html = read("index.html"), main = read("app/main.js");
   const card = html.indexOf('<li><div class="srow"><span>Email</span><span class="sub"><span class="val" id="setEmail">'), row = html.indexOf('id="notifCard"');
   assert.ok(card > 0 && row > card && html.slice(card, row).split("</ul>").length === 2, "the next card after My number and Email");
-  assert.ok(/<ul class="list settings-list trainer-only" id="notifCard"><li><button type="button" id="setNotif"><span>Notifications<\/span>/.test(html));
+  assert.ok(/<ul class="list settings-list" id="notifCard"><li><button type="button" id="setNotif"><span>Notifications<\/span>/.test(html));
   assert.ok(/<section id="vNotif" hidden>[\s\S]*id="notifOn" role="switch"[\s\S]*id="notifTest"[\s\S]*<\/section>/.test(html));
   const outs = [...main.matchAll(/if \(!S\.signingOut && !winLost\(\)\) await pushLeaving\(\);[^\n]*\n\s*stands = !S\.signingOut && winLost\(\);[^\n]*\n\s*if \(!S\.signingOut\) S\.signingOut = \(S\.sb && !winLost\(\) \? S\.sb\.auth\.signOut/g)];
   assert.strictEqual(outs.length, 2, "the client's and the coach's sign-out: dropped on the server first, while the sign-in holds");
@@ -321,14 +321,14 @@ test("his view only for now: the row is his (trainer-only) on a card of its own 
   assert.strictEqual([...main.matchAll(/yes: "OK", one: true \}\); say\(\); \} pushStay\(\); \(S\.signingOut/g)].length, 2, "check round 1, B3: said again when Couldn't sign out");
   assert.ok(/if \(event === "SIGNED_OUT" && S\.signedIn\) \{ commitDob\(\); if \(idleDevice\(\)\) wipeDevice\(\); else dropPhotoCopies\(\); pushGone\(\);/.test(main) && /norm\(session\.user\.email\) !== norm\(S\.sessionEmail \|\| ""\)\) \{ commitDob\(\); if \(idleDevice\(\)\) wipeDevice\(\); else dropPhotoCopies\(\); pushGone\(\);/.test(main), "check round 1, B5: a session ended elsewhere, or another account's sign-in under this page, gives it up too (after the wipe: v373-r5's S-4 checks the order before it)");
   assert.ok(!/pushForget/.test(main), "the old one-step sign-out is gone");
-  assert.ok(/S\.offlineEntry = null;\n\s*if \(pushHere\(\)\) notifLook\(\);/.test(main), "each sign-in looks, whatever the permission says (check round 2, D4)");
-  assert.ok(/if \(S\.clientMode\) return false;\s+\/\/ step 1: his view only/.test(main), "her app opens no such page (a reload's kept page too)");
+  assert.ok(/S\.offlineEntry = null;\n\s*const looked = pushHere\(\) \? notifLook\(\) : Promise\.resolve\(null\);/.test(main), "each sign-in looks, whatever the permission says (check round 2, D4)");
+  assert.ok(/if \(S\.clientMode && !herKept\(\)\) return false;/.test(main), "her app opens no such page until the server has said how her switches stand (a reload's kept page too)");
 });
 
 const probe = path.join(here, "push-v398-probe.mjs");
 const r = JSON.parse(execFileSync(process.execPath, [probe], { encoding: "utf8", timeout: 240000 }).trim().split("\n").pop());
 
-test("in the browser: his Settings has Notifications on a card of its own under My number and Email; hers has none; her app opens no such page", () => {
+test("in the browser: his Settings has Notifications on a card of its own under My number and Email; hers has none before the server has said how her switches stand, and her app then opens no such page", () => {
   assert.ok(!r.error, r.error);
   assert.deepStrictEqual(r.hisCards.slice(0, 3), [["My number", "Email"], ["Notifications"], ["Appearance", "Units & Time", "Open workouts in"]], JSON.stringify(r.hisCards));
   assert.ok(!r.herCards.flat().includes("Notifications"), JSON.stringify(r.herCards));

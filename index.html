@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="modulepreload" href="./app/win.js">
-<link rel="modulepreload" href="./app/main.js?v=405">
+<link rel="modulepreload" href="./app/main.js?v=406">
 <link rel="modulepreload" href="./app/sync.js">
 <link rel="modulepreload" href="./app/model.js">
 <link rel="modulepreload" href="./app/catalog.js">
@@ -1817,6 +1817,8 @@
   #vNotif .sw-row > span:first-child { flex: 1 1 auto; min-width: 0; } #vNotif .nt-act { color: var(--brand-text); }   /* Send a Test Alert: an action, in the words' purple (Add photo's, Add Time's); its row above: "Allow Notifications" wraps beside its switch on a 320-point screen at a large Text Size, where the card's edge cut the switch (check round 35, KA4); one line keeps its own line height, so no pixel moves elsewhere (the other switch rows' 1.294 lifted the words 1 point) */
   #vNotif .ios-switch[aria-disabled="true"] { opacity: 0.45; cursor: default; }   /* no alerts possible here (not on the Home Screen, turned off in iPhone Settings): the switch shows off and takes no tap */
   #vNotif .ios-switch[aria-busy="true"] { cursor: progress; }   /* the iPhone's question up, or the address on its way */
+  body.client #notifHers { display: block; }   /* release 2 of the phone alerts: the client's own switches, headings over their lists, not the row of flex .client-only makes */
+  #vNotif .settings-list .pop-sel { font-size: 1.0625rem; color: var(--text-secondary); } #vNotif .settings-list .srow.wrap > .pop-sel { margin-left: auto; }   /* Alert: the time before a workout, in the row's size and Apple's value grey, at the right when it wraps, as Plan & Access has its values */
   .plan-note { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; padding-top: 11px; border-top: 1px solid var(--card-border); font-size: 0.9375rem; line-height: 1.35; color: var(--text-secondary); }   /* v362: her heads-up as her package nears its end (Package Reminders, Coach and client) */
   .plan-note[hidden] { display: none; }
   .plan-note svg { width: 17px; height: 17px; flex: none; margin-top: 1px; color: var(--brand-text); }
@@ -2518,8 +2520,8 @@
   .tpl-pill span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 0 1 auto; }   /* a long template name ends in an ellipsis, never pushes the page wider */
   .tpl-pill .chev { color: var(--text-tertiary); flex: none; font-size: 1rem; line-height: 1; }
   .list li.last-used button .pri::after { content: " \00b7  last used"; font-size: 0.8125rem; color: var(--text-tertiary); font-weight: 400; }
-  .list li.flash { animation: flash 1200ms ease; }
-  .list li.swipe-row.flash > :not(.swipe-acts) { animation: flash-row 1200ms ease; }   /* a swipe row's own part is solid over the row: the same light, laid over it (the v283 review) */
+  .list li.flash { animation: flash 1200ms ease var(--lit, 0ms); }   /* --lit: a row drawn anew goes on with the light from where it was (lightRow) */
+  .list li.swipe-row.flash > :not(.swipe-acts) { animation: flash-row 1200ms ease var(--lit, 0ms); }   /* a swipe row's own part is solid over the row: the same light, laid over it (the v283 review) */
   @keyframes flash-row { 0% { box-shadow: inset 0 0 0 100vmax rgba(111,107,153,0.28); } 100% { box-shadow: inset 0 0 0 100vmax rgba(111,107,153,0); } }
   @keyframes flash { 0% { background: rgba(111,107,153,0.28); } 100% { background: transparent; } }
   #draftBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; gap: 8px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--elevated); border-top: 1px solid var(--card-border); box-shadow: 0 -6px 20px rgba(0,0,0,0.10); }
@@ -3094,7 +3096,7 @@
       <ul class="list settings-list rm-to" role="radiogroup" aria-labelledby="remindToHead"><li><button type="button" class="rm-opt" role="radio" data-to="coach" aria-checked="false"><svg class="rm-tick" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.6 6.2 12.2 13.6 3.9"/></svg><span>Coach only</span></button></li><li><button type="button" class="rm-opt" role="radio" data-to="both" aria-checked="false"><svg class="rm-tick" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.6 6.2 12.2 13.6 3.9"/></svg><span>Coach and client</span></button></li></ul>
       <h2 class="list-head" id="remindWhenHead">When</h2>
       <ul class="list settings-list" id="remindWhen"><li id="rmSessRow"><div class="srow"><span id="rmSessLabel">Sessions left</span><button type="button" class="pk-num pk-pill" id="rmSess" aria-expanded="false" aria-labelledby="rmSessLabel rmSess"></button></div></li><li id="rmDaysRow"><div class="srow"><span id="rmDaysLabel">Days left</span><button type="button" class="pk-num pk-pill" id="rmDays" aria-expanded="false" aria-labelledby="rmDaysLabel rmDays"></button></div></li></ul>
-      <p class="list-foot">You see them in Notifications. Clients see them on their package card when they open the app. Nothing reaches a phone while the app is closed.</p>
+      <p class="list-foot">You see them in Notifications. Clients see them on their package card, and get an alert if they&rsquo;ve allowed notifications.</p>
     </div>
   </section>
 
@@ -3110,7 +3112,7 @@
       <li><button type="button" id="setNumber"><span>My number</span><span class="sub"><span class="val" id="setNumberVal"></span><span class="chev">&rsaquo;</span></span></button></li>
       <li><div class="srow"><span>Email</span><span class="sub"><span class="val" id="setEmail"></span></span></div></li>
     </ul>
-    <ul class="list settings-list trainer-only" id="notifCard"><li><button type="button" id="setNotif"><span>Notifications</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li></ul>
+    <ul class="list settings-list" id="notifCard"><li><button type="button" id="setNotif"><span>Notifications</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li></ul>
     <ul class="list settings-list">
       <li class="client-only"><button type="button" id="meGoals"><span>Goals</span><span class="sub"><span class="val" id="meGoalsVal"></span><span class="chev">&rsaquo;</span></span></button></li>
       <li class="client-only"><button type="button" id="meUnits"><span>Units &amp; Time</span><span class="sub"><span class="chev">&rsaquo;</span></span></button></li>
@@ -3183,11 +3185,21 @@
     <ul class="list settings-list"><li><div class="srow sw-row"><span id="notifOnLabel">Allow Notifications</span><button type="button" class="ios-switch" id="notifOn" role="switch" aria-labelledby="notifOnLabel" aria-describedby="notifFoot" aria-checked="false"></button></div></li></ul>
     <p class="list-foot" id="notifFoot">Get alerts on this iPhone, even when Fiala is closed.</p>
     <div id="notifMore" hidden>
+      <div class="trainer-only" id="notifHis">
       <h2 class="list-head" id="notifKindsHead">Clients</h2>
       <ul class="list settings-list" id="notifKinds" aria-labelledby="notifKindsHead"><li><div class="srow sw-row"><span id="nk-done">Finished Workouts</span><button type="button" class="ios-switch" role="switch" data-alert="done" aria-labelledby="nk-done" aria-checked="true"></button></div></li><li><div class="srow sw-row"><span id="nk-skip">Skipped Workouts</span><button type="button" class="ios-switch" role="switch" data-alert="skip" aria-labelledby="nk-skip" aria-checked="true"></button></div></li><li><div class="srow sw-row"><span id="nk-note">Notes &amp; Videos</span><button type="button" class="ios-switch" role="switch" data-alert="note" aria-labelledby="nk-note" aria-checked="true"></button></div></li><li><div class="srow sw-row"><span id="nk-move">Workout Changes</span><button type="button" class="ios-switch" role="switch" data-alert="move" aria-labelledby="nk-move" aria-checked="true"></button></div></li><li><div class="srow sw-row"><span id="nk-health">Health &amp; Safety</span><button type="button" class="ios-switch" role="switch" data-alert="health" aria-labelledby="nk-health" aria-checked="true"></button></div></li></ul>
       <p class="list-foot">Get an alert when a client finishes or skips a workout, sends you a note or video, moves a workout, or updates Health &amp; Safety.</p>
       <ul class="list settings-list"><li><button type="button" id="notifTest" aria-describedby="notifSaid"><span class="nt-act">Send a Test Alert</span></button></li></ul>
       <p class="list-foot" id="notifSaid" aria-live="polite"></p>
+      </div>
+      <div class="client-only" id="notifHers">
+        <h2 class="list-head" id="notifSoonHead">Workouts</h2>
+        <ul class="list settings-list" aria-labelledby="notifSoonHead"><li><div class="srow sw-row"><span id="nh-soon">Workout Reminders</span><button type="button" class="ios-switch" role="switch" data-her="soon" aria-labelledby="nh-soon" aria-checked="true"></button></div></li><li id="notifLeadRow"><div class="srow wrap"><span id="notifLeadLabel">Alert</span><span class="pop-sel"><button type="button" class="pop-btn" id="notifLead" value="60" aria-haspopup="menu" aria-labelledby="notifLeadLabel notifLeadV"><span class="pop-v" id="notifLeadV">1 hour before</span><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></button></span></div></li><li><div class="srow sw-row"><span id="nh-left">Finish Reminders</span><button type="button" class="ios-switch" role="switch" data-her="left" aria-labelledby="nh-left" aria-checked="true"></button></div></li></ul>
+        <p class="list-foot">Only workouts with a time get a reminder before they start. Add a time on the workout&rsquo;s page. A finish reminder comes an hour after your last set, if the workout is still open.</p>
+        <h2 class="list-head" id="notifFromHead">From Michal</h2>
+        <ul class="list settings-list" aria-labelledby="notifFromHead"><li><div class="srow sw-row"><span id="nh-new">New Workouts</span><button type="button" class="ios-switch" role="switch" data-her="new" aria-labelledby="nh-new" aria-checked="true"></button></div></li><li><div class="srow sw-row"><span id="nh-say">Notes &amp; Videos</span><button type="button" class="ios-switch" role="switch" data-her="say" aria-labelledby="nh-say" aria-checked="true"></button></div></li><li><div class="srow sw-row"><span id="nh-pack">Package Reminders</span><button type="button" class="ios-switch" role="switch" data-her="pack" aria-labelledby="nh-pack" aria-checked="true"></button></div></li></ul>
+        <p class="list-foot">Get an alert when Michal adds workouts to your plan or sends you a note or video, and when your package is running out.</p>
+      </div>
     </div>
   </section>
 
@@ -3716,7 +3728,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=405").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=406").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
