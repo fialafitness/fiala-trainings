@@ -2,7 +2,7 @@
 import { NAMES, VIDEOS, ALIASES } from "./catalog.js";
 import { S, resetState, clients, trainings, trainingsVer, hadLeft, dirty, deleting, deletedHere, delHow, heldBack, timers, chains, pendingWeightRows, pendingDoneRows, pendingEarlyRows, pendingFinish, pendingSkip, trainerState, pendingMove, pendingTime, pendingMoved, pendingDay, pendingMiss, pendingSwap, pendingOrder, seenAt, trainerTouched, trainerNamed, trainerNoted, confirmedAt, deletedNotes, deletedPackages, folderTouched, deletedFolders, fromFile, pendingNoteRows, pendingPostRows, pendingProfile, profileUnder, carriedFrom, withdrawnAt, typedHere, deliv, pendingChoices, heldAgree, settledAnswers, profileTouched, ui, planTouched } from "./state.js";
 import { uid, now, today, laToday, localIso, fmtDate, fmtDay, fmtDayLong, clamp, norm, squash, lsGet, lsSet, daysLater, findLinks, hc, clock12, setClockPick } from "./util.js";
-import { withTemplate, timeOf, TIME_RE, isChild, parentOf, childState, childReady, kidsOf, kidAnswer, autoFinishAt, isStarted, setsCount, openState, appFinishes, zoneNear, allDone, lastActiveAt, wasPart, leftBefore, leftAt, dayPickedFor, lastSetAt, atOnDay, zoneOf, dayIn, resumedFinishAt, resumedRestores, lastChangeAt, RESUME_IDLE_MS, AUTO_FINISH_MS, carryOver, tidyLabels, TEMPLATES_ID, isTemplateClient, countsAsSession, periodSessions, periodSessionNo, stretchOf, inAnyStretch, effDate, hereZone, zoneOpt, pickZone, planOver, planStarted, daysLeft, clientLine, ownLine, zoneCity, zoneName, healthState, healthShown, healthEditable, needsParent, minorBy, birthdayOpen, dropHealth, keepTeenYear, heldLive, yearMine, youngRec, zoneState, shareState, isMinor, tooYoung, applyChoice, HEALTH_KEYS, freshRow, isEmptyWorkout, setsOf, rowStatus, lineText, extraOf, plannedOf, groupKey, labelKey, cmpLabel, validateBackup, doneCount, timedPlan, measurePlan, weightIn, weightStored, sameWeightText, kgOf, stampUnit, toTimeUnit, heightAs, weightAs, heightUnitOf, bodyUnitOf, fmtHeight, fmtBodyWeight, ageOn, profileGet, profilePut, timeAsWeight, repairTimed, planNumber, followFrom, autoSubtitle, splitName, composeName, perHand, betterSet, topSet, sameSet, setCounts, correctFrom, planProgress, sessionNo, lateCancelled, planActive, weekDays, weekAverage, rangeCounts, mondayOf, weightNumber, attendance, workoutStatus, liftsOf, bestOf, strongerLifts, monthBests, discomforts, inPersonCount, numOf, nextPlan, planSwitch, planLen, planUnit, doneOf, planCopy, periodLater, planPeriod, sessionsHeld, PERIOD_UNITS, sessionsTotal, cardSetsTo, loggedSets, awayList, awayOn, awayAhead, planDates, startPlan, endPlan, planRunning, lastDayOf, spanWords, lengthWords, sundayAfter, stretchAdj, spansOf } from "./model.js";
+import { withTemplate, timeOf, TIME_RE, isChild, parentOf, childState, childReady, kidsOf, kidAnswer, autoFinishAt, isStarted, setsCount, openState, appFinishes, zoneNear, allDone, lastActiveAt, wasPart, leftBefore, leftAt, dayPickedFor, lastSetAt, atOnDay, zoneOf, dayIn, resumedFinishAt, resumedRestores, lastChangeAt, RESUME_IDLE_MS, AUTO_FINISH_MS, carryOver, tidyLabels, TEMPLATES_ID, isTemplateClient, countsAsSession, periodSessions, periodSessionNo, stretchOf, inAnyStretch, effDate, hereZone, zoneOpt, pickZone, planOver, planStarted, daysLeft, clientLine, ownLine, zoneCity, zoneName, healthState, healthShown, healthEditable, needsParent, minorBy, birthdayOpen, dropHealth, keepTeenYear, heldLive, yearMine, youngRec, zoneState, shareState, isMinor, tooYoung, applyChoice, HEALTH_KEYS, freshRow, isEmptyWorkout, setsOf, rowStatus, lineText, extraOf, plannedOf, groupKey, labelKey, cmpLabel, validateBackup, doneCount, timedPlan, measurePlan, weightIn, weightStored, sameWeightText, kgOf, stampUnit, toTimeUnit, heightAs, weightAs, heightUnitOf, bodyUnitOf, fmtHeight, fmtBodyWeight, ageOn, profileGet, profilePut, timeAsWeight, repairTimed, planNumber, followFrom, autoSubtitle, splitName, composeName, perHand, betterSet, topSet, bwWord, repsWords, sameSet, setCounts, correctFrom, planProgress, sessionNo, lateCancelled, planActive, weekDays, weekAverage, rangeCounts, mondayOf, weightNumber, attendance, workoutStatus, liftsOf, bestOf, strongerLifts, monthBests, discomforts, inPersonCount, numOf, nextPlan, planSwitch, planLen, planUnit, doneOf, planCopy, periodLater, planPeriod, sessionsHeld, PERIOD_UNITS, sessionsTotal, cardSetsTo, loggedSets, awayList, awayOn, awayAhead, planDates, startPlan, endPlan, planRunning, lastDayOf, spanWords, lengthWords, sundayAfter, stretchAdj, spansOf } from "./model.js";
 import { noteEntries, packNotes, mergeNotes, keptOf } from "./notes.js";
 import { coachChildAgree, coachMakeChild, keepCheck, herNews, queueHeld, headFrame, sameRec, onStorage, forgetDraft, seedBases, gaveUpAt, ownTyped, dropMarks, coachSetPaper, coachWithdraw, coachSetShare, seenDoc, moveOut, timeOut, takenFrom, isNetwork, isOffline, reasonOf, key, markDirty, persistPending, restorePending, queueFresh, scheduleSave, flushAll, flushOne, localBackend, touchState, TABLE, cloudBackend, clientBackend, syncDown, mergeDown, syncDownNow, scheduleSync, withTimeout, fetchAll, shownAgain, deleteRec } from "./sync.js";
 import { parseTtf, pdfDoc } from "./pdf.js";
@@ -3546,7 +3546,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const growGoalsBox = (y = window.scrollY) => { growBox($("goalsText"), 72); if (window.scrollY !== y) window.scrollTo(0, y); };   /* (as paintGoals measures it, the scroll kept as growNotesBox keeps it) */
   const growCut = () => { if (noteCut()) growNotesBox(); if (goalsCut()) growGoalsBox(); };   /* after a resize, a Text Size change or a font come in: each box grown only when its words are cut, never shrunk */
   const fitText = () => {                                            /* (a Text Size changed: the names, then a note's or Goals' box: growCut) */   // the phone's Text Size setting (Settings > Accessibility > Display & Text Size), the way a native app follows it: the hidden probe in the system font tells the factor, the root size carries it to every rem
-    try { const probe = $("typeProbe"); if (!probe) return; const px = parseFloat(getComputedStyle(probe).fontSize) || 17; const f = Math.min(1.5, Math.max(1, px / 17)); const want = f > 1.001 ? (16 * f).toFixed(2) + "px" : ""; if (document.documentElement.style.fontSize !== want) { try { handsOn(); } catch (_) {} document.documentElement.style.fontSize = want; setTimeout(() => { regrowNames(); growCut(); }, 0);   /* v370 (v368's check round 2, R2-1; his "Yes fix both", 10 Dec 2026): a larger Text Size chosen while a long note is open grows its box too; it kept its height and hid the note's last lines until a tap */ bxLevel = -1; paintBar(); } } catch (_) {}   // the name boxes re-measure once the module is whole
+    try { const probe = $("typeProbe"); if (!probe) return; const px = parseFloat(getComputedStyle(probe).fontSize) || 17; const f = Math.min(1.5, Math.max(1, px / 17)); const want = f > 1.001 ? (16 * f).toFixed(2) + "px" : ""; if (document.documentElement.style.fontSize !== want) { try { handsOn(); } catch (_) {} document.documentElement.style.fontSize = want; setTimeout(() => { regrowNames(); growCut(); fitLifts(); }, 0);   /* v370 (v368's check round 2, R2-1; his "Yes fix both", 10 Dec 2026): a larger Text Size chosen while a long note is open grows its box too; it kept its height and hid the note's last lines until a tap */ bxLevel = -1; paintBar(); } } catch (_) {}   // the name boxes re-measure once the module is whole
   };
   fitText(); window.addEventListener("resize", fitText);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { holdWake(false); fitText(); } });
@@ -3969,7 +3969,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const fitShotBoxes = (shot) => {   /* v371 (v370's check round 1, R1-3; its own round 1, R1-1): a page's picture keeps its note's or Goals' box at the height it had when taken, while the words, in rem, follow a Text Size changed since: measured as the page will measure it (growBox, both ways); a box grown pushes nothing up, one shrunk shortens the page, which lands clamped to its new end: the picture's sections go down by as much */
     let sec = null;
     const same = shot.dataset.fs === (document.documentElement.style.fontSize || "");   /* (v371's check round 4, R4-1: at the Text Size it was taken the box stays exactly as taken, as v370's: measured again, a Mac's classic scroll bar inside the box took its room and the box came out up to 111 points too tall) */
-    fitTempos(shot.querySelectorAll(".tempo-tiles.words"));   /* v396 (check round 2, C-2): a workout under the swipe back from a message opened over it (hers, or another client's from his Client view): its tempo lines made to fit at the Text Size as it is now (changed since the picture was taken, one ran up to 85 points past its room until the page landed) */
+    fitTempos(shot.querySelectorAll(".tempo-tiles.words")); fitLifts(shot.querySelectorAll(".lifts"));   /* v396 (check round 2, C-2): a workout under the swipe back from a message opened over it (hers, or another client's from his Client view): its tempo lines made to fit at the Text Size as it is now (changed since the picture was taken, one ran up to 85 points past its room until the page landed) */
     for (const c of shot.children) if (c.tagName === "SECTION" && c.dataset.w0 != null) c.style.width = c.dataset.w0;   /* (R1-3: a width narrowed for an earlier swipe goes back first, whatever this swipe does) */
     for (const ta of shot.querySelectorAll("textarea#cNotes, textarea#goalsText")) { sec = ta.closest("section") || sec; if (ta.dataset.h0 == null) ta.dataset.h0 = ta.style.height; if (same) { ta.style.height = ta.dataset.h0; continue; } if (!ta.getClientRects().length) continue; ta.style.overflow = "hidden"; ta.style.display = "none"; void ta.offsetHeight; ta.style.display = ""; ta.style.height = "auto"; ta.style.height = Math.max(ta.id === "goalsText" ? 72 : 96, ta.scrollHeight) + "px"; ta.style.overflow = ""; }   /* (a note with a link: its box hidden, its words in #noteView follow the size by themselves, the page's end too; after a size change measured as the page now measures it (growBox, v380: with no scroll bar of its own), laid out afresh first, as WebKit keeps a box's words as narrow as a scroll bar it showed had them, v371's round 5, R5-1; v380's check round 2, R2-2: v371's R5-2 kept its own bar where the page had none, as growBox did then) */
     const boxed = !!sec; if (!sec && shot.dataset.cards) sec = shot.querySelector("#" + shot.dataset.cards);   /* (v397: its cards, or its list, drawn anew, freshCards: the page may be shorter now, and lands clamped to its new end) */
@@ -4536,11 +4536,26 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const kind = kbKind(t);
     kbMode.textContent = t.inputMode === "text" ? "123" : "Aa";
     kbChips.replaceChildren();
-    const chip = (label, fn) => { const b = document.createElement("button"); b.type = "button"; b.tabIndex = -1; b.textContent = label; b.addEventListener("click", fn); kbChips.appendChild(b); };
+    const chip = (label, fn) => { const b = document.createElement("button"); b.type = "button"; b.tabIndex = -1; b.textContent = label; b.addEventListener("click", fn); kbChips.appendChild(b); return b; };
     const unitChip = (u) => chip(u, () => { const v = kbTarget.value.trim().replace(/\s*(sec|s|min|m)$/i, ""); if (v) kbSet(v + " " + u, true); }); // 60 → 60 sec, 4 min → 4 sec, 40 → 40 m
     if (kind === "weights") { chip("Bodyweight", () => kbSet("BW")); if (!t.closest(".setlog") && !t.classList.contains("sum-w")) unitChip("sec"); }   // the key says the word the box will show   // the set log has its own Time box: seconds never go in the weight
     const sideChip = (w) => chip(w, () => { const v = kbTarget.value.trim().replace(/\s*(\/|each|per)\s*(side|leg|arm)$/i, ""); if (v) kbSet(v + " " + w, true); });   // 7 → "7 / side"
-    if (kind === "reps") { sideChip("/ side"); unitChip("sec"); unitChip("m"); }
+    // The dash of a range, "8–10" (the owner's ask, 29 Dec 2026: "Can we add the "-" back into the keyboard when I am adding reps"): the row had it until 22 Oct 2026; back first in it, writing the dash it
+    // always wrote (every reader of a plan takes it as the hyphen typed by hand). It goes right after the number before the cursor, ahead of a unit or a side already there ("8 / side" → "8– / side", then
+    // 10 → "8–10 / side"), and does nothing where no number stands before it, or right after a dash; right before one it only takes the cursor past it (what was selected there goes, as with any key), and a point or a comma left after the number goes too. With nothing before the cursor yet it waits a quarter of a second for the number: the number pad is a
+    // program of its own, and its key can reach the page with the finger already on this one (iOS 27.2 simulator, 29 Dec 2026: 8 and 15 ms after; and once the dash was lost, 8, dash, 10 typed fast read "810"). Only a number typed ends the wait with a dash: a key of this row (an event of the app's own) ends it with none.
+    const dashChip = () => {
+      const from = (x) => (x.selectionStart == null ? x.value.length : x.selectionStart);
+      const put = (x) => {
+        const v = x.value, a = from(x), z = x.selectionEnd == null ? a : x.selectionEnd, m = /^(.*\d)([^\d\u2013-]*)$/.exec(v.slice(0, a)); if (!m) return false;
+        const rest = v.slice(z), gap = m[2].replace(/^[.,](?=\s*$)/, ""), there = gap.trim() ? null : /^\s*[\u2013-]/.exec(rest), go = (n) => { try { x.setSelectionRange(n, n); } catch (_) {} };
+        if (there) { const to = m[1] + gap + rest; if (to !== v) x.value = to; go(m[1].length + gap.length + there[0].length); if (to !== v) kbFire(x); return true; }   // one there already
+        x.value = m[1] + "\u2013" + (gap.trim() || /^[^\s\d]/.test(rest) ? gap : "") + rest; go(m[1].length + 1); kbFire(x); return true;
+      };
+      const b = chip("\u2013", () => { const x = kbTarget; if (!x || put(x) || x.value.slice(0, from(x)).trim()) return; const late = (e) => { off(); if (e.isTrusted && kbTarget === x) put(x); }, off = () => x.removeEventListener("input", late); x.addEventListener("input", late); setTimeout(off, 250); });
+      b.className = "kb-dash"; b.setAttribute("aria-label", "Dash");
+    };
+    if (kind === "reps") { dashChip(); sideChip("/ side"); unitChip("sec"); unitChip("m"); }
     if (kind === "tempo") { chip("X", () => kbInsert("X")); for (const w of ["Normal", "Controlled", "Slow"]) chip(w, () => kbSet(w, true)); for (const c of ["3010", "4010", "10X0", "41X0"]) chip(c, () => kbSet(c, true)); }
     if (kind === "rest") { unitChip("sec"); unitChip("min"); }
     kbNextBtn.hidden = !kbSibling(t);                                                      // Next only while another box of this exercise, superset or giant set is left; the check is always there
@@ -4816,6 +4831,16 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     }
   };
   const tempoRO = typeof ResizeObserver === "function" ? new ResizeObserver((es) => { const els = es.map((e) => e.target); for (const el of els) if (!el.isConnected) tempoRO.unobserve(el); fitTempos(els.filter((el) => el.isConnected)); }) : null;   // a card drawn or opened, the phone turned, the Text Size changed (its line is taller): before the frame is painted, so no line is ever seen too long
+  const fitLifts = (els = document.querySelectorAll("#rows .lifts")) => {   // Last time and Best under a set's boxes are never cut ("BW+10 kg …" had lost its reps): a long one a step smaller; where that is still too long (a narrow phone, a large Text Size), both as much smaller as it takes
+    if (typeof document.createRange !== "function") return;
+    for (const box of els) {
+      box.classList.remove("tight"); box.style.removeProperty("--fit"); box._w = box.getBoundingClientRect().width;
+      const wide = () => Math.max(0, ...[...box.querySelectorAll(".lift b")].map((b) => { const g = document.createRange(); g.selectNodeContents(b); return g.getBoundingClientRect().width / b.getBoundingClientRect().width || 0; }));   // how many times its room the longer of the two needs: 1, the words fit; a hair more (0.016 of a point, measured in Chrome and in Safari's engine) and the browser draws its "…" over the last number
+      let w = wide(), fit = 1; if (w <= 1.00005) continue; box.classList.add("tight");
+      for (let go = 0; go < 4 && (w = wide()) > 1.00005; go++) box.style.setProperty("--fit", (fit *= 0.995 / w).toFixed(3));   // once is enough in Inter; the phone's own letters (Inter late, or its server out of reach) do not narrow in proportion as they shrink, so they are measured again (as fitTempos)
+    }
+  };
+  const liftsRO = typeof ResizeObserver === "function" ? new ResizeObserver((es) => { for (const { target: b } of es) if (!b.isConnected) liftsRO.unobserve(b); else if (b.getBoundingClientRect().width !== b._w) fitLifts([b]); }) : null;   // their room changed (the phone turned, a window made narrower): before the frame is painted. The room alone: made smaller, they never call this again. A Text Size changed: fitText
   /* v401: the way to wait for the letters (the package card, the tempo's line, the notes' boxes, the names, a week's chips). "ready" alone does not say they are in: WebKit can
      settle it while a letter file asked for a moment later is still on its way (fitChips has the story), and what was measured then, in the phone's own wider letters, stayed so.
      So once it has settled their state is looked at again every 50 ms, never in the same breath, 20 s at most, and then fn runs, once. */
@@ -4824,9 +4849,9 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     let n = 0; const look = () => { if (f.status === "loading" && ++n < 400) setTimeout(look, 50); else fn(); };
     f.ready.then(look);
   }
-  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loading", () => lettersCame(() => requestAnimationFrame(() => fitTempos())));   // Inter in after a line was measured in the phone's own letters: measured again
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loading", () => lettersCame(() => requestAnimationFrame(() => { fitTempos(); fitLifts(); })));   // Inter in after a line was measured in the phone's own letters: measured again
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loading", () => lettersCame(() => requestAnimationFrame(growCut)));   /* v371 (v370's check round 1, R1-4): a font that comes in after a note or Goals was measured (Inter sets the lines wider than the system font): measured again once the fonts loading are in; WebKit sends "loading" but never "loadingdone" (its own round 1, R1-2, measured in this Mac's WebKit), and "ready" alone may settle before a font asked for later starts loading */
-  lettersCame(() => requestAnimationFrame(() => { regrowNames(); growCut(); fitTempos(); }));   // the first paint can come before the font: measured in the fallback, measured again in Inter (v396: the tempo's line too; the head asks for Inter before this file runs, so the "loading" above has gone by unheard)
+  lettersCame(() => requestAnimationFrame(() => { regrowNames(); growCut(); fitTempos(); fitLifts(); }));   // the first paint can come before the font: measured in the fallback, measured again in Inter (v396: the tempo's line too; the head asks for Inter before this file runs, so the "loading" above has gone by unheard)
   window.addEventListener("resize", () => { for (const c of document.querySelectorAll(".tracker .tr-chips")) if (c._fades && c.offsetParent !== null) c._fades(); }, { passive: true });   /* v393 (check round 2, R2-4): the set bar's end fade and the one-you-are-on's glow follow a resize (v392 left the fade stale too); only a bar in sight (check round 3, R3-1: a hidden one measured 0 and lost its glow and fade until scrolled; fades() itself skips a bar with no width) */
   let regrowTimer = null; window.addEventListener("resize", () => { clearTimeout(regrowTimer); regrowTimer = setTimeout(() => { regrowNames(); growCut(); }, 120); });   /* (v368's check round 1, R1-2: only when its words are cut, never to shrink it: turned sideways and back, a long note lost its place, the box shrunk and the page pulled up to a third of the note higher) */   // rotation, a split view, the keyboard   /* v368 (v367's check round 8, R8-1; his "Yes fix", 10 Dec 2026): the note's box measured again too, or a long note kept its old height and hid its last lines inside it (growNotesBox keeps the page's scroll) */
   const armedNotes = new Set();
@@ -8103,7 +8128,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     return map;
   }
   let ovFor = null, ovPick = "";                                     // the exercise looked up, kept while the page stays open
-  const fmtSetFor = (c, e) => { const u = c.unit || "lb", st = e.best, w = st.w != null ? weightIn(String(st.w), st.u || u, u) + " " + u : ""; return e.timed ? (w ? w + " \u00d7 " : "") + (e.measure && e.measure.unit === "min" && !Number.isInteger(st.rp) ? Math.round(st.rp * 60) + " sec" : st.rp + " " + (e.measure ? e.measure.unit : "sec")) : w ? w + (st.rp != null ? " \u00d7 " + st.rp : "") : st.rp + (st.rp === 1 ? " rep" : " reps"); };   // v301: in the client's unit at one decimal
+  const fmtSetFor = (c, e) => { const u = c.unit || "lb", st = e.best, w = st.w != null ? weightIn(String(st.w), st.u || u, u) + " " + u : ""; return e.timed ? (w ? w + " \u00d7 " : "") + (e.measure && e.measure.unit === "min" && !Number.isInteger(st.rp) ? Math.round(st.rp * 60) + " sec" : st.rp + " " + (e.measure ? e.measure.unit : "sec")) : repsWords(w, st, u); };   // v301: in the client's unit at one decimal
   function paintOvBest() {
     const c = clients.get(S.view.id); const box = $("ovBest"); if (!c || !ovPick) { box.hidden = true; return; }
     const e = loggedExercises(c).get(ovPick); box.hidden = false;
@@ -8233,13 +8258,13 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const pgHead = (icon, title, right, gold, go) => '<span class="pg-head"><span class="pg-title' + (gold ? " gold" : "") + '">' + PG_ICON[icon] + "<span>" + title + "</span></span>" + (right || go ? '<span class="pg-when">' + (right ? "<span>" + right + "</span>" : "") + (go ? '<span class="pg-go" aria-hidden="true">&rsaquo;</span>' : "") + "</span>" : "") + "</span>";   // the chevron only on a card that opens a page
   const pgNum = (num, unit) => '<span class="pg-val"><b>' + num + "</b><small>" + unit + "</small></span>";
   const liftW = (st, cu) => (st.w != null ? weightIn(String(st.w), st.u || cu, cu) + " " + cu : "");
-  // a session's top set in the client's unit, as the card writes it: "40 lb × 10", "60 sec", "40 lb × 30 m", "12 reps"; a set from before 6 Oct 2026 has its weight alone ("25 lb")
+  // a session's top set in the client's unit, as the card writes it: "40 lb × 10", "60 sec", "40 lb × 30 m", "BW × 12", "12 reps"; a set from before 6 Oct 2026 has its weight alone ("25 lb")
   const holdIn = (v, e) => { const x = Math.round(v * 100) / 100; return e.tunit === "min" && !Number.isInteger(x) ? Math.round(x * 60) + " sec" : x + " " + (e.tunit || "sec"); };   // a hold as the card writes it: in its plan's unit, a part of a minute in seconds (liftsOf keeps the plan's unit)
   function fmtTop(st, e, cu) {
     const w = liftW(st, cu);
     if (e.kind === "time") return (w ? w + " × " : "") + holdIn(st.rp, e);
     if (e.kind === "m") return (w ? w + " × " : "") + st.rp + " m";
-    return w ? w + (st.rp != null ? " × " + st.rp : "") : st.rp + (st.rp === 1 ? " rep" : " reps");
+    return repsWords(w, st, cu);
   }
   // a session's counted sets: "35 lb × 10 · 40 lb × 10 · 40 lb × 10"; a weight in words stays as written
   function fmtSets(p, e, cu) {
@@ -8260,7 +8285,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (g.by === "weight") { const d = Math.round((shown(last.top) - shown(first.top)) * 10) / 10; return d > 0 ? (e.kind === "reps" ? "lifting " : "using ") + one(d) + " " + cu + " more" : null; }
     return "doing " + g.d + " more " + (g.d === 1 ? "rep" : "reps") + (last.top.w ? " at " + liftW(last.top, cu) : "");
   }
-  const pgLiftRow = (key, name, sub, right, up) => '<li><button type="button" class="pg-lift" data-key="' + esc(key) + '" data-name="' + esc(name) + '">' + (up ? '<span class="pg-up">' + PG_ICON.up + "</span>" : "") + '<span class="nm"><span>' + esc(name) + '</span><span class="n2">' + esc(sub) + "</span></span>" + (right ? '<span class="pg-r">' + esc(right) + "</span>" : "") + '<span class="chev" aria-hidden="true">&rsaquo;</span></button></li>';
+  const pgLiftRow = (key, name, sub, right, up) => '<li><button type="button" class="pg-lift" data-key="' + esc(key) + '" data-name="' + esc(name) + '">' + (up ? '<span class="pg-up">' + PG_ICON.up + "</span>" : "") + '<span class="nm"><span>' + esc(name) + '</span><span class="n2">' + esc(sub) + "</span></span>" + '<span class="pg-end">' + (right ? '<span class="pg-r">' + esc(right) + "</span>" : "") + '<span class="chev" aria-hidden="true">&rsaquo;</span></span></button></li>';   // the value and the chevron go together: under the name where the two don't fit side by side (.pg-end)
   function paintProgressMore(c, list, t0) {
     const cu = c.unit || "lb", lifts = liftsOf(list, liftKey, t0, cu), name = firstOf(c).replace(/^./, (ch) => ch.toUpperCase());
     // the coach's note: an exercise cut short for Discomfort on two days or more in 4 weeks (safety context, never the client's)
@@ -9688,7 +9713,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const whenDay = (iso, long) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return ""; const d = new Date(iso + "T12:00:00"), thisYear = d.getFullYear() === new Date().getFullYear(); return d.toLocaleDateString(undefined, { ...(long ? { weekday: "short" } : {}), month: "short", day: "numeric", ...(thisYear ? {} : { year: "numeric" }) }); };   // "Tue, Oct 6", "Jul 2, 2025"
   function showWhen(anchor, title, sub) {                            // a small frosted bubble under a tapped chip: in words. Any tap, a scroll or Escape closes it
     const pop = $("whenPop"), rows = Array.isArray(title) ? title : [{ v: title, d: sub }];   // rows: [{ k: "Best", v: "225 lb × 8", d: "Wed, Oct 8" }]
-    const words = rows.some((row) => row.k); pop.classList.toggle("plain", !words); pop.classList.remove("menu");   // no words at all (the overview tile): two columns
+    const words = rows.some((row) => row.k); pop.classList.toggle("plain", !words); pop.classList.remove("menu", "long");   // no words at all (the overview tile): two columns
     pop.replaceChildren(...rows.map((row) => {                                                                  // every row fills every column, empty or not: the grid rows are display:contents
       const div = document.createElement("div"); div.className = "wrow";
       if (words) { const k = document.createElement("span"); k.className = "wk"; k.textContent = row.k || ""; div.appendChild(k); }
@@ -9697,7 +9722,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       if (row.o) { const o = document.createElement("span"); o.className = "wo"; o.textContent = row.o; div.appendChild(o); }   // v301: "Logged as 135 lb \u00d7 5", grey, under the numbers and the day
       return div;
     }));
-    openPop(anchor);
+    openPop(anchor, { words });
   }
   // ---------- her own sets (v395) ----------
   // His design of 24-26 Dec 2026 (the pictures Everything-agreed-1, Glass-round-buttons, Remove-set-4): a round + beside the pill from his last planned set on,
@@ -9942,6 +9967,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const lift = opts && opts.lift;                                   // a touch and hold's: under the item it lifted (opts.lift { box, rect, grow, open })
     bg.hidden = false; pop.classList.remove("above"); pop.classList.remove("subopen"); pop.classList.remove("ride"); delete pop.dataset.overAnchor; pop.classList.toggle("hung", !!(opts && (opts.align === "right" || at || lift || opts.over))); pop.classList.toggle("lift", !!lift);
     pop.style.left = "0px"; pop.style.top = "0px"; pop.style.maxHeight = "";   // measured at its own size: where the last bubble was, a menu would be squeezed by the screen's edge (taller, its rows wrapped) and placed by that; and at its own height (a long list's cap is set again below, from what shows now)
+    pop.classList.remove("stack"); if (opts && opts.words) { const d = pop.querySelector(".wd"); if (d && d.offsetLeft + d.offsetWidth > pop.clientWidth - 13) pop.classList.add("stack"); }   // showWhen's three columns wider than the bubble's inside (14 at its edge; a narrow phone at a large Text Size): the word, its numbers and their day one under the other
     const r = (opts && opts.rect) || cardRest(anchor), vw = document.documentElement.clientWidth, vh = window.innerHeight, pw = pop.offsetWidth, ph = pop.offsetHeight;
     const box = anchor.closest(".group, .card, .plan-card, .overview"), bb = box ? box.getBoundingClientRect() : null;   // the bubble stays inside the card it belongs to, as Apple keeps a popover inside its content's margins, never out at the screen's edge
     let minL = 8, maxL = vw - pw - 8; if (bb && bb.right - bb.left >= pw) { minL = Math.max(minL, bb.left); maxL = Math.min(maxL, bb.right - pw); }
@@ -10783,13 +10809,21 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       box.hidden = !h; if (!h) return;
       const unit = (clients.get(t.clientId) || {}).unit || "lb", tm = measurePlan(r.reps);
       const wt = (st, u) => weightIn(String(st.w), st.u || unit, u) + " " + u;   // v301: in the client's unit at one decimal (135 lb reads 61.2 kg), or in u
-      const fmt = tm ? (st, u = unit) => (st.w != null ? wt(st, u) + " \u00d7 " : "") + (tm.unit === "min" && !Number.isInteger(st.rp) ? Math.round(st.rp * 60) + " sec" : st.rp + " " + tm.unit) : (st, u = unit) => st.w != null ? wt(st, u) + (st.rp != null ? " \u00d7 " + st.rp : "") : st.rp + (st.rp === 1 ? " rep" : " reps");
-      const now = ((st) => st && { ...st, u: r.unit || unit })(topSet(r, h.timed, (group.sel | 0) + 1)), newBest = !!(now && betterSet(now, h.best, h.timed)), same = sameSet(h.last, h.best);   // the set under the finger counts for the gold preview as it is typed
+      const fmt = tm ? (st, u = unit) => (st.w != null ? wt(st, u) + " \u00d7 " : "") + (tm.unit === "min" && !Number.isInteger(st.rp) ? Math.round(st.rp * 60) + " sec" : st.rp + " " + tm.unit) : (st, u = unit) => repsWords(st.w != null ? wt(st, u) : "", st, u);   // reps: "BW × 12" for bodyweight (repsWords, model.js)
+      // Today's best with the set under the finger as it is typed. Its weight box may still show a grey word, the set before's or last time's, which Complete set will write: a grey "Bodyweight" reads "BW × 13" at
+      // once (never "13 reps" until the set is done), a grey "BW+10" says so, a grey "Band 3" stays "13 reps". Only on the set Complete set is for: one already done, or one further on, reads as it is kept.
+      const sel = group.sel | 0, topNow = () => {
+        const st = topSet(r, h.timed, sel + 1), ws = [...(r.weights || [])];
+        if (!st || h.timed || st.w != null || st.bw || String(ws[sel] || "").trim() || !inSet(r, sel) || sel !== roundsDone(group, cardTotal(group))) return st;
+        const last = lastWeights(t, r), grey = carried(r, sel).w || (last && last.weights[sel] ? String(weightStored(String(last.weights[sel]), last.unit, r.unit || unit)) : "");
+        if (!bwWord(grey)) return st;
+        while (ws.length <= sel) ws.push(""); ws[sel] = grey; return topSet({ ...r, weights: ws }, h.timed, sel + 1);
+      };
+      const now = ((st) => st && { ...st, u: r.unit || unit })(topNow()), newBest = !!(now && betterSet(now, h.best, h.timed)), same = sameSet(h.last, h.best);   // the set under the finger counts for the gold preview as it is typed
       q(".lift.best").classList.toggle("new", newBest); q(".lift.best b").textContent = fmt(newBest ? now : h.best); q(".lift.best .vh").textContent = newBest ? "New best " : "Personal best ";   // the read-out word follows the state
       q(".lift.last").hidden = !h.last; if (h.last) q(".lift.last b").textContent = fmt(h.last);   // both halves always, even when the best was the last session (his call)
       box._info = { last: h.last, best: h.best, now, newBest, same, fmt, unit };
-      box.classList.remove("tight");
-      requestAnimationFrame(() => { if ([...box.querySelectorAll(".lift b")].some((b) => b.scrollWidth > b.clientWidth + 1)) box.classList.add("tight"); });   // a long number: a step smaller, never cut
+      requestAnimationFrame(() => fitLifts([box]));                    // a long number: smaller, never cut
     };
     const liftRows = (i) => {                                          // the bubble, in words: every line that applies, best first
       const rows = [], asLogged = (st) => (st && st.w != null && st.u && st.u !== i.unit ? "Logged as " + i.fmt(st, st.u) : "");   // v301 (the owner's OK, 15 Nov 2026): a set logged in the other unit says how it was logged, a grey line under it ("Logged as 135 lb \u00d7 5")
@@ -10798,6 +10832,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       if (i.last) rows.push({ k: "Last time", v: i.fmt(i.last), d: whenDay(i.last.date, true) || "Earlier", o: asLogged(i.last) });                       // the same numbers twice when the best was the last session: honest
       return rows;
     };
+    if (liftsRO) liftsRO.observe(q(".lifts"));
     for (const sel of [".lift.last", ".lift.best"]) q(sel).addEventListener("click", (e) => { e.stopPropagation(); const i = q(".lifts")._info; if (i && i.best) showWhen(q(".lifts"), liftRows(i)); });   // the bubble hangs under the cell, whichever half was tapped
     function renderWeights() {
       const n = setsOf(r);

@@ -238,8 +238,15 @@ export const doneCount = (row) => { const n = parseInt(row && row.setsDone, 10);
 // A set is a lift once it was completed, or once its reps (or seconds) were logged. A weight typed into a set that never happened is not a lift:
 // it used to become a phantom "best" (a client's 58 lb curl, Oct 2026) and then carried itself into the next session.
 export const setCounts = (row, i) => i < doneCount(row) || num(((row && row.repsDone) || [])[i]) != null;
-export const topSet = (row, timed, upTo) => { let best = null; const ws = (row && row.weights) || [], rs = (row && row.repsDone) || []; for (let i = 0; i < Math.max(ws.length, rs.length); i++) { if (!setCounts(row, i) && !(upTo != null && i < upTo)) continue; const w = weightNumber(ws[i]), rp = num(rs[i]); if (timed ? rp == null : (w == null && rp == null)) continue; const st = { w, rp }; if (betterSet(st, best, timed)) best = st; } return best; };   // upTo: the card being logged may preview the set under the finger
+// A set done in bodyweight says so beside its reps, "BW × 12", in Last time and Best (the owner's ask, 29 Dec 2026: "when I have an exercise in bodyweight .. last time
+// and best only shows reps .. can it say BW x 12"), as the exercise's history and the PDF's sessions already wrote it. The set carries its own word for it (`bw`): "BW" (the
+// keyboard's Bodyweight key, or the word typed out), or with what was added or taken off, "BW+10", "BW-20 lb". It never counts in the ranking: no weight ranks as before.
+// Each set speaks for itself, as in the exercise's history: one with nothing in its weight box stays "12 reps" (it may be a weight someone forgot to log), and so does "Band 3".
+const BW_SAID = /^(?:bw|body ?weight)(?:\s*([+\u2013\u2212-])\s*(\d+(?:[.,]\d+)?)\s*(lb|kg)?s?)?$/i;
+export const bwWord = (v) => { const m = BW_SAID.exec(String(v == null ? "" : v).trim()); return !m ? "" : !m[1] ? "BW" : "BW" + (m[1] === "+" ? "+" : "-") + m[2] + (m[3] ? " " + m[3].toLowerCase() : ""); };
+export const topSet = (row, timed, upTo) => { let best = null; const ws = (row && row.weights) || [], rs = (row && row.repsDone) || []; for (let i = 0; i < Math.max(ws.length, rs.length); i++) { if (!setCounts(row, i) && !(upTo != null && i < upTo)) continue; const w = weightNumber(ws[i]), rp = num(rs[i]); if (timed ? rp == null : (w == null && rp == null)) continue; const st = { w, rp }, bw = timed || w != null ? "" : bwWord(ws[i]); if (bw) st.bw = bw; if (betterSet(st, best, timed)) best = st; } return best; };   // upTo: the card being logged may preview the set under the finger
 export const sameSet = (a, b) => !!a && !!b && cmpW(a, b, -1) === 0 && a.rp === b.rp;
+export const repsWords = (weight, st, u) => { const w = weight || (st.w == null && st.bw ? weightIn(st.bw, st.u, u) : ""); return w ? w + (st.rp != null ? " \u00d7 " + st.rp : "") : st.rp + (st.rp === 1 ? " rep" : " reps"); };   // a top set of reps in words, one writer for the card, the Look up, Progress and the PDF: "50 lb × 8" (`weight`: the words the screen has for a number), "BW × 12", "12 reps"
 // Correcting a logged number: the sets after it that still show the old number were copied from it ("untouched box = same as the set
 // before"), so they follow the correction. A later set with a different number was typed on purpose and stays.
 export const followFrom = (arr, i, was) => { const old = String(was == null ? "" : was).trim(); const out = []; if (old) for (let j = i + 1; j < (arr || []).length; j++) if (String(arr[j] == null ? "" : arr[j]).trim() === old) out.push(j); return out; };   // which later sets were copied from this one: decided when editing begins, so every keystroke of the correction reaches them
@@ -883,8 +890,9 @@ export function liftsOf(list, canon, todayIso, clientUnit) {
 export const bestOf = (e, cu) => {
   let top = null, at = null;
   for (let i = e.points.length - 1; i >= 0; i--) { const p = e.points[i]; for (const st of p.tops || [p.top]) if (!top || betterSet(st, top, e.timed) || (sameSet(st, top) && kgOf(st) > kgOf(top))) { top = st; at = p; } }
-  const reads = (st) => (st.w == null ? "" : weightIn(String(st.w), st.u || cu || "lb", cu || st.u || "lb")) + "x" + st.rp, want = top ? reads(top) : "";
-  for (const p of e.points) if ((p.tops || [p.top]).some((st) => st && sameSet(st, top) && reads(st) === want)) { at = p; break; }
+  const reads = (st) => weightIn(st.w == null ? st.bw || "" : String(st.w), st.u || cu || "lb", cu || st.u || "lb") + "x" + st.rp, want = top ? reads(top) : "";   // as the screens write it, a word too: "BW+10" logged in kilos is "BW+10 kg" to a client in pounds
+  const held = (p) => (e.timed || !top || top.w != null ? p.tops || [p.top] : [...(p.tops || [p.top]), ...(p.sets || []).map((x) => ({ w: weightNumber(x.w), rp: num(x.rp), u: x.u, bw: bwWord(x.w) }))]);   // with no weight, every set of the day: its top is only the first of those as long, whose word can be another ("BW × 10", then "BW+10 × 10")
+  for (const p of e.points) if (held(p).some((st) => st && sameSet(st, top) && reads(st) === want)) { at = p; break; }
   return { top, date: at.date, title: at.title, tid: at.tid };
 };
 // What grew from one session's top set to another's, in one measure, or null when nothing clearly did. A hold: longer (or, as long, heavier); a carry: farther (or, as far,

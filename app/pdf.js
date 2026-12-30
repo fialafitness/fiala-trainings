@@ -54,9 +54,9 @@ export function pdfDoc(fonts) {
   const text = (str, { size = 11, bold = false, indent = 0, color = "0 0 0", gap = 3, maxW = W - 2 * M - indent } = {}) => {
     for (const para of String(str).split("\n")) for (const line of wrap(para, size, bold, maxW)) { need(size + gap); y -= size; op(M + indent, y, line, size, bold, color); y -= gap; }
   };
-  const row = (cells, { size = 10.5, gap = 5 } = {}) => {        // one baseline, several columns; a cell: { x | right, text, size, bold, color, maxW }
+  const row = (cells, { size = 10.5, gap = 5 } = {}) => {        // one baseline, several columns; a cell: { x | right, text, size, bold, color, maxW, fit }; fit: too long for maxW, its letters go smaller first, down to 7 points, before it is cut
     need(size + gap); y -= size;
-    for (const c of cells) { const sz = c.size || size, bold = !!c.bold, str = c.maxW ? clip(c.text, sz, bold, c.maxW) : String(c.text); op(c.right != null ? c.right - measure(str, sz, bold) : c.x, y, str, sz, bold, c.color || "0 0 0"); }
+    for (const c of cells) { const bold = !!c.bold, full = c.size || size, w = c.fit ? measure(c.text, full, bold) : 0, sz = w > c.maxW ? Math.max(7, Math.floor(full * c.maxW / w * 10) / 10) : full, str = c.maxW ? clip(c.text, sz, bold, c.maxW) : String(c.text); op(c.right != null ? c.right - measure(str, sz, bold) : c.x, y, str, sz, bold, c.color || "0 0 0"); }
     y -= gap;
   };
   const space = (h) => { y -= h; };

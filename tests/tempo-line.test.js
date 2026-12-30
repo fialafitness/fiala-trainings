@@ -56,6 +56,7 @@ test("tempo: a first open whose Inter comes after the workout is drawn, asked fo
   assert.ok(r.before.asked !== null && r.before.asked < r.before.listening, "Inter asked for before the app was there to hear it, as on a real first open: " + JSON.stringify(r.before)); assert.strictEqual(r.before.status, "loading", "still on its way as the workout is drawn"); assert.strictEqual(r.after.inter, true, "then in");
   for (const l of [...r.before.lines, ...r.after.lines]) { assert.strictEqual(l.lines, 1); assert.ok(l.spare >= -0.05, "inside its room: " + JSON.stringify(r)); }
   assert.notDeepStrictEqual(r.after.lines, r.before.lines, "measured again in Inter");
+  for (const at of ["before", "after"]) { assert.deepStrictEqual(r[at].lifts.map((l) => l.words), ["BW+12.5 kg \u00d7 12", "BW+12.5 kg \u00d7 12"]); for (const l of r[at].lifts) assert.ok(l.spare >= 0, "Last time and Best under the boxes, " + at + ": never cut, " + JSON.stringify(l)); } assert.notDeepStrictEqual(r.after.lifts, r.before.lifts, "measured again in Inter too");
 });
 test("the reps' signs: a purple circle of 20 points, 18 on a card still to come, the glyph in its middle; the same in a superset and on a small phone; no card is taller for it", () => {
   const { signs, bigSign } = get();
@@ -81,5 +82,6 @@ test("the coach's Client view shows both as hers; his Coach view keeps his own b
 test("the swipe back to a workout from a message opened over it, his Client view and her app, the Text Size changed since its picture was taken: the tempo lines under the finger are already as the page lands (check round 2, C-2: up to 67 points past their room until it landed)", () => {
   const { swipe } = get(); assert.deepStrictEqual(swipe.map((s) => s.at), [["m1", "training/t1/////||"], ["m2", "training/t1/////||"], ["vPost", "training/sw3/////||"]], "from the other client's page, or her coach's message, the workout next");
   for (const s of swipe) { assert.ok(s.landed.length === 2 && s.landed.every(Array.isArray), "two tempo lines, their parts: " + JSON.stringify(s)); assert.deepStrictEqual(s.picture, s.landed, JSON.stringify(s)); for (const [spare] of s.landed) assert.ok(spare >= -0.05, "inside its room"); } assert.notDeepStrictEqual(swipe[0].landed, swipe[1].landed, "two Text Sizes");
+  for (const s of swipe) { assert.deepStrictEqual(s.lifts, s.liftsLanded, "Last time and Best (\"BW+12.5 kg \u00d7 12\") under the finger as they land"); assert.ok(s.lifts.length === 2 && s.lifts.every(([spare]) => spare === 0), "and whole (up to 37 points of them were cut until the page landed): " + JSON.stringify(s.lifts)); } assert.notDeepStrictEqual(swipe[0].lifts, swipe[1].lifts, "two Text Sizes");
 });
 test("the tempo line: no error on the page while it is made to fit (a ResizeObserver's loop would say so)", () => { assert.deepStrictEqual(get().errs, []); });

@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="modulepreload" href="./app/win.js">
-<link rel="modulepreload" href="./app/main.js?v=407">
+<link rel="modulepreload" href="./app/main.js?v=408">
 <link rel="modulepreload" href="./app/sync.js">
 <link rel="modulepreload" href="./app/model.js">
 <link rel="modulepreload" href="./app/catalog.js">
@@ -1949,7 +1949,7 @@
   .pg-bar.done { background: var(--done); color: var(--done-ink); }
   .pg-bar.skip { background: var(--chart-cmp); color: var(--text-primary); }
   .pg-bar.miss { background: var(--danger); color: #fff; }
-  .list .pg-lift { gap: 12px; }
+  .list .pg-lift { gap: 2px 12px; flex-wrap: wrap; align-content: center; }
   .list .pg-lift .nm > span:first-child { white-space: normal; overflow-wrap: break-word; }   /* a long name wraps at its spaces, as Apple's lists (no hyphens: the v311 checks found them at the default size); only a word longer than the line breaks */   /* a long name wraps rather than end in "…" beside its value (the v311 check: two curls read the same) */
   .list .pg-lift .n2, .pg-hist .n2 { font-weight: 400; color: var(--stat-grey); }   /* the pictures' lighter second line (Health's) */
   .list .pg-lift .chev, .list .pg-all .chev { color: var(--chart-axis); }   /* the cards' chevron grey, as in the pictures */
@@ -1965,7 +1965,8 @@
   #pgStrong .pg-title svg { margin-top: calc((1.25em - 17px) / 2); }   /* the icon on the first line's middle at any Text Size */   /* the ring inside its row: the list clips what is outside */
   .pg-up { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--glyph-fill); color: var(--gold); }
   .pg-up svg { width: 16px; height: 16px; }
-  .list .pg-lift .nm { flex: 1 1 auto; }
+  .list .pg-lift .nm { flex: 1 1 4.25em; }   /* never narrower than this beside its value (about eight letters): where a long value leaves less ("BW+10 kg × 12" on a narrow phone at a large Text Size: a name of one letter a line), the value and its chevron go under the name */
+  .pg-end { flex: none; margin-left: auto; display: flex; align-items: center; gap: 12px; }
   .pg-r { flex: none; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; color: var(--gold); white-space: nowrap; }
   .list .pg-lift .chev { margin-left: 0; }
   .list li.pg-lead { padding: 15px 17px 14px; }
@@ -2007,7 +2008,7 @@
   .lift.pr { opacity: 0.7; }
   .lift .ic { width: 15px; height: 15px; flex: none; color: var(--text-tertiary); }
   .lift b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .lifts.tight .lift { font-size: 0.875rem; }
+  .lifts.tight .lift { font-size: calc(0.875rem * var(--fit, 1)); }   /* --fit: words still too long at that size, smaller by what is missing (fitLifts) */
   .lift.best .ic, .lift.best b { color: var(--gold); }                       /* the best: gold crown, gold numbers (his call) */
   #whenBg { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 55; }   /* no area of its own: a full-screen layer under a glass bubble made Safari paint the page black behind its bottom bar; the closing tap is caught by the page instead */
   body.pv-up #whenBg { z-index: 61; }   /* the workout preview up: its "…" menu opens over it */
@@ -2019,12 +2020,15 @@
   #whenPop.above::after { clip-path: polygon(0 0, 100% 0, 100% 100%, calc(var(--caret, 16px) + 8.5px) 100%, calc(var(--caret, 16px) + 8.5px) calc(100% - 1px), calc(var(--caret, 16px) - 8.5px) calc(100% - 1px), calc(var(--caret, 16px) - 8.5px) 100%, 0 100%); }
   #whenPop.menu.hung::after { clip-path: none; }   /* no pointer: an unbroken rim */   /* Apple's menu glass, measured: a 28% neutral tint over a 16px blur, no colour boost — the page shows through; a hairline of light along the top edge (measured +56 of 255 at its peak on Apple's), a little less along the bottom (+32), fading out down the sides as an inset shadow does round a corner */
   #whenPop { display: grid; grid-template-columns: auto auto auto; column-gap: 8px; row-gap: 7px; align-items: baseline; }   /* three aligned columns: the word, the numbers, the day; a long day wraps, the numbers never do */
+  #whenPop.stack { grid-template-columns: auto; row-gap: 1px; }              /* where the three don't fit side by side (openPop): one under the other, more room between two rows of them */
+  #whenPop.stack .wrow + .wrow > :first-child { margin-top: 9px; }
   #whenPop.plain { grid-template-columns: auto auto; }                        /* no words (the overview tile): the numbers and the day */
   #whenPop .wrow { display: contents; }
   #whenPop .wk { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; color: var(--text-tertiary); white-space: nowrap; }
   #whenPop b { font-size: 0.9375rem; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
   #whenPop .wd { font-size: 0.8125rem; color: var(--text-secondary); }
   #whenPop .wo { grid-column: 2 / -1; margin-top: -5px; font-size: 0.8125rem; color: var(--text-secondary); white-space: nowrap; }   /* v301: "Logged as 135 lb × 5", under the numbers and the day of a set logged in the other unit */
+  #whenPop.stack .wo { grid-column: auto; margin-top: 0; }
   #whenPop::before { content: ""; position: absolute; z-index: -1; top: -6px; left: var(--caret, 16px); width: 12px; height: 12px; background: inherit; -webkit-backdrop-filter: inherit; backdrop-filter: inherit; transform: translateX(-50%) rotate(45deg); box-shadow: inset 0.5px 0.5px 0 var(--glass-menu-rim); }   /* the pointer wears the same rim as the bubble's top edge */
   #whenPop.above::before { top: auto; bottom: -6px; box-shadow: inset -0.5px -0.5px 0 var(--glass-menu-rim-b); }
   #whenPop.menu { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 12px; min-width: 243px; border-radius: 28px; }   /* the same bubble with rows to tap, in the proportions of Apple's menus (measured off Reminders): 243 wide, 28 corner, 42 a row, 17 text, 17 glyph, 16 to the words */
@@ -2043,6 +2047,9 @@
   #whenPop.menu.long { max-height: 528px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; box-shadow: 0 10px 30px var(--glass-menu-shadow), 0 0 0 0.5px var(--glass-menu-edge), inset 0 0.5px 0 var(--glass-menu-rim), inset 0 -0.5px 0 var(--glass-menu-rim-b); }   /* a list longer than a menu shows (the sets, 1 to 20): twelve rows in view (12 × 42 and its 12 above and below), and it scrolls inside while the page stays still; Apple's own list of 20 shows 12 (measured on iOS 27.2). A Mac set to show scroll bars gets none in it, as a Mac's menu has none */
   #whenPop.menu.long::-webkit-scrollbar { display: none; }
   #whenPop.menu.long::after { display: none; }   /* its rim drawn on the bubble itself (the inset shadows above), as the names' list draws its own: the ring of its own scrolled away with the rows (seen on the simulator, a line across the list) */
+  #whenPop.long:not(.menu, .tpick) { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; box-shadow: 0 10px 30px var(--glass-menu-shadow), 0 0 0 0.5px var(--glass-menu-edge), inset 0 0.5px 0 var(--glass-menu-rim), inset 0 -0.5px 0 var(--glass-menu-rim-b); }   /* a bubble of numbers taller than the room over the keyboard (a narrow phone at a large Text Size): it scrolls inside, as a long menu; its last lines had hung out of the glass */
+  #whenPop.long:not(.menu, .tpick)::-webkit-scrollbar { display: none; }
+  #whenPop.long:not(.menu, .tpick)::before, #whenPop.long:not(.menu, .tpick)::after { display: none; }
   #whenPop .msep { flex: none; height: 1px; margin: 10px 12px; background: var(--menu-sep); }   /* a line between the menu's groups, 24 in from either edge, 10 clear above and below (Files, measured) */
   #whenPop.menu .wopt.two { min-height: 60px; }   /* v313: a row with the choice in effect under its name, and a list of its own (Reminders' Sort By, measured on iOS 27.2: 60 points, the choice in grey, a chevron at its end) */
   #whenPop .wopt .mtwo { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
@@ -2137,6 +2144,10 @@
   #kbbar button.pr { opacity: 0.6; }
   #kbbar .kb-mode { font-variant-numeric: tabular-nums; width: 46px; min-width: 46px; padding: 0; flex: none; font-size: 1.0625rem; }   /* Aa / 123: a compact square key, the way Sheets does it */
   #kbbar .kb-chips { display: flex; gap: 6px; flex: 1 1 auto; min-width: 0; }
+  #kbbar .kb-dash { width: 46px; min-width: 46px; padding: 0; flex: none; }   /* the dash of a range, as narrow as Aa */
+  #kbbar .kb-dash ~ button { --w: 1.9rem; padding: 0; flex: 0 1 max(58px, calc(var(--w) + 28px)); min-width: max(46px, calc(var(--w) + 10px)); }   /* with it the reps row has a key more: beside it the others (--w: their words) are as wide as in the other rows where there is room, and give way together on a narrow screen or at a large Text Size, never under their words and 5 points either side; then the row slides sideways, as the tempo's does */
+  #kbbar .kb-dash + button { --w: 2.95rem; }          /* "/ side"; above, "sec" */
+  #kbbar .kb-dash ~ :last-child { --w: 1rem; }        /* "m" */
   #kbbar .kb-next { margin-left: auto; min-width: 74px; flex: none; }                                                            /* on to the next box: a plain key */
   #kbbar .kb-next[hidden] { display: none; }
   #kbbar .kb-done { width: 56px; min-width: 56px; padding: 0; flex: none; display: flex; align-items: center; justify-content: center; background: var(--kb-go); color: var(--kb-go-ink); }
@@ -3732,7 +3743,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=407").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=408").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
