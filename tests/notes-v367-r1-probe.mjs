@@ -26,7 +26,7 @@ await runScene(async (p) => {
       const ht = document.querySelector("#barThread .ht"); o.pill = ht ? __box(ht) : null; o.hits = [];
       for (const id of ["btName", "btSub"]) { const el = document.getElementById(id), b = el && __box(el); if (!b) continue; for (const fx of [0.1, 0.5, 0.9]) { const h = document.elementFromPoint(b.x + b.w * fx, b.y + b.h / 2); o.hits.push(h && h.closest("#barThread") ? "pill" : h && h.closest("#barMsg") ? "barMsg" : h ? h.id || h.tagName : null); } }
       const m = o.barMsg; if (m) { const h = document.elementFromPoint(m.x + m.w / 2, m.y + m.h / 2); o.msgHit = h && h.closest("#barMsg") ? "barMsg" : h ? h.id || h.tagName : null; }
-      const sub = document.getElementById("btSub"); o.subCut = !!sub && sub.scrollWidth > sub.clientWidth + 1; o.sub = sub ? sub.textContent : ""; return o; };
+      const sub = document.getElementById("btSub"); o.subCut = !!sub && sub.scrollWidth > sub.clientWidth + 1; o.sub = sub ? sub.textContent : ""; o.subBox = sub ? __box(sub) : null; return o; };
     return true; })()`);
   const touch = async (x, y, ms, id = 1) => { await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y, id }] }); await sleep(ms); await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); };
   const drag = async (pts, id = 7, step = 25) => { await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: pts[0][0], y: pts[0][1], id }] }); for (let k = 1; k < pts.length; k++) { await sleep(step); await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: pts[k][0], y: pts[k][1], id }] }); } await sleep(40); await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(450); };

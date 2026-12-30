@@ -79,7 +79,7 @@ test("a fade needs a cursor: 0 s on a touch screen, 0.3 s under a mouse; and non
 // what shows nothing when it is pressed: as on v397, each the owner's call (cards that lead somewhere, switches and segments that show where they stand, words that say what they do).
 // A new button is given its look (.pr in index.html), or a place here
 const QUIET = ["button#barThread.bar-thread", "button#esAll.es-all", "div#esReasons.reasons > button", "button#coachOwn", "button#coachWith", "button#goalMinus.goal-step", "button#goalPlus.goal-step",
-  "button#limitsNote.notice.limits-note.trainer-only", "button#navDone.nav-action", "button#pcPlus.pc-rb", "button#pgMonth.pg-card.pg-tile", "button#pgTotal.pg-card.pg-tile", "button#pgWeek.pg-card.pg-week",
+  "button#limitsNote.notice.limits-note.trainer-only", "button#pcPlus.pc-rb", "button#pgMonth.pg-card.pg-tile", "button#pgTotal.pg-card.pg-tile", "button#pgWeek.pg-card.pg-week",
   "button#psCamBtn.ps-tool", "button#psLibBtn.ps-tool", "button#psOwn", "button#psWith", "button#unreadClear.ur-clear", "button#vidOwn", "button#vidWith", "button.sel-head", "button.static", "button.th-save",
   "button.vthumb.conv.me.th-hold", "button.vthumb.conv.them.th-hold", "div#accessSeg.seg > button", "div#chatSeg.seg > button", "div#openSeg.seg > button", "div#planCard.plan-card",
   "div#skReasons.reasons > button", "div#themeSeg.seg > button", "div#unitSeg.seg > button", "div#viewSeg.view-seg > button", "div#wkRange.pg-seg > button", "div.month.flat > button", "div.tempo-tiles",

@@ -5,6 +5,9 @@
 // the day picker's months; what VoiceOver is given for each day (Chrome's accessibility tree); a planned chip lifted by a finger (CDP touch).
 import { runScene } from "./chrome-page.js";
 const dark = process.argv[2] === "dark";
+// the page's own clock starts on a Wednesday in the middle of a month, 16 December 2026 at 10 in the morning, whatever the day: run on a month's last two days, the Late
+// cancel of the day after tomorrow stood in the next month's panel, off screen, with nothing for VoiceOver to say (red all day on 30 Dec 2026, the app right)
+const CLOCK = "(() => { const D = Date, at = D.now(), T = new D('2026-12-16T10:00:00').getTime(); class FD extends D { constructor(...a) { super(...(a.length ? a : [T + (D.now() - at)])); } static now() { return T + (D.now() - at); } } window.Date = FD; })();";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 await runScene(async (p) => {
   const out = { dark };
@@ -54,4 +57,4 @@ await runScene(async (p) => {
     await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y, id: 1 }] }); await sleep(100); await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(500);
     return lifted; });
   return out;
-}, { dark });
+}, { dark, init: CLOCK });

@@ -20,7 +20,10 @@ test("R1-1: a note's own page, client with a phone: Messages beside Done, the ex
   assert.strictEqual(n.msgHit, "barMsg", "Messages takes its own taps");
   assert.ok(n.barMsg && n.noteSave && n.noteSave.x - (n.barMsg.x + n.barMsg.w) <= 13 && n.barMsg.x > n.pill.x + n.pill.w, "Messages beside Done, right of the pill: " + JSON.stringify([n.pill, n.barMsg, n.noteSave]));
   assert.strictEqual(n.subCut, false, "the line under the name whole on a 402-point phone: " + n.sub);
-  assert.ok(Math.abs(n.pill.x + n.pill.w / 2 - n.w / 2) <= 12, "the pill near the centre, moved left only as it must: " + JSON.stringify(n.pill));
+  // The line under the name ends with today's date, so how far the pill must move changes with the day (30 Dec 2026: 12.06 on "Wednesday, Dec 30", over the 12 allowed here).
+  // So the rule itself: centred, or moved left until the line ends at the 56 points kept for Messages, no further.
+  const off = n.w / 2 - (n.pill.x + n.pill.w / 2), room = n.barThread.r - 56 - n.subBox.r;
+  assert.ok(Math.abs(off) <= 1 || (off > 0 && off <= 20 && Math.abs(room) <= 1), "the pill near the centre, moved left only as it must: " + JSON.stringify([off, room, n.sub]));
   const q = r.post; assert.deepStrictEqual([q.hits.slice(0, 3), q.msgHit, q.barMsg.x + q.barMsg.w], [["pill", "pill", "pill"], "barMsg", q.w - 16], "the conversation's bar: Messages at the edge, as before");
   const z = r.noPhone; assert.deepStrictEqual([z.barMsg, z.hits.slice(0, 3)], [null, ["pill", "pill", "pill"]], "no phone: no Messages, the pill as wide as before");
   assert.ok(Math.abs(z.pill.x + z.pill.w / 2 - z.w / 2) <= 1, "and centred");
