@@ -19,12 +19,12 @@ await runScene(async (p) => {
     const sel = document.getElementById("planSel");
     return { before, page: f.settingsPage(), shown: ${SHOWN}, title: (document.querySelector("#vPlanAccess .pagetitle") || {}).textContent || null,
       plan: sel && sel.getClientRects().length ? document.getElementById("planSelV").textContent : null,   /* (v364: the app's own pop-up button, its words beside the chevrons) */ back: document.getElementById("back").hidden ? null : document.getElementById("backLabel").textContent }; })()`));
-  // the words he sees: the tab bar's Coaching, the card's rows as Fitness's Account, Delete Client a red row of its own at the foot
+  // the words he sees: the tab bar's Coaching, the card's rows as Fitness's Account, Delete Client a button of its own at the foot
   await own("words", () => p.evalJs(`(async () => { const f = window.__i.fns; __seed({ view: "client" }); await __wait(300);
     const tab = document.querySelector('#tabbar button[data-tab="notes"]'), tabWords = tab ? [...tab.querySelectorAll("span")].filter((s) => s.getClientRects().length).map((s) => s.textContent.trim()).join(" ") : null;
     f.showClientCard(); await __wait(300);
     const rows = [...document.querySelectorAll("#vClientCard li > button")].filter((b) => b.getClientRects().length).map((b) => { const s = b.querySelector("span") || b; return { id: b.id, text: s.textContent.trim(), color: getComputedStyle(s).color, box: __box(b) }; });
-    return { tabWords, shown: ${SHOWN}, rows, danger: __color("var(--danger)"), ink: getComputedStyle(document.body).color }; })()`));
+    const d = document.getElementById("delClient"); return { tabWords, shown: ${SHOWN}, rows, del: { text: d.textContent.trim(), color: getComputedStyle(d).color, bg: getComputedStyle(d).backgroundColor, box: __box(d) }, red: [__color("var(--danger-ink)"), __color("var(--danger-soft)")], danger: __color("var(--danger)"), ink: getComputedStyle(document.body).color }; })()`));
   // the goals in words: cut at 500 code points as the server's rule counts them, never through an emoji
   await own("goals", () => p.evalJs(`(async () => { const i = window.__i, f = i.fns; __seed({ view: "client" }); await __wait(200);
     f.showClientCard(); await __wait(200); const g = document.getElementById("cardGoals"); if (g) g.click(); await __wait(300);

@@ -30,7 +30,7 @@ test("v353 (and v346; v363: its menu): a touch and hold on a chat's bubble bring
   assert.deepStrictEqual(h.hers, { at300: false, at650: MENU }, "his hold on her note: nothing at 0.3 s, its menu by 0.65 s: Copy, Delete");
   assert.deepStrictEqual([h.hersMoved.at300, h.hersMoved.at650.up], [false, false], "a finger that moved 20 points (a scroll): no menu");
   assert.deepStrictEqual(h.mine, { at300: false, at650: MENU }, "his hold on his own answer: the same menu");
-  assert.deepStrictEqual(h.asked, { up: true, title: "Delete this note?", text: "It\u2019s deleted for you and Jane." }, "Delete in the menu asks first, as before");
+  assert.deepStrictEqual(h.asked, { up: true, title: "Delete this note?", text: "It\u2019s deleted for you and Jane. It can\u2019t be brought back." }, "Delete in the menu asks first, as before");
   assert.deepStrictEqual(h.del, { posts: [], chat: ["You: Brace first."] }, "Delete: her note gone for both, his answer left");
   const s = scene("holds_her");
   assert.deepStrictEqual(s.bubbles, ["You: Felt my lower b (hold)", "Michal: Brace first. (hold)"], "her chat: both held (his answer for Copy)");

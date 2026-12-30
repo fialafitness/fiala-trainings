@@ -47,7 +47,7 @@ test("v373 (check round 2, E-3, E-9): the server: the share rule over a paper bo
 });
 
 test("v373 (check round 2, E-1, E-4, E-5, E-8, E-9): in the real page", () => {
-  for (const k of ["coachOpen", "meOpen", "ncReopen"]) assert.deepStrictEqual(P[k], { kids: ["hd-wheel", "hd-del"], under: true }, "E-1: " + k + ": Delete Date of Birth under its wheel");
+  for (const k of ["coachOpen", "meOpen", "ncReopen"]) assert.deepStrictEqual(P[k], { kids: ["hd-wheel", "btn danger hd-del"], under: true }, "E-1: " + k + ": Delete Date of Birth under its wheel");
   assert.deepStrictEqual([P.stop_old, P.stop_since], ["Your health details are deleted, with the date of birth saved with them, and your coach won’t see them.", "Your health details are deleted, and your coach won’t see them."], "E-4");
   assert.deepStrictEqual(P.nc, { err: null, inSight: false, row: P.nc.row, parent: true }, "E-5 (superseded in v374, his ask of 11 Dec 2026): a date under 13 on a 375 x 667 phone shows no red line: the sheet asks for the parent or guardian");
   assert.deepStrictEqual([P.turn.heights, P.turn.tops, P.turn.dates > 20, P.closedMin], [1, 1, true, ""], "E-8: the row's height and the wheel's place stay as 35 dates turn by (21.65 px); none kept once closed");

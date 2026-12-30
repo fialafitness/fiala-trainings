@@ -107,7 +107,7 @@ await runScene(async (p) => {
       const tr = document.getElementById("selTrash"); tr.focus(); return { select: true, trashOn: !tr.classList.contains("off"), focused: document.activeElement === tr }; })()`);
     if (r.pop.focused) {
       await press(p, "Enter"); await sleep(450);
-      r.popOpen = await p.evalJs(`(() => { const a = document.activeElement, bg = document.getElementById("askSheet"); return { up: !bg.hidden, pop: bg.classList.contains("pop"), onBox: a === bg.firstElementChild, title: document.getElementById("askTitle").textContent }; })()`);
+      r.popOpen = await p.evalJs(`(() => { const a = document.activeElement, bg = document.getElementById("askSheet"); return { up: !bg.hidden, mid: bg.classList.contains("mid"), active: a ? a.id : null, title: document.getElementById("askTitle").textContent }; })()`);
       await press(p, "Enter"); await sleep(450);
       r.popAfter = await p.evalJs(`(() => { const t = window.__i.maps.trainings.get("t1"); return { up: !document.getElementById("askSheet").hidden, posts: (t.rows[0].posts || []).map((x) => x.id) }; })()`);
       await p.evalJs(`(() => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); return true; })()`); await sleep(300);

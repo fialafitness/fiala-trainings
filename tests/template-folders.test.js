@@ -599,7 +599,7 @@ test("his folder changes are kept on the device across a relaunch and cleared on
 });
 
 test("the page: the name field in the question sheet, the + alone at the foot's trailing edge, the last template clear of it, a long slide name cut short", () => {
-  assert.ok(html.includes('<h3 id="askTitle"></h3><p class="lead" id="askText"></p><input class="ask-input" id="askInput" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-labelledby="askTitle" hidden><div class="ask-actions">'), "named by the sheet's title, capital letters for a name, Done on the keyboard");
+  assert.ok(html.includes('<h3 id="askTitle"></h3><p class="lead" id="askText"></p></div><input class="ask-input" id="askInput" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-labelledby="askTitle" hidden><div class="ask-actions">'), "named by the sheet's title, capital letters for a name, Done on the keyboard");
   assert.ok(/\n {2}\.sheet\.confirm-sheet \.ask-input \{ display: block; width: 100%; box-sizing: border-box; margin: 4px 0 0; min-height: 48px; padding: 0 14px; border: 0; border-radius: var\(--r-field\); background: var\(--field\); color: var\(--text-primary\); font: inherit; font-size: 1\.0625rem; letter-spacing: 0; \}/.test(html), "17 px: the phone does not zoom into it");
   assert.ok(html.includes("\n  .sheet.confirm-sheet .ask-input[hidden] { display: none; }\n"), "every other question has no field");
   assert.ok(html.includes("\n  #dock.tp { justify-content: flex-end; padding: 0 21px; max-width: 680px; margin: 0 auto; }"), "where the workout page's + sits when alone");
@@ -958,7 +958,7 @@ test("Delete on a template's row asks first, by its name (Workouts already made 
   const a = asking();
   try {
     let p = fns.deleteTemplateRow("t2");
-    assert.deepStrictEqual(sheet(), { up: true, title: "Delete “Workout 2”?", text: "Workouts already made from it stay.", field: null, yes: "Delete", red: true });
+    assert.deepStrictEqual(sheet(), { up: true, title: "Delete “Workout 2”?", text: "It can’t be brought back. Workouts already made from it stay.", field: null, yes: "Delete", red: true });
     a.no(); assert.deepStrictEqual([await p, maps.trainings.has("t2")], [false, true], "Cancel: kept");
     p = fns.deleteTemplateRow("t4"); const was = maps.trainings.get("t4"); maps.trainings.delete("t4"); maps.dirty.delete("trainings/t4");
     await tick(400); a.yes();

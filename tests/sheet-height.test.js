@@ -4,7 +4,8 @@
 // (iOS 27.2), seven of Apple's cards (Calendar's New Event, Reminders' Details, Fitness' Account, Files' Move, Health's Edit Pinned List and two of its
 // periods): each starts 62.0 points down, under the clock's strip, however little is in it; corners of 38; no line along the top and no shadow; in light
 // the page behind 20% darker (white 255 to 204), the strip under the clock with it. In the app on the Home Screen that strip is outside the page, so a
-// card at Apple's height starts at the page's own top. Small questions (Delete, Skip, Finish early, New folder) stay as tall as their words, as Apple's.
+// card at Apple's height starts at the page's own top. Small questions (Skip, Finish early, New folder) stay as tall as their words, as Apple's; "Delete …?" and
+// every other plain question is Apple's alert since 29 Dec 2026, a card in the middle of the screen (`mid`; the rest about it: ask-card.test.js).
 // Every card (card-list.js), every window, dark and light: sheet-height-probe.mjs, in parts side by side, each a process of its own.
 import { execFile } from "node:child_process";
 import path from "node:path";
@@ -16,11 +17,13 @@ const probe = (o) => new Promise((done, no) => execFile(process.execPath, [path.
 const N = 3, PARTS = [{ what: "moves" }, { what: "press" }, { what: "bar" }, { what: "over" }, { what: "tops", part: [0, 2] }, { what: "tops", part: [1, 2] }]; let ran; const run = () => (ran ||= (async () => { const got = await Promise.all([...Array.from({ length: N }, (_, k) => probe({ part: [k, N] })), ...PARTS.map(probe)]), rest = got.slice(N), moves = Object.assign({}, ...rest, { tops: Object.assign({}, ...rest.map((r) => r.tops)) }); return { got, moves, cards: Object.assign({}, ...got.map((g) => g.cards)) }; })());   // (made once, by the first test that asks: a probe that dies fails its tests and never the whole suite)
 const PHONES = { 402: 812, 440: 894, 390: 763, 375: 647, 360: 740, 320: 568 }, WIDE = { 1280: 800, 820: 1180, 812: 375 };
 const DARK = { line: "0px", corner: "38px", shadow: "none", dim: "rgba(0, 0, 0, 0.48)", strip: "rgb(0, 0, 0)" }, LIGHT = { ...DARK, dim: "rgba(0, 0, 0, 0.2)", strip: "rgb(196, 196, 196)" };   // the strip in light: his page's #f5f5f5 under the same 20%
+const MID = { corner: "34px", shadow: "soft" };   // the question in the middle: its own corner and its fine edge
 const look = (s) => ({ line: s.line, corner: s.corner, shadow: s.shadow, dim: s.dim, strip: s.strip });
 const each = async (fn) => { const { got, cards } = await run(); assert.deepStrictEqual(got.flatMap((g) => g.errors || []), [], "no error on the page"); assert.deepStrictEqual(Object.keys(cards).sort(), CARDS.map((c) => c.name).sort(), "every card measured"); for (const [n, c] of Object.entries(cards)) { assert.ok(!c.error && c.opened, n + " opened: " + c.error); fn(n, c, c.kind === "ask"); } };
 
-test("on a phone every card stands at Apple's height, from the page's very top to its foot, however little is in it; a small question stays as tall as its words", async () => {
+test("on a phone every card stands at Apple's height, from the page's very top to its foot, however little is in it; a small sheet stays as tall as its words, and the question in the middle of the screen is Apple's alert, 320 wide", async () => {
   await each((n, c, ask) => {
+    if (c.mid) { for (const [w, h] of Object.entries(PHONES)) { const s = c.dark[w]; assert.ok(s.w === Math.min(320, w - 32) && Math.abs(s.top - s.foot) < 0.2 && s.h < h - 60, n + " at " + w + ": 320 wide, in the middle of the screen, only as tall as its words, " + JSON.stringify(s)); } return; }
     for (const [w, h] of Object.entries(PHONES)) { const s = c.dark[w]; assert.deepStrictEqual([s.w, s.foot], [+w, 0], n + " at " + w + ": the phone's width, down to its foot"); if (ask) assert.ok(s.top >= 60 && s.h < h - 60, n + " at " + w + ": only as tall as its words, " + s.top); else assert.deepStrictEqual([s.top, s.h], [0, h], n + " at " + w + ": as high as Apple's"); }
     if (ask) assert.ok(c.light[402].top >= 300, n); else assert.deepStrictEqual([c.light[402].top, c.light[402].h], [0, 812], n + ", light");
   });
@@ -32,11 +35,11 @@ test("the cross is one and the same on every card, dark and light, on a phone an
 });
 
 test("where a browser draws the page under the clock too, a card starts right under the clock's strip, never behind it", async () => {
-  await each((n, c, ask) => { if (ask) assert.ok(c.under.top > 47, n); else assert.strictEqual(c.under.top, 47, n); assert.strictEqual(c.under.foot, 0, n + ": down to the screen's foot"); });
+  await each((n, c, ask) => { if (c.mid) { assert.ok(c.under.top > 47 + 16 && Math.abs(c.under.top - 47 - (c.under.foot - 34)) < 0.2, n + ": in the middle of what the clock and the home bar leave, " + JSON.stringify(c.under)); return; } if (ask) assert.ok(c.under.top > 47, n); else assert.strictEqual(c.under.top, 47, n); assert.strictEqual(c.under.foot, 0, n + ": down to the screen's foot"); });
 });
 
-test("Apple's look on every card of a phone: corners of 38, no line along the top, no shadow, the page behind as dark as Apple's, the strip under the clock as dark as the page while a card is up and its own colour again after", async () => {
-  await each((n, c) => { for (const w of Object.keys(PHONES)) assert.deepStrictEqual(look(c.dark[w]), DARK, n + " at " + w + ", dark"); assert.deepStrictEqual(look(c.light[402]), LIGHT, n + ", light"); assert.deepStrictEqual([c.after.mark, c.after.strip], [false, "rgb(0, 0, 0)"], n + ": gone, nothing left on the strip"); });
+test("Apple's look on every card of a phone: corners of 38 (34 on the question in the middle, which has its fine edge too), no line along the top, no shadow, the page behind as dark as Apple's, the strip under the clock as dark as the page while a card is up and its own colour again after", async () => {
+  await each((n, c) => { for (const w of Object.keys(PHONES)) assert.deepStrictEqual(look(c.dark[w]), c.mid ? { ...DARK, ...MID } : DARK, n + " at " + w + ", dark"); assert.deepStrictEqual(look(c.light[402]), c.mid ? { ...LIGHT, ...MID } : LIGHT, n + ", light"); assert.deepStrictEqual([c.after.mark, c.after.strip], [false, "rgb(0, 0, 0)"], n + ": gone, nothing left on the strip"); });
   await each((n, c, ask) => { if (!ask && c.id !== "hq-ask") assert.deepStrictEqual([c.dark[402].bg, c.light[402].bg], ["rgb(28, 28, 30)", "rgb(245, 245, 245)"], n + ": the tall cards' own colour, Apple's #1c1c1e in dark"); });
 });
 
@@ -78,10 +81,11 @@ test("every card opens where it opens, however far it was scrolled when it was c
   const [first, end, again] = moves.tops["a long question"]; assert.ok(first === 0 && end > 60 && again === 0, "a question longer than its phone, scrolled to its Cancel, asked again: its title in sight (check round 2; it opened where it was left): " + [first, end, again]);
 });
 
-test("nothing changed on a computer, an iPad or a phone on its side: a card 520 wide, 24 points or more from the top, its old corners, line, shadow and dim, the strip left alone", async () => {
+test("nothing changed on a computer, an iPad or a phone on its side: a card 520 wide, 24 points or more from the top, its old corners, line, shadow and dim, the strip left alone (the question in the middle, 29 Dec 2026: the same card as on a phone)", async () => {
   const OLD = { line: "1px", corner: "26px", shadow: "soft", dim: "rgba(0, 0, 0, 0.45)" };
   await each((n, c) => {
     if (c.id === "hq-ask") return;                                    // (the health question's card has had Apple's measures in every window since v316)
+    if (c.mid) { for (const w of Object.keys(WIDE)) { const s = c.light[w]; assert.deepStrictEqual({ ...look(s), w: s.w, mid: Math.abs(s.top - s.foot) < 0.2 }, { ...LIGHT, ...MID, strip: "rgb(245, 245, 245)", w: 320, mid: true }, n + " at " + w + ": the same alert in every window"); } assert.deepStrictEqual(look(c.dark[1280]), { ...DARK, ...MID }, n + " on a Mac, dark"); return; }
     const tall = ["pvSheet", "inboxSheet", "postSheet", "pkSheet", "ncSheet", "awSheet"].includes(c.id);
     for (const [w, h] of Object.entries(WIDE)) { const s = c.light[w]; assert.deepStrictEqual({ ...look(s), foot: s.foot, w: s.w }, { ...OLD, strip: "rgb(245, 245, 245)", foot: 0, w: 520 }, n + " at " + w); if (tall) assert.strictEqual(s.top, 24, n + " at " + w); else assert.ok(s.top >= 24 && s.h <= h - 24, n + " at " + w + ": as tall as its words, " + s.top); }
     assert.deepStrictEqual(look(c.dark[1280]), { ...OLD, strip: "rgb(0, 0, 0)" }, n + " on a Mac, dark");
@@ -114,14 +118,19 @@ test("a card let go on its way down: the strip under the clock is the page's own
   for (const n of ["move", "preview", "health"]) { assert.ok(moves[n].mid.up && moves[n].mid.top > 300, n + ": still a card's while the finger holds it"); assert.deepStrictEqual(moves[n].seen, [up, going, gone], n); assert.strictEqual(moves[n].again, true, n + ": opened again"); }
 });
 
-test("a card over a card, as Apple's (iOS 27.2's own sheets, measured natively): one as high stands 10 points lower and the card under it draws in to 16 points from each side, its top where it was, so its edge shows above the second (28 Dec 2026, his \"Build it exactly like Apple on every card\": the second one covered it whole); under a question it stays as wide; under either it is Apple's shade darker (12%, in the dark 29%), both given back as the second is pulled down and whole again once it springs back; the page behind two cards is no darker than behind one (204 of 255 both times), its corners beside them as the strip above; on a computer none of it", async () => {
+test("a card over a card, as Apple's (iOS 27.2's own sheets, measured natively): one as high stands 10 points lower and the card under it draws in to 16 points from each side, its top where it was, so its edge shows above the second (28 Dec 2026, his \"Build it exactly like Apple on every card\": the second one covered it whole); under a small sheet (Skip) it stays as wide; under either it is Apple's shade darker (12%, in the dark 29%), both given back as the second is pulled down and whole again once it springs back; the page behind two cards is no darker than behind one (204 of 255 both times), its corners beside them as the strip above; on a computer none of it. Under the question in the middle of the screen (29 Dec 2026) it stands as it was, the question's own dim over it, the page and the strip, and no finger pulls the question", async () => {
   const { moves } = await run(), GREY = ["rgb(196, 196, 196)"], over = { "the days over the preview": "datePick", "Skip over the preview": "skipSheet", "a question over the preview": "askSheet", "the days over Time Away": "datePick", "the parents over New Client": "pickSheet", "a question over the note": "askSheet" };
-  assert.deepStrictEqual(Object.keys(moves.over), Object.keys(over)); for (const [n, o] of Object.entries(moves.over)) {
-    const small = ["askSheet", "skipSheet"].includes(over[n]), at = small ? o.shade[0][4] : 10, first = small ? [0.88, 1, 0, 0, at, "rgba(0, 0, 0, 0)"] : [0.88, 0.9204, 16, 0, 10, "rgba(0, 0, 0, 0)"]; assert.ok(!small || at > 300, n + ": as tall as its words, " + at);   // the first card's light and width, its left edge and its top; the second one's top, and no dim of its own
+  assert.deepStrictEqual(Object.keys(moves.over), Object.keys(over)); const TWICE = ["rgb(157, 157, 157)"], flat = [1, 1, 0, 0, "rgba(0, 0, 0, 0.2)"];   // (TWICE: the page's #f5f5f5 under both dims, 245 to 196 to 157)
+  for (const [n, o] of Object.entries(moves.over)) {
+    if (over[n] === "askSheet") {
+      const { shade, ...rest } = o; assert.deepStrictEqual(rest, { opened: [true, true], one: GREY, two: TWICE, mark: "", pulled: [false, TWICE], wide: ["none", "none", "none"], back: ["true,false,", GREY], none: [true, ["rgb(245, 245, 245)"]], under: [["rgb(245, 245, 245)", ...GREY, ...TWICE], ["rgb(28, 28, 30)", "rgb(15, 15, 16)", "rgb(0, 0, 0)"]] }, n);
+      assert.deepStrictEqual([shade[0].filter((v, k) => k !== 4), shade[1], shade[2]], [flat, false, shade[0]], n + ": the first card's light, width and place, the question's own dim; no finger moves it"); assert.ok(shade[0][4] > 200, n + ": in the middle, " + shade[0][4]); continue;
+    }
+    const small = over[n] === "skipSheet", at = small ? o.shade[0][4] : 10, first = small ? [0.88, 1, 0, 0, at, "rgba(0, 0, 0, 0)"] : [0.88, 0.9204, 16, 0, 10, "rgba(0, 0, 0, 0)"]; assert.ok(!small || at > 300, n + ": as tall as its words, " + at);   // the first card's light and width, its left edge and its top; the second one's top, and no dim of its own
     assert.deepStrictEqual(o, { opened: [true, true], one: GREY, two: GREY, mark: over[n], pulled: [true, GREY], shade: [first, true, first], wide: ["none", "none", "none"], back: ["true,false,", GREY], none: [true, ["rgb(245, 245, 245)"]], ...(small ? { under: [["rgb(245, 245, 245)", "rgb(216, 216, 216)", ...GREY], ["rgb(28, 28, 30)", "rgb(20, 20, 21)", "rgb(0, 0, 0)"]] } : {}) }, n);
   }
-  // a browser that draws the page under its clock (47 points of it): the page over the card is in sight there, one colour with the corners beside the card, with one card and with two (check round 4: lighter pieces stood in the screen's own corners; until 28 Dec 2026 it took both cards' dims there)
-  assert.deepStrictEqual(moves.clock, [true, GREY, true, GREY, 47]);
+  // a browser that draws the page under its clock (47 points of it): the page over the card is in sight there, one colour with the corners beside the card, with one card and with a question over it (check round 4: lighter pieces stood in the screen's own corners; until 28 Dec 2026 it took both cards' dims there)
+  assert.deepStrictEqual(moves.clock, [true, GREY, true, TWICE, 47]);
 });
 
 test("the workouts on the days of a card (Move to, Copy, Starts, Ends, Time Away): each one's box stands off the card and its words read on it, dark and light (check round 1: on the darker card a planned one's purple box was the card's own grey, only its words left; and over the card at the same strength Skipped and Missed read at 3.5 to 1)", async () => {

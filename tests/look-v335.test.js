@@ -19,15 +19,14 @@ test("v335: the plan card on her page (\"Tap to change the date\") opens Plan & 
   assert.strictEqual(r.back, "Jane Smith", "Back says where it goes");
 });
 
-test("v335: the words he sees: Coaching in the tab bar; her card's rows as Fitness's Account (Personal Details to Privacy); Delete Client a red row of its own at the foot", () => {
+test("v335: the words he sees: Coaching in the tab bar; her card's rows as Fitness's Account (Personal Details to Privacy); Delete Client, red on red, a button of its own at the foot", () => {
   const r = ok("words");
   assert.strictEqual(r.tabWords, "Coaching", "the Notes tab renamed");
-  assert.deepStrictEqual(r.rows.map((x) => x.text), ["Personal Details", "Health Details", "Health & Safety", "Goals", "Plan & Access", "Privacy", "Delete Client"]);   /* (v374, the match list: Weights in, lb | kg, on the card itself in place of Units of Measure: v374-match.test.js) */
-  const del = r.rows[r.rows.length - 1], others = r.rows.slice(0, -1);
-  assert.strictEqual(del.color, r.danger, "Delete Client in the app's red");
-  for (const x of others) assert.notStrictEqual(x.color, r.danger, x.text + ": not red");
-  assert.ok(others.every((x) => del.box.y >= x.box.b), "at the foot, below every other row");
-  assert.ok(r.rows.every((x) => Math.abs(x.box.w - del.box.w) < 0.5 && x.box.h >= 44), "every row full width, a tap target of 44 at least");
+  assert.deepStrictEqual(r.rows.map((x) => x.text), ["Personal Details", "Health Details", "Health & Safety", "Goals", "Plan & Access", "Privacy"]);   /* (v374, the match list: Weights in, lb | kg, on the card itself in place of Units of Measure: v374-match.test.js) */
+  const { del } = r; assert.deepStrictEqual([del.text, del.color, del.bg], ["Delete Client", r.red[0], r.red[1]], "Delete Client in his red on red (his pick of 29 Dec 2026; a red row of a list until then)");
+  for (const x of r.rows) assert.notStrictEqual(x.color, r.danger, x.text + ": not red");
+  assert.ok(r.rows.every((x) => del.box.y >= x.box.b), "at the foot, below every other row");
+  assert.ok(r.rows.every((x) => Math.abs(x.box.w - r.rows[0].box.w) < 0.5 && x.box.h >= 44) && del.box.h >= 44, "every row full width, a tap target of 44 at least"); assert.ok(Math.abs(del.box.x + del.box.w / 2 - (r.rows[0].box.x + r.rows[0].box.w / 2)) < 0.5 && del.box.w >= r.rows[0].box.w - 34, "the button as wide as Settings' buttons, in the middle of the lists");
 });
 
 test("v335 (check round F3): goals in words are cut at 500 as the server's rule counts them (code points), never through an emoji; 500 with emoji is kept whole", () => {

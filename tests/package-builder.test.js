@@ -117,9 +117,10 @@ test("Delete Package asks first; Cancel opens the package again; Delete takes it
   try {
     fresh([{ id: "a", name: "In-home 10", kind: "sessions", size: 10, inPerson: true }], { c1: { plan: { id: "a", name: "In-home 10", kind: "sessions", size: 10, startedOn: "2026-01-01", adjust: 3 } } });
     fns.openPk("a", tap); const no = fns.pkDelete(tap); await tick(400);
-    assert.deepStrictEqual([$("askSheet").hidden, $("askTitle").textContent, $("askText").textContent], [false, "Delete “In-home 10”?", "Clients already on it keep their package. It just can’t be picked again."]);
+    assert.deepStrictEqual([$("askSheet").hidden, $("askTitle").textContent, $("askText").textContent], [false, "Delete “In-home 10”?", "It can’t be brought back. Clients already on it keep their package."]);
     answer("askNo"); await no; await tick(0);
     assert.deepStrictEqual([pks().length, fns.pkState() && fns.pkState().id], [1, "a"], "Cancel: the package opens again");
+    const other = fns.askFirst({ title: "Something else?" }); assert.strictEqual(fns.pkState(), null, "and whatever closes all that is up (another question, a sign-out) still closes its card"); await tick(400); answer("askNo"); await other; fns.openPk("a", tap);
     const yes = fns.pkDelete(tap); await tick(400); answer("askYes"); await yes; await tick(0);
     assert.deepStrictEqual([pks().length, maps.deletedPackages.has("a"), maps.clients.get("c1").plan.id], [0, true, "a"]);
   } finally { for (const [id, b] of keep) { if (b) byId.set(id, b); else byId.delete(id); } }

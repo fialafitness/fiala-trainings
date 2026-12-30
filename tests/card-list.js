@@ -4,6 +4,8 @@
 // Each card: its name, whose view, the .sheet-bg (or the health question's own), how it opens (a script in the page), the way out at its top (the
 // cross; a question's Cancel), its main buttons, its box to type in, and whether its content is what scrolls. `kind`: "card" (a cross at its top:
 // a page of its own, Apple's full height) or "ask" (a question with its buttons and no cross: only as tall as its words, as Apple's questions).
+// `mid`: the one that does not slide (his ask of 29 Dec 2026): askFirst's question, a card in the middle of the screen that fades in, as Apple's alert, and no
+// finger pulls. How it stands, comes and goes: ask-card.test.js. (Its sheet with a name to type, "rename", still comes up from the foot.)
 const T = `{ detail: 0, preventDefault() {}, stopPropagation() {} }`;
 const train = (client, more = "") => `__seed({ client: ${client}, view: "training", rows: [{ id: "a", label: "1", name: "Barbell bench press", sets: 3, alts: ["Push-up"] }, { id: "b", label: "2a", name: "Back squat", sets: 3 }, { id: "c", label: "2b", name: "Plank", sets: 3, reps: "30 sec" }] }); ${more} await __wait(60);`;
 const PLAN = `maps.clients.get("c1").plan = { id: "pa", name: "In-home 10", kind: "sessions", size: 10, startedOn: "2026-01-01", adjust: 0 };`;
@@ -33,7 +35,7 @@ export const CARDS = [
   { name: "report", who: "coach", id: "repSheet", open: page(false) + `fns.openReport(${T});`, x: "#repNo", main: ["#repShare"], title: "#repTitle" },
   { name: "goal", who: "client", id: "goalSheet", open: page(true, `maps.clients.get("c1").weekGoal = 3;`) + `i.set({ tab: "profile" }); fns.render(); await __wait(60); fns.openGoal(${T});`, x: "#goalX", main: ["#goalSet"], title: "#goalTitle" },
   { name: "goal-coach", who: "coach", id: "goalSheet", open: page(false) + `i.set({ tab: "profile" }); fns.render(); await __wait(60); fns.openGoal(${T});`, x: "#goalX", main: ["#goalSet"], title: "#goalTitle" },
-  { name: "delete", kind: "ask", who: "coach", id: "askSheet", open: train(false) + `fns.askFirst({ title: "Delete this workout?", text: "It goes for good, with its notes." });`, x: "#askNo", main: ["#askYes"], title: "#askTitle" },
+  { name: "delete", kind: "ask", mid: true, who: "coach", id: "askSheet", open: train(false) + `fns.askFirst({ title: "Delete this workout?", text: "Everything logged on it is deleted too. It can’t be brought back." });`, x: "#askNo", main: ["#askYes"], title: "#askTitle" },
   { name: "rename", kind: "ask", who: "coach", id: "askSheet", open: train(false) + `fns.askFirst({ title: "New folder", text: "", yes: "Create", red: false, input: { value: "", placeholder: "Name", max: 40 } });`, x: "#askNo", main: ["#askYes"], title: "#askTitle", box: "#askInput" },
   { name: "skip", kind: "ask", who: "coach", id: "skipSheet", open: train(false) + `fns.openSkip("t1");`, x: "#skKeep", main: ["#skGo"], title: "#skTitle" },
   { name: "skip-client", kind: "ask", who: "client", id: "skipSheet", open: train(true) + `fns.openSkip("t1");`, x: "#skKeep", main: ["#skGo"], title: "#skTitle" },

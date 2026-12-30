@@ -45,8 +45,9 @@ test("S6 and S8: VoiceOver's name for her own old note, and the place kept in he
   assert.ok(src.includes('if (ps && !sh.hidden && !sh.contains(document.activeElement)) $("psX").focus({ preventScroll: true });'));
 });
 
-// Check round 2 (R2S-2): v337 gave every askFirst question an extra Tab stop on its own box (tabIndex = "" is tabindex="0"): only Select's pop focuses its box (Return deletes nothing), every other question has none, as in v336.
-test("R2S-2: only the pop question's box takes the focus; no other question gets a Tab stop on its box", () => {
-  assert.ok(src.includes('n.hidden = !!pop; if (pop) bg.firstElementChild.tabIndex = -1; else bg.firstElementChild.removeAttribute("tabindex");'));
-  assert.ok(!src.includes('bg.firstElementChild.tabIndex = pop ? -1 : ""'));
+// Check round 2 (R2S-2): v337 gave every askFirst question an extra Tab stop on its own box (tabIndex = "" is tabindex="0"). Only Select's small pop-up over its trash took the focus on its box; that one is
+// the card in the middle too since his ask of 29 Dec 2026, so none does: Cancel has the place, and Return deletes nothing.
+test("R2S-2: no question gets a Tab stop on its box: Cancel takes the place, never the red button", () => {
+  const at = src.indexOf("function askFirst("), ask = src.slice(at, src.indexOf("\n  const askName = ", at)); assert.ok(at > 0 && ask.length > 2000 && ask.length < 16000, "found: " + ask.length);
+  assert.ok(!/tabindex/i.test(ask)); assert.ok(ask.includes("else n.focus({ preventScroll: true, focusVisible: keysLast });") && !/\by\.focus\(/.test(ask));
 });

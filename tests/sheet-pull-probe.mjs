@@ -100,14 +100,15 @@ openGoal(); out.cancelled = await pull(100, 440, { rest: 200, type: "touchcancel
 { openGoal(); start(200, 100, words); for (let y = 110; y <= 300; y += 10) { await advance(16); move(200, y, words); } goal.bg.hidden = true; await advance(16); move(200, 320, words); out.closedUnder = look(); end(words); await advance(700); out.closedUnder.after = look(); }
 // ---------- the preview's sheet keeps its own pull ----------
 { pv.bg.hidden = false; start(200, 100, pvWords); for (let y = 110; y <= 450; y += 10) { await advance(16); move(200, y, pvWords); } out.preview = look(pv); end(pvWords); await advance(700); pv.bg.hidden = true; }
-// ---------- a question (askFirst): its pull closes it as a tap on its dim, "no"; its line goes with it; Select's pop-up is no sheet ----------
-{ const p = fns.askFirst({ title: "Delete this note?", text: "It goes for both of you.", yes: "Delete" }); let got = "open"; p.then((v) => { got = v; }); await advance(400);
+// ---------- a name asked for (askFirst with a box): its pull closes it as a tap on its dim, "no"; its line goes with it; a question in the middle of the screen is no sheet ----------
+const NAME = { title: "New folder", yes: "Create", red: false, input: { value: "", placeholder: "Name", max: 40 } };
+{ const p = fns.askFirst(NAME); let got = "open"; p.then((v) => { got = v; }); await advance(400);
   const during = fns.sheetPulls().includes("askSheet"), r = await pull(100, 440, { target: askWords, rest: 200, s: ask }); await flush();
   out.question = { during, settled: r.settled, answer: got, afterIds: fns.sheetPulls().includes("askSheet") }; }
-{ const p = fns.askFirst({ title: "Delete 3 notes?", text: "They go for both of you.", yes: "Delete", pop: true }); let got = "open"; p.then((v) => { got = v; }); await advance(400);
-  const r = await pull(100, 440, { target: askWords, rest: 200, s: ask }); out.pop = { pop: ask.bg.classList.contains("pop"), during: r.during, answer: got };
-  const q = fns.askFirst({ title: "Discard the unsaved changes?", text: "", yes: "Discard" }); let next = "open"; q.then((v) => { next = v; }); await advance(400); await flush();   // the next question takes the pop-up's place (no to it) and pulls as a sheet
-  out.pop.then = got; await pull(100, 440, { target: askWords, rest: 200, s: ask }); await flush(); out.pop.next = next; }
+{ const p = fns.askFirst({ title: "Delete 3 notes?", text: "They can’t be brought back.", yes: "Delete" }); let got = "open"; p.then((v) => { got = v; }); await advance(400);
+  const r = await pull(100, 440, { target: askWords, rest: 200, s: ask }); out.mid = { mid: ask.bg.classList.contains("mid"), listed: fns.sheetPulls().includes("askSheet"), during: r.during, answer: got };
+  const q = fns.askFirst(NAME); let next = "open"; q.then((v) => { next = v; }); await advance(400); await flush();   // a name asked for takes its place (no to it) and pulls as a sheet
+  out.mid.then = got; await pull(100, 440, { target: askWords, rest: 200, s: ask }); await flush(); out.mid.next = next; }
 // ---------- the instructions' text sheet: its pull keeps what was there, as Cancel and a tap on its dim ----------
 { const p = fns.editText({ title: "Add instructions", why: "", value: "Slow down", max: 500 }); let got = "open"; Promise.resolve(p).then((v) => { got = v === undefined ? "undefined" : v; }); await advance(400);
   const r = await pull(100, 440, { target: textWords, rest: 200, s: text }); await flush(); out.text = { settled: r.settled, answer: got, afterIds: fns.sheetPulls().includes("textSheet") }; }

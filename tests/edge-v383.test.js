@@ -37,8 +37,9 @@ test("v383: #topEdge's z-index is the highest there is, above every other rule's
   assert.ok(others.length > 20 && others.every((z) => z < 2147483647), "every other z-index is below it (" + Math.max(...others) + ")");
   const css = (/<style>([\s\S]*?)<\/style>/.exec(html) || [])[1].replace(/\/\*[\s\S]*?\*\//g, "");
   const named = [...css.matchAll(/([^{}]+)\{[^{}]*\}/g)].map((m) => m[1].trim()).filter((sel) => sel.includes("#topEdge"));
-  assert.deepStrictEqual(named, ["#topEdge", "body.ow-on > :not(header):not(#oneWin):not(#topEdge):not(#edgeNudge):not(script)", "body.card-up #topEdge"], "the only rules naming #topEdge: its own, the one that keeps it for a window that lost Fiala (the Clients search no longer names it), and (28 Dec 2026) its colour while a card is up on a phone");
+  assert.deepStrictEqual(named, ["#topEdge", "body.ow-on > :not(header):not(#oneWin):not(#topEdge):not(#edgeNudge):not(script)", "body.card-up #topEdge", "body.card-up.ask-up #topEdge"], "the only rules naming #topEdge: its own, the one that keeps it for a window that lost Fiala (the Clients search no longer names it), and (28 Dec 2026) its colour while a card is up on a phone, (29 Dec) and while a question stands over that card");
   assert.strictEqual((/body\.card-up #topEdge \{([^}]*)\}/.exec(css) || [])[1].trim(), "background-color: var(--surface-dim);", "a card up changes the strip's colour alone: the page's own, as dark as the page behind the card");
+  assert.strictEqual((/body\.card-up\.ask-up #topEdge \{([^}]*)\}/.exec(css) || [])[1].trim(), "background-color: var(--surface-dim2);", "and a question over a card too: its colour alone, darkened once more");
   const code = src.split("\n").map((l) => l.replace(/\/\/.*$/, "").replace(/\/\*.*?\*\//g, "")).join("\n");
   assert.ok(!/["']topEdge["']/.test(code), "the app's code never touches #topEdge");
   for (const m of code.matchAll(/zIndex\s*=\s*["']?(\d+)/g)) assert.ok(Number(m[1]) < 2147483647, "an inline z-index stays under #topEdge: " + m[0]);

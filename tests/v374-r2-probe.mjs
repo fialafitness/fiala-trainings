@@ -28,12 +28,12 @@ await runScene(async (p) => p.evalJs(`(async () => {
   $("meDisc").click(); await __wait(250); $("cardPersonal").click(); await __wait(250);
   Object.assign(o.b3, { teen: vis($("cTeenFoot")), email: vis($("cEmail")), change: vis($("cParentChange")) });
   await fns.goBackNow(); await __wait(200); $("cardPrivacy").click(); await __wait(250);
-  Object.assign(o.b3, { childList: vis($("childPrivList")), val: T($("childPrivVal")), del: vis($("childDelLi")), consent: vis($("cardPrivList")) }); await fns.goBackNow(); await __wait(200); await fns.goBackNow(); await __wait(250);
+  Object.assign(o.b3, { childList: vis($("childPrivList")), val: T($("childPrivVal")), del: vis($("childDelBtn")), consent: vis($("cardPrivList")) }); await fns.goBackNow(); await __wait(200); await fns.goBackNow(); await __wait(250);
   /* B-11: 13 now, no parent's answer, holding a workout she logged in her own app while under 13 */
   __seed({ view: "client", rows: [{ id: "a", label: "1", name: "Squat", logSeq: 3, setsDone: 3, weights: [50, 50, 50], repsDone: [8, 8, 8], done: true }], t: { date: (Y - 1) + "-11-30", completedAt: (Y - 1) + "-11-30T18:00:00.000Z", completedBy: "client" }, c: { ...kid, birthday: (Y - 13) + "-01-01", choices: { log: [{ kind: "child", answer: "made", at: (Y - 1) + "-12-15T10:00:00.000Z", by: "coach" }] } } }); jane(); fns.render(); await __wait(250);
   o.b11 = { canPlan: fns.canPlan(maps.clients.get("c1")), card: vis($("childCard")), title: T($("childCardTitle")), text: T($("childCardText")), btn: T($("childCardBtn")), shown: $("vClient").querySelectorAll("#todayList li, #nextList li, #missList li").length, gym: vis($("gymBtn")), coaching: !$("tabbar").querySelector('button[data-tab="notes"]').hidden, dot: $("meDisc").classList.contains("needs"), sub: T($("cSub")) };
   $("meDisc").click(); await __wait(250); $("cardPrivacy").click(); await __wait(250);
-  Object.assign(o.b11, { val: T($("childPrivVal")), del: vis($("childDelLi")), agree: vis($("childAgreeLi")) }); await fns.goBackNow(); await __wait(200); await fns.goBackNow(); await __wait(250);
+  Object.assign(o.b11, { val: T($("childPrivVal")), del: vis($("childDelBtn")), agree: vis($("childAgreeLi")) }); await fns.goBackNow(); await __wait(200); await fns.goBackNow(); await __wait(250);
   /* B-6: a waiting child's 4-week plan: Starts' Select Date opens the days, with none of her workouts on them */
   __seed({ view: "client", t: { date: fns.today() }, c: { ...kid, choices: { log: [] }, plan: { id: "pk1", name: "4-week plan", kind: "monthly", startedOn: fns.today(), length: 4, unit: "weeks", whenDone: "pause" } } }); jane(); fns.render(); await __wait(250);
   $("meDisc").click(); await __wait(250); $("cardPlanAccess").click(); await __wait(300);

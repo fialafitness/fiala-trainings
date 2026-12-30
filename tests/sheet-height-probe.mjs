@@ -25,7 +25,7 @@ await runScene(async (p) => {
   const open = async (c) => { await ev(`await __shut(); fns.leaveSettings(); return 1;`); return ev(`${c.open} return __up(${J(c.id)});`); };
   const stand = (c) => ev(`await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return __stand(${J(c.id)}, ${J(c.main)});`);
   if (!A.what) for (const c of ONLY) {
-    const r = out.cards[c.name] = { kind: c.kind || "card", id: c.id }; await size(402, 812); await inset(0, 0); await look(true);
+    const r = out.cards[c.name] = { kind: c.kind || "card", id: c.id, mid: !!c.mid }; await size(402, 812); await inset(0, 0); await look(true);
     try {
       r.opened = await open(c); if (!r.opened) continue; r.dark = {}; r.light = {};
       for (const [w, h] of PHONES) { await size(w, h); r.dark[w] = await stand(c); }
@@ -119,8 +119,9 @@ await runScene(async (p) => {
   if (A.what === "over") {
     // a card over a card, in light: the page's two corners beside the card under it, as they are drawn (a picture of the top of the page, two points of it at each side), and the strip above
     // them: with the first card, the second up, the second half pulled down and let back, the second gone, both gone; and the first card itself, drawn in and darker under a second one as high,
-    // darker alone under a question, giving both back as the second is pulled. On a computer neither.
-    // Under a question the first card is in sight (under): its own colour at the middle of its top, alone and under it, and the corners beside it, in light and in the dark
+    // darker alone under a small sheet (Skip), giving both back as the second is pulled; under a question, the card in the middle of the screen (29 Dec 2026), as it was, the question's own dim
+    // over it, and no pull. On a computer neither.
+    // Under either of the two the first card is in sight (under): its own colour at the middle of its top, alone and under it, and the corners beside it, in light and in the dark
     out.over = {}; const px = async (pts, h = 12) => { const s = await p.send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: 402, height: h, scale: 1 } }); return ev(`const im = new Image(); im.src = "data:image/png;base64,${s.result.data}"; await im.decode(); const k = document.createElement("canvas"); k.width = im.width; k.height = im.height; const g = k.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0); return ${J(pts)}.map(([x, y]) => "rgb(" + [...g.getImageData(x, y, 1, 1).data].slice(0, 3).join(", ") + ")");`); };
     const at = async () => [...new Set([...await px([[1, 1], [9, 4], [400, 1], [392, 4]]), await ev(`return getComputedStyle($("topEdge")).backgroundColor;`)])], mid = async () => (await px([[201, 6]]))[0];
     for (const [n, first, id, go] of [["the days over the preview", "preview", "datePick", `fns.openDatePicker({ clientId: "c1", moving: "t1", title: "Reschedule", selected: fns.today(), ok: () => true, onPick: () => {} });`], ["Skip over the preview", "preview", "skipSheet", `fns.openSkip("t1");`], ["a question over the preview", "preview", "askSheet", `fns.askFirst({ title: "Delete this workout?", text: "It goes for good." });`],

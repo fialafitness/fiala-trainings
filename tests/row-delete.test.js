@@ -26,7 +26,7 @@ test("the coach's touch and hold (and right-click) on a workout in Today, Up nex
 });
 
 test("Delete asks first, as the workout page's own Delete; Cancel keeps it", () => {
-  assert.deepStrictEqual(r.asked, { open: true, title: "Delete this workout?", text: "It goes for good, with everything logged on it.", yes: "Delete" });
+  assert.deepStrictEqual(r.asked, { open: true, title: "Delete this workout?", text: "Everything logged on it is deleted too. It can’t be brought back.", yes: "Delete" });
   assert.deepStrictEqual(r.cancelled, { done: false, kept: true, missed: ["late"], today: ["now"], next: ["next"], sheet: false, view: "client" });
 });
 

@@ -39,11 +39,11 @@ test("the days: the month's arrows answer a finger a little above what is drawn,
   const phone = await phoneRun(), [small, mac] = await restRun(); for (const r of [phone, small, mac]) { each(r, turned); assert.ok(Object.values(r.cards).filter((c) => c.arrows).length >= 5, "the cards with days"); }
 });
 
-test("each closes by its cross (or Cancel), by Escape, by a tap on the dim where there is some, and by a pull down, and leaves nothing behind: no page out of reach, no mark, no layer", async () => {
+test("each closes by its cross (or Cancel), by Escape, by a tap on the dim where there is some, and by a pull down (all but the question in the middle of the screen), and leaves nothing behind: no page out of reach, no mark, no layer", async () => {
   const phone = await phoneRun(), [, mac] = await restRun();
   for (const [r, touch] of [[phone, true], [mac, false]]) each(r, (n, c) => {
     assert.deepStrictEqual(c.byX, [true, true, []], n + ": its cross"); assert.deepStrictEqual(c.byEsc, [true, []], n + ": Escape");
-    if (c.byDim) assert.deepStrictEqual(c.byDim, [true, []], n + ": the dim"); if (touch) assert.deepStrictEqual(c.byPull, [true, []], n + ": a pull down");
+    if (c.byDim) assert.deepStrictEqual(c.byDim, [true, []], n + ": the dim"); if (touch && CARDS.find((x) => x.name === n).mid) assert.deepStrictEqual([c.byPull[0], c.byPull[1].includes("up askSheet"), c.byPull[1].filter((x) => /card-off/.test(x))], [false, true, []], n + ": in the middle of the screen, no pull moves it, as Apple's alert"); else if (touch) assert.deepStrictEqual(c.byPull, [true, []], n + ": a pull down");
   });
   assert.ok(Object.values(mac.cards).every((c) => c.byDim), "on a computer there is always dim beside the card");
 });

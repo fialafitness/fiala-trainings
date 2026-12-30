@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="modulepreload" href="./app/win.js">
-<link rel="modulepreload" href="./app/main.js?v=412">
+<link rel="modulepreload" href="./app/main.js?v=413">
 <link rel="modulepreload" href="./app/sync.js">
 <link rel="modulepreload" href="./app/model.js">
 <link rel="modulepreload" href="./app/catalog.js">
@@ -72,14 +72,16 @@
     --swipe-clip: padding-box;          /* while a row is out the card's white stops inside its clear edge: no white line round the gap */
     --inset: #f2f2f4; --inset-field: #ffffff;   /* (--inset-field unused since v393: a superset has no panels) a superset: each exercise on a grey panel inside the white card, its boxes white on it */
     --glyph-fill: rgba(120,120,128,0.14); /* the circle behind a small symbol (secondary system fill) */
-    --brand-soft: rgba(111,107,153,0.14); --danger-soft: rgba(166,58,70,0.11);   /* tinted capsules: the colour at a breath of opacity behind text in that colour */
+    --brand-soft: rgba(111,107,153,0.14); --danger-soft: rgba(166,58,70,0.16); --danger-ink: #a63a46;   /* tinted capsules: the colour at a breath of opacity behind text in that colour. THE RED ON RED of every button that deletes (his picks, 29 Dec 2026: "For buttons I love red on red", "my red", and of two depths "I like the one on the left more"): his crimson see-through under his crimson, one pair for the page, the sheets and the question's card (.btn.danger), never a second depth of it */
+    --danger-fill: #c84653;   /* and the solid one, his Crimson from the Brand Bible with white on it (4.7:1), the same in light and dark: only where a button lies under something that slides off it (a swipe's trash, an extra set's, the Delete beside an alternative) */
     --dp-sel: rgba(111,107,153,0.16); --rg-tint: rgba(111,107,153,0.17); --rg-more: rgba(111,107,153,0.36);   /* v364 (his picks of 8 Dec 2026, the pictures Month-and-Plan.jpg, Starts-idea.jpg, Ends-editable.jpg): a day picker's day already set; the days a package's Starts or Ends covers, and the days added past its length, darker */
     --glass-bar-rim: rgba(255,255,255,0.9); --glass-bar-edge: rgba(0,0,0,0.07); --glass-bar-on: rgba(0,0,0,0.07);   /* a panel's pressed row and hairline dividers (the glass itself is --glass-menu below) */
-    --surface-dim: #c4c4c4;   /* the page (#f5f5f5) under a card's dim, 20% darker: the strip under the clock while a card is up (Apple's, measured: white 255 to 204) */
+    --surface-dim: #c4c4c4; --surface-dim2: #9d9d9d;   /* the page (#f5f5f5) under a card's dim, 20% darker: the strip under the clock while a card is up (Apple's, measured: white 255 to 204); and under two dims, a question asked over a card */
     --ctx-dim: rgba(0,0,0,0.2);   /* touch and hold: the page under a lifted item and its menu, 20% darker (measured on iOS 27.2: white 255 to 204) */
     --over-lit: 0.88;   /* a card under another card or a question keeps 88% of its light (iOS 27.2's own sheets, asked natively 28 Dec 2026: 242 to 213, under a small one and a tall one; main.js cardLow) */
     --alert-fill: rgba(255,255,255,0.65); --alert-filter: blur(20px) saturate(1.8); --alert-sub: #878787; --alert-btn: #cecece;   /* v316: Apple's permission alert (iOS 27.2, measured 18 Nov 2026): 65% white glass over the dimmed page (about 35% shows through, blurred, colour lifted); the message's grey and the two capsules as drawn on the glass (135, 206) */
     --alert-edge: inset 0 0.67px 0 #ffffff, inset 0 -0.67px 0 #ffffff, inset 0 1px 0 rgba(255,255,255,0.57), inset 0 20px 7px -19px rgba(255,255,255,0.72), inset 0 -1px 0 rgba(255,255,255,0.5), inset 0 -10px 2px -9.33px rgba(255,255,255,0.6), 0 0 0 0.33px rgba(0,0,0,0.065), 0 0 0 0.67px rgba(0,0,0,0.08), 0.67px 0 0 -0.33px rgba(0,0,0,0.24), -0.67px 0 0 -0.33px rgba(0,0,0,0.24), 1px 0 0 -0.33px rgba(0,0,0,0.157), -1px 0 0 -0.33px rgba(0,0,0,0.157), 0 8px 34px rgba(0,0,0,0.12);   /* its edge: a white line inside the top and bottom with a brighter band under the top, a thin dark rim (stronger at the sides) and the soft shadow, measured */
+    --q-fill: rgba(247,247,247,0.75); --q-filter: var(--alert-filter); --q-sub: rgba(60,60,67,0.8); --q-btn: rgba(120,120,128,0.24); --q-base: #eaeaea;   /* the question's card in the middle of the screen (#askSheet.mid): the alert's glass, but a quarter of what lies behind comes through, not a third ("Remove the video?" stands right over that video: over a black one its message had fallen to 2.8:1, now 3.8; 30 Dec 2026), its message, its Cancel; --q-base: that glass's own tone over the bare page (measured: 234), solid, the ground of its two buttons */
     --ask-sheet: #ffffff; --ask-field: #f2f2f7; --ask-fill: rgba(118,118,128,0.12); --label-off: rgba(60,60,67,0.3);   /* v316: the health question's tall sheet (Apple's page sheet, its field and its two equal answers: tertiary system fill) and words not usable yet (Apple's tertiary label: a disabled Agree, a locked row, a field's hint) */
     --glass-menu: rgba(255,255,255,0.5); --glass-menu-filter: blur(14px) saturate(150%); --glass-menu-rim: rgba(255,255,255,0.95); --glass-menu-rim-b: rgba(255,255,255,0.7); --glass-menu-edge: rgba(0,0,0,0.12); --glass-menu-shadow: rgba(0,0,0,0.16);   /* light, read off his light Reminders screenshot: a half-white tint that lets colour through with a little extra saturation, a bright top rim, a hairline dark edge and a soft shadow to stand off a white page */   /* the pop-up menu and bubble: Apple's menu glass (measured off Reminders in the dark: a 28% neutral tint over a 16px blur, a bright rim on the top and bottom edges, next to nothing on the sides); the light values are its daylight twin */
     --tab-frost: blur(17px) saturate(1.5); --tab-frost-on: 0.88; --tab-tone-bf: none; --tab-tone: rgba(251,251,251,0.53); --tab-tone-on: 1; --tab-cap: contrast(1.557) brightness(0.7275);   /* the tab bar and the round +: Apple's tab bar glass (v319, his ask of 25 Nov 2026: "I want the bar and both plus buttons match apples frosted bar from apple fitness"), measured from his iPhone screenshot of Fitness (iOS 27.2) and from Fitness and Apple's own bar on the iOS 27.2 simulator, which agree. Two layers behind the tabs (::before, ::after). The frost: the page under the glass blurred by 17 points, drawn at 88%, so the rest of the page stays sharp under it and words under the bar still read, dimmed (his words: "in apple fitness I cans see text though it's bar"; dark words stand out by about 13 of 255 through Apple's light bar). The tone over it: 53% of near white, so a plain grey x under the glass reads 133 + 0.47x (measured 133, 147, 164, 195, 225, 249, 253 at 0, 28, 64, 128, 192, 245, 255). The chosen tab's capsule darkens the glass under it (measured y = 1.133x - 51.7). Apple's glass also bends what is under it like a lens: a web page on an iPhone cannot (an SVG filter as a backdrop-filter does nothing there, measured) */
@@ -115,7 +117,6 @@
     --chart-cmp: #e9e9eb;               /* Highlights' grey comparison bar, its label black inside (measured) */
     --search-fill: #e9e9eb;             /* a search field's capsule on the page (Look up an exercise) */
     --ink: #1d1d1f;                     /* the strong mark: black on light, white on dark */
-    --pop-btn: rgba(0,0,0,0.13);   /* v337 step 2: the button of Photos' question over the trash (measured on iOS 27.2: a grey pill, its word red) */
     --disc-fill: #f8f8f8; --disc-ink: #1d1d1f;   /* the floating bar buttons (back, Messages, "…", + …; the preview's ×, ‹ ›, Edit): Apple's iOS 27.2 glass, measured pixel by pixel (his ask, 13 Nov: "measure exactly how Apple would do edit buttons"; his pick A: glass on the bar buttons, the page's own buttons plain as Apple's): light is the same on the page and on a sheet (Reminders, Photos, Calendar's event sheet) */
     --menu-sep: rgba(0,0,0,0.08); --pop-chev: rgba(60,60,67,0.6); --menu-sub: #fefefe;   /* a menu's line between its groups (Files, measured: 8% black on the glass, 8% white in the dark) and a pop-up button's up-and-down chevrons (Calendar's "None": Apple's secondary label, measured 138 on white) */
     --wheel-dim: 0.39; --switch-off: rgba(60,60,67,0.3);   /* v299, measured on iOS 27.2 (a native UIPickerView and UISwitch on white): the rows off the wheel's band at 39% of the ink (Apple's 165 on white); the switch's track when off (197,197,199) */
@@ -157,14 +158,15 @@
       --swipe-clip: border-box;          /* dark: the card's faint edge stays drawn over the card, as everywhere else */
       --inset: rgba(255,255,255,0.045); --inset-field: rgba(255,255,255,0.10);
       --glyph-fill: rgba(255,255,255,0.12);
-      --brand-soft: rgba(111,107,153,0.28); --danger-soft: rgba(224,100,112,0.2);
+      --brand-soft: rgba(111,107,153,0.28); --danger-soft: rgba(224,100,112,0.24); --danger-ink: #e8737e;
       --dp-sel: rgba(111,107,153,0.34); --rg-tint: rgba(111,107,153,0.3); --rg-more: rgba(111,107,153,0.56);
       --glass-bar-rim: rgba(255,255,255,0.24); --glass-bar-edge: rgba(255,255,255,0.1); --glass-bar-on: rgba(255,255,255,0.13);
-      --surface-dim: #000000;
+      --surface-dim: #000000; --surface-dim2: #000000;
       --ctx-dim: rgba(0,0,0,0.48);   /* in the dark, 48% (measured: every colour to 0.52 of itself) */
       --over-lit: 0.71;   /* in the dark, 71% (28, 28, 30 to 20, 20, 21) */
       --alert-fill: #1f1f1f; --alert-filter: none; --alert-sub: #6d6d6d; --alert-btn: #3c3c3c;   /* v316: Apple's permission alert in the dark (measured): 31 over the dimmed black page, the message 109, the capsules 60 */
       --alert-edge: inset 0 0.33px 0 rgba(255,255,255,0.084), inset 0 -0.33px 0 rgba(255,255,255,0.084), inset 0 0.67px 0 rgba(255,255,255,0.064), inset 0 -0.67px 0 rgba(255,255,255,0.064), inset 0 1px 0 rgba(255,255,255,0.071), inset 0 -1px 0 rgba(255,255,255,0.071), inset 0 20px 6px -20px rgba(255,255,255,0.154), inset 0 -20px 6px -20px rgba(255,255,255,0.154);   /* a bright line inside the top and bottom and a glow under it, gone in 6 points; no rim, no shadow */
+      --q-fill: rgba(58,58,60,0.6); --q-filter: blur(12px); --q-sub: rgba(235,235,245,0.7); --q-btn: rgba(255,255,255,0.13); --q-base: #232324;   /* see-through in the dark too, as Apple's Remove card on his own screenshot (29 Dec 2026), where the permission alert is flat; the tone of that one over a black page, but 40% comes through, not 62% (over a bright video its message had fallen to 2.4:1, now 3.9; 30 Dec 2026) */
       --ask-sheet: #1c1c1e; --ask-field: #3a3a3c; --ask-fill: rgba(118,118,128,0.24); --label-off: rgba(235,235,245,0.3);   /* v316: the health question's sheet in the dark (Apple's raised #1c1c1e), its field, its answers and the words not usable yet */
       --glass-menu: rgba(106,106,106,0.285); --glass-menu-rim: rgba(255,255,255,0.55); --glass-menu-rim-b: rgba(255,255,255,0.35); --glass-menu-edge: rgba(255,255,255,0); --glass-menu-shadow: rgba(0,0,0,0.18); --glass-menu-filter: blur(16px);
       --tab-frost: brightness(1.35) blur(17px) saturate(1.35); --tab-frost-on: 0.84; --tab-tone-bf: brightness(2.8); --tab-tone: rgba(70,70,70,0.8416); --tab-tone-on: 0.541; --tab-cap: contrast(1.2186) brightness(0.718);   /* dark, from the same measurements. The frost: the page made 1.35 times brighter and cut at white first, so white words give about half the glow (as Fitness's bar: a white title stands out by 17 of 255 on his iPhone, the glow round it by about 10), then blurred by 17 points, at 84%. The tone: the frosted page, 54% of it replaced by a grey that follows it only up to a mid grey (brightness 2.8 cuts at 91), so a plain grey x under the glass reads 32, 57, 89, 130, 166 at 0, 28, 64, 128, 192 and no more than 171 up to white (Apple: 32, 59, 89, 134, 166, then 185 at white): white never comes near the white icons. The chosen tab's capsule: measured y = 0.875x - 20 */
@@ -195,7 +197,6 @@
       --chart-cmp: #38383b;
       --search-fill: #38383b;
       --ink: #ffffff;
-      --pop-btn: rgba(255,255,255,0.13);
       --disc-fill: #1f1f1f; --disc-ink: #ffffff;   /* on the black page: 12% white, fitted to his Mail screenshot */
       --menu-sep: rgba(255,255,255,0.08); --pop-chev: rgba(235,235,245,0.6); --menu-sub: #212121;
       --wheel-dim: 0.355; --switch-off: rgba(235,235,245,0.3);   /* v299, measured on iOS 27.2 (a native UIPickerView and UISwitch on the dark card): the rows off the wheel's band at 35.5% of the ink; the switch's track when off */
@@ -237,14 +238,15 @@
     --swipe-clip: border-box;
     --inset: rgba(255,255,255,0.045); --inset-field: rgba(255,255,255,0.10);
     --glyph-fill: rgba(255,255,255,0.12);
-    --brand-soft: rgba(111,107,153,0.28); --danger-soft: rgba(224,100,112,0.2);
+    --brand-soft: rgba(111,107,153,0.28); --danger-soft: rgba(224,100,112,0.24); --danger-ink: #e8737e;
     --dp-sel: rgba(111,107,153,0.34); --rg-tint: rgba(111,107,153,0.3); --rg-more: rgba(111,107,153,0.56);
     --glass-bar-rim: rgba(255,255,255,0.24); --glass-bar-edge: rgba(255,255,255,0.1); --glass-bar-on: rgba(255,255,255,0.13);
-    --surface-dim: #000000;
+    --surface-dim: #000000; --surface-dim2: #000000;
     --ctx-dim: rgba(0,0,0,0.48);   /* in the dark, 48% (measured: every colour to 0.52 of itself) */
     --over-lit: 0.71;   /* in the dark, 71% (28, 28, 30 to 20, 20, 21) */
     --alert-fill: #1f1f1f; --alert-filter: none; --alert-sub: #6d6d6d; --alert-btn: #3c3c3c;   /* v316: Apple's permission alert in the dark (measured): 31 over the dimmed black page, the message 109, the capsules 60 */
     --alert-edge: inset 0 0.33px 0 rgba(255,255,255,0.084), inset 0 -0.33px 0 rgba(255,255,255,0.084), inset 0 0.67px 0 rgba(255,255,255,0.064), inset 0 -0.67px 0 rgba(255,255,255,0.064), inset 0 1px 0 rgba(255,255,255,0.071), inset 0 -1px 0 rgba(255,255,255,0.071), inset 0 20px 6px -20px rgba(255,255,255,0.154), inset 0 -20px 6px -20px rgba(255,255,255,0.154);   /* a bright line inside the top and bottom and a glow under it, gone in 6 points; no rim, no shadow */
+    --q-fill: rgba(58,58,60,0.6); --q-filter: blur(12px); --q-sub: rgba(235,235,245,0.7); --q-btn: rgba(255,255,255,0.13); --q-base: #232324;
     --ask-sheet: #1c1c1e; --ask-field: #3a3a3c; --ask-fill: rgba(118,118,128,0.24); --label-off: rgba(235,235,245,0.3);   /* v316: the health question's sheet in the dark (Apple's raised #1c1c1e), its field, its answers and the words not usable yet */
       --glass-menu: rgba(106,106,106,0.285); --glass-menu-rim: rgba(255,255,255,0.55); --glass-menu-rim-b: rgba(255,255,255,0.35); --glass-menu-edge: rgba(255,255,255,0); --glass-menu-shadow: rgba(0,0,0,0.18); --glass-menu-filter: blur(16px);
     --tab-frost: brightness(1.35) blur(17px) saturate(1.35); --tab-frost-on: 0.84; --tab-tone-bf: brightness(2.8); --tab-tone: rgba(70,70,70,0.8416); --tab-tone-on: 0.541; --tab-cap: contrast(1.2186) brightness(0.718);   /* dark, from the same measurements. The frost: the page made 1.35 times brighter and cut at white first, so white words give about half the glow (as Fitness's bar: a white title stands out by 17 of 255 on his iPhone, the glow round it by about 10), then blurred by 17 points, at 84%. The tone: the frosted page, 54% of it replaced by a grey that follows it only up to a mid grey (brightness 2.8 cuts at 91), so a plain grey x under the glass reads 32, 57, 89, 130, 166 at 0, 28, 64, 128, 192 and no more than 171 up to white (Apple: 32, 59, 89, 134, 166, then 185 at white): white never comes near the white icons. The chosen tab's capsule: measured y = 0.875x - 20 */
@@ -275,7 +277,6 @@
     --chart-cmp: #38383b;
     --search-fill: #38383b;
     --ink: #ffffff;
-    --pop-btn: rgba(255,255,255,0.13);
     --disc-fill: #1f1f1f; --disc-ink: #ffffff;   /* on the black page: 12% white, fitted to his Mail screenshot */
     --menu-sep: rgba(255,255,255,0.08); --pop-chev: rgba(235,235,245,0.6); --menu-sub: #212121;
     --wheel-dim: 0.355; --switch-off: rgba(235,235,245,0.3);   /* v299, measured on iOS 27.2 (a native UIPickerView and UISwitch on the dark card): the rows off the wheel's band at 35.5% of the ink; the switch's track when off */
@@ -481,12 +482,11 @@
   @media (hover: hover) and (pointer: fine) { .btn:hover { opacity: 0.85; } }
   .btn.pr { opacity: 0.85; }
   .btn.quiet { background: transparent; color: var(--brand-text); padding: 0 8px; }      /* tertiary: plain text in the tint */
-  .btn.danger { background: transparent; color: var(--danger); padding: 0 8px; }
+  .btn.danger, .btn.danger.wide { background: var(--danger-soft); color: var(--danger-ink); font-weight: 500; letter-spacing: -0.01em; }   /* THE BUTTON THAT DELETES (his ask of 29 Dec 2026, "all delete buttons ... consistency"): his red on red, this one rule wherever it stands, on a page (.wide, a capsule across it), in a sheet, beside other buttons (.sm) and in the question's card. In a menu a delete is red words with a trash; behind a swipe or a red minus the solid --danger-fill */
   @media (hover: hover) and (pointer: fine) { .btn.quiet:hover, .btn.danger:hover { opacity: 0.7; } }
   .btn.quiet.pr, .btn.danger.pr { opacity: 0.7; }
-  /* in-page actions take a shape, as Apple's do: the tinted capsule, brand at a breath of opacity; red for the destructive ones. Bare text stays only in list rows, sheets and the top bar */
+  /* in-page actions take a shape, as Apple's do: the tinted capsule, brand at a breath of opacity; the destructive ones red on red (.btn.danger). Bare text stays only in list rows, sheets and the top bar */
   .btn.tint { background: var(--glyph-fill); color: var(--text-primary); width: auto; min-height: 40px; padding: 0 16px; font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
-  .btn.tint.danger { color: var(--danger); }                                   /* the same grey, red ink */
   .btn.tint.accent { color: var(--brand-text); }                                    /* the one accent capsule of a screen, like Apple's green on grey */
   .btn.ink { background: var(--ink); color: var(--ink-on); }                   /* Apple's strong monochrome button: black on light, white on dark */
   .btn.outline { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }   /* its outlined partner, like Pre-order next to Learn more */
@@ -663,7 +663,7 @@
   .sheet-bg.card-dims::before, .hq-ask.card-dims::before, .hq-out.card-dims::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: var(--sheet-dim); }
   .hq-ask.card-dims::before, .hq-out.card-dims::before { background: var(--ctx-dim); }
   .card-rises input, .card-rises textarea, .card-held input, .card-held textarea { caret-color: transparent; }   /* iOS draws the cursor over the page by itself, where it last heard the box to be: with a card still on its way up, on the page above it (filmed on the iOS 27.2 simulator); it comes as the card is there. So too under a finger (.card-held, from the pull's start until the card is home): by its bar the keyboard stays up, and the cursor hung over the words that went by under it */
-  .sheet-bg:not(.pop) > .sheet, .hq-sheet { transform-origin: 50% 0; }   /* a card under another draws in about the middle of its top edge (cardLow) */
+  .sheet-bg:not(.mid) > .sheet, .hq-sheet { transform-origin: 50% 0; }   /* a card under another draws in about the middle of its top edge (cardLow) */
   .sheet-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: 2px; }
   .x-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; column-gap: 10px; align-items: center; margin: 6px 0 8px; }   /* v389 (the owner's ask of 21 Dec 2026, "this doesn't seem like Apple ... yes the x everywhere"; the owner's pick B after Copy-look-options.jpg): Apple's sheet top, measured on the iOS 27.2 simulator (Health's Select Period Days, Calendar's Custom): the cross 16 in from the sheet's top and left (its 10 of padding and these 6), the title in the middle, as the app's own preview, Time Away and package sheets */
   .x-head { --disc-fill: var(--glass-sheet-fill); --disc-edge: var(--glass-sheet-edge); }   /* (check round 2, SB-3) its X and back button in the sheet's own glass, as the preview's, a package's and Time Away's (in dark the page's #1f1f1f, darker than the sheet, read as a hole) */
@@ -677,12 +677,29 @@
   .sheet.ask .fine { margin: 0; font-size: 0.9375rem; line-height: 1.4; color: var(--text-secondary); }
   .sheet.ask hr { border: 0; border-top: 1px solid var(--card-border); margin: 16px 0 14px; }
   .sheet.ask .cap { margin: 0 0 10px; font-size: 0.9375rem; color: var(--text-secondary); }
-  /* the confirm sheet: nothing is deleted or discarded by accident; only its red button does it */
+  /* the confirm sheet (askFirst): a name to type stands on the keyboard as a sheet; every question is the card in the middle (#askSheet.mid, below): nothing is deleted or discarded by accident, only its red button does it */
   .sheet.confirm-sheet h3 { font-size: 1.375rem; line-height: 1.75rem; }
   .sheet.confirm-sheet .lead[hidden] { display: none; }
   .sheet.confirm-sheet .ask-input { display: block; width: 100%; box-sizing: border-box; margin: 4px 0 0; min-height: 48px; padding: 0 14px; border: 0; border-radius: var(--r-field); background: var(--field); color: var(--text-primary); font: inherit; font-size: 1.0625rem; letter-spacing: 0; }   /* a name for his folder or slide (12 Nov): one field, as the sheet's other fields; 17 px, so the phone does not zoom into it */
   .sheet.confirm-sheet .ask-input[hidden] { display: none; }
   .sheet.confirm-sheet .note-input { display: block; width: 100%; box-sizing: border-box; margin: 4px 0 0; height: calc(7em + 24px); min-height: 0; padding: 12px 14px; border: 0; border-radius: var(--r-field); background: var(--field); color: var(--text-primary); font: inherit; font-size: 1.0625rem; line-height: 1.4; letter-spacing: 0; resize: none; overflow-y: auto; }   /* an exercise's instructions (his pick, 13 Nov: a sheet as New folder's, Add or Save over Cancel): the name field's look, five lines tall; a longer text scrolls inside it */
+  /* THE QUESTION IN THE MIDDLE OF THE SCREEN (his ask of 29 Dec 2026, with Apple's "Remove …?" card beside his own sheet at the foot: "I want to move to consistency and deleting
+     would be more like Apple"; after the pictures: "I like the card consistency too and yes red on red"). Every question the app asks is this one card, in his view and the client's,
+     on a page and over another card: Apple's alert as measured on iOS 27.2 (320 wide, 16 of padding, corners of 34, the title 17 and the message 15 at the left, 30 in), its two
+     buttons under each other, the act first, Cancel under it. A question that deletes has the red on red (.btn.danger), any other the app's purple. Its words scroll inside it when
+     they are taller than the screen, the buttons always in sight. It comes and goes as Apple's (main.js midPlay): with the dim, from 1.2 of its size; it fades away. */
+  .ask-words { display: contents; }
+  #askSheet.mid { --sheet-dim: var(--ctx-dim); align-items: center; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }   /* (a card's dim on a wider window is 45%; an alert's is the same everywhere) */
+  #askSheet.mid > .sheet { box-sizing: border-box; width: min(320px, 100% - 32px); max-height: calc(100% - 32px); display: flex; flex-direction: column; overflow: hidden; padding: 21.33px 16px 16px; border: 0; border-radius: 34px; background: var(--q-fill); -webkit-backdrop-filter: var(--q-filter); backdrop-filter: var(--q-filter); box-shadow: var(--alert-edge); text-align: left; touch-action: none; }
+  #askSheet.mid .ask-words { display: block; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+  #askSheet.mid #askTitle { margin: 0 14px; font-size: 1.0625rem; line-height: 1.375rem; font-weight: 600; letter-spacing: -0.01em; text-wrap: pretty; overflow-wrap: anywhere; }
+  #askSheet.mid #askText { margin: 5.67px 14px 0; font-size: 0.9375rem; line-height: 1.25rem; letter-spacing: -0.005em; text-wrap: pretty; color: var(--q-sub); }
+  #askSheet.mid .ask-actions { flex: none; gap: 8px; margin-top: 19px; }
+  #askSheet.mid .ask-actions .btn { width: 100%; min-height: 48px; margin: 0; padding: 8px 16px; border-radius: 24px; font-size: 1.0625rem; line-height: 1.25rem; font-weight: 500; letter-spacing: -0.01em; }
+  #askSheet.mid #askYes:disabled { opacity: 1; }   /* (its first third of a second, when a double tap's second press must not land on it: as it will be, or it would brighten as the card settles) */
+  /* its two buttons stand on the card's own tone, solid, whatever lies behind the see-through card: over the page's "+ Add exercise" (white in the dark, black in the light, right behind Delete workout's question) the see-through red let that button through and its word faded into it, 1.8:1 (30 Dec 2026); the same red on red as everywhere, on a ground that never changes */
+  #askSheet.mid .btn.danger { background: linear-gradient(var(--danger-soft), var(--danger-soft)), var(--q-base); }
+  #askSheet.mid #askNo { background: linear-gradient(var(--q-btn), var(--q-btn)), var(--q-base); color: var(--text-primary); }
   .pick-sheet .list { margin-top: 14px; max-height: 50vh; overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; }   /* "Copy workout to": a grouped list of clients inside the sheet */
   .pick-sheet .list { background: var(--sheet-list); border-color: transparent; }
   .x-body { display: contents; }   /* what scrolls under a phone's full card's bar (.sheet.tall, below); nothing of its own elsewhere, where the list's own window scrolls */
@@ -700,11 +717,11 @@
   .pick-sheet .list li.w .wd { display: none; }   /* a day's sheet: the date is its title, the rows need not repeat it */
   .alt-sheet .list li { display: flex; align-items: center; min-height: 52px; }   /* the Alternatives sheet (his pick, 13 Nov): each alternative with Apple's red minus, as the edit card of Contacts */
   .alt-sheet .alt-row { gap: 4px; padding: 0 12px 0 6px; }
-  .alt-sheet .alt-minus { appearance: none; border: 0; background: none; padding: 0; margin: 0; width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--danger); cursor: pointer; }
+  .alt-sheet .alt-minus { appearance: none; border: 0; background: none; padding: 0; margin: 0; width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--danger-fill); cursor: pointer; }   /* (29 Dec 2026) the very red of the Delete it brings: never two reds in one row */
   .alt-sheet .alt-ic { width: 22px; height: 22px; flex: none; transition: transform 200ms ease; }
   .alt-sheet .alt-row.del .alt-minus .alt-ic { transform: rotate(-90deg); }      /* tapped: the minus turns upright and Delete shows, as Apple's does */
   .alt-sheet .alt-name { flex: 1 1 auto; min-width: 0; font-size: 1.0625rem; letter-spacing: -0.01em; color: var(--text-primary); overflow-wrap: anywhere; }
-  .alt-sheet .list button.alt-del { width: auto; min-height: 34px; padding: 0 16px; flex: none; border-radius: 17px; background: var(--danger); color: #ffffff; font-size: 0.9375rem; font-weight: 500; justify-content: center; }
+  .alt-sheet .list button.alt-del { width: auto; min-height: 34px; padding: 0 16px; flex: none; border-radius: 17px; background: var(--danger-fill); color: #ffffff; font-size: 0.9375rem; font-weight: 500; justify-content: center; }
   .alt-sheet .list button.alt-del[hidden] { display: none; }
   .alt-sheet .alt-add > button { min-height: 52px; padding: 0 20px 0 17px; justify-content: flex-start; gap: 15px; color: var(--brand-text); }
   .alt-sheet .alt-add .alt-ic { color: var(--brand-fill); }
@@ -917,14 +934,13 @@
   .note-vid { margin: 0 0 14px; }   /* v367: his private video on its own page, above its words */
   #vNote .note-del { margin-top: 16px; }
   /* v335 (the owner's picks, 2 Dec 2026, after the pictures: "settings organized as Apple ones .. personal details -> that opens name email etc"): the client's card as
-     Fitness's Account (measured on iOS 27.2): the photo, the name, the sign-in email under it in grey, plain rows in cards that open their own pages, Delete Client a red row of its own. */
+     Fitness's Account (measured on iOS 27.2): the photo, the name, the sign-in email under it in grey, plain rows in cards that open their own pages, Delete Client the red button under them (29 Dec 2026). */
   #vClientCard .card-email { margin: -2px 0 0; text-align: center; font-size: 0.9375rem; color: var(--text-secondary); overflow-wrap: anywhere; }
   #vClientCard .card-email[hidden] { display: none; }
   #vPersonal .settings-list, #vMePersonal .settings-list, #vMePrivacy .settings-list, #vRemind .settings-list, #vPlanAccess .settings-list, #vPrivacy .settings-list, #vGoals .settings-list, #vNote .settings-list { margin-bottom: 20px; max-width: 480px; }
   .card-del { margin-top: 28px; max-width: 480px; border-top: 1px solid var(--card-border); padding-top: 20px; }
-  .card-del .settings-list button.danger-row { justify-content: center; }
-  .card-del .confirm { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: -8px 4px 0; }
-  .card-del .confirm[hidden] { display: none; }
+  .del-row { max-width: 480px; margin: 0 0 20px; }   /* the button that deletes, under the lists of a page: a capsule as wide as they are (until 29 Dec 2026 a row in a list box of its own, or the last row of a list) */
+  .sheet.pk-sheet .del-row { max-width: none; }
   .list-head { margin: 0 4px 8px 21px; font-size: 0.9375rem; font-weight: 400; line-height: 1.25rem; letter-spacing: 0; text-transform: none; color: var(--text-secondary); }
   .goals-box { display: block; padding: 12px 20px 14px; cursor: text; }
   .goals-box textarea { display: block; width: 100%; box-sizing: border-box; min-height: 72px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; resize: none; font: inherit; font-size: 1.0625rem; line-height: 1.45; letter-spacing: -0.01em; color: var(--text-primary); }
@@ -942,7 +958,7 @@
   .goal-num { min-width: 120px; text-align: center; font-size: 5.5rem; font-weight: 600; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--text-primary); }
   .goal-unit { font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.015em; text-transform: uppercase; color: var(--text-primary); }   /* the app's capitals (Inter 600, Apple's spacing for 15 px) */
   .goal-sheet .btn { width: 100%; }
-  .goal-sheet .btn.quiet { margin-top: 4px; }
+  .goal-sheet .btn.danger { margin-top: 10px; }
   /* v337 form videos, step A (the owner's picks of 3 Dec 2026, after the pictures in .claude/mockups/notes-video-profile/Form-videos-step-A.png): the client's "Note to your coach" sheet (main.js openPosts), the coach's video rows and page */
   .sheet.ib-sheet { display: flex; flex-direction: column; background: var(--pv-bg); padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); height: calc(100% - env(safe-area-inset-top, 0px) - var(--sheet-gap)); }   /* v358: the coach's Notifications, as tall as the note sheet */
   .ib-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 44px; flex: none; margin-bottom: 14px; }   /* the close cross alone at the left (no second x: his ask), the title in the middle, Clear at the right */
@@ -1028,7 +1044,7 @@
   .ps-ok { appearance: none; border: 0; padding: 0; margin: 0; width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--brand-fill); color: #ffffff; display: grid; place-items: center; cursor: pointer; }
   .ps-ok svg { width: 22px; height: 22px; }
   .ps-ok:disabled { opacity: 0.35; cursor: default; }
-  .ps-ok:focus-visible, .ps-tool:focus-visible, .ps-del:focus-visible, .vthumb:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .ps-ok:focus-visible, .ps-tool:focus-visible, .vthumb:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .ps-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px 16px; }
   .ps-body { padding-top: 112px; scroll-padding-top: 112px; }   /* the chat starts where it did under the bar and the switch (16 + 44 + 12 + 36 + 4) and scrolls up under both */
   .ps-top.ps-top.noseg + .ps-body { padding-top: 76px; scroll-padding-top: 70px; }   /* with no switch (her sheet, the gym's): 16 under the buttons, as v353 placed it */
@@ -1048,7 +1064,7 @@
   .ps-post + .ps-post { padding-top: 14px; border-top: 1px solid var(--card-border); }
   .ps-meta { margin-top: 6px; font-size: 0.8125rem; line-height: 1.3; color: var(--text-tertiary); }
   .ps-meta.bad { color: var(--danger); }
-  .ps-del { appearance: none; border: 0; background: none; margin: 4px 0 0; padding: 6px 0; font: inherit; font-size: 1.0625rem; color: var(--danger); cursor: pointer; min-height: 44px; }
+  .ps-del { margin-top: 10px; }
   .ps-text { display: block; width: 100%; box-sizing: border-box; min-height: 96px; margin: 6px 0 0; padding: 0; border: 0; border-radius: 0; background: none; resize: none; font: inherit; font-size: 1.0625rem; line-height: 1.4; letter-spacing: -0.01em; color: var(--text-primary); }
   .ps-text::placeholder { color: var(--text-tertiary); }
   .ps-text:focus { outline: none; box-shadow: none; }
@@ -1168,13 +1184,6 @@
   #selFoot .sel-count span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #selFoot .sel-trash.off { color: var(--text-tertiary); }
   body.picking main { padding-bottom: 96px; }   /* the last note clears the foot */
-  #askSheet.pop { background: transparent; }   /* Photos' question over the trash: no dim, a card from the trash's corner */
-  #askSheet.pop > .sheet { position: fixed; right: 12px; bottom: max(36px, calc(env(safe-area-inset-bottom, 0px) + 2px)); width: 236px; max-width: calc(100vw - 24px); box-sizing: border-box; padding: 24px 16px 16px; border: 0; border-radius: 34px; background: var(--card); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08), 0 12px 40px rgba(0,0,0,0.18); outline: none; }
-  #askSheet.pop #askTitle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  #askSheet.pop #askText { margin: 0 12px 22px; font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.01em; color: var(--text-primary); }
-  #askSheet.pop .ask-actions { margin: 0; }
-  #askSheet.pop #askYes { width: 100%; min-height: 48px; border: 0; border-radius: 24px; background: var(--pop-btn); color: var(--danger); font-size: 1.0625rem; font-weight: 500; letter-spacing: -0.01em; }
-  #askSheet.pop #askNo { display: none; }
   .kept-note { background: var(--card); border: 1px solid var(--card-edge); border-radius: 22px; padding: 16px 18px; }   /* a note kept from a deleted workout, on its page */
   .kept-note .mt { font-size: 1.0625rem; line-height: 1.4; letter-spacing: -0.01em; color: var(--text-primary); white-space: pre-wrap; overflow-wrap: anywhere; }
   .kept-by { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 0.875rem; color: var(--text-tertiary); }
@@ -1297,7 +1306,7 @@
   .sum-extra + .sum-ok { margin-left: 10px; }
   .sum-wrap { position: relative; overflow: hidden; border-radius: 22px; touch-action: pan-y; }   /* the line slides left over its red trash (a swipe row's way) */
   .sum-wrap > .sum-set { position: relative; z-index: 1; background: linear-gradient(var(--field), var(--field)), var(--card); }   /* solid while it slides over the trash */
-  .sum-del { position: absolute; top: 0; right: 0; bottom: 0; width: 72px; border: 0; padding: 0; border-radius: 22px; background: var(--danger); color: #fff; display: grid; place-items: center; cursor: pointer; }
+  .sum-del { position: absolute; top: 0; right: 0; bottom: 0; width: 72px; border: 0; padding: 0; border-radius: 22px; background: var(--danger-fill); color: #fff; display: grid; place-items: center; cursor: pointer; }
   .sum-del svg { width: 22px; height: 22px; }
   body.client .block.done .row .top, body.client .block.ahead .row .top { grid-template-columns: 1.875rem 1fr; gap: 10px; }
   body.client .block.done .row, body.client .block.ahead .row { --numw: calc(1.875rem + 10px); }   /* v393: the lines under the name ("4 sets · 6 reps") start where the name does, beside the circle */   /* v393 (his "in finished exercise and in history I think we need to match the design as well", 22 Dec 2026; his "Yes I love what you did" after Set-bar-finished-client.jpg): a folded card's number ("1a", "2") in a small grey circle beside the name, as the open card's letter; each set a pill, its number a fern circle (.sum-set, .sum-n) */
@@ -1458,7 +1467,7 @@
   .vidrow[hidden] { display: none; }
   .vid-edit { appearance: none; border: 0; background: none; padding: 0 2px; cursor: pointer; margin-top: 0; margin-bottom: -4px; font-size: 0.8125rem; letter-spacing: 0; color: var(--text-tertiary); min-height: 40px; line-height: 2rem; }
   .vid-form { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
-  .vid-actions { display: flex; gap: 8px; align-items: center; }
+  .vid-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }   /* (Save, Remove, Cancel: at the largest Text Size on a small phone Cancel ran off the card) */
   .block.done:not(.open) .row .vidrow, .block.done:not(.open) .row .vid-form { display: none; }
   .player { margin-top: 8px; aspect-ratio: 16 / 9; width: 100%; border-radius: var(--r-field); overflow: hidden; background: #000; }
   .player iframe { width: 100%; height: 100%; border: 0; display: block; }
@@ -1840,8 +1849,7 @@
   button.pk-num.pk-pill { max-width: none; cursor: pointer; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }   /* v362: how many and how long are Fitness's value pills (the agreed picture), a tap opens the inline wheel of Health details under the row */
   button.pk-num.pk-pill[aria-expanded="true"] { color: var(--brand-text); }   /* the pill whose wheel is open, in the brand's ink (the picture's open pill) */
   body.sheet-menu #whenBg { z-index: 61; }   /* v362: the package sheet or Time Away up: its pop-ups' menu opens over it, as the preview's "…" (body.pv-up) */
-  .sheet.pk-sheet .settings-list button.danger-row { justify-content: center; }
-  #vPackages .pk-list button:focus-visible, .sheet.pk-sheet .settings-list button.danger-row:focus-visible { outline-offset: -2px; }   /* (round 2, R2-1) the ring inside the card that clips it */   /* Delete Package in the middle of its row, as Calendar's Delete Event */
+  #vPackages .pk-list button:focus-visible { outline-offset: -2px; }   /* (round 2, R2-1) the ring inside the card that clips it */
   .plan-change.plan-renew { background: var(--brand-fill); color: #ffffff; font-weight: 600; }   /* v360: a Sessions package that pauses when done: Renew starts the next one (an action: purple) */
   /* the client page overview: the cards below (v310), and an exercise lookup that shows the heaviest set ever */
   .overview { margin: 28px 0 18px; }                                        /* the first thing under the name sits 28 below it, on every tab */
@@ -2644,7 +2652,7 @@
   .swipe-act.sa-skip .sa-cap { background: var(--swipe-skip); }
   .swipe-act.sa-time .sa-cap { background: var(--swipe-time); }              /* Time (v407, in Preview's place): his peacock teal, between Skip's grey and Reschedule's purple */
   .swipe-act.sa-read .sa-cap { background: var(--swipe-skip); }        /* v376: Read, a notification's, in Skip's grey (his pick B) */
-  .swipe-act.sa-del .sa-cap { background: var(--danger); }            /* Delete: the app's one red, as every Delete (Move to keeps Reschedule's purple, his pick, 12 Nov) */
+  .swipe-act.sa-del .sa-cap { background: var(--danger-fill); }       /* Delete: his Crimson, solid, the same in light and dark (29 Dec 2026; Move to keeps Reschedule's purple, his pick, 12 Nov) */
   .armed .swipe-act:last-child .sa-cap .mi { left: 20px; margin-left: 0; }      /* armed (the row's edge within 81 points of its start): the outer icon at its capsule's leading edge, as Apple's */
   .swipe-act .sa-lbl { margin: 0 -5.5px; font-size: 0.8125rem; line-height: 1.2; letter-spacing: 0; color: var(--swipe-label); white-space: nowrap; transition: opacity 150ms ease; }   /* "Reschedule" is 72 px to the capsule's 61: it overhangs it by 5.5 px a side, so the action is the capsule's width and the gaps are measured from the capsule (a larger Text Size widens the action instead, the title always clear of the row) */
   .armed .swipe-act:last-child .sa-lbl { opacity: 0; }
@@ -2699,7 +2707,6 @@
   .fin-help { margin: -4px 0 0; font-size: 0.9375rem; line-height: 1.4; color: var(--text-secondary); }
   .notes .entry .ref { appearance: none; border: 0; background: none; width: auto; display: inline-flex; align-items: center; gap: 4px; padding: 0; margin-top: 2px; min-height: 24px; font-size: 0.8125rem; letter-spacing: 0; color: var(--text-tertiary); cursor: pointer; }   /* "Back · Wed, Oct 7 ›": the session the note came with */
   .foot { margin-top: 40px; border-top: 1px solid var(--card-border); padding-top: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .confirm { color: var(--text-secondary); font-size: 1.0625rem; }
   .foot.foot-col { flex-direction: column; align-items: flex-start; gap: 10px; }
   .auth-split { display: flex; align-items: center; gap: 4px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--card-border); max-width: 360px; }
   .auth-split .muted { font-size: 0.9375rem; }
@@ -2795,12 +2802,10 @@
   .hq-btns button { appearance: none; -webkit-appearance: none; margin: 0; padding: 8px; min-width: 0; min-height: 52px; border: 0; border-radius: 26px; background: var(--ask-fill); color: var(--text-primary); font: inherit; font-size: 1.0625rem; line-height: 1.25rem; font-weight: 500; letter-spacing: -0.01em; cursor: pointer; }   /* neither bold nor coloured: both answers weigh the same */
   .hq-btns button:disabled { color: var(--label-off); cursor: default; }   /* the parent's Agree until a name is typed */
   #cardPaperRow .sw-row > span:first-child, #meChoices .sw-row > span:first-child, #cardMinorLabel { flex: 1 1 auto; min-width: 0; line-height: 1.294; }   /* a long first name ("Alexandra signed a paper form") wraps beside the switch, never under it */
-  .settings-list button.danger-row > span:first-child { color: var(--danger); }
-  .list button.brand-row > span:first-child { color: var(--brand-text); }   /* v374: Agree on This Phone, Choose Parent or Guardian, and Someone else in the parent's list: an action in the brand purple (the approved pictures Child-*.jpg), as a red row deletes */
-  .child-card .btn { margin-top: 10px; }   /* v374: a child's page while a parent or guardian still has to agree (Child-adding.jpg): the card's purple button */
-  .child-card .btn.tint.danger { min-height: 50px; font-size: 1.0625rem; font-weight: 600; width: 100%; }   /* a parent said no: Delete Client, red on grey */
+  .list button.brand-row > span:first-child { color: var(--brand-text); }   /* v374: Agree on This Phone, Choose Parent or Guardian, and Someone else in the parent's list: an action in the brand purple (the approved pictures Child-*.jpg) */
+  .child-card .btn { margin-top: 10px; }   /* v374: a child's page while a parent or guardian still has to agree (Child-adding.jpg): the card's purple button; Delete Client's red on red once a parent said no */
   body.nc-up:not(#_) #pickSheet { z-index: 62; }   /* v374: New Client's Parent or guardian list comes up over the sheet */   /* v386: body.nc-up while #ncSheet is up (main.js upMarks) */
-  .kid-off { opacity: 0.35; }   /* v374: a child's page while a parent or guardian still has to agree: the + off (a tap says why) */   /* v316 (the check round): the coach records a withdrawal told by email or in person, a red row as Apple marks a destructive one (Medical ID's Delete) */
+  .kid-off { opacity: 0.35; }   /* v374: a child's page while a parent or guardian still has to agree: the + off (a tap says why) */   /* v316 (the check round): the coach records a withdrawal told by email or in person (its buttons: .btn.danger since 29 Dec 2026) */
   .hq-sheet { --disc-fill: var(--glass-sheet-fill); --disc-edge: var(--glass-sheet-edge); }   /* its close cross wears the glass as the preview's does */
   .hq-x { position: absolute; top: 16px; left: 16px; z-index: 1; }   /* the preview's close cross (Calendar's, measured: 44 points, 16 in): not now, asked again later */
   .hq-body { padding-top: 72px; }   /* the title under the cross (12 below it) */
@@ -2822,8 +2827,7 @@
   .hd-list .hd-val { flex: 0 1 auto; min-width: 0; color: var(--text-tertiary); font-size: 1.0625rem; letter-spacing: -0.01em; white-space: normal; text-align: right; }   /* (v373 check round 1, B-2: a long value wraps on its own side, never past the card) */   /* Health details' values: grey, no chevron (Fitness) */
   .hd-list li.hd-open > button .hd-val { color: var(--text-primary); }
   .hd-wheel-li { padding: 0; }
-  .hd-wheel-li .hd-del { display: block; width: 100%; min-height: 44px; margin: 0; padding: 0 16px 6px; border: 0; background: none; color: var(--danger); font: inherit; font-size: 1.0625rem; letter-spacing: -0.01em; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* v373 (check round 1, A-6, B-16): a date of birth deleted, under its open wheel */
-  .hd-wheel-li .hd-del.pr { opacity: 0.6; }
+  .hd-wheel-li .hd-del { display: block; width: calc(100% - 32px); min-height: 44px; margin: 0 16px 16px; padding: 0 16px; text-align: center; }   /* v373 (check round 1, A-6, B-16): a date of birth deleted, under its open wheel (its words in the middle by a word of its own: in a list, .list button puts them at the left) */
   .hd-unit { display: flex; justify-content: center; padding: 14px 0 2px; }   /* the measure's own unit switch, on top of its wheel (the owner's ask: "switch to cm and feet as they are adding the height") */
   .settings-list .hd-unit .seg button { min-height: 32px; padding: 0 18px; font-size: 0.875rem; }
   .hd-wheel { position: relative; height: 230px; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* Apple's inline wheel (Fitness's Health Details, measured on iOS 27.2): 230 under its row, the band a 32-point capsule centred 108 down */
@@ -2927,13 +2931,13 @@
   .sheet-bg:not(#pvSheet) .sh-moved, .hq-ask .hq-sheet .sh-moved { overscroll-behavior-y: contain; }
   .sheet-bg#inboxSheet .ib-list, .sheet-bg#inboxSheet .ib-list * { overscroll-behavior-y: auto; }   /* v358 (round 1, B8) a wheel or trackpad over a row scrolls the coach's Notifications list (the sheets' own none on every box stopped it at every row); after the two rules above, which weigh the same (round 2, R2-1: placed before them, it lost and nothing scrolled); its scroller, .ib-body, keeps theirs, so a pull from the list at its top still moves the sheet */
   .sheet-bg#pkSheet .settings-list, .sheet-bg#pkSheet .settings-list *, .sheet-bg#awSheet .settings-list, .sheet-bg#awSheet .settings-list * { overscroll-behavior-y: auto; }   /* v360 (round 1, R1-3) as the Notifications list: a wheel or trackpad over its rows scrolls the package sheet (its body keeps none, so a pull from the top still moves the sheet) */
-  .sheet-bg:not(#pvSheet):not(.pop) > .sheet, .hq-ask > .hq-sheet { will-change: transform; }
+  .sheet-bg:not(#pvSheet):not(.mid) > .sheet, .hq-ask > .hq-sheet { will-change: transform; }
   .hq-out > .hq-sheet { will-change: transform; }
   /* THE SHORTER CARDS ON A PHONE (his ask of 28 Dec 2026, "every single card .. make sure not to leave out any"; the measures are at --sheet-gap): the days, a list to pick from,
      Alternatives, the instructions, a text, the monthly report and Workouts a Week (.tall) stood only as tall as what was in them, on a lighter grey. Now each is as high as his
      other cards and Apple's, however little is in it (his words of 11 Nov 2026 on the preview: "make sure the card is always the same height … its ok to have an empty space bellow
      in the card … short card just looks weird"), in their colours (Apple's raised grey, its groups a step lighter), its head the see-through bar of every card (his rule of 7 Dec
-     2026), its button at the card's foot, as Health's Period card keeps Done there. The small questions (Delete, Skip, Finish early, a folder's name) stay small, as Apple's.
+     2026), its button at the card's foot, as Health's Period card keeps Done there. The small sheets (Skip, Finish early, a folder's name) stay small, as Apple's; a question is the card in the middle (#askSheet.mid).
      A column, so the foot can be told to go down; margins that met and became one as blocks are set to what they came to. */
   @media (max-width: 520px) {
     .sheet.tall { --sheet: var(--pv-bg); --sheet-list: var(--pv-card); --field: var(--pv-card); --press-sheet: var(--press); display: flex; flex-direction: column; height: calc(100% - env(safe-area-inset-top, 0px) - var(--sheet-gap)); scroll-padding-top: 70px; }   /* (--press-sheet: a row pressed takes the page's own grey on these lists, as New Client's do and Apple's: 44,44,46 to 58,58,60 in dark, asked of iOS 27.2 itself, 28 Dec 2026; the lighter one of v399 is for the lists of the old, lighter card, which a wider window keeps) */
@@ -2957,6 +2961,7 @@
     #datePick .sheet.tall > .dp-foot { margin-top: auto; padding-top: 6px; }
     #datePick .sheet.tall { --chip-todo: color-mix(in srgb, var(--brand) 25%, var(--pv-bg)); }   /* a planned workout on these days: its purple box by the chips' own recipe, over the card in place of the page (check round 1: in dark, mixed over the page's black, it came to the card's own grey and only its words were left). The other four stand off the card as they are, and over it "Skipped" and "Missed" would read at 3.5:1 */
     body.card-up #topEdge { background-color: var(--surface-dim); }   /* the strip under the clock is the page's too: a card up, it is as dark as the page behind it, as Apple's (in light the strip would else run on into the card, its round corners lost). Its colour alone; main.js cardMark */
+    body.card-up.ask-up #topEdge { background-color: var(--surface-dim2); }   /* and a question over that card (#askSheet.mid): dimmed once more, as the page and the card behind it are */
     .sheet-bg.on-card, .hq-ask.on-card { background: transparent; }   /* a card over a card (main.js cardMark): the page's dim stays the first one's, no darker behind two than behind one, as Apple's */
     .sheet-bg.on-card, .hq-ask.on-card, .hq-out.on-card { --sheet-gap: 10px; }   /* and it stands 10 points lower than one alone: above it shows the edge of the first, drawn in to 16 from each side and a little darker (cardLow; iOS 27.2's own cards, asked natively 28 Dec 2026) */
     .hq-ask.on-card > .hq-sheet, .hq-out.on-card > .hq-sheet { top: calc(env(safe-area-inset-top, 0px) + var(--sheet-gap)); }
@@ -2996,7 +3001,7 @@
   .co-notes .co-l.bad { color: var(--danger); white-space: normal; }   /* v367 check round 1 (R1-4): his video that can't go, as a row; round 2 (R2-3): its reason and what to do, whole */
   .th-cap { display: flex; align-items: center; gap: 14px; margin: 4px 4px 6px; font-size: 0.8125rem; color: var(--text-tertiary); }
   .th-cap.me { align-self: flex-end; }
-  .th-cap.bad { color: var(--danger); }   /* rev4 R4-5: his video that can't go, red as in his sheet (.ps-meta.bad) */
+  .th-cap.bad { color: var(--danger); flex-wrap: wrap; justify-content: flex-end; row-gap: 8px; }   /* rev4 R4-5: his video that can't go, red as in his sheet (.ps-meta.bad); its Delete beside the words where both fit, else under them (red on red since 29 Dec 2026, no longer a purple word) */
   .th-cap.them { align-self: flex-start; }
   .th-cap span { display: inline-flex; align-items: center; gap: 4px; }
   .th-cap svg { width: 13px; height: 13px; flex: none; }
@@ -3087,7 +3092,7 @@
       <li><label class="cell"><span class="cap">Video</span><input id="exVideo" type="url" placeholder="Paste a YouTube link" autocomplete="off" autocapitalize="none" inputmode="url"></label></li>
     </ul>
     <p class="group-foot" id="exHint"></p>
-    <div class="foot"><button class="btn tint danger" id="exDelete" type="button">Delete exercise</button></div>
+    <div class="foot"><button class="btn danger wide" id="exDelete" type="button">Delete exercise</button></div>
   </section>
   <section id="vExercises" hidden>
     <h1>Exercises</h1>
@@ -3170,8 +3175,7 @@
       </ul>
     </div>
     <div class="card-del" id="delWrap">
-      <ul class="list settings-list"><li><button type="button" class="danger-row" id="delClient"><span>Delete Client</span></button></li></ul>
-      <span class="confirm" id="delClientConfirm" hidden><span id="delClientWords">Deletes all their trainings too.</span> <button class="btn tint danger" id="delClientYes">Delete</button> <button class="btn tint" id="delClientNo">Keep</button></span>
+      <button type="button" class="btn danger wide" id="delClient">Delete Client</button>
     </div>
   </section>
   <section id="vPersonal" hidden>
@@ -3259,8 +3263,9 @@
   <section id="vPrivacy" hidden>
     <h1 class="pagetitle">Privacy</h1>
     <p class="page-intro" id="privacyIntro"></p>
-    <ul class="list settings-list" id="childPrivList" hidden><li><div class="srow wrap"><span>Parent&rsquo;s agreement</span><span class="sub"><span class="val" id="childPrivVal"></span></span></div></li><li id="childAgreeLi" hidden><button type="button" class="brand-row" id="childAgreeBtn"><span>Agree on This Phone</span></button></li><li id="childChooseLi" hidden><button type="button" class="brand-row" id="childChooseBtn"><span>Choose Parent or Guardian</span></button></li><li id="childDelLi" hidden><button type="button" class="danger-row" id="childDelBtn"><span>Delete Client</span></button></li></ul>
+    <ul class="list settings-list" id="childPrivList" hidden><li><div class="srow wrap"><span>Parent&rsquo;s agreement</span><span class="sub"><span class="val" id="childPrivVal"></span></span></div></li><li id="childAgreeLi" hidden><button type="button" class="brand-row" id="childAgreeBtn"><span>Agree on This Phone</span></button></li><li id="childChooseLi" hidden><button type="button" class="brand-row" id="childChooseBtn"><span>Choose Parent or Guardian</span></button></li></ul>
     <p class="list-foot" id="childPrivFoot" hidden></p>
+    <div class="del-row" id="childDelRow" hidden><button type="button" class="btn danger wide" id="childDelBtn">Delete Client</button></div>
     <ul class="list settings-list" id="cardPrivList">
       <li id="cardStoreRow"><div class="srow wrap"><span>Store health details</span><span class="sub"><span class="val" id="cardStoreVal"></span></span></div></li>
       <li id="cardPaperRow"><div class="srow sw-row"><span id="cardPaperLabel">Signed a paper form</span><button type="button" class="ios-switch" id="cardPaper" role="switch" aria-labelledby="cardPaperLabel" aria-describedby="cardHealthNote" aria-checked="false"></button></div></li>
@@ -3268,16 +3273,16 @@
       <li><div class="srow sw-row"><span id="cardMinorLabel">Under 18</span><button type="button" class="ios-switch" id="cardMinor" role="switch" aria-labelledby="cardMinorLabel" aria-checked="false"></button></div></li>
     </ul>
     <p class="list-foot" id="cardHealthNote"></p>
-    <ul class="list settings-list" id="cardHealthDelRow" hidden><li><button type="button" class="danger-row" id="cardHealthDel"><span>Delete health details</span></button></li></ul>
+    <div class="del-row" id="cardHealthDelRow" hidden><button type="button" class="btn danger wide" id="cardHealthDel">Delete health details</button></div>
     <ul class="list settings-list" id="cardShareList" hidden>
       <li><div class="srow wrap"><span>Share in an emergency</span><span class="sub"><span class="val" id="cardShareVal"></span></span></div></li>
-      <li id="cardShareStopRow" hidden><button type="button" class="danger-row" id="cardShareStop"><span>Stop sharing in an emergency</span></button></li>
     </ul>
     <p class="list-foot" id="cardShareFoot" hidden></p>
+    <div class="del-row" id="cardShareStopRow" hidden><button type="button" class="btn danger wide" id="cardShareStop">Stop sharing in an emergency</button></div>
     <ul class="list settings-list" id="cardZoneList" hidden>
       <li><div class="srow"><span>Time zone</span><span class="sub"><span class="val" id="cardZoneVal"></span></span></div></li>
-      <li><button type="button" class="danger-row" id="cardZoneStop"><span>Stop sharing time zone</span></button></li>
     </ul>
+    <div class="del-row" id="cardZoneStopRow" hidden><button type="button" class="btn danger wide" id="cardZoneStop">Stop sharing time zone</button></div>
   </section>
   <section id="vHealth" hidden>
     <h1>Health Details</h1>
@@ -3364,14 +3369,14 @@
     <p class="post-sub" id="keptSub"></p>
     <div class="kept-note"><div class="mt" id="keptText"></div><div class="kept-by" id="keptBy"></div></div>
     <p class="kept-why" id="keptWhy"></p>
-    <ul class="list settings-list"><li><button type="button" class="danger-row" id="keptDel"><span>Delete Note</span></button></li></ul>
+    <div class="del-row"><button type="button" class="btn danger wide" id="keptDel">Delete Note</button></div>
   </section>
   <section id="vNote" hidden>
     <p class="note-date" id="noteDate"></p>
     <div class="note-vid" id="noteVid" hidden></div>
     <div class="note-view" id="noteView" tabindex="0" hidden></div>
     <textarea id="cNotes" placeholder="Injuries, preferences, anything to remember" aria-label="Note" autocapitalize="sentences"></textarea>
-    <ul class="list settings-list note-del" id="noteDelRow" hidden><li><button type="button" class="danger-row" id="noteDel"><span>Delete Note</span></button></li></ul>
+    <div class="del-row note-del" id="noteDelRow" hidden><button type="button" class="btn danger wide" id="noteDel">Delete Note</button></div>
   </section>
   <section id="vLift" hidden>
     <h1 class="pagetitle" id="liftName"></h1>
@@ -3555,7 +3560,7 @@
       <ul class="list" id="usePick" hidden style="margin-top:12px"></ul>
     </div>
     <div class="foot stack trainer-only">
-      <button class="btn tint wide soft danger" id="delTraining" type="button">Delete workout</button>
+      <button class="btn danger wide" id="delTraining" type="button">Delete workout</button>
     </div>
   </section>
 </main>
@@ -3606,7 +3611,7 @@
 <div id="ctxDim" hidden></div><div id="ctxLift" hidden aria-hidden="true" inert></div><div id="whenBg" hidden><div id="whenPop" role="dialog" aria-live="polite"></div></div>
 <input type="file" id="photoInput" accept="image/*" hidden>
 <div class="sheet-bg" id="pvSheet" hidden><div class="sheet pv-sheet" id="pvBox" role="dialog" aria-modal="true" aria-labelledby="pvTitle" tabindex="-1"><div class="pv-bar" id="pvBar"><button class="pv-x" id="pvX" type="button" aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><p class="pv-bar-title" id="pvBarTitle" aria-hidden="true"></p><div class="pv-tools"><button class="pv-x pv-more" id="pvMore" type="button" aria-label="More" aria-haspopup="menu"><svg viewBox="0 0 22 22" aria-hidden="true" fill="currentColor"><circle cx="3.13" cy="11" r="1.97"/><circle cx="11" cy="11" r="1.97"/><circle cx="18.87" cy="11" r="1.97"/></svg></button><button class="pv-edit" id="pvEdit" type="button" hidden>Edit</button><div class="pv-pager" role="group" aria-label="Workouts"><button id="pvPrev" type="button" aria-label="Previous workout"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 3.2 5.7 9l5.8 5.8"/></svg></button><button id="pvNext" type="button" aria-label="Next workout"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.2 12.3 9l-5.8 5.8"/></svg></button></div></div></div><div class="pv-scroll" id="pvScroll" tabindex="0" role="group" aria-labelledby="pvTitle"><h3 id="pvTitle"></h3><p class="pv-day" id="pvDay"></p><div class="pv-cards" id="pvCards" role="group" aria-label="Exercises"></div></div><div class="ask-actions"><button class="btn" id="pvGo" type="button">Start workout</button></div><div class="pv-miss" id="pvMiss" hidden><button class="btn tint wide soft" id="pvMissMove" type="button">Reschedule</button><button class="btn tint wide soft" id="pvMissSkip" type="button">Skip</button></div><p class="vh" id="pvSay" aria-live="polite"></p></div></div>
-<div class="sheet-bg" id="askSheet" hidden><div class="sheet ask confirm-sheet" role="dialog" aria-modal="true" aria-labelledby="askTitle"><h3 id="askTitle"></h3><p class="lead" id="askText"></p><input class="ask-input" id="askInput" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-labelledby="askTitle" hidden><div class="ask-actions"><button class="btn danger" id="askYes" type="button">Delete</button><button class="btn quiet" id="askNo" type="button">Cancel</button></div></div></div>
+<div class="sheet-bg mid" id="askSheet" hidden><div class="sheet ask confirm-sheet" role="alertdialog" aria-modal="true" aria-labelledby="askTitle" aria-describedby="askText"><div class="ask-words" id="askWords"><h3 id="askTitle"></h3><p class="lead" id="askText"></p></div><input class="ask-input" id="askInput" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-labelledby="askTitle" hidden><div class="ask-actions"><button class="btn danger" id="askYes" type="button">Delete</button><button class="btn quiet" id="askNo" type="button">Cancel</button></div></div></div>
 <div class="sheet-bg" id="repSheet" hidden><div class="sheet tall ask confirm-sheet rep-sheet" role="dialog" aria-modal="true" aria-labelledby="repTitle" aria-describedby="repLead"><div class="sheet-head x-head"><button class="pv-x" id="repNo" type="button" aria-label="Cancel"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><h3 id="repTitle">Monthly report</h3><span class="x-head-sp" aria-hidden="true"></span></div><p class="lead" id="repLead"></p><ul class="list settings-list"><li><div class="srow"><span id="repMonthLabel">Month</span><span class="pop-sel"><button type="button" class="pop-btn" id="repMonth" value="" aria-haspopup="menu" aria-labelledby="repMonthLabel repMonthV"><span class="pop-v" id="repMonthV"></span><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></button></span></div></li><li><div class="srow sw-row"><span id="repNotesLabel">Include your notes</span><button class="ios-switch" id="repNotes" type="button" role="switch" aria-checked="false" aria-labelledby="repNotesLabel" aria-describedby="repFoot"></button></div></li></ul><p class="rep-foot" id="repFoot"></p><div class="ask-actions"><button class="btn" id="repShare" type="button">Share</button></div></div></div>
 <div class="sheet-bg" id="altSheet" hidden><div class="sheet tall ask confirm-sheet pick-sheet alt-sheet" role="dialog" aria-modal="true" aria-labelledby="altTitle" tabindex="-1"><div class="sheet-head x-head"><button class="pv-x" id="altX" type="button" aria-label="Cancel"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><h3 id="altTitle">Alternatives</h3><span class="x-head-sp" aria-hidden="true"></span></div><p class="lead" id="altLead"></p><ul class="list" id="altRows"></ul><div class="ask-actions"><button class="btn quiet" id="altDone" type="button">Done</button></div></div></div>
 <div class="sheet-bg" id="noteSheet" hidden><div class="sheet tall ask confirm-sheet note-sheet" role="dialog" aria-modal="true" aria-labelledby="noteTitle"><div class="sheet-head x-head"><button class="pv-x" id="noteNo" type="button" aria-label="Cancel"><svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M1.7 1.7 16.3 16.3M16.3 1.7 1.7 16.3"/></svg></button><h3 id="noteTitle">Add instructions</h3><span class="x-head-sp" aria-hidden="true"></span></div><p class="lead" id="noteLead"></p><textarea class="note-input" id="noteField" rows="5" maxlength="500" placeholder="Instructions for the client" autocomplete="off" autocapitalize="sentences" aria-labelledby="noteTitle" aria-describedby="noteLead"></textarea><div class="ask-actions"><button class="btn" id="noteOk" type="button">Add</button></div></div></div>
@@ -3638,7 +3643,7 @@
     <p class="goal-intro" id="goalIntro"></p>
     <div class="goal-mid"><div class="goal-row"><button type="button" class="goal-step" id="goalMinus" aria-label="One fewer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5.5 12h13"/></svg></button><span class="goal-num" id="goalNum" aria-live="polite">3</span><button type="button" class="goal-step" id="goalPlus" aria-label="One more"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg></button></div><div class="goal-unit" id="goalUnit">Workouts a week</div></div>
     <button class="btn" id="goalSet" type="button">Set Goal</button>
-    <button class="btn quiet" id="goalOff" type="button" hidden>Remove Goal</button>
+    <button class="btn danger" id="goalOff" type="button" hidden>Remove Goal</button>
   </div>
 </div>
 <div class="sheet-bg" id="pkSheet" hidden>
@@ -3663,9 +3668,9 @@
         <li id="pkDefRow"><div class="srow sw-row"><span id="pkDefLabel">In person by default</span><button type="button" class="ios-switch" id="pkDef" role="switch" aria-labelledby="pkDefLabel" aria-checked="true"></button></div></li>
         <li id="pkCarryRow"><div class="srow sw-row"><span id="pkCarryLabel">Carry over unused sessions</span><button type="button" class="ios-switch" id="pkCarry" role="switch" aria-labelledby="pkCarryLabel" aria-checked="false"></button></div></li>
         <li id="pkDoneRow"><div class="srow wrap"><span id="pkDoneLabel">When it&rsquo;s done</span><span class="pop-sel"><button type="button" class="pop-btn" id="pkDone" value="renew" aria-haspopup="menu" aria-labelledby="pkDoneLabel pkDoneV"><span class="pop-v" id="pkDoneV"></span><svg class="pop-chev" viewBox="0 0 9 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 4.5 4.5 1.2 7.9 4.5M1.1 8.83 4.5 12.13 7.9 8.83"/></svg></button></span></div></li>
-        <li id="pkDelRow"><button type="button" class="danger-row" id="pkDel"><span>Delete Package</span></button></li>
       </ul>
       <p class="list-foot" id="pkFootName"></p><p class="list-foot" id="pkFootSize"></p><p class="list-foot" id="pkFootPrice"></p><p class="list-foot" id="pkFootType"></p><p class="list-foot" id="pkFootDone"></p>
+      <div class="del-row" id="pkDelRow"><button type="button" class="btn danger wide" id="pkDel">Delete Package</button></div>
     </div>
   </div>
 </div>
@@ -3745,7 +3750,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=412").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=413").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

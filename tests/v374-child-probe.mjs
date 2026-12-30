@@ -33,7 +33,7 @@ await runScene(async (p) => p.evalJs(`(async () => {
   ty($("cFirst"), "Mya"); $("cFirst").dispatchEvent(new Event("change", { bubbles: true })); await __wait(100); out.a8b = { first: ((maps.clients.get("c1").kids || [])[0] || {}).first || null }; ty($("cFirst"), "Mia"); $("cFirst").dispatchEvent(new Event("change", { bubbles: true })); await __wait(100);   /* a child renamed: the parent's app asks with the new name */
   $("cParentRow").click(); await __wait(400); { const onJane = i.get().view.name === "client" && i.get().view.id === "c1"; await fns.goBackNow(); await __wait(400); out.a8c = { onJane, back: i.get().view.id === mia.id && !$("vPersonal").hidden }; }   /* (round 1, A-9) */
   await fns.goBackNow(); await __wait(200); $("cardPrivacy").click(); await __wait(250);
-  out.a9 = { list: shown("childPrivList"), val: T($("childPrivVal")), agree: liShown("childAgreeBtn"), choose: liShown("childChooseBtn"), del: liShown("childDelBtn"), foot: T($("childPrivFoot")), consent: shown("cardPrivList"), intro: shown("privacyIntro") };
+  out.a9 = { list: shown("childPrivList"), val: T($("childPrivVal")), agree: liShown("childAgreeBtn"), choose: liShown("childChooseBtn"), del: shown("childDelBtn"), foot: T($("childPrivFoot")), consent: shown("cardPrivList"), intro: shown("privacyIntro") };
   /* B. Agree on This Phone: the same question, her name, Agree */
   i.set({ sb: stub }); answers.coach_child_agree = (a) => ({ data: { choices: { child: { state: a.p_answer === "agree" ? "agreed" : "declined", at: new Date().toISOString(), by: "parent", name: a.p_name, via: "coach" }, log: [] }, minor: null, minorUntil: null }, error: null });
   $("childAgreeBtn").click(); await __wait(500);
@@ -68,8 +68,8 @@ await runScene(async (p) => p.evalJs(`(async () => {
   __seed({ view: "client", c: { name: "Ava Smith", first: "Ava", last: "Smith", email: undefined, phone: undefined, birthday: (Y - 6) + "-05-02", dobAt: "2026-12-11T10:00:00.000Z", parent: { id: "c2" }, choices: { child: { state: "declined", at: "2026-12-11T10:00:00.000Z", by: "parent", name: "Alex Moreno", via: "app" } } } }); people(); fns.render(); await __wait(250);
   out.d1 = { card: shown("childCard"), title: T($("childCardTitle")), text: T($("childCardText")), btn: T($("childCardBtn")), red: $("childCardBtn").classList.contains("danger"), val: fns.childWords(maps.clients.get("c1")).val };
   $("childCardBtn").click(); await __wait(400);
-  out.d2 = { card: !$("vClientCard").hidden, confirm: shown("delClientConfirm") };
-  await fns.goBackNow(); await __wait(200); i.set({ view: { name: "client", id: "c2" } }); fns.render(); await __wait(200); $("meDisc").click(); await __wait(300); $("delClient").click(); await __wait(200); out.d3 = { words: T($("delClientWords")) }; $("delClientNo").click(); await __wait(100); await fns.goBackNow(); await __wait(200);   /* (round 1, A-17) */
+  out.d2 = { card: !$("vClientCard").hidden, up: shown("askSheet"), title: T($("askTitle")), yes: T($("askYes")) }; $("askNo").click();
+  await __wait(200); i.set({ view: { name: "client", id: "c2" } }); fns.render(); await __wait(200); $("meDisc").click(); await __wait(300); $("delClient").click(); await __wait(200); out.d3 = { words: T($("askText")) }; $("askNo").click(); await __wait(100); await fns.goBackNow(); await __wait(200);   /* (round 1, A-17) */
   /* E. turning 13: the normal card, her own sign-in email offered */
   __seed({ view: "client", c: { name: "Mia Smith", first: "Mia", last: "Smith", email: undefined, phone: undefined, birthday: (Y - 13) + "-01-01", dobAt: "2026-12-11T10:00:00.000Z", parent: { id: "c2" }, choices: { child: { state: "agreed", at: "2026-12-11T10:00:00.000Z", by: "parent", name: "Alex Moreno", via: "app" } } } }); people(); fns.render(); await __wait(250);
   out.e1 = { card: shown("childCard"), gym: shown("gymBtn"), notesTab: !$("tabbar").querySelector('button[data-tab="notes"]').hidden };

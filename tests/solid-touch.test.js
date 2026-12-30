@@ -84,7 +84,7 @@ const QUIET = ["button#barThread.bar-thread", "button#esAll.es-all", "div#esReas
   "button.vthumb.conv.me.th-hold", "button.vthumb.conv.them.th-hold", "div#accessSeg.seg > button", "div#chatSeg.seg > button", "div#openSeg.seg > button", "div#planCard.plan-card",
   "div#skReasons.reasons > button", "div#themeSeg.seg > button", "div#unitSeg.seg > button", "div#viewSeg.view-seg > button", "div#wkRange.pg-seg > button", "div.month.flat > button", "div.tempo-tiles",
   "div.tr-chips > button", "nav#tabbar > button", "p#meChoicesFoot.list-foot.client-only > a", "p.list-foot > a", "a.sp-link", "button#bestsClear.ov-clear", "button#bnCrumb.bn-crumb", "button#cSearchX.cs-x",
-  "button#mbSend.pc-send", "button#ovBestBtn.ov-tile.best", "button#ovClear.ov-clear", "button#pcSend.pc-send", "button#pgStrong.pg-card", "button#pkDel.danger-row", "button#pkDone.pop-btn",
+  "button#mbSend.pc-send", "button#ovBestBtn.ov-tile.best", "button#ovClear.ov-clear", "button#pcSend.pc-send", "button#pgStrong.pg-card", "button#pkDone.pop-btn",
   "button#pkLenBtn.pk-num.pk-pill", "button#pkSizeBtn.pk-num.pk-pill", "button#pkType.pop-btn", "button#planMinus.step", "button#planPlus.step", "button#psChatSend.pc-send", "button#psOk.ps-ok",
   "button#psPlus.pc-rb", "button#saveAgain", "a.th-link", "button.notice.limits-note.pg-note", "button.pic-x", "button.resume.resume-full", "button.vx", "div.hq-btns > button", "div.hq-policy > a",
   "div.numpick > button", "div.pa-btns > button", "div.seg > button", "div.seg.stages > button", "label.sum-del"];

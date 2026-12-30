@@ -82,7 +82,7 @@ test("Copy workout from the \"…\": which client gets it (this one first), then
     assert.deepStrictEqual([focused, back === more], [1, true], "a keyboard's place back on the \u2026 once the clients' sheet has gone, and the days give it back there (the v284 review)");
   } finally { delete pl.addEventListener; quiet(); }
   assert.ok(!html.includes('id="copyTraining"') && !html.includes('id="saveTemplate"'), "no longer at the page's foot");
-  assert.ok(html.includes('<div class="foot stack trainer-only">\n      <button class="btn tint wide soft danger" id="delTraining" type="button">Delete workout</button>\n    </div>'), "the foot keeps the red Delete workout alone");
+  assert.ok(html.includes('<div class="foot stack trainer-only">\n      <button class="btn danger wide" id="delTraining" type="button">Delete workout</button>\n    </div>'), "the foot keeps the red Delete workout alone");
 });
 
 test("the client's \"…\": the client's Reschedule, then Weights in lb / kg (v299); none once it is finished; never Delete; the coach's Client view has his whole menu since v354", () => {
@@ -135,7 +135,7 @@ test("Delete workout asks first: Cancel keeps it; Delete deletes it and the page
     page("w1");
     const del = fns.moreItems(maps.trainings.get("w1")).pop();
     const no = del.onPick();
-    assert.deepStrictEqual([$("askSheet").hidden, $("askTitle").textContent, $("askText").textContent], [false, "Delete this workout?", "It goes for good, with everything logged on it."], "the question first");
+    assert.deepStrictEqual([$("askSheet").hidden, $("askTitle").textContent, $("askText").textContent], [false, "Delete this workout?", "Everything logged on it is deleted too. It can’t be brought back."], "the question first");
     answer("askNo"); await no; await tick(0);
     assert.deepStrictEqual([maps.trainings.has("w1"), app.get().view.name, $("askSheet").hidden], [true, "training", true], "Cancel: it stays, and so does the page");
     const yes = fns.askDelete("w1"); await tick(400); answer("askYes");
@@ -150,13 +150,13 @@ test("Delete workout asks first: Cancel keeps it; Delete deletes it and the page
     assert.strictEqual(await gone, false, "a sync took it away meanwhile: nothing more to do");
     page("tp");
     const t = fns.askDelete("tp");
-    assert.deepStrictEqual([$("askTitle").textContent, $("askText").textContent], ["Delete this template?", "Workouts already made from it stay."]);
+    assert.deepStrictEqual([$("askTitle").textContent, $("askText").textContent], ["Delete this template?", "It can’t be brought back. Workouts already made from it stay."]);
     answer("askNo"); assert.strictEqual(await t, false); assert.ok(maps.trainings.has("tp"));
   } finally { byId.delete("askYes"); byId.delete("askNo"); quiet(); }
 });
 
 test("the page's own red Delete workout stays, and asks the same question", () => {
-  assert.ok(html.includes('<button class="btn tint wide soft danger" id="delTraining" type="button">Delete workout</button>'), "still at the page's foot (his pick: keep it)");
+  assert.ok(html.includes('<button class="btn danger wide" id="delTraining" type="button">Delete workout</button>'), "still at the page's foot (his pick: keep it)");
   assert.ok(src.includes('$("delTraining").addEventListener("click", () => { askDelete(S.view.id); });'), "one question for both");
 });
 

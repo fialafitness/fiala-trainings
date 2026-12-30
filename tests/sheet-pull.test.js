@@ -15,7 +15,7 @@ const HOME = { open: true, transform: "", dim: "" }, GONE = { open: false, trans
 const SPRING = /^transform 4\d\dms cubic-bezier\(/;
 
 test("every sheet in the page closes with a slide down: the preview by its own pull, the rest by the shared one (a new sheet must be added here, his rule: every time)", () => {
-  const ids = [...html.matchAll(/<div class="sheet-bg" id="([A-Za-z]+)"/g)].map((m) => m[1]).sort();
+  const ids = [...html.matchAll(/<div class="sheet-bg(?: mid)?" id="([A-Za-z]+)"/g)].map((m) => m[1]).sort();
   const STATIC = ["awSheet", "datePick", "earlySheet", "goalSheet", "inboxSheet", "ncSheet", "pkSheet", "postSheet", "skipSheet"], QUESTIONS = ["altSheet", "askSheet", "noteSheet", "pickSheet", "repSheet", "textSheet"];
   assert.deepStrictEqual(ids, [...STATIC, ...QUESTIONS, "pvSheet"].sort(), "a sheet not listed here: give it its line in pullCloses (what a tap on its dim does), then list it");
   assert.deepStrictEqual([...r.ids].sort(), STATIC, "the sheets always in the page");
@@ -55,18 +55,18 @@ test("two fingers pull it as one (one lifting, the other carries on from where i
   assert.deepStrictEqual(r.preview, HOME, "not moved by the shared pull (preview-swipe.test.js plays its own)");
 });
 
-test("a question closes as its dim closes it: askFirst answers no, the instructions' text sheet keeps what was there; each takes its line off as it closes; Select's pop-up question (Photos') is no sheet and takes no pull", () => {
+test("a sheet that asks for a name closes as its dim closes it: askFirst answers no, the instructions' text sheet keeps what was there; each takes its line off as it closes; a question in the middle of the screen (29 Dec 2026, as Apple's alert) is no sheet and takes no pull", () => {
   assert.deepStrictEqual(r.question, { during: true, settled: GONE, answer: false, afterIds: false });
   assert.deepStrictEqual(r.text, { settled: GONE, answer: "undefined", afterIds: false });
-  assert.deepStrictEqual(r.pop, { pop: true, during: HOME, answer: "open", then: false, next: false });
+  assert.deepStrictEqual(r.mid, { mid: true, listed: false, during: HOME, answer: "open", then: false, next: false });
 });
 
-test("the page: a part of a sheet that scrolls does not bounce at its top until it scrolls (then .sh-moved), the sheets keep their layer, the pop-up question is left out; the release is 338", () => {
+test("the page: a part of a sheet that scrolls does not bounce at its top until it scrolls (then .sh-moved), the sheets keep their layer, the question in the middle of the screen is left out; the release is 338", () => {
   assert.ok(html.includes("\n  .sheet-bg:not(#pvSheet) .sheet, .sheet-bg:not(#pvSheet) .sheet *, .hq-ask .hq-sheet * { overscroll-behavior-y: none; }"));
   assert.ok(html.includes("\n  .sheet-bg:not(#pvSheet) .sh-moved, .hq-ask .hq-sheet .sh-moved { overscroll-behavior-y: contain; }"));
-  assert.ok(html.includes("\n  .sheet-bg:not(#pvSheet):not(.pop) > .sheet, .hq-ask > .hq-sheet { will-change: transform; }"));
-  assert.ok(src.includes('bg.id !== "pvSheet" && !bg.classList.contains("pop")'));
-  assert.ok(html.includes('import("./app/main.js?v=412")'));
+  assert.ok(html.includes("\n  .sheet-bg:not(#pvSheet):not(.mid) > .sheet, .hq-ask > .hq-sheet { will-change: transform; }"));
+  assert.ok(src.includes('bg.id !== "pvSheet" && !cardMid(bg)'));
+  assert.ok(html.includes('import("./app/main.js?v=413")'));
 });
 
 test("v347 (his ask, 5 Dec 2026, with Apple's Messages beside the app: \"our keyboard lifts the whole card up and in apples messages it only moves the conversation ... in the coaching view ... the keyboard appears in the middle of the conversation\"): the bar rides the keyboard's own spring (measured on the iOS 27.2 simulator: response 0.305 s, damping 0.95), the sheet's top never moves, the conversation page scrolls on its own while the keys are up; iOS's top blur is read away when overlays go (never under the banner)", () => {
@@ -75,5 +75,5 @@ test("v347 (his ask, 5 Dec 2026, with Apple's Messages beside the app: \"our key
   assert.ok(html.includes("\n  #vPost .thread.kb-own { position: fixed;") && src.includes('th.classList.add("kb-own");') && src.includes('th.classList.remove("kb-own");'), "the conversation page: its own scroll while the keys are up, and back to the page's after");
   assert.ok(src.includes('const toNewest = () => { if (pk) { pcOwn($("postThread").scrollHeight); pk.pin = true; pk.pa = performance.now(); return; }') && src.includes('const pcOwn = (v) => { const th = $("postThread"); th.scrollTop = v; pcWrote = th.scrollTop; };'), "the newest in sight scrolls that own scroll, never the page (iOS slides the whole view at any scroll of the page while its keyboard is up)");
   assert.ok(src.includes('const twice = () => { const bn = document.getElementById("msgBanner"); if (bn && !bn.hidden) return; edgePair(); };') && src.includes('const edgePair = () => { const now = performance.now(); if (now - edgePairAt < 34) return; edgePairAt = now; nudgeEdge(); raf2(nudgeEdge); };') && /mo\.observe\(document\.body, \{ childList: true \}\)/.test(src), "the strip read again when an overlay goes, never while the banner lies on its line");
-  assert.ok(html.includes('import("./app/main.js?v=412")'));
+  assert.ok(html.includes('import("./app/main.js?v=413")'));
 });

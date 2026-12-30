@@ -142,7 +142,7 @@ document.querySelector = qs0;
   fns.paintShare(maps.clients.get("c1"));
   out.cardPaper = { list: !byId.get("cardShareList").hidden, paperRow: !byId.get("cardSharePaperRow").hidden, on: byId.get("cardSharePaper").getAttribute("aria-checked"), note: byId.get("cardHealthNote").textContent };
   fire(byId.get("cardSharePaper"), "click"); await flush(); await flush(); await advance(400);
-  fns.paintShare(maps.clients.get("c1")); out.paperOn = { calls: calls.slice(), on: byId.get("cardSharePaper").getAttribute("aria-checked"), state: maps.clients.get("c1").choices.share.state };
+  fns.paintShare(maps.clients.get("c1")); out.paperOn = { calls: calls.slice(), on: byId.get("cardSharePaper").getAttribute("aria-checked"), state: maps.clients.get("c1").choices.share.state, stop: !byId.get("cardShareStopRow").hidden };
 }
 { // (check round 1, B-1) a teen: the parent's Don't Allow is the parent's
   seed({ birthday: (Y - 15) + "-05-01" }); fns.askHealth(); await flush(); await advance(400); tap(1); await flush();

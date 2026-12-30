@@ -77,13 +77,13 @@ test("v337 (check round 1, S6): her card's Note or video button: what VoiceOver 
   }
 });
 
-test("v337 (check round 2, R2S-2): a question's Tab stops are its two buttons, never its box; Select's pop question takes the focus on its box, and Return there deletes nothing", () => {
+test("v337 (check round 2, R2S-2): a question's Tab stops are its two buttons, never its box; Select's question (a pop-up over the trash, with no Cancel, until 29 Dec 2026) is the same card, the focus on Cancel, and Return there deletes nothing", () => {
   const r = ok("tabs");
   assert.deepStrictEqual(r.ready, { up: true, active: "askNo" }, "the question opens with Cancel");
   assert.ok(r.stops.includes("askYes") && r.stops.every((x) => ["askYes", "askNo", "body"].includes(x)), "Tab goes between its buttons only: " + r.stops.join(", "));
   assert.ok(r.pop.select && r.pop.trashOn && r.pop.focused, "Select, one chat ticked, the trash");
-  assert.deepStrictEqual(r.popOpen, { up: true, pop: true, onBox: true, title: "Delete this chat?" }, "Enter on the trash: the pop question, the focus on its box");
-  assert.deepStrictEqual(r.popAfter, { up: true, posts: ["p1"] }, "Return there deletes nothing");
+  assert.deepStrictEqual(r.popOpen, { up: true, mid: true, active: "askNo", title: "Delete this chat?" }, "Enter on the trash: the question, the focus on Cancel");
+  assert.deepStrictEqual(r.popAfter, { up: false, posts: ["p1"] }, "Return there is Cancel: nothing deleted");
 });
 
 test("v337 (check round 3, R3-6): Sign out with only a deleted video's file still on the server says so, the coach's and a client's", () => {

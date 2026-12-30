@@ -10,9 +10,9 @@ let memo = null;
 const probe = () => memo || (memo = JSON.parse(execFileSync(process.execPath, [path.join(here, "v364-r10-probe.mjs")], { encoding: "utf8", timeout: 200000 }).trim().split("\n").pop()));
 const view = (id) => JSON.stringify({ name: "training", id });
 
-test("R10-1: a double tap on Delete Client (his view, where the confirm's red Delete comes up) only asks: the client stays", () => {
+test("R10-1: a double tap on Delete Client (his view, right where the question's red Delete comes up) only asks: the client stays", () => {
   const o = probe(); assert.ok(!o.error, o.error);
-  assert.deepStrictEqual(o.delClient, { seen: 1, client: true, confirm: true });
+  assert.deepStrictEqual(o.delClient, { seen: 1, client: true, up: true, over: true });
 });
 
 test("R10-2 to R10-4: a double tap on Undo after Finish (her app) reopens the workout once; on Start this exercise and Resume this exercise it logs nothing", () => {

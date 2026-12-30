@@ -40,11 +40,12 @@ await runScene(async (p) => {
       out[name] = { seen: await p.evalJs("window.__seen.length"), ...(await p.evalJs(`(() => { ${check} })()`)) };
     } catch (e) { out[name] = "error " + String(e.message || e).slice(0, 200); }
   };
-  // R10-1: his view, her card's Delete Client, the double tap where the confirm's red Delete comes up
+  // R10-1: his view, her card's Delete Client, the double tap where the question's red Delete comes up (the page given room to stand there)
   await run("delClient", `await __base("his"); window.__i.fns.showClientCard(); await __wait(400); document.getElementById("delClient").scrollIntoView({ block: "center" }); await __wait(300);`, null,
-    `return { client: window.__i.maps.clients.has("c1"), confirm: !document.getElementById("delClientConfirm").hidden };`,
-    { point: `const b = document.getElementById("delClient"), c = b.getBoundingClientRect(); b.hidden = true; document.getElementById("delClientConfirm").hidden = false; const y = document.getElementById("delClientYes").getBoundingClientRect(); b.hidden = false; document.getElementById("delClientConfirm").hidden = true;
-      const l = Math.max(c.left, y.left), r = Math.min(c.right, y.right), t = Math.max(c.top, y.top), bt = Math.min(c.bottom, y.bottom); return l < r && t < bt ? { x: (l + r) / 2, y: (t + bt) / 2 } : { x: c.left + c.width * 0.75, y: c.top + c.height / 2 };` });
+    `return { client: window.__i.maps.clients.has("c1"), up: !document.getElementById("askSheet").hidden && document.getElementById("askTitle").textContent === "Delete Jane Smith?", over: window.__over };`,
+    { point: `const b = document.getElementById("delClient"), at = (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }; b.click(); await __wait(600); const y = at(document.getElementById("askYes")); document.getElementById("askNo").click(); await __wait(900);
+      document.body.style.paddingBottom = "900px"; window.scrollTo(0, window.scrollY + at(b).y - y.y); await __wait(200); const c = at(b); window.__over = Math.abs(c.x - y.x) < 40 && Math.abs(c.y - y.y) < 4; return c;` });
+  await p.evalJs(`document.body.style.paddingBottom = "", document.getElementById("askNo").click(), 1`);
   // R10-2: her app, a finished workout: Undo
   await run("undo", `await __base("her", { view: "training", only: true, t: { completedAt: new Date().toISOString() }, rows: ${HALF2} });`, vis("#unfinishBtn"),   // (v395: finished early, an exercise left: her app resumes only those, Resume workout)
     `return { finished: !!window.__i.maps.trainings.get("t1").completedAt };`);
