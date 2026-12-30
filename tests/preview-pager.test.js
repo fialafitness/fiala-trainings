@@ -23,9 +23,9 @@ test("the walk: every workout of the client by its day and then as made, History
   assert.deepStrictEqual(r.near, { a: { prev: "m1", next: "b" }, m2: { prev: "om", next: "m1" }, d: { prev: "c", next: null }, f: { prev: null, next: "s" }, gone: { prev: null, next: null } });
 });
 
-test("the \"…\": Reschedule, Add Time (v407) and Skip on any workout still to do, no Add Time on a missed one; Do it today first on a missed one; the coach's own view adds Copy workout, Save as template (his pick, 12 Nov) and, last and red, Delete workout; on a finished one the coach's own view has Copy workout and Save as template alone (his ask, 12 Nov), the client's still nothing, the \"…\" not there at all (his rule, 11 Nov)", () => {
-  assert.deepStrictEqual(r.items, { coach: ["Reschedule", "Add Time", "Skip", "Copy workout", "Save as template", "!Delete workout"], coachMissed: ["Do it today", "Reschedule", "Skip", "Copy workout", "Save as template", "!Delete workout"], coachFinished: ["Copy workout", "Save as template"],
-    client: ["Reschedule", "Add Time", "Skip"], clientMissed: ["Do it today", "Reschedule", "Skip"], clientFinished: [] });
+test("the \"…\": Reschedule, Add Time (v407) and Skip on any workout still to do, none of them on a missed one (Reschedule and Skip are its own buttons, his pick of 29 Dec 2026: missed-buttons.test.js); the coach's own view adds Copy workout, Save as template (his pick, 12 Nov) and, last and red, Delete workout; on a finished one the coach's own view has Copy workout and Save as template alone (his ask, 12 Nov), the client's still nothing, the \"…\" not there at all (his rule, 11 Nov)", () => {
+  assert.deepStrictEqual(r.items, { coach: ["Reschedule", "Add Time", "Skip", "Copy workout", "Save as template", "!Delete workout"], coachMissed: ["Copy workout", "Save as template", "!Delete workout"], coachFinished: ["Copy workout", "Save as template"],
+    client: ["Reschedule", "Add Time", "Skip"], clientMissed: [], clientFinished: [] });
   assert.deepStrictEqual(r.menu, { rows: ["Reschedule", "Add Time", "Skip", "Copy workout", "Save as template", "!Delete workout"], bgHidden: false, closedOnSlide: true }, "the menu opens over the preview with those rows, and a slide closes it");
 });
 
@@ -107,7 +107,7 @@ test("Copy workout (the coach's): which client gets it, over the preview; then t
   assert.deepStrictEqual(r.save, { f: { open: false, view: "training", template: true, title: "F", finished: false, n: 1 }, a: { open: false, view: "training", template: true, title: "A", finished: false, n: 1 } }, "Save as template from a finished one's \"…\" and from one still to do: the preview closes, the new template opens");
 });
 
-test("Reschedule: the days over the preview (the preview waits; the page behind stays held), then the same workout on its new day, among its new neighbours; Do it today: the same workout, today's, no longer missed", () => {
+test("Reschedule: the days over the preview (the preview waits; the page behind stays held), then the same workout on its new day, among its new neighbours; a missed one brought to today: the same workout, no longer missed, its \"…\" back", () => {
   assert.deepStrictEqual(r.resched, { during: { open: true, pvInert: true }, closed: { pvInert: false, mainInert: true, asking: true }, now: at("a", false, false), date: true, day: true, near: { prev: "c", next: "d" } });
   assert.deepStrictEqual(r.today, { before: "Missed", now: at("m1", false, false), date: true, items: ["Reschedule", "Add Time", "Skip", "Copy workout", "Save as template", "!Delete workout"] });
 });

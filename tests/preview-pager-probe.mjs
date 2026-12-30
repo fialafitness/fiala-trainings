@@ -31,7 +31,7 @@ pvBox.getBoundingClientRect = () => { const h = num(pvBox.offsetHeight); return 
 pvScroll.getBoundingClientRect = () => { const t = pvBox.getBoundingClientRect().top + num(pvScroll.offsetTop), h = num(pvScroll.offsetHeight); return { top: t, bottom: t + h, height: h, left: 0, right: 402, width: 402 }; };
 // every size written on the sheet, the whole run long (his ask, 11 Nov: "make sure the card is always the same height"): its height, its min and max heights, and a transition of any of them; read as a slice by the scenes that watch one slide, all of it at the end
 const sizedAll = []; for (const k of ["height", "minHeight", "maxHeight", "transition"]) { let v = pvBox.style[k] || ""; Object.defineProperty(pvBox.style, k, { get: () => v, set: (x) => { sizedAll.push(k + "=" + x); v = x; }, configurable: true }); }
-for (const id of ["pvTitle", "pvBarTitle", "pvX", "pvGo", "pvDay", "pvMore", "pvPrev", "pvNext", "pvSay", "whenPop", "askYes", "askNo", "askTitle", "askText", "pickList", "pickNo", "pickTitle", "skGo", "skKeep", "skReasons", "dpCancel"]) recorder(id);
+for (const id of ["pvTitle", "pvBarTitle", "pvX", "pvGo", "pvDay", "pvMore", "pvMiss", "pvMissMove", "pvMissSkip", "pvPrev", "pvNext", "pvSay", "whenPop", "askYes", "askNo", "askTitle", "askText", "pickList", "pickNo", "pickTitle", "skGo", "skKeep", "skReasons", "dpCancel"]) recorder(id);
 for (const id of ["whenBg", "askSheet", "pickSheet", "skipSheet", "datePick"]) recorder(id, { hidden: true });
 for (const id of ["pvSheet", "askSheet", "pickSheet", "skipSheet", "datePick"]) byId.get(id).classList.add("sheet-bg");   // every sheet's backdrop, as in the page
 const main = recorder("mainEl"), header = recorder("headerEl");
@@ -156,8 +156,8 @@ await openOn("a"); out.header = await drag([[300, 30], [292, 30], [230, 31]], { 
 { await openOn("a"); byId.get("pvMore").fire("click", { detail: 1 }); (byId.get("whenPop").children || []).find((b) => (b.children || []).some((s) => s.textContent === "Reschedule")).fire("click", {});
   const dp = fns.datePicker(); const during = { open: !!dp, pvInert: pvSheet.inert }; const pick = dp && dp.onPick; fns.closeDatePicker(); const closed = { pvInert: pvSheet.inert, mainInert: main.inert, asking: app.get().asking }; if (pick) pick(day(4));
   out.resched = { during, closed, now: look(), date: maps.trainings.get("a").date === day(4), day: byId.get("pvDay").textContent.length > 0, near: fns.previewNear("a") }; }
-// Do it today: the same workout, today's now, no longer missed
-{ await openOn("m1"); const before = byId.get("pvDay").children ? (byId.get("pvDay").children[0] || {}).textContent : ""; byId.get("pvMore").fire("click", { detail: 1 }); (byId.get("whenPop").children || []).find((b) => (b.children || []).some((s) => s.textContent === "Do it today")).fire("click", {});
+// a missed one brought to today by its Reschedule button: the same workout, today's now, no longer missed
+{ await openOn("m1"); const before = byId.get("pvDay").children ? (byId.get("pvDay").children[0] || {}).textContent : ""; byId.get("pvMissMove").fire("click", { detail: 1 }); { const pk = fns.datePicker().onPick; fns.closeDatePicker(); pk(day(0)); }
   out.today = { before, now: look(), date: maps.trainings.get("m1").date === day(0), items: fns.previewItems("m1") }; }
 // ---------- a missed one says so, in red, before its day ----------
 { await openOn("m1"); const d = byId.get("pvDay"); out.missedDay = { first: d.children && d.children[0] && { cls: d.children[0].className, text: d.children[0].textContent }, say: null }; byId.get("pvPrev").fire("click", { detail: 1 }); await advance(400); out.missedDay.say = byId.get("pvSay").textContent; }
@@ -213,7 +213,7 @@ const cardsOf = (hgt) => { const real = document.createElement; document.createE
   const dp = fns.datePicker(), pk = dp && dp.onPick; fns.closeDatePicker(); if (pk) pk(day(4)); await advance(100); const moved = byId.get("pvSay").textContent;
   fns.closePreview(); fns.openPreview("d"); await advance(400); const reopened = byId.get("pvSay").textContent; fns.closePreview();
   await openOn("m2"); byId.get("pvNext").fire("click", { detail: 1 }); await advance(400); const missed = byId.get("pvSay").textContent;
-  byId.get("pvMore").fire("click", { detail: 1 }); pick("Do it today").fire("click", {}); await advance(100);
+  byId.get("pvMissMove").fire("click", { detail: 1 }); { const pk = fns.datePicker().onPick; fns.closeDatePicker(); pk(day(0)); } await advance(100);
   out.sayLine = { landed, moved, reopened, missed, today: byId.get("pvSay").textContent }; }
 // ---------- after Skip or Delete, focus comes back into the sheet: a keyboard's (left on the closed question's button) and a pointer's (the body) ----------
 { const into = []; pvBox.focus = (o) => { into.push(o); document.activeElement = pvBox; };
@@ -284,7 +284,7 @@ const cardsOf = (hgt) => { const real = document.createElement; document.createE
   key("Escape"); out.g10 = { up, days: !!fns.datePicker(), preview: !!fns.previewState() }; }
 // ---------- a second review of the slide (each finding checked by a skeptic, most measured in WebKit) ----------
 // after Skip or Delete moves on from the first or the last workout still to do: the arrow toward the one that went is dimmed as the slide begins, and stays so
-{ const ends = async (from, label, btn, view) => { await openOn(from, view); byId.get("pvMore").fire("click", { detail: 1 }); pick(label).fire("click", {}); await advance(400); byId.get(btn).fire("click", {}); await flush(); const mid = look(); await advance(400); return { mid, landed: look() }; };
+{ const ends = async (from, label, btn, view) => { await openOn(from, view); if (label === "Skip" && !byId.get("pvMiss").hidden) byId.get("pvMissSkip").fire("click", { detail: 1 }); else { byId.get("pvMore").fire("click", { detail: 1 }); pick(label).fire("click", {}); } await advance(400); byId.get(btn).fire("click", {}); await flush(); const mid = look(); await advance(400); return { mid, landed: look() }; };
   const endsNew = async (from, label, btn) => { seed(); for (const id of ["f", "s", "om"]) maps.trainings.delete(id); fns.render(); fns.openPreview(from); await advance(400); byId.get("pvMore").fire("click", { detail: 1 }); pick(label).fire("click", {}); await advance(400); byId.get(btn).fire("click", {}); await flush(); const mid = look(); await advance(400); return { mid, landed: look() }; };   // a client with no History yet
   out.endsAfter = { delFirst: await endsNew("m2", "Delete workout", "askYes"), skipMid: await ends("m2", "Skip", "skGo"), clientSkipMid: await ends("m2", "Skip", "skGo", { clientMode: true, myClientId: "c1" }), skipLast: await ends("d", "Skip", "skGo"), delLast: await ends("d", "Delete workout", "askYes") }; }
 // the two pages and the header's veil set off in one style change: no layout read between the page going out's move and the one coming in's (with no height to ease, nothing else reads it after them)
