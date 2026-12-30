@@ -1536,6 +1536,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const pushSb = () => pushHooks.sb || S.sb;
   const pushHere = () => (pushHooks.here ? !!pushHooks.here() : typeof window !== "undefined" && typeof navigator !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window);   // a Safari tab on an iPhone has none of it: only the Home Screen app does
   const uaIs = () => { const ua = (typeof navigator !== "undefined" && navigator.userAgent) || "", touchMac = /Macintosh/.test(ua) && ((typeof navigator !== "undefined" && navigator.maxTouchPoints) || 0) > 1; return { iphone: /iPhone|iPod/.test(ua), ipad: /iPad/.test(ua) || touchMac, android: /Android/.test(ua), mac: /Macintosh/.test(ua) && !touchMac }; };
+  const ownApp = () => { try { return (typeof matchMedia === "function" && matchMedia("(display-mode: standalone)").matches) || (typeof navigator !== "undefined" && navigator.standalone === true); } catch (_) { return false; } };   // Fiala open as an app of its own (from the Home Screen, a Mac's Dock, or installed by a browser), not in a browser's tab
   const devWord = () => { const u = uaIs(); return u.iphone ? "iPhone" : u.ipad ? "iPad" : u.android ? "phone" : u.mac ? "Mac" : "computer"; };
   const pushKeyBytes = () => { const t = PUSH_KEY.replace(/-/g, "+").replace(/_/g, "/"); return Uint8Array.from(atob(t + "=".repeat((4 - (t.length % 4)) % 4)), (c) => c.charCodeAt(0)); };
   const notifPerm = () => { try { return Notification.permission; } catch (_) { return "default"; } };
@@ -1548,8 +1549,8 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const pushSlow = () => Object.assign(new Error("slow"), { name: "slow" });
   const pushLate = (p, ms) => { let t = 0; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(pushSlow()), ms); })]).finally(() => clearTimeout(t)); };
   const askWait = (p) => new Promise((ok, no) => {                  // subscribe's own wait: PUSH_WAIT.ask once the device's question has been answered, PUSH_WAIT.max while it is up (he may take his time)
-    const t0 = Date.now(); let since = 0;
-    const t = setInterval(() => { const now = Date.now(); if (now - t0 >= PUSH_WAIT.max) { clearInterval(t); no(pushSlow()); return; } if (notifPerm() !== "granted") { since = 0; return; } if (!since) since = now; else if (now - since >= PUSH_WAIT.ask) { clearInterval(t); no(pushSlow()); } }, 250);
+    const t0 = Date.now(), was = notifPerm(); let since = 0, told = false;
+    const t = setInterval(() => { const now = Date.now(); if (!told && notifPerm() !== was) { told = true; if (settingsOpen === "notif") paintNotif(); }   /* the question answered, the address still to come: "Your Mac is asking…" goes at once */ if (now - t0 >= PUSH_WAIT.max) { clearInterval(t); no(pushSlow()); return; } if (notifPerm() !== "granted") { since = 0; return; } if (!since) since = now; else if (now - since >= PUSH_WAIT.ask) { clearInterval(t); no(pushSlow()); } }, 250);
     Promise.resolve(p).then((v) => { clearInterval(t); ok(v); }, (e) => { clearInterval(t); no(e); });
   });
   // Whose alerts this device's address is (check round 1, A6, B5, B10): "fiala.push.saved" = { ep, who, saved, off }, written when Allow gets an
@@ -1730,7 +1731,11 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (!here) foot = u.iphone ? "To get alerts on this iPhone, add Fiala to your Home Screen: in Safari, tap the Page Menu button, then Share, View More and Add to Home Screen, with Open as Web App on. Then open Fiala from your Home Screen."   /* iOS 27's Safari (check round 1, B12, measured on the iOS 27.2 simulator: Share in the Page Menu, Add to Home Screen under View More, Open as Web App on by default; round 2, D5: say to keep it on) */
       : u.ipad ? "To get alerts on this iPad, add Fiala to your Home Screen: in Safari, tap Share, then View More and Add to Home Screen, with Open as Web App on. Then open Fiala from your Home Screen."   /* Apple's iPad guide for iPadOS 27 (check round 2, D5) */
       : "This browser can\u2019t show alerts. Open Fiala in Safari or Chrome.";
-    else if (perm === "denied") foot = u.iphone || u.ipad ? "Alerts are off for Fiala in " + dev + " Settings\u00a0\u2192 Notifications\u00a0\u2192 Fiala. Turn them on there first." : "Alerts are off for Fiala in this browser\u2019s settings. Turn them on there first.";
+    else if (perm === "denied") foot = u.iphone || u.ipad ? "Alerts are off for Fiala in " + dev + " Settings\u00a0\u2192 Notifications\u00a0\u2192 Fiala. Turn them on there first."
+      : u.mac && ownApp() ? "Alerts are off for Fiala on this Mac. Turn them on in System Settings\u00a0\u2192 Notifications\u00a0\u2192 Fiala, then quit Fiala and open it again."   /* an app of its own on a Mac (Safari's Dock app; Chrome's too since its 152) is switched there, not in a browser: it said "this browser's settings", where there is nothing to find */
+      : u.android && ownApp() && !/Firefox/.test(navigator.userAgent) ? "Alerts are off for Fiala in your phone\u2019s settings. Turn them on there first."   /* installed, it is an app among the phone's own; Firefox's keeps the browser's switch */
+      : "Alerts are off for Fiala in this browser\u2019s settings. Turn them on there first.";
+    else if (notifTurning && perm === "default" && u.mac && ownApp()) foot = "Your Mac is asking in the top right corner. Click Allow there.";   // macOS asks for an app of its own on a card in the screen's corner, outside Fiala's window and easy to miss; in a browser's tab the browser asks in the window itself
     else if (notifFail) foot = notifFail;
     else if (real && !notifSaved) foot = "Allowed on this " + dev + ". Not saved on the server yet: it tries again each time Fiala opens.";
     else if (real && S.clientMode && herOwes() && !herBusy) foot = "Your last change isn\u2019t saved yet. It\u2019s sent once this " + dev + " is back online.";
@@ -3759,7 +3764,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   // lets that later hold stop the scroll: touch events stay preventable until scrollViewWillStartPanOrPinchGesture, and UIScrollView on a page
   // that only scrolls up and down starts after 10 points up or down (UIKitCore's _defaultHysteresis), which the rule keeps the finger under.
   // The move that holds does nothing else, so its answer reaches WebKit at once; should the page scroll anyway, the swipe settles back.
-  let swipeOn = (() => { try { return (typeof matchMedia === "function" && matchMedia("(display-mode: standalone)").matches) || (typeof navigator !== "undefined" && navigator.standalone === true); } catch (_) { return false; } })();
+  let swipeOn = ownApp();
   const deskOn = (() => { try { return typeof matchMedia === "function" && matchMedia("(hover: hover) and (pointer: fine)").matches; } catch (_) { return false; } })();   // a computer (mouse or trackpad): two fingers swipe the page back there too, in a browser tab as in the Dock's web app (the web app's own swipe has no page behind it, and Chrome's is off under overscroll-behavior-x: none)
   const SWIPE_EDGE = 24, SWIPE_GO = 8, NO_SWIPE = "#calView, #week, #weekView, #dpGrid, .tr-chips, .kb-chips, .grip, .sugg, input, textarea, select, [contenteditable], li.swipe-row.swiped, .hd-col, .view-seg";   // things that drag sideways or scroll themselves keep the touch (Apple's rule for its swipe from anywhere)
   const GLASS_RES = 0.416, GLASS_DAMP = 0.75, GLASS = ["back", "meDisc", "navDone", "tMore", "tAdd", "barMsg", "coachFilter", "selBtn", "noteSave", "viewSeg", "barThread", "barHome", "barPill"];   // the bar's buttons, and their change on release (v317: the coach's Coach | Client too, in the bar since his pick of 25 Nov 2026)
