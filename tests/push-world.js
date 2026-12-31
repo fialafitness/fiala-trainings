@@ -49,14 +49,17 @@ export async function quietly(f) {                                          // t
   try { return { out: await f(), lines }; } finally { console.error = e; console.log = l; }
 }
 // ---------- the worker (sw.js), on its own ----------
-// now: the moment (ms) the phone's own clock shows; none, this Mac's; ua: what the browser says it is
-export function worker({ clock = "", open: slow = null, now = null, ua = null } = {}) {
-  const src = read("sw.js"), listeners = {}, w = { shown: [], puts: [], order: [], wins: [], opened: [], refuse: false };
+// open: how long the browser's store takes to open (ms, or "never"), or a function that says so each time
+// now: the moment (ms) the phone's own clock shows (w.now moves it); none, this Mac's; ua: what the browser says it is; badge: a browser that shows a number on
+// the app's icon (true, or a function called with each); icon: what the page last said of it ("/icon" in the pointer cache; null, nothing)
+export function worker({ clock = "", open: slow = null, now = null, ua = null, badge = false, icon = null } = {}) {
+  const src = read("sw.js"), listeners = {}, w = { shown: [], puts: [], order: [], wins: [], opened: [], refuse: false, now, icon: icon && clone(icon), badges: [] };
+  const nav = { ...(ua === null ? {} : { userAgent: ua }), ...(badge ? { setAppBadge: async (n) => { w.badges.push(n); w.order.push("number " + n); if (typeof badge === "function") await badge(n); } } : {}) };
   const win = (url) => ({ url, postMessage: (m) => { w.order.push("told " + url); (w.told = w.told || []).push(m); }, focus: async () => { if (w.refuse) throw new TypeError("WindowClient focus failed"); w.order.push("focus " + url); } });
-  const self = { location: { href: "https://app.fialafitness.com/sw.js" }, ...(ua === null ? {} : { navigator: { userAgent: ua } }), addEventListener: (t, f) => { listeners[t] = f; }, registration: { scope: "https://app.fialafitness.com/", showNotification: async (title, o) => { w.shown.push({ title, ...o, ms: Date.now() - w.t0 }); } }, clients: { matchAll: async () => w.wins.map(win), openWindow: async (u) => { w.order.push("open " + u); } } };
-  const cache = { match: async (k) => (k === "/clock" && clock !== null ? (clock === "never" ? new Promise(() => {}) : clock ? new Response(clock) : undefined) : undefined), put: async (k, res) => { w.puts.push({ k, v: JSON.parse(await res.text()) }); w.order.push("noted"); }, delete: async () => true, keys: async () => [] };
-  const Clock = now == null ? Date : class extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } };
-  new Function("self", "caches", "fetch", "Request", "Response", "URL", "setTimeout", "Date", src)(self, { open: async () => (slow ? new Promise((r) => { if (slow !== "never") setTimeout(() => r(cache), slow); }) : cache), keys: async () => [], match: async () => null, delete: async () => true }, async () => new Response(""), Request, Response, URL, setTimeout, Clock);
+  const self = { location: { href: "https://app.fialafitness.com/sw.js" }, ...(ua === null && !badge ? {} : { navigator: nav }), addEventListener: (t, f) => { listeners[t] = f; }, registration: { scope: "https://app.fialafitness.com/", showNotification: async (title, o) => { w.shown.push({ title, ...o, ms: Date.now() - w.t0 }); w.order.push("shown"); } }, clients: { matchAll: async () => w.wins.map(win), openWindow: async (u) => { w.order.push("open " + u); } } };
+  const cache = { match: async (k) => k === "/icon" ? (w.icon ? new Response(JSON.stringify(w.icon)) : undefined) : (k === "/clock" && clock !== null ? (clock === "never" ? new Promise(() => {}) : clock ? new Response(clock) : undefined) : undefined), put: async (k, res) => { const v = JSON.parse(await res.text()); if (k === "/icon") { w.icon = v; return; } w.puts.push({ k, v }); w.order.push("noted"); }, delete: async () => true, keys: async () => [] };
+  const Clock = now == null ? Date : class extends Date { constructor(...a) { super(...(a.length ? a : [w.now])); } static now() { return w.now; } };
+  new Function("self", "caches", "fetch", "Request", "Response", "URL", "setTimeout", "Date", src)(self, { open: async () => { const s = typeof slow === "function" ? slow() : slow; return s ? new Promise((r) => { if (s !== "never") setTimeout(() => r(cache), s); }) : cache; }, keys: async () => [], match: async () => null, delete: async () => true }, async () => new Response(""), Request, Response, URL, setTimeout, Clock);
   const fire = async (type, ev) => { const wait = []; w.t0 = Date.now(); listeners[type]({ ...ev, waitUntil: (p) => wait.push(p) }); await Promise.all(wait); };
   w.push = (d) => fire("push", { data: { json: () => clone(d) } }); w.tap = (d) => fire("notificationclick", { notification: { data: clone(d), close: () => { w.order.push("closed"); } } }); return w;
 }

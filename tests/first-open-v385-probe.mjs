@@ -65,6 +65,7 @@ const BOOT_WATCH = `(() => { const iv = setInterval(() => { const v = document.g
   requestAnimationFrame(tick); })();`;
 let proc = null, prof = null, ws = null;
 const done = () => { try { ws && ws.close(); } catch (_) {} try { proc && proc.kill("SIGKILL"); } catch (_) {} try { server.close(); supa.close(); } catch (_) {} try { prof && fs.rmSync(prof, { recursive: true, force: true }); } catch (_) {} };
+process.on("exit", done); for (const s of ["SIGTERM", "SIGINT", "SIGHUP"]) process.on(s, () => process.exit(1));   // stopped at its test's time limit: its Chrome goes with it (chrome-page.js)
 try {
   if (!fs.existsSync(CHROME)) throw new Error("this check needs Google Chrome at " + CHROME + " (or CHROME=<path>)");
   if (!fontLink) throw new Error("no Google Fonts stylesheet link in index.html");
