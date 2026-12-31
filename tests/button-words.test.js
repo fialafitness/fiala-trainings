@@ -60,3 +60,23 @@ test("a label put together from pieces has them too: Copy 2 Workouts, a title an
   const s = read("app/main.js"), none = [...s.matchAll(/(?:title: "[^"]+" \+|"Message " \+)[^\n;]{0,160}?\|\| "([Cc])lient"\)/g)]; assert.ok(none.length >= 7, "(found: " + none.length + ")"); assert.deepStrictEqual(none.filter((m) => m[1] === "c").map((m) => m[0].slice(0, 80)), []);
   assert.ok(s.includes('m.verb + " " + (n === 1 ? "Workout" : n + " Workouts")'), "the several days' button (its words on the page: copy-days-v387.test.js)"); assert.ok(s.includes('"Starts " + (n <= 0 ? "Today" : n === 1 ? "Tomorrow" :'), "as Ends Today beside it");
 });
+
+// what his "Fix everything everywhere" of 30 Dec 2026 still found, in places the checks above pass over
+test("the same words are written one way: Ends Today in his Notifications as on the package's card, Couldn't Sync alone or with its reason, a name given as an example in a hint", () => {
+  const s = read("app/main.js"), y = read("app/sync.js");
+  assert.ok(s.includes('? "Renews Today" : "Ends Today")') && !/"(?:Renews|Ends) today"/.test(s), "a package's last day, in his Notifications (reminders.test.js) and on her card");
+  assert.ok(s.includes('"Couldn\\u2019t Sync"') && y.split('"Couldn\\u2019t Sync \\u00b7 "').length === 3 && !/"Couldn\\u2019t sync/.test(s + y), "the bar at the top says it in one way, with the server's reason or without");
+  assert.ok(s.includes('"Injuries and Limits: " + lim') && !s.includes('"Injuries and limits: "'), "what VoiceOver reads for the note at the top of a workout");
+  const eg = [...(html + s).matchAll(/\be\.g\. ([A-Z][^"<]*)"/g)].map((m) => m[1]); assert.ok(eg.length >= 3, "(found: " + eg.join(" | ") + ")"); assert.deepStrictEqual(eg.filter((x) => !good(x)), [], "a workout's name given as an example reads as a name does");
+});
+
+// the two privacy pages (policies/*.md, built into the two .html by tools/build_policies.py)
+test("the section titles of the two privacy pages have them too, and a line that sends the reader to a section names it as it stands there", () => {
+  const heads = [], said = [];
+  for (const f of ["privacy", "health-privacy"]) {
+    const md = read("policies/" + f + ".md"), page = plain(read(f + ".html").replace(/&#39;/g, "'")), mine = [...md.matchAll(/^#{1,3} (.+)$/gm)].map((m) => m[1]); assert.ok(mine.length >= 8, f + ": " + mine.length); heads.push(...mine); said.push(...[...md.matchAll(/"([A-Z][^"\n]*)"/g)].map((m) => m[1]));
+    for (const h of mine) assert.ok(new RegExp("<h[12][^>]*>" + h.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "['\u2019]") + "</h[12]>").test(page), f + ".html was built from the text as it stands: " + h);
+  }
+  assert.deepStrictEqual(heads.filter((h) => !good(h.replace(/, and /g, " and "))), [], "small letters on a section's title");
+  const low = new Map(heads.map((h) => [h.toLowerCase(), h])), named = said.filter((w) => low.has(w.toLowerCase())); assert.ok(named.length >= 8, "(found: " + named.length + ")"); assert.deepStrictEqual(named.filter((w) => low.get(w.toLowerCase()) !== w), []);
+});

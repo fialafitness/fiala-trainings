@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { test, assert, tick } from "./assert.js";
 import { load } from "./load.js";
 import { makeSupabase } from "./fake-supabase.js";
-import { setClockPick, titled } from "../app/util.js"; import { reasonText } from "../app/model.js";
+import { setClockPick } from "../app/util.js"; import { reasonText } from "../app/model.js";
 import * as fn from "../supabase/functions/push/index.ts";
 import { pair, env, UA, unlock, PHONE, MAC, CHROME, dev, KEY, SECRET, PUB, ask, silent, net, quietly, worker } from "./push-world.js";
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, "..");
@@ -111,7 +111,7 @@ test("an alert that waits for one device goes to that one alone; a repeat within
 
 test("no key, a wrong one, a used one, no secret: nothing read, nothing sent, nothing said of anyone", async () => {
   for (const key of [undefined, "", "short", KEY.toUpperCase().replace(/[0-9]/g, "A"), KEY + "0", KEY.slice(1), { a: 1 }, KEY.slice(0, 63) + "'"]) {
-    const { out } = await quietly(() => fn.handle(ask({ kind: "deliver", key }), env, async () => { throw new Error("no call"); })); assert.strictEqual(out.status, 400, JSON.stringify(key)); assert.deepStrictEqual(await out.json(), { error: "unknown", clients: true }, "(and that it is the copy that knows the clients' alerts: the look after a deploy asks so)");
+    const { out } = await quietly(() => fn.handle(ask({ kind: "deliver", key }), env, async () => { throw new Error("no call"); })); assert.strictEqual(out.status, 400, JSON.stringify(key)); assert.deepStrictEqual(await out.json(), { error: "unknown", clients: true, names: true }, "(and that it is the copy that knows the clients' alerts and says a name as the app shows it: the look after a deploy asks so)");
   }
   const used = net({ alerts: [DONE(1)], take: 400 }); const u = await quietly(async () => (await fn.handle(ask(), env, used.net)).json());
   assert.deepStrictEqual(u.out, { alerts: 0, devices: 0, sent: 0, busy: 0, gone: 0, refused: 0, error: "take" }); assert.deepStrictEqual(used.rpc.map((c) => c.name), ["push_take2"], "refused: never asked again under the older name"); assert.deepStrictEqual(used.sent, []); assert.deepStrictEqual(u.lines, ["push: push_take answered 400"]);
@@ -185,8 +185,8 @@ const start = (clientMode, sb) => {
 const settle = async () => { const until = Date.now() + 15000; do await tick(5); while ((app.get().inflight > 0 || maps.timers.size) && Date.now() < until); };
 const clone = (x) => JSON.parse(JSON.stringify(x)), rowWords = (it) => { const w = fns.ibWords(it); return w.lead + (w.rest ? w.sep + w.rest : ""); };
 
-// (v415) the Inbox writes an exercise's name and a reason with Apple's capitals (90/90 Hip Switch, No Time); the server says them as the workout keeps them, until its function
-// is deployed again (by hand). So the two are given in the row's letters here: every other word must be the same
+// (v415's capitals, in the alerts too since his "Fix everything everywhere" of 30 Dec 2026) a name and a reason are kept as they were typed for months ("Dumbbell bench press", "No time"),
+// and both the Inbox and the alert say them with Apple's capitals: the names and reasons below are in the letters the workouts keep
 test("each alert says word for word what the Inbox's row of it says: 700 made-up workouts, every kind", () => {
   // what alert_facts (alerts.sql, on a real Postgres: alerts.mjs) hands the function for what a row of the Inbox stands for
   const facts = ({ k, t, x, c }) => {
@@ -198,11 +198,11 @@ test("each alert says word for word what the Inbox's row of it says: 700 made-up
   };
   let z = 7; const rnd = (n) => { z = (z * 48271) % 2147483647; return z % n; }, of = (...l) => l[rnd(l.length)];
   start(false); maps.clients.set("c2", { id: "c2", name: "Tom Brown", unit: "lb", createdAt: "2026-11-01T10:00:00.000Z", seenFinished: [], seenNotes: [], seenOther: [] });
-  const title = () => of("Upper Body", "Legs & Core", "  Push  ", "", null, undefined, "Day 3 \u00b7 Pull", "Żaneta\u2019s day 💪"), name = () => of("Bench Press", " Row ", "", null, "90/90 hip switch");
+  const title = () => of("Upper Body", "Legs & Core", "  Push  ", "", null, undefined, "Day 3 \u00b7 Pull", "Żaneta\u2019s day 💪"), name = () => of("Bench Press", " Row ", "", null, "90/90 hip switch", "Dumbbell bench press", "Cable face pull with rotation, to forehead", " ez-bar curl", "plank 30 sec");
   for (let n = 0; n < 700; n++) {
     const id = "w" + n, rows = Array.from({ length: 1 + rnd(5) }, (_, i) => ex(id + "r" + i, name(), { done: of(true, false, undefined), setsDone: of(0, 1, 3, 4, 25, "2", "", null, undefined, -1), repsDone: of([], ["8"], [null, "10"], ["", " "], undefined, [0]) })), k = n % 5;
     const t = W(id, { title: title(), rows, date: day(rnd(20)) }); if (k === 0) Object.assign(t, { completedAt: ago(5 + n), completedBy: "client" });
-    if (k === 1) Object.assign(t, { skippedAt: ago(5 + n), skipReason: of("Knee is sore", "", undefined, " Travelling ", "No time") });
+    if (k === 1) Object.assign(t, { skippedAt: ago(5 + n), skipReason: of("Knee is sore", "", undefined, " Travelling ", "No time", " Rest day", "Short on time") });
     if (k === 2) { t.time = of("17:30", "00:05", "12:00", "", undefined); Object.assign(t, MOVED(5 + n, { date: day(30), time: of("", "09:00"), to: t.date + " " + (t.time || "") })); }
     if (k === 3) Object.assign(rows[0], { clientNote: of("Felt it in the left shoulder", "Too heavy?", "  two lines\nof it "), clientNoteBy: "client", clientNoteAt: ago(5 + n) });
     if (k === 4) rows[0].posts = [{ id: "p" + n, at: ago(5 + n), by: "client", ...of({ text: "Is this right?" }, { video: { secs: 9, w: 9, h: 16, type: "mp4" } }, { text: "Slow one", video: { secs: 9, w: 9, h: 16, type: "webm" } }, { video: { secs: 0, w: 9, h: 9, type: "jpg" } }) }];
@@ -211,11 +211,22 @@ test("each alert says word for word what the Inbox's row of it says: 700 made-up
   const gym = "67796d00" + "c2".slice(8); maps.trainings.set(gym, { id: gym, clientId: "c2", kind: "gym", title: "Gym & equipment", date: "", createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "gym", label: "", name: "Gym & equipment", sets: 0, posts: [{ id: "g1", at: ago(1), by: "client", text: "Hotel gym" }, { id: "g2", at: ago(2), by: "client", video: { secs: 9, w: 9, h: 16, type: "mp4" } }, { id: "g3", at: ago(3), by: "client", text: "The rack", video: { secs: 0, w: 9, h: 9, type: "jpg" } }] }] });
   const seen = {}, sameYear = new Date().getFullYear() === Number(new Date().toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", year: "numeric" }));
   for (const it of fns.inboxItems()) {
-    const a = facts(it), said = fn.alertOf({ ...a, ...(a.exercise ? { exercise: titled(a.exercise) } : {}), ...(a.reason ? { reason: reasonText(a.reason) } : {}) }); seen[it.k] = (seen[it.k] || 0) + 1;
+    const a = facts(it), said = fn.alertOf(a); seen[it.k] = (seen[it.k] || 0) + 1;
     if (it.k === "move" && !sameYear) continue;                      // (the hours in which the new year has begun here and not in Los Angeles)
     assert.strictEqual(said.body, rowWords(it), JSON.stringify(a)); assert.strictEqual(said.title, it.c.name);
   }
   assert.ok(seen.done >= 100 && seen.skip >= 100 && seen.move >= 100 && seen.note >= 100 && seen.vid >= 50, JSON.stringify(seen));
+});
+
+// the function stands alone on Supabase, so it holds the app's own lines for a name and a reason: a change to one that forgets the other would part the alert from the Inbox
+test("the push function's own copy of the app's capitals is the app's, letter for letter, and says a kept name and a kept reason as every page shows them", () => {
+  const own = read("supabase/functions/push/index.ts"), util = read("app/util.js"), model = read("app/model.js"), cutOut = (s, from, to) => { const a = s.indexOf(from); assert.ok(a >= 0 && s.indexOf(from, a + 1) < 0, "(there once: " + from + ")"); return s.slice(a, s.indexOf(to, a) + to.length); };
+  assert.strictEqual(cutOut(own, "const LITTLE = ", "\n}); };\n"), cutOut(util, "const LITTLE = ", "\n}); };\n"), "titled and its lists, as in app/util.js");
+  assert.strictEqual(cutOut(own, "const REASON_SHOWN = ", "REASON_SHOWN.get(s) || s; };\n"), cutOut(model, "const REASON_SHOWN = ", "REASON_SHOWN.get(s) || s; };\n"), "reasonText and its list, as in app/model.js");
+  const body = (a) => fn.alertOf(a).body;
+  assert.deepStrictEqual([body(NOTE(1, { exercise: "Dumbbell bench press" })), body(NOTE(1, { exercise: "  incline push-up ", media: "mp4", text: "" })), body(NOTE(1, { exercise: "TRX row (underhand, to chest)", media: "jpg", text: "Like this?" }))], ["Note on Dumbbell Bench Press: Felt it in the left shoulder", "Video on Incline Push-Up", "Picture on TRX Row (Underhand, To Chest): Like this?"]);
+  for (const [kept, shown] of [["No time", "No Time"], ["Rest day", "Rest Day"], ["Short on time", "Short on Time"], ["Knee is sore", "Knee is sore"]]) { assert.strictEqual(body(SKIP(1, { title: "Legs and core", reason: kept })), "Skipped Legs and core \u00b7 " + shown, "the title as he typed it, the reason as the app shows it"); assert.strictEqual(reasonText(kept), shown); }
+  assert.deepStrictEqual(own.split("\n").filter((l) => /[^\t\x20-\x7e]/.test(l)), [], "the owner pastes this file into Supabase by hand: plain characters alone, a dot or a dash as \\u00b7, so no clipboard or editor on the way can change one");
 });
 
 const APP = "https://app.fialafitness.com/";

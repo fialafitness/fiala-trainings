@@ -173,9 +173,9 @@ async function openShell(event) {
 // had no signal) says what is left now: its title is written here too, by the push function's own leadWords.
 const leadWords = (left, lead, tomorrow) => {
   const l = Number(lead) || 0, real = Math.max(0, Math.round(Number(left) || 0)), near = Math.abs(real - l) <= 2 ? l : real, m = near < 180 ? near : Math.round(near / 60) * 60, h = Math.floor(m / 60), r = m % 60, of = (n, w) => n + " " + w + (n === 1 ? "" : "s");
-  return l === 1440 && tomorrow ? "tomorrow" : m < 1 ? "now" : "in " + [h ? of(h, "hour") : "", r ? of(r, "minute") : ""].filter(Boolean).join(" ");
+  return l === 1440 && tomorrow ? "Tomorrow" : m < 1 ? "Now" : "in " + [h ? of(h, "Hour") : "", r ? of(r, "Minute") : ""].filter(Boolean).join(" ");
 };
-function alertHead(w) {                                              // "Workout in 40 minutes"; "" for an alert that is no reminder (the function's own title stands)
+function alertHead(w) {                                              // "Workout in 40 Minutes"; "" for an alert that is no reminder (the function's own title stands)
   const said = new Date(Number(w.m)), own = said > 0 && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(String(w.o || "")) ? new Date(w.o + ":00") : said, at = Math.abs(own - said) > 3e5 ? own : said;   // on another clock than the server went by (home from a trip, Fiala not opened since): what is left on this one (check round 2, RA-4)
   const now = new Date(), noon = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
   return typeof w.h === "string" && w.h && at.getTime() > 0 ? w.h + leadWords((at - now) / 6e4, w.l, Math.round((noon(at) - noon(now)) / 864e5) === 1) : "";

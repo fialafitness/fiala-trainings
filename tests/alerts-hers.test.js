@@ -14,6 +14,7 @@ import { setClockPick } from "../app/util.js";
 import { hereZone } from "../app/model.js";
 import * as fn from "../supabase/functions/push/index.ts";
 import { env, PHONE, MAC, CHROME, dev, KEY, ask, net, quietly, worker } from "./push-world.js";
+import { good, sentence } from "./caps.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const app = await load(); const { fns, maps } = app;
 const AWAY = hereZone() === "Pacific/Auckland" ? "Asia/Tokyo" : "Pacific/Auckland";   // another zone than this computer's, wherever the tests run; hereZone: its name as the app says it ("Asia/Kolkata", where the engine still says Calcutta)
@@ -29,15 +30,25 @@ const said = (a) => { const m = fn.herAlertOf(a); return [m.title, m.body]; };
 
 // ---------- the words ----------
 test("a client's alerts, word for word as in the pictures of 23 to 29 Dec 2026", () => {
-  assert.deepStrictEqual(said(SOON(1)), ["Workout in 1 hour", "Upper Body \u00b7 Today at 9:40 AM"]);
-  assert.deepStrictEqual(said(SOON(1, { person: true })), ["Session with Michal in 1 hour", "Upper Body \u00b7 In person \u00b7 9:40 AM"]);
+  assert.deepStrictEqual(said(SOON(1)), ["Workout in 1 Hour", "Upper Body \u00b7 Today at 9:40 AM"]);
+  assert.deepStrictEqual(said(SOON(1, { person: true })), ["Session with Michal in 1 Hour", "Upper Body \u00b7 In Person \u00b7 9:40 AM"]);
   assert.deepStrictEqual(said(NEW(1, { n: 8, last: "2027-01-23" })), ["Michal", "Added 8 workouts \u00b7 Dec 31 to Jan 23"]);
   assert.deepStrictEqual(said(NEW(1)), ["Michal", "Added Upper Body \u00b7 Thu, Dec 31 at 5:30 PM"]);
   assert.deepStrictEqual(said(SHIFT(1)), ["Michal", "Moved Upper Body \u00b7 to Fri, Jan 1 at 5:30 PM"]);
   assert.deepStrictEqual(said(SAY(1, { text: "Great set. Keep your elbows a little closer next time." })), ["Michal", "Note on Bench Press: Great set. Keep your elbows a little closer next time."]);
   assert.deepStrictEqual(said(SAY(1, { exercise: "Lat Pulldown", text: "", media: "mp4" })), ["Michal", "Video on Lat Pulldown"]);
-  assert.deepStrictEqual(said(PACK(1)), ["2 sessions left", "Your package is almost used up. Message Michal about the next one."]);
+  assert.deepStrictEqual([said(SAY(1, { exercise: "Dumbbell bench press" }))[1], said(SAY(1, { exercise: " single-leg rdl ", text: "", media: "mp4" }))[1]], ["Note on Dumbbell Bench Press: Great set.", "Video on Single-Leg RDL"], "a name kept in small letters, as the app shows it (v415's capitals)");
+  const code = readFileSync(path.join(here, "..", "app", "main.js"), "utf8"); assert.ok(code.includes('"Virtual" : "In Person"') && !code.includes('"Virtual" : "In person"'), "In Person or Virtual, as the app's own label has it");
+  assert.deepStrictEqual(said(PACK(1)), ["2 Sessions Left", "Your package is almost used up. Message Michal about the next one."]);
   assert.deepStrictEqual(said(LEFT(1)), ["Did you finish Upper Body?", "14 of 25 sets done"]);
+});
+
+test("an alert's title is written as Apple's own are (\"Rings Resume Tomorrow\": capitals, no full stop), a question put to the client as the app's own cards ask one, and what stands under a title as a sentence", () => {
+  const leads = [0, 5, 10, 15, 30, 60, 120, 1440].flatMap((lead) => [SOON(1, { lead, left: lead, ...(lead === 1440 ? { date: "2026-12-30" } : {}) }), SOON(1, { lead, left: 107, person: true })]);
+  const packs = [["s", 1], ["s", 2], ["d", 1], ["d", 3]].flatMap(([k, n]) => [PACK(1, { k, n, renew: false }), PACK(1, { k, n, renew: true })]), heads = [...new Set([...leads, ...packs].map((a) => said(a)[0]))];
+  assert.ok(heads.length >= 14, heads.join(" | ")); assert.deepStrictEqual(heads.filter((h) => !good(h) || /[.!]$/.test(h)), [], "small letters on a title");
+  for (const a of packs) assert.ok(/^[A-Z][^.]* [a-z]/.test(said(a)[1]) && /\.$/.test(said(a)[1]), said(a)[1]);
+  assert.ok(sentence(said(LEFT(1))[0]), "\"Did you finish Upper Body?\" (the owner's \"Yeah that looks good\" of 29 Dec 2026)");
 });
 
 test("\"Did you finish?\": how far they got, every set done, one set or two, a workout with no name; no day or time for the worker to write", () => {
@@ -47,12 +58,12 @@ test("\"Did you finish?\": how far they got, every set done, one set or two, a w
 
 test("the reminder says how long is left: each time of the list as picked, what is really left when it comes late; a workout with no name, a virtual session", () => {
   const head = (lead, left = lead, x = {}) => said(SOON(1, { lead, left, ...(lead === 1440 ? { date: "2026-12-30" } : {}), ...x }))[0];
-  assert.deepStrictEqual([0, 5, 10, 15, 30, 60, 120, 1440].map((l) => head(l)), ["Workout now", "Workout in 5 minutes", "Workout in 10 minutes", "Workout in 15 minutes", "Workout in 30 minutes", "Workout in 1 hour", "Workout in 2 hours", "Workout tomorrow"]);
-  assert.deepStrictEqual([[60, 59], [60, 58], [60, 47], [120, 107], [30, 16], [5, 1], [5, 0], [0, -4], [1440, 1438]].map(([l, r]) => head(l, r)), ["Workout in 1 hour", "Workout in 1 hour", "Workout in 47 minutes", "Workout in 1 hour 47 minutes", "Workout in 16 minutes", "Workout in 1 minute", "Workout now", "Workout now", "Workout tomorrow"]);
-  assert.deepStrictEqual([[1440, 545], [1440, 180], [1440, 179], [1440, 61]].map(([l, r]) => head(l, r, { date: T })), ["Workout in 9 hours", "Workout in 3 hours", "Workout in 2 hours 59 minutes", "Workout in 1 hour 1 minute"], "asked for a day ahead and come on the day itself: never \"tomorrow\"");
-  assert.deepStrictEqual(said(SOON(1, { date: "2026-12-30", lead: 1440, left: 1440 })), ["Workout tomorrow", "Upper Body \u00b7 Tomorrow at 9:40 AM"]);
-  assert.deepStrictEqual(said(SOON(1, { title: "  " })), ["Workout in 1 hour", "Workout \u00b7 Today at 9:40 AM"]); assert.deepStrictEqual(said(SOON(1, { title: "", person: true })), ["Session with Michal in 1 hour", "In person \u00b7 9:40 AM"]);
-  assert.deepStrictEqual(said(SOON(1, { person: true, virtual: true })), ["Session with Michal in 1 hour", "Upper Body \u00b7 Virtual \u00b7 9:40 AM"]);
+  assert.deepStrictEqual([0, 5, 10, 15, 30, 60, 120, 1440].map((l) => head(l)), ["Workout Now", "Workout in 5 Minutes", "Workout in 10 Minutes", "Workout in 15 Minutes", "Workout in 30 Minutes", "Workout in 1 Hour", "Workout in 2 Hours", "Workout Tomorrow"]);
+  assert.deepStrictEqual([[60, 59], [60, 58], [60, 47], [120, 107], [30, 16], [5, 1], [5, 0], [0, -4], [1440, 1438]].map(([l, r]) => head(l, r)), ["Workout in 1 Hour", "Workout in 1 Hour", "Workout in 47 Minutes", "Workout in 1 Hour 47 Minutes", "Workout in 16 Minutes", "Workout in 1 Minute", "Workout Now", "Workout Now", "Workout Tomorrow"]);
+  assert.deepStrictEqual([[1440, 545], [1440, 180], [1440, 179], [1440, 61]].map(([l, r]) => head(l, r, { date: T })), ["Workout in 9 Hours", "Workout in 3 Hours", "Workout in 2 Hours 59 Minutes", "Workout in 1 Hour 1 Minute"], "asked for a day ahead and come on the day itself: never \"tomorrow\"");
+  assert.deepStrictEqual(said(SOON(1, { date: "2026-12-30", lead: 1440, left: 1440 })), ["Workout Tomorrow", "Upper Body \u00b7 Tomorrow at 9:40 AM"]);
+  assert.deepStrictEqual(said(SOON(1, { title: "  " })), ["Workout in 1 Hour", "Workout \u00b7 Today at 9:40 AM"]); assert.deepStrictEqual(said(SOON(1, { title: "", person: true })), ["Session with Michal in 1 Hour", "In Person \u00b7 9:40 AM"]);
+  assert.deepStrictEqual(said(SOON(1, { person: true, virtual: true })), ["Session with Michal in 1 Hour", "Upper Body \u00b7 Virtual \u00b7 9:40 AM"]);
 });
 
 test("added and moved: today and tomorrow by name, one day or several, a time taken off, no name; the year only when it is far off", () => {
@@ -66,9 +77,9 @@ test("notes, videos and pictures, the gym's too; the package by sessions and by 
   assert.strictEqual(said(SAY(1, { media: "jpg", text: "See?" }))[1], "Picture on Bench Press: See?"); assert.strictEqual(said(SAY(1, { media: "webm", text: "" , exercise: " " }))[1], "Video on Exercise"); assert.strictEqual(said(SAY(1, { gym: true, exercise: "Gym & equipment", text: "Nice rack" }))[1], "Gym note: Nice rack");
   assert.ok([...said(SAY(1, { text: "\u{1F3CB}".repeat(400) }))[1]].length === 300, "one push carries 4 KB: cut by whole characters");
   assert.deepStrictEqual([[1, "s", false], [2, "s", true], [3, "d", false], [1, "d", false], [3, "d", true], [1, "d", true]].map(([n, k, renew]) => said(PACK(1, { n, k, renew })).join(" | ")), [
-    "1 session left | Your package is almost used up. Message Michal about the next one.", "2 sessions left | Your package is almost used up. The next one starts by itself.",
-    "3 days left | Your package is almost over. Message Michal about the next one.", "Package ends today | Message Michal about the next one.",
-    "Package renews in 3 days | The next one starts by itself.", "Package renews tomorrow | The next one starts by itself."]);
+    "1 Session Left | Your package is almost used up. Message Michal about the next one.", "2 Sessions Left | Your package is almost used up. The next one starts by itself.",
+    "3 Days Left | Your package is almost over. Message Michal about the next one.", "Package Ends Today | Message Michal about the next one.",
+    "Package Renews in 3 Days | The next one starts by itself.", "Package Renews Tomorrow | The next one starts by itself."]);
   assert.strictEqual(fn.herAlertOf(base(1, "other", {})), null, "a kind this copy does not know: no alert"); assert.strictEqual(fn.alertOf(SAY(1)), null); assert.strictEqual(fn.herAlertOf({ ...SAY(1), kind: "note" }), null, "the coach's kinds and the clients' never stand in for each other");
 });
 
@@ -107,7 +118,7 @@ test("on the phone: the same words as the server's, by the phone's own day, 12 o
   const here = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return fns.localIso(d); }, t0 = here(0);
   const list = [SOON(1, { date: t0 }), SOON(1, { date: here(1), lead: 1440, left: 1440 }), SOON(1, { person: true }), NEW(1, { date: here(3) }), NEW(1, { date: t0, time: "" }), NEW(1, { n: 2, date: here(1), last: here(1) }), NEW(1, { n: 5, date: here(2), last: here(40) }), SHIFT(1, { date: here(5) }), SHIFT(1, { date: t0 }), SHIFT(1, { date: here(1), time: "", had: "09:00" }), SHIFT(1, { date: here(330), time: "" , had: "" })].map((a) => ({ ...a, today: t0 }));
   for (const a of list) { const m = fn.herAlertOf(a), w = worker({ clock: "12" }); await w.push(m); assert.strictEqual(w.shown[0].body, m.body, JSON.stringify(m.when)); assert.strictEqual(w.shown[0].title, m.title); assert.deepStrictEqual(w.shown[0].data.open, m.open); assert.strictEqual(w.shown[0].silent, false, "with its sound, on a Mac too"); }
-  for (const [a, words] of [[SOON(1, { date: t0, today: t0, time: "17:30" }), "Upper Body \u00b7 Today at 17:30"], [SOON(1, { person: true, time: "17:30" }), "Upper Body \u00b7 In person \u00b7 17:30"], [SHIFT(1, { date: here(1), today: t0, time: "08:05" }), "Moved Upper Body \u00b7 to tomorrow at 08:05"]]) { const w = worker({ clock: "24" }); await w.push(fn.herAlertOf(a)); assert.strictEqual(w.shown[0].body, words); }
+  for (const [a, words] of [[SOON(1, { date: t0, today: t0, time: "17:30" }), "Upper Body \u00b7 Today at 17:30"], [SOON(1, { person: true, time: "17:30" }), "Upper Body \u00b7 In Person \u00b7 17:30"], [SHIFT(1, { date: here(1), today: t0, time: "08:05" }), "Moved Upper Body \u00b7 to tomorrow at 08:05"]]) { const w = worker({ clock: "24" }); await w.push(fn.herAlertOf(a)); assert.strictEqual(w.shown[0].body, words); }
   // worded in the evening for the next day, shown the morning after: by the phone's day
   { const w = worker({ clock: "12" }); await w.push(fn.herAlertOf(NEW(1, { date: t0, today: here(-1) }))); assert.strictEqual(w.shown[0].body, "Added Upper Body \u00b7 Today at 5:30 PM"); }
   // odd facts: the server's words stand
@@ -125,12 +136,12 @@ test("an alert waits for nothing from the server: on Android and in a computer's
 test("a reminder that reaches the phone late (it was off, or had no signal) says what is left then, in its title too; an older database's keeps the server's (check round 1)", async () => {
   const start = new Date(2026, 11, 30, 17, 30).getTime(), sent = (lead, x = {}) => fn.herAlertOf(SOON(1, { date: "2026-12-30", today: lead === 1440 ? T : "2026-12-30", time: "17:30", lead, left: lead, starts: start, ...x }));
   const shown = async (m, before) => { const w = worker({ clock: "12", now: start - before * 60000 }); await w.push(m); return [w.shown[0].title, w.shown[0].body].join(" | "); };
-  const day = sent(1440), two = sent(120), hour = sent(60, { person: true }); assert.deepStrictEqual([day.title, two.title, hour.title], ["Workout tomorrow", "Workout in 2 hours", "Session with Michal in 1 hour"]);
-  assert.deepStrictEqual([await shown(day, 1440), await shown(day, 1100), await shown(day, 545), await shown(day, 130)], ["Workout tomorrow | Upper Body \u00b7 Tomorrow at 5:30 PM", "Workout tomorrow | Upper Body \u00b7 Tomorrow at 5:30 PM", "Workout in 9 hours | Upper Body \u00b7 Today at 5:30 PM", "Workout in 2 hours 10 minutes | Upper Body \u00b7 Today at 5:30 PM"]);
-  assert.deepStrictEqual([await shown(two, 119), await shown(two, 15), await shown(two, -3), await shown(hour, 41)], ["Workout in 2 hours | Upper Body \u00b7 Today at 5:30 PM", "Workout in 15 minutes | Upper Body \u00b7 Today at 5:30 PM", "Workout now | Upper Body \u00b7 Today at 5:30 PM", "Session with Michal in 41 minutes | Upper Body \u00b7 In person \u00b7 5:30 PM"]);
+  const day = sent(1440), two = sent(120), hour = sent(60, { person: true }); assert.deepStrictEqual([day.title, two.title, hour.title], ["Workout Tomorrow", "Workout in 2 Hours", "Session with Michal in 1 Hour"]);
+  assert.deepStrictEqual([await shown(day, 1440), await shown(day, 1100), await shown(day, 545), await shown(day, 130)], ["Workout Tomorrow | Upper Body \u00b7 Tomorrow at 5:30 PM", "Workout Tomorrow | Upper Body \u00b7 Tomorrow at 5:30 PM", "Workout in 9 Hours | Upper Body \u00b7 Today at 5:30 PM", "Workout in 2 Hours 10 Minutes | Upper Body \u00b7 Today at 5:30 PM"]);
+  assert.deepStrictEqual([await shown(two, 119), await shown(two, 15), await shown(two, -3), await shown(hour, 41)], ["Workout in 2 Hours | Upper Body \u00b7 Today at 5:30 PM", "Workout in 15 Minutes | Upper Body \u00b7 Today at 5:30 PM", "Workout Now | Upper Body \u00b7 Today at 5:30 PM", "Session with Michal in 41 Minutes | Upper Body \u00b7 In Person \u00b7 5:30 PM"]);
   for (const lead of [0, 5, 10, 15, 30, 60, 120, 1440]) for (const left of [lead, lead - 2, lead - 3, 545, 181, 179, 61, 59, 1, 0]) { const on = new Date(start - left * 60000), today = fns.localIso(on), m = sent(lead, { left, today }); assert.strictEqual((await shown(m, left)).split(" | ")[0], m.title, "the worker's words are the function's: " + lead + ", " + left); }
-  const old = sent(120, { starts: undefined }); assert.ok(!("m" in old.when)); assert.strictEqual((await shown(old, 15)).split(" | ")[0], "Workout in 2 hours");
-  for (const x of [{ h: "" }, { h: 7 }, { m: "soon" }, { m: 0 }, { m: 1e30 }]) assert.strictEqual((await shown({ ...two, when: { ...two.when, ...x } }, 15)).split(" | ")[0], "Workout in 2 hours", JSON.stringify(x));
+  const old = sent(120, { starts: undefined }); assert.ok(!("m" in old.when)); assert.strictEqual((await shown(old, 15)).split(" | ")[0], "Workout in 2 Hours");
+  for (const x of [{ h: "" }, { h: 7 }, { m: "soon" }, { m: 0 }, { m: 1e30 }]) assert.strictEqual((await shown({ ...two, when: { ...two.when, ...x } }, 15)).split(" | ")[0], "Workout in 2 Hours", JSON.stringify(x));
 });
 
 test("home from a trip, Fiala not opened since: the server still goes by the clock it last heard, so the reminder comes hours early or late; its title says what is left by the phone's own (check round 2, RA-4)", async () => {
@@ -138,13 +149,13 @@ test("home from a trip, Fiala not opened since: the server still goes by the clo
   const shown = async (zone, at, a) => { process.env.TZ = zone; const w = worker({ clock: "12", now: Date.parse(at) }); await w.push(fn.herAlertOf(a)); return [w.shown[0].title, w.shown[0].body].join(" | "); };
   const work = (date, time, starts, x = {}) => SOON(1, { date, today: date, time, starts: Date.parse(starts), ...x });
   try {
-    assert.strictEqual(await shown(LA, "2026-12-30T21:30:00Z", work("2026-12-30", "17:30", "2026-12-30T22:30:00Z", { person: true })), "Session with Michal in 4 hours | Upper Body \u00b7 In person \u00b7 5:30 PM", "the server by New York's clock, the phone in Los Angeles");
-    assert.strictEqual(await shown(LA, "2026-12-30T15:30:00Z", work("2026-12-30", "17:30", "2026-12-30T16:30:00Z")), "Workout in 10 hours | Upper Body \u00b7 Today at 5:30 PM", "by Prague's");
-    assert.strictEqual(await shown(NY, "2026-12-30T14:00:00Z", work("2026-12-30", "07:00", "2026-12-30T15:00:00Z")), "Workout now | Upper Body \u00b7 Today at 7:00 AM", "by Los Angeles's, the phone in New York: its hour is past there");
-    assert.strictEqual(await shown(LA, "2026-12-30T14:00:00Z", work("2026-12-31", "09:00", "2026-12-31T14:00:00Z", { today: "2026-12-30", lead: 1440, left: 1440 })), "Workout tomorrow | Upper Body \u00b7 Tomorrow at 9:00 AM");
-    assert.strictEqual(await shown(LA, "2026-12-30T14:00:00Z", work("2026-12-30", "09:00", "2026-12-31T14:00:00Z", { today: "2026-12-30", lead: 1440, left: 1440 })), "Workout in 3 hours | Upper Body \u00b7 Today at 9:00 AM", "asked for a day ahead, today there");
-    for (const zone of [LA, NY, "Europe/Prague", "Asia/Tokyo", "Asia/Kolkata", "UTC"]) { process.env.TZ = zone; const start = new Date(2026, 11, 30, 17, 30); assert.strictEqual(await shown(zone, new Date(start - 60 * 6e4).toISOString(), work("2026-12-30", "17:30", start.toISOString())), "Workout in 1 hour | Upper Body \u00b7 Today at 5:30 PM", zone + ", the clock the server goes by"); }
-    { process.env.TZ = LA; const m = fn.herAlertOf(work("2026-12-30", "17:30", "2026-12-30T22:30:00Z")), at = Date.parse("2026-12-30T21:30:00Z"); assert.strictEqual(m.when.o, "2026-12-30T17:30"); for (const o of [undefined, "", 7, "soon", "2026-12-30", "2026-12-30T5:30"]) { const w = worker({ clock: "12", now: at }); await w.push({ ...m, when: { ...m.when, o } }); assert.strictEqual(w.shown[0].title, "Workout in 1 hour", JSON.stringify(o) + ": the server's moment stands"); } }
+    assert.strictEqual(await shown(LA, "2026-12-30T21:30:00Z", work("2026-12-30", "17:30", "2026-12-30T22:30:00Z", { person: true })), "Session with Michal in 4 Hours | Upper Body \u00b7 In Person \u00b7 5:30 PM", "the server by New York's clock, the phone in Los Angeles");
+    assert.strictEqual(await shown(LA, "2026-12-30T15:30:00Z", work("2026-12-30", "17:30", "2026-12-30T16:30:00Z")), "Workout in 10 Hours | Upper Body \u00b7 Today at 5:30 PM", "by Prague's");
+    assert.strictEqual(await shown(NY, "2026-12-30T14:00:00Z", work("2026-12-30", "07:00", "2026-12-30T15:00:00Z")), "Workout Now | Upper Body \u00b7 Today at 7:00 AM", "by Los Angeles's, the phone in New York: its hour is past there");
+    assert.strictEqual(await shown(LA, "2026-12-30T14:00:00Z", work("2026-12-31", "09:00", "2026-12-31T14:00:00Z", { today: "2026-12-30", lead: 1440, left: 1440 })), "Workout Tomorrow | Upper Body \u00b7 Tomorrow at 9:00 AM");
+    assert.strictEqual(await shown(LA, "2026-12-30T14:00:00Z", work("2026-12-30", "09:00", "2026-12-31T14:00:00Z", { today: "2026-12-30", lead: 1440, left: 1440 })), "Workout in 3 Hours | Upper Body \u00b7 Today at 9:00 AM", "asked for a day ahead, today there");
+    for (const zone of [LA, NY, "Europe/Prague", "Asia/Tokyo", "Asia/Kolkata", "UTC"]) { process.env.TZ = zone; const start = new Date(2026, 11, 30, 17, 30); assert.strictEqual(await shown(zone, new Date(start - 60 * 6e4).toISOString(), work("2026-12-30", "17:30", start.toISOString())), "Workout in 1 Hour | Upper Body \u00b7 Today at 5:30 PM", zone + ", the clock the server goes by"); }
+    { process.env.TZ = LA; const m = fn.herAlertOf(work("2026-12-30", "17:30", "2026-12-30T22:30:00Z")), at = Date.parse("2026-12-30T21:30:00Z"); assert.strictEqual(m.when.o, "2026-12-30T17:30"); for (const o of [undefined, "", 7, "soon", "2026-12-30", "2026-12-30T5:30"]) { const w = worker({ clock: "12", now: at }); await w.push({ ...m, when: { ...m.when, o } }); assert.strictEqual(w.shown[0].title, "Workout in 1 Hour", JSON.stringify(o) + ": the server's moment stands"); } }
   } finally { if (was === undefined) delete process.env.TZ; else process.env.TZ = was; }
 });
 

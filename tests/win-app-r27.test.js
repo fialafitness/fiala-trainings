@@ -33,7 +33,7 @@ for (const how of ["", " handover"]) test("the twenty-sixth check round (R26-WAP
 test("the twenty-sixth check round (R26-WAP-3, R26-WAP-4): the card note B folded in as it went out of sight during its start is drawn by that start on B's workout page, though its first sync fails (no sync comes to draw it, and leaving the workout dropped it unseen)", () => {
   const x = ok("bootHiddenFail");
   assert.deepStrictEqual({ folded: x.folded, drawnAtHide: x.drawnAtHide }, { folded: ["w1/1"], drawnAtHide: 0 }, "folded in, not drawn yet (the case)");
-  assert.ok(/Couldn.t sync/.test(x.status), "the first sync failed (the case): " + x.status); assert.strictEqual(x.boxes, 1, JSON.stringify(x));
+  assert.ok(/Couldn.t Sync/.test(x.status), "the first sync failed (the case): " + x.status); assert.strictEqual(x.boxes, 1, JSON.stringify(x));
 });
 test("the twenty-sixth check round (R26-WIN-4, R26-PRV-4): with nothing typed in this page as it goes out of sight, its own words kept earlier go, and another account's as before, but words another window kept go only with the start that takes them", () => {
   const x = ok("empty");
@@ -56,7 +56,7 @@ test("the twenty-sixth check round (R26-WAP-4): the coach's notes box kept by wi
 });
 test("the twenty-sixth check round (R26-WAP-4): the same with the session at once and the first sync failing (Couldn't sync): the note's box is drawn on the pages already up", () => {
   const x = ok("failCard");
-  assert.ok(/Couldn.t sync/.test(x.status), "the first sync failed (the case): " + x.status);
+  assert.ok(/Couldn.t Sync/.test(x.status), "the first sync failed (the case): " + x.status);
   assert.deepStrictEqual({ drafts: x.drafts, boxes: x.boxes }, { drafts: ["w1/1"], boxes: 1 });
 });
 // R26-WAP-7

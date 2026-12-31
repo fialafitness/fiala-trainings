@@ -4,7 +4,7 @@
 
 This policy is for clients of Fiala Fitness who live in Washington or Nevada, or whose health data we collect while they're in either state. It explains how we handle your consumer health data, as Washington's My Health My Data Act and Nevada's consumer health data law define it.
 
-## The health data we collect, and how we use it
+## The Health Data We Collect, and How We Use It
 
 **1. Health details, only after you agree,** in the app or, if you train in person and don't use the app, on a paper form. If you're under 18, a parent or guardian agrees too, after you: on your phone, or by signing the paper form with you.
 
@@ -22,18 +22,18 @@ This covers what you enter in the app and what you tell your coach. We use them 
 
 **5. Your training record.** Washington's law may also count as health data the fact that you're our client (your name, email address, phone number and photo), your plan, your Time Away dates, the workouts planned for you, what you log (weights, reps, times, distances and sets), your attendance and progress, the time zone saved with each finished workout, and your current time zone if you share it with your coach or turn on notifications. We use it to provide the coaching you asked for: to plan and log your workouts, show you and your coach your progress, make your monthly report and, if you turn on notifications, send you the alerts you ask for at the right time.
 
-**6. A child under 13.** If your coach trains your child, who is under 13 and doesn't use the app, we keep no health details for the child. The child's training record (the workouts and sessions your coach plans and logs) is used only after you, as their parent or guardian, agree in the app (if you don't agree, it stays unused until your coach deletes it), and is never shared with anyone, unless the law requires it. You can ask us to see, correct or delete it at any time (see our Privacy Policy, "Children under 13").
+**6. A child under 13.** If your coach trains your child, who is under 13 and doesn't use the app, we keep no health details for the child. The child's training record (the workouts and sessions your coach plans and logs) is used only after you, as their parent or guardian, agree in the app (if you don't agree, it stays unused until your coach deletes it), and is never shared with anyone, unless the law requires it. You can ask us to see, correct or delete it at any time (see our Privacy Policy, "Children Under 13").
 
 **How we handle it.** It's kept in the app's database, which our database provider, Supabase, runs for us, and it's shown in the app only to you and your coach (your coach's private notes only to your coach). Copies are kept on your phone and on your coach's devices, so the app works without a signal, and in backup copies kept by Supabase and by your coach. When you finish, skip or move a workout, send a note, video or picture, or update Health & Safety, your coach's phone or computer can also show an alert with the words your coach sees in the app, such as a reason you picked or your note (never what you changed in Health & Safety). If you turn on notifications (Settings → Notifications), your own phone or computer can show alerts too: a reminder before a workout, a reminder to finish one you left open, workouts your coach adds or moves, your coach's notes, videos and pictures to you, and your package running out. A note can mention your health, and an alert can show on your locked screen until you clear it: you can turn off each kind of alert there. Every alert is locked (encrypted) for the device it goes to before it's sent, so the alert service that carries it (Apple's, Google's, Microsoft's or Mozilla's) can't read it. If your coach sends you your monthly report, for example by email, your coach's email or messaging service carries it to you.
 
-## Where it comes from
+## Where It Comes From
 
 - **You,** when you enter it in the app or tell your coach.
 - **Your coach,** who plans your workouts, writes notes, and enters health details you tell them once you've agreed.
 - **Your parent or guardian,** if you're under 18 and they tell your coach about your health.
 - **The app,** which reads your phone's time-zone setting and works out the discomfort note from the above.
 
-## What we share, and with whom
+## What We Share, and with Whom
 
 We don't sell consumer health data, and we have no affiliates. Supabase stores it for us as our service provider and may use it only to run the app for us. The alert services named above carry it only locked, so they can't read it. Apart from that, we share it only in these cases, and only what's needed:
 
@@ -41,11 +41,11 @@ We don't sell consumer health data, and we have no affiliates. Supabase stores i
 - **When you ask us to,** with anyone you choose, such as your doctor, a physical therapist, or a parent or guardian: only what you give us separate written permission to share.
 - **When the law requires it,** with a court or government authority, for example under a court order: only what the law requires.
 
-## Tracking across other websites
+## Tracking Across Other Websites
 
 No third party collects health data about you through our app, over time or across other websites or apps: the app has no advertising or analytics tools. The companies that deliver the app's files and typeface (GitHub and Google Fonts), and YouTube when you open an exercise video, receive your device's internet address and browser details (YouTube also learns which video it is), but not your account, your workouts or your health details.
 
-## Your rights, and how to use them
+## Your Rights, and How to Use Them
 
 You can:
 
@@ -62,7 +62,7 @@ You can:
 
 **Appeals.** If we turn down a request, we'll tell you why. You can appeal by replying to our answer, or by writing to michal@fialafitness.com with "Appeal" in the subject line. Within 45 days, we'll tell you in writing what we did and why. If we still say no, we'll tell you how to file a complaint with the Washington or Nevada attorney general.
 
-## Changes to this policy
+## Changes to This Policy
 
 If we change this policy, we'll post the new version with a new Last updated date at the top and tell you by email or text message before an important change takes effect. We'll ask for your consent before we collect new kinds of health data, use it for new purposes, or share it with new kinds of recipients.
 

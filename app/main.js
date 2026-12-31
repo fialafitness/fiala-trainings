@@ -1411,7 +1411,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const unitRows = (cid, still) => { const u = (clients.get(cid) || {}).unit === "kg" ? "kg" : "lb"; return ["lb", "kg"].map((x, i) => ({ label: UNIT_LABEL + " " + x, checked: u === x, sep: i === 0, onPick: () => { if (still()) setLiftUnit(cid, x); } })); };   // the workout's "…": "Weights in lb" / "Weights in kg", a choice of one after a line (the approved picture A)
   const paintLimits = (t) => {                                       // the client's injuries and limits at the top of the client's workout, in the coach's own look only (never a template, never the client's look)
     const asClient = S.clientMode || previewClient, cl = t && clients.get(t.clientId), h = !t || asClient || isTemplateClient(t.clientId) || !cl || !healthShown(cl) ? null : cl.health, lim = h && typeof h === "object" && typeof h.limits === "string" ? h.limits.trim() : "";
-    $("limitsNote").hidden = !lim; $("limitsText").textContent = lim; $("limitsNote").setAttribute("aria-label", lim ? "Injuries and limits: " + lim : "Injuries and Limits");
+    $("limitsNote").hidden = !lim; $("limitsText").textContent = lim; $("limitsNote").setAttribute("aria-label", lim ? "Injuries and Limits: " + lim : "Injuries and Limits");
   };
   const openGroups = new Map();                                     // "<client>/<group>" -> opened or folded by hand this session
   let histMemo = null;                                              // a workout opened from History: { client, id, y: where History was scrolled, under: where the client's page under it was }
@@ -2205,7 +2205,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     let at = 0; for (const t of list) if (countsAsSession(t)) at = Math.max(at, Date.parse(t.completedAt || t.lateCancel || "") || 0);
     return { k: "s", n: pr.left, renew: doneOf(p) === "renew", mark: "pk/" + p.id + "/" + (p.startedOn || "") + "/" + pr.packNo + "/s", at };
   }
-  const remindLead = (rn) => (rn.k === "s" ? rn.n + (rn.n === 1 ? " session left" : " sessions left") : (rn.renew ? rn.n === 0 : rn.n <= 1) ? (rn.renew ? "Renews today" : "Ends today") : (rn.renew ? "Renews in " : "") + rn.n + (rn.n === 1 ? " day" : " days") + (rn.renew ? "" : " left"));
+  const remindLead = (rn) => (rn.k === "s" ? rn.n + (rn.n === 1 ? " session left" : " sessions left") : (rn.renew ? rn.n === 0 : rn.n <= 1) ? (rn.renew ? "Renews Today" : "Ends Today") : (rn.renew ? "Renews in " : "") + rn.n + (rn.n === 1 ? " day" : " days") + (rn.renew ? "" : " left"));
   function remindPass() {                                            // his app, after each sync and each change of the setting: her plan carries the numbers while she is to see them (Coach and client), and none otherwise
     if (S.clientMode) return; const r = remindOf(), want = r.on && r.to === "both" ? { sessions: r.sessions, days: r.days } : null;
     for (const c of clients.values()) {
@@ -9052,7 +9052,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (others.length) { const d = effDate(t), when = d === today() ? "today" : "on " + whenDay(d); $("dayMoreText").textContent = others.length === 1 ? "Also " + when + ": " + (String(others[0].title || "").trim() || "Workout") : others.length + " more " + when; }   // "Also today: Core", "2 more on Nov 5"
     $("vTraining").classList.toggle("tpl", isTpl); $("useWrap").hidden = !isTpl || S.clientMode; { const d = $("delTraining"), w = isTpl ? "Delete Template" : "Delete Workout"; if (d.textContent !== w) d.textContent = w; }   // the foot's button names what goes, as its "…" and its question do (a template's page said "Delete workout": 30 Dec 2026)
     $("viewSeg").hidden = S.clientMode || isTpl || exOrderOn(); $("viewSeg").dataset.on = previewClient ? "client" : "coach"; { const sg = $("viewSeg"); if (sg.dataset.for !== t.id) { sg.dataset.for = t.id; if (typeof sg.getAnimations === "function") for (const x of sg.getAnimations({ subtree: true })) x.finish(); } } for (const b of $("viewSeg").querySelectorAll("button")) { const on = (b.dataset.view === "client") === previewClient; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); } if (!isTpl || S.renderedTraining !== t.id) $("usePick").hidden = true;   // the client list built for another template must not survive onto this one; v317: Coach | Client is in the top bar, never in Reorder's (as barFor has it), its lens on the side chosen (data-on, index.html), sliding only for a tap on the same workout: another workout opened in the other view lands at once (dataset.for, the v317 check round)
-    $("tTitle").placeholder = isTpl ? "Template name, e.g. Upper body A" : "Focus, e.g. Bench-press and back";
+    $("tTitle").placeholder = isTpl ? "Template name, e.g. Upper Body A" : "Focus, e.g. Bench Press and Back";
     paintLimits(t);                                                 // v299: the client's injuries and limits at the top, the coach's own look (a sync that changes only the client's record draws it too: it is outside the cards)
     paintFinish(t);
     const active = document.activeElement;

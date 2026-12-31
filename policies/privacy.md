@@ -6,33 +6,33 @@ This policy explains what information Fiala Fitness keeps in our training app, w
 
 You can open this policy at any time from the Privacy Policy links on the sign-in screen and in Settings. If you live in Washington or Nevada, or use the app while you're there, our Consumer Health Data Privacy Policy also applies to you. Its link is right under this one, on the sign-in screen and in Settings.
 
-## Who we are
+## Who We Are
 
-Fiala Fitness is a personal training business in the United States. Your coach plans your workouts in the app, and you log them on your phone. The app is for clients aged 13 and up. Your coach can also train a child under 13, who doesn't use the app, with a parent's or guardian's agreement (see "Children under 13"). For questions or requests about your information, write to michal@fialafitness.com.
+Fiala Fitness is a personal training business in the United States. Your coach plans your workouts in the app, and you log them on your phone. The app is for clients aged 13 and up. Your coach can also train a child under 13, who doesn't use the app, with a parent's or guardian's agreement (see "Children Under 13"). For questions or requests about your information, write to michal@fialafitness.com.
 
-## What we keep
+## What We Keep
 
 - **Your name and contact details.** Your name, email address and phone number. You give them to your coach, or when you create an account in the app, and your coach keeps them on your client profile. If you have an account, your password goes to our sign-in provider, which stores it only in scrambled (hashed) form. The app never stores it, and your coach can't see it.
-- **Your profile and plan.** Your date of birth, which your coach or you enter, so the app knows your age (your coach sees it under your name) and whether you're under 18 (so a parent or guardian agrees to your health details too) or under 13 (a child under 13 doesn't use the app: see "Children under 13"). Since December 11, 2026, it's part of your profile, not your health details; a date of birth saved before then is still deleted with your health details (for example, when you turn off Store Health Details). Your photo, if you add one or agree to your coach adding one. The app keeps only a small copy, without the location a camera can store in a photo. The unit you log weights in (lb or kg). Your goals: how many times a week you want to train, and any goals you or your coach write in words. Your training plan or session package, and earlier ones (for example, the sessions used and when it ends), whether your access is active or paused, the dates you're away (Time Away), the days before a package starts, and whether your coach messages you by Messages or WhatsApp.
+- **Your profile and plan.** Your date of birth, which your coach or you enter, so the app knows your age (your coach sees it under your name) and whether you're under 18 (so a parent or guardian agrees to your health details too) or under 13 (a child under 13 doesn't use the app: see "Children Under 13"). Since December 11, 2026, it's part of your profile, not your health details; a date of birth saved before then is still deleted with your health details (for example, when you turn off Store Health Details). Your photo, if you add one or agree to your coach adding one. The app keeps only a small copy, without the location a camera can store in a photo. The unit you log weights in (lb or kg). Your goals: how many times a week you want to train, and any goals you or your coach write in words. Your training plan or session package, and earlier ones (for example, the sessions used and when it ends), whether your access is active or paused, the dates you're away (Time Away), the days before a package starts, and whether your coach messages you by Messages or WhatsApp.
 - **Your workouts.** The workouts your coach plans for you, and what you log: weights, reps, times, distances and sets done. When you finish, skip, miss or move a workout (including when the app marks it finished for you because it was left open), when you log each exercise, which sessions were in person, and any session your coach counts as used because you cancelled late. Exercises you swap, reorder, skip or finish early, and any reason you pick, such as "No Time", "Travelling", "Sick", "Injury", "Fatigue" or "Discomfort". The notes you and your coach write on an exercise, with who wrote each note and when, and your coach's instructions.
 - **Your notes, videos and pictures to your coach.** What you send your coach on an exercise with Note or Video: your words, a video of your form of up to 2 minutes with a small picture taken from it, when you sent each, and when your coach first played each video. And what you send about where you train with Record Your Gym (for example, a hotel gym while you travel, so your coach can plan around the equipment there): your words, a video of up to 2 minutes or a picture of the place and its equipment, when you sent each, and when your coach first opened each video or picture. Your phone makes a video or picture smaller before it's sent, and nothing is sent until you tap the check mark. A video or picture of a gym can show other people who are there: film or photograph only what your coach needs to see, and leave people out of it where you can.
 - **Your coach's notes, videos and pictures to you.** What your coach sends you on an exercise, or about where you train: words, a video of up to 2 minutes with a small picture taken from it (or, about where you train, a picture), when each was sent, and when you first opened each video or picture. You see them in that exercise's (or your gym's) conversation and in the Coaching tab.
 - **Your coach's private notes.** Notes your coach writes about you and your training, and videos your coach keeps for themselves on an exercise (for example, of your form in a session). They stay with your coach: the app never sends them to your phone, and your coach leaves them out of any monthly report sent to you.
 - **Your health details and your time zone.** See the next two sections.
-- **Your notifications, if you turn them on** (Settings → Notifications). For each phone or computer you turn them on for: the address its alert service gave it for alerts, the keys that lock an alert for that device alone, what kind of device it is (for example, iPhone), and when you turned them on and last opened the app there. Also which alerts you want, how long before a workout your reminder comes, and your phone's time zone, so your alerts come at the right time (see "Your time zone"). And for two weeks, a list of the alerts sent to you and about you: which workout, note or package each was about, and when, but not its words. We keep a note of which packages you've already had a reminder about for longer, so the same reminder doesn't come twice.
+- **Your notifications, if you turn them on** (Settings → Notifications). For each phone or computer you turn them on for: the address its alert service gave it for alerts, the keys that lock an alert for that device alone, what kind of device it is (for example, iPhone), and when you turned them on and last opened the app there. Also which alerts you want, how long before a workout your reminder comes, and your phone's time zone, so your alerts come at the right time (see "Your Time Zone"). And for two weeks, a list of the alerts sent to you and about you: which workout, note or package each was about, and when, but not its words. We keep a note of which packages you've already had a reminder about for longer, so the same reminder doesn't come twice.
 - **Your privacy choices.** Your answers to the app's questions about health details, sharing them in an emergency, and your time zone, and when you gave each one. If you agreed to store health details on a paper form instead, that you signed it, whether you ticked its box for sharing in an emergency (and, if you're under 18, that your parent or guardian signed it too) and the date. If you're under 18, also that you're under 18, and your parent's or guardian's answer and when they gave it, with the name they typed if they agreed.
 - **Technical information.** When your phone loads the app or connects to the companies that run it, they receive your device's internet (IP) address and basic browser details, and may keep them in their logs. Our sign-in provider also records when you sign in, and may keep the address and browser you signed in from, to keep your account secure. We don't add these to your profile.
 
-## Your health details
+## Your Health Details
 
 Your health details are optional. They're what you see on two pages of the app:
 
 - **Health Details:** your sex, height and body weight.
 - **Health & Safety:** your injuries and limits, medical conditions, medications and allergies, whether you're pregnant, your emergency contact and your doctor (as you write them, for example a name, relationship and phone number).
 
-**You agree first.** Before any health details are stored, the app asks you once: "Store your health details?" The question lists these details and says what they're for: your coach plans your workouts around them, to keep your training safe. It covers both what you enter in the app and what you tell your coach. It says that only you and your coach can see them, and how to withdraw. You can tap Don't Allow or Agree. Both are equally easy, and nothing else in the app depends on your answer. Until you agree, nothing new is stored, and your coach can't add or change your health details. Once you've agreed, you and your coach can both enter them. If you're under 18, a parent or guardian agrees too (see "Clients under 18").
+**You agree first.** Before any health details are stored, the app asks you once: "Store your health details?" The question lists these details and says what they're for: your coach plans your workouts around them, to keep your training safe. It covers both what you enter in the app and what you tell your coach. It says that only you and your coach can see them, and how to withdraw. You can tap Don't Allow or Agree. Both are equally easy, and nothing else in the app depends on your answer. Until you agree, nothing new is stored, and your coach can't add or change your health details. Once you've agreed, you and your coach can both enter them. If you're under 18, a parent or guardian agrees too (see "Clients Under 18").
 
-**Sharing in an emergency is a separate choice.** Right after you agree, the app asks a second question: "Share in an Emergency?" It asks whether, if there's an emergency during training, your coach may give your health details to emergency services, your emergency contact or your doctor to get you help. You can tap Don't Allow or Allow, and your health details are stored either way. You can change this answer anytime with the Share in an Emergency switch in Settings → Privacy: turning it off stops the sharing and deletes nothing. You can also stop it by telling your coach or writing to michal@fialafitness.com, and we'll record it within 15 days. If you agreed to store health details before we asked this separately, the app asks you the next time you open it (if your access is paused, once it's active again). If you're under 18, your parent or guardian answers it (see "Clients under 18").
+**Sharing in an emergency is a separate choice.** Right after you agree, the app asks a second question: "Share in an Emergency?" It asks whether, if there's an emergency during training, your coach may give your health details to emergency services, your emergency contact or your doctor to get you help. You can tap Don't Allow or Allow, and your health details are stored either way. You can change this answer anytime with the Share in an Emergency switch in Settings → Privacy: turning it off stops the sharing and deletes nothing. You can also stop it by telling your coach or writing to michal@fialafitness.com, and we'll record it within 15 days. If you agreed to store health details before we asked this separately, the app asks you the next time you open it (if your access is paused, once it's active again). If you're under 18, your parent or guardian answers it (see "Clients Under 18").
 
 **If you don't use the app.** If you train with your coach in person and don't use the app, you can agree on a paper form instead, which says the same as the questions in the app, with a separate box for sharing in an emergency. Your coach keeps the signed form and records in the app that you signed it, and the date. Only then can your coach add or change your health details.
 
@@ -44,13 +44,13 @@ Your health details are optional. They're what you see on two pages of the app:
 
 **How we use them.** To keep your training safe: your coach plans your workouts around them, sees your injuries and limits at the top of your workouts, and can call your emergency contact from the app if something happens. We use them for nothing else.
 
-**Other health information in your workouts.** Some reasons you can pick also say something about your health: "Sick" or "Injury" when you skip a workout, and "Fatigue" or "Discomfort" when you skip an exercise or finish it early. So can a note on an exercise, such as "knee sore on the last set", or a video of your form. Giving a reason or writing a note is always optional. These are part of your workout log, not your health details: the agreement above doesn't cover them, and turning health details off doesn't delete them. We keep them without a separate agreement because they're part of the coaching you ask us for, and we use them only to plan and adjust your training. Your Progress page's Attendance card lists the reasons you gave for skipping workouts (you and your coach see it). While your access is active and your plan hasn't ended, you can delete a note or video yourself (otherwise, ask us), and you can ask us to delete a reason (see "See, correct or delete your information"). Like your health details, they're never sold or used for ads. Your coach's Progress page points out an exercise you cut short for discomfort on two or more days within four weeks, and your monthly report can show the reasons you gave for cutting an exercise short, and your exercise notes.
+**Other health information in your workouts.** Some reasons you can pick also say something about your health: "Sick" or "Injury" when you skip a workout, and "Fatigue" or "Discomfort" when you skip an exercise or finish it early. So can a note on an exercise, such as "knee sore on the last set", or a video of your form. Giving a reason or writing a note is always optional. These are part of your workout log, not your health details: the agreement above doesn't cover them, and turning health details off doesn't delete them. We keep them without a separate agreement because they're part of the coaching you ask us for, and we use them only to plan and adjust your training. Your Progress page's Attendance card lists the reasons you gave for skipping workouts (you and your coach see it). While your access is active and your plan hasn't ended, you can delete a note or video yourself (otherwise, ask us), and you can ask us to delete a reason (see "See, Correct or Delete Your Information"). Like your health details, they're never sold or used for ads. Your coach's Progress page points out an exercise you cut short for discomfort on two or more days within four weeks, and your monthly report can show the reasons you gave for cutting an exercise short, and your exercise notes.
 
-**Who sees them.** Only you and your coach can see your health details in the app. They're stored with our database provider, on your phone and your coach's devices, and in backup copies (see "Who else handles it"), and are never sold or used for ads. We share them with no one else, except, if you allowed it, with emergency services, your emergency contact or your doctor to get you help in an emergency during training, when the law requires it, or with your written permission.
+**Who sees them.** Only you and your coach can see your health details in the app. They're stored with our database provider, on your phone and your coach's devices, and in backup copies (see "Who Else Handles It"), and are never sold or used for ads. We share them with no one else, except, if you allowed it, with emergency services, your emergency contact or your doctor to get you help in an emergency during training, when the law requires it, or with your written permission.
 
 We're a personal training business, not a doctor's office or health plan, so the U.S. medical-privacy law HIPAA doesn't apply to the app. We still treat your health details as sensitive and protect them as this policy describes.
 
-## Your time zone
+## Your Time Zone
 
 The app reads your phone's time-zone setting (for example, "Asia/Tokyo"). It doesn't use GPS, ask for your location, or learn your address. A time zone covers a wide area and is named after one of its cities, which may not be where you are: all of Japan is "Asia/Tokyo", so someone in Osaka shows as "Tokyo".
 
@@ -59,9 +59,9 @@ The app reads your phone's time-zone setting (for example, "Asia/Tokyo"). It doe
 - **You can change your mind at any time** with the Share Time Zone with Coach switch in Settings → Privacy (while your access is paused, you can turn sharing off but not on). If you tap Don't Allow, or turn sharing off later, the app stops sending your time zone to your coach and deletes the last one saved. Your choice, and when you made it, is saved with your account, so an update or a new phone won't change it. Everything else in the app works the same either way.
 - **Before we started asking.** From November 18, 2026, until [Effective date], the app sent clients' time zones without asking first. On [Effective date], we deleted the time zones saved that way for every client who hadn't tapped Allow, so your coach sees yours again only if you tap Allow. The time zone kept with each finished workout wasn't affected.
 - **If you turn on notifications,** your phone also sends its time zone while you use the app, only so your alerts come at the right time where you are. This is separate from sharing your time zone with your coach: the app never shows your coach this one. We keep only the latest one, and delete it once none of your phones or computers gets alerts any more.
-- **We keep only your latest shared time zone** (each one replaces the last), plus the one saved with each finished workout and, while your notifications are on, the one for your alerts. Only you and your coach see your shared time zone in the app. All of them are stored with our database provider and in the copies described under "Who else handles it", and are never sold or used for ads.
+- **We keep only your latest shared time zone** (each one replaces the last), plus the one saved with each finished workout and, while your notifications are on, the one for your alerts. Only you and your coach see your shared time zone in the app. All of them are stored with our database provider and in the copies described under "Who Else Handles It", and are never sold or used for ads.
 
-## Children under 13
+## Children Under 13
 
 The app is for ages 13 and up: a child under 13 never signs in to it, and nothing is collected from a child through it. Your coach can still train a child under 13, with a parent's or guardian's agreement. For a child under 13, we keep only:
 
@@ -82,7 +82,7 @@ We never keep a child's own email address, phone number, sign-in, photo, health 
 
 **When a child turns 13,** they can have their own sign-in, and this policy applies to them as to any client aged 13 to 17: they agree in the app, and a parent or guardian agrees too.
 
-## Clients under 18
+## Clients Under 18
 
 If you're 13 to 17, all of this policy applies to you, and:
 
@@ -95,7 +95,7 @@ If you're 13 to 17, all of this policy applies to you, and:
 - **We use your information only to coach you.** We never sell it, use it for ads, or use it to make automated decisions with legal or similarly significant effects on you, and we keep it only as long as this policy says.
 - **You can remove what you've entered.** In the app, you can change your date of birth or your health details, clear any Health & Safety entry, or turn off Store Health Details to delete them all; delete a note, video or picture you sent on an exercise or about where you train; clear a weight or reps you logged; change or clear your goals; and remove your photo. While your access is paused, your health details can't be changed in the app: turn off Store Health Details to delete them all, or ask us. While your parent's or guardian's agreement is awaited, they can't be changed either: turn off Store Health Details, or ask us to delete them all, and change a single detail once they agree. While your access is paused or your plan has ended, the app doesn't show your workouts: ask us to remove something from them. For anything else you've entered, such as a reason you gave for skipping a workout, write to michal@fialafitness.com and we'll remove it. Removing something doesn't guarantee that every copy is gone at once: copies can stay in backups for up to six months, and a monthly report your coach already sent you keeps what it showed.
 
-## How we use your information
+## How We Use Your Information
 
 We use it only to provide your coaching:
 
@@ -103,7 +103,7 @@ We use it only to provide your coaching:
 - to show you and your coach your progress (for example attendance, your best lifts and the lifts getting stronger), and to make a monthly report of your workouts that your coach may send you;
 - to alert your coach, on your coach's own phone or computer, when you finish, skip or move a workout, send a note, video or picture, or update Health & Safety;
 - to alert you, on your own phone or computer, if you turn on notifications there: before a workout that has a time, when a workout you started is still open an hour after your last set, when your coach adds or moves workouts or sends you a note, video or picture, and when your package is running out;
-- to keep your training safe (see "Your health details");
+- to keep your training safe (see "Your Health Details");
 - if you allow it, to show your coach your time zone's city and your local time, so your coach can plan around your day;
 - to ask for your choices and keep a record of them, and to know when a client is under 18, so the app also asks a parent or guardian;
 - to let you and your coach message each other by text or WhatsApp, using the phone numbers in the app;
@@ -112,7 +112,7 @@ We use it only to provide your coaching:
 
 We never sell your information, rent it, or share it for advertising. The app shows no ads and uses no advertising or analytics tools. We don't use your information to make automated decisions with legal or similarly significant effects on you, and we don't collect, use or sell it to train large language models (the kind of AI behind chatbots).
 
-## Who else handles it
+## Who Else Handles It
 
 A few companies run parts of the app for us:
 
@@ -129,13 +129,13 @@ Your coach's app keeps a copy of your information on your coach's own devices, s
 
 Apart from these, we share your information only if you ask us to, if the law requires it (for example, a court order), or to get you help in an emergency (your health details only if you allowed it).
 
-## What's stored on your phone
+## What's Stored on Your Phone
 
 So the app works without a signal, it keeps some things on your phone, in your browser's storage for this app: a copy of your workouts and profile (your health details and privacy choices included), changes waiting to be sent (a video or picture you're sending included), your sign-in and email address (so you stay signed in), your photo, your notification settings and the app's own files. A few settings, such as your Appearance choice and the page you had open, are kept there too. The app itself sets no cookies.
 
 Signing out removes your workouts, profile, photo, notification settings, sign-in and email address from that phone, and its alerts stop. A video or picture that hasn't finished sending is removed too, and isn't sent. The app's own files and those few settings stay. If you share a phone, sign out when you're done.
 
-## How long we keep it
+## How Long We Keep It
 
 - **Your account, profile, workouts, notes and photo** are kept until you ask us to delete them, including after you stop training with us, so your history is still there: your coach can see it, and so can you, in the app while your access is active and your plan hasn't ended, or by asking us for a copy. Notes you sent on a workout your coach later deleted stay with your coach and aren't shown to you in the app: ask us to see or delete them.
 - **Videos and pictures you send your coach** are deleted, a video with its small picture, 7 days after your coach first opens them (plays a video, or opens a picture), or 30 days after you send them if your coach never does; the words you sent with them stay, like your other notes. You can delete one sooner in the app (Note or Video, or Record Your Gym, then Delete). If your coach saves a copy of a video or picture to look back on your progress or your gym, that copy is kept on your coach's own phone or computer (for example in Photos, which may keep it in your coach's iCloud) until you ask us to delete it or your information.
@@ -144,12 +144,12 @@ Signing out removes your workouts, profile, photo, notification settings, sign-i
 - **Your shared time zone:** only the latest one, deleted when you stop sharing. **The time zone saved with a finished workout** is kept as long as that workout.
 - **Your notifications:** a phone's or computer's address for alerts is deleted when you turn off Allow Notifications there, when you sign out there, or when its alert service tells us it no longer works; the time zone for your alerts, once none of your phones or computers gets alerts any more; the list of alerts sent, after two weeks. Which alerts you want, and which packages you've already had a reminder about, are kept until your information is deleted.
 - **The record of your privacy choices,** and the paper form if you signed one, are kept until your information is deleted.
-- **A child's information (under 13)** is deleted when their training with us ends, or within 15 days of a parent or guardian asking (see "Children under 13").
+- **A child's information (under 13)** is deleted when their training with us ends, or within 15 days of a parent or guardian asking (see "Children Under 13").
 - **The copy on your phone** stays until you sign out.
 - **Backups:** deleted information can remain in backup copies (our database provider's and your coach's) for up to six months, until those copies are replaced. If we ever restore one, we delete again what you asked us to delete. When your coach restores the app from one of their copies, what you deleted in the app since stays deleted, unless it was in a workout, an exercise or an account that had been deleted too and comes back from the copy. Restoring our database provider's copy could bring back anything deleted after that copy was made. Either way, we tell you and delete it again.
 - **An account that isn't linked to a client profile:** if you create an account but don't train with us, we keep only your sign-in account, with the name, email address and phone number you gave, and delete it when you ask.
 
-## See, correct or delete your information
+## See, Correct or Delete Your Information
 
 - **See it.** Your workouts, exercise notes, progress, profile, health details and photo are in the app (your workouts, notes and progress while your access is active and your plan hasn't ended; notes you sent on a workout your coach later deleted aren't shown there, so ask us for them). For a copy of everything we keep about you, including what we've worked out from it (such as your age), write to michal@fialafitness.com. We'll send it in a common file format you can take elsewhere.
 - **Correct it.** In Settings → Personal Details, change your date of birth. In Settings, change your health details, Health & Safety entries, photo and weight unit. Correct the weights, reps and notes you logged in your workouts. To correct your name, email address or phone number, ask your coach. While your access is paused or your plan has ended, ask us to correct what the app doesn't let you change. While a parent's or guardian's agreement is awaited, your health details can be corrected once they agree.
@@ -160,7 +160,7 @@ We don't sell your information, use it for targeted advertising or use it to mak
 
 We answer within 30 days, free of charge, and we won't treat you differently for using these rights. To protect your information, we may ask you to send your request from the email address on your account. You don't need an account to make a request. If we can't do what you ask, we'll tell you why. You can then ask us to look at it again (an appeal) by replying to our answer or writing to michal@fialafitness.com. We'll give you our decision in writing within 45 days, and if we still say no, we'll tell you how to complain to your state's attorney general.
 
-## How we keep it safe
+## How We Keep It Safe
 
 - Each client can reach only their own information. The database enforces this itself: it checks who is signed in on every request, clients never read the database tables directly, and your coach's private notes are removed before your information reaches your phone.
 - You sign in with your email address and a password of at least 8 characters, and you must confirm your email address before you can see anything.
@@ -170,24 +170,24 @@ We answer within 30 days, free of charge, and we won't treat you differently for
 
 No system is perfectly secure. If a breach ever affects your information, we'll tell you promptly, as the law requires.
 
-## Do Not Track and tracking across sites
+## Do Not Track and Tracking Across Sites
 
 Some browsers can send a "Do Not Track" signal. The app doesn't track you across other websites or apps and has no advertising or analytics tools, so it works the same whether or not your browser sends that signal.
 
 Google (Fonts and YouTube) and GitHub serve many websites, so they may see your device's internet address on other sites too. Their own privacy policies cover what they do with it. Apart from the companies named in this policy, no one collects information through the app.
 
-## Where we coach
+## Where We Coach
 
 Fiala Fitness coaches people who live in the United States or Canada (outside Quebec). If you live in the United States or Canada and you're only travelling, you can keep using the app as usual. If you plan to move to another country or to Quebec, please tell your coach first: we may need to update this policy before we can keep coaching you there.
 
-## If you live in Canada
+## If You Live in Canada
 
 Your information is stored in the United States by our database provider, Supabase, so courts and authorities there may be able to reach it under US law. The owner of Fiala Fitness is responsible for our privacy practices and is the person in charge of protecting your information: michal@fialafitness.com. If a breach of your information could cause you significant harm, we'll tell you, and the Office of the Privacy Commissioner of Canada, as soon as we can. If you're not satisfied with how we handle your information, you can complain to the Office of the Privacy Commissioner of Canada (priv.gc.ca).
 
-## Changes to this policy
+## Changes to This Policy
 
 If we change this policy, we'll post the new version in the app with a new date at the top. If a change is important, such as keeping a new kind of information or using a new company, we'll tell you before it takes effect, by email or text message, and ask for your consent where the law requires it.
 
-## Contact us
+## Contact Us
 
 For questions or requests about your information, write to Fiala Fitness at michal@fialafitness.com.

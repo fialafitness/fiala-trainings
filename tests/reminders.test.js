@@ -41,12 +41,12 @@ test("read once: Clear (or a tap) reads it; the next package's own heads-up is n
   page(plan10(), { remind: { on: false } }); assert.deepStrictEqual(pkItems(), []);
 });
 
-test("a Time package: days left as its card counts them, renewing (Renews in 2 days) or ending (Ends today); a package that pauses, renewed ahead of time, is not due", () => {
+test("a Time package: days left as its card counts them, renewing (Renews in 2 days) or ending (Ends Today); a package that pauses, renewed ahead of time, is not due", () => {
   const start = day(-26);   // 4 weeks from 26 days ago: 2 days left
   page({ id: "pc", name: "Concierge Month", kind: "monthly", size: 8, startedOn: start, whenDone: "renew" });
   assert.deepStrictEqual(pkItems(), ["Renews in 2 days · Concierge Month"]);
   page({ id: "pm", name: "4-Week Program", kind: "monthly", startedOn: day(-27), until: day(0) });
-  assert.deepStrictEqual(pkItems(), ["Ends today · 4-Week Program"]);
+  assert.deepStrictEqual(pkItems(), ["Ends Today · 4-Week Program"], "as her package card and his Clients list write it");
   page({ id: "pm", name: "4-Week Program", kind: "monthly", startedOn: day(-20), until: day(7) });
   assert.deepStrictEqual(pkItems(), [], "a week left");
   page({ id: "pp", name: "Virtual 10", kind: "sessions", size: 10, startedOn: day(-60), adjust: 8, whenDone: "pause", packs: 2 });

@@ -108,6 +108,23 @@ export const TEST = { title: "Test Alert", body: "Alerts from Fiala work on this
 export const ALERT_TTL = 86400;   // a phone that is off gets it for a day, or for as long as the database says it is worth showing (a reminder: until the workout starts); the app keeps the rest anyway
 const text = (v) => String(v == null ? "" : v).trim();
 const cut = (s, n) => { const c = [...s]; return c.length > n ? c.slice(0, n - 1).join("").trimEnd() + "\u2026" : s; };   // by whole characters: a lock screen shows a few lines, and a push carries 4 KB at most
+// an exercise's name and a reason as the app shows them (Apple's capitals, the owner's rule of 30 Dec 2026: "Dumbbell Bench Press", "No Time"). The records keep
+// them as they were typed. These are the app's own lines, `titled` of app/util.js and `reasonText` of app/model.js, letter for letter, because this file stands
+// alone on Supabase: change them there and here together (alerts.test.js compares the two)
+const LITTLE = /^(?:a|an|the|and|but|or|nor|for|so|yet|as|to|of|in|on|at|by|from|with|into|onto|over|off|per|via|vs|n|w|x)$/, UNITS = /^(?:min|sec|s|m|km|cm|mm|ft|kg|lbs?)$/, SHORT = /^(?:db|bb|kb|ez|rdl|trx|ghd)$/i;
+export const titled = (text) => { const s = String(text == null ? "" : text); return s.replace(/[\p{L}\d][\p{L}\p{M}\d'\u2019.]*/gu, (w, at) => {
+  if (SHORT.test(w)) return w.toUpperCase();
+  if (!/^\p{Ll}/u.test(w) || /\p{Lu}/u.test(w)) return w;
+  const was = s.slice(0, at), next = s.slice(at + w.length), c = w[0].toUpperCase(), up = c[0] + c.slice(1).toLowerCase() + w.slice(1);   // (a letter that becomes two, as a pasted "fl" in one: "Flat")
+  if (UNITS.test(w) && /\d\s?$/.test(was)) return w;
+  if (!LITTLE.test(w)) return up;
+  if (w === "w" && next[0] === "/") return w;
+  if (/[\p{L}\d]-$/u.test(was)) return next[0] === "-" ? w : up;   // "Stir-the-Pot", but "Bent-Over"
+  if (next[0] === "-" || /(?:^|[(\[,;:/+&\u00b7\u2013\u2014"\u201c]|\s-)\s*$/.test(was) || /^\s*(?:$|[)\],;:/+&\u00b7\u2013\u2014"\u201d?!]|-\s)/.test(next)) return up;
+  return (/^(?:in|on|over|off)$/.test(w) && /^\s+(?:and|or|with|to|for|of|from|at|into)\s/.test(next)) || (w === "over" && /\bbent\s$/i.test(was)) ? up : w;
+}); };
+const REASON_SHOWN = new Map([["No time", "No Time"], ["Rest day", "Rest Day"], ["Short on time", "Short on Time"]]);
+export const reasonText = (r) => { const s = String(r || "").trim(); return REASON_SHOWN.get(s) || s; };
 const setsDone = (r) => { const n = parseInt(r && r.setsDone, 10); return Number.isFinite(n) ? Math.min(20, Math.max(0, n)) : (r && r.done ? 20 : 0); };   // as doneCount in app/model.js
 // the day and the time in American words: what a phone's older worker shows. The app's own worker writes them anew as that phone writes a day and a time (`when`)
 const daysOff = (d, today) => Math.round((Date.parse(d + "T12:00:00Z") - Date.parse(today + "T12:00:00Z")) / 864e5);   // how many days from today; no number when either is none
@@ -127,32 +144,33 @@ const whenBody = (w, today) => {
 // one alert as the phone gets it: the client's name, what happened in the Inbox's own words (ibWords in app/main.js: tests compare the two),
 // its own name (a repeat takes the first one's place), and what a tap opens
 export function alertOf(a) {
-  const title = text(a.title) || "Workout", ex = text(a.exercise) || "Exercise", said = text(a.text), open = { k: a.kind, c: a.client, t: a.training, r: a.row, p: a.post };
+  const title = text(a.title) || "Workout", ex = titled(text(a.exercise)) || "Exercise", said = text(a.text), open = { k: a.kind, c: a.client, t: a.training, r: a.row, p: a.post };
   let body = "", when = null;
   if (a.kind === "done") { const rows = (Array.isArray(a.rows) ? a.rows : []).filter(Boolean), n = rows.filter((r) => r.done && (setsDone(r) > 0 || (Array.isArray(r.repsDone) ? r.repsDone : []).some((v) => text(v)))).length; body = "Finished " + title + " \u00b7 " + n + " of " + rows.length + (rows.length === 1 ? " exercise" : " exercises"); }
-  else if (a.kind === "skip") body = "Skipped " + title + (text(a.reason) ? " \u00b7 " + text(a.reason) : "");
+  else if (a.kind === "skip") body = "Skipped " + title + (text(a.reason) ? " \u00b7 " + reasonText(a.reason) : "");
   else if (a.kind === "move") { when = { a: "Moved " + title + " \u00b7 to ", d: text(a.date), t: timeWords(a.time) ? a.time : "", z: a.had && !timeWords(a.time) ? ", no time" : "" }; body = whenBody(when); }
   else if (a.kind === "note") { const what = !a.media ? "Note" : a.media === "jpg" ? "Picture" : "Video"; body = (a.gym ? "Gym " + what.toLowerCase() : what + " on " + ex) + (said ? ": " + said : ""); }
   else if (a.kind === "health") body = "Updated Health & Safety";   // never what: it may stand on a locked phone
   else return null;
   return { title: text(a.name) || "Client", body: cut(body, 300), tag: a.event, open: JSON.parse(JSON.stringify(open)), ...(when ? { when } : {}) };
 }
-// how long is left before a workout: the alert's own lead when it goes in time ("in 1 hour", "tomorrow", "now"), else what is really left, from
+// how long is left before a workout: the alert's own lead when it goes in time ("in 1 Hour", "Tomorrow", "Now"), else what is really left, from
 // three hours up in hours alone. The app's worker says it anew as the alert shows, by the very same lines (leadWords in sw.js): a phone that was
 // off, or had no signal, gets it late
 const leadWords = (left, lead, tomorrow) => {
   const l = Number(lead) || 0, real = Math.max(0, Math.round(Number(left) || 0)), near = Math.abs(real - l) <= 2 ? l : real, m = near < 180 ? near : Math.round(near / 60) * 60, h = Math.floor(m / 60), r = m % 60, of = (n, w) => n + " " + w + (n === 1 ? "" : "s");
-  return l === 1440 && tomorrow ? "tomorrow" : m < 1 ? "now" : "in " + [h ? of(h, "hour") : "", r ? of(r, "minute") : ""].filter(Boolean).join(" ");
+  return l === 1440 && tomorrow ? "Tomorrow" : m < 1 ? "Now" : "in " + [h ? of(h, "Hour") : "", r ? of(r, "Minute") : ""].filter(Boolean).join(" ");
 };
 const COACH = "Michal";                                              // the one coach, by the first name the app itself uses
-// one alert to a client as the phone gets it: the words of the pictures of 23 to 29 Dec 2026. What the coach did comes from the coach by name, as a message would;
+// one alert to a client as the phone gets it: the words of the pictures of 23 to 29 Dec 2026, its title with Apple's capitals since 30 Dec 2026 (the
+// owner's "Fix everything everywhere"; a question put to the client, "Did you finish Upper Body?", stays a sentence, as on the app's own cards). What the coach did comes from the coach by name, as a message would;
 // what the clock brings says what it is. c: whose it is, so a phone since signed in to another account opens nothing of it;
 // d: the day a new or moved workout is on, so a phone that still holds the old one waits for its own sync
 export function herAlertOf(a) {
   const title = text(a.title), open = { k: a.kind, c: a.client, t: a.training, r: a.row, p: a.post, d: ["new", "shift"].includes(a.kind) ? a.date : undefined }, n = Number(a.n) || 0; let head = COACH, body = "", when = null;
   if (a.kind === "soon") {
     const what = (a.person ? "Session with " + COACH : "Workout") + " "; head = what + leadWords(a.left, a.lead, daysOff(text(a.date), text(a.today)) === 1);
-    when = a.person ? { a: (title ? title + " \u00b7 " : "") + (a.virtual ? "Virtual" : "In person") + " \u00b7 ", d: "", t: text(a.time), z: "" } : { a: (title || "Workout") + " \u00b7 ", d: text(a.date), t: text(a.time), z: "", n: 1 };
+    when = a.person ? { a: (title ? title + " \u00b7 " : "") + (a.virtual ? "Virtual" : "In Person") + " \u00b7 ", d: "", t: text(a.time), z: "" } : { a: (title || "Workout") + " \u00b7 ", d: text(a.date), t: text(a.time), z: "", n: 1 };
     if (Number(a.starts) > 0) Object.assign(when, { h: what, m: Number(a.starts), l: Number(a.lead) || 0, o: text(a.date) + "T" + text(a.time) });
   } else if (a.kind === "left") {
     const of = Number(a.of) || 0; head = "Did you finish " + (title || "your workout") + "?"; body = (n >= of && of > 2 ? "All " + of : n + " of " + of) + (of === 1 ? " set" : " sets") + " done";
@@ -162,12 +180,12 @@ export function herAlertOf(a) {
   } else if (a.kind === "shift") {
     if (n === 1) when = { a: "Moved " + (title || "a workout") + " \u00b7 to ", d: text(a.date), t: timeWords(a.time) ? a.time : "", z: a.had && !timeWords(a.time) ? ", no time" : "", n: 2 }; else body = "Moved " + n + " workouts";
   } else if (a.kind === "say") {
-    const what = !a.media ? "Note" : a.media === "jpg" ? "Picture" : "Video", said = text(a.text); body = (a.gym ? "Gym " + what.toLowerCase() : what + " on " + (text(a.exercise) || "Exercise")) + (said ? ": " + said : "");
+    const what = !a.media ? "Note" : a.media === "jpg" ? "Picture" : "Video", said = text(a.text); body = (a.gym ? "Gym " + what.toLowerCase() : what + " on " + (titled(text(a.exercise)) || "Exercise")) + (said ? ": " + said : "");
   } else if (a.kind === "pack") {
-    const next = a.renew ? "The next one starts by itself." : "Message " + COACH + " about the next one.", days = n + (n === 1 ? " day" : " days");
-    if (a.k === "s") { head = n + (n === 1 ? " session left" : " sessions left"); body = "Your package is almost used up. " + next; }
-    else if (a.renew) { head = "Package renews " + (n <= 1 ? "tomorrow" : "in " + days); body = next; }
-    else { head = n <= 1 ? "Package ends today" : days + " left"; body = (n <= 1 ? "" : "Your package is almost over. ") + next; }
+    const next = a.renew ? "The next one starts by itself." : "Message " + COACH + " about the next one.", days = n + (n === 1 ? " Day" : " Days");
+    if (a.k === "s") { head = n + (n === 1 ? " Session Left" : " Sessions Left"); body = "Your package is almost used up. " + next; }
+    else if (a.renew) { head = "Package Renews " + (n <= 1 ? "Tomorrow" : "in " + days); body = next; }
+    else { head = n <= 1 ? "Package Ends Today" : days + " Left"; body = (n <= 1 ? "" : "Your package is almost over. ") + next; }
   } else return null;
   if (when) body = whenBody(when, text(a.today));
   return { title: head, body: cut(body, 300), tag: a.event, open: JSON.parse(JSON.stringify(open)), ...(when ? { when } : {}) };
@@ -225,7 +243,7 @@ export async function handle(req, env = (k) => Deno.env.get(k), net = fetch) {
   if (!base || !d) { console.error(!base ? "push: SUPABASE_URL is not set" : env("VAPID_PRIVATE_KEY") ? "push: the secret VAPID_PRIVATE_KEY could not be read as a key" : "push: the secret VAPID_PRIVATE_KEY is not set"); return json({ error: "not set up", why: base ? "secret" : "url" }, 503); }   // never the value (check round 2, C3); which step, for the app's words (round 4, H5)
   let body = null; try { body = await req.json(); } catch (_) {}
   const own = !!body && body.kind === "deliver";                    // the database's own call: no sign-in, a key that works once (push_take refuses any other)
-  if (own && !/^[0-9a-f]{64}$/.test(String(body.key || ""))) return json({ error: "unknown", clients: true }, 400);   // clients: this copy knows the clients' alerts (the check after a deploy asks so)
+  if (own && !/^[0-9a-f]{64}$/.test(String(body.key || ""))) return json({ error: "unknown", clients: true, names: true }, 400);   // clients: this copy knows the clients' alerts; names: it says a name as the app shows it (the check after a deploy asks so)
   if (!own && !/^Bearer \S+$/.test(auth)) return json({ error: "not signed in" }, 401);
   if (!(await keyOk(d, pub))) { console.error("push: the secret VAPID_PRIVATE_KEY is not the private half of the app's key"); return json({ error: "not set up", why: "secret" }, 503); }   // the whole secret before the request's body, so the app's look (any other kind, answered 400 below) hears of a wrong one too (check round 16, AG1: it answered 400, and the app ordered a lock for an alert that could not come)
   if (own) {                                                        // answered at once: the database waits 5 seconds at most, a push service may take longer

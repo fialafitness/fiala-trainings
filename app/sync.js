@@ -1109,7 +1109,7 @@ async function syncDownNow(routine, counted) {
         if (ui.offlineFromMirror()) return false;               // no signal: the last synced copy stands in
         ui.showProblem("Couldn\u2019t load your workouts \u00b7 check your signal and tap Try Again"); return false;
       }
-      if (S.myClientId) { ui.$("status").textContent = "Couldn\u2019t sync \u00b7 " + (res.error.message || "server error"); return false; }   // the workouts are on the screen already: a failed refresh is a line in the header, not a page
+      if (S.myClientId) { ui.$("status").textContent = "Couldn\u2019t Sync \u00b7 " + (res.error.message || "server error"); return false; }   // the workouts are on the screen already: a failed refresh is a line in the header, not a page
       ui.showProblem("Couldn\u2019t load your workouts \u00b7 " + (res.error.message || "server error") + " \u00b7 tap Try Again"); return false;
     }
     c = { data: res.data.clients || [] }; t = { data: res.data.trainings || [] };
@@ -1128,7 +1128,7 @@ async function syncDownNow(routine, counted) {
     if (c.error || t.error) {
       const err = c.error || t.error;
       if (/ft_clients|ft_trainings|relation/i.test(err.message)) { ui.$("status").textContent = "Run supabase/cloud.sql first"; return false; }
-      if (isOffline(err)) { S.offline = true; if (ui.noSignal) ui.noSignal(); ui.setStatus(); } else { ui.$("status").textContent = "Couldn\u2019t sync \u00b7 " + (err.message || "server error"); }
+      if (isOffline(err)) { S.offline = true; if (ui.noSignal) ui.noSignal(); ui.setStatus(); } else { ui.$("status").textContent = "Couldn\u2019t Sync \u00b7 " + (err.message || "server error"); }
       return false;                                           // the device copy stays on screen
     }
     dropStaleMarks();
