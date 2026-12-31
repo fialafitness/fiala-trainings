@@ -26,11 +26,11 @@ await runScene(async (p) => {
     await p.evalJs(`(async () => { document.getElementById("bnCrumb").click(); await __wait(800); return true; })()`);
     const r = await p.evalJs(`({ so: __i.fns.settingsPage().open || "", videosOwn: document.getElementById("vidOwn").classList.contains("on") })`); await p.evalJs(`__leave()`); return r; });
 
-  // R6-2: Notes on his side, another client's message, Show Conversation, Back; the swipe back to Notes brings in no filter (his side has none)
+  // R6-2: Notes on his side, another client's message, Show Conversation, Back, Back (that client's Notes, then their page: the owner's rule of 30 Dec 2026); the swipe back to Notes brings in no filter (his side has none)
   await own("swipeFilter", async () => {
     await p.evalJs(`(() => { __i.fns.forceSwipe(true); return true; })()`);
     await p.evalJs(`(async () => { await __notesSeed({ view: "client" }); __i.set({ tab: "notes" }); __i.fns.render(); await __wait(200); document.getElementById("tileNotes").click(); await __wait(300); document.querySelector('#coachSeg button[data-side="own"]').click(); await __wait(300); return true; })()`);
-    await p.evalJs(`__miaWrites("miapostS2")`); await p.evalJs(`(async () => { document.getElementById("back").click(); await __wait(800); return true; })()`);
+    await p.evalJs(`__miaWrites("miapostS2")`); await p.evalJs(`(async () => { for (let k = 0; k < 2; k++) { document.getElementById("back").click(); await __wait(800); } return true; })()`);
     await T("touchStart", 6, 500); for (let x = 16; x <= 360; x += 14) { await sleep(16); await T("touchMove", x, 500); }
     const copy = await p.evalJs(`[...document.querySelectorAll("header .bar")].filter((b) => b !== document.querySelector("header .bar")).map((b) => { const f = b.querySelector("#coachFilter"); return !!f && !f.hidden; })`);
     await T("touchEnd"); await sleep(1000);

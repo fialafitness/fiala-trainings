@@ -212,7 +212,7 @@ const onW1 = () => { app.set({ view: { name: "training", id: "w1" }, renderedTra
 { base(); const T = "00000000-0000-4000-8000-0000000000f1"; maps.clients.set(T, { id: T, name: "Templates", kind: "templates", folders: [{ id: "F1", name: "Summer block", parent: null, kind: "folder", at: "2026-11-12T10:05:00.000Z" }] });
   app.set({ view: { name: "client", id: T, folder: "F1" }, renderedTraining: null }); fns.render(); const on = S1();
   news2("w2", "j1", "From a folder"); await openBanner(); await tap($("mbGo")); await advance(100); const go = S1();
-  const log = [["on", on], ["go", go]]; for (let i = 1; i <= 2; i++) await back(log, "back" + i); O.tplFolder = log; }
+  const log = [["on", on], ["go", go]]; for (let i = 1; i <= 3; i++) await back(log, "back" + i); O.tplFolder = log; }
 // D1: Jane's banner opened, "Use 20 kg" typed, closed on the dim; then Alex's Lunge conversation, then Jane's Calf raise conversation
 { base(); fns.render(); await tap($("tileNotes")); news2("w2", "j1", "Which weight?"); await openBanner(); $("mbText").value = "Use 20 kg"; fire($("mbText"), "input"); await tap($("msgDim")); await advance(400);
   news2("w1", "r2", "Lunge q"); fns.bnHide(false); await advance(400); fns.openPost("w1", "r2", null, null, false); const alex = { pc: $("pcText").value };

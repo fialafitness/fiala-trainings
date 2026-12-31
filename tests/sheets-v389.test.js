@@ -133,9 +133,10 @@ test("v389, check round 3: SC-1 a scroll by hand takes the X out of sight and th
   assert.deepStrictEqual([r.sideFoot.up, r.sideFoot.picks], [false, 1], "and the date kept: " + JSON.stringify(r.sideFoot));
   assert.ok(r.boxScrolled > 50, "(the setup) the instructions' box scrolled: " + r.boxScrolled);
   assert.deepStrictEqual([r.box0, r.boxBack], [up, up], "SC-2: the box scrolled back, the question stays");
-  assert.deepStrictEqual(r.daysQ, { month: "2026-12", times: "4 times", q: true }, "(the setup) the question over the days, Repeat on");
-  assert.deepStrictEqual(r.slid, { month: "2026-12", times: "4 times", q: false }, "SC-3: a slide only closes the question");
-  assert.deepStrictEqual([r.daysQ2.q, r.held], [true, { month: "2026-12", times: "4 times", q: false }], "SC-3: End After's + held only closes it");
+  const month = new Date().getFullYear() + "-" + String(new Date().getMonth() + 1).padStart(2, "0");   // the probe's clock stands on the first of this month
+  assert.deepStrictEqual(r.daysQ, { month, times: "4 times", q: true }, "(the setup) the question over the days, Repeat on");
+  assert.deepStrictEqual(r.slid, { month, times: "4 times", q: false }, "SC-3: a slide only closes the question");
+  assert.deepStrictEqual([r.daysQ2.q, r.held], [true, { month, times: "4 times", q: false }], "SC-3: End After's + held only closes it");
   assert.deepStrictEqual(r.errors, []);
 });
 

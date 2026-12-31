@@ -34,6 +34,7 @@ const msg = (ev, tid) => ev(`(async () => { const t = __i.maps.trainings.get(${J
   __i.fns.bnNews(); await __wait(400); __i.fns.bnExpand(); await __wait(500); document.getElementById("mbGo").click(); await __wait(900); return true; })()`);
 const run = (ev, js) => ev(`(async () => { ${js} await __wait(700); return true; })()`);
 const back = (ev) => ev(`(async () => { const b = document.getElementById("back"); if (b && !b.hidden) b.click(); await __wait(900); return true; })()`);
+const theirs = async (ev) => { await back(ev); await back(ev); };    // Back from another client's conversation: that client's Notes page, then their page (the owner's rule of 30 Dec 2026)
 const W = `({ so: __i.fns.settingsPage().open || "", v: __i.get().view.name + "/" + (__i.get().view.id || ""), label: ((document.getElementById("backLabel") || {}).textContent || ""), bk: __i.fns.backKey() })`;
 const at = async (ev) => { const w = await ev(W); return (w.so ? w.so + " " : "") + w.v; };
 const swipe = async (p, ev) => { const T = (type, x, y) => p.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 9 }] });
@@ -45,7 +46,7 @@ const empty = (ev) => run(ev, `const t1 = __i.maps.trainings.get("t1"); t1.rows[
 
 // R2-4 (a): Jane's card, her message (over the card), Mia's message, Back (Mia's page); Jane's conversation emptied by a sync; the swipe from Mia's page
 await scene("r4Trip", async (p, ev) => {
-  await seed(ev); await run(ev, `__i.fns.showClientCard();`); await msg(ev, "t1"); await msg(ev, "t2"); await back(ev);
+  await seed(ev); await run(ev, `__i.fns.showClientCard();`); await msg(ev, "t1"); await msg(ev, "t2"); await theirs(ev);
   const before = await at(ev); await empty(ev); return { before, ...(await swipe(p, ev)) };
 });
 // R2-4 (b): Jane's card, her message (over the card), the exercise's name (her workout); the conversation emptied; the swipe from the workout
@@ -131,7 +132,7 @@ await scene("o1Place", async (p, ev) => {
   await run(ev, `__i.fns.go({ name: "training", id: "t1" });`);
   await run(ev, `window.scrollTo(0, Math.round((document.documentElement.scrollHeight - innerHeight) * 0.5));`);
   const left = { ...(await ev(Y)), row: await ev(FIRST("document")) };
-  await msg(ev, "t2"); await back(ev); const mia = await ev(Y);
+  await msg(ev, "t2"); await theirs(ev); const mia = await ev(Y);
   await T("touchStart", 6, 400); for (let x = 16; x <= 250; x += 14) { await sleep(16); await T("touchMove", x, 400); } await sleep(80);
   const pic = await ev(FIRST(`document.querySelector(".swipe-under .nav-shot")`)); await T("touchEnd"); await sleep(1300);
   res.workout = { left, mia, pic, landed: { ...(await ev(Y)), row: await ev(FIRST("document")) } };
@@ -139,7 +140,7 @@ await scene("o1Place", async (p, ev) => {
   await run(ev, `const i = __i, m = i.maps; for (let k = 0; k < 24; k++) { const d = new Date(); d.setDate(d.getDate() + 1 + k); d.setHours(12, 0, 0, 0); m.trainings.set("f" + k, { id: "f" + k, clientId: "c1", title: "Plan " + k, date: i.fns.localIso(d), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [{ id: "y" + k, label: "1", name: "Back Squat", sets: 3, reps: "8", rest: "90 sec", tempo: "", weights: [], repsDone: [], setsDone: 0, done: false, note: "", alts: [], posts: [] }] }); } i.fns.render();`);
   await run(ev, `window.scrollTo(0, Math.round((document.documentElement.scrollHeight - innerHeight) * 0.6));`);
   const pLeft = await ev(Y);
-  await msg(ev, "t2"); await back(ev); const pMia = await ev(Y); await back(ev);
+  await msg(ev, "t2"); await theirs(ev); const pMia = await ev(Y); await back(ev);
   res.page = { left: pLeft, mia: pMia, landed: await ev(Y) };
   return res;
 }, { width: 402, height: 560, scale: 2 });

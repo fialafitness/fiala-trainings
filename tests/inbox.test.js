@@ -77,7 +77,7 @@ test("Clear marks everything read and deletes nothing", () => {
   fns.closeInbox();
 });
 
-test("a tap on a note opens its conversation on the client's page (Coaching), read there; Back: her Coaching tab, then Clients", async () => {
+test("a tap on a note opens its conversation on the client's page, read there; Back, one step at a time: their Notes page, which lists it, their Coaching tab, Clients", async () => {
   setup(); fns.openInbox();
   fns.inboxTap(fns.inboxItems()[0]); await tick();
   assert.deepStrictEqual([app.get().view.name, app.get().view.id, app.get().tab], ["client", "c1", "notes"], "on Alex's page, his Coaching tab under it");
@@ -86,12 +86,16 @@ test("a tap on a note opens its conversation on the client's page (Coaching), re
   assert.deepStrictEqual(kinds(), ["c2:vid", "c3:done", "c1:vid"], "that note is read: out of the list");
   assert.deepStrictEqual([$("barHome").hidden, fns.homeOn()], [false, true], "the round home button right of Back");
   await fns.goBackNow(); await tick();
-  assert.deepStrictEqual([app.get().view.name, app.get().view.id, app.get().tab, $("vPost").hidden], ["client", "c1", "notes", true], "Back: Alex's Coaching tab (all his notifications)");
+  assert.deepStrictEqual([app.get().view.name, app.get().view.id, app.get().tab, $("vPost").hidden, $("vCoachNotes").hidden], ["client", "c1", "notes", true, false], "Back: Alex's Notes page (the owner's rule of 30 Dec 2026: from a note to the notes)");
+  assert.deepStrictEqual([$("barHome").hidden, fns.inboxState().trail], [false, "c1"], "the home button still beside Back there");
+  await fns.goBackNow(); await tick();
+  assert.deepStrictEqual([app.get().view.name, app.get().view.id, app.get().tab, $("vPost").hidden, $("vCoachNotes").hidden], ["client", "c1", "notes", true, true], "Back again: Alex's Coaching tab (all his notifications)");
   assert.strictEqual($("barHome").hidden, true, "no home button on the client's own page: Back goes to Clients from there");
   assert.strictEqual(fns.inboxState().trail, null, "the trip is over on his page");
   fns.openPost("t1", "r2", "p2"); await tick();
   assert.deepStrictEqual([$("vPost").hidden, $("barHome").hidden], [false, true], "a conversation he opens from there himself: Back alone, as before");
   await fns.goBackNow(); await tick();
+  assert.deepStrictEqual([app.get().view.name, $("vPost").hidden, $("vCoachNotes").hidden], ["client", true, true], "and Back from it goes where he opened it");
   await fns.goBackNow(); await tick();
   assert.strictEqual(app.get().view.name, "clients", "Back again: the Clients page");
   assert.strictEqual(fns.inboxState().trail, null, "the trail ends there");

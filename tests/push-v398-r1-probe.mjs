@@ -38,7 +38,7 @@ await runScene(async (p) => {
   const signOut = () => ev(`const t0 = performance.now(); await fns.signOut(); await __wait(300); return { ms: Math.round(performance.now() - t0) };`);
   await ev(`fns.pushWait.ask = 900; fns.pushWait.net = 1500; return true;`);   // the waits shortened (90 s, 20 s in the app)
 
-  // B1: a client's message banner over his Notifications page, Show Conversation, then Back, Back, Back: one step each
+  // B1: a client's message banner over his Notifications page, Show Conversation, then Back four times: one step each
   {
     const W = `({ so: __i.fns.settingsPage().open || "", v: __i.get().view.name, title: ((document.querySelector("main > section:not([hidden]) h1") || {}).textContent || "").trim().slice(0, 30) })`;
     const where = async () => { const w = await p.evalJs(W); return (w.so || w.v) + (w.title ? " [" + w.title + "]" : ""); };
@@ -50,7 +50,7 @@ await runScene(async (p) => {
     await p.evalJs(`(async () => { const t1 = __i.maps.trainings.get("t1"); t1.rows[0].posts.push({ id: "p" + Date.now(), at: new Date(Date.now() - 2000).toISOString(), by: "client", text: "And this one?" });
       __i.fns.bnNews(); await __wait(400); __i.fns.bnExpand(); await __wait(500); document.getElementById("mbGo").click(); await __wait(900); return true; })()`);
     const conv = await where(), backs = [];
-    for (let j = 0; j < 3; j++) { await p.evalJs(`(async () => { const b = document.getElementById("back"); if (b && !b.hidden) b.click(); await __wait(900); return true; })()`); backs.push(await where()); }
+    for (let j = 0; j < 4; j++) { await p.evalJs(`(async () => { const b = document.getElementById("back"); if (b && !b.hidden) b.click(); await __wait(900); return true; })()`); backs.push(await where()); }
     out.banner = { at, conv, backs };
     await ev(`fns.forceSwipe(false); return true;`);
   }

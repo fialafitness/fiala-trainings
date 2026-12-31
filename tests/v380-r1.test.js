@@ -41,8 +41,8 @@ test("R1-1: through the conversation's workout: its injuries note's Health & Saf
 
 test("R1-2: two other clients' messages in a row (Jane's History, Mia's message, Mia's card or her page, Zoe's message): Back from Mia's page comes back to Jane's History, then her page (it went to her page)", () => {
   const r = ok(P(), "r2Chain");
-  assert.deepStrictEqual(r.steps, ["client/c3", "card client/c2", "client/c2", "history client/c1", "client/c1"], "from Mia's card: " + JSON.stringify(r));
-  assert.deepStrictEqual(r.plain, ["client/c3", "client/c2", "history client/c1", "client/c1"], "from Mia's page itself: " + JSON.stringify(r));
+  assert.deepStrictEqual(r.steps, ["cnotes client/c3", "client/c3", "card client/c2", "client/c2", "history client/c1", "client/c1"], "from Mia's card: " + JSON.stringify(r));
+  assert.deepStrictEqual(r.plain, ["cnotes client/c3", "client/c3", "client/c2", "history client/c1", "client/c1"], "from Mia's page itself: " + JSON.stringify(r));
 });
 
 test("R1-3: a Mac window with a 15-point scroll bar: the card's picture narrowed for a swipe let go (the banner gone, 27 px: it would land with a bar) is back to its width for the next swipe (the banner back, 17 px: it lands with none) (it stayed 15 points narrow)", () => {

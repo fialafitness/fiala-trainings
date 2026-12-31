@@ -5,7 +5,7 @@ import { runScene } from "./chrome-page.js";
 await runScene(async (p) => {
   await p.send("Emulation.setTimezoneOverride", { timezoneId: "America/Los_Angeles" });
   const SEED = `(async () => { const at = new Date(Date.now() - 60000).toISOString(), y = new Date().getFullYear() - 34;
-    __seed({ view: "client", c: { name: "Mia Example", birthday: y + "-01-15", zone: { zone: "Asia/Tokyo", at }, choices: { zone: { state: "allow", at, by: "client" }, health: { state: "agreed", at, by: "client" } } } });
+    __seed({ view: "client", c: { name: "Mia Example", birthday: y + "-01-01", zone: { zone: "Asia/Tokyo", at }, choices: { zone: { state: "allow", at, by: "client" }, health: { state: "agreed", at, by: "client" } } } });
     window.__i.set({ view: { name: "client", id: "c1" } }); window.__i.fns.render(); await __wait(300); return true; })()`;
   const LINE = `(() => { const el = document.getElementById("cSub"); if (!el || el.hidden) return { shown: false };
     const gs = [...el.querySelectorAll(".g")];

@@ -30,6 +30,7 @@ const seed = (ev, extra = "") => ev(`(async () => { __seed({ view: "client", c: 
 const msg = (ev, tid) => ev(`(async () => { const t = __i.maps.trainings.get(${JSON.stringify(tid)}); t.rows[0].posts = [...(t.rows[0].posts || []), { id: "p" + Date.now() + Math.random(), at: new Date(Date.now() - 2000).toISOString(), by: "client", text: "And this one?" }];
   __i.fns.bnNews(); await __wait(400); __i.fns.bnExpand(); await __wait(500); document.getElementById("mbGo").click(); await __wait(900); return true; })()`);
 const back = (ev) => ev(`(async () => { const b = document.getElementById("back"); if (b && !b.hidden) b.click(); await __wait(900); return true; })()`);
+const theirs = async (ev) => { await back(ev); await back(ev); };    // Back from another client's conversation: that client's Notes page, then their page (the owner's rule of 30 Dec 2026)
 const LIVE = `(() => { const s = [...document.querySelectorAll("main > section")].find((x) => !x.hidden && x.getClientRects().length); return s ? { id: s.id, top: Math.round(s.getBoundingClientRect().top), y: Math.round(scrollY), so: __i.fns.settingsPage().open || "", v: __i.get().view.name + "/" + (__i.get().view.id || "") } : null; })()`;
 const PIC = `(() => { const sh = document.querySelector(".swipe-under .nav-shot"); if (!sh) return null; const s = [...sh.children].find((x) => x.tagName === "SECTION" && getComputedStyle(x).display !== "none"); return s ? { id: s.id, top: Math.round(s.getBoundingClientRect().top) } : null; })()`;
 const swipe = async (p, ev, sel = PIC) => { const T = (type, x, y) => p.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 9 }] });
@@ -46,27 +47,27 @@ const openNotes = (ev, side) => ev(`(async () => { __i.set({ tab: "notes" }); __
 await scene("r1Note", async (p, ev) => {
   await seed(ev, notesLog); await openNotes(ev, "own"); const notes = await ev(LIVE);
   await ev(`(async () => { const b = [...document.querySelectorAll("#noteList button.co-row")].find((x) => /Long note/.test(x.textContent)); b.click(); await __wait(700); window.scrollTo(0, 900); await __wait(300); return true; })()`);
-  const note = await ev(LIVE); await msg(ev, "t2"); await back(ev); const mia = await ev(LIVE);
+  const note = await ev(LIVE); await msg(ev, "t2"); await theirs(ev); const mia = await ev(LIVE);
   const pic = await swipe(p, ev); return { notes, note, mia, pic, landed: await ev(LIVE) };
 });
 // R3-1 (C): Notes (With Jane) read down, one conversation opened (at its newest), Mia's message, Back, that conversation emptied, the swipe back
 await scene("r1Chat", async (p, ev) => {
   await seed(ev, chats); await openNotes(ev, "with"); const notes = await ev(LIVE);
   await ev(`(async () => { const b = [...document.querySelectorAll("#noteList button.co-row")].find((x) => { const r = x.getBoundingClientRect(); return r.top > 80 && r.bottom < innerHeight - 80; }); b.click(); await __wait(900); const n = __i.fns.postNow(); window.__ptid = n && n.t.id; return true; })()`);
-  const conv = await ev(LIVE); await msg(ev, "t2"); await back(ev); const mia = await ev(LIVE);
+  const conv = await ev(LIVE); await msg(ev, "t2"); await theirs(ev); const mia = await ev(LIVE);
   await ev(`(async () => { const t = __i.maps.trainings.get(window.__ptid); for (const r of t.rows || []) { r.posts = []; r.answers = []; } __i.fns.render(); await __wait(400); return true; })()`);
   const pic = await swipe(p, ev); return { notes, conv, mia, pic, landed: await ev(LIVE) };
 });
 // R3-1 (A): her page read down, her message (over her page, at its newest), Mia's message, Back, Jane's conversation emptied, the swipe back
 await scene("r1Page", async (p, ev) => {
   await seed(ev, plans); await ev(`(async () => { window.scrollTo(0, Math.round((document.documentElement.scrollHeight - innerHeight) * 0.6)); await __wait(300); return true; })()`);
-  const page = await ev(LIVE); await msg(ev, "t1"); const conv = await ev(LIVE); await msg(ev, "t2"); await back(ev); const mia = await ev(LIVE);
+  const page = await ev(LIVE); await msg(ev, "t1"); const conv = await ev(LIVE); await msg(ev, "t2"); await theirs(ev); const mia = await ev(LIVE);
   await ev(`(async () => { const t1 = __i.maps.trainings.get("t1"); t1.rows[0].posts = []; __i.fns.render(); await __wait(400); return true; })()`);
   const pic = await swipe(p, ev); return { page, conv, mia, pic, landed: await ev(LIVE) };
 });
 // R3-O1: her long conversation (over her page, at its newest), Mia's message, Back (Mia's page), the swipe back: the conversation where it was
 await scene("o1Chat", async (p, ev) => {
-  await seed(ev); await msg(ev, "t1"); const conv = await ev(LIVE); await msg(ev, "t2"); await back(ev); const mia = await ev(LIVE);
+  await seed(ev); await msg(ev, "t1"); const conv = await ev(LIVE); await msg(ev, "t2"); await theirs(ev); const mia = await ev(LIVE);
   const pic = await swipe(p, ev); return { conv, mia, pic, landed: await ev(LIVE) };
 });
 // R3-2 (goals): his card's Goals at 17 px in a window 120 shorter than it (its bar as left), Jane's message, the window just taller, the swipe back
@@ -95,7 +96,7 @@ await scene("r2About", async (p, ev) => {
     i.fns.forceSwipe(true); i.set({ syncedOnce: true, tab: "notes" }); i.fns.render(); await __wait(250); i.fns.bnNews(); await __wait(100); document.getElementById("tileGoals").click(); await __wait(600); window.scrollTo(0, 0); await __wait(200); return true; })()`);
   const ROWS = (sel) => `(() => { const root = ${sel}; if (!root) return null; const q = (s) => { const e = root.querySelector(s); if (!e || !e.getClientRects().length) return null; return Math.round(e.getBoundingClientRect().top * 100) / 100; };
     const s = root.querySelector("#vAbout"); return s && s.getClientRects().length ? { title: q("#aboutTitle"), limits: q('#vAbout button[data-f="limits"]'), emergency: q('#vAbout button[data-f="emergency"]'), doctor: q('#vAbout button[data-f="doctor"]'), foot: q("#aboutFoot"), w: Math.round(s.getBoundingClientRect().width), bars: innerWidth - document.documentElement.clientWidth } : null; })()`;
-  const left = await ev(ROWS("document")); await msg(ev, "t2"); await back(ev); const mia = await ev(LIVE); await ev(SIZE("17px"));
+  const left = await ev(ROWS("document")); await msg(ev, "t2"); await theirs(ev); const mia = await ev(LIVE); await ev(SIZE("17px"));
   await p.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
   const mid = await swipe(p, ev, ROWS(`document.querySelector(".swipe-under .nav-shot")`));
   return { left, mia, mid, landed: await ev(ROWS("document")), page: await ev(`__i.fns.settingsPage().open`) };

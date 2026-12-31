@@ -35,6 +35,7 @@ const msg = (ev, cid) => ev(`(async () => { const t = __i.maps.trainings.get(${J
   __i.fns.bnNews(); await __wait(400); __i.fns.bnExpand(); await __wait(500); document.getElementById("mbGo").click(); await __wait(900); return true; })()`);
 const run = (ev, js) => ev(`(async () => { ${js} await __wait(600); return true; })()`);
 const back = (ev) => ev(`(async () => { const b = document.getElementById("back"); if (b && !b.hidden) b.click(); await __wait(900); return true; })()`);
+const theirs = async (ev) => { await back(ev); await back(ev); };    // Back from another client's conversation: that client's Notes page, then their page (the owner's rule of 30 Dec 2026)
 const crumb = (ev) => ev(`(async () => { const b = document.getElementById("bnCrumb"); if (!b || b.hidden) return false; b.click(); await __wait(900); return true; })()`);
 const W = `({ so: __i.fns.settingsPage().open || "", v: __i.get().view.name + "/" + (__i.get().view.id || ""), y: Math.round(scrollY), label: ((document.getElementById("backLabel") || {}).textContent || "") })`;
 const at = async (ev) => { const w = await ev(W); return (w.so ? w.so + " " : "") + w.v; };
@@ -47,14 +48,14 @@ const swipe = async (p, ev) => { const T = (type, x, y) => p.send("Input.dispatc
 
 // R1-1 (a): Jane's card, her message (over the card); Mia's message, Back to Mia's page, her History, Mia's message (over her History); the crumb
 await scene("r1Crumb", async (p, ev) => {
-  await seed(ev); await run(ev, `__i.fns.showClientCard();`); await msg(ev, "c1"); await msg(ev, "c2"); await back(ev);
+  await seed(ev); await run(ev, `__i.fns.showClientCard();`); await msg(ev, "c1"); await msg(ev, "c2"); await theirs(ev);
   await run(ev, `__i.fns.showHistory();`); await msg(ev, "c2"); const before = await at(ev);
   const tapped = await crumb(ev); const conv = await ev(W);
   return { before, tapped, conv: { at: (conv.so ? conv.so + " " : "") + conv.v, label: conv.label }, ...(await swipe(p, ev)) };
 });
 // R1-1 (b): the same, then Back, Back, the swipe (from Mia's page), Back, Back
 await scene("r1Back", async (p, ev) => {
-  await seed(ev); await run(ev, `__i.fns.showClientCard();`); await msg(ev, "c1"); await msg(ev, "c2"); await back(ev);
+  await seed(ev); await run(ev, `__i.fns.showClientCard();`); await msg(ev, "c1"); await msg(ev, "c2"); await theirs(ev);
   await run(ev, `__i.fns.showHistory();`); await msg(ev, "c2");
   const steps = []; for (let k = 0; k < 2; k++) { await back(ev); steps.push(await at(ev)); }
   const sw = await swipe(p, ev); const label = (await ev(W)).label;
@@ -73,20 +74,21 @@ await scene("r1Workout", async (p, ev) => {
 });
 // R1-2: Jane's History, Mia's message, Back to Mia's page, her card, Zoe's message; Back all the way (and the same with Zoe's message from Mia's page itself)
 await scene("r2Chain", async (p, ev) => {
-  await seed(ev); await run(ev, `__i.fns.showHistory();`); await msg(ev, "c2"); await back(ev);
+  await seed(ev); await run(ev, `__i.fns.showHistory();`); await msg(ev, "c2"); await theirs(ev);
   await run(ev, `__i.fns.showClientCard();`); await msg(ev, "c3");
-  const steps = []; for (let k = 0; k < 5; k++) { await back(ev); steps.push(await at(ev)); }
-  await seed(ev); await run(ev, `__i.fns.showHistory();`); await msg(ev, "c2"); await back(ev); await msg(ev, "c3");
-  const plain = []; for (let k = 0; k < 4; k++) { await back(ev); plain.push(await at(ev)); }
+  const steps = []; for (let k = 0; k < 6; k++) { await back(ev); steps.push(await at(ev)); }
+  await seed(ev); await run(ev, `__i.fns.showHistory();`); await msg(ev, "c2"); await theirs(ev); await msg(ev, "c3");
+  const plain = []; for (let k = 0; k < 5; k++) { await back(ev); plain.push(await at(ev)); }
   return { steps, plain };
 });
 // R1-5: Jane's card (or History) scrolled, her message, Mia's message, Back to Mia's page; (emptied) Jane's conversation emptied by a sync, Back;
 // (detour) Mia's card scrolled, its Personal Details, Back, Back, then Back to Jane's conversation and Back: where Jane's page lands
 await scene("r5Scroll", async (p, ev) => {
   const res = {};
-  for (const [k, open, empty] of [["cardEmptied", `__i.fns.showClientCard();`, true], ["historyEmptied", `__i.fns.showHistory();`, true], ["cardDetour", `__i.fns.showClientCard();`, false]]) {
+  const unfold = `for (let n = 0; n < 60; n++) { const b = document.querySelector("#histList .month:not(.open) > button"); if (!b) break; b.click(); }`;   // every month of her History open, so it scrolls on any day (in the first days of January all but this week stands folded under last year)
+  for (const [k, open, empty] of [["cardEmptied", `__i.fns.showClientCard();`, true], ["historyEmptied", `__i.fns.showHistory(); ${unfold}`, true], ["cardDetour", `__i.fns.showClientCard();`, false]]) {
     await seed(ev, true); await run(ev, `${open} await __wait(300); window.scrollTo(0, Math.round((document.documentElement.scrollHeight - innerHeight) * 0.6));`); const left = await ev(W);
-    await msg(ev, "c1"); await msg(ev, "c2"); await back(ev);
+    await msg(ev, "c1"); await msg(ev, "c2"); await theirs(ev);
     if (empty) { await run(ev, `const t1 = __i.maps.trainings.get("t1"); t1.rows[0].posts = []; __i.fns.render();`); await back(ev); }
     else { await run(ev, `document.getElementById("meDisc").click(); await __wait(500); window.scrollTo(0, 120); await __wait(200); document.getElementById("cardPersonal").click();`); await back(ev); await back(ev); await back(ev); await back(ev); }
     const landed = await ev(W); res[k] = { left: { so: left.so, y: left.y }, landed: { so: landed.so, v: landed.v, y: landed.y } };

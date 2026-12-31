@@ -301,8 +301,9 @@ test("check round 1, B-2: a workout opened from a notification keeps its round h
   assert.deepStrictEqual(r1.b2.after, { trail: "c1", home: true, rows: 6 });
 });
 test("check round 1, B-3: the message banner while choosing: Show Conversation, then Back comes back to the Templates pages still choosing for her, and Back again to her workout (they came back as his own, the workout out of reach)", () => {
-  assert.deepStrictEqual([r1.b3.back2.view, r1.b3.back2.choosing, r1.b3.back2.adding, r1.b3.back2.back], ["client/TPL", true, true, "Upper body"]);
-  assert.deepStrictEqual([r1.b3.back3.view, r1.b3.back3.choosing], ["training/t1", false]);
+  assert.deepStrictEqual([r1.b3.back1.sub, r1.b3.back1.view, r1.b3.back2.sub, r1.b3.back2.view], ["cnotes", "client/c2 from banner", null, "client/c2 from banner"], "that client's Notes, then their page (the owner's rule of 30 Dec 2026)");
+  assert.deepStrictEqual([r1.b3.back3.view, r1.b3.back3.choosing, r1.b3.back3.adding, r1.b3.back3.back], ["client/TPL", true, true, "Upper body"]);
+  assert.deepStrictEqual([r1.b3.back4.view, r1.b3.back4.choosing], ["training/t1", false]);
 });
 test("check round 1, B-4: Add by the keyboard puts its place on the first card added and Tab goes on inside it, the page staying there (Tab threw it to the top); Cancel by the keyboard: on the …", () => {
   assert.deepStrictEqual(r1.b4add, { y0: r1.b4add.y0, f0: "block 5", f1: r1.b4add.f1, y1: r1.b4add.y0, rows: 8 }, JSON.stringify(r1.b4add));

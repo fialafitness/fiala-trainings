@@ -12,13 +12,14 @@ test("F1: the banner's conversation over the Notes page (or a conversation opene
   assert.strictEqual(step(B.sameInConv, "back1").key, "client/c1/////|cnotes|");
   assert.strictEqual(step(C.herBannerOnNotes, "back1").key, "client/c1/////|cnotes|");
 });
-test("F2: another client's banner from Alex's Notes or About page (v377; Goals before): Back from Jane's page comes back to that page", () => {
-  assert.strictEqual(step(B.otherOnNotes, "back2").key, "client/c1/////|cnotes|"); assert.ok(step(B.otherOnNotes, "back2").agree);
-  assert.strictEqual(step(B.otherOnGoals, "back2").key, "client/c1/////|about|");   /* v377: Coaching's first tile opens About now */
+test("F2: another client's banner from Alex's Notes or About page (v377; Goals before): Back from Jane's page comes back to that page (the owner's rule of 30 Dec 2026: Jane's Notes page comes between the conversation and her page)", () => {
+  for (const x of [B.otherOnNotes, B.otherOnGoals]) assert.deepStrictEqual([step(x, "back1").key, step(x, "back2").key], ["client/c2/////|cnotes|", "client/c2/////||"]);
+  assert.strictEqual(step(B.otherOnNotes, "back3").key, "client/c1/////|cnotes|"); for (const k of ["back1", "back2", "back3"]) assert.ok(step(B.otherOnNotes, k).agree, k);
+  assert.strictEqual(step(B.otherOnGoals, "back3").key, "client/c1/////|about|");   /* v377: Coaching's first tile opens About now */
 });
-test("F3: Jane's banner, then her exercise name: Back, Back, Back ends on Alex's workout, the link back kept on the way", () => {
+test("F3: Jane's banner, then her exercise name: Back to the conversation, her Notes, her page, and then Alex's workout, the link back kept on the way", () => {
   assert.strictEqual(step(N.bannerName, "back1").crumb, "Alex · Legs");
-  assert.strictEqual(step(N.bannerName, "back3").key, "training/w1/////||"); assert.strictEqual(step(N.bannerName, "back3").tab, "workouts");
+  assert.deepStrictEqual([1, 2, 3, 4].map((k) => step(N.bannerName, "back" + k).key), ["client/c2/////|post|", "client/c2/////|cnotes|", "client/c2/////||", "training/w1/////||"]); assert.strictEqual(step(N.bannerName, "back4").tab, "workouts");
 });
 test("F5: a banner about another workout of the same client, then its name: Back, Back returns to the workout left (coach and client)", () => {
   assert.strictEqual(step(M.coachSameOtherWorkout, "back2").key, "training/w1/////||");

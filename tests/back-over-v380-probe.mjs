@@ -69,7 +69,7 @@ await runScene(async (p) => {
   });
 
   // another client's message over one of his client's pages (his card's Goals, History, About), read in its middle: Show Conversation, Back to that
-  // client's page, then Back (and for Goals the swipe): the page left, where it was, then its own Back (they all went to the client's page, at its top)
+  // client's Notes and their page, then Back (and for Goals the swipe): the page left, where it was, then its own Back (they all went to the client's page, at its top)
   for (const [name, open, swipe] of [["other card>goals", `__i.fns.showClientCard(); await __wait(300); document.getElementById("cardGoals").click();`, true], ["other history", `__i.fns.showHistory();`, false],
     ["other about", `__i.set({ tab: "notes" }); __i.fns.render(); await __wait(300); document.getElementById("tileGoals").click();`, false]]) await own(name, async () => {
     await p.send("Emulation.setDeviceMetricsOverride", { width: 402, height: 600, deviceScaleFactor: 2, mobile: true }); await sleep(300);
@@ -79,7 +79,7 @@ await runScene(async (p) => {
       ${open} await __wait(600); window.scrollTo(0, Math.round((document.documentElement.scrollHeight - innerHeight) * 0.5)); await __wait(300); return true; })()`);
     const Y = `({ so: __i.fns.settingsPage().open || "", v: __i.get().view.name + "/" + __i.get().view.id, y: Math.round(scrollY) })`, left = await p.evalJs(Y);
     await p.evalJs(`(async () => { const t2 = __i.maps.trainings.get("t2"); t2.rows[0].posts.push({ id: "p" + Date.now(), at: new Date(Date.now() - 2000).toISOString(), by: "client", text: "Is this deep enough?" }); __i.fns.bnNews(); await __wait(400); __i.fns.bnExpand(); await __wait(500); document.getElementById("mbGo").click(); await __wait(900); return true; })()`);
-    await back(); const other = await p.evalJs(Y); let picture = null;
+    await back(); await back(); const other = await p.evalJs(Y); let picture = null;
     if (swipe) { await T("touchStart", 6, 400); for (let x = 16; x <= 250; x += 14) { await sleep(16); await T("touchMove", x, 400); } await sleep(80); picture = await p.evalJs(`(() => { const s = document.querySelector(".swipe-under .nav-shot"); return s ? ((s.querySelector("h1") || {}).textContent || "").trim() : null; })()`); await T("touchEnd"); await sleep(1300); }
     else await back();
     const landed = await p.evalJs(Y); await back(); const next = await p.evalJs(Y);

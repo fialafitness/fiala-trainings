@@ -140,8 +140,8 @@ await runScene(async (p) => {
     await h.ev(`const r = maps.trainings.get("t2").rows[0]; r.clientNote = "Knee hurts a bit"; r.clientNoteBy = "client"; r.clientNoteAt = new Date().toISOString(); fns.bnNews(); await __wait(600); await fns.bnGo(); await __wait(900); return true;`);
     out.over = await where(); out.shotsOver = await shots();
     out.backs = [];
-    if (process.env.SWIPEBN) { await h.press(await h.mid(`$("back")`, false)); await sleep(1200); out.onSam = await where(); out.shotsSam = await shots(); out.underBn = await peek(); out.afterBn = await where(); return out; }
-    for (let k = 0; k < 3; k++) { await h.press(await h.mid(`$("back")`, false)); await sleep(1200); const w = await where(); out.backs.push(w); if (/choosing=true/.test(w)) break; }
+    if (process.env.SWIPEBN) { for (let k = 0; k < 2; k++) { await h.press(await h.mid(`$("back")`, false)); await sleep(1200); } /* Sam's Notes, then Sam's page (the owner's rule of 30 Dec 2026) */ out.onSam = await where(); out.shotsSam = await shots(); out.underBn = await peek(); out.afterBn = await where(); return out; }
+    for (let k = 0; k < 4; k++) { await h.press(await h.mid(`$("back")`, false)); await sleep(1200); const w = await where(); out.backs.push(w); if (/choosing=true/.test(w)) break; }
   }
   if (how === "swipe") { out.shotsBack = await shots(); out.underIn = await peek(); out.afterIn = await where(); return out; }
   if (how === "add") await h.press(await h.mid(`[...document.querySelectorAll("#tplList li")].find((li) => li.querySelector(".tpl-use") && !li.querySelector(".tpl-use").disabled).querySelector(".tpl-use")`));
@@ -178,7 +178,7 @@ await runScene(async (p) => {
   if (process.env.BANNER) {
     await h.ev(`const r = maps.trainings.get("t2").rows[0]; r.clientNote = "Knee hurts a bit"; r.clientNoteBy = "client"; r.clientNoteAt = new Date().toISOString(); fns.bnNews(); await __wait(600); await fns.bnGo(); await __wait(900); return true;`);
     out.backs = [];
-    for (let k = 0; k < 3; k++) { await h.press(await h.mid(`$("back")`, false)); await sleep(1200); const w = await where(); out.backs.push(w); if (/choosing=true/.test(w)) break; }
+    for (let k = 0; k < 4; k++) { await h.press(await h.mid(`$("back")`, false)); await sleep(1200); const w = await where(); out.backs.push(w); if (/choosing=true/.test(w)) break; }
   }
   out.under = await peek();
   out.after = await where();

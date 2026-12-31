@@ -27,6 +27,6 @@ test("F3: words put into the conversation's box from its opened banner light its
   assert.deepStrictEqual(O.draftWhere, { alex: { pc: "" }, jane: { pc: "Use 20 kg", send: false } });
 });
 test("F4: from a template folder, Back on the client's page names the folder it goes back to", () => {
-  assert.strictEqual(step(O.tplFolder, "go").crumb, "Summer block"); assert.strictEqual(step(O.tplFolder, "back1").back, "Summer block");
-  assert.strictEqual(step(O.tplFolder, "back2").key, "client/00000000-0000-4000-8000-0000000000f1////F1/||"); assert.strictEqual(step(O.tplFolder, "back1").agree, true);
+  assert.strictEqual(step(O.tplFolder, "go").crumb, "Summer block"); assert.strictEqual(step(O.tplFolder, "back2").back, "Summer block");   // (back1: the client's Notes page, 30 Dec 2026)
+  assert.strictEqual(step(O.tplFolder, "back3").key, "client/00000000-0000-4000-8000-0000000000f1////F1/||"); assert.strictEqual(step(O.tplFolder, "back2").agree, true);
 });

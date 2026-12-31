@@ -10,7 +10,7 @@ import { test, assert } from "./assert.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const run = (name) => JSON.parse(execFileSync(process.execPath, [path.join(here, "inbox-r1-" + name + "-probe.mjs")], { encoding: "utf8", timeout: 150000 }).trim().split("\n").pop());
 
-test("A1: Back, Back from a notification's trip, and the home button, put the Clients list back where it was (600 stays 600, as from its own row)", () => {
+test("A1: Back from a notification's trip, step by step, and the home button, put the Clients list back where it was (600 stays 600, as from its own row)", () => {
   const r = run("scroll");
   assert.deepStrictEqual([r.list.yBack, r.inbox.yBack, r.home.yBack], [600, 600, 600]);
 });
@@ -23,9 +23,10 @@ test("A3: the bar the swipe back brings in shows the tray's number as it is now,
   const r = run("badge");
   assert.deepStrictEqual([r.onHer.copyText, r.onHer.newNow, r.landed.text], ["1", 1, "1"]);
 });
-test("A4: the conversation a notification opened keeps its home button after its workout and Back; Back to her Coaching tab ends the trip", () => {
-  const r = run("post");
-  assert.deepStrictEqual([r[0].home, r[1].home, r[2].home, r[3].home, r[3].trail], [true, true, true, false, null]);
+test("A4: the conversation a notification opened keeps its home button after its workout and Back, and so does her Notes page under it; Back to her Coaching tab ends the trip", () => {
+  const r = run("post"), at = [0, 1, 2, 3, 4];
+  assert.deepStrictEqual(at.map((k) => r[k].page), ["post", false, "post", "cnotes", false]);
+  assert.deepStrictEqual([...at.map((k) => r[k].home), r[3].trail, r[4].trail], [true, true, true, true, false, "c2", null]);
 });
 test("A6: with many notifications the sheet's head stays (the cross and Clear at its top); only the list scrolls", () => {
   const r = run("many");

@@ -1441,7 +1441,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const fromPost = (t) => !!t && S.view.name === "training" && S.view.id === t.id && S.view.from === "post" && !!S.view.rid && !isTemplateClient(t.clientId) && clients.has(t.clientId);   // (the view says so, a reload included)
   const postBack = (t) => { const m = (S.view.pmt && bnOvers.get(S.view.pmt)) || (postMemo && postMemo.tid === t.id ? postMemo : null), T = trainings.get(t.id), r = T && (T.rows || []).find((x) => x && x.id === S.view.rid); return { m, from: m ? m.from : S.view.pfrom === "cnotes" || S.view.pfrom === "cvideos" ? S.view.pfrom : false, can: !!r && threadOf(r, T).length > 0 }; };   /* rev339: where Back from that workout lands: the conversation while it has something to show, else the page it was opened from (runBack and backKey alike) */
   const postUnder = (t) => { const v = S.view.pview; return v && typeof v === "object" && ((v.name === "training" && v.id !== t.id && trainings.has(v.id) && trainings.get(v.id).clientId === t.clientId) || (v.name === "client" && v.id === t.clientId && clients.has(v.id))) ? v : { name: "client", id: t.clientId }; };   /* revB F3/F5: the page the conversation was over */
-  function backToPost(t) {                                           // Back from that workout: the conversation again, where it was; its own Back goes on to where it was opened from (Notes, Videos, Unread)
+  function backToPost(t) {                                           // Back from that workout: the conversation again, where it was; its own Back goes on to the page under it (Notes, Videos, or the page a banner was tapped on)
     const { m, from, can } = postBack(t); postMemo = null; if (S.view.pmt) bnOvers.delete(S.view.pmt); if (from === "over") postOver = (m && m.over) || null;
     const rid = S.view.rid, pid = S.view.pid || null, under = postUnder(t);
     go(under, true);
@@ -2036,15 +2036,15 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "hidden") iconSaid = -1; else if (iconT) iconNow(); });   // put away: what was just read is off the number at once; back: said once more (Badges can have been turned off and on in the device's settings)
   // ---------- a tap on one of his alerts (phone alerts, step 2) ----------
   // His picks of 23 Dec 2026: Finished, Skipped and Moved open that workout, and Back goes to that client's Workouts tab; a note, picture or video opens
-  // itself and Health & Safety opens that page, Back to the client's Coaching tab; several skips or moves in one alert open that tab, whose Unread lists
-  // them. The worker (sw.js, notificationclick) notes what was tapped in its pointer cache ("/push-open": { open: { k, c, t, r, p, d }, at }), tells the pages
+  // itself, Back to the page that lists it (openOnList), and Health & Safety opens that page, Back to the client's Coaching tab; several skips or moves in one
+  // alert open that tab, whose Unread lists them. The worker (sw.js, notificationclick) notes what was tapped in its pointer cache ("/push-open": { open: { k, c, t, r, p, d }, at }), tells the pages
   // that are open and brings the app up. A phone may show the app before the worker has run, or start it anew, so the note is looked for at each start and
   // each return to the screen, for a few seconds (alertWatch); one tap, known by its moment (`at`), never moves him twice. What it opens may not be on this
   // device yet: that client's page at once, the rest once a sync begun after the tap has brought it, if he is still there (alertMore).
   // A client's own (release 2; the owner's picks of 23 Dec 2026, "Where each alert goes"): a workout's reminder opens its preview, with Start workout, or
   // the workout itself once it is begun; "Did you finish?" (the owner's word of 29 Dec) the workout itself, at the exercise they stopped at, or at Finish
   // workout with every set done; a note, video or picture its conversation; new and moved workouts the client's Workouts page, at the first one, lit for a
-  // moment; a package reminder that page with the package's card at its top. Back goes one step: to Coaching from a note, else to Workouts.
+  // moment; a package reminder that page with the package's card at its top. Back goes one step: from a note to Notes, from a video to Videos, else to Workouts.
   const ALERT_FRESH = 120000;                                       // a tap acts within two minutes: later (the sign-in page, a sheet left open) it no longer moves him
   let alertAt = 0, alertKept = null, alertOwed = null, alertNo = 0, alertWatchNo = 0;   // the last tap's moment; one told before his pages were up; { o, at, key, see }: what is still to come from the server; the newest tap; the newest watch
   const alertFresh = (x) => !!x && Math.abs(Date.now() - x.at) < ALERT_FRESH;
@@ -2074,13 +2074,13 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (clients.has(k.o.c) && !isTemplateClient(k.o.c)) { S.view = { name: "client", id: k.o.c }; setTab(alertTab(k.o)); }
   }
   const HIS_TAPS = ["done", "skip", "move", "note", "health", "client"], HER_TAPS = ["soon", "left", "new", "shift", "say", "pack"];   // one of a later version's: the app is up, that is all
-  const alertTab = (o) => (["note", "health", "client", "say"].includes(o.k) ? "notes" : "workouts");   // where Back lands
+  const alertTab = (o) => (["note", "health", "client", "say"].includes(o.k) ? "notes" : "workouts");   // the tab under what it opens
   const alertThere = (o) => (["done", "skip", "move", "soon", "left"].includes(o.k) ? (S.view.name === "training" && S.view.id === o.t && !settingsOpen) || (o.k === "soon" && !!pv && pv.id === o.t) : o.k === "note" || o.k === "say" ? settingsOpen === "post" && !!postCur && postCur.tid === o.t && postCur.rid === o.r : o.k === "health" ? settingsOpen === "safety" && healthId() === o.c : false);   // on screen already: left as it is
   const sheetHolding = () => [...document.querySelectorAll(".sheet-bg")].reverse().find((bg) => { const f = !bg.hidden && pullCloses.get(bg); return !!f && !!f.holds && f.holds(); }) || null;   // an open sheet with something typed or picked in it, not saved
   const askedAway = (bg) => new Promise((res) => { let kept = 0; const look = () => { if (bg.hidden || !bg.isConnected) res(true); else if (dqNow && dqNow.bg === bg) { kept = 0; setTimeout(look, 120); } else if (++kept < 3) setTimeout(look, 120); else res(false); }; look(); });   // its own question answered: true, discarded; false, kept
   async function alertGo(o, at) {
     const hers = S.clientMode; if (!(hers ? HER_TAPS : HIS_TAPS).includes(o.k) || !o.c || isTemplateClient(o.c) || (hers && o.c !== S.myClientId)) return;   // (a client's phone opens nothing of another account's)
-    const no = ++alertNo, on = () => no === alertNo && S.signedIn && S.clientMode === hers && !winLost(); alertOwed = null; dropLight();
+    const no = ++alertNo, on = () => no === alertNo && S.signedIn && S.clientMode === hers && !winLost(); alertOwed = null; dropLight(); seenTouch = true;   // (the tap on the alert is their touch: the pages it goes through have their pictures for the swipe back, also when it started the app)
     if (celebrating) { clearTimeout(celeTimer); celebrating = false; } else if (alertThere(o)) { if (S.view.name === "training" && !settingsOpen) setTab("workouts"); if (o.k === "left" && !held() && !typingIn(document.activeElement)) landCurrent(o.t); alertOwe(o, at, true); return; }   // (Back from a workout: her Workouts tab, his pick, whichever of her tabs he opened it from; from History, Back is still History)
     if (!$("pickSheet").hidden) { const f = pullCloses.get($("pickSheet")); if (f) f(); await new Promise((r) => setTimeout(r)); if (!on()) return; }   // a list to choose from (New Client's Parent or Guardian): closed first, or the question below would stand behind it
     if (!$("askSheet").hidden && cardMid($("askSheet"))) { $("askNo").click(); await new Promise((r) => setTimeout(r)); if (!on()) return; }   // a question in the middle (Delete Package's, over its card since 29 Dec 2026): answered no first, or that card's own Discard came up over it, two at once (check round 2 of 30 Dec 2026)
@@ -2108,15 +2108,15 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (o.k === "health") { backScroll = window.scrollY; if (showSub("safety", false)) window.scrollTo(0, 0); else backScroll = null; return true; }
     if (!t || t.clientId !== o.c) return false;
     if (o.k !== "note") { go({ name: "training", id: t.id }); return true; }
-    if (!r || !(o.p ? postsOf(r).some((p) => p.id === o.p) : r.clientNote)) return false;
-    openPost(t.id, r.id, o.p || null, null); if (!postCur && !o.p) openClientNote(clients.get(o.c), { id: noteId(t, r), t, r });   // as Unread's tap: a typed note with no conversation opens its workout on that card
+    const p = o.p && r ? postsOf(r).find((x) => x.id === o.p) : null; if (!r || !(o.p ? p : r.clientNote)) return false;
+    openOnList(t.id, r.id, o.p || null, null, !!(p && p.video)); if (!postCur && !o.p) openClientNote(clients.get(o.c), { id: noteId(t, r), t, r });   // as Unread's tap: a typed note with no conversation opens its workout on that card
     return true;
   }
   function herOpen(o, t, r, now) {                                  // a client's own alert, over their page; false: not on this device yet
     const c = clients.get(o.c); if (o.k === "pack" || effPaused(c)) return true;   // the package's card is at the top of Workouts (a page closed, a package used up: it says so itself)
     if (!t || t.clientId !== o.c) return false;
     if (inWait(c, t)) return true;                                  // a day the app was closed on: not the client's to see
-    if (o.k === "say") { if (!r || !(o.p ? answersOf(r).some((a) => a.id === o.p) : r.clientNote && r.clientNoteBy === "coach")) return false; openPost(t.id, r.id, null, null); return true; }
+    if (o.k === "say") { const a = o.p && r ? answersOf(r).find((x) => x.id === o.p) : null; if (!r || !(o.p ? a : r.clientNote && r.clientNoteBy === "coach")) return false; openOnList(t.id, r.id, null, null, !!(a && a.video)); return true; }
     if (o.k === "left" && !now && !S.offline && canSwipeRow(t) && !isStarted(t)) return false;   // tapped on their other device, which has not heard of the sets yet: their page, and the workout with the sync (check round 3, SB-2: its preview came up, and stayed)
     if (o.k === "soon" || o.k === "left") {                        // to do: its preview; begun, finished or skipped since: itself, a begun one at the exercise it stands on (at a start until the first sync is drawn, as an app opened again on a workout)
       if (!(previewFirst(t) && openPreview(t.id))) { go({ name: "training", id: t.id }); if (!S.syncedOnce && S.view.name === "training") landCurrent(t.id, true); }
@@ -3896,6 +3896,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     }
     const dock = $("dock"); box._dock = !!dock && [...dock.children].some((k) => !k.hidden); box._dockSig = box._dock ? dockSig(dock) : "";   // the page's bar as it comes back (never typing then: a keyboard up as the page was left leaves it out of the picture no more, v287)
     if (box._dock) { const d = dock.cloneNode(true); d.classList.add("shot-dock"); box.appendChild(d); }   // the page's tab bar too, styled as itself (fixed inside the copy, which holds it in place: will-change): it comes in with the page
+    if (!$("vPost").hidden && !$("postCompose").hidden) try { const k = $("postCompose").cloneNode(true); for (const e of [k, ...k.querySelectorAll("[id]")]) e.removeAttribute("id"); k.removeAttribute("style"); k.querySelector("textarea").value = $("pcText").value; box.appendChild(k); } catch (_) {}   // a conversation's answer box, the words waiting in it too, at the foot as with the keyboard gone (fixed inside the copy, as the bar): it came only as the page landed (older)
     if (!$("cSearch").hidden && !$("vClients").hidden) { shotSearch(box); if (csQ.trim()) for (const t of box.querySelectorAll("#clTop")) t.style.display = "none"; box.dataset.pinsX = String($("clPins").scrollLeft || 0); }   // (check round 2, B-7: words typed, as barFor reads it, not the look; B-2b: Today's row where it was scrolled)   // v372 (check round 1, B3, B4): the Clients page's search comes in with its page, its words and its ✕, and a page searching keeps its top hidden in the picture (the rule that hides it is on html, which the copy does not carry)
     if (!$("vClients").hidden) box.dataset.pins = pinsSig; if (!$("vHistory").hidden) box._hist = histDrawn;
     box.dataset.day = drawnDay || today();                                        /* v372 (check round 6, G-2; check round 7, H-2) every picture knows its day: a page pictured yesterday showed yesterday's workout on today's card */
@@ -3929,6 +3930,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   }
   const STEP_OUT = 400;                                               // whenDrawn: how long it waits for a step on its way out of the browser's history
   const HIST_BEAT = 250;                                              // Show in History in a phone's browser tab: History, its row lit, this long before the workout opens from it
+  const LIST_BEAT = 50;                                               // a note or a video opened by its row in Unread or Notifications there (openOnList): its list, this much longer before the conversation covers it. A page just drawn is not in the browser's own picture after whenDrawn's two frames alone: Safari's still showed the page before (iOS 27.2 simulator, 31 Dec 2026: 5 of 5; the list with 16 ms more or longer, 7 of 7, on a busy Mac too)
   const leaveClean = (fn) => { if (!browserShots()) { fn(); return; } calFold(); whenDrawn(fn); };   // a page left from a sheet, a menu or a picker (already closed): in a phone's browser tab, once the page has been drawn without it, as Back brings it back (its month folded to the week, as leaving it does)
   function lookBack(bk) {                                           // the look the screen Back goes to will have (v286): the client's own app always theirs; the coach's the client's only on a workout shown as the client (the one open, from its exercise page; another one by his Settings' Open workouts in)
     const w = Number(window.innerWidth) || 0;
@@ -3938,7 +3940,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (name === "training") { const t = trainings.get(id), fresh = id === freshWorkout || (!!fillFor && id === fillFor); const bv = !S.clientMode && S.view.name === "client" && S.view.from === "banner" && S.view.back && S.view.back.name === "training" && S.view.back.id === id && typeof S.view.back.pv === "boolean" ? S.view.back.pv : (() => { const tb = tplBackOn(); return tb && typeof tb.pv === "boolean" && tb.view && tb.view.name === "training" && tb.view.id === id ? tb.pv : null; })(); client = S.view.name === "training" && S.view.id === id ? previewing() : addFor && addFor.id === id ? !!addFor.pv && !!t && !isTemplateClient(t.clientId) : !fresh && !!t && !isTemplateClient(t.clientId) && (bv != null ? bv : openAs() === "client"); }   /* (v394: back from choosing a template to add to it, in the view it was left in) */   // (go()'s own rule, keep in step: a brand-new one, or one a template is being chosen for, always as the coach)
     return (client ? "client" : "coach") + "@" + w;
   }
-  const landSide = (pg, id) => { const v = S.view; if (v.name === "client" && v.from === "banner" && v.back && v.back.name === "client" && v.back.id === id && v.back.page === pg && (v.back.side === "own" || v.back.side === "with")) return v.back.side; if (v.name === "training" && v.from === "note" && v.nfrom === pg) { const t = trainings.get(v.id); if (t && t.clientId === id) return "own"; } return ""; };   // v367 (check round 6, R6-2): the side of Notes or Videos Back will land on (bnBackTo, backToNote set it once the page is drawn), so the swipe back's bar never brings in her side's filter for a moment
+  const landSide = (pg, id) => { const v = S.view; if (v.name === "client" && v.from === "banner" && v.back && v.back.name === "client" && v.back.id === id && bnPageOf(v.back) === pg) { const d = v.back.sd, k = pg === "cvideos" ? 2 : 0; return v.back.side || (d && d[k] === id ? d[k + 1] : "with"); } if (v.name === "training" && v.from === "note" && v.nfrom === pg) { const t = trainings.get(v.id); if (t && t.clientId === id) return "own"; } return ""; };   // v367 (check round 6, R6-2): the side of Notes or Videos Back will land on (bnBackTo, backToNote set it once the page is drawn), so the swipe back's bar never brings in her side's filter for a moment; a conversation emptied during that trip: the page that listed it, on the side the trip carries
   function barFor(key) {                                            // the bar's buttons on the screen with this key (keep in step with render() and the settings pages)
     const [vk, sub] = String(key).split("|"), [name, id, prog] = vk.split("/"), home = !sub && (name === "clients" || (S.clientMode && name === "client"));
     const tplMore = !sub && name === "client" && isTemplateClient(id) && !prog && !S.clientMode && !pickFor;   // the Templates page and his folders: his "…" (keep in step with tplPageOn)
@@ -3956,11 +3958,12 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
       else if (t0 && sub0 === "post" && S.view.from === "post") { const r0 = (t0.rows || []).find((x) => x && x.id === S.view.rid); if (r0) pl = postPill(t0, r0, c0); }
       else if (sub0 === "post" && S.view.name === "client" && S.view.from === "banner" && S.view.back && S.view.back.post) { const bp = S.view.back.post, tb = trainings.get(bp.tid), rb = tb && (tb.rows || []).find((x) => x && x.id === bp.rid); if (rb) pl = postPill(tb, rb, clients.get(tb.clientId)); }   /* (check round 5, R5-4: a page the banner opened, whose Back lands on the conversation it left: v341's, the same class) */
       if (pl) { q("btName").textContent = pl.name; q("btSub").textContent = pl.sub; q("barThread").classList.toggle("plain", pl.plain); } }
+    if (f.coachFilter && q("coachFilter")) gymLit(q("coachFilter"), gymLands(String(key).split("|")[1], f.id));   // lit as Notes or Videos will have it
     if (q("barInbox")) q("barInbox").hidden = !f.barPill;   // v372: the tray inside the pill comes and goes with it
     if (f.barPill && q("barInboxN")) { const n = inboxItems().length, nb = q("barInboxN"); nb.hidden = !n; nb.textContent = n > 99 ? "99+" : String(n); }   // v358 (round 1, A3): the tray's number as it is now, never the one it last showed
     { const st = q("status"), h = q("barHome"), mm = (m) => typeof matchMedia === "function" && matchMedia(m).matches;   /* v358 (rounds 5 and 6, R5-2, R6-1, R6-2) the home circle as that page will show it: aside where index.html puts it aside (beside the switch at 370 and less, at 381 and less beside Messages, and at 384-519 beside a warning), so the swipe fades it out with the other buttons; it stood through the slide, then blinked out */
       if (st && settingsOpen && (S.deviceFull || S.queueFull)) { st.className = "err"; st.textContent = "Not saved on this device \u00b7 free up space"; }   /* a settings page blanked the words, and Back writes them again (R5-1): the copy carries the warning the landing will show (R6-1) */
-      if (h && !h.hidden && f.viewSeg && (mm("(max-width: 370px)") || (f.barMsg && mm("(max-width: 381px)")) || (st && st.classList.contains("err") && st.textContent && mm("(min-width: 384px) and (max-width: 519px)")))) h.hidden = true; }
+      if (h && !h.hidden && f.viewSeg && (mm("(max-width: 370px)") || (f.barMsg && mm("(max-width: 381px)")) || (st && st.classList.contains("err") && st.textContent && mm("(min-width: 384px) and (max-width: 519px)")))) h.hidden = true; if (h && f.selBtn && mm("(max-width: 389px)")) h.hidden = true;   /* and on Notes and Videos below 390 */ }
     const md = q("meDisc"), c = f.meDisc ? clients.get(f.id) : null;
     if (md) { md.classList.toggle("has-av", !!c); if (c) paintAvatar(md.querySelector(".avatar"), f.id, c.name); md.classList.toggle("needs", !!c && !S.clientMode && !c.email && !kidLike(c)); }   // that client's photo or initials, and the red dot of no sign-in email, as the client page shows them
     return b;
@@ -4100,7 +4103,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     } catch (_) {}
     const y = Number(shot.dataset.y) || 0, px = (st, k) => parseFloat(st[k]) || 0, ms = getComputedStyle(document.querySelector("main")), bs = getComputedStyle(document.body);
     const below = px(ms, "paddingBottom") + px(ms, "borderBottomWidth") + px(ms, "marginBottom") + px(bs, "paddingBottom"), shift = Math.min(y, (Number(window.innerHeight) || 0) - (sec.getBoundingClientRect().bottom + below));
-    const whole = Math.ceil(shift - 0.5); if (whole >= 1) for (const c of kids) c.style.top = ((parseFloat(c.style.top) || 0) + whole) + "px";   /* (round 4, R4-2: the engines round the page's end up at a half, so a half here goes down) */   /* (v371's check round 3, R3-1: the scroll's end is a whole point, so the page lands on a whole point: under a point is only its rounding, and nothing moves) */
+    const whole = Math.ceil(shift - 0.5); if (whole >= 1) for (const c of kids) c.style.top = ((parseFloat(c.style.top) || 0) + whole) + "px"; shot.dataset.bar = String(Math.min(1, Math.max(0, y - Math.max(0, whole)) / BAR_FADE));   /* (and its bar as over the place it lands at: a list grown shorter than where it was left lands at its top, its bar plain) */   /* (round 4, R4-2: the engines round the page's end up at a half, so a half here goes down) */   /* (v371's check round 3, R3-1: the scroll's end is a whole point, so the page lands on a whole point: under a point is only its rounding, and nothing moves) */
   };
   // v397 (check round 3, F-2): a client's page is pictured as it is left, before the sets logged on the workout opened from it. Under the finger its row still said "8 exercises", and
   // turned green with "1 of 25 sets" and "In progress" in the frame the page landed, after every workout; an Unfinished one gone on with changed cards there, the rows under it 43
@@ -4128,6 +4131,20 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     }
     if (low && Math.abs(high() - Number(sec.dataset.h0)) > 0.5) shot.dataset.cards = sec.id; else delete shot.dataset.cards;
   };
+  const freshChats = (shot, key) => {                                // Notes or Videos under a conversation, listed anew into their picture: an answer sent there, a note that came meanwhile, the dot of the one just read (they stood as they were left until the page landed, then the rows jumped)
+    const [vk, sub] = String(key).split("|"), vid = sub === "cvideos", sec = vid || sub === "cnotes" ? shot.querySelector(vid ? "#vCoachVideos" : "#vCoachNotes") : null, c = sec && clients.get(vk.split("/")[1]); if (!c) return;
+    const own = !S.clientMode && (landSide(sub, c.id) || ((vid ? videoFor : coachFor) !== c.id ? "with" : vid ? videoSide : coachSide)) === "own", dot = sec.querySelector("#coachWithDot"), had = new Map([...sec.querySelectorAll(".vthumb > img:not([hidden])")].map((x) => [x.parentNode.dataset.p, x.parentNode])), was = [settingsOpen, gymFilterAt, gymFilter];
+    for (const b of sec.querySelectorAll(".coach-seg button")) b.classList.toggle("on", (b.dataset.side === "own") === own); if (dot) dot.hidden = !(own && withNews(c));   // (the round + on the client's side of Notes leaves Only You up; a new note's row comes with Done, or as the page lands)
+    gymFilter = gymLands(sub, c.id); gymFilterAt = sub + "/" + c.id; settingsOpen = sub; try { drawCoachList(c, vid ? (own ? "ownvideos" : "videos") : own ? "own" : "with", (x) => sec.querySelector("#" + x)); } finally { [settingsOpen, gymFilterAt, gymFilter] = was; }   // (on the side and with the filter Back lands on)
+    for (const x of sec.querySelectorAll(".vthumb[data-p]")) { const k = had.get(x.dataset.p); if (k) x.replaceWith(k); }   // (a little picture that was there stays the one loaded)
+    const at = settingsOpen ? subY : S.view.from === "banner" && S.view.back ? S.view.back.y : null, off = at == null ? 0 : (Number(shot.dataset.y) || 0) - at;   // (a message of this client's opened during the trip to another's pictured the list again, at its top: it stands where Back lands it)
+    if (off) { for (const x of shot.children) if (x.tagName === "SECTION" || x.id === "saveBanner") { x.style.top = (parseFloat(x.dataset.top0 || x.style.top) || 0) + off + "px"; delete x.dataset.top0; } shot.dataset.y = String(at); }
+  };
+  const freshPosters = (shot) => {                                  // a video's little picture that came once the page was left (Videos or Coaching, passed through on the way to a video): from the page itself, still there behind
+    const late = [...shot.querySelectorAll(".vthumb > img[hidden]")]; if (!late.length) return;
+    const came = new Map(); for (const im of document.querySelectorAll("main .vthumb > img:not([hidden])")) if (im.parentNode.dataset.p) came.set(im.parentNode.dataset.p, im.src);
+    for (const im of late) { const src = came.get(im.parentNode.dataset.p); if (src) { im.src = src; im.hidden = false; } }
+  };
   function startSwipe() {
     for (const old of document.querySelectorAll(".swipe-under")) old.remove();   // nothing left over from an earlier swipe
     sw.on = true; sw.w = window.innerWidth; sw.main = document.querySelector("main"); sw.key0 = screenKey();
@@ -4139,7 +4156,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (!shot && bk === viewKey({ name: "clients" }) + "||") shot = freshHomeShot();   // the home has no copy yet (after a relaunch): one drawn now, never the plain page colour
     if (shot) { const under = document.createElement("body"); under.className = shot.dataset.body || ""; under.appendChild(shot); layer.appendChild(under); }   // none known: the plain page colour, never a wrong page. The copy sits in a body of its own with the classes it was taken under, so the live page's (body.client, as the coach shows a workout as the client) restyle nothing in it
     const dim = document.createElement("div"); dim.className = "swipe-dim"; layer.appendChild(dim);
-    document.documentElement.appendChild(layer); sw.layer = layer; sw.dim = dim; sw.shot = shot; if (shot) { try { freshCards(shot, bk); } catch (_) {} fitShotBoxes(shot); }   /* v371: the picture's note or Goals box as the page will land (a Text Size changed since it was taken: its last lines were cut, or a gap left, and the page jumped as it landed) */   // (beside the live body, not in it: the stacking is the same, the last thing on the page under main.swiping)
+    document.documentElement.appendChild(layer); sw.layer = layer; sw.dim = dim; sw.shot = shot; if (shot) { try { freshCards(shot, bk); freshChats(shot, bk); freshPosters(shot); } catch (_) {} fitShotBoxes(shot); }   /* v371: the picture's note or Goals box as the page will land (a Text Size changed since it was taken: its last lines were cut, or a gap left, and the page jumped as it landed) */   // (beside the live body, not in it: the stacking is the same, the last thing on the page under main.swiping)
     if (shot && shot._land) shot._land();                           // a fresh copy placed by its own layout
     shotPlace(shot);                                                // v372 (check round 2, B-2b): Today's row where it was scrolled (a copy keeps no scroll)
     document.body.classList.add("swipe-busy");                      // no taps on the bar or the tab bar until the pages have settled (UIKit takes none during its transition)
@@ -4183,7 +4200,10 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     sw.bxFrom = sw.bx ? Math.max(0, 1 - Math.max(0, bxLevel)) : 0; sw.bxTo = shot && shot.dataset.bxf != null ? Math.min(1, Math.max(0, Number(shot.dataset.bxf) || 0)) : 0;   // the glass under it, from this page's reach to the one underneath's (its copy's)
     { const ln = $("barLine"); sw.lineOut = sw.bx && !ln.hidden && bxLevel > 0.4 ? ln : null; sw.lineIn = null;   // the line under the bar's buttons is the bar's: it goes, or the page underneath's comes, when the finger lets go
       if (shot && shot.dataset.line) try { const k = ln.cloneNode(true); k.removeAttribute("id"); k.hidden = false; k.style.opacity = shot.dataset.lineOp || "1"; k.style.visibility = "hidden"; if (k.firstElementChild) k.firstElementChild.style.width = shot.dataset.line; sw.hdr.appendChild(k); sw.lineIn = k; } catch (_) { sw.lineIn = null; } }
+    if (pk) { pcFlat(); sw.sy = Number(window.scrollY) || 0; }       // the keyboard still on its way out: the conversation back in the page first, its words where they are on the screen (a scroll of its own is lost once the page slides: its oldest words came up; the swipe's own mark moves with the page's scroll)
+    const pins = settingsOpen === "post" ? [...sw.main.querySelectorAll(".post-compose, .bn-crumb")].filter((el) => el.getClientRects().length) : [], tops = pins.map((el) => el.getBoundingClientRect().top);   // what a conversation pins to the screen (the answer box, the chip back to the page left for it) belongs to the page once that slides (its transform), and is held where it stands: the box jumped up 34 points as a swipe began, or down as far as the conversation was scrolled up, out of the screen (older)
     sw.main.classList.add("swiping");
+    pins.forEach((el, k) => { el.style.setProperty("--hold", "0px"); el.style.setProperty("--hold", Math.round((tops[k] - el.getBoundingClientRect().top) * 100) / 100 + "px"); });
   }
   function paintSwipe(ease) {                                       // ease: the release's spring (null while the finger is on the screen)
     const p = Math.min(1, sw.dx / sw.w), tr = (prop) => ease ? prop + " " + ease.ms + "ms " + ease.css : "none", move = "translate3d(" + sw.dx + "px,0,0)", under = -0.3 * sw.w * (1 - p);
@@ -5032,10 +5052,11 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   const GF_ICONS = { all: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="3.5" y="3.5" width="4.6" height="4.6" rx="1.2"/><rect x="9.7" y="3.5" width="4.6" height="4.6" rx="1.2"/><rect x="15.9" y="3.5" width="4.6" height="4.6" rx="1.2"/><rect x="3.5" y="9.7" width="4.6" height="4.6" rx="1.2"/><rect x="9.7" y="9.7" width="4.6" height="4.6" rx="1.2"/><rect x="15.9" y="9.7" width="4.6" height="4.6" rx="1.2"/><rect x="3.5" y="15.9" width="4.6" height="4.6" rx="1.2"/><rect x="9.7" y="15.9" width="4.6" height="4.6" rx="1.2"/><rect x="15.9" y="15.9" width="4.6" height="4.6" rx="1.2"/></svg>', ex: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M-0.35 8.29C-0.35 7.49 0.25 6.88 1.04 6.88C1.83 6.88 2.43 7.49 2.43 8.29V15.7C2.43 16.5 1.83 17.11 1.04 17.11C0.25 17.11 -0.35 16.5 -0.35 15.7ZM3.48 6.89C3.48 5.59 4.36 4.72 5.68 4.72C7 4.72 7.88 5.59 7.88 6.89V17.11C7.88 18.41 7 19.28 5.68 19.28C4.36 19.28 3.48 18.41 3.48 17.11ZM9.02 10.1H15.08V13.9H9.02ZM16.22 6.89C16.22 5.59 17.1 4.72 18.42 4.72C19.74 4.72 20.62 5.59 20.62 6.89V17.11C20.62 18.41 19.74 19.28 18.42 19.28C17.1 19.28 16.22 18.41 16.22 17.11ZM21.57 8.29C21.57 7.49 22.17 6.88 22.96 6.88C23.75 6.88 24.35 7.49 24.35 8.29V15.7C24.35 16.5 23.75 17.11 22.96 17.11C22.17 17.11 21.57 16.5 21.57 15.7Z"/></svg>', gym: GYM_CAM.replace("<svg ", '<svg class="mi" ') };
   const GF_ON = { ex: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M-0.35 8.29C-0.35 7.49 0.25 6.88 1.04 6.88C1.83 6.88 2.43 7.49 2.43 8.29V15.7C2.43 16.5 1.83 17.11 1.04 17.11C0.25 17.11 -0.35 16.5 -0.35 15.7ZM3.48 6.89C3.48 5.59 4.36 4.72 5.68 4.72C7 4.72 7.88 5.59 7.88 6.89V17.11C7.88 18.41 7 19.28 5.68 19.28C4.36 19.28 3.48 18.41 3.48 17.11ZM9.02 10.1H15.08V13.9H9.02ZM16.22 6.89C16.22 5.59 17.1 4.72 18.42 4.72C19.74 4.72 20.62 5.59 20.62 6.89V17.11C20.62 18.41 19.74 19.28 18.42 19.28C17.1 19.28 16.22 18.41 16.22 17.11ZM21.57 8.29C21.57 7.49 22.17 6.88 22.96 6.88C23.75 6.88 24.35 7.49 24.35 8.29V15.7C24.35 16.5 23.75 17.11 22.96 17.11C22.17 17.11 21.57 16.5 21.57 15.7Z"/></svg>', gym: GYM_CAM };
   const gymFilterOf = (c) => { const at = settingsOpen + "/" + (c && c.id); if (gymFilterAt !== at) { gymFilterAt = at; gymFilter = "all"; } return gymFilter; };
+  const gymLands = (page, id) => { const v = !settingsOpen && S.view.from === "banner" && S.view.back, [at, k] = (v && v.gf) || [gymFilterAt, gymFilter]; return at === page + "/" + id ? k : "all"; };   // the filter Notes or Videos will have as Back lands on it, for the swipe's picture (a trip to another client's message carries it, bnGo's `gf`: that client's own list takes the one place it is kept in)
+  const gymLit = (b, k) => { const lit = k !== "all"; b.classList.toggle("on", lit); const fo = b.querySelector(".filter-on"); if (fo) fo.innerHTML = lit ? GF_ON[k] : ""; b.setAttribute("aria-label", lit ? "Filter: " + (k === "gym" ? "Gym" : "Exercises") : "Filter"); };
   const gymFilterShows = () => !S.clientMode && (settingsOpen === "cnotes" ? coachSide === "with" : settingsOpen === "cvideos" ? videoSide === "with" : false);
   function paintGymFilter(on) {
-    const b = $("coachFilter"); b.hidden = !gymFilterShows() || !!on; if (b.hidden) return; const k = gymFilterOf(clients.get(healthId())), lit = k !== "all";
-    b.classList.toggle("on", lit); const fo = b.querySelector(".filter-on"); if (fo) fo.innerHTML = lit ? GF_ON[k] : ""; b.setAttribute("aria-label", lit ? "Filter: " + (k === "gym" ? "Gym" : "Exercises") : "Filter");
+    const b = $("coachFilter"); b.hidden = !gymFilterShows() || !!on; if (!b.hidden) gymLit(b, gymFilterOf(clients.get(healthId())));
   }
   $("coachFilter").addEventListener("click", (e) => {
     if (!gymFilterShows() || pickOn()) return; const c = clients.get(healthId()); if (!c) return; const cur = gymFilterOf(c), pick = (k) => () => { gymFilterOf(c); gymFilter = k; render(); };
@@ -5098,8 +5119,8 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   $("selBtn").addEventListener("click", () => { const page = settingsOpen; if (S.clientMode || (page !== "cnotes" && page !== "cvideos")) return; picking = picking ? null : { page, cid: healthId(), ids: new Set() }; paintSub(page); });
   $("selTrash").addEventListener("click", () => { if (pickOn() && picking.ids.size) deletePicked(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && pickOn() && !S.asking && $("askSheet").hidden) { picking = null; paintSub(settingsOpen); } });   // Escape ends Select, as the × does
-  function drawCoachList(c, kind) {                                   // v337: the Notes page ("with" her side, "own" his) or the Videos page ("videos"); what is unread has a dot until it is opened
-    const vk = kind === "videos" || kind === "ownvideos", wrap = $(vk ? "videoList" : "noteList"), empty = $(vk ? "videoEmpty" : "coachEmpty"); wrap.replaceChildren(); if (S.clientMode && (kind === "own" || kind === "ownvideos")) return;
+  function drawCoachList(c, kind, at = $) {                                 // v337: the Notes page ("with" her side, "own" his) or the Videos page ("videos"); what is unread has a dot until it is opened
+    const vk = kind === "videos" || kind === "ownvideos", wrap = at(vk ? "videoList" : "noteList"), empty = at(vk ? "videoEmpty" : "coachEmpty"); wrap.replaceChildren(); if (S.clientMode && (kind === "own" || kind === "ownvideos")) return;
     const unseen = new Set(S.clientMode ? herUnread(c).map((x) => (x.k === "note" ? noteId(x.t, x.r) : x.id)) : clientNews(c).notes.map((x) => x.id)), page = vk ? "cvideos" : "cnotes";   // (v339: in her app, his answers and notes she has not opened)
     // v335 (the owner's picks, 2 Dec 2026, after the pictures): Apple's Notes lists. v337 (his pick A of 3 Dec 2026): Goals, Notes or Videos, as the buttons
     // at the top say. Notes, With <first>: the notes on the exercise cards, the client's and his, and her notes sent with no video; Only you: his notes alone, as
@@ -5234,7 +5255,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     for (const t of chatTrainings(c.id)) for (const r of t.rows || []) {   // (v351: and her gym's)
       if (!r) continue;
       if (r.clientNote && r.clientNoteBy === "coach" && fresh(r.clientNoteAt) && !seen.has(noteMark(t, r))) out.push({ k: "note", id: noteMark(t, r), t, r, text: String(r.clientNote), at: String(r.clientNoteAt || "") });
-      for (const a of answersOf(r)) { const id = ansKey(t, r, a); if (fresh(a.at) && !seen.has(id)) out.push({ k: "answer", id, t, r, text: String(a.text || "") || (isPhoto(a) ? "Picture" : "Video"), at: String(a.at || "") }); }
+      for (const a of answersOf(r)) { const id = ansKey(t, r, a); if (fresh(a.at) && !seen.has(id)) out.push({ k: "answer", vid: !!a.video, id, t, r, text: String(a.text || "") || (isPhoto(a) ? "Picture" : "Video"), at: String(a.at || "") }); }
     }
     return out.sort((x, y) => String(y.at).localeCompare(String(x.at)));
   }
@@ -5247,7 +5268,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     if (w) { const wb = document.createElement("span"); wb.className = "co-w"; wb.textContent = w; top.appendChild(wb); }
     const l = document.createElement("span"); l.className = "co-l"; l.textContent = words; txt.append(top, l); b.appendChild(txt); b.insertAdjacentHTML("beforeend", '<span class="chev" aria-hidden="true">&rsaquo;</span>');
     b.setAttribute("aria-label", ["Unread", it.k === "answer" ? "Answer" : "Note", title, w, words].filter(Boolean).join(", "));
-    const open = (e) => openPost(it.t.id, it.r.id, null, e); b.addEventListener("click", open);   // his answer: its conversation; his note on her card: the workout on that card, the note unfolded
+    const open = (e) => openOnList(it.t.id, it.r.id, null, e, it.vid); b.addEventListener("click", open);   // its conversation; Back: Notes or Videos, whichever lists it, then Coaching
     li.appendChild(b); ul.appendChild(li); ul._open = open; return ul;
   }
   const UNREAD_FROM = "2026-12-01";                                  // skipped and missed workouts count as new from the release on (older ones never flood Unread)
@@ -5299,7 +5320,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     b.appendChild(txt); b.insertAdjacentHTML("beforeend", '<span class="chev" aria-hidden="true">&rsaquo;</span>');
     b.setAttribute("aria-label", ["Unread", vid ? (gone ? goneWords(p) : isPhoto(p) ? "Picture" : "Video") : it.k === "note" ? "Note" : "", title, w, words].filter(Boolean).join(", "));
     const open = (e) => { if (e) askEat(e);                          // it opens, and is read: her note on its card, her note or video on its page, a workout on its page (go() reads it) (v376: also a hold's lifted copy, tapped: no event)
-      if (it.x) { openPost(it.x.t.id, it.x.r.id, p ? p.id : null, e); if (!postCur && !p) openClientNote(c, it.x); return; }   /* v339 (his ask): her note on the card opens its conversation too, read there (threadSeen); its workout only when there is none to show */
+      if (it.x) { openOnList(it.x.t.id, it.x.r.id, p ? p.id : null, e, vid); if (!postCur && !p) openClientNote(c, it.x); return; }   /* v339 (his ask): her note on the card opens its conversation too, read there (threadSeen); its workout only when there is none to show */
       if (trainings.has(t.id)) go({ name: "training", id: t.id });
     };
     b.addEventListener("click", open);
@@ -5436,7 +5457,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     b.setAttribute("aria-label", [c.name, w.lead + (w.rest ? w.sep + w.rest : ""), when].filter(Boolean).join(", "));
     b.addEventListener("click", (e) => inboxTap(it, e));
     li.appendChild(b); li._paint = () => paintAvatar(av.firstChild, c.id, c.name, true);
-    const key = ibKey(it); readSwipe(li, key, () => readItem(c.id, key), () => !!ib && li.isConnected && clients.has(c.id), () => inboxTap(it, null)); li.classList.add("sheet-row");   /* v376: Read with a swipe; held inside its own sheet (sheetRow) */
+    const key = ibKey(it); readSwipe(li, key, () => readItem(c.id, key), () => !!ib && li.isConnected && clients.has(c.id), () => inboxTap(it)); li.classList.add("sheet-row");   /* v376: Read with a swipe; held inside its own sheet (sheetRow) */
     return li;
   }
   function paintInboxList(force) {                                   // the list as it stands; drawn again only when something in it changed (a sync under the open list)
@@ -5463,7 +5484,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const was = ib; ib = null; $("inboxSheet").hidden = true; upMarks(); if (askOpen === ibAsk) askOpen = null; S.asking = !!pv;
     if (was) { for (const el of was.behind || []) el.inert = false; if (was.from && was.from.isConnected && was.from.focus) was.from.focus({ preventScroll: true, focusVisible: keysLast }); }
   }
-  function inboxTap(it, e) {                                         // a notification: the thing itself on that client's page; Back then goes to the client's Coaching tab
+  function inboxTap(it, e) {                                         // a notification: the thing itself on that client's page; Back then goes to the client's Coaching tab (from a note or video to Notes or Videos first)
     if (e && !ibSettled(e)) return; if (e) askEat(e);
     if (it.k === "pk") { closeInbox(); const c = clients.get(it.c.id); if (!c) { render(); return; } markOthersSeen(c, [it.mark]); setTab("workouts"); inboxTrail = null; go({ name: "client", id: c.id }); window.scrollTo(0, 0); return; }   /* v362: a package reminder: read, and her page with its card */
     const c = clients.get(it.c.id), t = trainings.get(it.t.id); closeInbox();
@@ -5472,7 +5493,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     go({ name: "client", id: c.id }); if (!(S.view.name === "client" && S.view.id === c.id)) return;
     navDidChange();                                                  /* (round 1, A2: her page settled as its own step before the next, so the swipe back has its picture) */
     inboxTrail = c.id;                                               // the trip starts once her page is up (that page alone would end it: paintHome)
-    if (it.x) { const p = it.x.post; openPost(t.id, it.x.r.id, p ? p.id : null, e); if (!postCur && !p) openClientNote(c, it.x); return; }   /* as Unread's tap: her note on the card with no conversation opens the workout on that card */
+    if (it.x) { const p = it.x.post; openOnList(t.id, it.x.r.id, p ? p.id : null, e, !!(p && p.video)); if (!postCur && !p) openClientNote(c, it.x); return; }   /* as Unread's tap: her note on the card with no conversation opens the workout on that card */
     go({ name: "training", id: t.id });
   }
   function inboxClear(e) {                                           // Clear: everything read, nothing deleted (each client's Clear All, for all of them)
@@ -5493,7 +5514,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   function paintHome() {                                             // (none while Select or Reorder is on, as the Messages circle)
     if (inboxTrail && S.view.name === "clients") inboxTrail = null;   /* (round 2, R2-6) the Clients page ends the trip however it was reached: render's own fallback there (the trail's workout deleted on his iPad) left it, and a banner for her later showed the home circle beside its Clients link */
     if (inboxTrail && S.view.name === "client" && S.view.id === inboxTrail && !settingsOpen) queueMicrotask(() => { if (inboxTrail && S.view.name === "client" && S.view.id === inboxTrail && !settingsOpen) { inboxTrail = null; paintHome(); } });   // Back has reached her own page and stayed: the trip is over (Back goes to Clients from there; round 1, A4: Back to a conversation passes through her page)
-    $("barHome").hidden = !homeOn() || pickOn() || exOrderOn();
+    $("barHome").hidden = !homeOn() || pickOn() || exOrderOn(); $("barHome").classList.toggle("on-list", settingsOpen === "cnotes" || settingsOpen === "cvideos");   // (under 390 points wide index.html puts it aside there: Messages, the filter and Select need its room)
   }
   function homeTap(e) {                                              // the round home button: straight to the Clients page, the steps behind it gone
     if (!homeOn()) return; if (e) askEat(e);
@@ -5510,6 +5531,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   $("tileGoals").addEventListener("click", (e) => openAbout(e));
   $("tileNotes").addEventListener("click", (e) => openCoachPage("cnotes", e));
   $("tileVideos").addEventListener("click", (e) => openCoachPage("cvideos", e));
+  const withNews = (c) => { const nw = new Set(clientNews(c).notes.map((x) => x.id)); return chatList(c, false, true).some((g) => g.items.some((x) => nw.has(x.id))); };   // something new on the client's side of Notes (its dot while Only You is shown)
   function paintCoachNotes() {                                       // the Notes page: the switch, then her side's notes or his own; on his own side the round + writes a new one
     const c = clients.get(healthId()); if (!c) return;
     if (S.clientMode) { drawCoachList(c, "with"); $("addBtn").hidden = true; return; }   // v339: hers, no switch (his own notes never show)
@@ -5517,7 +5539,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const own = coachSide === "own", first = firstOfName(c);
     $("coachWithText").textContent = "With " + first;
     for (const [id, on] of [["coachWith", !own], ["coachOwn", own]]) { $(id).classList.toggle("on", on); $(id).setAttribute("aria-checked", String(on)); }
-    { const nw = new Set(clientNews(c).notes.map((x) => x.id)); $("coachWithDot").hidden = !(own && chatList(c, false, true).some((g) => g.items.some((x) => nw.has(x.id)))); }   /* (check round 42, R42-1: whatever the filter, hidden on this side, as the tiles) */   // she wrote something new while his own side is shown (check round 41, R41-6: a chat the With side lists with a dot, her video with words too)
+    $("coachWithDot").hidden = !(own && withNews(c));   /* (check round 42, R42-1: whatever the filter, hidden on this side, as the tiles) */   // she wrote something new while his own side is shown (check round 41, R41-6: a chat the With side lists with a dot, her video with words too)
     drawCoachList(c, own ? "own" : "with");
     $("addBtn").hidden = pickOn(); $("addBtn").setAttribute("aria-label", "New Note"); $("addBtn").classList.add("note"); document.body.classList.add("tplus"); $("dock").classList.add("tp");   // the glass + alone at the bar's trailing edge, as on the Templates pages
     paintPick();                                                     // v337 step 2: Select's look
@@ -5639,7 +5661,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   let playMark = null;                                               /* rev5 R5-5: the video tapped; marked played once the player really plays it (a tap with no signal plays nothing) */
   function vThumb(cid, p, size, onTap, inert) {                      // a video's picture with its play glyph and length; a tap plays it full screen (or onTap); inert: drawn inside a row's own button
     const ph = isPhoto(p), b = document.createElement(inert ? "span" : "button"); if (!inert) { b.type = "button"; b.setAttribute("aria-label", ph ? "Open picture" : "Play video, " + fmtSecs(p.video.secs)); }   // (v351: a picture)
-    b.className = "vthumb" + (size ? " " + size : "");
+    b.className = "vthumb" + (size ? " " + size : ""); b.dataset.p = String(p.id || "");
     const img = document.createElement("img"); img.alt = ""; img.hidden = true; b.appendChild(img);
     if (!ph) b.insertAdjacentHTML("beforeend", V_ICONS.play + '<span class="vlen">' + fmtSecs(p.video.secs) + "</span>");
     mediaOf(cid, p).then((m) => { if (m.poster) { img.src = m.poster; img.hidden = false; } if (m.src) b.dataset.src = m.src; }, () => {});
@@ -6099,6 +6121,22 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     return out.sort((x, y) => (x.at && y.at ? x.at.localeCompare(y.at) : x.at ? 1 : y.at ? -1 : 0));
   }
   const postNow = () => { const t = postCur && trainings.get(postCur.tid), r = t && (t.rows || []).find((x) => x && x.id === postCur.rid); if (!r || !threadOf(r, t).length) return null; const p = postCur.pid ? postsOf(r).find((x) => x.id === postCur.pid && !x.q) || null : null; return { t, r, p }; };
+  // The owner's rule, said again on 30 Dec 2026 ("when I swipe back it takes me to the coaching tab ... i only want it to take me one step back .. from note to
+  // the notes tab .. from video to the videos tab"): a note or video opened by an alert, Notifications, Unread or a message's banner over Coaching opens over the
+  // page that lists it, a video or picture over Videos, words over Notes, both apps: Back goes there, then to Coaching
+  function openOnList(tid, rid, pid, e, vid) {
+    const t = trainings.get(tid), r = t && (t.rows || []).find((x) => x && x.id === rid), page = vid ? "cvideos" : "cnotes", y = settingsOpen ? backScroll : window.scrollY;   // (where the client's own page stands)
+    navDidChange();                                                 // the page under it settled as a step of its own (the banner's trip to another client's page comes straight here)
+    if (r && threadOf(r, t).length) {
+      gymFilterAt = ""; if (vid) videoSide = "with"; else coachSide = "with";   // every chat, on the client's side: this one is among them
+      if (showSub(page, false)) {
+        backScroll = y; window.scrollTo(0, 0); navDidChange();       // the list settled as its own step too: the swipe back has its picture
+        const open = () => openPost(tid, rid, pid, e, page); if (e === null || !browserShots()) { open(); return; }   // (an alert, null, opens straight on it, nothing else drawn before)
+        postCur = { tid, rid, pid: pid || null }; if (e) askEat(e); chatSeen(t, r); paintSub(page); whenDrawn(open, LIST_BEAT); return;   // tapped in a phone's browser tab: the browser's own picture of the list is the screen as last drawn (whenDrawn), so the list is drawn first, this chat read; undrawn, its swipe back showed Coaching under the finger
+      }
+    }
+    openPost(tid, rid, pid, e);
+  }
   function openPost(tid, rid, pid, e, from) {
     postCur = { tid, rid, pid: pid || null }; const y = window.scrollY; if (!showSub("post", from || false)) { postCur = null; return; } if (from) subY = y; else backScroll = y; if (e) askEat(e);
     threadSeen(); toNewest();   // Messages opens a conversation at its newest
@@ -6402,12 +6440,13 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
     const t = ok(); if (!t) return;
     if (settingsOpen === "note") leaveNote();   /* revB F6: a note's page left, as Back leaves it (a new note's words become a note) */
     if (!S.clientMode && healthId() !== x.cid) {
-      const bp = bnPage(), ov = bp.page ? null : overOf(), tok = ov ? bnStash(ov) : "", pot = bp.page === "post" && bp.pfrom === "over" && postOver ? bnStash(postOver) : "", back = { ...S.view, tab: S.tab, y: Number(settingsOpen && !ov ? backScroll : window.scrollY) || 0, ...bp, ...(ov ? { ovt: tok } : {}), ...(pot ? { pot } : {}), ...(S.view.name === "training" ? { pv: !!previewClient } : {}), ...(pickFor && S.view.name === "client" && isTemplateClient(S.view.id) ? { pick: { pickFor, fillFor, addFor } } : {}) }, d = S.templateDraft;   /* (v394, check round 1, B-3) the Templates pages chosen from for a client: Back comes back still choosing (it came back as his own, the workout out of reach) */   /* v380: his card or its pages, History, a Progress page...: Back comes back to it too, one step (only Coaching's pages were) */   /* revB F2: and the Coaching page he was on */   /* the tab he was on comes back with the page (bnBackTo) */
+      const bp = bnPage(), ov = bp.page ? null : overOf(), tok = ov ? bnStash(ov) : "", pot = bp.page === "post" && bp.pfrom === "over" && postOver ? bnStash(postOver) : "", back = { ...S.view, tab: S.tab, y: Number(settingsOpen && !ov ? backScroll : window.scrollY) || 0, ...bp, ...(ov ? { ovt: tok } : {}), ...(pot ? { pot } : {}), ...(gymFilter !== "all" ? { gf: [gymFilterAt, gymFilter] } : {}), ...(coachSide === "own" || videoSide === "own" ? { sd: [coachFor, coachSide, videoFor, videoSide] } : {}), ...(S.view.name === "training" ? { pv: !!previewClient } : {}), ...(pickFor && S.view.name === "client" && isTemplateClient(S.view.id) ? { pick: { pickFor, fillFor, addFor } } : {}) }, d = S.templateDraft;   /* (v394, check round 1, B-3) the Templates pages chosen from for a client: Back comes back still choosing (it came back as his own, the workout out of reach) */   /* v380: his card or its pages, History, a Progress page...: Back comes back to it too, one step (only Coaching's pages were) */   /* revB F2: and the Coaching page he was on */   /* the tab he was on comes back with the page (bnBackTo) */
       if (d && d.dirty && S.view.name === "training" && S.view.id === d.id) { go({ name: "client", id: x.cid, from: "banner", back }); return; }   /* a template with unsaved changes: the bar nudges, as for every other move; Save or Discard goes on */
       settingsOpen = false; fromSettings = false; hideAllViews(); setTab("notes"); go({ name: "client", id: x.cid, from: "banner", back }); if (!(S.view.name === "client" && S.view.id === x.cid)) return;
     }   // another client's: on her page, whose Back goes back to the page left
     const from = settingsOpen === "cnotes" || settingsOpen === "cvideos" ? settingsOpen : settingsOpen && (fromSettings === "cnotes" || fromSettings === "cvideos") ? fromSettings : false, was = settingsOpen, keepY = subY;   /* revB F1: over the Notes or Videos page (or a page opened from it), Back comes back to that page, one step */
     const again = !from && settingsOpen === "post" && fromSettings === "over" && !!postOver, over = from || again ? null : overOf();   /* v380: any other page of this client: Back comes back to it (a second conversation over the first keeps the page under it) */
+    if ((!settingsOpen && S.view.name === "client" && S.tab === "notes") || (from && was !== from && from !== (x.video ? "cvideos" : "cnotes"))) { openOnList(t.id, x.r.id, x.pid, e, x.video); return; }   // over Coaching, where another client's page was just opened too: as its Unread's tap; a video's over a note's conversation (or a note's over a video's): the page that lists it, never the other one
     if (over) postOver = over;
     openPost(t.id, x.r.id, x.pid, e, again || over ? "over" : from); if (((from && was !== from) || again) && settingsOpen === "post") subY = keepY; if (over && !(settingsOpen === "post" && fromSettings === "over")) postOver = null;
   }
@@ -6437,7 +6476,7 @@ import { winLost, winHooks, winTab } from "./win.js";   // v316: one window at a
   }
   const bnPage = () => { const p = settingsOpen; if ((p === "cnotes" || p === "cvideos" || p === "goals" || p === "about") && !fromSettings) return { page: p, y: Number(window.scrollY) || 0, under: backScroll, ...(p === "cnotes" ? { side: coachSide } : p === "cvideos" ? { side: videoSide } : {}) }; if (p === "post" && postCur) { const pf = fromSettings === "cnotes" || fromSettings === "cvideos" || (fromSettings === "over" && postOver) ? fromSettings : false; return { page: "post", sy: subY == null ? null : subY, y: Number(pf ? subY : backScroll) || 0, under: backScroll, cy: Number(window.scrollY) || 0, pfrom: pf, post: { tid: postCur.tid, rid: postCur.rid, pid: postCur.pid || null } }; } if ((p === "note" || p === "kept") && (fromSettings === "cnotes" || fromSettings === "cvideos")) return { page: fromSettings, y: Number(subY) || 0, under: backScroll, side: fromSettings === "cnotes" ? coachSide : videoSide }; return {}; };   /* (check round 6, R6-1: the side it was opened on, where plain Back lands: a new note from Videos' her side too) */   /* (v367 check round 5, R5-2: his video's page opened from Videos: the trip back lands on Videos, as one from Notes on Notes) */   /* revB F2: the Coaching page a banner's trip left (Notes, Videos, About, a conversation) */
   const bnPageOf = (v) => { if (!v || !v.page) return ""; if (v.page !== "post") return v.page; const t = v.post && trainings.get(v.post.tid), r = t && (t.rows || []).find((y) => y && y.id === v.post.rid); return r && threadOf(r, t).length ? "post" : v.pfrom || ""; };
-  const bnBackTo = (v) => { const { tab: wasTab, page, pfrom, post, side, y: py, under, ovt, pot, sy, cy, pv, pick, ...to } = v; if (wasTab === "profile" || wasTab === "workouts" || wasTab === "notes") setTab(wasTab); if (pick && to.name === "client" && isTemplateClient(to.id) && clients.has(pick.pickFor) && !S.clientMode && canPlan(clients.get(pick.pickFor))) { pickFor = pick.pickFor; fillFor = pick.fillFor; addFor = pick.addFor; } go(to, true);   /* (v394, check round 1, B-3) back on the Templates pages still choosing for her, as they were left */ const here = S.view.name === to.name && S.view.id === to.id; if (here) void document.documentElement.scrollHeight;   /* (v380 check round 5, R5-4: the client's page laid out before a page of hers reopens over it, in WebKit as in Chrome: About, Notes and Videos then follow its scroll bar, as fitShotBoxes expects) */ if (here && to.name === "training" && typeof pv === "boolean" && previewClient !== pv) { previewClient = pv; rememberPreview(); $("viewSeg").dataset.for = ""; S.renderedTraining = null; render(); }   /* (v380 check round 4, R4-O2: a workout left in the other view, Coach | Client, comes back in it: its scroll `y` is that view's) */
+  const bnBackTo = (v) => { const { tab: wasTab, page, pfrom, post, side, gf, sd, y: py, under, ovt, pot, sy, cy, pv, pick, ...to } = v; if (wasTab === "profile" || wasTab === "workouts" || wasTab === "notes") setTab(wasTab); if (pick && to.name === "client" && isTemplateClient(to.id) && clients.has(pick.pickFor) && !S.clientMode && canPlan(clients.get(pick.pickFor))) { pickFor = pick.pickFor; fillFor = pick.fillFor; addFor = pick.addFor; } if (gf) [gymFilterAt, gymFilter] = gf; go(to, true); if (sd) [coachFor, coachSide, videoFor, videoSide] = sd;   /* (v394, check round 1, B-3) back on the Templates pages still choosing for her, as they were left */ const here = S.view.name === to.name && S.view.id === to.id; if (here) void document.documentElement.scrollHeight;   /* (v380 check round 5, R5-4: the client's page laid out before a page of hers reopens over it, in WebKit as in Chrome: About, Notes and Videos then follow its scroll bar, as fitShotBoxes expects) */ if (here && to.name === "training" && typeof pv === "boolean" && previewClient !== pv) { previewClient = pv; rememberPreview(); $("viewSeg").dataset.for = ""; S.renderedTraining = null; render(); }   /* (v380 check round 4, R4-O2: a workout left in the other view, Coach | Client, comes back in it: its scroll `y` is that view's) */
     if (ovt) { const o = bnOvers.get(ovt) || null; bnOvers.delete(ovt); if (o && here) { o.reopen(); if (py > 0) window.scrollTo(0, py); } return; }   /* v380: the page he left, where it was; its own Back as it was */
     const pg = bnPageOf(v); if (!pg && here && py > 0) { if (to.name === "training") { regrowNames(); const again = (k) => requestAnimationFrame(() => { if (S.view.name === to.name && S.view.id === to.id && !settingsOpen && Math.abs((Number(window.scrollY) || 0) - py) <= 8) window.scrollTo(0, py); if (k) again(k - 1); }); again(1); }   /* (v390: and once more the frame after, the scroll anchoring having moved it again as a page with a taller day line settled: 2 points in his Client view) */ window.scrollTo(0, py); }   /* (v380 check round 5, R5-O1: the name boxes as the next frame makes them, so the workout lands where it was left; WebKit's scroll anchoring moved it 2 points as that frame measured them again) */ if (!pg || !here) return; if (pfrom === "over") { postOver = (pot && bnOvers.get(pot)) || null; if (pot) bnOvers.delete(pot); } if (pg === "over") { const o = postOver; postOver = null; if (o) { o.reopen(); window.scrollTo(0, sy || 0); } return; }   /* (v380: a conversation over a page, emptied meanwhile: that page) */ if (pg === "post") { postCur = { ...post }; if (showSub("post", pfrom === "over" && !postOver ? false : pfrom || false)) { if (sy != null) subY = sy; if (under !== undefined) backScroll = under; if (cy > 0) window.scrollTo(0, cy); threadSeen(); return; } postCur = null; return; } if (side === "own" || side === "with") { if (pg === "cnotes") { coachFor = to.id; coachSide = side; } else if (pg === "cvideos") { videoFor = to.id; videoSide = side; } } if (showSub(pg, false)) { backScroll = under == null ? null : under; if (py > 0) window.scrollTo(0, py); } };   /* (v367 check round 5: back on the side of Notes or Videos he was on: the other client's page set them to hers) */
   const bnBackOk = (v) => !!v && typeof v === "object" && (v.name === "clients" || (v.name === "client" && clients.has(v.id)) || (v.name === "training" && trainings.has(v.id)));

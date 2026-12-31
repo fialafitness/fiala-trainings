@@ -833,7 +833,8 @@ test("v387 check round 47 by a finger: CF-2 a tap 8 points above or below +'s ca
   assert.ok(!r.error, r.error);
   assert.deepStrictEqual([r.start, r.above, r.below], ["4 times", "5 times", "6 times"], "CF-2: " + JSON.stringify(r));
   assert.ok(parseInt(r.hold.atUp, 10) >= 10 && r.hold.after === r.hold.atUp && r.hold.later === r.hold.after, "CF-4: held 1.6 s it steps on (it stepped once, at the release), and the release steps no more: " + JSON.stringify(r.hold));
-  assert.ok(r.cf5.days === 1612 && r.cf5.ms < 50, "CF-5: a redraw with 1,612 days (it worded every one: 150 ms each): " + JSON.stringify(r.cf5));
+  const d = new Date(), inMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();   // every day of this month, 52 times each (1,612 in a month of 31 days)
+  assert.ok(r.cf5.days === 52 * inMonth && r.cf5.ms < 50, "CF-5: a redraw with 1,612 days (it worded every one: 150 ms each): " + JSON.stringify(r.cf5));
   assert.ok(!/dp-step-b:focus-visible \{[^}]*outline-offset: -2px/.test(fs.readFileSync(path.join(here, "..", "index.html"), "utf8")), "CF-3: the keyboard's ring outside the stepper, as every control's (inside, on its grey, 1.5:1 in dark)");
   assert.deepStrictEqual(r.errors, []);
 });

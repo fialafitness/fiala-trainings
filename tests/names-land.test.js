@@ -31,7 +31,7 @@ test("the title typed in and scrolled out of sight above, then the window left f
   assert.deepStrictEqual(o.putAway, [0, 0, 0, 0, 0, 0]);   // what such a step leaves over is never paid by another page, the title's own put away meanwhile
 });
 test("the workout drawn anew while such a page lay over it (another client's message opened from its banner over an exercise's conversation, and Back): back on it its title and its exercises' names are whole (hidden they measure as nothing: each name stood one line tall)", () => {
-  assert.deepStrictEqual(o.redrawn.way, ["post t1", "post c2", "- c2", "post t1", "- t1"]); assert.strictEqual(o.redrawn.back.length, 5); assert.deepStrictEqual(o.redrawn.back, o.redrawn.drawn); whole(o.redrawn.back);
+  assert.deepStrictEqual(o.redrawn.way, ["post t1", "post c2", "cnotes c2", "- c2", "post t1", "- t1"]); assert.strictEqual(o.redrawn.back.length, 5); assert.deepStrictEqual(o.redrawn.back, o.redrawn.drawn); whole(o.redrawn.back);
 });
 test("the Text Size made larger there, the swipe back begun and let go, and the size made as it was: the workout's picture has the names' boxes of the size it is shown at again, and stands where the page lands", () => {
   const { larger, under, on, seen: [seen, at], landed: [landed, rests] } = o.twice; assert.ok(Math.abs(at - rests) <= 1, at + ", " + rests); assert.deepStrictEqual([under, on], [true, "training"]); whole(larger); assert.ok(larger[1][0] > landed[1][0], "larger: " + JSON.stringify([larger, landed])); assert.deepStrictEqual(seen, landed); whole(landed);

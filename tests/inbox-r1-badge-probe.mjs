@@ -12,7 +12,7 @@ await runScene(async (p) => {
   return await p.evalJs(`(async () => { ${seed}; await __wait(200); const f = window.__i.fns, N = () => document.getElementById("barInboxN");
     const onClients = { shown: !N().hidden, text: N().textContent };
     f.openInbox(); await __wait(400); f.inboxTap(f.inboxItems().find((x) => x.k === "note")); await __wait(200);
-    await f.goBackNow(); await __wait(200);   /* her Coaching tab: Back from here goes to Clients */
+    await f.goBackNow(); await __wait(200); await f.goBackNow(); await __wait(200);   /* her Notes page, her Coaching tab: Back from here goes to Clients */
     const copy = f.barCopy(f.backKey()), cn = copy.querySelector("#barInboxN");   /* the bar the swipe back brings in (barCopy, v358 round 1 A3) */
     const onHer = { view: window.__i.get().view.name, backTo: f.backKey(), liveText: N().textContent, liveShown: !N().hidden, copyText: cn.textContent, copyShown: !cn.hidden, newNow: f.inboxItems().length, barFor: f.barFor(f.backKey()).barPill };
     await f.goBackNow(); await __wait(200);

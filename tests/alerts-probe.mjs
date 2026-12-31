@@ -45,9 +45,9 @@ const tools = (p) => {
 if (PART === "kinds") await runScene(async (p) => {
   const { ev, here, fresh, alert, back } = tools(p); await p.evalJs(HELPERS); void here;
   const out = {};
-  for (const [n, o] of Object.entries(KINDS)) {                     // from the Clients page, scrolled: the thing, one Back that client's tab, one more the Clients page where it was
+  for (const [n, o] of Object.entries(KINDS)) {                     // from the Clients page, scrolled: the thing, one Back that client's tab (from a note their Notes page first), one more the Clients page where it was
     await fresh(); await ev(`window.scrollTo(0, 180); return true;`); await sleep(120);
-    const a = await alert(o), b = await back(), c = n === "several" ? null : await back(); out[n] = [a, b, c];
+    out[n] = [await alert(o)]; for (let k = { note: 3, typed: 3, several: 1 }[n] || 2; k; k--) out[n].push(await back());
   }
   const news = () => ev(`return fns.inboxItems().map((it) => it.k + ":" + it.t.id);`);
   await fresh(); out.newsBefore = await news(); await alert(KINDS.done); await alert(KINDS.note); out.newsAfter = await news();   // what an alert opened is read, as from the Inbox
@@ -107,7 +107,7 @@ if (PART === "more") await runScene(async (p) => {
   // what is still to come from the server: `sync(change)` plays the end of one begun after the tap
   const sync = (change = "") => ev(`${change} i.set({ syncedAt: Date.now() + 1000, syncedOnce: true }); fns.alertMore(); await __wait(400); return true;`), owed = () => ev(`return !!fns.alertIs().owed;`);
   await fresh(); await ev(`i.set({ syncedAt: 0 }); return true;`); out.newClient = [await alert({ k: "health", c: "c99" }), await owed()]; await sync(`maps.clients.set("c99", { id: "c99", name: "Ann New", email: "c99@example.com", unit: "lb", createdAt: __ago(1), seenFinished: [], seenNotes: [], seenOther: [], notes: { log: [] }, health: { injuries: "None" } });`); out.newClient.push(await here(), await owed(), await back());
-  await fresh(); await ev(`i.set({ syncedAt: 0 }); return true;`); out.newNote = [await alert({ k: "note", c: "c1", t: "t4", r: "d1", p: "p9" }), await owed()]; await sync(`maps.trainings.get("t4").rows[0].posts.push({ id: "p9", at: __ago(0), by: "client", text: "Just now" });`); out.newNote.push(await here(), await owed(), await back());
+  await fresh(); await ev(`i.set({ syncedAt: 0 }); return true;`); out.newNote = [await alert({ k: "note", c: "c1", t: "t4", r: "d1", p: "p9" }), await owed()]; await sync(`maps.trainings.get("t4").rows[0].posts.push({ id: "p9", at: __ago(0), by: "client", text: "Just now" });`); out.newNote.push(await here(), await owed(), await back(), await back());
   // a workout that never comes: her page, and nothing asked for or opened later
   await fresh(); await ev(`i.set({ syncedAt: 0 }); return true;`); out.never = [await alert({ k: "done", c: "c1", t: "gone" }), await owed()]; await sync(); out.never.push(await here(), await owed());
   // he has gone on meanwhile, to another page or into a box he types in: what comes later moves nothing
@@ -154,8 +154,8 @@ if (PART === "asks") await runScene(async (p) => {
   const tpl = `[{ id: "tp1", clientId: "${T}", title: "My template", date: "", createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [__row("z1", "1", "Bench Press")] }]`;
   const draft = async () => { await ev(`__fresh(null, ${tpl}); maps.clients.set("${T}", { id: "${T}", name: "Templates", kind: "templates", notes: "", email: "", unit: "lb" }); i.set({ view: { name: "training", id: "tp1" }, renderedTraining: null, syncedAt: 0 }); fns.render(); const t = maps.trainings.get("tp1"); fns.draftFor(t); t.title = "My template 2"; i.get().templateDraft.dirty = true; fns.render(); return true;`); await sleep(200); };
   const sync = (change = "", at = "Date.now() + 1000") => ev(`${change} i.set({ syncedAt: ${at}, syncedOnce: true }); fns.alertMore(); await __wait(400); return true;`), owed = () => ev(`return !!fns.alertIs().owed;`), t9 = `maps.trainings.set("t9", __open("t9", "New one", __day(0), [__row("n1", "1", "Bike")], { completedAt: __ago(1), completedBy: "client" }));`;
-  out.draft = {}; for (const k of ["note", "typed", "health"]) { await draft(); const a = await alert(KINDS[k]); await ev(`fns.discardDraft(); return true;`); await sleep(500); out.draft[k] = [a, await here(), await back()]; }
-  await draft(); out.saved = [await alert(KINDS.note)]; await ev(`fns.saveDraft(); return true;`); await sleep(500); out.saved.push(await here(), await ev(`return maps.trainings.get("tp1").title;`), await back());
+  out.draft = {}; for (const k of ["note", "typed", "health"]) { await draft(); const a = await alert(KINDS[k]); await ev(`fns.discardDraft(); return true;`); await sleep(500); out.draft[k] = [a, await here(), await back()]; if (k !== "health") out.draft[k].push(await back()); }
+  await draft(); out.saved = [await alert(KINDS.note)]; await ev(`fns.saveDraft(); return true;`); await sleep(500); out.saved.push(await here(), await ev(`return maps.trainings.get("tp1").title;`), await back(), await back());
   await draft(); await alert({ k: "done", c: "c1", t: "t9" }); await ev(`fns.discardDraft(); return true;`); await sleep(500); out.draftLater = [await here(), await owed()]; await sync(t9); out.draftLater.push(await here());
   // what is still to come: a sync begun before the tap changes nothing, the next one does; him typing an answer in a message's bubble, or with a sheet up, when it comes: left
   const wait9 = async () => { await fresh(); await ev(`i.set({ syncedAt: 0 }); return true;`); return alert({ k: "done", c: "c1", t: "t9" }); };
@@ -207,7 +207,7 @@ if (PART === "closed") await runScene(async (p) => {
   await ev(`fns.go({ name: "client", id: "c2" }); return true;`); await sleep(400); await closed(KINDS.done); await settled(); await sleep(150);
   out.done = [await seen(), await here(), await left(), await back(), await back()];
   // closed on a settings page: the note itself
-  await ev(`$("settingsBtn").click(); return true;`); await sleep(300); out.closedOn = (await here()).page; await closed(KINDS.note); await settled(); await sleep(150); out.note = [await seen(), await here(), await back()];
+  await ev(`$("settingsBtn").click(); return true;`); await sleep(300); out.closedOn = (await here()).page; await closed(KINDS.note); await settled(); await sleep(150); out.note = [await seen(), await here(), await back(), await back()];
   // the same page started again (he pulls it up a minute later): nothing moves him a second time
   await ev(`fns.go({ name: "clients" }); return true;`); await sleep(300); await start(); await settled(); await sleep(150); out.again = await here();
   // too old a tap (three minutes): it opens where it was closed

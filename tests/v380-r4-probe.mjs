@@ -39,7 +39,7 @@ const band = (posts, trip = false, noBar = false) => async (p, ev) => {
   const vh = Math.round((full + narrow) / 2); if (!noBar) await win(full - 100); await win(vh);
   const left = await ev(ROWS("document"));
   const conv = await ev(`(async () => { const t = __i.maps.trainings.get("${trip ? "t2" : "t1"}"); t.rows[0].posts.push({ id: "p" + Date.now(), at: new Date(Date.now() - 2000).toISOString(), by: "client", text: "And this one?" }); __i.fns.bnNews(); await __wait(400); __i.fns.bnExpand(); await __wait(500); document.getElementById("mbGo").click(); await __wait(900);
-    if (${trip}) { document.getElementById("back").click(); await __wait(900); } return { so: __i.fns.settingsPage().open, v: __i.get().view.id, bars: innerWidth - document.documentElement.clientWidth }; })()`);
+    if (${trip}) for (let k = 0; k < 2; k++) { document.getElementById("back").click(); await __wait(900); }   /* that client's Notes page, then their page */ return { so: __i.fns.settingsPage().open, v: __i.get().view.id, bars: innerWidth - document.documentElement.clientWidth }; })()`);
   await p.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
   const T = (type, x, y) => p.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 9 }] });
   await T("touchStart", 6, 300); for (let x = 16; x <= 250; x += 14) { await sleep(16); await T("touchMove", x, 300); } await sleep(80);
@@ -72,7 +72,7 @@ await scene("o2Look", async (p, ev) => {
     return { v: __i.get().view.name + "/" + (__i.get().view.id || ""), client: document.body.classList.contains("client"), y: Math.round(scrollY), max: Math.round(document.documentElement.scrollHeight - innerHeight), row: e ? (e.textContent || "").trim().replace(/\\s+/g, " ").slice(0, 40) : null, rowTop: e ? Math.round(e.getBoundingClientRect().top * 10) / 10 : null }; })()`;
   const left = await ev(AT);
   const mia = await ev(`(async () => { const t = __i.maps.trainings.get("t2"); t.rows[0].posts = [{ id: "p" + Date.now(), at: new Date(Date.now() - 2000).toISOString(), by: "client", text: "Is this deep enough?" }]; __i.fns.bnNews(); await __wait(400); __i.fns.bnExpand(); await __wait(500); document.getElementById("mbGo").click(); await __wait(900);
-    document.getElementById("back").click(); await __wait(900); return __i.get().view.name + "/" + (__i.get().view.id || "") + "|" + (__i.fns.settingsPage().open || ""); })()`);
+    for (let k = 0; k < 2; k++) { document.getElementById("back").click(); await __wait(900); } return __i.get().view.name + "/" + (__i.get().view.id || "") + "|" + (__i.fns.settingsPage().open || ""); })()`);
   await ev(`(async () => { document.getElementById("back").click(); await __wait(1200); return true; })()`);
   return { left, mia, landed: await ev(AT) };
 }, PHONE);

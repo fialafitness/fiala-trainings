@@ -155,10 +155,11 @@ const out = {};
   await tap(findAll($("unreadList"), ".co-row")[1]); out.tapDone = { view: app.get().view.name + "/" + app.get().view.id, read: (c.seenFinished || []).includes("f1") };
   app.set({ view: { name: "client", id: "c1" }, renderedTraining: null }); fns.render();
   fns.go({ name: "training", id: "m1" }); app.set({ view: { name: "client", id: "c1" }, renderedTraining: null }); fns.render(); out.openedElsewhere = { rows: urRows().map((x) => x.split(" | ")[0]), read: (c.seenOther || []).some((m) => m.startsWith("miss/m1@")) };
-  { const row = findAll($("unreadList"), ".co-row")[0], first = txt(row).slice(0, 40); await tap(row); const v = app.get().view;   // v339 (his ask, 4 Dec 2026): her note on the card, from Unread: its conversation; its name the workout; Back one step at a time, to Coaching
+  { const row = findAll($("unreadList"), ".co-row")[0], first = txt(row).slice(0, 40); await tap(row); const v = app.get().view;   // v339 (his ask, 4 Dec 2026): her note on the card, from Unread: its conversation; its name the workout; Back one step at a time, to their Notes page, then Coaching (the owner's rule of 30 Dec 2026)
     out.urNote = { first, view: v.name + "/" + v.id, up: pageUp(), read: (c.seenNotes || []).some((m) => m.startsWith("row/w1/r1@")) };
     await tap($("barThread")); await advance(100); { const w = app.get().view; out.urNoteName = { view: w.name + "/" + w.id + "/" + w.from, back: txt($("backLabel")) }; }
     await tap($("back")); await advance(100); out.urNoteBack = { view: app.get().view.name, up: pageUp() };
+    await tap($("back")); await advance(100); out.urNoteBack1 = { view: app.get().view.name, up: pageUp() };
     await tap($("back")); await advance(100); out.urNoteBack2 = { view: app.get().view.name, up: pageUp(), tab: app.get().tab, tiles: !$("coachTiles").hidden };
     app.set({ view: { name: "client", id: "c1" }, renderedTraining: null }); fns.render(); }
   const trainingsBefore = maps.trainings.size; await tap($("unreadClear"));
@@ -342,6 +343,7 @@ const out = {};
   fire($("msgBanner"), "pointerdown", { clientY: 800, pointerId: 3, button: 0 }); fire($("msgBanner"), "pointerup", { clientY: 800, pointerId: 3 }); await advance(50);
   await tap($("mbGo")); await advance(100); const v = app.get().view;
   const goneTo = { view: v.name + "/" + v.id + "/" + v.from, back: v.back && v.back.name + "/" + v.back.id, up: pageUp(), name: txt($("btName")), read: seenHas("c2", "pjane0000002"), crumb: $("bnCrumb").hidden ? null : txt($("bnCrumbText")) };
+  await tap($("back")); await advance(100); const back0 = { view: app.get().view.name + "/" + app.get().view.id, up: pageUp() };
   await tap($("back")); await advance(100); const back1 = { view: app.get().view.name + "/" + app.get().view.id, up: pageUp(), tab: app.get().tab };
   await tap($("back")); await advance(100); const back2 = { view: app.get().view.name + "/" + app.get().view.id };
   // his layout (pick A): the title between the cross and the conversation; his answer typed in the opened message goes on the exercise; the "‹ Alex · Legs" link goes straight back
@@ -367,7 +369,7 @@ const out = {};
   const pulled = { open: fns.bnState().open }; await tap($("mbClose")); await advance(400);   /* v344 (his ask): a pull down opens it, as a tap does */
   post("w2", "j1", "pjane0000009", "Lost lift test."); fns.bnNews(); fire($("msgBanner"), "pointerdown", { clientY: 100, pointerId: 10, button: 0 }); fire($("msgBanner"), "pointermove", { clientY: 20, pointerId: 10 }); for (const f of winH.touchend || []) f({ touches: [] }); await advance(400);
   const lostLift = { ...st(), unread: !seenHas("c2", "pjane0000009"), style: $("msgBanner").style.transform || "" };   /* v344, the simulator: a swipe up whose lift never reached the banner left it held off the top; the finger's lift ends it (away, unread) */
-  out.banner = { known0: known0.known, quiet, first, timedOut, second, swiped, opened, closed, goneTo, back1, back2, head, answered, crumbed, typingWait, afterTyping, putAway, letGo, pulled, lostLift };
+  out.banner = { known0: known0.known, quiet, first, timedOut, second, swiped, opened, closed, goneTo, back0, back1, back2, head, answered, crumbed, typingWait, afterTyping, putAway, letGo, pulled, lostLift };
   // her app: his answer comes in
   seed({ client: true }); $("vLogin").hidden = true; for (const id of ["msgBanner", "msgDim"]) $(id).hidden = true;
   app.set({ syncedOnce: true, view: { name: "training", id: "w1" }, renderedTraining: null }); fns.render(); fns.bnNews();

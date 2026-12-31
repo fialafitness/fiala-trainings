@@ -29,7 +29,7 @@ test("v373: a Don't Allow keeps a date of birth set since v373 (dobAt) and delet
 
 test("v373: the line under a client's name shows the age from the date of birth whatever the health answer", () => {
   const line = clientLine({ birthday: "1990-03-14" }, Date.parse(TODAY + "T20:00:00Z"), "America/Los_Angeles", TODAY);
-  assert.ok(JSON.stringify(line).includes("36 years old"), JSON.stringify(line));
+  assert.ok(JSON.stringify(line).includes((Y - 1990) + " years old"), JSON.stringify(line));
 });
 
 test("v373: the client's own date of birth goes through client_set_profile with no agreement on record (the profile's), never held for one", async () => {

@@ -14,6 +14,7 @@ await runScene(async (p) => {
     f.openInbox(); await __wait(400); f.inboxTap(f.inboxItems()[0]); await __wait(200); out.push(st("conversation from the notification"));
     document.getElementById("barThread").click(); await __wait(300); out.push(st("its workout, by the name in the bar"));
     document.getElementById("back").click(); await __wait(300); out.push(st("Back: the conversation again"));
+    document.getElementById("back").click(); await __wait(300); out.push(st("Back: her Notes page"));
     document.getElementById("back").click(); await __wait(300); out.push(st("Back: her Coaching tab"));
     return out; })()`);
 });

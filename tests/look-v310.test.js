@@ -32,7 +32,7 @@ test("v310: Total's small chart: a bar a month, 8 wide with 2.3-point corners, i
   assert.ok(total.bars.length >= 2, "a bar a month");
   for (const b of total.bars) { assert.ok(near(b.box.w, 8), "8 wide (" + b.box.w + ")"); assert.strictEqual(b.radius, "2.3px"); assert.strictEqual(b.bg, b.now ? P.normal.fern : P.normal.barGrey); }
   assert.strictEqual(total.bars.filter((b) => b.now).length, 1, "this month's in fern");
-  assert.ok(month.days && month.bars.length >= 2 && month.bars.every((b) => b.box.w < 4), "This month: thin bars, one a day trained");
+  assert.ok(month.days && month.bars.length === 1 + Math.floor((new Date().getDate() + 1) / 3) && month.bars.every((b) => b.box.w < 4), "This month: thin bars, one a day trained (the probe's: today, yesterday, then every third day back; on the 1st today's alone): " + month.bars.length);
   assert.strictEqual(month.bars.filter((b) => b.now).length, 1, "today's in fern");
   const bottoms = total.bars.map((b) => b.box.b); assert.ok(Math.max(...bottoms) - Math.min(...bottoms) < 0.5, "the bars stand on one line");
 });

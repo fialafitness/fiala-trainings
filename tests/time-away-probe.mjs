@@ -62,7 +62,7 @@ await runScene(async (p) => {
     return { open: !$("awSheet").hidden, title: $("awTitle").textContent, who: $("awWho").textContent, starts: $("awFrom").textContent, ends: sel("awEnds"), uses: sel("awUses"), pill: getComputedStyle($("awFrom")).backgroundColor !== "rgba(0, 0, 0, 0)", focusX: document.activeElement === $("awX") }; })()`);
   [x, y] = await centre("#awFrom"); await press(x, y); await wait(500);
   const picker = await p.evalJs(`(async () => { const $ = (id) => document.getElementById(id), r = $("datePick").querySelector(".sheet").getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    const out = { open: !$("datePick").hidden, onTop: !!(top && top.closest("#datePick")), sheetInert: $("awSheet").inert, before: $("dpGrid").querySelectorAll("button.off").length > 0 && !!$("dpGrid").querySelector("button.today:not(:disabled)") };
+    const out = { open: !$("datePick").hidden, onTop: !!(top && top.closest("#datePick")), sheetInert: $("awSheet").inert, before: ($("dpGrid").querySelectorAll("button.off").length > 0 || new Date().getDate() === 1) && !!$("dpGrid").querySelector("button.today:not(:disabled)") };
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); await __wait(200); out.escKeepsSheet = $("datePick").hidden && !$("awSheet").hidden && !$("awSheet").inert; return out; })()`);
   [x, y] = await centre("#awOk"); await press(x, y); await wait(120);
   const saved = await p.evalJs(`(async () => { const d = document.getElementById("planAway"), mid = +${after}, pop = d.classList.contains("pop"); await __wait(700); const r = d.getBoundingClientRect();   /* (its size once the pop has played: the pop scales it) */

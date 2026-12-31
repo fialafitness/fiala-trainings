@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="modulepreload" href="./app/win.js">
-<link rel="modulepreload" href="./app/main.js?v=419">
+<link rel="modulepreload" href="./app/main.js?v=420">
 <link rel="modulepreload" href="./app/sync.js">
 <link rel="modulepreload" href="./app/model.js">
 <link rel="modulepreload" href="./app/catalog.js">
@@ -2342,6 +2342,7 @@
   /* the swipe back (home-screen app): the page follows the finger over a still copy of the page it goes back to */
   main.swiping { position: relative; z-index: 2; background: var(--surface); min-height: 100vh; box-shadow: 0 -3px 24px rgba(0,0,0,0.04); will-change: transform; pointer-events: none; }   /* Apple's card shadow (iOS 26 UIKit: black 4%, radius 12, 3 up; a CSS blur is about twice Core Animation's radius), was 22% and far wider; no taps land on the page while it slides */
   main.swiping { margin-top: calc(-1 * (env(safe-area-inset-top, 0px) + 57px)); border-top: calc(env(safe-area-inset-top, 0px) + 57px) solid var(--surface); min-height: 100vh; margin-bottom: calc(-1 * env(safe-area-inset-bottom, 0px)); border-bottom: env(safe-area-inset-bottom, 0px) solid var(--surface); }   /* the sliding page reaches up under the bar and the clock (the bar is 56 points and its 1-point line) and down to the screen's bottom edge, as Apple's: no band of the page underneath above or below it, and its edge shadow runs the full height; the page's content does not move */
+  main.swiping .post-compose, main.swiping .bn-crumb { translate: 0 var(--hold, 0px); }   /* what a conversation pins to the screen stays where it stood as the page slides (main.js startSwipe) */
   header.bar-anim::before { transition: opacity var(--swipe-ms, 250ms) var(--swipe-ease, cubic-bezier(.2,.8,.2,1)), bottom var(--swipe-ms, 250ms) var(--swipe-ease, cubic-bezier(.2,.8,.2,1)); }   /* a swipe let go: the bar settles with the page, on the same spring (main.js sets both) */
   @media (min-width: 681px) { main.swiping { max-width: none; padding-left: max(16px, calc(50% - 324px)); padding-right: max(16px, calc(50% - 324px)); } }   /* on a screen wider than the page's 680 points the whole screen slides, as Apple's, the content where it was; on a phone these equal what main already has, and only asking WebKit to compare them would lay the whole page out again as the swipe starts */
   body.swipe-busy header, body.swipe-busy #dock > * { pointer-events: none; }   /* the bar and the tab bar take no taps while the pages slide (main.js) */
@@ -2462,6 +2463,7 @@
   .bar-home:not([hidden]) ~ .bar-thread:not([hidden]) > * { grid-column: 2; }
   @media (max-width: 370px) { .bar > .bar-home:has(~ .view-seg:not([hidden])) { display: none; } }   /* (round 1, B3) on the narrowest phones a workout's row has no room for it beside the switch: Back alone (Coaching, then Clients) */
   @media (max-width: 381px) { .bar:has(> #barMsg:not([hidden])) > .bar-home:has(~ .view-seg:not([hidden])) { display: none; } }   /* (round 2, R2-3) nor below 382 with Messages in the row (a client with a phone number): back, home, the switch, Messages and the workout's … need 382 with the 16s; on a 375-point iPhone the … stood 9 from the edge */
+  @media (max-width: 389px) { .bar > .bar-home.on-list { display: none; } }   /* on Notes and Videos (the page under a note or video a notification opened: Back's one step, 30 Dec 2026) Back, home, Messages, the filter and Select need 362 points, 387 at the largest Text Size: Back alone where they have less */
   .bar > .bar-home:has(~ .view-seg:not([hidden])) { margin-right: 0; }   /* beside a workout's Coach | Client: the status follows the two circles as it follows Back alone (below) */
   @media (min-width: 384px) { .bar-home:not([hidden]) ~ .view-seg:not([hidden]) ~ #status { max-width: calc(min(340px, 50vw) - 204px); } }   /* the home circle takes 56 of the room before the centred switch: on a phone none is left for Saved (a failed save has its banner); on the Mac it shows */
   @media (min-width: 384px) and (max-width: 519px) { .bar-home:not([hidden]) ~ .view-seg:not([hidden]) ~ #status { max-width: 0; } }   /* (round 3, R3-1) on the big iPhones (414-440) that room is a few points: a letter and its dots ("S..", "O.."); none drawn, as from 384 to 408, the row keeping its places (to 519: a Mac window of 500-519 cut "Saving..." too, round 4); still read out by VoiceOver (its role is status: hidden from sight only, never visibility hidden) */
@@ -3773,7 +3775,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=419").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=420").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

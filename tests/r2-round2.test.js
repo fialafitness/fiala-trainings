@@ -18,7 +18,7 @@ test("R4: the conversation emptied before its icon is tapped: his note page stay
   assert.ok(Q.after.own.includes("Call her physio on Monday Also ask about the MRI"), JSON.stringify(Q.after.own));
 });
 test("R5: on another client's page opened from the banner, Back names the page it goes back to", () => {
-  assert.strictEqual(step(B.otherOnNotes, "back1").back, "Alex"); assert.strictEqual(step(B.otherOnNotes, "back2").key, "client/c1/////|cnotes|");
-  assert.strictEqual(step(B.janeTwice, "back2").back, "Alex · Legs"); assert.strictEqual(step(B.janeTwice, "back3").key, "training/w1/////||");
-  assert.strictEqual(step(B.fromClients, "back1").back, "Clients");
+  assert.strictEqual(step(B.otherOnNotes, "back2").back, "Alex"); assert.strictEqual(step(B.otherOnNotes, "back3").key, "client/c1/////|cnotes|");   // (back1: her Notes page, 30 Dec 2026)
+  assert.strictEqual(step(B.janeTwice, "back3").back, "Alex · Legs"); assert.strictEqual(step(B.janeTwice, "back4").key, "training/w1/////||");
+  assert.strictEqual(step(B.fromClients, "back2").back, "Clients"); assert.strictEqual(step(B.fromClients, "go").back, "Notes");
 });

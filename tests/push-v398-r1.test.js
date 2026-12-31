@@ -9,9 +9,9 @@ const probe = path.join(path.dirname(fileURLToPath(import.meta.url)), "push-v398
 const r = JSON.parse(execFileSync(process.execPath, [probe], { encoding: "utf8", timeout: 240000 }).trim().split("\n").pop());
 const DROP = (n) => 'rpc push_drop {"p_endpoint":"https://web.push.apple.com/made-up-' + n + '"}', UNSUB = (n) => "unsubscribe https://web.push.apple.com/made-up-" + n;
 
-test("check round 1, B1: a client's message banner over his Notifications page, Show Conversation, then Back goes one step at a time (her page, Notifications, Settings)", () => {
+test("check round 1, B1: a client's message banner over his Notifications page, Show Conversation, then Back goes one step at a time (her Notes, her page, Notifications, Settings)", () => {
   assert.strictEqual(r.banner.at, "notif [Notifications]");
-  assert.deepStrictEqual(r.banner.backs, ["client [Jane Smith]", "notif [Notifications]", "settings [Settings]"], JSON.stringify(r.banner));
+  assert.deepStrictEqual(r.banner.backs, ["cnotes [Notes]", "client [Jane Smith]", "notif [Notifications]", "settings [Settings]"], JSON.stringify(r.banner));
 });
 
 test("check round 1, A6 and B2: Sign out drops this device on the server while the sign-in holds, then gives the address up here, however slow the server", () => {

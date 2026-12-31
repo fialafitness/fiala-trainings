@@ -35,10 +35,10 @@ await runScene(async (p) => {
     const changed = await p.evalJs(`(async () => { const c = __i.maps.clients.get("c1"); c.notes.log[0].text = c.notes.log[0].text.replace("Line 3 of", "Row 3 of"); __i.fns.render(); await __wait(300); return document.getElementById("noteView").textContent.includes("Row 3 of"); })()`);
     await p.evalJs(`__leave()`); return { sel, link, changed }; });
 
-  // R7-2: on her Workouts tab, another client's message, Show Conversation, Back (that client's page, Coaching, the note glyph); the swipe back brings in her page's own + with it
+  // R7-2: on her Workouts tab, another client's message, Show Conversation, Back, Back (that client's Notes, then their page, Coaching, the note glyph: the owner's rule of 30 Dec 2026); the swipe back brings in her page's own + with it
   await own("dockGlyph", async () => {
     await p.evalJs(`(() => { __i.fns.forceSwipe(true); return true; })()`);
-    await p.evalJs(`(async () => { await __notesSeed({ tab: "workouts" }); __i.fns.bnNews(); await __wait(100); const f = __i.fns, t2 = __i.maps.trainings.get("t2"); t2.rows[0].posts.push({ id: "miapostD1", at: new Date().toISOString(), by: "client", text: "Is this deep enough?" }); f.bnNews(); await __wait(400); f.bnExpand(); await __wait(500); document.getElementById("mbGo").click(); await __wait(800); document.getElementById("back").click(); await __wait(900); return true; })()`);
+    await p.evalJs(`(async () => { await __notesSeed({ tab: "workouts" }); __i.fns.bnNews(); await __wait(100); const f = __i.fns, t2 = __i.maps.trainings.get("t2"); t2.rows[0].posts.push({ id: "miapostD1", at: new Date().toISOString(), by: "client", text: "Is this deep enough?" }); f.bnNews(); await __wait(400); f.bnExpand(); await __wait(500); document.getElementById("mbGo").click(); await __wait(800); for (let k = 0; k < 2; k++) { document.getElementById("back").click(); await __wait(900); } return true; })()`);
     const onMia = await p.evalJs(`({ view: __i.get().view.id, note: document.getElementById("addBtn").classList.contains("note") })`);
     await T("touchStart", 6, 500); for (let x = 16; x <= 250; x += 14) { await sleep(16); await T("touchMove", x, 500); }
     const drag = await p.evalJs(`[...document.querySelectorAll(".shot-dock")].filter((d) => getComputedStyle(d).visibility !== "hidden" && !d.hidden).map((d) => { const b = d.querySelector(".dock-add:not([hidden])"); return b ? (b.classList.contains("note") ? "note" : "plus") : "none"; })`);

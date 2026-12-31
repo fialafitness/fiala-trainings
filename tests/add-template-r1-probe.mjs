@@ -39,14 +39,15 @@ await runScene(async (p) => {
   const opened = await openAdd(); const mid2 = await where(); await press(await addOn("tp2")); await sleep(1400);
   out.b2 = { opened, mid2, before: hb, after: await ev(`return { trail: fns.inboxState().trail, home: !$("barHome").hidden, rows: maps.trainings.get("t1").rows.length };`) };
   step = "b3";
-  // B-3: the message banner while choosing: Show Conversation, then Back, Back: still choosing for her, then her workout
+  // B-3: the message banner while choosing: Show Conversation, then Back to that client's Notes and their page (the owner's rule of 30 Dec 2026), then Back, Back: still choosing for her, then her workout
   await seed(`maps.clients.set("c2", { id: "c2", name: "Sam Lee", email: "sam@example.com", unit: "lb", notes: { log: [] } }); maps.trainings.set("t2", { id: "t2", clientId: "c2", title: "Legs", date: fns.today(), createdAt: "2026-11-01T10:00:00.000Z", completedAt: null, skippedAt: null, rows: [R("s1", "1", "Squat")] }); i.set({ syncedOnce: true }); fns.bnNews();`);
   await openAdd();
   await ev(`const r = maps.trainings.get("t2").rows[0]; r.clientNote = "Knee hurts a bit"; r.clientNoteBy = "client"; r.clientNoteAt = new Date().toISOString(); fns.bnNews(); await __wait(600); await fns.bnGo(); await __wait(800); return true;`);
   const over = await where(); await press(await mid(`$("back")`, false)); await sleep(1000);
   const back1 = await where(); await press(await mid(`$("back")`, false)); await sleep(1000);
   const back2 = await where(); await press(await mid(`$("back")`, false)); await sleep(1000);
-  out.b3 = { over, back1, back2, back3: await where() };
+  const back3 = await where(); await press(await mid(`$("back")`, false)); await sleep(1000);
+  out.b3 = { over, back1, back2, back3, back4: await where() };
   // B-4 (a Mac's keys): Add by Enter puts the keyboard's place on the first card added, and Tab goes on inside it, the page staying there; Cancel by Enter: on the "…"
   if (MAC) {
     await seed(); await ev(`$("tMore").focus(); return true;`); await key("Enter", "Enter", 13); await sleep(500);

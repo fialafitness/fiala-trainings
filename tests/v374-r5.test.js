@@ -32,7 +32,7 @@ test("v374 round 5 (E-1, E-4): a parent's agreement given once answers for what 
 test("v374 round 5 (E-2, E-3): her own app never gates; a teen once a child, open, whose date of birth is deleted stays open; the closed card with only the year kept says \"13 or older\"", () => {
   try {
     coach();
-    const b13 = new Date(now.getFullYear() - 13, 0, 2, 12);   // 13 since Jan 2 of this year
+    const b13 = new Date(now.getFullYear() - 13, 0, 1, 12);   // 13 since Jan 1 of this year
     maps.clients.set("r5c", { id: "r5c", name: "Lia Smith", first: "Lia", last: "Smith", unit: "lb", email: "lia@example.com", birthday: day(b13), dobAt: "2026-11-01T10:00:00.000Z", parent: { id: "r5p" }, choices: { log: [{ kind: "child", answer: "made", at: (Y - 1) + "-06-01T10:00:00.000Z", by: "coach" }] } });
     maps.trainings.set("r5v", own("r5v", "r5c", Y + "-01-05"));   // hers at 13, in the app he gave her
     const c = maps.clients.get("r5c");

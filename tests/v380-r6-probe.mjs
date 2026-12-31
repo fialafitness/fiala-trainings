@@ -42,7 +42,8 @@ const scene = (posts, openH, visit) => async (p, ev) => {
   await win(band);
   const left = await ev(ROWS("document"));
   const conv = await ev(`(async () => { const t = __i.maps.trainings.get("t2"); t.rows[0].posts.push({ id: "p" + Date.now(), at: new Date(Date.now() - 2000).toISOString(), by: "client", text: "And this one?" }); __i.fns.bnNews(); await __wait(400); __i.fns.bnExpand(); await __wait(500); document.getElementById("mbGo").click(); await __wait(900);
-    document.getElementById("back").click(); await __wait(900); return { so: __i.fns.settingsPage().open, v: __i.get().view.id, bars: ${BARS} }; })()`);
+    for (let k = 0; k < 2; k++) { document.getElementById("back").click(); await __wait(900); }   /* that client's Notes, then their page (the owner's rule of 30 Dec 2026) */
+    return { so: __i.fns.settingsPage().open, v: __i.get().view.id, bars: ${BARS} }; })()`);
   await p.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
   const T = (type, x, y) => p.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 9 }] });
   await T("touchStart", 6, 300); for (let x = 16; x <= 250; x += 14) { await sleep(16); await T("touchMove", x, 300); } await sleep(80);

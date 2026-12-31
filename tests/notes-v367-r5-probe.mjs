@@ -36,14 +36,14 @@ await runScene(async (p) => {
     }
     return r; });
 
-  // R5-4: a page the message banner opened, Back to it from the conversation; the swipe back to the conversation it left brings in that conversation's exercise in the bar
+  // R5-4: a page the message banner opened, Back to it from the conversation (through that client's Notes: the owner's rule of 30 Dec 2026); the swipe back to the conversation it left brings in that conversation's exercise in the bar
   await own("swipeCopy", async () => {
     const T = (type, x, y) => p.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 9 }] });
     await p.evalJs(`(() => { __i.fns.forceSwipe(true); return true; })()`);
     await p.evalJs(`(async () => { await __notesSeed({ view: "client" }); __mia(); __i.set({ syncedOnce: true, tab: "notes" }); __i.fns.render(); await __wait(200); __i.fns.bnNews(); await __wait(100);
       document.getElementById("tileNotes").click(); await __wait(300); document.querySelector('#coachSeg button[data-side="with"]').click(); await __wait(300);
       [...document.querySelectorAll("#noteList button.co-row")].find((x) => /Back Squat/.test(x.textContent)).click(); await __wait(600); return true; })()`);
-    await p.evalJs(`__miaWrites("miapostS1")`); await p.evalJs(`(async () => { document.getElementById("back").click(); await __wait(800); return true; })()`);
+    await p.evalJs(`__miaWrites("miapostS1")`); await p.evalJs(`(async () => { for (let k = 0; k < 2; k++) { document.getElementById("back").click(); await __wait(800); } return true; })()`);
     const live = await p.evalJs(`document.getElementById("btName").textContent`);
     await T("touchStart", 6, 500); for (let x = 16; x <= 360; x += 14) { await sleep(16); await T("touchMove", x, 500); }
     const copy = await p.evalJs(`[...document.querySelectorAll("header .bar")].filter((b) => b !== document.querySelector("header .bar")).map((b) => { const bt = b.querySelector("#barThread"); return bt && !bt.hidden ? b.querySelector("#btName").textContent : null; }).filter(Boolean)`);

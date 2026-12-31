@@ -70,7 +70,7 @@ test("added and moved: today and tomorrow by name, one day or several, a time ta
   assert.strictEqual(said(NEW(1, { date: T, time: "" }))[1], "Added Upper Body \u00b7 Today"); assert.strictEqual(said(NEW(1, { date: "2026-12-30", time: "07:05", title: "" }))[1], "Added a workout \u00b7 Tomorrow at 7:05 AM");
   assert.strictEqual(said(NEW(1, { n: 2, date: "2026-12-30", last: "2026-12-30" }))[1], "Added 2 workouts \u00b7 Tomorrow"); assert.strictEqual(said(NEW(1, { n: 3, date: "2027-01-05", last: "2027-01-05" }))[1], "Added 3 workouts \u00b7 Tue, Jan 5");
   assert.strictEqual(said(SHIFT(1, { date: T, time: "" }))[1], "Moved Upper Body \u00b7 to today, no time"); assert.strictEqual(said(SHIFT(1, { date: "2026-12-30", time: "", had: "" }))[1], "Moved Upper Body \u00b7 to tomorrow");
-  assert.strictEqual(said(SHIFT(1, { title: "" }))[1], "Moved a workout \u00b7 to Fri, Jan 1 at 5:30 PM"); assert.strictEqual(said(SHIFT(1, { n: 4 }))[1], "Moved 4 workouts"); assert.strictEqual(said(SHIFT(1, { date: "2027-12-01", time: "" , had: "" }))[1], "Moved Upper Body \u00b7 to Wed, Dec 1, 2027");
+  assert.strictEqual(said(SHIFT(1, { title: "" }))[1], "Moved a workout \u00b7 to Fri, Jan 1 at 5:30 PM"); assert.strictEqual(said(SHIFT(1, { n: 4 }))[1], "Moved 4 workouts"); assert.strictEqual(said(SHIFT(1, { date: "2099-12-01", time: "" , had: "" }))[1], "Moved Upper Body \u00b7 to Tue, Dec 1, 2099");
 });
 
 test("notes, videos and pictures, the gym's too; the package by sessions and by days, renewing or not", () => {
@@ -116,7 +116,7 @@ test("a database from before the clients' alerts: the coach's go as before, aske
 // ---------- the worker writes the day and the time ----------
 test("on the phone: the same words as the server's, by the phone's own day, 12 or 24-hour; an older worker keeps the server's", async () => {
   const here = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return fns.localIso(d); }, t0 = here(0);
-  const list = [SOON(1, { date: t0 }), SOON(1, { date: here(1), lead: 1440, left: 1440 }), SOON(1, { person: true }), NEW(1, { date: here(3) }), NEW(1, { date: t0, time: "" }), NEW(1, { n: 2, date: here(1), last: here(1) }), NEW(1, { n: 5, date: here(2), last: here(40) }), SHIFT(1, { date: here(5) }), SHIFT(1, { date: t0 }), SHIFT(1, { date: here(1), time: "", had: "09:00" }), SHIFT(1, { date: here(330), time: "" , had: "" })].map((a) => ({ ...a, today: t0 }));
+  const list = [SOON(1, { date: t0 }), SOON(1, { date: here(1), lead: 1440, left: 1440 }), SOON(1, { person: true }), NEW(1, { date: here(3) }), NEW(1, { date: t0, time: "" }), NEW(1, { n: 2, date: here(1), last: here(1) }), NEW(1, { n: 5, date: here(2), last: here(40) }), SHIFT(1, { date: here(5) }), SHIFT(1, { date: t0 }), SHIFT(1, { date: here(1), time: "", had: "09:00" }), SHIFT(1, { date: here(400), time: "" , had: "" })].map((a) => ({ ...a, today: t0 }));   // (the last one more than a year ahead: its year is written by both, also in the hours when the new year has come on the phone and not in Los Angeles, whose year the server goes by)
   for (const a of list) { const m = fn.herAlertOf(a), w = worker({ clock: "12" }); await w.push(m); assert.strictEqual(w.shown[0].body, m.body, JSON.stringify(m.when)); assert.strictEqual(w.shown[0].title, m.title); assert.deepStrictEqual(w.shown[0].data.open, m.open); assert.strictEqual(w.shown[0].silent, false, "with its sound, on a Mac too"); }
   for (const [a, words] of [[SOON(1, { date: t0, today: t0, time: "17:30" }), "Upper Body \u00b7 Today at 17:30"], [SOON(1, { person: true, time: "17:30" }), "Upper Body \u00b7 In Person \u00b7 17:30"], [SHIFT(1, { date: here(1), today: t0, time: "08:05" }), "Moved Upper Body \u00b7 to tomorrow at 08:05"]]) { const w = worker({ clock: "24" }); await w.push(fn.herAlertOf(a)); assert.strictEqual(w.shown[0].body, words); }
   // worded in the evening for the next day, shown the morning after: by the phone's day
@@ -356,7 +356,7 @@ test("after Renew: told once the new package is saved, before the workouts plann
 const part = (name) => new Promise((res) => execFile(process.execPath, [path.join(here, "alerts-hers-probe.mjs"), name], { encoding: "utf8", timeout: 240000, maxBuffer: 1 << 26 }, (e, out) => { try { res(JSON.parse(String(out).trim().split("\n").pop())); } catch (x) { res({ error: String((e && e.message) || x).slice(0, 600) }); } }));
 const [[P, X], [K, B, F]] = await Promise.all([["page", "states"], ["kinds", "tab", "closed"]].map(async (names) => { const r = []; for (const n of names) r.push(await part(n)); return r; }));
 const spot = (h) => [h.view, h.tab, h.up + (h.page ? " " + h.page : "") + (h.sheet ? " " + h.sheet : "")].join(" "), on = (h, want, why) => assert.strictEqual(spot(h), want, (why || "") + " " + JSON.stringify(h));
-const HOME = "client/c1 workouts vClient", COACHING = "client/c1 notes vClient", PREVIEW = "client/c1 workouts vClient pvSheet", CHAT = "client/c1 notes vPost post", LEFTAT = "training/t5 workouts vTraining", BASE = { allow: true, soon: true, left: true, new: true, say: true, pack: true };
+const HOME = "client/c1 workouts vClient", COACHING = "client/c1 notes vClient", NOTES = "client/c1 notes vCoachNotes cnotes", PREVIEW = "client/c1 workouts vClient pvSheet", CHAT = "client/c1 notes vPost post", LEFTAT = "training/t5 workouts vTraining", BASE = { allow: true, soon: true, left: true, new: true, say: true, pack: true };
 
 test("Settings: Notifications on a card of its own under Personal Details, Health Details and Health & Safety, once the server has said how the switches stand; none before, none without its rule", () => {
   assert.ok(!P.error, P.error); const at = (cards) => cards.findIndex((c) => c.includes("Notifications"));
@@ -396,13 +396,13 @@ test("Allow Notifications off with no signal: the address is taken off the serve
 test("a tap on each kind: the reminder's workout in its preview, or itself once begun or done; the conversation; new and moved workouts lit on Workouts, however far on; the package at the top. Back is one step", () => {
   assert.ok(!K.error, K.error); on(K.soon[0], PREVIEW); assert.strictEqual(K.soon[0].preview, "Upper Body"); on(K.soon[1], HOME, "closed");
   for (const [k, title, id] of [["begun", "Conditioning", "t2"], ["over", "Lower Body", "t3"]]) { on(K[k][0], "training/" + id + " workouts vTraining", k); assert.strictEqual(K[k][0].title, title); on(K[k][1], HOME, k + ", Back"); }
-  on(K.say[0], CHAT); assert.ok(/Michal: Great set\.$/.test(K.say[0].chat), K.say[0].chat); on(K.say[1], COACHING, "Back"); on(K.card[0], CHAT); assert.ok(/Michal: Keep your heels down$/.test(K.card[0].chat), K.card[0].chat); on(K.card[1], COACHING, "Back");
+  on(K.say[0], CHAT); assert.ok(/Michal: Great set\.$/.test(K.say[0].chat), K.say[0].chat); on(K.say[1], NOTES, "Back"); on(K.say[2], COACHING, "Back again"); on(K.card[0], CHAT); assert.ok(/Michal: Keep your heels down$/.test(K.card[0].chat), K.card[0].chat); on(K.card[1], NOTES, "Back"); on(K.card[2], COACHING, "Back again");
   for (const [k, id] of [["fresh", "n4"], ["far", "n22"], ["shift", "n1"], ["today", "t1"]]) { on(K[k][0], HOME, k); assert.strictEqual((K[k][0].lit || {}).id, id, k); assert.ok(Math.abs(K[k][0].lit.mid - 406) < 80, k + " in the middle: " + JSON.stringify(K[k][0].lit)); }
   // (a frame either way: the new row's light runs from its first frame on; on a busy Mac 3 of 144 plays read a hundredth back, on v414 as on the next one, 30 Dec 2026. Begun anew it would read 0.02)
   { const [a, b, same, end] = K.redrawn; assert.ok(a && a[0] === "n4" && a[1] > 0.2 && a[1] < 0.8, JSON.stringify(K.redrawn)); assert.strictEqual(same, false, "the list drawn anew"); assert.ok(b && b[0] === "n4" && b[1] >= a[1] - 0.03 && b[1] - a[1] < 0.25, "the tap's own sync draws the list anew: still lit, from where it was: " + JSON.stringify(K.redrawn)); assert.strictEqual(end, null); }
   assert.deepStrictEqual(K.oneLight, [["n4"], ["n22"]], "two alerts tapped within the second: one light");
   on(K.pack[0], HOME); assert.strictEqual(K.pack[0].y, 0); assert.strictEqual(K.pack[0].lit, null);
-  on(K.fromWork[0], PREVIEW, "from another workout"); on(K.fromWork[1], CHAT); on(K.fromWork[2], COACHING);
+  on(K.fromWork[0], PREVIEW, "from another workout"); on(K.fromWork[1], CHAT); on(K.fromWork[2], NOTES); on(K.fromWork[3], COACHING);
 });
 
 test("\"Did you finish?\": the workout itself, at the exercise they stopped at; at Finish workout with every set done; as it is once finished; Back to Workouts", () => {
@@ -415,14 +415,15 @@ test("\"Did you finish?\": the workout itself, at the exercise they stopped at; 
   assert.deepStrictEqual(F.left[0], ["vTraining"], "Fiala closed: nothing else drawn before it"); at(F.left[1], "Fiala closed"); at(F.left[2], "one exercise more done on another device: there once the first sync is drawn", "5"); on(F.left[3], HOME, "Back");
 });
 
-test("a phone that keeps the app's steps (Android's own Back, any browser's tab): after a tap on an alert that Back is one step, to their page, wherever it was tapped; no step left over, never out of the app once the page has been touched", () => {
-  assert.ok(!B.error, B.error); const want = { soon: [PREVIEW, 1, HOME], left: [LEFTAT, 1, HOME], say: [CHAT, 1, COACHING], fresh: [HOME, 0] }, steps = (h, was) => [h.place - was.place, h.depth], over = { page: HOME, preview: PREVIEW, work: "training/t2 workouts vTraining" };
-  assert.strictEqual(B.all.length, 16); for (const { from, k, moved, was, open, there, back } of B.all) {
+test("a phone that keeps the app's steps (Android's own Back, any browser's tab): after a tap on an alert that Back is one step, to their page (from a note to their Notes page first), wherever it was tapped; no step left over, never out of the app once the page has been touched", () => {
+  assert.ok(!B.error, B.error); const want = { soon: [PREVIEW, 1, HOME], left: [LEFTAT, 1, HOME], say: [CHAT, 2, NOTES, COACHING], fresh: [HOME, 0] }, steps = (h, was) => [h.place - was.place, h.depth], over = { page: HOME, preview: PREVIEW, work: "training/t2 workouts vTraining" };
+  assert.strictEqual(B.all.length, 16); for (const { from, k, moved, was, open, there, back, more } of B.all) {
     const why = k + " from " + from; assert.ok(moved, why); on(was, HOME, why); assert.strictEqual(was.depth, 0, why); if (over[from]) on(open, over[from], why); else assert.strictEqual(open.page, "settings", why);
     on(there, want[k][0], why); if (k === "soon") assert.strictEqual(there.preview, "Upper Body", why); assert.deepStrictEqual(steps(there, was), [want[k][1], want[k][1]], why + ": its steps"); if (!back) continue;
-    on(back, want[k][2], why + ", Back"); assert.deepStrictEqual(steps(back, was), [0, 0], why + ", Back: no step left");
+    on(back, want[k][2], why + ", Back"); assert.deepStrictEqual(steps(back, was), k === "say" ? [1, 1] : [0, 0], why + ", Back: no step left"); if (!more) continue;
+    on(more, want[k][3], why + ", Back twice"); assert.deepStrictEqual(steps(more, was), [0, 0], why + ", Back twice: no step left");
   }
-  { const [was, there, back] = B.two; on(there, CHAT, "a note's alert over the reminder's preview"); assert.deepStrictEqual(steps(there, was), [1, 1]); on(back, COACHING); assert.deepStrictEqual(steps(back, was), [0, 0]); }
+  { const [was, there, back, more] = B.two; on(there, CHAT, "a note's alert over the reminder's preview"); assert.deepStrictEqual(steps(there, was), [2, 2]); on(back, NOTES); assert.deepStrictEqual(steps(back, was), [1, 1]); on(more, COACHING); assert.deepStrictEqual(steps(more, was), [0, 0]); }
   { const [was, there, back] = B.start; on(there, "training/t1 workouts vTraining", "its Start workout"); assert.deepStrictEqual(steps(there, was), [1, 1]); on(back, HOME); assert.deepStrictEqual(steps(back, was), [0, 0]); }
   { const [seen, before, synced, after, back] = F.anew; assert.deepStrictEqual(seen, ["vClient"]); on(before, PREVIEW, "Fiala closed, in a window of its own"); assert.strictEqual(before.preview, "Upper Body"); assert.strictEqual(synced, false, "before the first sync"); on(after, PREVIEW); assert.strictEqual(after.preview, "Upper Body B", "as the server has it"); assert.deepStrictEqual([after.depth, after.place], [before.depth, before.place]); on(back, HOME); assert.deepStrictEqual([back.depth, back.place], [0, before.place - 1]); }
 });
@@ -455,13 +456,13 @@ test("far down a long plan: Up next opened in one drawing, as far as it needs; f
   const [short, lit, drawn, rows] = X.far; assert.strictEqual((lit || {}).id, "n22"); assert.ok(drawn <= 3, "drawn " + drawn + " times: once for every five rows before"); assert.ok(short < 6 && rows >= 25, short + " rows, then " + rows); assert.deepStrictEqual(X.skipped, [short, null, short]);
 });
 
-test("a note this phone has not heard of yet, with one of the app's own questions due: the note opens as the server brings it, and the question comes once they are back from it (check round 1)", () => {
-  assert.ok(!F.question[0].asking, "the question came first"); on(F.question[0], CHAT); assert.ok(/One more thing$/.test(F.question[0].chat), F.question[0].chat); on(F.question[1], COACHING); assert.strictEqual(F.question[2], true, "asked once back");
+test("a note this phone has not heard of yet, with one of the app's own questions due: the note opens as the server brings it, and the question comes once they are back on their own page (check round 1)", () => {
+  assert.ok(!F.question[0].asking, "the question came first"); on(F.question[0], CHAT); assert.ok(/One more thing$/.test(F.question[0].chat), F.question[0].chat); on(F.question[1], NOTES); assert.ok(!F.question[2], "not over the Notes page, as over any page of theirs"); on(F.question[3], COACHING); assert.strictEqual(F.question[4], true, "asked once back");
 });
 
 test("Fiala closed or away: it opens straight on the thing, nothing else drawn before it; once a tap; an old one, or another account's, opens nothing", () => {
   assert.ok(!F.error, F.error); assert.deepStrictEqual(F.first[1], ['POST /rest/v1/rpc/client_alerts {"p_set":null,"p_zone":null}'], "asked once at a start"); assert.deepStrictEqual(F.first[2].set, ALL);
-  assert.deepStrictEqual(F.soon[0], ["vClient"]); on(F.soon[1], PREVIEW); assert.strictEqual(F.closedOn, "settings"); assert.deepStrictEqual(F.say[0], ["vPost"]); on(F.say[1], CHAT); on(F.say[2], COACHING); assert.deepStrictEqual(F.far[0], ["vClient"]); on(F.far[1], HOME); assert.ok(F.far[1].y > 1000);
+  assert.deepStrictEqual(F.soon[0], ["vClient"]); on(F.soon[1], PREVIEW); assert.strictEqual(F.closedOn, "settings"); assert.deepStrictEqual(F.say[0], ["vPost"]); on(F.say[1], CHAT); on(F.say[2], NOTES); on(F.say[3], COACHING); assert.deepStrictEqual(F.far[0], ["vClient"]); on(F.far[1], HOME); assert.ok(F.far[1].y > 1000);
   on(F.again, HOME); assert.ok(F.again.y === 0); on(F.tooOld, HOME); on(F.other, HOME); assert.deepStrictEqual(F.news[0], ["vClient"]); assert.strictEqual((F.news[1].lit || {}).id, "z9"); on(F.away, CHAT);
 });
 

@@ -99,7 +99,7 @@ test("v374 match list in the real page (v374-match-probe.mjs): her Settings and 
   assert.deepStrictEqual(P.card, { box: ["Goals", "Weights In"], on: "lb", units: false, after: { unit: "kg", on: "kg", card: true } }, "his card: " + JSON.stringify(P.card));
   assert.deepStrictEqual(P.cardPriv, { intro: "Sam’s choices about health details, sharing in an emergency and their time zone.", first: ["Store Health Details", "Agreed"], order: true, del: true, share: "Allowed", paper: "Paper Form", declined: "Not Agreed", none: "Not Asked Yet", waiting: "Waiting for a Parent" }, "his Privacy page: " + JSON.stringify(P.cardPriv));
   assert.deepStrictEqual(P.titles, ["Health Details", "Health & Safety"]);
-  assert.deepStrictEqual([P.workout.date, P.workout.tap, P.workout.her.date], ["Wednesday, Nov 4", true, "Wednesday, Nov 4"], "the long date in his look too, still his to tap");
+  const nov4 = "Wednesday, Nov 4" + (new Date().getFullYear() === 2026 ? "" : ", 2026"); assert.deepStrictEqual([P.workout.date, P.workout.tap, P.workout.her.date], [nov4, true, nov4], "the long date in his look too, still his to tap (another year's with its year)");
   assert.ok(/^In Person · Session \d+ of 10$/.test(P.workout.row) && /^In Person · Session \d+ of 10$/.test(P.workout.her.row), JSON.stringify(P.workout));
   assert.deepStrictEqual(P.fits.map((f) => [f.w, /Session/.test(f.text), f.cut]), [[320, false, false], [402, true, false]], "a 320-point phone: the count alone, never cut; a 402: Session: " + JSON.stringify(P.fits));
   assert.deepStrictEqual(P.nc, { order: ["ncFirst", "ncLast", "ncEmail", "ncPhone"], foot: "ncParentList", next: "ncPhone" }, "New Client: " + JSON.stringify(P.nc));

@@ -24,7 +24,7 @@ const SEED = (def, sw) => `(async () => { __seed({ view: "client", c: { name: "J
   i.fns.go({ name: "training", id: "t1" }); await __wait(700); document.querySelector('#viewSeg button[data-view="${sw}"]').click(); await __wait(700);
   window.scrollTo(0, Math.round((document.documentElement.scrollHeight - innerHeight) * 0.6)); await __wait(400); return true; })()`;
 const TRIP = `(async () => { const t = __i.maps.trainings.get("t2"); t.rows[0].posts = [{ id: "p" + Date.now(), at: new Date(Date.now() - 2000).toISOString(), by: "client", text: "Is this deep enough?" }]; __i.fns.bnNews(); await __wait(400); __i.fns.bnExpand(); await __wait(500); document.getElementById("mbGo").click(); await __wait(900);
-  document.getElementById("back").click(); await __wait(900); return __i.get().view.name + "/" + (__i.get().view.id || "") + "|" + (__i.fns.settingsPage().open || ""); })()`;
+  for (let k = 0; k < 2; k++) { document.getElementById("back").click(); await __wait(900); } return __i.get().view.name + "/" + (__i.get().view.id || "") + "|" + (__i.fns.settingsPage().open || ""); })()`;
 const AT = `(() => { const Y = 300, els = [...document.querySelectorAll("main .row, main .block")].filter((e) => { if (!e.getClientRects().length) return false; const r = e.getBoundingClientRect(); return r.top <= Y && r.bottom > Y && r.height < 400; }), e = els[els.length - 1], sg = document.getElementById("viewSeg");
   return { v: __i.get().view.name + "/" + (__i.get().view.id || ""), client: document.body.classList.contains("client"), on: sg.dataset.on, y: Math.round(scrollY), rowTop: e ? Math.round(e.getBoundingClientRect().top * 10) / 10 : null }; })()`;
 // every frame for 900 ms after Back: the lens's transform while the workout is on screen
@@ -74,7 +74,7 @@ const band = (posts, trip = false, noBar = false, short = false) => async (p, ev
   const vh = Math.round((full + narrow) / 2); if (!noBar) await win(full - 100); await win(vh);
   const left = await ev(ROWS("document"));
   const conv = await ev(`(async () => { const t = __i.maps.trainings.get("${trip ? "t2" : "t1"}"); t.rows[0].posts.push({ id: "p" + Date.now(), at: new Date(Date.now() - 2000).toISOString(), by: "client", text: "And this one?" }); __i.fns.bnNews(); await __wait(400); __i.fns.bnExpand(); await __wait(500); document.getElementById("mbGo").click(); await __wait(900);
-    if (${trip}) { document.getElementById("back").click(); await __wait(900); } return { so: __i.fns.settingsPage().open, v: __i.get().view.id, bars: innerWidth - document.documentElement.clientWidth }; })()`);
+    if (${trip}) for (let k = 0; k < 2; k++) { document.getElementById("back").click(); await __wait(900); }   /* that client's Notes page, then their page */ return { so: __i.fns.settingsPage().open, v: __i.get().view.id, bars: innerWidth - document.documentElement.clientWidth }; })()`);
   await p.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
   const T = (type, x, y) => p.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 9 }] });
   await T("touchStart", 6, 300); for (let x = 16; x <= 250; x += 14) { await sleep(16); await T("touchMove", x, 300); } await sleep(80);

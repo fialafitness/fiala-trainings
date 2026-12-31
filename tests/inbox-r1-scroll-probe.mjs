@@ -13,11 +13,11 @@ await runScene(async (p) => {
   out.list = await p.evalJs(`(async () => { ${seed}; await __wait(200); window.scrollTo(0, 600); await __wait(100); const y0 = window.scrollY;
     const f = window.__i.fns; f.go({ name: "client", id: "c20" }); await __wait(200); await f.goBackNow(); await __wait(200);
     return { y0, docH: document.documentElement.scrollHeight, view: window.__i.get().view.name, yBack: window.scrollY }; })()`);
-  // B: from the Notifications sheet, a note: its conversation, Back (her Coaching tab), Back (Clients)
+  // B: from the Notifications sheet, a note: its conversation, Back (her Notes page), Back (her Coaching tab), Back (Clients)
   out.inbox = await p.evalJs(`(async () => { ${seed}; await __wait(200); window.scrollTo(0, 600); await __wait(100); const y0 = window.scrollY;
     const f = window.__i.fns; f.openInbox(); await __wait(400); const it = f.inboxItems()[0]; f.inboxTap(it); await __wait(200);
     const at = { view: window.__i.get().view.name, post: !document.getElementById("vPost").hidden };
-    await f.goBackNow(); await __wait(200); await f.goBackNow(); await __wait(200);
+    await f.goBackNow(); await __wait(200); await f.goBackNow(); await __wait(200); await f.goBackNow(); await __wait(200);
     return { y0, at, view: window.__i.get().view.name, yBack: window.scrollY }; })()`);
   // C: from the Notifications sheet, then the round home button
   out.home = await p.evalJs(`(async () => { ${seed}; await __wait(200); window.scrollTo(0, 600); await __wait(100); const y0 = window.scrollY;

@@ -116,15 +116,15 @@ if (PART === "page") await runScene(async (p) => {
 
 if (PART === "kinds") await runScene(async (p) => {
   const { ev, here, fresh, alert, back } = tools(p); await p.evalJs(HELPERS); const out = {};
-  for (const [n, o] of Object.entries(K).filter(([n]) => n !== "left")) {   // from the bottom of their Coaching tab: the thing itself, then one Back
+  for (const [n, o] of Object.entries(K).filter(([n]) => n !== "left")) {   // from the bottom of their Coaching tab: the thing itself, then one Back (from a note one more: their Notes page is between)
     await fresh(`{ tab: "notes" }`); await ev(`window.scrollTo(0, 400); return true;`); await sleep(100);
-    const a = await alert(o); out[n] = [a, n === "soon" ? await ev(`fns.closePreview(false); return true;`).then(() => here()) : ["say", "card", "begun", "over"].includes(n) ? await back() : null];
+    const a = await alert(o); out[n] = [a, n === "soon" ? await ev(`fns.closePreview(false); return true;`).then(() => here()) : ["say", "card", "begun", "over"].includes(n) ? await back() : null]; if (n === "say" || n === "card") out[n].push(await back());
   }
   // drawn anew right after the tap, as the tap's own sync does: the new row goes on with the light from where it was, and it goes out in its time
   await fresh(); await ev(`__tap(${JSON.stringify(K.fresh)}); return true;`); out.redrawn = await ev(`const li = () => document.querySelector("#vClient li.flash"), at = () => { const l = li(); if (!l) return null; const a = l.getAnimations({ subtree: true }).find((x) => /^flash/.test(x.animationName || "")); return [l.dataset.tid, a ? +a.effect.getComputedTiming().progress.toFixed(2) : null]; }; for (let k = 0; k < 60 && !li(); k++) await __wait(16); const first = li(); await __wait(400); const a = at(); fns.render(); await __wait(20); const b = at(), same = li() === first; await __wait(1100); return [a, b, same, at()];`);
   // two alerts tapped within the second: the second one's row lit alone
   await fresh(); out.oneLight = await ev(`__tap(${JSON.stringify(K.fresh)}); await __wait(200); const a = [...document.querySelectorAll("#vClient li.flash")].map((l) => l.dataset.tid); __tap(${JSON.stringify(K.far)}); await __wait(120); return [a, [...document.querySelectorAll("#vClient li.flash")].map((l) => l.dataset.tid)];`);
-  await fresh(`{ view: { name: "training", id: "t2" } }`); out.fromWork = [await alert(K.soon), await alert(K.say), await back()];
+  await fresh(`{ view: { name: "training", id: "t2" } }`); out.fromWork = [await alert(K.soon), await alert(K.say), await back(), await back()];
   // "Did you finish?": stopped in the middle, every set done, finished or deleted since; and on that workout already, at its top, or with a note being written over it
   const over = async (more, pre = "") => { await fresh(`{ tab: "notes", more: [${more}] }`); if (pre) await ev(pre); await sleep(100); return alert(K.left, 1000); };
   for (const [n, more] of [["left", "__left()"], ["leftAll", "__left({}, 6)"], ["leftOver", "__left({ completedAt: __ago(1), completedBy: \"client\" })"]]) out[n] = [await over(more), await back()];
@@ -189,10 +189,10 @@ if (PART === "tab") await runScene(async (p) => {
   const { ev, tap, fresh, alert, at, press } = tools(p), out = { all: [] }; await p.evalJs(HELPERS); const row = (id) => `#vClient li.w[data-tid="${id}"] > button`;
   const FROM = { page: () => tap('#tabbar button[data-tab="workouts"]'), preview: () => tap(row("t4")), work: () => tap(row("t2")), settings: () => tap("#meDisc") };
   for (const [from, go] of Object.entries(FROM)) for (const k of ["soon", "left", "say", "fresh"]) {
-    await fresh(`{ more: [__left()] }`); await sleep(200); const was = await at(), moved = await go(); await sleep(250); const open = await at(); await alert(K[k], 700); const there = await at(); out.all.push({ from, k, moved, was, open, there, back: k === "fresh" ? null : await press() });
+    await fresh(`{ more: [__left()] }`); await sleep(200); const was = await at(), moved = await go(); await sleep(250); const open = await at(); await alert(K[k], 700); const there = await at(); out.all.push({ from, k, moved, was, open, there, back: k === "fresh" ? null : await press(), more: k === "say" ? await press() : null });
   }
   // one alert after another, and the reminder's own Start workout
-  await fresh(); await sleep(200); await FROM.page(); out.two = [await at()]; await alert(K.soon, 700); await alert(K.say, 700); out.two.push(await at(), await press());
+  await fresh(); await sleep(200); await FROM.page(); out.two = [await at()]; await alert(K.soon, 700); await alert(K.say, 700); out.two.push(await at(), await press(), await press());
   await fresh(); await sleep(200); await FROM.page(); out.start = [await at()]; await alert(K.soon, 700); await tap("#pvGo"); await sleep(900); out.start.push(await at(), await press()); void ev; return out;
 }, { height: 812 });
 
@@ -234,8 +234,8 @@ if (PART === "closed") await runScene(async (p) => {
   await start(); await settled(); await until(`!!window.__i.fns.herKept()`); out.first = [await here(), await calls(), await ev(`return JSON.parse(localStorage.getItem("fiala.push.hers"));`)];
   // closed on a workout: started by the reminder's tap it opens on Workouts, the preview over it, nothing else before
   await ev(`fns.go({ name: "training", id: "t2" }); return true;`); await sleep(400); await closed(K.soon); await settled(); await sleep(300); out.soon = [await seen(), await here()]; await ev(`fns.closePreview(false); return true;`);
-  // closed on a settings page: the note itself, Back to Coaching
-  await ev(`$("settingsBtn").click(); return true;`); await sleep(300); out.closedOn = (await here()).page; await closed(K.say); await settled(); await sleep(300); out.say = [await seen(), await here(), await back()];
+  // closed on a settings page: the note itself, Back to Notes, then Coaching
+  await ev(`$("settingsBtn").click(); return true;`); await sleep(300); out.closedOn = (await here()).page; await closed(K.say); await settled(); await sleep(300); out.say = [await seen(), await here(), await back(), await back()];
   await closed(K.far); await settled(); await sleep(300); out.far = [await seen(), await here()];
   await start(); await settled(); await sleep(150); out.again = await here();                                   // started again a minute later: nothing moves them a second time
   await closed(K.say, 180000); await settled(); await sleep(150); out.tooOld = await here();
@@ -243,9 +243,9 @@ if (PART === "closed") await runScene(async (p) => {
   await closed({ ...K.say, c: "c2" }); await settled(); await sleep(150); out.other = await here();
   // a workout this phone has not heard of yet: Workouts at once, its row as the server's answer brings it
   await ev(`const w = JSON.parse(localStorage.getItem("__trainings")); w.push({ id: "z9", data: __work("z9", "Just added", __day(28), [__row("z", "1", "Bike")]) }); localStorage.setItem("__trainings", JSON.stringify(w)); localStorage.setItem("__slow", "300"); return true;`); await closed({ k: "new", c: "c1", t: "z9" }); await settled(); await sleep(500); out.news = [await seen(), await here()]; await ev(`localStorage.removeItem("__slow"); return true;`);
-  // a note this phone has not heard of yet, and one of the app's own questions due (the time zone, 0.9 s after their page is drawn): the note first, the question once they are back from it
+  // a note this phone has not heard of yet, and one of the app's own questions due (the time zone, 0.9 s after their page is drawn): the note first, the question once they are back on their own page
   await ev(`const w = JSON.parse(localStorage.getItem("__trainings")); w.find((x) => x.id === "n3").data.rows[0].answers = [{ id: "p7", at: __ago(0), text: "One more thing" }]; localStorage.setItem("__trainings", JSON.stringify(w)); localStorage.setItem("__slow", "700"); return true;`); await closed({ k: "say", c: "c1", t: "n3", r: "n3r", p: "p7" }); await settled(); await until(`document.getElementById("vPost").getClientRects().length > 0`, 3000); await sleep(300); out.question = [await here()];
-  await ev(`localStorage.removeItem("__slow"); return true;`); if (out.question[0].page === "post") { out.question.push(await back()); await sleep(1300); out.question.push((await here()).asking); } await start(); await settled();
+  await ev(`localStorage.removeItem("__slow"); return true;`); if (out.question[0].page === "post") { out.question.push(await back()); await sleep(1300); out.question.push((await here()).asking, await back()); await sleep(1300); out.question.push((await here()).asking); } await start(); await settled();
   // an address given up here with no signal, days ago: taken off the server after the first sync that can; another account's on this phone never
   const drops = (who) => ev(`localStorage.setItem("fiala.push.drops", JSON.stringify({ who: "${who}", eps: ["https://web.push.apple.com/gone"] })); return true;`), said = async () => [await ev(`return window.__calls.filter((x) => x.includes("push_drop"));`), await ev(`return JSON.parse(localStorage.getItem("fiala.push.drops"));`)];
   await drops("jane@example.com"); await ev(`localStorage.setItem("__trouble", "1"); return true;`); await start(); await settled(); await sleep(150); out.drops = [await said()]; await ev(`localStorage.removeItem("__trouble"); return true;`); await start(); await settled(); await sleep(150); out.drops.push(await said()); await drops("someone@example.com"); await start(); await settled(); await sleep(150); out.drops.push(await said()); await ev(`localStorage.removeItem("fiala.push.drops"); return true;`);

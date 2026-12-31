@@ -39,7 +39,7 @@ test("Unread: a tap opens the workout and it is read (her note: its conversation
   assert.deepStrictEqual(r.openedElsewhere, { rows: ["note"], read: true }, "the missed workout opened from the calendar, not from Unread");
   assert.deepStrictEqual(r.urNote, { first: r.urNote.first, view: "client/c1", up: ["vPost"], read: true }, "v339: her note on the card opens its conversation, read there");
   assert.ok(r.urNote.first.startsWith("Back Squat"));
-  assert.deepStrictEqual([r.urNoteName, r.urNoteBack, r.urNoteBack2], [{ view: "training/w1/post", back: "Back Squat" }, { view: "client", up: ["vPost"] }, { view: "client", up: [], tab: "notes", tiles: true }], "its name: the workout; Back: the conversation, then Coaching");
+  assert.deepStrictEqual([r.urNoteName, r.urNoteBack, r.urNoteBack1, r.urNoteBack2], [{ view: "training/w1/post", back: "Back Squat" }, { view: "client", up: ["vPost"] }, { view: "client", up: ["vCoachNotes"] }, { view: "client", up: [], tab: "notes", tiles: true }], "its name: the workout; Back: the conversation, their Notes page, then Coaching");
   assert.deepStrictEqual(r.cleared, { rows: 0, clear: false, empty: true, text: "Nothing unread. New notes, videos and workouts Alex finishes, skips, misses or moves show here.", news: "", kept: true, tiles: "3" });
   assert.deepStrictEqual(r.skippedAgain, ["skip"], "skipped again after Undo: news again");
   assert.deepStrictEqual(r.hisOwnSkip, { rows: ["skip Upper body"], skipped: true }, "his own skip of Next week is not in Unread");
@@ -186,7 +186,7 @@ test("the markup: Coaching in the tab bar, the tiles and Unread with Clear All, 
   for (const row of ["Personal Details", "Health Details", "Health &amp; Safety", "Goals", "Weights In", "Plan &amp; Access", "Privacy"]) assert.ok(html.includes("<span>" + row + "</span>"), row);   /* (v374, the match list: Weights in on the card itself, no Units of Measure page) */
   assert.ok(html.includes('<button type="button" class="btn danger wide" id="delClient">Delete Client</button>'));
   assert.ok(html.includes('<li class="client-only"><button type="button" id="meGoals"><span>Goals</span>'), "the client's Settings (v374, the match list: Goals first in the box with Weights in and Appearance)");
-  assert.ok(html.includes('import("./app/main.js?v=419")'));
+  assert.ok(html.includes('import("./app/main.js?v=420")'));
 });
 
 // v337 step 2 (the owner's picks of 3 Dec 2026, after the picture Delete-notes-Select.png): "Select, like Photos" (Select in the bar, a circle in front of each note,
@@ -265,7 +265,7 @@ test("v341 (his ask and \"Build it\", 4 Dec 2026): a message that comes in while
   assert.deepStrictEqual([b.opened.open, b.opened.dim, b.opened.where, b.opened.full], [true, true, "Back Squat \u00b7 Legs", "Done with the squats."]);
   assert.deepStrictEqual([b.closed.shown, b.closed.read], [false, true], "opened, then Close: read");
   assert.deepStrictEqual(b.goneTo, { view: "client/c2/banner", back: "training/w1", up: ["vPost"], name: "Calf Raise", read: true, crumb: "Alex \u00b7 Legs" }, "her conversation, with the link straight back to the workout he was on");
-  assert.deepStrictEqual([b.back1, b.back2], [{ view: "client/c2", up: [], tab: "notes" }, { view: "training/w1" }], "Back: her page on Coaching, then the workout he was on");
+  assert.deepStrictEqual([b.back0, b.back1, b.back2], [{ view: "client/c2", up: ["vCoachNotes"] }, { view: "client/c2", up: [], tab: "notes" }, { view: "training/w1" }], "Back: that client's Notes page (the owner's rule of 30 Dec 2026), then their page on Coaching, then the workout he was on");
   assert.deepStrictEqual(b.head, { t1: "Jane", t2: "Calf Raise \u00b7 Upper \u00b7 now", place: "Answer Jane", send: true }, "his layout (pick A): the title between the cross and the conversation, the answer box under the message");
   assert.deepStrictEqual(b.answered, { sendOn: true, answers: ["Great, see you Monday."], shown: false, read: true, dirty: true }, "his answer typed in the opened message goes on the exercise, and the message is read");
   assert.deepStrictEqual(b.crumbed, { view: "training/w1", up: [], tab: "workouts" }, "the link goes straight back to the workout he was on, the tab he was on with it (the v341 check, F1)");

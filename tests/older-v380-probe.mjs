@@ -26,7 +26,7 @@ const swiper = (p) => { const T = (type, x, y) => p.send("Input.dispatchTouchEve
   return { T, start: async (y = 300) => { await T("touchStart", 6, y); for (let x = 16; x <= 250; x += 14) { await sleep(16); await T("touchMove", x, y); } await sleep(80); }, end: async () => { await T("touchEnd"); await sleep(1300); } }; };
 
 // O-2 and O-6: his Coaching > About (or Notes) of a client (c1) read at `at`, a message from another client (c2): the banner opened, Show Conversation,
-// a swipe back to c2's page, the Text Size `to` chosen there, the swipe back to c1's page: its rows in the picture under the finger and as it lands.
+// two swipes back, to c2's Notes and c2's page, the Text Size `to` chosen there, the swipe back to c1's page: its rows in the picture under the finger and as it lands.
 const ROWS = (sel) => `(() => { const root = ${sel}; if (!root) return null; const q = (s) => { const e = root.querySelector(s); return e && e.getClientRects().length ? Math.round(e.getBoundingClientRect().top * 100) / 100 : null; };
   const last = (() => { const l = [...root.querySelectorAll("#vCoachNotes li")].filter((e) => e.getClientRects().length); return l.length ? Math.round(l[l.length - 1].getBoundingClientRect().top * 100) / 100 : null; })();
   return { page: __i.fns.settingsPage().open || "", view: __i.get().view.name + "/" + (__i.get().view.id || ""), week: q('#vAbout button[data-f="week"]'), goals: q('#vAbout button[data-f="goals"]'), limits: q('#vAbout button[data-f="limits"]'), emergency: q('#vAbout button[data-f="emergency"]'), doctor: q('#vAbout button[data-f="doctor"]'), last,
@@ -45,7 +45,7 @@ const trip = ({ page = "about", at = "end", to = null, notes = 0, mac = false } 
   const left = await ev(ROWS("document"));
   await ev(`(async () => { const t2 = __i.maps.trainings.get("t2"); t2.rows[0].posts.push({ id: "p1", at: new Date(Date.now() - 2000).toISOString(), by: "client", text: "Is this deep enough?" }); __i.fns.bnNews(); await __wait(400); __i.fns.bnExpand(); await __wait(500); document.getElementById("mbGo").click(); await __wait(900); return true; })()`);
   const conv = await ev(`({ page: __i.fns.settingsPage().open || "", view: __i.get().view.name + "/" + (__i.get().view.id || "") })`);
-  const s = swiper(p); await s.start(); await s.end();
+  const s = swiper(p); for (let k = 0; k < 2; k++) { await s.start(); await s.end(); }
   const other = await ev(`({ page: __i.fns.settingsPage().open || "", view: __i.get().view.name + "/" + (__i.get().view.id || "") })`);
   const root = to ? await ev(SIZE(to)) : null;
   await s.start(); const mid = await ev(ROWS(`document.querySelector(".swipe-under .nav-shot")`)); await s.end();
