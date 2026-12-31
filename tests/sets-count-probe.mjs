@@ -176,7 +176,7 @@ const out = {};
 { seed();   // a long list scrolls inside itself and stays; the page scrolling closes it
   const before = (WIN.scroll || []).length; open(); const added = (WIN.scroll || []).length - before, capture = (WIN.scroll || []).slice(before).map((x) => x.capture);
   for (const x of [...(WIN.scroll || [])]) x.fn({ type: "scroll", target: pop }); out.ownScroll = !whenBg.hidden;
-  for (const x of [...(WIN.scroll || [])]) x.fn({ type: "scroll", target: document }); out.pageScroll = !whenBg.hidden; out.scrollListeners = { added, capture, left: (WIN.scroll || []).length - before };
+  window.scrollY = (window.scrollY || 0) + 40; for (const x of [...(WIN.scroll || [])]) x.fn({ type: "scroll", target: document }); out.pageScroll = !whenBg.hidden;   /* (a scroll moves the page: the news of one that left it where the list was placed closes nothing, v418) */ out.scrollListeners = { added, capture, left: (WIN.scroll || []).length - before };
 }
 { seed();   // a phone turned sideways: the list as tall as what shows, scrolling inside it; upright again, as tall as Apple's
   globalThis.innerHeight = 402; VV.height = 402; open(); out.sideways = { cap: pop.style.maxHeight, top: pop.style.top }; whenBg.hidden = true;

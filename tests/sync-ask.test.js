@@ -9,6 +9,7 @@ import { test, assert, tick } from "./assert.js";
 import { makeSupabase } from "./fake-supabase.js";
 import { load } from "./load.js";
 import { scheduleSync, syncDown } from "../app/sync.js";
+import { ui } from "../app/state.js";
 const app = await load();
 const { fns, maps } = app;
 const quiet = () => { for (const tm of maps.timers.values()) clearTimeout(tm); maps.timers.clear(); clearTimeout(app.get().syncTimer); };
@@ -335,6 +336,68 @@ test("(v378) anything the phone sends forgets the fingerprint: a set the server 
   const r = await tickC(c); assert.strictEqual(r.read, 1, "the tick after a send downloads everything, though the fingerprint is the same");
   assert.deepStrictEqual(maps.trainings.get("w1").rows[0].weights || [], [], "the server's copy came back");
   assert.strictEqual((await tickC(c)).read, 0, "and the tick after that is small again");
+  quiet();
+});
+test("(v418, older since v378) the coach's change to the workout the client has in hand is passed over at that tick (a box on it has the focus, or a finger is down on it): while it stays in hand the ticks download nothing (a new read would only leave it again), and the first one that finds it free downloads everything again and takes it, though the fingerprint is the same; then small again", async () => {
+  const rows = document.getElementById("rows"), wasIn = rows.contains, wasEl = document.activeElement, wasHand = ui.handOn, title = () => maps.trainings.get("w1").title;
+  try {
+    for (const how of ["box", "finger"]) {
+      const c = await clientStart(); await tickC(c); assert.strictEqual((await tickC(c)).read, 0); const minute = () => { app.set({ renderedTraining: "w1" }); return tickC(c); };   // (w1 on screen)
+      if (how === "box") { rows.contains = () => true; document.activeElement = { tagName: "INPUT", readOnly: false, selectionStart: 0, selectionEnd: 0, blur() {} }; } else ui.handOn = () => true;
+      c.srv.data.trainings[0].data.title = "Upper"; c.srv.stamp = "fp-2";
+      const over = await minute(); assert.deepStrictEqual([over.read, title()], [1, "Legs"], how + ": left for later");
+      for (let n = 0; n < 2; n++) { const still = await minute(); assert.deepStrictEqual([still.asked, still.read, title()], [1, 0, "Legs"], how + ": in hand still"); }
+      rows.contains = wasIn; document.activeElement = wasEl; ui.handOn = () => false;
+      const next = await minute(); assert.deepStrictEqual([next.read, title()], [1, "Upper"], how + ": taken at the next minute's tick (it waited for the client's next send, or 15 minutes)");
+      assert.strictEqual((await minute()).read, 0, "and the tick after that is small again");
+    }
+  } finally { rows.contains = wasIn; document.activeElement = wasEl; ui.handOn = wasHand; quiet(); }
+});
+test("(v418, older since v378) a set of the client's on its way as the minute's read comes: the coach's change to that workout is left for later with it, and comes at the first minute's tick after the set's answer (it waited for the client's next send, or 15 minutes), whether that answer comes after the read or while it is out; until it comes the ticks download nothing", async () => {
+  const minute = async (c) => { const { read, asked } = c.srv; await fns.syncDownNow(true); return [c.srv.asked - asked, c.srv.read - read, maps.trainings.get("w1").title]; };   // (no waiting for the set: it is out)
+  for (const when of ["after the read", "during the read"]) {
+    let answer = null; const c = await clientStart(); await tickC(c); assert.strictEqual((await tickC(c)).read, 0);
+    c.srv.data.trainings[0].data.title = "Upper"; c.srv.stamp = "fp-2";
+    c.sb.rpcs.client_log_set = async (a) => { Object.assign(c.srv.data.trainings[0].data.rows[0], { weights: a.p_weights, repsDone: a.p_reps, setsDone: a.p_sets_done }); c.srv.stamp = "fp-3"; await new Promise((done) => { answer = done; }); return a.p_seq; };   // the server has it at once, its answer takes its time
+    if (when === "during the read") { const read = c.sb.rpcs.client_my_data; c.sb.rpcs.client_my_data = async () => { const all = await read(); if (answer) { const go = answer; answer = null; await new Promise((r) => setTimeout(r, 12)); go(); await tick(20); } return all; }; }   // (12 ms: the answer's time and the read's own must differ)
+    Object.assign(maps.trainings.get("w1").rows[0], { weights: ["135"], repsDone: ["8"], setsDone: 1 }); maps.pendingWeightRows.set("w1", new Set(["sq"])); maps.dirty.set("trainings/w1", 1); fns.flushOne("trainings", "w1"); await tick(20);
+    assert.ok(answer, when + ": the set is out"); assert.deepStrictEqual(await minute(c), [1, 1, "Legs"], when + ": left for later");
+    if (when === "after the read") { assert.deepStrictEqual(await minute(c), [1, 0, "Legs"], "no answer yet: a new read would only leave it again"); answer(); await settle(); }
+    assert.deepStrictEqual(await minute(c), [1, 1, "Upper"], when + ": and then it comes"); assert.deepStrictEqual(maps.trainings.get("w1").rows[0].weights, ["135"]); assert.deepStrictEqual(await minute(c), [1, 0, "Upper"], when + ": and the tick after that is small again");
+  }
+  quiet();
+});
+test("(v418, older since v378) the same with a workout that the coach deleted meanwhile, or that a pause hides with all the others: it leaves the phone at the first minute's tick after the set's answer (the phone kept it until the client's next send, or 15 minutes)", async () => {
+  for (const how of ["deleted", "paused"]) {
+    let answer = null; const c = await clientStart(); await tickC(c); assert.strictEqual((await tickC(c)).read, 0); const minute = async () => { const read = c.srv.read; await fns.syncDownNow(true); return [c.srv.read - read, [...maps.trainings.keys()].sort().join(" ")]; };
+    c.sb.rpcs.client_log_set = async (a) => { await new Promise((done) => { answer = done; }); return a.p_seq; };
+    Object.assign(maps.trainings.get("w1").rows[0], { weights: ["135"], repsDone: ["8"], setsDone: 1 }); maps.pendingWeightRows.set("w1", new Set(["sq"])); maps.dirty.set("trainings/w1", 1); fns.flushOne("trainings", "w1"); await tick(20); assert.ok(answer, how + ": the set is out");
+    if (how === "deleted") c.srv.data.trainings.shift(); else { c.srv.data.trainings = []; c.srv.data.clients[0].data.paused = true; } c.srv.stamp = "fp-3";
+    const read = c.sb.rpcs.client_my_data; c.sb.rpcs.client_my_data = async () => { const all = await read(); if (answer) { const go = answer; answer = null; await new Promise((r) => setTimeout(r, 12)); go(); await tick(20); } return all; };
+    assert.deepStrictEqual(await minute(), [1, how === "deleted" ? "w1 w2" : "w1"], how + ": its answer came while the read was out: kept for now");
+    assert.deepStrictEqual(await minute(), [1, how === "deleted" ? "w2" : ""], how + ": and then it goes"); assert.strictEqual((await minute())[0], 0, how + ": and the tick after that is small again");
+  }
+  quiet();
+});
+test("(v418, older since v378) the same with a workout that the coach deleted while the client's video for it was on its way: it stays as long as the video does, at no cost, and leaves at the first minute's tick after the client took that video back", async () => {
+  const c = await clientStart(); await tickC(c); assert.strictEqual((await tickC(c)).read, 0); const minute = async () => { const read = c.srv.read; await fns.syncDownNow(true); return [c.srv.read - read, maps.trainings.has("w1")]; };
+  maps.trainings.get("w1").rows[0].posts = [{ id: "p1", at: "2026-10-01T10:00:00.000Z", q: "prep", video: { secs: 5, w: 10, h: 10, type: "mp4" } }];
+  c.srv.data.trainings = c.srv.data.trainings.filter((x) => x.id !== "w1"); c.srv.stamp = "fp-del"; assert.deepStrictEqual([await minute(), await minute()], [[1, true], [0, true]], "the video is still being made ready");
+  delete maps.trainings.get("w1").rows[0].posts; assert.deepStrictEqual([await minute(), await minute()], [[1, false], [0, false]], "taken back before it was sent"); quiet();
+});
+test("(v418) that deleted workout with a note of the client's on it, on a server that does not have the notes' rule yet: the note waits on the phone, at no cost (with the workout among those left for later, each minute asked for a send that cannot go, and read everything for it)", async () => {
+  const c = await clientStart(); await tickC(c); assert.strictEqual((await tickC(c)).read, 0); const w1 = () => maps.trainings.get("w1"), r = w1().rows[0]; r.posts = [{ id: "p1", at: "2026-10-01T10:00:00.000Z", text: "my words", q: "send" }]; maps.pendingPostRows.set("w1", new Set([r.id]));
+  c.srv.data.trainings = c.srv.data.trainings.filter((x) => x.id !== "w1"); c.srv.stamp = "fp-del"; const reads = []; for (let i = 0; i < 6; i++) reads.push((await tickC(c)).read);
+  assert.strictEqual(app.get().postMissing, true); assert.deepStrictEqual(reads.slice(2), [0, 0, 0, 0], "its first two ticks read, then none: " + reads); assert.strictEqual(w1().rows[0].posts[0].text, "my words"); quiet();
+});
+test("(v418, older since v378) the same with the client's own record: the units the client just chose are on their way as the minute's read comes; what the coach changed on the record comes at the first minute's tick after their answer, and the choice stands", async () => {
+  let answer = null; const c = await clientStart(); await tickC(c); assert.strictEqual((await tickC(c)).read, 0); const me = () => { const r = maps.clients.get("c1"); return [r.name, r.unit]; };
+  const minute = async () => { const read = c.srv.read; await fns.syncDownNow(true); return [c.srv.read - read, ...me()]; };
+  c.srv.data.clients[0].data.name = "Janet Testperson"; c.srv.stamp = "fp-2";
+  c.sb.rpcs.client_set_profile = async (a) => { c.srv.data.clients[0].data[a.p_key] = a.p_value; c.srv.stamp = "fp-3"; await new Promise((done) => { answer = done; }); return null; };
+  maps.clients.get("c1").unit = "kg"; maps.pendingProfile.set("c1", new Set(["unit"])); maps.dirty.set("clients/c1", 1); fns.flushOne("clients", "c1"); await tick(20);
+  assert.ok(answer, "the choice is out"); assert.deepStrictEqual(await minute(), [1, "Jane Testperson", "kg"], "left for later"); assert.deepStrictEqual(await minute(), [0, "Jane Testperson", "kg"], "no answer yet: a new read would only leave it again");
+  answer(); await settle(); assert.deepStrictEqual(await minute(), [1, "Janet Testperson", "kg"], "and then it comes"); assert.deepStrictEqual(await minute(), [0, "Janet Testperson", "kg"], "and the tick after that is small again");
   quiet();
 });
 test("(v378) the phone's time zone is still reported on a minute that downloads nothing", async () => {

@@ -10,6 +10,7 @@ import { test, assert, tick } from "./assert.js";
 import { makeSupabase } from "./fake-supabase.js";
 import { load } from "./load.js";
 import { autoFinishAt, lastSetAt, fullCard, freshRow, AUTO_FINISH_MS, hereZone, TEMPLATES_ID } from "../app/model.js";   // (after load.js, whose env.js stand-ins the app needs at import)
+import { ui } from "../app/state.js";
 const app = await load();
 const { fns, maps } = app;
 const $ = (id) => document.getElementById(id);
@@ -217,6 +218,17 @@ test("v357 (the check round, F4): a workout with changes still to send, or held 
   stop(); app.reset();
 });
 
+test("v357 (the check round, F4; v418): the workout on screen waits while a box on its cards is typed in, words are picked in a name or a question is up; a name only tapped, which nobody can type in there, holds nothing, and another workout never waits; nor is it finished under a finger that is down on it (a set logged by that press went into a finished workout)", () => {
+  const rows = $("rows"), wasIn = rows.contains, wasEl = document.activeElement, wasHand = ui.handOn, box = (o) => ({ tagName: "TEXTAREA", readOnly: true, selectionStart: 2, selectionEnd: 2, blur() {}, ...o }), last = on(-2);
+  try {
+    for (const [what, el, asking, done] of [["nothing in hand", null, false, true], ["a name tapped", box(), false, true], ["words picked in it", box({ selectionStart: 0 }), false, false], ["a box typed in", box({ tagName: "INPUT", readOnly: false }), false, false], ["a question up", null, true, false], ["a finger down", null, false, false]]) {
+      stop(); app.reset(); app.set({ signedIn: true, clientMode: false, tab: "workouts", view: { name: "training", id: W } }); maps.clients.set(C, { id: C, name: "Ava Example", unit: "lb" });
+      for (const id of [W, W2]) maps.trainings.set(id, legs(id, [row("r1", "1", "Back Squat", did(3, last)), row("r2", "2", "Leg Curl")], { date: day(-2) }));
+      rows.contains = (x) => !!x && x === el; document.activeElement = el; app.set({ asking }); ui.handOn = () => what === "a finger down"; fns.autoFinishPass();
+      assert.deepStrictEqual([W, W2].map((id) => !!maps.trainings.get(id).completedAt), [done, true], what);
+    }
+  } finally { rows.contains = wasIn; document.activeElement = wasEl; ui.handOn = wasHand; stop(); app.reset(); }
+});
 test("v357 (the check round, F5): a restore keeps an Undo made here since the backup (the backup's open copy had none, and the next sync finished it again)", () => {
   stop(); app.reset(); app.set({ signedIn: true, clientMode: false, tab: "workouts" }); maps.clients.set(C, { id: C, name: "Ava Example", unit: "lb" });
   const off = ago(2), newer = ago(1), rows = () => [row("r1", "1", "Back Squat", did(3, ago(30)))];

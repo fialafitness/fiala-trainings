@@ -4,6 +4,7 @@ import { test, assert, tick } from "./assert.js";
 import { makeSupabase } from "./fake-supabase.js";
 import { load } from "./load.js";
 import { planSwitch, planProgress, TEMPLATES_ID } from "../app/model.js";
+import { ui } from "../app/state.js";
 const app = await load();
 const { fns, maps } = app;
 const $ = (id) => document.getElementById(id);
@@ -80,6 +81,16 @@ test("R3-5: a workout skipped or finished keeps its mark: after an Undo, a move 
   assert.strictEqual(ip("t6"), true, "finished, Undo, Cancel: back");
 });
 
+test("(v418) In person never comes back on the workout on screen under the hand: a box on its cards typed in, words picked in a name, a question up; a finger down on it; a name only tapped, which nobody can type in there, holds nothing", () => {
+  const rows = $("rows"), wasIn = rows.contains, wasEl = document.activeElement, wasHand = ui.handOn, box = (o) => ({ tagName: "TEXTAREA", readOnly: true, selectionStart: 2, selectionEnd: 2, blur() {}, ...o });
+  try {
+    for (const [what, el, asking, back] of [["nothing in hand", null, false, true], ["a name tapped", box(), false, true], ["words picked in it", box({ selectionStart: 0 }), false, false], ["a box typed in", box({ tagName: "INPUT", readOnly: false }), false, false], ["a question up", null, true, false], ["a finger down", null, false, false]]) {
+      const c = page(plan10({ away: [{ from: day(-5), until: day(-1) }] }), { list: [wk("t5", day(2), { awayOff: true }), wk("t6", day(3), { awayOff: true })] });
+      app.set({ view: { name: "training", id: "t5" }, asking }); rows.contains = (x) => !!x && x === el; document.activeElement = el; ui.handOn = () => what === "a finger down"; fns.awayKeep(c);
+      assert.deepStrictEqual([ip("t5"), ip("t6")], [back, true], what);
+    }
+  } finally { rows.contains = wasIn; document.activeElement = wasEl; ui.handOn = wasHand; stop(); app.reset(); }
+});
 test("R3-6: Do it today on a workout off for a time away now over: In person back at once, before he logs a set", () => {
   const c = page(plan10({ away: [{ from: day(-5), until: day(-1) }] }), { list: [wk("t3", day(-3), { awayOff: true })] });
   assert.ok(fns.doToday("t3"));

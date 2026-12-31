@@ -2,6 +2,7 @@ import { test, assert, tick } from "./assert.js";
 import { makeSupabase } from "./fake-supabase.js";
 import * as env from "./env.js";
 import { load } from "./load.js";
+import { ui } from "../app/state.js";
 const app = await load();
 const { fns, maps } = app;
 const day = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return fns.localIso(d); };
@@ -50,6 +51,24 @@ test("mergeDown skips the workout being edited and keeps its old stamp, so the n
     fns.mergeDown(maps.trainings, "trainings", [{ id: "A", data: training("A", { title: "Theirs" }), updated_at: "S2" }], true, Date.now());
     assert.strictEqual(maps.trainings.get("A").title, "Typing"); assert.strictEqual(maps.seenAt.get("trainings/A"), "S1", "stamp must stay with the old document");
   } finally { document.getElementById("rows").contains = () => false; }
+});
+test("v418: what a tap alone gave the focus is nobody at work, a name that nobody can type in or (in Chrome) a button of a card: mergeDown takes the server's copy; with words picked in that name, in a box one can type in, or on a button that a keyboard stands on it is left for later as before", () => {
+  const rows = document.getElementById("rows"), box = (o) => ({ tagName: "TEXTAREA", readOnly: true, selectionStart: 4, selectionEnd: 4, ...o }), was = document.activeElement; rows.contains = () => true;
+  try {
+    for (const [el, takes] of [[box(), true], [box({ tagName: "INPUT", selectionStart: 0, selectionEnd: 0 }), true], [box({ selectionStart: 0 }), false], [box({ readOnly: false }), false], [{ tagName: "BUTTON", matches: () => false }, true], [{ tagName: "BUTTON", matches: (s) => s === ":focus-visible" }, false], [{ tagName: "BUTTON", matches: () => { throw new SyntaxError("unknown"); } }, false]]) {
+      app.reset(); app.set({ clientMode: false, renderedTraining: "A" }); document.activeElement = el; maps.trainings.set("A", training("A", { title: "Mine" })); maps.seenAt.set("trainings/A", "S1");
+      fns.mergeDown(maps.trainings, "trainings", [{ id: "A", data: training("A", { title: "Theirs" }), updated_at: "S2" }], true, Date.now());
+      assert.deepStrictEqual([maps.trainings.get("A").title, maps.heldBack.has("A")], takes ? ["Theirs", false] : ["Mine", true], JSON.stringify(el));
+    }
+  } finally { document.activeElement = was; rows.contains = () => false; }
+});
+test("v418: a press down on the workout on screen (ui.handOn): mergeDown leaves that one for later and takes the others; once it is up the next answer is taken", () => {
+  const was = ui.handOn, seen = () => ["A", "B"].map((id) => maps.trainings.get(id).title), answer = () => fns.mergeDown(maps.trainings, "trainings", ["A", "B"].map((id) => ({ id, data: training(id, { title: "Theirs" }), updated_at: "S2" })), true, Date.now());
+  try {
+    app.reset(); app.set({ clientMode: false, renderedTraining: "A" }); for (const id of ["A", "B"]) { maps.trainings.set(id, training(id, { title: "Mine" })); maps.seenAt.set("trainings/" + id, "S1"); }
+    ui.handOn = () => true; answer(); assert.deepStrictEqual([seen(), maps.heldBack.has("A"), maps.heldBack.has("B")], [["Mine", "Theirs"], true, false]);
+    ui.handOn = () => false; answer(); assert.deepStrictEqual([seen(), maps.heldBack.has("A")], [["Theirs", "Theirs"], false]);
+  } finally { ui.handOn = was; }
 });
 test("mergeDown takes the stamp and clears the coach's state flags only for records it actually takes", () => {
   app.reset(); app.set({ clientMode: false });

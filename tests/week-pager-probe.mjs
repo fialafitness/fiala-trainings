@@ -121,6 +121,7 @@ async function play(deltas, target, sign = 1) {   // sign 1: a scroll to the rig
   return { prevented, most };
 }
 // the app on a client's page
+mk("div").appendChild(document.getElementById("tTitle"));   // a workout's title stands in its row (index.html, .ttl), which main.js asks for as it starts (v418)
 const app = (await import("../app/main.js")).internals();
 const { fns, maps } = app;
 const iso = (d) => fns.localIso(d), day = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return iso(d); };

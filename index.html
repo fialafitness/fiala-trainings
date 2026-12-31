@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="modulepreload" href="./app/win.js">
-<link rel="modulepreload" href="./app/main.js?v=417">
+<link rel="modulepreload" href="./app/main.js?v=418">
 <link rel="modulepreload" href="./app/sync.js">
 <link rel="modulepreload" href="./app/model.js">
 <link rel="modulepreload" href="./app/catalog.js">
@@ -407,7 +407,7 @@
      instead). As the page scrolls the row folds away with the page's top (main.js --bxp: it fades by 60% of the fold, rising 10 points, the glass closing up
      under it), and the bar is back to its own height with only the purple line under its buttons (from 40%). On their own, or nothing counted: no line. The
      row's words and switch sit 32 points in, under the back arrow and the "…" dots, as on the approved picture (measured there: 32 to 370 on a 402-point phone). */
-  :root { --bx0: calc(32px + 1.5rem); }
+  :root { --bx0: calc(32px + 1.5rem); }   /* (main.js's fitShotBoxes counts with the 1.5rem) */
   .bx { position: absolute; left: calc(50% - 50vw); right: calc(50% - 50vw); top: 100%; height: calc(var(--bx0) * (1 - var(--bxp, 0))); overflow: hidden; pointer-events: none; }
   .bx[hidden], .bar-line[hidden] { display: none; }
   .bx-row { position: absolute; top: 2px; height: calc(var(--bx0) - 12px); left: max(32px, calc(50% - 308px)); right: max(32px, calc(50% - 308px)); display: flex; align-items: center; opacity: max(0, 1 - var(--bxp, 0) / 0.6); transform: translateY(calc(var(--bxp, 0) * -10px)); }
@@ -623,8 +623,10 @@
   .ttl .ttl-row .title { flex: 1 1 auto; min-width: 0; }
   .ttl .datefield { justify-self: start; }
   .ttl .date-row { justify-self: stretch; }
-  .ttl .title { font-size: 1.625rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; background: transparent; padding: 0; border-radius: var(--r-field); resize: none; overflow: hidden; min-height: 32px; }
-  .ttl .title:focus { background: var(--field); padding: 8px 12px; }
+  .ttl .title { font-size: 1.625rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; background: transparent; padding: 8px 8px 0; margin: -8px; border-radius: 0; resize: none; overflow: hidden; min-height: 0; }   /* v418 (the owner's "Yes fix it", 30 Dec 2026): a text box cuts whatever leaves it, and the letters do: the feet of "p", "y", "g", the hook of a "j" at the left, the ring of an "Ů" over the line; and its round corners took a bit of the first and the last. So at rest it has room all round its words, square corners, and margins that give it all back (8 points on every side): the letters, and all under them, stand where they stood. The room under the last line is in its height (main.js titleTall), never a padding: Safari's scrollHeight leaves one out under a grey ask of two lines */
+  .ttl .title:not(:focus) { transition: none; }   /* its box goes at once: fading, it would show the room at rest, 8 points wider than the one typed in */
+  .ttl .title:focus:not([readonly]) { background: var(--field); margin: 0; padding: 8px 12px 0; border-radius: var(--r-field); }
+  .ttl .title[readonly] { pointer-events: none; border-color: transparent; transition: none; }   /* v418 (the owner's "Client can't change the name of the workout", 30 Dec 2026, to a picture of the white box with its purple ring that a client's tap opened): where nobody can type in it (the client's app, the coach's Client view, Reorder) it is plain words, and a tap does nothing */
   .datefield { appearance: none; border: 0; cursor: pointer; width: auto; min-height: 36px; font-size: 0.8125rem; letter-spacing: 0; color: var(--text-primary); padding: 8px 12px; border-radius: var(--r-field); background: var(--field); font-family: inherit; transition: opacity var(--fade) ease; }
   @media (hover: hover) and (pointer: fine) { .datefield:hover { opacity: 0.85; } }
   .datefield.pr { opacity: 0.7; }
@@ -3757,7 +3759,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=417").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=418").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

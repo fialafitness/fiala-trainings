@@ -11,6 +11,8 @@ export const fmtDayLong = (s) => { if (!s) return ""; const [y, m, d] = s.split(
 export const fmtDay = (s) => { if (!s) return ""; const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d, 12).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", ...(y !== new Date().getFullYear() ? { year: "numeric" } : {}) }); };
 export const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 export const norm = (s) => String(s || "").trim().toLowerCase();
+const byKeyboard = (el) => { try { return typeof el.matches !== "function" || el.matches(":focus-visible"); } catch (_) { return true; } };   // (a browser that cannot say: as if one did)
+export const onlyTapped = (el) => !!el && (/^(INPUT|TEXTAREA)$/.test(el.tagName) ? !!el.readOnly && el.selectionStart === el.selectionEnd : el.tagName === "BUTTON" && !byKeyboard(el));   // v418: what a tap alone gave the focus: nobody is at work in it. A box that nobody can type in (the client's look: an exercise's name), but not with words picked in it (a long press); and a button, in Chrome (Safari gives a tapped one none), but not one that a keyboard stands on
 export const squash = (s) => norm(s).replace(/[^a-z0-9]+/g, "");   // "Push-up", "push up" and "pushup" all become "pushup"
 // v415 (the owner's rule of 30 Dec 2026, "use it like Apple for every button in my app", and of the exercises the same day: "make the exercise database and the exercise show match too"):
 // Apple's capitals for a name, or for a label built from words the app also writes small in its sentences ("Dumbbell bench press" -> "Dumbbell Bench Press", "giant set" -> "Giant Set",

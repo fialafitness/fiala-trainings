@@ -93,6 +93,7 @@ const click = (target) => dispatch("click", target, { detail: 1 });
 const glide = async (x0, y0, x1, y1, steps = 6) => { for (let i = 1; i <= steps; i++) { move(Math.round(x0 + (x1 - x0) * i / steps), Math.round(y0 + (y1 - y0) * i / steps)); await advance(16); } };
 // the app on a client's page, with workouts in every state
 globalThis.addEventListener = (t, fn) => { (WL[t] ||= []).push(fn); };
+mk("div").appendChild(document.getElementById("tTitle"));   // a workout's title stands in its row (index.html, .ttl), which main.js asks for as it starts (v418)
 const app = (await import("../app/main.js")).internals();
 const { fns, maps } = app;
 const iso = (d) => fns.localIso(d), day = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return iso(d); };

@@ -8,6 +8,7 @@
 //   woken-answer   he leaves; the answer is handed to the page ten minutes later, as the app wakes (still told it is hidden), then it is on screen
 //   woken-race     he leaves; the answer comes a second later and the page is back on screen before the reload's own moment
 //   busy           a sheet is up as he leaves with a newer release known (no reload); then with no sheet
+//   tapped         a box is typed in as the app is left (no reload); then one that nobody can type in has the focus, only tapped (v418: the client's look, an exercise's name)
 //   picking        a photo's box was pressed (the phone's picker is up, which may count as leaving): no reload until the pick has answered
 import { storage } from "./env.js";
 const scene = process.argv[2] || "back-known";
@@ -65,6 +66,13 @@ if (scene === "back-known") {
   await advance(5000); say(); await advance(100); sheetUp = true;
   await vis("hidden"); await advance(100); out.leftWithSheet = reloads;
   await vis("visible"); await advance(1000); sheetUp = false; out.back = reloads;
+  await vis("hidden"); await advance(100); out.left = reloads;
+}
+if (scene === "tapped") {
+  const at = (el) => Object.defineProperty(document, "activeElement", { value: el, configurable: true, writable: true });
+  await advance(5000); say(); await advance(100); at({ tagName: "TEXTAREA", readOnly: false, selectionStart: 3, selectionEnd: 3 });
+  await vis("hidden"); await advance(100); out.leftTyping = reloads;
+  await vis("visible"); await advance(1000); at({ tagName: "TEXTAREA", readOnly: true, selectionStart: 0, selectionEnd: 0 }); out.back = reloads;
   await vis("hidden"); await advance(100); out.left = reloads;
 }
 if (scene === "picking") {

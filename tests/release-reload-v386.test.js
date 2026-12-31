@@ -3,7 +3,8 @@
 // until the new page was drawn the old screen stood still and took no touch. Measured in the home-screen app on the iOS 27.2 simulator (a
 // made-up coach, about 1,400 workouts): the reload began 0.27 s after the return and the new page was up 0.53 s after it; asked for as the app
 // leaves the screen instead, the new page was there 0.02 s after the return. The page now reloads only while it is out of sight.
-// Each scene runs in a process of its own (release-reload-v386-probe.mjs). All but "busy" fail on v385 ("picking" too: v385 reloaded under the picker).
+// Each scene runs in a process of its own (release-reload-v386-probe.mjs). All but "busy" fail on v385 ("picking" too: v385 reloaded under the picker);
+// "tapped" fails on v414.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -53,6 +54,11 @@ test("v386: an answer handed over as the app wakes, long after he left, never re
 test("v386: still never over a sheet or typing: a sheet up as he leaves holds the reload until a leave with none", () => {
   const r = run("busy");
   assert.deepStrictEqual([r.leftWithSheet, r.back, r.left], [0, 0, 1]);
+});
+
+test("v386: a box typed in holds it too; v418: one only tapped that nobody can type in (the client's look: an exercise's name) does not", () => {
+  const r = run("tapped");
+  assert.deepStrictEqual([r.leftTyping, r.back, r.left], [0, 0, 1]);
 });
 
 test("v386: nor while a photo or video is being picked (the phone's picker up may count as leaving): the reload waits for a leave after the pick has answered", () => {

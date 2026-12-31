@@ -67,13 +67,15 @@ await runScene(async (p) => {
     await p.evalJs(`(() => { document.documentElement.style.fontSize = ""; return true; })()`); await width(402); await p.evalJs("__wait(150)"); return r; });
   await own("dark", async () => { await media("no-preference", "dark"); await p.evalJs(SEED({})); const r = { top: await at(0), end: await at(400) }; await media("no-preference"); return r; });
   // the swipe back (the home-screen app's, the app's own switch on): from the workout the row goes with the page and the glass eases back; to her page
-  const slide = async (x, y, n = 12, step = 18, keep = false) => { await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+  // (v418: carried past the middle, 187.5 points, before the finger lifts: short of it the page lands only by the finger's speed, and on a busy Mac the lift comes over 60 ms after the last step, a rest, and it went back)
+  const slide = async (x, y, n = 12, step = 20, keep = false) => { await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
     for (let k = 1; k <= n; k++) { await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + k * step, y }] }); await p.evalJs("__wait(16)"); }
     if (keep) return null; await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); return true; };
+  const on = async (x, y, to = 300) => { for (x += 20; x <= to; x += 20) { await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] }); await p.evalJs("__wait(16)"); } };
   const HELD = `(() => { const bx = document.getElementById("bx"), m = document.querySelector("main"), h = document.querySelector("header");
     return { bxT: bx.style.transform, mainT: m.style.transform, bxf: h.style.getPropertyValue("--bxf"), under: !!document.querySelector(".swipe-under") }; })()`;
   await own("swipeOut", async () => { await p.evalJs(SEED({ view: "client" })); await p.evalJs(`(async () => { window.__i.fns.go({ name: "training", id: "t1" }); window.__i.fns.forceSwipe(true); await __wait(600); return true; })()`);
-    await slide(40, 600, 8, 18, true); const held = await p.evalJs(HELD);
+    await slide(40, 600, 8, 18, true); const held = await p.evalJs(HELD); await on(184, 600);
     await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await p.evalJs("__wait(900)");
     const landed = await p.evalJs(`(() => ({ view: window.__i.get().view.name, bx: !document.getElementById("bx").hidden, line: !document.getElementById("barLine").hidden, bxT: document.getElementById("bx").style.transform, bxf: document.querySelector("header").style.getPropertyValue("--bxf"), frostBottom: getComputedStyle(document.querySelector("header"), "::before").bottom }))()`);
     return { held, landed }; });
@@ -83,7 +85,7 @@ await runScene(async (p) => {
     const sub = await p.evalJs(`(() => ({ bx: !document.getElementById("bx").hidden, page: window.__i.get().view.name, safety: !document.getElementById("vSafety").hidden }))()`);
     await slide(40, 600, 8, 18, true);
     const held = await p.evalJs(`(() => { const w = document.querySelector("header .bx-win"), k = w && w.querySelector(".bx"), r = k && k.firstElementChild; return { copy: !!k, pos: k && k.style.position, top: w && w.style.top, h: w && w.style.height, ids: k ? k.querySelectorAll("[id]").length : -1, text: r ? r.textContent.replace(/\\s+/g, " ").trim() : null, bxf: document.querySelector("header").style.getPropertyValue("--bxf"), underGlass: !!document.querySelector(".swipe-under .bx"), bar: document.querySelector("header").style.getPropertyValue("--bar") }; })()`);   /* (check round 1, B1: the page underneath's row rides in the header, above the glass, never in its picture under it) */
-    await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await p.evalJs("__wait(900)");
+    await on(184, 600); await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await p.evalJs("__wait(900)");
     const landed = await p.evalJs(M), left = await p.evalJs(`(() => document.querySelectorAll(".bx-win").length)()`);
     return { sub, held, left, landed: { text: landed.text, bx: landed.bx, frostBottom: landed.frostBottom, training: await p.evalJs("(() => !document.getElementById('vTraining').hidden && document.getElementById('vSafety').hidden)()") } }; });
   // check round 2, R2-2: a short workout (her app folds the cards she is not on): room at its foot to fold the row away whole; one that fits never scrolls
