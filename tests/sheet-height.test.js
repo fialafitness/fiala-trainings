@@ -4,7 +4,8 @@
 // (iOS 27.2), seven of Apple's cards (Calendar's New Event, Reminders' Details, Fitness' Account, Files' Move, Health's Edit Pinned List and two of its
 // periods): each starts 62.0 points down, under the clock's strip, however little is in it; corners of 38; no line along the top and no shadow; in light
 // the page behind 20% darker (white 255 to 204), the strip under the clock with it. In the app on the Home Screen that strip is outside the page, so a
-// card at Apple's height starts at the page's own top. Small questions (Skip, Finish early, New folder) stay as tall as their words, as Apple's; "Delete …?" and
+// card at Apple's height starts at the page's own top. The low cards (Skip, Finish early, New folder: `low`) stay as tall as their words, with the same
+// cross and colours since 30 Dec 2026 (the owner: "Card stays low .. it think it's better"; the rest about them: low-cards.test.js); "Delete …?" and
 // every other plain question is Apple's alert since 29 Dec 2026, a card in the middle of the screen (`mid`; the rest about it: ask-card.test.js).
 // Every card (card-list.js), every window, dark and light: sheet-height-probe.mjs, in parts side by side, each a process of its own.
 import { execFile } from "node:child_process";
@@ -19,34 +20,34 @@ const PHONES = { 402: 812, 440: 894, 390: 763, 375: 647, 360: 740, 320: 568 }, W
 const DARK = { line: "0px", corner: "38px", shadow: "none", dim: "rgba(0, 0, 0, 0.48)", strip: "rgb(0, 0, 0)" }, LIGHT = { ...DARK, dim: "rgba(0, 0, 0, 0.2)", strip: "rgb(196, 196, 196)" };   // the strip in light: his page's #f5f5f5 under the same 20%
 const MID = { corner: "34px", shadow: "soft" };   // the question in the middle: its own corner and its fine edge
 const look = (s) => ({ line: s.line, corner: s.corner, shadow: s.shadow, dim: s.dim, strip: s.strip });
-const each = async (fn) => { const { got, cards } = await run(); assert.deepStrictEqual(got.flatMap((g) => g.errors || []), [], "no error on the page"); assert.deepStrictEqual(Object.keys(cards).sort(), CARDS.map((c) => c.name).sort(), "every card measured"); for (const [n, c] of Object.entries(cards)) { assert.ok(!c.error && c.opened, n + " opened: " + c.error); fn(n, c, c.kind === "ask"); } };
+const each = async (fn) => { const { got, cards } = await run(); assert.deepStrictEqual(got.flatMap((g) => g.errors || []), [], "no error on the page"); assert.deepStrictEqual(Object.keys(cards).sort(), CARDS.map((c) => c.name).sort(), "every card measured"); for (const [n, c] of Object.entries(cards)) { assert.ok(!c.error && c.opened, n + " opened: " + c.error); fn(n, c, c.kind === "low"); } };
 
-test("on a phone every card stands at Apple's height, from the page's very top to its foot, however little is in it; a small sheet stays as tall as its words, and the question in the middle of the screen is Apple's alert, 320 wide", async () => {
-  await each((n, c, ask) => {
+test("on a phone every card stands at Apple's height, from the page's very top to its foot, however little is in it; a low card stays as tall as its words, and the question in the middle of the screen is Apple's alert, 320 wide", async () => {
+  await each((n, c, low) => {
     if (c.mid) { for (const [w, h] of Object.entries(PHONES)) { const s = c.dark[w]; assert.ok(s.w === Math.min(320, w - 32) && Math.abs(s.top - s.foot) < 0.2 && s.h < h - 60, n + " at " + w + ": 320 wide, in the middle of the screen, only as tall as its words, " + JSON.stringify(s)); } return; }
-    for (const [w, h] of Object.entries(PHONES)) { const s = c.dark[w]; assert.deepStrictEqual([s.w, s.foot], [+w, 0], n + " at " + w + ": the phone's width, down to its foot"); if (ask) assert.ok(s.top >= 60 && s.h < h - 60, n + " at " + w + ": only as tall as its words, " + s.top); else assert.deepStrictEqual([s.top, s.h], [0, h], n + " at " + w + ": as high as Apple's"); }
-    if (ask) assert.ok(c.light[402].top >= 300, n); else assert.deepStrictEqual([c.light[402].top, c.light[402].h], [0, 812], n + ", light");
+    for (const [w, h] of Object.entries(PHONES)) { const s = c.dark[w]; assert.deepStrictEqual([s.w, s.foot], [+w, 0], n + " at " + w + ": the phone's width, down to its foot"); if (low) assert.ok(n === "finish-superset" ? s.top >= 0 && Math.abs(s.h - Math.min(h, c.dark[402].h)) < 40 : s.top >= 60 && s.h < h - 60, n + " at " + w + ": only as tall as its words, " + JSON.stringify(s)); else assert.deepStrictEqual([s.top, s.h], [0, h], n + " at " + w + ": as high as Apple's"); }
+    if (low) assert.ok(c.light[402].top >= (n === "finish-superset" ? 170 : 300), n + ": " + c.light[402].top); else assert.deepStrictEqual([c.light[402].top, c.light[402].h], [0, 812], n + ", light");
   });
 });
 
 test("the cross is one and the same on every card, dark and light, on a phone and on a computer: the goal card's had the page's darker grey, all but gone on the card's own", async () => {
   const { cards } = await run(), note = cards.note; assert.deepStrictEqual([note.dark[402].x[0], note.light[402].x[0]], ["rgb(58, 58, 60)", "rgb(248, 248, 248)"], "Apple's glass on a sheet, as measured");
-  await each((n, c, ask) => { for (const [k, w] of [["dark", 402], ["light", 402], ["dark", 1280], ["light", 1280]]) assert.deepStrictEqual(c[k][w].x, ask ? null : note[k][w].x, n + ", " + k + " at " + w); });
+  await each((n, c) => { for (const [k, w] of [["dark", 402], ["light", 402], ["dark", 1280], ["light", 1280]]) assert.deepStrictEqual(c[k][w].x, c.mid ? null : note[k][w].x, n + ", " + k + " at " + w); });
 });
 
 test("where a browser draws the page under the clock too, a card starts right under the clock's strip, never behind it", async () => {
-  await each((n, c, ask) => { if (c.mid) { assert.ok(c.under.top > 47 + 16 && Math.abs(c.under.top - 47 - (c.under.foot - 34)) < 0.2, n + ": in the middle of what the clock and the home bar leave, " + JSON.stringify(c.under)); return; } if (ask) assert.ok(c.under.top > 47, n); else assert.strictEqual(c.under.top, 47, n); assert.strictEqual(c.under.foot, 0, n + ": down to the screen's foot"); });
+  await each((n, c, low) => { if (c.mid) { assert.ok(c.under.top > 47 + 16 && Math.abs(c.under.top - 47 - (c.under.foot - 34)) < 0.2, n + ": in the middle of what the clock and the home bar leave, " + JSON.stringify(c.under)); return; } if (low) assert.ok(c.under.top > 47, n); else assert.strictEqual(c.under.top, 47, n); assert.strictEqual(c.under.foot, 0, n + ": down to the screen's foot"); });
 });
 
 test("Apple's look on every card of a phone: corners of 38 (34 on the question in the middle, which has its fine edge too), no line along the top, no shadow, the page behind as dark as Apple's, the strip under the clock as dark as the page while a card is up and its own colour again after", async () => {
   await each((n, c) => { for (const w of Object.keys(PHONES)) assert.deepStrictEqual(look(c.dark[w]), c.mid ? { ...DARK, ...MID } : DARK, n + " at " + w + ", dark"); assert.deepStrictEqual(look(c.light[402]), c.mid ? { ...LIGHT, ...MID } : LIGHT, n + ", light"); assert.deepStrictEqual([c.after.mark, c.after.strip], [false, "rgb(0, 0, 0)"], n + ": gone, nothing left on the strip"); });
-  await each((n, c, ask) => { if (!ask && c.id !== "hq-ask") assert.deepStrictEqual([c.dark[402].bg, c.light[402].bg], ["rgb(28, 28, 30)", "rgb(245, 245, 245)"], n + ": the tall cards' own colour, Apple's #1c1c1e in dark"); });
+  await each((n, c) => { if (!c.mid && c.id !== "hq-ask") assert.deepStrictEqual([c.dark[402].bg, c.light[402].bg], ["rgb(28, 28, 30)", "rgb(245, 245, 245)"], n + ": the cards' own colour, Apple's #1c1c1e in dark, the low ones' too (they were #2c2c2e and white)"); });
 });
 
 test("the main button of a card that has one at its foot stands there on every phone, 16 points up (20 on Workouts a Week), as Apple's Done, however little is in the card; one longer than its phone has it after its last row (check round 1: it could rise to the words and no test saw it)", async () => {
   const FOOT = { preview: 16, "preview-client": 16, starts: 16, ends: 16, "copy-days": 16, alternatives: 16, report: 16, goal: 20, "goal-coach": 20 }, BAR = ["note", "note-client", "package", "new-client", "away", "folder"], BOX = ["instructions", "text", "text-client"], NONE = ["inbox", "move", "move-client", "copy-who"];   // (in its bar; right under its box, so it stays put as the keys come and go; none)
-  await each((n, c, ask) => {
-    if (ask || c.id === "hq-ask") return; assert.strictEqual([n in FOOT, BAR.includes(n), BOX.includes(n), NONE.includes(n)].filter(Boolean).length, 1, n + ": a new card says here where its main button stands");
+  await each((n, c, low) => {
+    if (low || c.mid || c.id === "hq-ask") return; assert.strictEqual([n in FOOT, BAR.includes(n), BOX.includes(n), NONE.includes(n)].filter(Boolean).length, 1, n + ": a new card says here where its main button stands");
     for (const w of Object.keys(PHONES)) { const b = c.dark[w].btn; if (NONE.includes(n)) assert.strictEqual(b, null, n); else if (BAR.includes(n)) assert.strictEqual(b[0], 16, n + " at " + w + ": in its bar"); else if (BOX.includes(n)) assert.ok(b[0] > 200 && b[1] > 100, n + " at " + w + ": under its box, " + b); else assert.ok(b[1] === FOOT[n] || (b[1] < FOOT[n] && w < 400), n + " at " + w + ": at its foot (or, its card longer than a small phone, further down), " + b); }
     if (n in FOOT) assert.strictEqual(c.dark[402].btn[1], FOOT[n], n + ": at its foot on his iPhone");
   });
@@ -65,12 +66,12 @@ test("news waiting: the tray's red number never shows beside the Inbox's or New 
   for (const n of ["inbox", "new-client"]) { assert.deepStrictEqual(moves.badge[402][n], [["1", true, "1"], [true, "0", "0.24s"], ["false,false,0", "true,false,1", "false,true,1"], "1"], n + " on his iPhone: before, up, from the lift down, after"); assert.deepStrictEqual(moves.badge[1280][n], [["1", true, "1"], [true, "1", "0s"], "1"], n + " on his Mac"); }
 });
 
-test("a row pressed on one of these cards takes the page's own grey, as New Client's rows and Apple's in a card (44,44,46 to 58,58,60 in dark, asked of iOS 27.2 itself, 28 Dec 2026); a wider window's lighter lists and a small question's keep v399's, which stands off them", async () => {
+test("a row pressed on one of these cards takes the page's own grey, as New Client's rows and Apple's in a card (44,44,46 to 58,58,60 in dark, asked of iOS 27.2 itself, 28 Dec 2026); a wider window's lighter lists keep v399's, which stands off them; Finish early's list with them since 30 Dec 2026, its card in the same colours", async () => {
   const { moves } = await run(), PAGE = { dark: "rgb(58, 58, 60)", light: "rgb(209, 209, 214)" }, GREY = { dark: "rgb(87, 87, 89)", light: "rgb(209, 209, 214)" }, LIST = { dark: "rgb(44, 44, 46)", light: "rgb(255, 255, 255)" };
   assert.deepStrictEqual(Object.keys(moves.press), ["copy-who", "alternatives", "report", "copy-days", "finish-early"]);
   for (const [n, r] of Object.entries(moves.press)) for (const k of ["dark", "light"]) {
     const phone = r[k + " 402"], wide = r[k + " 1280"]; assert.ok(phone && wide, n + ": its list"); assert.deepStrictEqual([phone[1], wide[1]], [PAGE[k], PAGE[k]], n + ", " + k + ": the page's");
-    if (n === "finish-early") assert.strictEqual(phone[0], GREY[k], n + ", " + k); else assert.deepStrictEqual([phone[0], phone[2]], [PAGE[k], LIST[k]], n + ", " + k + ": pressed, and at rest"); assert.strictEqual(wide[0], GREY[k], n + ", " + k + ", a computer");
+    assert.deepStrictEqual([phone[0], phone[2]], [PAGE[k], LIST[k]], n + ", " + k + ": pressed, and at rest"); assert.strictEqual(wide[0], GREY[k], n + ", " + k + ", a computer");
   }
 });
 
@@ -92,11 +93,11 @@ test("nothing changed on a computer, an iPad or a phone on its side: a card 520 
   });
 });
 
-test("none left out, nor any made later: every card of the page with a cross at its top is one of the tall ones, and a question without one is not", async () => {
-  const { moves } = await run();
-  assert.ok(moves.markup.length >= 16, "the page's cards: " + moves.markup.length);
-  for (const m of moves.markup) assert.strictEqual(/(^| )(tall|pv-sheet|ib-sheet|post-sheet)( |$)/.test(m.sheet), m.cross, m.id + ": " + (m.cross ? "a cross at its top, so Apple's height" : "a question, as tall as its words") + ", " + m.sheet);
-  assert.deepStrictEqual(moves.markup.filter((m) => m.cross).map((m) => m.id).sort(), [...new Set(CARDS.filter((c) => c.kind !== "ask" && c.id !== "hq-ask").map((c) => c.id))].sort(), "and each is among those measured here");
+test("none left out, nor any made later: every card of the page has a cross at its top, and is one of the tall ones; as tall as their words only the three the owner wants so (30 Dec 2026, \"Card stays low .. it think it's better\"), a new one never by itself", async () => {
+  const { moves } = await run(), LOW = ["askSheet", "earlySheet", "skipSheet"];
+  assert.ok(moves.markup.length >= 16, "the page's cards: " + moves.markup.length); assert.deepStrictEqual(moves.markup.filter((m) => !m.cross).map((m) => m.id), [], "a card with no cross");
+  for (const m of moves.markup) assert.deepStrictEqual([/(^| )(tall|pv-sheet|ib-sheet|post-sheet)( |$)/.test(m.sheet), /(^| )low( |$)/.test(m.sheet)], LOW.includes(m.id) ? [false, true] : [true, false], m.id + ": " + m.sheet);
+  assert.deepStrictEqual(moves.markup.map((m) => m.id).sort(), [...new Set(CARDS.filter((c) => c.id !== "hq-ask").map((c) => c.id))].sort(), "and each is among those measured here"); assert.deepStrictEqual([...new Set(CARDS.filter((c) => c.kind === "low").map((c) => c.id))].sort(), LOW);
 });
 
 test("the bar at the top of a card that scrolls, the workout preview's own: nothing at rest, whole by 10 points, 70 tall, the words blurred under it, its cross and title where they were", async () => {
@@ -105,7 +106,7 @@ test("the bar at the top of a card that scrolls, the workout preview's own: noth
 });
 
 test("the whole bar is the bar's under a finger, its 70 points and not the cross and the title alone, as on the preview: with a list scrolled under it nothing hidden there is pressed, and at rest nothing to press lies under it (check round 2: a tap a little above the cross picked the name under the bar: a template went into a folder, or a workout's copy to a client, with no word)", async () => {
-  const { moves } = await run(), names = CARDS.filter((c) => ["datePick", "pickSheet", "altSheet", "noteSheet", "textSheet", "repSheet"].includes(c.id)).map((c) => c.name); assert.deepStrictEqual(Object.keys(moves.bar), names, "each card with this bar");
+  const { moves } = await run(), names = CARDS.filter((c) => !c.mid && ["datePick", "pickSheet", "altSheet", "noteSheet", "textSheet", "repSheet", "skipSheet", "earlySheet", "askSheet"].includes(c.id)).map((c) => c.name); assert.deepStrictEqual(Object.keys(moves.bar), names, "each card with this bar");
   const MONTH = ["sheet tall", "cal-head", "cal-right", "dpPrev", "dpNext", "dpToday"], days = new Set(CARDS.filter((c) => c.id === "datePick").map((c) => c.name));   // the days at rest, nothing under their bar: the month's row, right below it, keeps the top of its catch (check round 3; every-card.test.js presses it)
   for (const [n, r] of Object.entries(moves.bar)) for (const w of [320, 402]) { assert.deepStrictEqual(Object.keys(r[w].through).filter((k) => r[w].moved || !days.has(n) || !MONTH.includes(k)), [], n + " at " + w + ", " + r[w].moved + " points down: pressed through its bar"); assert.deepStrictEqual(r[w].under || [], [], n + " at " + w + ": under its bar at rest"); }
   assert.ok(Object.values(moves.bar).filter((r) => r[320].moved >= 30).length >= 6, "most of them scroll on the small phone: " + JSON.stringify(moves.bar)); for (const n of ["copy-who", "folder"]) assert.strictEqual(moves.bar[n][402].moved, 60, n);

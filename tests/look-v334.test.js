@@ -9,14 +9,14 @@ import { test, assert } from "./assert.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const P = JSON.parse(execFileSync(process.execPath, [path.join(here, "look-v334-probe.mjs")], { encoding: "utf8", timeout: 90000 }).trim().split("\n").pop());
 
-test("v334: Finish early on a giant set lists its four exercises with their sets; the first tick brings Finish selected, as tall and wide as Skip giant set, and Skip and Cancel stay exactly where they were", () => {
+test("v334: Finish early on a giant set lists its four exercises with their sets; the first tick brings Finish selected, as tall and wide as Skip giant set, and Skip stays exactly where it was, the cross in the card's corner (it was a Cancel under them until 30 Dec 2026)", () => {
   assert.ok(!P.error, P.error); assert.ok(P.opened, "the sheet");
   assert.deepStrictEqual(P.list.map((x) => x.replace(/^[A-D]/, "")), ["Romanian Deadlift2 of 3", "Walking Lunge2 of 3", "Step-Up2 of 3", "Plank2 of 3"]);
   const by = (a, id) => a.find((b) => b.id === id);
   const go = by(P.after, "esGo"), skip = by(P.after, "esSkipAll");
   assert.ok(go && skip, "Finish selected and Skip giant set");
   assert.deepStrictEqual([go.box.w, go.box.h], [skip.box.w, skip.box.h], "one size");
-  for (const id of ["esSkipAll", "esKeep"]) assert.deepStrictEqual(by(P.after, id).box, by(P.before, id).box, id + ": nothing moved");
+  assert.deepStrictEqual(skip.box, by(P.before, "esSkipAll").box, "Skip giant set: nothing moved"); assert.deepStrictEqual([by(P.after, "esKeep").box.w, by(P.after, "esKeep").box.h], [44, 44], "the cross");
 });
 
 test("v334: after Finish 2 & keep going, the two stopped exercises are greyed at half (their line saying what they did stays), the one still going is not", () => {

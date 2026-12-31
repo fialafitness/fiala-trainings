@@ -3,9 +3,10 @@
 // that evuthing new never breaks anything that is already working". A NEW CARD GOES IN HERE: every-card.test.js fails until it does.
 // Each card: its name, whose view, the .sheet-bg (or the health question's own), how it opens (a script in the page), the way out at its top (the
 // cross; a question's Cancel), its main buttons, its box to type in, and whether its content is what scrolls. `kind`: "card" (a cross at its top:
-// a page of its own, Apple's full height) or "ask" (a question with its buttons and no cross: only as tall as its words, as Apple's questions).
-// `mid`: the one that does not slide (his ask of 29 Dec 2026): askFirst's question, a card in the middle of the screen that fades in, as Apple's alert, and no
-// finger pulls. How it stands, comes and goes: ask-card.test.js. (Its sheet with a name to type, "rename", still comes up from the foot.)
+// a page of its own, Apple's full height), "low" (the same cross, and only as tall as its words: Finish early, Skip and a name to type, 30 Dec 2026,
+// low-cards.test.js) or "ask" (a question with its buttons and no cross).
+// `mid`: the one that does not slide (the owner's ask of 29 Dec 2026): askFirst's question, a card in the middle of the screen that fades in, as Apple's alert, and no
+// finger pulls. How it stands, comes and goes: ask-card.test.js. (Its sheet with a name to type, "rename", comes up from the foot, with a cross.)
 const T = `{ detail: 0, preventDefault() {}, stopPropagation() {} }`;
 const train = (client, more = "") => `__seed({ client: ${client}, view: "training", rows: [{ id: "a", label: "1", name: "Barbell bench press", sets: 3, alts: ["Push-Up"] }, { id: "b", label: "2a", name: "Back Squat", sets: 3 }, { id: "c", label: "2b", name: "Plank", sets: 3, reps: "30 sec" }] }); ${more} await __wait(60);`;
 const PLAN = `maps.clients.get("c1").plan = { id: "pa", name: "In-home 10", kind: "sessions", size: 10, startedOn: "2026-01-01", adjust: 0 };`;
@@ -36,12 +37,13 @@ export const CARDS = [
   { name: "goal", who: "client", id: "goalSheet", open: page(true, `maps.clients.get("c1").weekGoal = 3;`) + `i.set({ tab: "profile" }); fns.render(); await __wait(60); fns.openGoal(${T});`, x: "#goalX", main: ["#goalSet"], title: "#goalTitle" },
   { name: "goal-coach", who: "coach", id: "goalSheet", open: page(false) + `i.set({ tab: "profile" }); fns.render(); await __wait(60); fns.openGoal(${T});`, x: "#goalX", main: ["#goalSet"], title: "#goalTitle" },
   { name: "delete", kind: "ask", mid: true, who: "coach", id: "askSheet", open: train(false) + `fns.askFirst({ title: "Delete this workout?", text: "Everything logged on it is deleted too. It can’t be brought back." });`, x: "#askNo", main: ["#askYes"], title: "#askTitle" },
-  { name: "rename", kind: "ask", who: "coach", id: "askSheet", open: train(false) + `fns.askFirst({ title: "New Folder", text: "", yes: "Create", red: false, input: { value: "", placeholder: "Name", max: 40 } });`, x: "#askNo", main: ["#askYes"], title: "#askTitle", box: "#askInput" },
-  { name: "skip", kind: "ask", who: "coach", id: "skipSheet", open: train(false) + `fns.openSkip("t1");`, x: "#skKeep", main: ["#skGo"], title: "#skTitle" },
-  { name: "skip-client", kind: "ask", who: "client", id: "skipSheet", open: train(true) + `fns.openSkip("t1");`, x: "#skKeep", main: ["#skGo"], title: "#skTitle" },
+  { name: "rename", kind: "low", who: "coach", id: "askSheet", open: train(false) + `fns.askFirst({ title: "New Folder", text: "", yes: "Create", red: false, input: { value: "", placeholder: "Name", max: 40 } });`, x: "#askX", main: ["#askYes"], title: "#askTitle", box: "#askInput" },
+  { name: "skip", kind: "low", who: "coach", id: "skipSheet", open: train(false) + `fns.openSkip("t1");`, x: "#skKeep", main: ["#skGo"], title: "#skTitle" },
+  { name: "skip-client", kind: "low", who: "client", id: "skipSheet", open: train(true) + `fns.openSkip("t1");`, x: "#skKeep", main: ["#skGo"], title: "#skTitle" },
   { name: "health", who: "client", id: "hq-ask", open: `__seed({ client: true, view: "client" }); await __wait(60); fns.showSettings(); await __wait(120); fns.askHealth(true);`, x: ".hq-x", main: [".hq-btns button:first-child", ".hq-btns button:last-child"], title: ".hq-title" },
   { name: "health-parent", who: "client", id: "hq-ask", open: `__seed({ client: true, view: "client", c: { minor: true, choices: { health: { state: "agreed", at: "2026-11-18T08:00:00.000Z" } } } }); await __wait(60); fns.showSettings(); await __wait(120); fns.askHealth(true);`, x: ".hq-x", main: [".hq-btns button:first-child", ".hq-btns button:last-child"], title: ".hq-title", box: ".hq-field" },
-  { name: "finish-early", kind: "ask", who: "client", id: "earlySheet", open: train(true) + `{ const b = [...document.querySelectorAll("#rows .finish-early:not(.undo-set)")].find((x) => x.getClientRects().length); b.click(); }`, x: "#esKeep", main: ["#esGo"], title: "#esTitle" },
+  { name: "finish-early", kind: "low", who: "client", id: "earlySheet", open: train(true) + `{ const b = [...document.querySelectorAll("#rows .finish-early:not(.undo-set)")].find((x) => x.getClientRects().length); b.click(); }`, x: "#esKeep", main: ["#esGo"], title: "#esTitle" },
+  { name: "finish-superset", kind: "low", who: "client", id: "earlySheet", open: train(true, `{ const t = maps.trainings.get("t1"); t.rows = t.rows.slice(1); for (const r of t.rows) { r.setsDone = 1; r.weights = ["45"]; r.repsDone = ["8"]; r.weightUnits = ["lb"]; } fns.render(); }`) + `{ const b = [...document.querySelectorAll("#rows .finish-early:not(.undo-set)")].find((x) => x.getClientRects().length); b.click(); }`, x: "#esKeep", main: ["#esSkipAll"], title: "#esTitle" },   // the longest low one: a superset with its list to tick, and the button for all of it
 ];
 
 // The phone's Text Size, set the app's own way (a script in the page): the phone sets a hidden line in its system font, #typeProbe, and fitText makes the

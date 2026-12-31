@@ -8,7 +8,7 @@ await runScene(async (p) => p.evalJs(`(async () => { const two = (w) => ({ weigh
   const card = () => document.querySelector('#rows .block[data-key="2"]'), fe = card() && [...card().querySelectorAll(".finish-early")].find((b) => !b.classList.contains("undo-set") && b.getClientRects().length);
   if (!fe) return { opened: false }; fe.click(); await __wait(500);
   const bg = document.getElementById("earlySheet"); if (bg.hidden) return { opened: false }; await __cardHome();
-  const btns = () => [...bg.querySelectorAll(".btn")].filter((b) => b.getClientRects().length).map((b) => ({ id: b.id, text: b.textContent.trim(), box: __box(b) }));
+  const btns = () => [...bg.querySelectorAll(".btn, .pv-x")].filter((b) => b.getClientRects().length).map((b) => ({ id: b.id, text: b.textContent.trim(), box: __box(b) }));
   const before = btns(), list = [...bg.querySelectorAll(".es-list li")].map((li) => li.textContent.replace(/\\s+/g, " ").trim());
   const tick = (id) => { const b = bg.querySelector('.es-list button[data-id="' + id + '"]'); if (b) b.click(); return !!b; };
   await __wait(400); tick("g1"); await __wait(200); const after = btns(); tick("g2"); await __wait(200);

@@ -31,7 +31,7 @@ test("every card slides up the whole way from under the screen's foot, on Apple'
   const { cards, errors } = await phone(); assert.deepStrictEqual(errors, [], "no error on the page");
   for (const [n, c] of all(cards, SLIDES.map((x) => x.name))) {
     slide(n, c.up, { rest: c.rest, way: c.H - c.rest, up: true, dim: n !== "copy-days" });   // (copy-days comes over the list it was picked on, which holds the page's dim: "one card gives way to another", below)
-    if (c.kind === "ask") assert.ok(c.rest > 60, n); else assert.strictEqual(c.rest, 0, n); assert.deepStrictEqual([c.dimAtRest, c.before, c.mark], ["rgba(0, 0, 0, 0.48)", "none", true], n + ": up, the dim is the layer's own again"); if (n !== "copy-days") assert.strictEqual(c.up.shade, c.dimAtRest, n + ": one shade all the way");
+    if (c.kind === "low") assert.ok(c.rest > 60, n); else assert.strictEqual(c.rest, 0, n); assert.deepStrictEqual([c.dimAtRest, c.before, c.mark], ["rgba(0, 0, 0, 0.48)", "none", true], n + ": up, the dim is the layer's own again"); if (n !== "copy-days") assert.strictEqual(c.up.shade, c.dimAtRest, n + ": one shade all the way");
   }
 });
 
@@ -71,7 +71,7 @@ test("pulled away with the keyboard up, by the bar at its top or by the very box
 });
 
 test("a pull that begins on the box typed in puts the keyboard away, and what stood on it goes to the card's foot there and then, the finger still on: iOS tells the page only after the lift (measured on the iOS 27.2 simulator: a chat's answer box hung in the middle of the card until half a second after it); nothing moves when it does; typed in again before that, or with no word of it in 2 s, the card has room for the keys again. By the bar at its top a chat keeps the keyboard, and its place on it", async () => {
-  const { late } = await inside(), low = ["health-parent", "alternatives", "chat"], names = [...CARDS.filter((c) => c.box && c.kind !== "ask").map((c) => c.name), "alternatives", "chat"]; assert.deepStrictEqual(Object.keys(late).sort(), [...names.map((n) => n + ", told"), ...["typed again", "not told", "by its bar"].map((x) => "chat, " + x)].sort());
+  const { late } = await inside(), low = ["health-parent", "alternatives", "chat"], names = [...CARDS.filter((c) => c.box && c.kind !== "low").map((c) => c.name), "alternatives", "chat"]; assert.deepStrictEqual(Object.keys(late).sort(), [...names.map((n) => n + ", told"), ...["typed again", "not told", "by its bar"].map((x) => "chat, " + x)].sort());
   for (const [n, o] of Object.entries(late)) { const bar = / its bar$/.test(n); assert.deepStrictEqual([o.on, o.held.on, o.held.top, o.home.top], [true, bar, 90, 0], n + ": typed in, then (the finger on) the keyboard " + (bar ? "there" : "away") + ", the card 90 down; let go, home"); assert.strictEqual(!!o.held.room, !bar && low.includes(n.split(",")[0]), n + ": what stood on the keys, at the foot while the finger is on, " + JSON.stringify(o.held.room)); assert.strictEqual(o.home.unlike, null, n + ": home as it was in the finger, " + JSON.stringify(o.home.unlike)); if (/^(package|new-client),/.test(n)) assert.ok(o.foot > 300 && o.held.foot < 40, n + ": the room its list kept for the keys, gone with them, " + o.foot + " to " + o.held.foot); assert.strictEqual(o.then, null, n + (/, told$/.test(n) ? ": told, nothing moves, " : ": as it was at first, ") + JSON.stringify(o.then)); }
 });
 
@@ -149,7 +149,7 @@ test("a question with a name to type stands on the keyboard, which comes while t
 test("one card gives way to another: one as high comes over the first, which stands still until it is covered; a lower one comes up as the first goes down; the page's dim stays one card's throughout", async () => {
   const { swap, lower } = (await phone()).scenes; assert.ok(swap, "the days slide up over the clients"); isNear(swap.mid[1], 812 * left(200), 2.2, "the days on their way"); assert.deepStrictEqual([swap.mid[0], swap.over, swap.hidden, swap.n], [0, true, true, 1], "the clients still, under them");
   assert.deepStrictEqual([swap.dims, swap.after], [["rgba(0, 0, 0, 0) 1", "rgba(0, 0, 0, 0) "], ["gone", "rgba(0, 0, 0, 0.48) "]], "one dim: the first card's, then the second's own"); assert.deepStrictEqual([swap.left, swap.rest, swap.z], [CLEAN, 0, ""]);
-  isNear(lower.mid[0], 812 * (1 - left(200)), 2.2, "the card down"); isNear(lower.mid[1], 812 - 272.3 * (1 - left(200)), 2.2, "the name's card up, 272 high"); assert.deepStrictEqual([lower.starts, lower.asking, lower.up, lower.dim, lower.left], [1, true, true, "rgba(0, 0, 0, 0.48)", CLEAN]);
+  isNear(lower.mid[0], 812 * (1 - left(200)), 2.2, "the card down"); assert.ok(lower.high > 200 && lower.high < 300, "a low one, " + lower.high); isNear(lower.mid[1], 812 - lower.high * (1 - left(200)), 2.2, "the name's card up, " + lower.high + " high"); assert.deepStrictEqual([lower.starts, lower.asking, lower.up, lower.dim, lower.left], [1, true, true, "rgba(0, 0, 0, 0.48)", CLEAN]);
 });
 
 test("a client tapped while the list was still in the last of its way up (check round 1: the list went down as the days came up, the page between the two for a third of a second): the list goes on home and waits there, the page dark as it was; closed again at once, both go down from where they are", async () => {

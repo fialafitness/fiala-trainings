@@ -103,7 +103,7 @@ await runScene(async (p) => {
     for (const [w, h, root] of [[320, 548, 24], [402, 812, 0]]) {
       await size(w, h); await look(true); await ev(`${textSize(root)} return 1;`);
       for (const c of CARDS) {
-        if (!(await ev(`const bg = $(${J(c.id)}); return !!bg && !!bg.querySelector(".x-head");`))) continue; await open(c);
+        if (c.mid || !(await ev(`const bg = $(${J(c.id)}); return !!bg && !!bg.querySelector(".x-head");`))) continue; await open(c);
         (out.bar[c.name] ||= {})[w] = await ev(`const s = __card(${J(c.id)}), sc = __sc(${J(c.id)}), hd = s.querySelector(".x-head"), at = sc.scrollTop, top = s.getBoundingClientRect().top, say = (e) => (e.id || e.className || e.tagName) + "", under = at ? null : [...s.querySelectorAll("button, input, textarea, [data-day]")].filter((e) => e.getClientRects().length && !hd.contains(e)).map((e) => [say(e), +(70 - (e.getBoundingClientRect().top - top)).toFixed(1)]).filter(([, n]) => n > 2.1);
           sc.scrollTop = at + 60; await __wait(60); const through = {}; for (let y = 1; y < 70; y += 4) for (let x = 4; x < innerWidth; x += 14) { const e = document.elementFromPoint(x, top + y); if (e && e !== s.parentElement && !hd.contains(e)) through[say(e)] = (through[say(e)] || 0) + 1; } return { moved: Math.round(sc.scrollTop - at), under, through };`);
       }

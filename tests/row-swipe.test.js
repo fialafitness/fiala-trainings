@@ -234,9 +234,9 @@ test("on a trackpad a rest mid-drag lets go and the fingers pick it up again; a 
 });
 
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
-test("the questions' way out says Cancel, as Apple words it: Skip this workout?, and Finish (or Skip) this exercise?", () => {
-  assert.ok(html.includes('<button class="btn quiet" id="skKeep" type="button">Cancel</button>'), "Skip this workout?: Cancel (was Keep it)");
-  assert.ok(html.includes('<button class="btn quiet" id="esKeep" type="button">Cancel</button>'), "Finish this exercise? / Skip this exercise?: Cancel (was Keep training)");
+test("the questions' way out is the cross every other card has, told to VoiceOver as Cancel (30 Dec 2026, the owner: \"if it slides I dont want cancel but X\"; it was a button, Keep it, then Cancel): Skip this workout?, Finish (or Skip) this exercise?, and a name to type; no second way out beside it", () => {
+  for (const id of ["skKeep", "esKeep", "askX"]) assert.strictEqual(html.split('<button class="pv-x" id="' + id + '" type="button" aria-label="Cancel"><svg ').length - 1, 1, id);
+  for (const id of ["skipSheet", "earlySheet"]) { const at = html.indexOf('id="' + id + '"'), card = html.slice(at, html.indexOf("</div>\n</div>", at)); assert.ok(card.length > 400 && !/>Cancel</.test(card), id + ": no Cancel under the buttons"); }
 });
 const rule = (sel) => { const i = html.indexOf(sel + " {"); return i < 0 ? "" : html.slice(i, html.indexOf("}", i)); };   // a rule's (or a token block's) text, up to its first "}"
 test("the page keeps Apple's measured gaps behind the row: 10.33 between the actions, 10.67 to the card's edge, titles overhanging their capsules by 5.5", () => {

@@ -151,7 +151,7 @@ test("no question is asked any other way: every one goes through askFirst, no br
   assert.deepStrictEqual([...src.matchAll(/(?<![\w.$])(?:window\.)?(?:confirm|alert|prompt)\(/g)].map((m) => src.slice(Math.max(0, m.index - 40), m.index + 40)), [], "no browser pop-up");
   assert.deepStrictEqual([...src.matchAll(/\blabel: ["'`][^"'`]*\?["'`]/g)].map((m) => m[0]), [], "nor a menu whose rows are the question and its answer");
   for (const old of ["delClientConfirm", "delClientYes", "delClientNo", "danger-row", "childDelLi"]) assert.ok(!html.includes(old) && !src.includes(old), old + " is gone");
-  assert.ok(html.includes('<div class="sheet-bg mid" id="askSheet" hidden><div class="sheet ask confirm-sheet" role="alertdialog"') && html.includes('<button class="btn quiet" id="askNo" type="button">Cancel</button>'), "one card, Cancel its way out");
+  assert.ok(html.includes('<div class="sheet-bg mid" id="askSheet" hidden><div class="sheet low ask confirm-sheet" role="alertdialog"') && html.includes('<button class="btn quiet" id="askNo" type="button">Cancel</button>'), "one card, Cancel its way out");
 });
 
 // every question as main.js asks it: the whole of what askFirst( is given, its strings, templates and comments stepped over
