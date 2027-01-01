@@ -59,10 +59,10 @@ test("v346 (check round 12, H3): the exercise name's focus ring is the keyboard'
   assert.deepStrictEqual([r.webkit.tapped, r.webkit.visible, r.webkit.outline], [true, true, "none"], "focused as WebKit focuses a tapped pop-up (focus-visible): no ring");
 });
 
-test("v346: the chat's + opens the phone's own picker for videos (several at once, no camera forced: on an iPhone Photo Library, Take Video, Choose File); the picked video waits in the box as a chip with its picture, its length and its ✕, which takes it out; the gym's + takes pictures too (v351)", () => {
+test("v346: the chat's + opens the phone's own picker for pictures and videos (pictures on an exercise since v421; several at once, no camera forced: on an iPhone Photo Library, Take Photo or Video, Choose File); the picked video waits in the box as a chip with its picture, its length and its ✕, which takes it out; the gym's + the same (v351)", () => {
   const s = scene("plus"); assert.ok(!s.noPlus, "the chat has its +");
-  assert.strictEqual(s.label, "Add videos", "VoiceOver: Add videos");
-  assert.deepStrictEqual(s.opened, { accept: "video/*", multiple: true, capture: null, type: "file" }, "the + opens the phone's picker for videos, several at once, the camera not forced");
+  assert.strictEqual(s.label, "Add pictures or videos", "VoiceOver: Add pictures or videos");
+  assert.deepStrictEqual(s.opened, { accept: "image/*,video/*", multiple: true, capture: null, type: "file" }, "the + opens the phone's picker for pictures and videos, several at once, the camera not forced");
   assert.strictEqual(s.video.shown, true, "the picked video waits in the box");
   assert.deepStrictEqual(s.video.items.map((v) => [v.media, v.src, v.len, v.x]), [["video", true, "0:09", "Remove video"]], "its chip: the video's own picture, its length, its ✕");
   assert.ok(s.video.items[0].box.w >= 60 && s.video.items[0].box.h >= 80, "a chip big enough to see (" + JSON.stringify(s.video.items[0].box) + ")");

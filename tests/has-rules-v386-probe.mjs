@@ -14,15 +14,15 @@ await runScene(async (p) => {
   out.banner = await ev(`const b = $("msgBanner"), was = [b.hidden, b.className]; const closed = z("whenBg"); b.hidden = false; const shut = z("whenBg"); b.classList.add("open"); const open = z("whenBg"); b.hidden = true; const hid = z("whenBg"); b.hidden = was[0]; b.className = was[1]; return { closed, shut, open, hid };`);
   // the note sheet: his (the With | Only you switch shown), then hers (no switch)
   const sheet = async (client) => {
-    await ev(`__seed({ client: ${client}, view: "training", rows: [{ id: "a", label: "1", name: "Bench Press", sets: 3 }] }); await __wait(400); return true;`);
+    await ev(`__seed({ client: ${client}, view: "training", rows: [{ id: "a", label: "1", name: "Bench Press", sets: 3, posts: [{ id: "herpost0001", at: new Date(Date.now() - 3600000).toISOString(), by: "client", text: "Felt good." }] }] }); await __wait(400); return true;`);   /* (v421: a note in it, so the sheet is the chat, whose first card the rules place; a first note's sheet: last-note.test.js) */
     return ev(`const b = document.querySelector("#rows .add-note"); if (!b) return { none: true }; b.click(); await __wait(500);
       const own = document.createElement("div"); own.className = "th-b own"; $("ctxLift").appendChild(own); const card = document.querySelector("#psBody > .ps-card");
       const a = { up: !$("postSheet").hidden, seg: !$("psSeg").hidden, noseg: $("psTop").classList.contains("noseg"), pad: cs($("psBody")).paddingTop, scrollPad: cs($("psBody")).scrollPaddingTop, firstCard: card ? cs(card).marginTop : null, z: [z("ctxDim"), z("ctxLift"), z("whenBg")], own: cs(own).backgroundColor, pv: __color("var(--pv-bg)"), marks: marks() };
       $("psX").click(); await __wait(500); const after = { z: [z("ctxDim"), z("ctxLift"), z("whenBg")], own: cs(own).backgroundColor, surface: __color("var(--surface)"), marks: marks() }; own.remove(); return { ...a, after };`);
   };
   out.noteHis = await sheet(false); out.noteHers = await sheet(true);
-  // a video waiting in the answer box (the chip shown): the box beside it
-  out.chip = await ev(`const o = {}; for (const [chip, ta] of [["pcChip", "pcText"], ["psChip", "psChatText"]]) { const c = $(chip), t = $(ta), was = c.hidden, read = () => [cs(t).flexGrow, cs(t).flexShrink, cs(t).flexBasis, cs(t).width, cs(t.parentElement).flexWrap].join(" "); c.hidden = true; const off = read(); c.hidden = false; const on = read(); c.hidden = was; o[chip] = { off, on }; } return o;`);
+  // a video waiting in the answer box (the chip shown): the box beside it (both bars out of the page, as they start: the note sheet's chat, just closed, leaves its own shown)
+  out.chip = await ev(`$("psChatBar").hidden = true; const o = {}; for (const [chip, ta] of [["pcChip", "pcText"], ["psChip", "psChatText"]]) { const c = $(chip), t = $(ta), was = c.hidden, read = () => [cs(t).flexGrow, cs(t).flexShrink, cs(t).flexBasis, cs(t).width, cs(t.parentElement).flexWrap].join(" "); c.hidden = true; const off = read(); c.hidden = false; const on = read(); c.hidden = was; o[chip] = { off, on }; } return o;`);
   // the bar's pill (a conversation's title): its words' place, with the rule's "grid-column: 2" and with it taken off again by hand
   out.pill = await ev(`const th = $("barThread"), kids = [...th.children], show = (id, on) => { $(id).hidden = !on; }, was = ["barThread", "barHome", "noteSave", "barMsg", "back"].map((id) => [id, $(id).hidden]);
     $("btName").textContent = "Bench Press"; $("btSub").textContent = "Jane Smith"; show("barThread", true); show("back", true);

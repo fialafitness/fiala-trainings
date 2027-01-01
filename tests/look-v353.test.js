@@ -11,7 +11,7 @@ const P = JSON.parse(execFileSync(process.execPath, [path.join(here, "look-v353-
 const scene = (k) => { assert.ok(!P.error, P.error); const s = P[k]; assert.ok(s && !s.error, k + ": " + (s && s.error)); return s; };
 const near = (a, b, what) => assert.ok(typeof a === "number" && Math.abs(a - b) < 0.5, what + " (" + a + ", wanted " + b + ")");
 
-test("v353: with no With | Only you switch (her sheet, his gym's) the note sheet's chat starts 16 under the X and the top-right button, its first card at rest where it was (18 under them); his exercise sheet with the switch is as before", () => {
+test("v353: with no With | Only you switch (her sheet, his gym's, each with a note in it) the note sheet's chat starts 16 under the X and the top-right button, its first card at rest where it was (18 under them); his exercise sheet with the switch is as before", () => {
   for (const k of ["her", "hisGym"]) {
     const s = scene("top_" + k); assert.ok(!s.noGym, k + ": the gym");
     assert.strictEqual(s.seg, null, k + ": no switch");

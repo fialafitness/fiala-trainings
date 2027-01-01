@@ -36,6 +36,7 @@ test("R4-1: a superset's exercise on screen deleted on his other device: the she
   try {
     const t = () => maps.trainings.get(W), row = (id) => t().rows.find((r) => r.id === id);
     fns.openPosts(t(), { rows: [row("hc")] }); let ps = fns.postSheetNow(); ps.own = true; ps.ta.value = "She is hiding a knee injury from her doctor."; fns.closePosts();
+    fns.openPosts(t(), { rows: [row("ht")] }); ps = fns.postSheetNow(); ps.ta.value = "Nice depth"; fns.closePosts();   // v421: a superset's sheet opens where words wait, so some wait on Hip thrust too, the first of the two
     fns.openPosts(t(), { rows: [row("ht"), row("hc")] }); ps = fns.postSheetNow();
     assert.deepStrictEqual([ps.rid, !!ps.own], ["ht", false], "(the setup) the sheet opens on Hip thrust, With Avery");
     ps.ta.value = "Nice depth today.";

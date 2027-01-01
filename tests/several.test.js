@@ -83,15 +83,15 @@ test("the gym: two pictures and a video picked at once wait in a row; two more p
   await done();
 });
 
-test("an exercise: pictures are left out with words (they go with Record your gym), the videos wait; a video over 2 minutes is left out and said", async () => {
+test("an exercise takes pictures as well as videos (v421, his ask of 31 Dec 2026: \"can I also have an option to switch to photo\"; before, pictures were for the gym alone); a video over 2 minutes is left out and said", async () => {
   const sb = server(); await asClient(sb); standIns();
   const t = maps.trainings.get(W); fns.openPosts(t, { rows: [t.rows[0]] });
   const p = fns.pickedFiles([pic(1), vid(2), pic(3), vid(4, 150), vid(5)]); await answerAll(p);
-  assert.deepStrictEqual(picks(fns.draftNow()), ["IMG_2.MOV", "IMG_5.MOV"]);
-  assert.deepStrictEqual(fns.whyNot(), ["Video Is Too Long | One video is over 2 minutes, so it wasn’t added. Trim it in Photos (Edit, then drag the ends).", "Can’t Use These Pictures | Pictures go with Record Your Gym. Here, send a video."]);
+  assert.deepStrictEqual(picks(fns.draftNow()), ["IMG_1.HEIC", "IMG_2.MOV", "IMG_3.HEIC", "IMG_5.MOV"]);
+  assert.deepStrictEqual(fns.whyNot(), ["Video Is Too Long | One video is over 2 minutes, so it wasn’t added. Trim it in Photos (Edit, then drag the ends)."]);
   const one = fns.pickedFiles([vid(6, 200)]); await answerAll(one);
   assert.deepStrictEqual(fns.whyNot(), ["Video Is Too Long | Videos can be up to 2 minutes. Trim it in Photos (Edit, then drag the ends), or film a shorter one."], "one picked: the words as before");
-  assert.deepStrictEqual(picks(fns.draftNow()), ["IMG_2.MOV", "IMG_5.MOV"], "what waited stays");
+  assert.deepStrictEqual(picks(fns.draftNow()), ["IMG_1.HEIC", "IMG_2.MOV", "IMG_3.HEIC", "IMG_5.MOV"], "what waited stays");
   await done();
 });
 
@@ -107,7 +107,7 @@ test("up to 10 at a time: twelve picked, ten wait and the other two are said; th
   assert.ok(fns.postSheetNow().chat, "with notes there, the sheet is the chat: its + picks");
   fns.setChatPick(W + "/sq"); const q = fns.chatPickedAll([vid(1), vid(2), vid(3), vid(4)]); await answerAll(q);
   assert.strictEqual(fns.chatVids().get(W + "/sq").more.length + 1, 2, "two fit");
-  assert.deepStrictEqual(fns.whyNot(), ["This exercise holds 20 notes | Not all of them fit: it holds 20 notes and videos, the most it can."], "(check round 33, R33-5: an exercise holds no pictures)");
+  assert.deepStrictEqual(fns.whyNot(), ["This exercise holds 20 notes | Not all of them fit: it holds 20 notes, pictures and videos, the most it can."], "(v421: an exercise holds pictures too)");
   await done();
 });
 
@@ -138,11 +138,11 @@ test("his view: two pictures picked on her gym go as two answers, the words with
   await done();
 });
 
-test("the markup: the library picks several (the sheet's and the chat's); the camera films one", async () => {
+test("the markup: the library picks several (the sheet's and the chat's); the camera takes one, a picture or a video (v421)", async () => {
   const fs = await import("node:fs"); const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  assert.ok(html.includes('<input type="file" id="chatLib" accept="video/*" multiple hidden>'));
-  assert.ok(html.includes('<input type="file" id="psLib" accept="video/*" multiple hidden>'));
-  assert.ok(html.includes('<input type="file" id="psCam" accept="video/*" capture="environment" hidden>'));
+  assert.ok(html.includes('<input type="file" id="chatLib" accept="image/*,video/*" multiple hidden>'));
+  assert.ok(html.includes('<input type="file" id="psLib" accept="image/*,video/*" multiple hidden>'));
+  assert.ok(html.includes('<input type="file" id="psCam" accept="image/*,video/*" capture="environment" hidden>'));
   assert.ok(html.includes(".pick-row.many .vthumb.big { width: 92px; height: 122px; border-radius: 12px; }"), "several: 92 by 122, as the picture he approved");
 });
 
@@ -153,7 +153,7 @@ test("check round 33 (R33-4): a second + pick while the first is still being rea
   const key = W + "/sq"; fns.setChatPick(key);
   const a = fns.chatPickedAll([vid(1), vid(2)]), b = fns.chatPickedAll([vid(3), vid(4)]); await answerAll(Promise.all([a, b]));
   assert.deepStrictEqual(picks(fns.chatVids().get(key)), ["IMG_1.MOV", "IMG_2.MOV"], "two fit: 18 there");
-  assert.deepStrictEqual(fns.whyNot(), ["This exercise holds 20 notes | They don’t fit: it holds 20 notes and videos, the most it can."], "the other two said");
+  assert.deepStrictEqual(fns.whyNot(), ["This exercise holds 20 notes | They don’t fit: it holds 20 notes, pictures and videos, the most it can."], "the other two said");
   await done();
   const sb2 = server({ gymPosts: [{ id: "gympost0001", at: "2026-12-05T10:00:00.000Z", by: "client", text: "Hotel gym." }] }); await asClient(sb2); standIns();
   const slow2 = videoHooks.probe; videoHooks.probe = async (f) => { await tick(10); return slow2(f); };

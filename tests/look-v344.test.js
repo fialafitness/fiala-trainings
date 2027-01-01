@@ -54,6 +54,6 @@ test("v344 (check round 6, F1, and round 7): her answer from her banner on an ex
   assert.ok(f.sheet, "her sheet opened");
   assert.ok(f.scrollHeight > f.clientHeight + 100, "a long chat (" + f.scrollHeight + " in " + f.clientHeight + ")");
   assert.ok(Math.abs(f.scrollTop + f.clientHeight - f.scrollHeight) <= 1, "at its foot (scrolled " + f.scrollTop + " of " + (f.scrollHeight - f.clientHeight) + ")");
-  assert.ok(/holds 20 notes and videos/.test(String(f.why)), "the line saying why: " + f.why);
+  assert.ok(/holds 20 notes, pictures and videos/.test(String(f.why)), "the line saying why: " + f.why);
   assert.ok(f.whyBox && f.whyBox.y >= f.body.y && f.whyBox.b <= f.body.b, "in sight (" + JSON.stringify(f.whyBox) + " in " + JSON.stringify(f.body) + ")");
 });

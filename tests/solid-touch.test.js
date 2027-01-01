@@ -213,13 +213,13 @@ for (const mode of ["light", "dark"]) {
 
   test(`${mode}: a mouse: a click that only closes a menu, or the row swiped open under it, lights nothing; one on another row goes through, and lights`, () => {
     const r = cursor(); assert.deepStrictEqual(r.menuUp, { open: true, lit: "none", after: false }); assert.deepStrictEqual(r.swiped, { during: "none", open: true, itself: "none", closed: true, again: true, another: "next2", closedToo: true });
-    assert.deepStrictEqual(r.desk, { on: false, put: 0, left: 55 }, "and a computer's page has its looks where they always were: no class, not one rule put in, its 55 hover rules under their @media");
+    assert.deepStrictEqual(r.desk, { on: false, put: 0, left: 56 }, "and a computer's page has its looks where they always were: no class, not one rule put in, its 56 hover rules under their @media");
   });
 
   test(`${mode}: a touch screen no cursor ever comes to (every phone): a press, a tap and a scroll put no class on and touch not one rule of the style sheet`, () => {
     const r = pad(), C = r.colours; assert.deepStrictEqual([r.screen, r.start.on, r.start.fade], [[true, false], false, "0s"], "an iPad's page: hover: none, pointer: coarse");
     assert.deepStrictEqual(plain(r.rest), r.start.rows.map((_, k) => (k === 2 ? [C.press, C.press] : [C.none, C.none])), "a finger that rests: the press, as ever"); assert.deepStrictEqual([r.finger.on, r.finger.log, r.finger.rows], [false, [], r.start.rows], "never the class, and all as it was");
-    assert.deepStrictEqual([r.finger.sheet.now, r.finger.sheet.other, r.finger.sheet.left], [r.finger.sheet.was, 0, 55]);
+    assert.deepStrictEqual([r.finger.sheet.now, r.finger.sheet.other, r.finger.sheet.left], [r.finger.sheet.was, 0, 56]);
   });
 
   test(`${mode}: a cursor on an iPad: the row under it takes the Mac's soft grey at once, and nothing in it or beside it grows, moves or fades; a click is Apple's grey; a button dims; a redraw keeps it`, () => {
@@ -254,7 +254,7 @@ for (const mode of ["light", "dark"]) {
 
 test("a browser too old for a rule inside a rule: a cursor there lights nothing, as before, and the page keeps every rule it had", () => {
   const { old, colours: C } = run("ipad").light; assert.deepStrictEqual(Object.keys(old), ["refuses", "leaves out"]);
-  for (const [k, r] of Object.entries(old)) { assert.ok(r.tried >= 45, k + ": tried " + r.tried); assert.deepStrictEqual([r.sheet.now, r.sheet.other, r.sheet.left], [r.sheet.was, 0, 55], k); assert.ok(r.rows.every((x) => x.ground === C.none && x.li === C.none), k); }
+  for (const [k, r] of Object.entries(old)) { assert.ok(r.tried >= 45, k + ": tried " + r.tried); assert.deepStrictEqual([r.sheet.now, r.sheet.other, r.sheet.left], [r.sheet.was, 0, 56], k); assert.ok(r.rows.every((x) => x.ground === C.none && x.li === C.none), k); }
 });
 
 test("the still copy of a page kept for the swipe back, and a held row's menu, begin by putting the press out; nothing lights while the pages slide", () => {

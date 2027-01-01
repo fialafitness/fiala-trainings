@@ -15,7 +15,7 @@ import { test, assert } from "./assert.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 let P = null;
 const probe = () => P || (P = JSON.parse(execFileSync(process.execPath, [path.join(here, "keys-still-v388-probe.mjs")], { encoding: "utf8", timeout: 150000 }).trim().split("\n").pop()));
-const still = (r, id, what, words = false) => {
+const still = (r, id, what, words = false) => {                       // (the note's box is "psText" since v421, its caption being its label; "ps-text", its class, until then)
   assert.ok(r && r.end, what + ": the tap reached the page");
   assert.strictEqual(r.end.prevented, true, what + ": the touch is the app's (cancelled, so WebKit slides nothing; v387: iOS's own focus, which slid the sheet)");
   assert.deepStrictEqual(r.focus, { id, preventScroll: true }, what + ": the focus put in the box with no scroll");
@@ -26,8 +26,8 @@ const still = (r, id, what, words = false) => {
 for (const who of ["coach", "client"]) {
   test("v388: a tap on the note sheet's box brings the keys with the sheet standing still (" + (who === "coach" ? "his Note to <client>" : "her Note to your coach") + ")", () => {
     const r = probe(); assert.ok(!r.error, r.error); const n = r["note-" + who];
-    still(n.tap, "ps-text", "the empty box");
-    still(n.withWords, "ps-text", "a box with words in it, tapped at their start", true);
+    still(n.tap, "psText", "the empty box");
+    still(n.withWords, "psText", "a box with words in it, tapped at their start", true);
     assert.ok(n.withWords.caret < 6, "the cursor where the finger met the words, as an iPhone's (check round 1: it went to their end; at " + n.withWords.caret + ")");
     assert.strictEqual(n.sheetTop, 0, "the sheet where it opened (right under the status bar on a phone since 28 Dec 2026, as Apple's; 24 below it before)");
   });
@@ -84,9 +84,9 @@ test("v388: a box on a page (not over it) is left to the browser, as before: an 
 
 test("v388 check round 1: the cursor where the finger meets a long note's words, and that line kept above the keys (even when they come late) and below the sheet's bar", () => {
   const r = probe(); assert.ok(!r.error, r.error); const c = r.caretAt;
-  still(c.tap2, "ps-text", "line 2 of 18", true);
+  still(c.tap2, "psText", "line 2 of 18", true);
   assert.strictEqual(c.at2.line, 2, "the cursor on line 2 (check round 1: on line 18, the end)"); assert.strictEqual(c.at2.scrolled, 0, "the list never scrolled line 2 away");
-  still(c.tap14, "ps-text", "line 14, low on the screen", true);
+  still(c.tap14, "psText", "line 14, low on the screen", true);
   assert.strictEqual(c.at14.line, 14); assert.ok(c.y14 > 416 - 56, "line 14 began where the keys come");
   assert.ok(c.at14.scrolled > 0 && c.at14.lineBottom <= 416 - 56, "once the keys came (after the first look at 380 ms), line 14 scrolled just above them (" + c.at14.lineBottom + ")");
   assert.ok(c.tight.at.lineTop >= c.tight.at.bar && c.tight.at.lineBottom <= c.tight.at.keys, "180 points above the keys (a phone on its side): the line between the bar and the keys (" + JSON.stringify(c.tight.at) + "; check round 1: lifted under the see-through bar)");
@@ -97,8 +97,8 @@ test("v388 check round 1: a tap that only closes a menu, or a double press's sec
   assert.strictEqual(r.menuTap.menuUp, true, "Session type's menu up");
   assert.deepStrictEqual(r.menuTap.after, { menuUp: false, active: "pkType" }, "a tap on Price only closes it, as every menu's dismissing tap (check round 1: Price took the focus and the keyboard)");
   assert.strictEqual(r.secondPress.askGone, true); assert.ok(r.secondPress.gap > 0 && r.secondPress.gap < 300, "the second tap " + r.secondPress.gap + " ms after Cancel's click (tries: " + r.secondPress.tries + ")");
-  assert.notStrictEqual(r.secondPress.active, "ps-text", "a tap on the note's box 120 ms after Cancel is a double press's second: eaten, as askEat's (check round 1: the box took the focus)");
-  still(r.secondPress.later, "ps-text", "the next tap, later");
+  assert.notStrictEqual(r.secondPress.active, "psText", "a tap on the note's box 120 ms after Cancel is a double press's second: eaten, as askEat's (check round 1: the box took the focus)");
+  still(r.secondPress.later, "psText", "the next tap, later");
   assert.ok(r.pkTaken.y0 > 0, "the list scrolled down"); assert.strictEqual(r.pkTaken.still, true, "Save refused");
   assert.strictEqual(r.pkTaken.active, "pkName"); assert.deepStrictEqual(r.pkTaken.selected, [0, 8], "its words selected");
   assert.strictEqual(r.pkTaken.inSight, true, "Name in sight under the sheet's head (check round 1: left scrolled out of sight)");
@@ -127,7 +127,7 @@ test("v388 check round 2: New Client's boxes go by the same rule (the cursor whe
   assert.notStrictEqual(r.searchUnderMenu.after.active, "cSearchIn", "and goes no further: Search not opened, no keyboard (L2: Search opened; older, v387 the same)");
   assert.strictEqual(r.coast.coasting.end.prevented, false, "a tap on a note still coasting from a flick is left to iOS, which only stops the list: WebKit begins no tap then (L3; Chrome, which has no such rule, focuses it itself)");
   assert.strictEqual(r.coast.coasting.focus, null, "the app focuses nothing");
-  still(r.coast.still, "ps-text", "a tap once the list is still", true);
+  still(r.coast.still, "psText", "a tap once the list is still", true);
 });
 
 test("v388 check round 2: the instructions' line 5 stays in the box's sight when its sheet measures again; letters typed in the note never re-read the top strip; Only you to With while typing pins the chat where it rests", () => {
@@ -154,5 +154,5 @@ test("v388 check round 3: the page coasting from a flick, a tap on Search (a bar
 test("v388 check round 4: the keys gone a moment ago (the room still gliding away, the list moving), a tap on the note is the app's: the sheet still", () => {
   const r = probe(); assert.ok(!r.error, r.error);
   assert.strictEqual(r.afterGlide.gliding, true, "the room still gliding away");
-  still(r.afterGlide.tap, "ps-text", "the note, 170 ms after the keys went, 0.6 s after a drag of the list (R4-2: the glide counted as a flick's coasting, and iOS's own focus slid the sheet)", true);
+  still(r.afterGlide.tap, "psText", "the note, 170 ms after the keys went, 0.6 s after a drag of the list (R4-2: the glide counted as a flick's coasting, and iOS's own focus slid the sheet)", true);
 });

@@ -56,7 +56,7 @@ test("the Notes page: the switch there alone, her side's notes as bars, his own 
   assert.deepStrictEqual([r.emptiedBack, r.deletedBack], [{ view: "client", up: ["vCoachNotes"] }, { view: "client", up: ["vCoachNotes"], gone: true }], "v339's check round F1, F2: the conversation emptied, or the workout deleted: Back lands on the Notes page");
   assert.deepStrictEqual(r.backToNotes, { view: "client", up: ["vCoachNotes"], side: "with" });
   assert.deepStrictEqual(r.backToTiles, { view: "client", up: [], tab: "notes", tiles: true });
-  assert.deepStrictEqual(r.videosPage, { up: ["vCoachVideos"], empty: true, text: "Videos Alex sends from a workout, and yours with Alex, show here. Each video is deleted 7 days after it\u2019s played; the words stay.", plus: true });   // (v367: the note button on Videos too)
+  assert.deepStrictEqual(r.videosPage, { up: ["vCoachVideos"], empty: true, text: "Pictures and videos Alex sends from a workout, and yours with Alex, show here. Each is deleted 7 days after it\u2019s opened; the words stay.", plus: true });   // (v367: the note button on Videos too)
   assert.deepStrictEqual(r.videosBack, []);
 });
 
@@ -186,7 +186,7 @@ test("the markup: Coaching in the tab bar, the tiles and Unread with Clear All, 
   for (const row of ["Personal Details", "Health Details", "Health &amp; Safety", "Goals", "Weights In", "Plan &amp; Access", "Privacy"]) assert.ok(html.includes("<span>" + row + "</span>"), row);   /* (v374, the match list: Weights in on the card itself, no Units of Measure page) */
   assert.ok(html.includes('<button type="button" class="btn danger wide" id="delClient">Delete Client</button>'));
   assert.ok(html.includes('<li class="client-only"><button type="button" id="meGoals"><span>Goals</span>'), "the client's Settings (v374, the match list: Goals first in the box with Weights in and Appearance)");
-  assert.ok(html.includes('import("./app/main.js?v=420")'));
+  assert.ok(html.includes('import("./app/main.js?v=421")'));
 });
 
 // v337 step 2 (the owner's picks of 3 Dec 2026, after the picture Delete-notes-Select.png): "Select, like Photos" (Select in the bar, a circle in front of each note,
@@ -271,7 +271,7 @@ test("v341 (his ask and \"Build it\", 4 Dec 2026): a message that comes in while
   assert.deepStrictEqual(b.crumbed, { view: "training/w1", up: [], tab: "workouts" }, "the link goes straight back to the workout he was on, the tab he was on with it (the v341 check, F1)");
   assert.deepStrictEqual({ ...r.bannerHer, known: null }, { cur: "ans/w1/r1/answer0000001", open: false, known: null, shown: true, name: "Michal", msg: "Back Squat: Keep your back flat on the last two reps.", read: true });
   assert.deepStrictEqual(r.bannerHerNote, { place: "Answer Michal", readOnly: false, sendHidden: false, posts: ["Thanks, will do"], shown: false, read: true }, "v344 (his ask, 4 Dec 2026): she answers in the message as he does; her words go as a note on that exercise");
-  assert.deepStrictEqual(r.bannerHerFull, { posts: 20, shown: false, sheet: true, why: "This exercise holds 20 notes and videos, the most it can. Delete one to add another.", kept: "Here it is" }, "round 6 (F1): an exercise holding 20 already: no 21st the server would refuse (and the phone drop unsaid); her sheet says why, her words kept for its box");
+  assert.deepStrictEqual(r.bannerHerFull, { posts: 20, shown: false, sheet: true, why: "This exercise holds 20 notes, pictures and videos, the most it can. Delete one to add another.", kept: "Here it is" }, "round 6 (F1): an exercise holding 20 already: no 21st the server would refuse (and the phone drop unsaid); her sheet says why, her words kept for its box");
   assert.deepStrictEqual(r.bannerLift, { fits: "", fitsPanned: "54px", tall: "-108px", tallPanned: "-58px" }, "round 6 (F2): with the keyboard up, 4 under the visual top when it fits; taller than the room, its foot 8 above the keyboard (v343), the box and Send in sight");
   assert.deepStrictEqual([r.bannerTap.sameTap.open, r.bannerTap.sameTap.shown, r.bannerTap.later.cur, r.bannerTap.later.shown], [true, true, null, false], "round 6 (F3): the tap that opens it never also presses Close (or Show Conversation) under the finger; a later press does");
   assert.deepStrictEqual(r.banner.pulled, { open: true }, "v344 (his ask): at the top, a pull down opens the message, as a tap does");

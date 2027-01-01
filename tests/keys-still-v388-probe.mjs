@@ -15,6 +15,7 @@ await runScene(async (p) => {
     const real = window.visualViewport, vv = { height: real.height, width: real.width, offsetTop: 0, offsetLeft: 0, pageTop: 0, scale: 1, addEventListener: (t, f, o) => real.addEventListener(t, f, o), removeEventListener: (t, f, o) => real.removeEventListener(t, f, o) };
     Object.defineProperty(window, "visualViewport", { configurable: true, get: () => vv });   /* the keys' stand-in, from the start: the sheets that keep the viewport they opened with (ncKb, pkKb) keep this one */
     window.__keys = (up) => { vv.height = up === true ? 416 : up || real.height; real.dispatchEvent(new Event("resize")); };   /* true: 416 above the keys (the iPhone 17's), a number: that many */
+    window.__words = (ta) => { const cs = getComputedStyle(ta), r = ta.getBoundingClientRect(), px = (k) => parseFloat(cs[k]) || 0; return { left: r.left + px("paddingLeft"), right: r.right - px("paddingRight"), top: r.top + px("borderTopWidth") + px("paddingTop"), bottom: r.bottom - px("borderBottomWidth") - px("paddingBottom") }; };   /* (v421) where a box's lines begin and end: the note's box fills its outline since, with room of its own round the words */
     const wait0 = window.__wait; window.__wait = async (ms) => { await wait0(ms); if (ms >= 300) await __cardHome(); };   /* (v404: a card opened, or closed, slides for half a second: every wait for one ends once it stands still) */
     return true; })()`);
   const at = (sel, dx) => ev(`const el = document.querySelector(${JSON.stringify(sel)}); if (!el || !el.getClientRects().length) return null; const r = el.getBoundingClientRect(); return { x: r.left + (${dx == null ? "r.width / 2" : dx}), y: r.top + Math.min(r.height / 2, 14) };`);
@@ -46,10 +47,10 @@ await runScene(async (p) => {
     r.room = await ev(`return { pad: $("psBody").style.paddingBottom, foot: Math.round($("psBody").getBoundingClientRect().bottom) };`);
     r.first = await ev(`const ta = document.querySelector("#psBody .ps-text"), y0 = $("psBody").scrollTop; ta.value = "A"; ta.setSelectionRange(1, 1); ta.dispatchEvent(new Event("input", { bubbles: true })); const out = { moved: $("psBody").scrollTop - y0 }; ta.value = ""; ta.dispatchEvent(new Event("input", { bubbles: true })); return out;`);
     r.typed = await ev(`const ta = document.querySelector("#psBody .ps-text"), top0 = Math.round($("postSheet").firstElementChild.getBoundingClientRect().top);
-      let worst = 0; for (let k = 1; k <= 16; k++) { ta.value += (k > 1 ? "\\n" : "") + "Line " + k + " of the note"; const n = ta.value.length; ta.setSelectionRange(n, n); ta.dispatchEvent(new Event("input", { bubbles: true })); worst = Math.max(worst, Math.round(ta.getBoundingClientRect().bottom)); }
-      return { lines: ta.value.split("\\n").length, bottom: Math.round(ta.getBoundingClientRect().bottom), worst, scrolled: $("psBody").scrollTop, sheetTop: Math.round($("postSheet").firstElementChild.getBoundingClientRect().top), sheetTop0: top0, focused: document.activeElement === ta };`);
+      let worst = 0; for (let k = 1; k <= 16; k++) { ta.value += (k > 1 ? "\\n" : "") + "Line " + k + " of the note"; const n = ta.value.length; ta.setSelectionRange(n, n); ta.dispatchEvent(new Event("input", { bubbles: true })); worst = Math.max(worst, Math.round(__words(ta).bottom)); }
+      return { lines: ta.value.split("\\n").length, bottom: Math.round(__words(ta).bottom), worst, scrolled: $("psBody").scrollTop, sheetTop: Math.round($("postSheet").firstElementChild.getBoundingClientRect().top), sheetTop0: top0, focused: document.activeElement === ta };`);
     r.midEdit = await ev(`const ta = document.querySelector("#psBody .ps-text"), y0 = $("psBody").scrollTop; const at = ta.value.lastIndexOf("\\n") - 3; ta.setSelectionRange(at, at); ta.dispatchEvent(new Event("input", { bubbles: true })); return { moved: $("psBody").scrollTop !== y0 };`);   /* (inside the line before the last, in sight) */
-    r.returns = await ev(`const ta = document.querySelector("#psBody .ps-text"), lh = parseFloat(getComputedStyle(ta).lineHeight), lineBottom = () => Math.round(ta.getBoundingClientRect().top + lh * ta.value.slice(0, ta.selectionStart).split("\\n").length);
+    r.returns = await ev(`const ta = document.querySelector("#psBody .ps-text"), lh = parseFloat(getComputedStyle(ta).lineHeight), lineBottom = () => Math.round(__words(ta).top + lh * ta.value.slice(0, ta.selectionStart).split("\\n").length);
       const n15 = ta.value.split("\\n").slice(0, 15).join("\\n").length; ta.setSelectionRange(n15, n15); const before = lineBottom(), out = [];
       for (let k = 0; k < 3; k++) { const at = ta.selectionStart; ta.value = ta.value.slice(0, at) + "\\n" + ta.value.slice(at); ta.setSelectionRange(at + 1, at + 1); ta.dispatchEvent(new Event("input", { bubbles: true })); out.push(lineBottom()); }
       return { before, after: out, atEnd: ta.selectionStart === ta.value.length };`);
@@ -92,8 +93,8 @@ await runScene(async (p) => {
   {
     await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded Glute Walk", sets: 3 }] }); await __wait(400); const b = document.querySelector("#rows .add-note"); if (b) b.click(); await __wait(500);
       const ta = document.querySelector("#psBody .ps-text"); ta.value = Array.from({ length: 18 }, (_, k) => "Line " + (k + 1) + " of the note").join("\\n"); ta.dispatchEvent(new Event("input", { bubbles: true })); await __wait(100); ta.blur(); $("psBody").scrollTop = 0; return true;`);
-    const line = (k) => ev(`const ta = document.querySelector("#psBody .ps-text"), r = ta.getBoundingClientRect(), lh = parseFloat(getComputedStyle(ta).lineHeight); return { x: r.left + 40, y: r.top + lh * (${k} - 0.5) };`);
-    const lineOf = `const ta = document.querySelector("#psBody .ps-text"), lh = parseFloat(getComputedStyle(ta).lineHeight), n = ta.selectionStart; return { line: ta.value.slice(0, n).split("\\n").length, lineBottom: Math.round(ta.getBoundingClientRect().top + lh * ta.value.slice(0, n).split("\\n").length), scrolled: $("psBody").scrollTop, focused: document.activeElement === ta };`;
+    const line = (k) => ev(`const ta = document.querySelector("#psBody .ps-text"), r = __words(ta), lh = parseFloat(getComputedStyle(ta).lineHeight); return { x: r.left + 40, y: r.top + lh * (${k} - 0.5) };`);
+    const lineOf = `const ta = document.querySelector("#psBody .ps-text"), lh = parseFloat(getComputedStyle(ta).lineHeight), n = ta.selectionStart; return { line: ta.value.slice(0, n).split("\\n").length, lineBottom: Math.round(__words(ta).top + lh * ta.value.slice(0, n).split("\\n").length), scrolled: $("psBody").scrollTop, focused: document.activeElement === ta };`;
     const r = {};
     await ev(`__keys(true); await __wait(50); return true;`);
     const l2 = await line(2); r.tap2 = await tap(l2); await sleep(500); r.at2 = await ev(lineOf);
@@ -102,7 +103,7 @@ await runScene(async (p) => {
     await ev(`document.activeElement.blur(); __keys(false); await __wait(900); return true;`);
     await ev(`const ta = document.querySelector("#psBody .ps-text"); ta.value = ""; ta.dispatchEvent(new Event("input", { bubbles: true })); ta.blur(); $("psBody").scrollTop = 0; await __wait(50); return true;`);
     const l1 = await line(1); r.tight = { tap: await tap(l1) }; await ev(`__keys(180); return true;`); await sleep(500);
-    r.tight.at = await ev(`const ta = document.querySelector("#psBody .ps-text"), lh = parseFloat(getComputedStyle(ta).lineHeight), b = $("psBody"), top = Math.round(ta.getBoundingClientRect().top); return { lineTop: top, lineBottom: Math.round(top + lh), bar: Math.round(b.getBoundingClientRect().top + parseFloat(getComputedStyle(b).scrollPaddingTop)), keys: 180, scrolled: b.scrollTop };`);
+    r.tight.at = await ev(`const ta = document.querySelector("#psBody .ps-text"), lh = parseFloat(getComputedStyle(ta).lineHeight), b = $("psBody"), top = Math.round(__words(ta).top); return { lineTop: top, lineBottom: Math.round(top + lh), bar: Math.round(b.getBoundingClientRect().top + parseFloat(getComputedStyle(b).scrollPaddingTop)), keys: 180, scrolled: b.scrollTop };`);
     await ev(`document.activeElement.blur(); __keys(false); await __wait(900); fns.closePosts(); await __wait(400); return true;`);
     out.caretAt = r;
   }
@@ -141,9 +142,9 @@ await runScene(async (p) => {
   out.caretLines = await ev(`__seed({ view: "training", rows: [{ id: "a", label: "1", name: "Banded Glute Walk", sets: 3 }] }); await __wait(300); document.querySelector("#rows .add-note").click(); await __wait(500);
     const ta = document.querySelector("#psBody .ps-text"), lh = parseFloat(getComputedStyle(ta).lineHeight), out = [];
     for (const t of ["Keep your knees soft and press extraordinarily hard into the floor while you breathe out slowly", "Line one\\nLine two\\n", "https://example.com/a/very/long/path/that/keeps/going/and/going/without/any/spaces/at/all"]) {
-      ta.value = t; ta.dispatchEvent(new Event("input", { bubbles: true })); await __wait(30); const r = ta.getBoundingClientRect(), lineOf = new Map();
+      ta.value = t; ta.dispatchEvent(new Event("input", { bubbles: true })); await __wait(30); const r = __words(ta), room = r.top - ta.getBoundingClientRect().top, lineOf = new Map();
       for (let y = r.top + lh / 2, k = 0; y < r.bottom; y += lh, k++) for (let x = r.left; x <= r.right; x += 2) { const c = document.caretPositionFromPoint(x, y); if (c && c.offsetNode === ta && !lineOf.has(c.offset)) lineOf.set(c.offset, k); }
-      let bad = 0, checked = 0; for (const [n, want] of lineOf) { ta.setSelectionRange(n, n); checked++; if (Math.round((fns.caretBottom || (() => NaN))(ta) / lh) - 1 !== want) bad++; }
+      let bad = 0, checked = 0; for (const [n, want] of lineOf) { ta.setSelectionRange(n, n); checked++; if (Math.round(((fns.caretBottom || (() => NaN))(ta) - room) / lh) - 1 !== want) bad++; }
       out.push({ checked, bad }); }
     ta.value = ""; ta.dispatchEvent(new Event("input", { bubbles: true })); fns.closePosts(); await __wait(400); return out;`);
   {

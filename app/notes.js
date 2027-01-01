@@ -8,7 +8,7 @@ export const noteEntries = (c) => {
     .map((x) => ({ id: String(x.id || uid()), at: x.at && !isNaN(new Date(x.at)) ? String(x.at) : null, text: x.text,
       workout: x.workout && typeof x.workout === "object" && x.workout.id ? { id: String(x.workout.id), title: String(x.workout.title || ""), date: String(x.workout.date || "") } : null,
       ex: x.ex && typeof x.ex === "object" && x.ex.id != null ? { id: String(x.ex.id), name: String(x.ex.name || "") } : null,
-      video: x.video && typeof x.video === "object" ? { secs: Number(x.video.secs) || 0, w: Number(x.video.w) || 0, h: Number(x.video.h) || 0, type: x.video.type === "webm" ? "webm" : "mp4" } : null }));   // v338: a video of his own on it, only he sees (its files under "coach/<client id>/", 7 days: videos.js)   // v339: a note only he sees, written on an exercise (his card's sheet, Only you): the exercise it is on
+      video: x.video && typeof x.video === "object" ? { secs: Number(x.video.secs) || 0, w: Number(x.video.w) || 0, h: Number(x.video.h) || 0, type: x.video.type === "webm" ? "webm" : x.video.type === "jpg" || !(Number(x.video.secs) > 0) ? "jpg" : "mp4" } : null }));   // (v421: a picture of the coach's own stays one, also once a device still on v420 has read it and written "mp4" back: a picture has no length, a video always has)   // v338: a video of his own on it, only he sees (its files under "coach/<client id>/", 7 days: videos.js)   // v339: a note only he sees, written on an exercise (his card's sheet, Only you): the exercise it is on
   if (typeof n === "string" && n.trim()) list.push({ id: "legacy", at: null, text: n });
   return list;
 };

@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="modulepreload" href="./app/win.js">
-<link rel="modulepreload" href="./app/main.js?v=420">
+<link rel="modulepreload" href="./app/main.js?v=421">
 <link rel="modulepreload" href="./app/sync.js">
 <link rel="modulepreload" href="./app/model.js">
 <link rel="modulepreload" href="./app/catalog.js">
@@ -1088,6 +1088,29 @@
   .ps-text::placeholder { color: var(--text-tertiary); }
   .ps-text:focus { outline: none; box-shadow: none; }
   .ps-more .ps-text { min-height: 48px; margin-top: 0; }
+  /* v421 (the owner's ask of 31 Dec 2026, the picture 6-Clock-on-the-note-button.jpg): the first note's sheet: the exercise's name on the sheet itself, the last note under it (whose, its day, its words), then a caption and one outlined box, the only place to type; the chat's sheet is as it was */
+  .ps-body > :is(.ps-name, .ps-pick, .gym-hint) { margin: 14px 20px; }
+  .ps-body > .ps-pick { display: flex; width: fit-content; max-width: calc(100% - 40px); }
+  .ps-body > .ps-cap { margin: 0 20px 7px; }
+  .ps-body > .ps-card + .ps-cap { margin-top: 20px; }
+  .ps-new { display: block; pointer-events: none; }   /* the typing box's label; it takes no tap: one on a label while typing takes the caret away and gives it back, and iOS slides the sheet up */
+  .ps-body > .ps-card > :is(.ps-post, .ps-cap):first-child { margin-top: 0; }
+  .ps-card.ps-bare { padding: 0; border-radius: 0; background: none; } #psBody .ps-bare > .ps-rows { margin-top: 0; }   /* today's private notes: their list is the card, as on the Coaching page, no card round it */
+  .ps-last { display: flex; align-items: baseline; gap: 4px; }
+  .ps-last svg { flex: none; width: 13px; height: 13px; align-self: center; }
+  .ps-last .day { margin-left: auto; padding-left: 12px; font-weight: 400; letter-spacing: 0; color: var(--text-tertiary); white-space: nowrap; }
+  .ps-body > .ps-lastsaid { margin: 0 20px 20px; font-size: 1rem; }
+  .ps-lastsaid.cut { display: -webkit-box; -webkit-line-clamp: 10; -webkit-box-orient: vertical; overflow: hidden; }   /* a very long one (a private note can hold 2,000 letters) shows ten lines, six on a short screen, until More opens it: whole, it pushed the box to type in off the screen (fitLast shows More only under one really cut) */
+  @media (max-height: 600px) { .ps-lastsaid.cut { -webkit-line-clamp: 6; } }
+  .ps-lastmore { display: block; appearance: none; border: 0; background: none; width: auto; min-height: 44px; margin: -27px 10px 9px; padding: 0 10px; font-size: 1rem; line-height: 1.4; letter-spacing: -0.01em; text-align: left; color: var(--brand-text); cursor: pointer; transition: opacity var(--fade) ease; }   /* its words 4 under the note's, 20 over the next caption, a thumb's 44 tall */
+  .ps-lastmore[hidden] { display: none; }
+  .ps-lastmore:focus-visible { outline: 2px solid var(--brand); outline-offset: -6px; border-radius: 14px; }
+  @media (hover: hover) and (pointer: fine) { .ps-lastmore:hover { opacity: 0.85; } }
+  .ps-lastmore.pr { opacity: 0.6; }
+  .ps-field { margin-top: 0; padding: 0; background: var(--pv-card); border: 1.5px solid var(--brand); }
+  .ps-field .ps-text { margin-top: 0; min-height: 123px; padding: 12.5px 18.5px 14.5px; }   /* the typing box fills the outline to its edge (with it, the words 20 in, 14 above and 16 below, as in the card before): a tap at the edge lands in the words. A <label> round a smaller box, as first built, blurred and focused it again at a tap on its edge while typing, and iOS slid the sheet up 127 points (measured on the iOS 27.2 simulator) */
+  .ps-field.ps-more .ps-text { min-height: 75px; }
+  .ps-body .ps-field > .pick-row { margin: -6.5px 18.5px 0; padding-bottom: 14.5px; }
   .ps-foot { margin: 10px 20px 0; font-size: 0.8125rem; line-height: 1.35; color: var(--text-tertiary); }
   .ps-tools { display: flex; gap: 12px; flex: none; padding-top: 12px; }
   .ps-tools[hidden] { display: none; }
@@ -1385,6 +1408,9 @@
   .add-note .ico { position: relative; display: inline-flex; }
   .add-note .badge { position: absolute; top: -3px; right: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--card); }   /* the red dot: there is a note on this exercise */
   .add-note .badge.read { background: var(--brand); }   /* v346 (his plan of 5 Dec 2026): the card's dot: red while something in its chat is new, purple once read */
+  .add-note .clock { position: absolute; top: -6px; right: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--text-primary); color: var(--card); box-shadow: 0 0 0 2px var(--card); display: grid; place-items: center; }   /* v421 (the owner's pick, 31 Dec 2026: "with the clock mark", "different than purple badge"): a note on this exercise from an earlier workout, none in this one yet; both views */
+  .card-foot .add-note .ico i.clock svg { width: 11px; height: 11px; }   /* (over the round button's own 18 on a finished card) */
+  .add-note.last > span:last-child { margin-left: 4px; }   /* the clock reaches further right than the dot: the words as far from it */
   .exnote { margin-top: 4px; }
   .exnote[hidden] { display: none; }
   .exnote textarea { width: 100%; box-sizing: border-box; min-height: 44px; }
@@ -2959,6 +2985,7 @@
   .sheet-bg:not(#pvSheet) .sh-moved, .hq-ask .hq-sheet .sh-moved { overscroll-behavior-y: contain; }
   .sheet-bg#inboxSheet .ib-list, .sheet-bg#inboxSheet .ib-list * { overscroll-behavior-y: auto; }   /* v358 (round 1, B8) a wheel or trackpad over a row scrolls the coach's Notifications list (the sheets' own none on every box stopped it at every row); after the two rules above, which weigh the same (round 2, R2-1: placed before them, it lost and nothing scrolled); its scroller, .ib-body, keeps theirs, so a pull from the list at its top still moves the sheet */
   .sheet-bg#pkSheet .settings-list, .sheet-bg#pkSheet .settings-list *, .sheet-bg#awSheet .settings-list, .sheet-bg#awSheet .settings-list * { overscroll-behavior-y: auto; }   /* v360 (round 1, R1-3) as the Notifications list: a wheel or trackpad over its rows scrolls the package sheet (its body keeps none, so a pull from the top still moves the sheet) */
+  .sheet-bg#postSheet .ps-text { overscroll-behavior-y: auto; }   /* v421 as the two above: the note sheet's typing box fills its outline, so where the sheet is longer than the screen (a small one at a large Text Size, a long last note opened, the keys up) most of what a finger or a wheel meets is the box, and the sheets' own none stopped both there in Chrome, which then scrolled nothing (Safari on the iOS 27.2 simulator scrolls either way); its scroller, .ps-body, keeps theirs */
   .sheet-bg:not(#pvSheet):not(.mid) > .sheet, .hq-ask > .hq-sheet { will-change: transform; }
   .hq-out > .hq-sheet { will-change: transform; }
   /* THE SHORTER CARDS ON A PHONE (his ask of 28 Dec 2026, "every single card .. make sure not to leave out any"; the measures are at --sheet-gap): the days, a list to pick from,
@@ -3391,8 +3418,8 @@
     <button type="button" class="bn-crumb" id="bnCrumb" hidden><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M8.5 1 1.5 6l7 5z" fill="currentColor"/></svg><span id="bnCrumbText"></span></button>
     <div class="thread" id="postThread" role="log" aria-label="Conversation"></div>
   </section>
-  <div class="post-compose" id="postCompose" hidden><button type="button" class="pc-rb" id="pcPlus" aria-label="Add videos"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="pc-field"><div class="pc-chip" id="pcChip" hidden></div><textarea id="pcText" rows="1" maxlength="500" enterkeyhint="send" autocapitalize="sentences" aria-label="Answer"></textarea><button type="button" class="pc-send" id="pcSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5.5M6.2 11.2 12 5.4l5.8 5.8"/></svg></button></div></div>
-  <input type="file" id="chatLib" accept="video/*" multiple hidden>
+  <div class="post-compose" id="postCompose" hidden><button type="button" class="pc-rb" id="pcPlus" aria-label="Add pictures or videos"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="pc-field"><div class="pc-chip" id="pcChip" hidden></div><textarea id="pcText" rows="1" maxlength="500" enterkeyhint="send" autocapitalize="sentences" aria-label="Answer"></textarea><button type="button" class="pc-send" id="pcSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5.5M6.2 11.2 12 5.4l5.8 5.8"/></svg></button></div></div>
+  <input type="file" id="chatLib" accept="image/*,video/*" multiple hidden>
   <section id="vKept" hidden>
     <h1 class="pagetitle" id="keptName"></h1>
     <p class="post-sub" id="keptSub"></p>
@@ -3733,12 +3760,12 @@
     </div>
     <div class="ps-body" id="psBody"></div>
     <div class="ps-tools" id="psTools">
-      <button class="ps-tool" id="psLibBtn" type="button" aria-label="Choose videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 12.6V18h14v-2.2l-4.2-4.3-3.3 3.3-2.3-2.2zM8.5 7.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/></svg></button>
-      <button class="ps-tool" id="psCamBtn" type="button" aria-label="Film a video"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.2 4h5.6l1.4 2H19a2.5 2.5 0 0 1 2.5 2.5v9A2.5 2.5 0 0 1 19 20H5a2.5 2.5 0 0 1-2.5-2.5v-9A2.5 2.5 0 0 1 5 6h2.8zM12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg></button>
-      <input type="file" id="psLib" accept="video/*" multiple hidden>
-      <input type="file" id="psCam" accept="video/*" capture="environment" hidden>
+      <button class="ps-tool" id="psLibBtn" type="button" aria-label="Choose pictures or videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 12.6V18h14v-2.2l-4.2-4.3-3.3 3.3-2.3-2.2zM8.5 7.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/></svg></button>
+      <button class="ps-tool" id="psCamBtn" type="button" aria-label="Take a picture or video"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.2 4h5.6l1.4 2H19a2.5 2.5 0 0 1 2.5 2.5v9A2.5 2.5 0 0 1 19 20H5a2.5 2.5 0 0 1-2.5-2.5v-9A2.5 2.5 0 0 1 5 6h2.8zM12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg></button>
+      <input type="file" id="psLib" accept="image/*,video/*" multiple hidden>
+      <input type="file" id="psCam" accept="image/*,video/*" capture="environment" hidden>
     </div>
-    <div class="ps-chatbar" id="psChatBar" hidden><button type="button" class="pc-rb" id="psPlus" aria-label="Add videos"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="pc-field"><div class="pc-chip" id="psChip" hidden></div><textarea id="psChatText" rows="1" maxlength="500" enterkeyhint="send" autocapitalize="sentences" aria-label="Answer"></textarea><button type="button" class="pc-send" id="psChatSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5.5M6.2 11.2 12 5.4l5.8 5.8"/></svg></button></div></div>
+    <div class="ps-chatbar" id="psChatBar" hidden><button type="button" class="pc-rb" id="psPlus" aria-label="Add pictures or videos"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="pc-field"><div class="pc-chip" id="psChip" hidden></div><textarea id="psChatText" rows="1" maxlength="500" enterkeyhint="send" autocapitalize="sentences" aria-label="Answer"></textarea><button type="button" class="pc-send" id="psChatSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5.5M6.2 11.2 12 5.4l5.8 5.8"/></svg></button></div></div>
   </div>
 </div>
 <video class="v-player" id="vPlayer" controls preload="none" tabindex="-1" aria-hidden="true"></video>
@@ -3775,7 +3802,7 @@
 
 <script type="module">
   import { oneWindow, winLost } from "./app/win.js";
-  oneWindow(() => import("./app/main.js?v=420").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
+  oneWindow(() => import("./app/main.js?v=421").then((m) => { if (!winLost()) return m.boot(); }));   // one window at a time (v316): Fiala starts once this window holds it; another window in use shows #oneWin (v321, R26-WIN-4: and only if it still holds it once main.js has loaded: a window that lost Fiala meanwhile started it behind the page, its sign-in and the kept words with it)
   // offline shell: the service worker keeps the app page, its scripts and the Supabase library (v384: part of each release, from the app's own address), fonts and icons on the device
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

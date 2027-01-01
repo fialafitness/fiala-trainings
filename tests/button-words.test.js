@@ -44,7 +44,7 @@ test("every label the app writes from its code (menu rows, titles, questions' bu
     "Not saved on this device \u00b7 free up space", "Offline \u00b7 will sync", "Nothing logged yet", "Nothing added yet", "Finished early, ",   // a status
     "New best: longer, or heavier", "New best: farther, or heavier", "New best: heavier, or more reps", "Name, phone and email", "New message from ", "the client",   // a line that explains, VoiceOver's sentence
     " didn\u2019t agree", " is under 13", " is ", " now", "13 or older", "Your gym holds ", "This exercise holds ",   // a title that is a sentence about a person or a place
-    "Add another note, picture or video", "Describe your gym, or add a picture or video of it", "Describe the gym, or add a picture or video of it", "Add another note or video", "Add a note or video only you see", "Add a note or video for ", "Add a note, or a video of your form", "Something noticed on this exercise",   // hints in a box
+    "Add another note, picture or video", "Describe your gym, or add a picture or video of it", "Describe the gym, or add a picture or video of it", "Type your note here", "Something noticed on this exercise",   // hints in a box
     "Days, weeks or months",   // a wheel's name, for VoiceOver alone
   ], used = new Set(), bad = []; let n = 0;
   for (const f of CODE) { const s = read("app/" + f); for (const m of s.matchAll(AT)) { if (/\$\("(?:status|dataNote)"\)$/.test(s.slice(0, m.index).slice(-24)) || inComment(s, m.index)) continue;   // the status line and Data's: sentences

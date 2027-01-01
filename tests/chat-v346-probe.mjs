@@ -76,8 +76,8 @@ await runScene(async (p) => {
     const webkit = await p.evalJs(`(() => { const pk = document.querySelector("#psBody .ps-card .ps-pick"); pk.querySelector("select").focus({ focusVisible: true }); return true; })()`) && await p.evalJs(RING);
     return { touched, tabbed, webkit };
   });
-  // the +: which file picker it opens (on an iPhone a picker for videos, several, with no camera forced, is iOS's own menu: Photo Library, Take Video,
-  // Choose File); the picked video waits in the box as a chip (its picture, its length, its \u2715); the gym's + takes pictures too. The phone's reading
+  // the +: which file picker it opens (on an iPhone a picker for pictures and videos, several, with no camera forced, is iOS's own menu: Photo Library,
+  // Take Photo or Video, Choose File); the picked video waits in the box as a chip (its picture, its length, its \u2715); the gym's + takes pictures too. The phone's reading
   // of a video (its length and size) is stood in for (videos.js's videoHooks.probe, 9 s); a picture is read for real.
   await own("plus", () => p.evalJs(`(async () => { const i = __i, f = i.fns, vm = await import("/app/videos.js");
     const lib = document.getElementById("chatLib"); if (!lib || !document.getElementById("psPlus")) return { noPlus: true };
