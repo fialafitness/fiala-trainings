@@ -348,6 +348,14 @@ seed();
   out.tapBack = { date: maps.trainings.get("a").date, weekOff: st().weekOff, days: week.children.map((b) => b.dataset.day.slice(8)).join(" "), minHeight: week.style.minHeight || "" };
   fns.closePreview && fns.closePreview(); await advance(400);
 }
+// 25. v422: a package that ends on Saturday 14: in the client's app the days after it are grey and take nothing, and the edge turns no week or month on past it;
+// the coach's own drag, in Coach view, and a package that renews (no last day) go anywhere, as before
+{ const PK = { id: "pk", name: "4 weeks", kind: "monthly", startedOn: "2026-10-18", until: "2026-11-14" }, shut = () => ((grid() || {}).children || []).filter((b) => b.classList && b.classList.contains("shut")).map((b) => b.dataset.day);
+  const one = async (hers, plan, dx) => { seed(hers); maps.clients.get("c1").plan = plan; fns.render(); const chip = chipOf("a"), [x, y] = mid(chip); down(chip, x, y); await advance(410); await glide(x, y, x + dx, y); const r = { lit: lit(), key: st().key, shut: shut() }; up(); await advance(300); r.date = maps.trainings.get("a").date; return r; };
+  const { until, ...on } = PK, L = (out.limit = { last: await one(true, PK, 53), past: await one(true, PK, 106), coach: await one(false, PK, 106), renews: await one(true, { ...on, whenDone: "renew" }, 106) });
+  const edge = async (plan, month) => { seed(true); maps.clients.get("c1").plan = plan; fns.render(); if (month) { toggle.fire("click", {}); await advance(50); } const chip = chipOf("a"), [x, y] = mid(chip); down(chip, x, y); await advance(410); await glide(x, y, month ? 382 : 381, y); await advance(600); const r = month ? fns.calState().month : st().weekOff; up("touchcancel"); await advance(700); if (month) { toggle.fire("click", {}); await advance(50); } return r; };
+  L.week = await edge(PK, false); L.weekOn = await edge({ ...PK, until: "2026-11-16" }, false); L.month = await edge(PK, true); L.monthOn = await edge({ ...PK, until: "2026-12-01" }, true);
+}
 out.ticks = ticks;
 console.log(JSON.stringify(out));
 process.exit(0);

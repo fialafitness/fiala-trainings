@@ -147,3 +147,12 @@ test("on a Mac the grabbing hand stays over the whole calendar while a workout i
 test("dropped on a turned week, a quick tap on a chip there: the strip stays on that week, at its own height", () => {
   assert.deepStrictEqual(r.tapBack, { date: "2026-11-18", weekOff: 1, days: "16 17 18 19 20 21 22", minHeight: "" });
 });
+
+test("v422: in the client's app nothing lands after the last day of a package that ends, those days grey in a drag; its last day takes it; the edge turns no week or month on past it; the coach's drag, and a package that renews, go anywhere", () => {
+  const sun = ["2026-11-15"];
+  assert.deepStrictEqual(r.limit.last, { lit: ["2026-11-14"], key: "2026-11-14", shut: sun, date: "2026-11-14" }, "Saturday, its last day");
+  assert.deepStrictEqual(r.limit.past, { lit: [], key: null, shut: sun, date: "2026-11-13" }, "Sunday: it goes back to Friday");
+  for (const k of ["coach", "renews"]) assert.deepStrictEqual(r.limit[k], { lit: sun, key: "2026-11-15", shut: [], date: "2026-11-15" }, k);
+  assert.deepStrictEqual([r.limit.week, r.limit.weekOn, r.limit.month, r.limit.monthOn], [0, 1, "2026-11", "2026-12"], "turned only while a day there is still in the package");
+  assert.ok(html.includes("  body.cal-drag .week button.shut, body.cal-drag .cal button.shut { opacity: 0.35; }"));
+});
